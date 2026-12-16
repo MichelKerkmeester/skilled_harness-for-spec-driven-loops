@@ -8,9 +8,9 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/009-bot-readiness-report"
-    last_updated_at: "2026-12-16T17:30:00Z"
+    last_updated_at: "2026-12-16T18:15:00Z"
     last_updated_by: "deepseek-v4.1-flash"
-    recent_action: "Fixed round 3 F-010 CLI path and observations O-7/O-8; verified 170 tests"
+    recent_action: "Fixed round 4 F-012 and F-013; verified 173 tests"
     next_safe_action: "Commit the phase; the coordinator runs the merge gate"
     blockers: []
     key_files:
@@ -69,6 +69,10 @@ Round 2 review findings F-010 and F-011 were fixed with failing-then-passing reg
 
 Round 3 closed the CLI side of F-010 and observations O-7 and O-8 with failing-then-passing regression tests. On the `--ready` path only, an unreadable `bots/config.json` no longer exits 4 with an empty report: when identity resolves without the config (from a pinned identity or the origin remote), the CLI runs `botReadiness` with the default state root so approved bots carry `approval-check-unreadable`; when identity cannot resolve, it prints one report-level `config-unreadable` host gap naming the error code `EACCES` with fix `make bots/config.json readable`, in plain host-line form and in the JSON `host` array, and exits 1. Other status paths keep the exit 4 refusal. The `approval-check-unreadable` fix now reads `make bots/config.json readable, then run bots enable <id>` (O-8), and `spec.md` REQ-007 qualifies the unknown-id usage refusal with the readable-root condition and names the unreadable-root requested-id gap, matching the user guide and AC-022 (O-7). The user guide documents the unreadable-config behavior and the updated fix line.
 
+### Review Round 4 Fixes
+
+Round 4 fixed F-012 and F-013 with failing-then-passing regression tests. F-012 stops substituting `defaultRepoConfig()` for an unreadable config's state root: on `--ready` with `bots/config.json` unreadable, the CLI runs `botReadiness` only when `SKILLED_BOTS_STATE_ROOT` is pinned in the resolved environment and identity resolves, using that pinned root so each bot reports `approval-check-unreadable`; otherwise it runs no state-backed check, never falls back to the default state root, prints the single host `config-unreadable` gap with fix `make bots/config.json readable` in plain and JSON form, and exits 1. The existing pinned-root CLI test now approves under the configured root and writes a pinned job file; a new regression places an approval in the default root and asserts only the host gap prints. F-013 checks a requested `--bot` id against a readable `bots/` folder before the host-gap early return, refusing an absent id with the usage refusal `no bot named <id>` and exit 2 in plain and `--json` form while preserving the unreadable-root behavior. The user guide and `spec.md` REQ-007 describe the pinned-root condition, the single host gap and the unknown-id refusal on this path.
+
 ### Files Changed
 
 | File | Action | Purpose |
@@ -76,8 +80,8 @@ Round 3 closed the CLI side of F-010 and observations O-7 and O-8 with failing-t
 | `.skilled/skills/system-skilled-bots/runtime/lib/readiness.ts` | Created | `Gap` types, the per-bot adapters, host leg, `botReadiness`, `formatReadiness` and `readinessExit`; round 2 guards the approval check and attaches an unreadable root gap to a requested id; round 3 updates the `approval-check-unreadable` fix line |
 | `.skilled/skills/system-skilled-bots/runtime/lib/delivery.ts` | Modified | Exports `targetLinkedWhereRequired` with its body unchanged |
 | `.skilled/skills/system-skilled-bots/runtime/lib/setup-steps.ts` | Modified | Adds `provenKinds`, the inverse of `provenDetail` |
-| `.skilled/bin/bots.cjs` | Modified | Adds `--ready` and `--bot` to `status`, the flag tables and the status usage line; round 2 matches the unknown-id refusal to the requested id; round 3 keeps `--ready` reporting when `bots/config.json` is unreadable |
-| `.skilled/skills/system-skilled-bots/runtime/tests/readiness.vitest.ts` | Created | Gap cases, edge cases, CLI cases, no-leak and no-write snapshot cases, plus round 1, round 2 and round 3 regression cases |
+| `.skilled/bin/bots.cjs` | Modified | Adds `--ready` and `--bot` to `status`, the flag tables and the status usage line; round 2 matches the unknown-id refusal to the requested id; round 3 keeps `--ready` reporting when `bots/config.json` is unreadable; round 4 confines the unreadable-config report to a pinned state root and refuses an unknown `--bot` id on that path when `bots/` is readable |
+| `.skilled/skills/system-skilled-bots/runtime/tests/readiness.vitest.ts` | Created | Gap cases, edge cases, CLI cases, no-leak and no-write snapshot cases, plus round 1, round 2, round 3 and round 4 regression cases |
 | `.skilled/skills/system-skilled-bots/runtime/tests/setup-steps.vitest.ts` | Modified | Round-trip case for `provenKinds` |
 | `.skilled/skills/system-skilled-bots/runtime/tests/fixtures/golden/cli-plain-output.txt` | Modified | The `--help all` status usage line gains `--ready` and `--bot` |
 | `.skilled/skills/system-skilled-bots/runtime/tests/command-assets.vitest.ts` | Modified | Readiness asset regression case checks bots are labelled from their `ready` field |
@@ -85,7 +89,7 @@ Round 3 closed the CLI side of F-010 and observations O-7 and O-8 with failing-t
 | `.skilled/commands/doctor/assets/doctor-bots-confirm.yaml` | Modified | Adds the same readiness leg after the listener leg |
 | `.skilled/commands/doctor/assets/doctor-bots-presentation.txt` | Modified | Readiness Check block and wording |
 | `.skilled/commands/doctor/bots.md` | Modified | Owned-assets row and workflow summary line |
-| `.skilled/skills/system-skilled-bots/USER-GUIDE.md` | Modified | Section 13 documents `bots status --ready` with examples of each gap kind, the round 2 wording, the reply-path known limitation and the round 3 unreadable-config behavior and fix line |
+| `.skilled/skills/system-skilled-bots/USER-GUIDE.md` | Modified | Section 13 documents `bots status --ready` with examples of each gap kind, the round 2 wording, the reply-path known limitation, the round 3 unreadable-config behavior and fix line, and the round 4 pinned-root condition and unknown-id refusal on that path |
 | `spec.md`, `plan.md`, `tasks.md`, `goal.md`, `acceptance-criteria.md`, `implementation-summary.md` | Modified | Phase state, evidence and closure |
 <!-- /ANCHOR:what-built -->
 
@@ -103,6 +107,8 @@ For review round 1, the regression tests for F-001 through F-009 were written fi
 For review round 2, the regression tests for F-010 and F-011 were written first and the filtered readiness run printed `Test Files 1 failed (1)`, `Tests 2 failed | 19 skipped (21)`, exit 1: the unreadable-config case threw `EACCES` from `fileDigest` through `configDigest`, `changedSince` and `checkApproval`, and the unreadable-root `--bot` case failed with `expected [ 'bots' ] to deeply equal [ 'wanted' ]`. After the fixes the same filter printed `Test Files 1 passed (1)`, `Tests 2 passed | 19 skipped (21)`, exit 0, and the exact filters `approval-check-unreadable` and `requested id` each printed `Tests 1 passed | 20 skipped (21)`, exit 0. The final round 2 runs of the eight named files each passed with throwaway folders under `$TMPDIR` (readiness 21, cli-golden-output 1, delivery 36, setup-steps 20, status 54, command-assets 11, cli-setup 21, hub-routing 4; 168 total), `npm run typecheck` exited 0 with no diagnostic, and `validate.sh --strict` printed `RESULT: PASSED`.
 
 For review round 3, the regression assertions for the CLI path, O-8 and the identity-resolving path were written first. The filtered readiness run before the production edits printed `Test Files 1 failed (1)`, `Tests 2 failed | 21 skipped (23)`, exit 1: the direct case failed on the old `bots enable approved-bot` fix line and the host-gap CLI case failed with exit 4 instead of 1. After routing the `--ready` unreadable-config path through `resolveIdentity` and `botReadiness` (or the report-level host gap) and updating the fix line, the `config.json` filter printed `3 passed | 20 skipped (23)`, exit 0, and the host-gap filter printed `1 passed | 22 skipped (23)`, exit 0. The final round 3 runs of the eight named files each passed with throwaway folders under `$TMPDIR` (readiness 23, cli-golden-output 1, delivery 36, setup-steps 20, status 54, command-assets 11, cli-setup 21, hub-routing 4; 170 total), `npm run typecheck` exited 0 with no diagnostic, and `validate.sh --strict` printed `RESULT: PASSED`.
+
+For review round 4, the regression assertions for F-012 and F-013 were written first. The filtered readiness run before the production edits printed `Test Files 1 failed (1)`, `Tests 3 failed | 1 passed | 22 skipped (26)`, exit 1: both `--bot nosuch` unreadable-config cases exited 1 instead of 2, and the no-pinned-root case printed `approved-bot approval-check-unreadable` from the default root instead of the single host `config-unreadable` gap. After the fixes, the exact filters `state root is pinned|no pinned state root` and `unresolvable identity` each printed `Test Files 1 passed (1)`, `Tests 2 passed | 24 skipped (26)`, exit 0. The final round 4 runs of the eight named files each passed with a fresh throwaway `HOME` and `SKILLED_BOTS_STATE_ROOT` under `$TMPDIR` (readiness 26, cli-golden-output 1, delivery 36, setup-steps 20, status 54, command-assets 11, cli-setup 21, hub-routing 4; 173 total, all exit 0), `npm run typecheck` exited 0 with no diagnostic, and `validate.sh --strict` printed `RESULT: PASSED`.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -119,6 +125,8 @@ For review round 3, the regression assertions for the CLI path, O-8 and the iden
 | Turn unreadable sources into typed gaps | An unreadable bots root, bot folder, links file, installs folder, agents folder or `bots/config.json` must appear as a named gap with exit 1, never vanish or throw out of the report |
 | Emit `approval-check-unreadable` from the guarded approval check | An unreadable `bots/config.json` is another unreadable source that must become a typed gap for the approved bots it concerns, never abort the report and hide the other bots |
 | Keep the `--ready` report whole when the config cannot be read | When `bots/config.json` is unreadable, resolving identity decides whether each bot still gets its approval gap or the report carries one host `config-unreadable` gap with exit 1, while other status paths keep the exit 4 refusal |
+| Read state under an unreadable config only from a pinned root | The unreadable config hides its configured state root, so substituting defaults could read the wrong root and report wrong gaps; when no installed job pins `SKILLED_BOTS_STATE_ROOT`, the config gap is the whole report and no state-backed check runs |
+| Refuse an unknown `--bot` id before the unreadable-config host gap | A readable `bots/` folder answers whether the requested id exists even when identity cannot resolve, so an absent id keeps the exit 2 usage refusal while an unreadable root keeps the existing host-gap path |
 | Attach the unreadable-root gap to the requested id | With `--bot` the report must name only that id even when `bots/` cannot be read, while a readable root still refuses an unknown id at exit 2 |
 | Display bots from their `ready` field | A host gap makes every bot unready, so plain output and the doctor assets must never label a bot with no own gap as ready while the host has an open gap |
 | Treat host gaps as a report-level list | A host problem breaks every unattended run on that host, so one unsettled row makes every bot unready without repeating the gap per bot |
@@ -133,7 +141,9 @@ For review round 3, the regression assertions for the CLI path, O-8 and the iden
 
 | Check | Result |
 |-------|--------|
-| `(cd .skilled/skills/system-skilled-bots/runtime && HOME=$TMP/home SKILLED_BOTS_STATE_ROOT=$TMP/state npx vitest run --no-coverage tests/readiness.vitest.ts tests/cli-golden-output.vitest.ts tests/delivery.vitest.ts tests/setup-steps.vitest.ts tests/status.vitest.ts tests/command-assets.vitest.ts tests/cli-setup.vitest.ts tests/hub-routing.vitest.ts)` | Round 3 final named files each run with a fresh throwaway folder: readiness 23 passed, cli-golden-output 1 passed, delivery 36 passed, setup-steps 20 passed, status 54 passed, command-assets 11 passed, cli-setup 21 passed, hub-routing 4 passed; 0 failed, exit 0, 170 tests total |
+| `(cd .skilled/skills/system-skilled-bots/runtime && HOME=$TMP/home SKILLED_BOTS_STATE_ROOT=$TMP/state npx vitest run --no-coverage tests/readiness.vitest.ts tests/cli-golden-output.vitest.ts tests/delivery.vitest.ts tests/setup-steps.vitest.ts tests/status.vitest.ts tests/command-assets.vitest.ts tests/cli-setup.vitest.ts tests/hub-routing.vitest.ts)` | Round 4 final named files each run with a fresh throwaway folder: readiness 26 passed, cli-golden-output 1 passed, delivery 36 passed, setup-steps 20 passed, status 54 passed, command-assets 11 passed, cli-setup 21 passed, hub-routing 4 passed; 0 failed, exit 0, 173 tests total |
+| Round 4 filtered readiness run before fixes (`-t "unresolvable identity\|state root is pinned\|no pinned state root"`) | `Test Files 1 failed (1)`, `Tests 3 failed | 1 passed | 22 skipped (26)`, exit 1: two `--bot nosuch` cases exited 1 instead of 2 and the no-pinned-root case printed a bot gap from the default root |
+| Round 4 exact filters after fixes: `-t "state root is pinned\|no pinned state root"` and `-t "unresolvable identity"` | Each `Test Files 1 passed (1)`, `Tests 2 passed | 24 skipped (26)`, 0 failed, exit 0 |
 | Round 1 final named files | `Test Files 8 passed (8)`, `Tests 166 passed (166)`, 0 failed, exit 0 |
 | `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run --no-coverage tests/readiness.vitest.ts tests/command-assets.vitest.ts)` before round 1 fixes | `Test Files 2 failed (2)`, `Tests 9 failed | 21 passed (30)`, exit 1, one failure per F-001 through F-009 |
 | `(cd .skilled/skills/system-skilled-bots/runtime && HOME=$TMP/home SKILLED_BOTS_STATE_ROOT=$TMP/state npx vitest run --no-coverage tests/readiness.vitest.ts -t "unreadable bots/config.json")` before round 3 fixes | `Test Files 1 failed (1)`, `Tests 2 failed | 21 skipped (23)`, exit 1: direct fix line mismatch and CLI host-gap case received exit 4 |
@@ -148,7 +158,7 @@ For review round 3, the regression assertions for the CLI path, O-8 and the iden
 | `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run --no-coverage tests/command-assets.vitest.ts -t "labels bots from their ready field")` | 1 passed and 10 skipped (11), 0 failed, exit 0 |
 | `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/status.vitest.ts tests/cli-golden-output.vitest.ts tests/readiness.vitest.ts -t "status unchanged")` | 1 passed and 73 skipped (74), 0 failed, exit 0 |
 | `(cd .skilled/skills/system-skilled-bots/runtime && npm run typecheck)` | exit 0, no diagnostic |
-| `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/009-bot-readiness-report --strict` | Exit 0; `Summary: Errors: 0  Warnings: 0`, `RESULT: PASSED` |
+| `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/009-bot-readiness-report --strict` | Round 4 final: Exit 0; `Summary: Errors: 0  Warnings: 0`, `RESULT: PASSED` |
 <!-- /ANCHOR:verification -->
 
 ---

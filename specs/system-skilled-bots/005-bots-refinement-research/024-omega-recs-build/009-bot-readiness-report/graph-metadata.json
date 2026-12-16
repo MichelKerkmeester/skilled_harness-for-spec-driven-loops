@@ -207,7 +207,7 @@
     ],
     "causal_summary": "Each readiness fact has its own check, and no report joins them per bot",
     "created_at": "2026-12-13T08:27:40Z",
-    "last_save_at": "2026-12-16T16:26:52.777Z",
+    "last_save_at": "2026-12-16T17:02:08.918Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -218,13 +218,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:0bf6ce63d8ef2e03c1eeccb21547d151af20cf0b48136cc139fc7b766a016cab",
+    "source_fingerprint": "sha256:4d731510d1a2ff6336a6d57c0af7eaff885c035e8bdc48177c0fd0464b701495",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "b643fa78769827b8f4ecad6190b8089fd5fad6758f69defc68b9674cb776f1c9",
+      "spec.md": "4045e355f7135518766bdf452c4a1839b8d5de0159fb5aaf88e3c3b271b5cec6",
       "plan.md": "334b164291560337a08821b5c43e82e4c650deda00fe999c7ca0742d7e5d8bfb",
-      "tasks.md": "d6977a4afe9bbc616428e90e2571145d4ca8e76aa4c3d58af59714f81fef171e",
-      "implementation-summary.md": "9ff95cead59d00944924fcf77187480b175519aa4354dfb5d843aadbc207e9fa"
+      "tasks.md": "dc1a6d22f6ba15e979bcef2c03c82e85f616146941441a6b8a43939b8e692346",
+      "implementation-summary.md": "8c097040dd51a6c716732f5eae452842a2228af28934d370afc3dada1f32e3e6"
     },
     "last_active_at": null
   }

@@ -112,6 +112,19 @@ The round 3 regression tests were written first. The filtered readiness run befo
 
 ---
 
+<!-- ANCHOR:phase-7 -->
+## Phase 7: Review Round 4 Fixes
+
+The round 4 regression tests were written first. The filtered readiness run before the production edits printed `Test Files 1 failed (1)`, `Tests 3 failed | 1 passed | 22 skipped (26)`, exit 1: the two `--bot nosuch` unreadable-config cases exited 1 instead of 2, and the no-pinned-root case printed `approved-bot approval-check-unreadable` from the default root instead of the single host `config-unreadable` gap.
+
+- [x] T035 Fix F-012: never substitute `defaultRepoConfig()` for an unreadable config's state root; on `--ready` with `bots/config.json` unreadable run `botReadiness` only when `SKILLED_BOTS_STATE_ROOT` is pinned in the resolved environment and identity resolves, using that pinned root, otherwise print the single host `config-unreadable` gap with fix `make bots/config.json readable` and exit 1 without selecting the default root. Update the pinned-root CLI test to approve under the configured root with a pinned job file, and add a no-pinned-root regression with a default-root approval canary (`$B`, `$T/readiness.vitest.ts`). Verify: `(cd $R && npx vitest run --no-coverage tests/readiness.vitest.ts -t "state root is pinned|no pinned state root")` prints 0 failed. Evidence: before the fix the regression failed with `expected 'approved-bot\tapproval\tapproval-check-unreadable…' to be 'host\tconfig-unreadable…'`; after the fix the filter printed `Test Files 1 passed (1)`, `Tests 2 passed | 24 skipped (26)`, exit 0.
+- [x] T036 Fix F-013: before the unreadable-config host-gap early return, when `--bot` is set check the id against `bots/` and return the usage refusal `no bot named <id>` with exit 2 when `bots/` can be read and has no `bots/<id>/BOT.md`, preserving the unreadable-root behavior; add plain and `--json` regressions for `--bot nosuch` on an unreadable config with unresolvable identity (`$B`, `$T/readiness.vitest.ts`). Verify: `(cd $R && npx vitest run --no-coverage tests/readiness.vitest.ts -t "unresolvable identity")` prints 0 failed. Evidence: before the fix both cases failed with `expected 1 to be 2`; after the fix the filter printed `Test Files 1 passed (1)`, `Tests 2 passed | 24 skipped (26)`, exit 0.
+- [x] T037 Document the pinned-root unreadable-config behavior, the host-gap early return and the unknown `--bot` refusal on that path in the user guide and REQ-007 (`$S/USER-GUIDE.md`, `spec.md`). Verify: `rg -n 'pinned state root' $S/USER-GUIDE.md` and `rg -n 'cannot be read' spec.md` print matching lines. Evidence: guide line 3082 and spec.md REQ-007 name the pinned-root condition, the single host gap with fix `make bots/config.json readable`, and the unknown-id usage refusal when `bots/` can be read.
+- [x] T038 Run the round 4 targeted gates and validation (`$R`). Verify: every named test file prints 0 failed, `npm run typecheck` exits 0, and `validate.sh --strict` prints `RESULT: PASSED`. Evidence: final round 4 runs each with a fresh throwaway `HOME` and `SKILLED_BOTS_STATE_ROOT` under `$TMPDIR`: readiness 26 passed, cli-golden-output 1 passed, delivery 36 passed, setup-steps 20 passed, status 54 passed, command-assets 11 passed, cli-setup 21 passed, hub-routing 4 passed, all exit 0 (173 total); `npm run typecheck` exited 0 with no diagnostic; `validate.sh --strict` printed `RESULT: PASSED`.
+<!-- /ANCHOR:phase-7 -->
+
+---
+
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
@@ -122,6 +135,7 @@ The round 3 regression tests were written first. The filtered readiness run befo
 - [x] Review findings F-001 through F-009 fixed with failing-then-passing regression tests
 - [x] Review findings F-010 and F-011 fixed with failing-then-passing regression tests, O-3 wording corrected, and O-1/O-2 reply-path limitation documented
 - [x] Review round 3: F-010 CLI `--ready` unreadable-config path fixed with report-level or per-bot gaps, O-8 fix line updated, and O-7 spec sentence qualified
+- [x] Review round 4: F-012 pinned-root-only unreadable-config path and F-013 unknown `--bot` refusal on that path fixed with failing-then-passing regressions, guide and REQ-007 updated
 <!-- /ANCHOR:completion -->
 
 ---
@@ -178,8 +192,8 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 ## Testing Checklist
 
 - [x] CHK-020 [P0] All acceptance criteria met. Verify: every row of `acceptance-criteria.md` reads `Met`. Evidence: AC-001 through AC-025 each read `Met` with observed results and `Closeable: Yes`.
-- [x] CHK-021 [P0] The targeted suites pass. Verify: the T016 command prints 0 failed. Evidence: round 3 final runs of the eight named files each printed 0 failed and exit 0 (readiness 23 passed, cli-golden-output 1 passed, delivery 36 passed, setup-steps 20 passed, status 54 passed, command-assets 11 passed, cli-setup 21 passed, hub-routing 4 passed; 170 total); typecheck exited 0.
-- [x] CHK-022 [P1] The four edge cases in spec.md each have a test, plus the round 1, round 2 and round 3 regression cases. Verify: `tests/readiness.vitest.ts` holds one case per edge case and prints 0 failed. Evidence: the no-bots CLI case prints `bots: no bots defined`; the 50-bot case prints one line per gap and exits 1; the `secret-store-unreadable` case keeps other bots unaffected; the desktop-off-macOS case carries `desktop unavailable on linux`; the readiness suite printed 23 passed (23), including the round 1 regression cases for F-001 through F-009, the round 2 cases for F-010 and F-011, and the round 3 CLI unreadable-config cases.
+- [x] CHK-021 [P0] The targeted suites pass. Verify: the T016 command prints 0 failed. Evidence: round 4 final runs of the eight named files each printed 0 failed and exit 0 (readiness 26 passed, cli-golden-output 1 passed, delivery 36 passed, setup-steps 20 passed, status 54 passed, command-assets 11 passed, cli-setup 21 passed, hub-routing 4 passed; 173 total); typecheck exited 0.
+- [x] CHK-022 [P1] The four edge cases in spec.md each have a test, plus the round 1, round 2, round 3 and round 4 regression cases. Verify: `tests/readiness.vitest.ts` holds one case per edge case and prints 0 failed. Evidence: the no-bots CLI case prints `bots: no bots defined`; the 50-bot case prints one line per gap and exits 1; the `secret-store-unreadable` case keeps other bots unaffected; the desktop-off-macOS case carries `desktop unavailable on linux`; the readiness suite printed 26 passed (26), including the round 1 regression cases for F-001 through F-009, the round 2 cases for F-010 and F-011, the round 3 CLI unreadable-config cases, and the round 4 cases for F-012 and F-013.
 - [x] CHK-023 [P1] No test touches a real account, network service or host. Verify: `rg -n -e 'https://' -e 'api\.' $T/readiness.vitest.ts` prints nothing a test calls. Evidence: the search printed nothing (exit 1).
 <!-- /ANCHOR:testing -->
 
@@ -188,7 +202,7 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 <!-- ANCHOR:fix-completeness -->
 ## FIX ADDENDUM: FIX COMPLETENESS
 
-Review round 1 findings F-001 through F-009, review round 2 findings F-010 and F-011, and review round 3's remaining F-010 CLI path and observations O-7 and O-8 are all fixed, each regression test failing before the production edit and passing after it; the round 2 observation O-3 wording is corrected and O-1/O-2 are recorded as a known limitation.
+Review round 1 findings F-001 through F-009, review round 2 findings F-010 and F-011, review round 3's remaining F-010 CLI path and observations O-7 and O-8, and review round 4 findings F-012 and F-013 are all fixed, each regression test failing before the production edit and passing after it; the round 2 observation O-3 wording is corrected and O-1/O-2 are recorded as a known limitation.
 
 | Finding | Class | Status | Evidence |
 |---------|-------|--------|----------|
@@ -206,6 +220,8 @@ Review round 1 findings F-001 through F-009, review round 2 findings F-010 and F
 | O-3 | Observation | Fixed | USER-GUIDE says an empty checkout with an open host gap prints only the host lines and exits 1, and names `approval-check-unreadable` and the unreadable-root `--bot` behavior; O-1/O-2 recorded as a known limitation in USER-GUIDE and `implementation-summary.md` |
 | O-7 | Observation | Fixed | `spec.md` REQ-007 qualifies the unknown-id usage refusal with the readable-root condition and names the unreadable-root requested-id gap, matching the USER-GUIDE and AC-022 |
 | O-8 | Observation | Fixed | `approval-check-unreadable` fix reads `make bots/config.json readable, then run bots enable <id>`; `approval-check-unreadable` filter 2 passed, 21 skipped (23), exit 0 |
+| F-012 | P1 | Fixed | Unreadable-config `--ready` runs `botReadiness` only with a pinned `SKILLED_BOTS_STATE_ROOT` and resolved identity, else one host `config-unreadable` gap with no default-root read; `state root is pinned\|no pinned state root` filter 2 passed, 24 skipped (26), exit 0 |
+| F-013 | P2 | Fixed | With a readable `bots/` folder and unreadable config, `--bot nosuch` is usage exit 2 in plain and JSON while an unreadable root keeps the host-gap behavior; `unresolvable identity` filter 2 passed, 24 skipped (26), exit 0 |
 <!-- /ANCHOR:fix-completeness -->
 
 ---

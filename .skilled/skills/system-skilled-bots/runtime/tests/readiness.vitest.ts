@@ -8,7 +8,7 @@
 // message, host or schedule.
 
 import { spawnSync } from 'node:child_process';
-import { chmodSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, readdirSync, readFileSync, realpathSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -16,7 +16,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { approveDefinition, digestOf } from '../lib/approval.js';
 import { writeChannelConfig } from '../lib/channel.js';
 import { linksFile } from '../lib/channel-link.js';
+import { translateCron } from '../lib/cron-translator.js';
 import { definitionPath } from '../lib/definition.js';
+import { detectSkilledTree } from '../lib/installer.js';
+import { buildBotLabel } from '../lib/label.js';
+import { renderBotPlist } from '../lib/plist-render.js';
 import { botReadiness, formatReadiness, readinessExit } from '../lib/readiness.js';
 import { setSecret } from '../lib/secrets.js';
 import { provenDetail } from '../lib/setup-steps.js';
@@ -170,6 +174,30 @@ function hostProbes(overrides: Partial<HostProbes> = {}): Partial<HostProbes> {
     meteredChosen: () => false,
     ...overrides,
   };
+}
+
+/** Write one installed bot job that pins the state root and identity, as an install leaves. */
+function pinJob(world: World, botId: string): void {
+  const label = buildBotLabel(world.identity, botId, 0);
+  if (!label.ok) throw new Error(label.reason);
+  const tree = detectSkilledTree(world.checkout);
+  if (!tree.ok) throw new Error(tree.reason);
+  const translation = translateCron('0 9 * * *');
+  if (!translation.ok) throw new Error(translation.reason);
+  const rendered = renderBotPlist({
+    label: label.value,
+    interpreter: process.execPath,
+    runnerPath: tree.value.repoRunnerRealPath,
+    botId,
+    scheduleIndex: 0,
+    checkoutRoot: realpathSync(world.checkout),
+    skilledTree: world.status.skilledTree,
+    translation: translation.value,
+    logPath: join(world.status.agentsDir, `${label.value}.log`),
+    pinned: { stateRoot: world.stateRoot, identity: world.identity },
+  });
+  if (!rendered.ok) throw new Error(rendered.reason);
+  writeFileSync(join(world.status.agentsDir, `${label.value}.plist`), rendered.value);
 }
 
 function cli(world: World, args: string[]) {
@@ -892,7 +920,36 @@ describe('bots status --ready cli', () => {
     }
   });
 
-  it('cli reports approval-check-unreadable per bot when bots/config.json is unreadable but identity resolves', () => {
+  it('cli refuses an unknown --bot on an unreadable config with unresolvable identity in plain output', () => {
+    const world = makeWorld();
+    putBot(world, 'known-bot');
+    const configPath = join(world.checkout, 'bots', 'config.json');
+    chmodSync(configPath, 0o000);
+    try {
+      const plain = cli(world, ['status', '--ready', '--bot', 'nosuch']);
+      expect(plain.status).toBe(2);
+      expect(plain.stdout).toBe('');
+      expect(plain.stderr).toContain('bots: no bot named nosuch');
+    } finally {
+      chmodSync(configPath, 0o600);
+    }
+  });
+
+  it('cli refuses an unknown --bot on an unreadable config with unresolvable identity as one json usage object', () => {
+    const world = makeWorld();
+    putBot(world, 'known-bot');
+    const configPath = join(world.checkout, 'bots', 'config.json');
+    chmodSync(configPath, 0o000);
+    try {
+      const json = cli(world, ['status', '--ready', '--json', '--bot', 'nosuch']);
+      expect(json.status).toBe(2);
+      expect(JSON.parse(json.stdout)).toEqual({ version: 1, ok: false, refusal: 'usage', detail: 'no bot named <value>' });
+    } finally {
+      chmodSync(configPath, 0o600);
+    }
+  });
+
+  it('cli reports approval-check-unreadable per bot when bots/config.json is unreadable, state root is pinned and identity resolves', () => {
     const world = makeWorld();
     putBot(world, 'approved-bot');
     putBot(world, 'also-approved-bot');
@@ -901,18 +958,10 @@ describe('bots status --ready cli', () => {
       env: { PATH: process.env.PATH ?? '', HOME: world.home, GIT_CONFIG_NOSYSTEM: '1' },
     });
     expect(remote.status).toBe(0);
-    const fallbackRoot = userStateRoot({ stateRoot: null }, { HOME: world.home });
     for (const id of ['approved-bot', 'also-approved-bot']) {
-      approveDefinition({
-        stateRoot: fallbackRoot,
-        identity: world.identity,
-        checkoutRoot: world.checkout,
-        botId: id,
-        skilledTree: world.status.skilledTree,
-        definitionDigest: digestOf(readFileSync(definitionPath(world.checkout, id))),
-        by: 'enable',
-      });
+      approve(world, id);
     }
+    pinJob(world, 'approved-bot');
     const configPath = join(world.checkout, 'bots', 'config.json');
     chmodSync(configPath, 0o000);
     try {
@@ -922,6 +971,7 @@ describe('bots status --ready cli', () => {
         expect(plain.stdout).toContain(`${id}\tapproval\tapproval-check-unreadable\t`);
         expect(plain.stdout).toContain(`fix make bots/config.json readable, then run bots enable ${id}`);
       }
+      expect(plain.stdout).not.toContain('definition-unapproved');
 
       const json = cli(world, ['status', '--ready', '--json']);
       expect(json.status).toBe(1);
@@ -943,6 +993,55 @@ describe('bots status --ready cli', () => {
           },
         ]);
       }
+    } finally {
+      chmodSync(configPath, 0o600);
+    }
+  });
+
+  it('cli with unreadable config and no pinned state root prints only the host gap and never reads the default root', () => {
+    const world = makeWorld();
+    putBot(world, 'approved-bot');
+    const remote = spawnSync('git', ['-C', world.checkout, 'remote', 'add', 'origin', 'https://github.com/acme/tool.git'], {
+      encoding: 'utf8',
+      env: { PATH: process.env.PATH ?? '', HOME: world.home, GIT_CONFIG_NOSYSTEM: '1' },
+    });
+    expect(remote.status).toBe(0);
+    const defaultRoot = userStateRoot({ stateRoot: null }, { HOME: world.home });
+    approveDefinition({
+      stateRoot: defaultRoot,
+      identity: world.identity,
+      checkoutRoot: world.checkout,
+      botId: 'approved-bot',
+      skilledTree: world.status.skilledTree,
+      definitionDigest: digestOf(readFileSync(definitionPath(world.checkout, 'approved-bot'))),
+      by: 'enable',
+    });
+    const configPath = join(world.checkout, 'bots', 'config.json');
+    chmodSync(configPath, 0o000);
+    try {
+      const plain = cli(world, ['status', '--ready']);
+      expect(plain.status).toBe(1);
+      expect(plain.stdout).toBe('host\tconfig-unreadable\tbots/config.json could not be read (EACCES)\tfix make bots/config.json readable\n');
+      expect(plain.stdout).not.toContain('approved-bot');
+      expect(plain.stdout).not.toContain('approval-check-unreadable');
+
+      const json = cli(world, ['status', '--ready', '--json']);
+      expect(json.status).toBe(1);
+      const document = JSON.parse(json.stdout) as {
+        version: number;
+        host: Array<{ kind: string; reason: string; detail: string; fix: string }>;
+        bots: unknown[];
+      };
+      expect(document.version).toBe(1);
+      expect(document.bots).toEqual([]);
+      expect(document.host).toEqual([
+        {
+          kind: 'host',
+          reason: 'config-unreadable',
+          detail: expect.stringContaining('EACCES'),
+          fix: 'make bots/config.json readable',
+        },
+      ]);
     } finally {
       chmodSync(configPath, 0o600);
     }

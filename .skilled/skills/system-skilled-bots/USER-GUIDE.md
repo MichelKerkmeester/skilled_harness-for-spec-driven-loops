@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.120.0
+version: 1.2.121.0
 ---
 
 # Skilled Bots User Guide
@@ -3079,7 +3079,7 @@ bots status --ready --json
 bots status --ready --bot nightly
 ```
 
-Each plain line names one bot that is ready, one bot blocked by an open host gap, or one gap of a bot with its fix. Host gaps print first on their own lines. The `--bot <id>` option limits the report to one bot, and an unknown id is refused with exit 2 when the `bots/` folder can be read; when `bots/` itself cannot be read, the report names the requested id with the `bots-unreadable` definition gap and exits 1. When `bots/config.json` cannot be read, the report still exits 1 instead of refusing with exit 4: if identity can be resolved without the config, the per-bot report runs and the approval check reports `approval-check-unreadable`; otherwise the report carries one host gap `config-unreadable` naming the error code with fix `make bots/config.json readable`. The exit is 0 when every reported bot is ready and no host gap is open, and 1 when any gap is open. `--json` prints one document `{version: 1, host: [...], bots: [{botId, ready, gaps: [{kind, reason, detail, fix}]}]}`. It takes no `--rebuild` or `--unregister`.
+Each plain line names one bot that is ready, one bot blocked by an open host gap, or one gap of a bot with its fix. Host gaps print first on their own lines. The `--bot <id>` option limits the report to one bot, and an unknown id is refused with exit 2 when the `bots/` folder can be read; when `bots/` itself cannot be read, the report names the requested id with the `bots-unreadable` definition gap and exits 1. When `bots/config.json` cannot be read, the report still exits 1 instead of refusing with exit 4. If an installed job pins `SKILLED_BOTS_STATE_ROOT` in the resolved environment and identity can be resolved without the config, the per-bot report runs against that pinned state root and the approval check reports `approval-check-unreadable`. Otherwise the report runs no state-backed check, never falls back to the default state root, and carries one host gap `config-unreadable` naming the error code with fix `make bots/config.json readable`; an unknown `--bot` id is still refused with exit 2 when `bots/` can be read. The exit is 0 when every reported bot is ready and no host gap is open, and 1 when any gap is open. `--json` prints one document `{version: 1, host: [...], bots: [{botId, ready, gaps: [{kind, reason, detail, fix}]}]}`. It takes no `--rebuild` or `--unregister`.
 
 An empty checkout prints `bots: no bots defined` and exits 0 when no host gap is open; with an open host gap it prints only the host lines and exits 1. A ready bot prints one line, and a gapped bot prints one line per gap:
 

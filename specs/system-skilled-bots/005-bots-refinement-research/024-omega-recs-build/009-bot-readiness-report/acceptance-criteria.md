@@ -8,9 +8,9 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/009-bot-readiness-report"
-    last_updated_at: "2026-12-16T17:30:00Z"
+    last_updated_at: "2026-12-16T18:15:00Z"
     last_updated_by: "deepseek-v4.1-flash"
-    recent_action: "Fixed round 3 F-010 CLI path and observations O-7/O-8; verified 170 tests"
+    recent_action: "Fixed round 4 F-012 and F-013; verified 173 tests"
     next_safe_action: "Commit the phase and let the coordinator run the merge gate"
     blockers: []
     key_files: []
@@ -76,6 +76,8 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 | AC-023 | O-3 / O-1 / O-2 | REQ-004 | Given the USER-GUIDE readiness section and `implementation-summary.md`, When they are read, Then the empty-checkout wording says an open host gap prints only the host lines and exits 1, and the reply-path limitation says the check decides from vault index names only so a stored topic or answer key that is missing, unreadable or wrong is not caught | `rg -n 'prints only the host lines|Known limitation|O-1 and O-2' .skilled/skills/system-skilled-bots/USER-GUIDE.md specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/009-bot-readiness-report/implementation-summary.md` prints lines from both files. Observed 2026-12-16: exit 0, matching lines from both files. | Met | - |
 | AC-024 | F-010 / O-8 | REQ-002 | Given a checkout with bots and an unreadable `bots/config.json`, When `bots status --ready` and `bots status --ready --json` run, Then the CLI exits 1 instead of refusing with exit 4: without a resolvable identity it prints one host `config-unreadable` gap naming `EACCES` with fix `make bots/config.json readable` in the plain host line and the JSON `host` array, and with a resolvable identity it reports each bot's `approval-check-unreadable` gap with fix `make bots/config.json readable, then run bots enable <id>` | `(cd $R && npx vitest run --no-coverage tests/readiness.vitest.ts -t "config.json")` prints 0 failed. Observed 2026-12-16: exit 0, 3 passed and 20 skipped (23), 0 failed; the throwaway-HOME full readiness run printed 23 passed (23), exit 0. | Met | - |
 | AC-025 | O-7 | REQ-007 | Given `spec.md` REQ-007, the USER-GUIDE section 13 and AC-022, When they are read, Then the `--bot` sentence states an unknown id is a usage refusal when `bots/` can be read while an unreadable `bots/` root reports the requested id with the `bots-unreadable` definition gap and exits 1 | `rg -n "an unknown id is a usage refusal when" spec.md` prints the REQ-007 line. Observed 2026-12-16: exit 0, one matching REQ-007 line; the USER-GUIDE already carries the same qualification. | Met | - |
+| AC-026 | F-012 | REQ-007 | Given an unreadable `bots/config.json` naming a custom `stateRoot`, When `bots status --ready` and `--json` run with a pinned `SKILLED_BOTS_STATE_ROOT` and resolvable identity against approvals under the configured root, Then they exit 1 and every bot reports `approval-check-unreadable` with `EACCES`; When no state root is pinned and an approval exists only in the default root, Then plain prints only the host `config-unreadable` line with fix `make bots/config.json readable`, JSON has `bots: []` and one host gap, and the exit is 1 | `(cd $R && npx vitest run --no-coverage tests/readiness.vitest.ts -t "state root is pinned\|no pinned state root")` prints 0 failed. Observed 2026-12-16: exit 0, 2 passed and 24 skipped (26), 0 failed. | Met | - |
+| AC-027 | F-013 | REQ-007 | Given a readable `bots/` folder with `known-bot`, an unreadable `bots/config.json` and an unresolvable identity, When `bots status --ready --bot nosuch` and `bots status --ready --json --bot nosuch` run, Then plain prints `bots: no bot named nosuch` on stderr and JSON prints `{"version":1,"ok":false,"refusal":"usage","detail":"no bot named <value>"}`, both with exit 2 and no host gap output | `(cd $R && npx vitest run --no-coverage tests/readiness.vitest.ts -t "unresolvable identity")` prints 0 failed. Observed 2026-12-16: exit 0, 2 passed and 24 skipped (26), 0 failed. | Met | - |
 
 ### Status values
 
@@ -103,5 +105,5 @@ waiver is treated as an unmet criterion rather than as a pass.
 
 **Closeable:** Yes
 
-Every row is `Met`; each row's Verification cell carries the observed command result from the final tree, including AC-012 through AC-025 for review findings F-001 through F-011 and observations O-1/O-2/O-3/O-7/O-8, and each readiness case ran with a throwaway `HOME` and `SKILLED_BOTS_STATE_ROOT` under `$TMPDIR`. The targeted eight named files each passed in the final round 3 run (readiness 23, cli-golden-output 1, delivery 36, setup-steps 20, status 54, command-assets 11, cli-setup 21, hub-routing 4; 170 tests total, 0 failed, exit 0), typecheck exited 0, and `validate.sh --strict` printed `RESULT: PASSED`.
+Every row is `Met`; each row's Verification cell carries the observed command result from the final tree, including AC-012 through AC-027 for review findings F-001 through F-013 and observations O-1/O-2/O-3/O-7/O-8, and each readiness case ran with a throwaway `HOME` and `SKILLED_BOTS_STATE_ROOT` under `$TMPDIR`. The targeted eight named files each passed in the final round 4 run (readiness 26, cli-golden-output 1, delivery 36, setup-steps 20, status 54, command-assets 11, cli-setup 21, hub-routing 4; 173 tests total, 0 failed, exit 0), typecheck exited 0, and `validate.sh --strict` printed `RESULT: PASSED`.
 <!-- /ANCHOR:closure -->

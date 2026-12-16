@@ -4241,6 +4241,32 @@ async function refreshVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
   return 0;
 }
 
+/**
+ * Whether one bot definition sits in a checkout: 'present' when bots/<id>/BOT.md is a file,
+ * 'absent' when bots/ can be listed and no such file exists, and 'unknown' when bots/ cannot
+ * be listed, so an unreadable root never turns into a missing-bot refusal.
+ */
+function botDefinitionPresence(checkoutRoot, botId) {
+  const { readdirSync, statSync } = require('node:fs');
+  const botsDir = path.join(checkoutRoot, 'bots');
+  let names;
+  try {
+    names = readdirSync(botsDir);
+  } catch (error) {
+    const code = error && error.code;
+    if (code === 'ENOENT' || code === 'ENOTDIR') return 'absent';
+    return 'unknown';
+  }
+  if (!names.includes(botId)) return 'absent';
+  try {
+    return statSync(path.join(botsDir, botId, 'BOT.md')).isFile() ? 'present' : 'absent';
+  } catch (error) {
+    const code = error && error.code;
+    if (code === 'ENOENT' || code === 'ENOTDIR') return 'absent';
+    return 'unknown';
+  }
+}
+
 // The status modules are loaded here and nowhere else, so a native SQLite binding
 // that fails to load can only break status, never a kill switch such as disable.
 async function statusVerb(rt, parsed, checkoutRoot, resolveEnv, io = { stdout: process.stdout, stderr: process.stderr }) {
@@ -4266,13 +4292,13 @@ async function statusVerb(rt, parsed, checkoutRoot, resolveEnv, io = { stdout: p
     writeRefusal(io.stderr, rt, config, options.json === true);
     return rt.runner.EXIT_CODES.refused;
   }
-  const pathConfig = config.ok ? config.value : repoConfig.defaultRepoConfig();
-  // The state root the installed jobs use, resolved under the job's environment like every other verb.
-  const stateRoot = stateRootModule.userStateRoot(pathConfig, resolveEnv);
   if (options.ready === true) {
     const skilledTree = skilledTreeFor(rt, parsed, checkoutRoot);
+    let stateRoot;
     let identity;
     if (config.ok) {
+      // The state root the installed jobs use, resolved under the job's environment like every other verb.
+      stateRoot = stateRootModule.userStateRoot(config.value, resolveEnv);
       const context = rt.runner.resolveBotContext({ checkoutRoot, skilledTree, env: resolveEnv });
       if (!context.ok) {
         writeRefusal(io.stderr, rt, context, options.json === true);
@@ -4280,11 +4306,17 @@ async function statusVerb(rt, parsed, checkoutRoot, resolveEnv, io = { stdout: p
       }
       identity = context.value.identity;
     } else {
+      const pinnedRaw = resolveEnv[PINNED_STATE_ROOT_ENV]?.trim();
+      const pinnedRoot = pinnedRaw !== undefined && pinnedRaw !== '' && path.isAbsolute(pinnedRaw) ? path.resolve(pinnedRaw) : null;
       const identityModule = await runtimeModule('identity');
-      const resolved = identityModule.resolveIdentity({ checkoutRoot, config: pathConfig, env: resolveEnv });
-      if (!resolved.ok) {
-        // Without an identity the per-bot checks cannot read state, so the unreadable config
-        // becomes the report's one host gap instead of refusing the whole command.
+      const resolved = identityModule.resolveIdentity({ checkoutRoot, config: repoConfig.defaultRepoConfig(), env: resolveEnv });
+      if (pinnedRoot === null || !resolved.ok) {
+        if (options.bot !== undefined && botDefinitionPresence(checkoutRoot, options.bot) === 'absent') {
+          return usageExit(`no bot named ${options.bot}`, io.stderr);
+        }
+        // An unreadable config hides the configured state root unless an installed job pins
+        // it, so no state-backed check may fall back to the default root: the config gap is
+        // the whole report.
         const readiness = await runtimeModule('readiness');
         const report = {
           version: 1,
@@ -4300,6 +4332,7 @@ async function statusVerb(rt, parsed, checkoutRoot, resolveEnv, io = { stdout: p
         else for (const line of readiness.formatReadiness(report)) io.stdout.write(`${line}\n`);
         return readiness.readinessExit(report);
       }
+      stateRoot = pinnedRoot;
       identity = resolved.value.identity;
     }
     const readiness = await runtimeModule('readiness');
@@ -4322,6 +4355,7 @@ async function statusVerb(rt, parsed, checkoutRoot, resolveEnv, io = { stdout: p
     }
     return readiness.readinessExit(report);
   }
+  const stateRoot = stateRootModule.userStateRoot(config.value, resolveEnv);
   const input = { stateRoot, env: process.env, includeRetired: options.all === true, readOnly: parsed.readOnly === true };
   const indexFailure = (result) => {
     writeRefusal(io.stderr, rt, result, options.json === true);
