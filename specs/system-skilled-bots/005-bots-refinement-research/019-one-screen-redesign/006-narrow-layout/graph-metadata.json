@@ -44,6 +44,7 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
+      "review/review.md",
       ".skilled/bin/bots.cjs"
     ],
     "entities": [
@@ -81,6 +82,12 @@
         "name": "implementation-summary.md",
         "kind": "doc",
         "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "review.md",
+        "kind": "doc",
+        "path": "review/review.md",
         "source": "derived"
       },
       {
@@ -184,17 +191,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Verification Checklist",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "Below `RULEDSIDEBARFROM` (100 columns) the bots column is hidden, so an 80x24 terminal shows only the page and the operator cannot see which bots need them",
     "created_at": "2026-12-12T16:56:15Z",
-    "last_save_at": "2026-12-12T23:30:55.480Z",
+    "last_save_at": "2026-12-13T09:25:20.216Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -205,13 +206,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:8e8d9c56325f68582fffa8d0123798ff387e53721f07f534c0759ad96ef92552",
+    "source_fingerprint": "sha256:0c2263b17616787772b321f08feb088f8c86e5d86b6cb32f62df9fe1c61048e8",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "6eaf2e51f6d337e1e5702f1095d443f76c3b996c0eb72ea4dd4fefdb1be5bf62",
       "plan.md": "235b34a3753f9f0153f92f49d8c0ced8e3acc19bdf110e2a76e81de53e674afe",
-      "tasks.md": "673ebbfe9fd65376f04fd10e7a9b2da058316362b4f954ee0d970645a5dab77c",
-      "implementation-summary.md": "40a2d6a1c4a818a478f79db0cf3f593fe86daca87da0f5a5795a3cff8062860e"
+      "tasks.md": "4af9dcca791c292a69976c706d6fefa0c1f396d7001ec19b4fc2c6f8b1859dce",
+      "implementation-summary.md": "edda2e791f14d31c2a7f3684c0a1bc4a6139bbf06724ad552a0b677737eee5a5"
     },
     "last_active_at": null
   }

@@ -9,13 +9,14 @@
 //! there and a line the operator just sent must draw before any read returns. The `show` read adds
 //! what the transcript does not hold: the schedule, the runs and the questions. A reply and the run
 //! that wrote it share a run id, so that run folds into the reply rather than drawing twice, and a
-//! parked-question message folds into the question's card.
+//! parked-question message folds into the question's card. The questions that can no longer be
+//! answered fold into one group that says how many there are, opened on demand.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
 // ───────────────────────────────────────────────────────────────────
 
-use std::collections::{BTreeMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 
 use crate::ids::EpochMs;
 use crate::model::TimelinePayload;
@@ -47,6 +48,9 @@ pub struct Timelines {
     pub in_flight: bool,
     /// The bot the newest fetch asked for.
     pub asked: Option<String>,
+    /// The bots whose page shows its expired questions one by one, which otherwise fold into one
+    /// group line.
+    pub expired_open: BTreeSet<String>,
 }
 
 /// One entry of the shown bot's page, in the order the page draws them.
@@ -58,6 +62,9 @@ pub enum PageItem {
     Run(RunEntry),
     /// One question, drawn as a read-only card.
     Card(ItemEntry),
+    /// The page's questions that can no longer be answered, drawn as one group line with their
+    /// count. While the group is open its questions follow it as cards.
+    Expired(Vec<ItemEntry>),
 }
 
 /// What the page says about a source that did not read.
@@ -165,7 +172,9 @@ pub fn page_items(state: &State) -> Vec<PageItem> {
         .filter_map(|message| message.run_id.as_deref())
         .collect();
     let sending = state.chat_view.sending_to_chosen().is_some();
+    let held = held_card(state);
     let mut extras: Vec<(EpochMs, u8, PageItem)> = Vec::new();
+    let mut expired: Vec<ItemEntry> = Vec::new();
     for entry in entries {
         match entry {
             TimelineEntry::Run(run) => {
@@ -179,23 +188,45 @@ pub fn page_items(state: &State) -> Vec<PageItem> {
             }
             // An item answered from this screen leaves the page at once, since the receipt line
             // already says what was decided, even before the next read drops it.
-            TimelineEntry::Item(item)
-                if item.state == ItemState::Open
-                    && !state.answered.iter().any(|mark| mark.id == item.id) =>
-            {
-                extras.push((sort_key(&item.at), 1, PageItem::Card(item.clone())));
+            TimelineEntry::Item(item) if !state.answered.iter().any(|mark| mark.id == item.id) => {
+                // A question past its time takes no answer, so it folds into the one group, unless
+                // the cursor is on its card, which keeps drawing where the operator is.
+                let held_here = held.as_ref().is_some_and(|card| card.id == item.id);
+                if !held_here && item_expired(state, item) {
+                    expired.push(item.clone());
+                } else if item.state == ItemState::Open {
+                    extras.push((sort_key(&item.at), 1, PageItem::Card(item.clone())));
+                }
             }
             _ => {}
         }
     }
     // The card the cursor is on stays on the page whatever a read says of it, so the card can
     // say it expired or was answered elsewhere rather than vanish under the operator's keys.
-    if let Some(card) = held_card(state) {
+    if let Some(card) = held {
         if !extras
             .iter()
             .any(|(_, _, item)| matches!(item, PageItem::Card(open) if open.id == card.id))
         {
             extras.push((sort_key(&card.at), 1, PageItem::Card(card)));
+        }
+    }
+    let folded: Vec<String> = expired.iter().map(|item| item.id.0.clone()).collect();
+    if let Some(newest) = expired.iter().map(|item| sort_key(&item.at)).max() {
+        // The group stands where its newest question was asked, and an open group's cards follow
+        // it in the order they were asked; the stable sort keeps them together under it.
+        let open = state
+            .chat_view
+            .bot
+            .as_ref()
+            .is_some_and(|bot| state.timelines.expired_open.contains(&bot.0));
+        let cards: Vec<ItemEntry> = match open {
+            true => expired.clone(),
+            false => Vec::new(),
+        };
+        extras.push((newest, 1, PageItem::Expired(expired)));
+        for card in cards {
+            extras.push((newest, 1, PageItem::Card(card)));
         }
     }
     // A stable sort keeps the read's own order among entries of one instant and one kind.
@@ -206,6 +237,7 @@ pub fn page_items(state: &State) -> Vec<PageItem> {
             PageItem::Card(card) => Some(card.id.0.as_str()),
             _ => None,
         })
+        .chain(folded.iter().map(String::as_str))
         .collect();
     let mut items = Vec::with_capacity(messages.len() + extras.len());
     let mut pending = extras.iter().peekable();
@@ -221,6 +253,16 @@ pub fn page_items(state: &State) -> Vec<PageItem> {
     }
     items.extend(pending.map(|(_, _, extra)| extra.clone()));
     items
+}
+
+/// Whether a question can no longer be answered: the read says it expired, or it is still open
+/// and its time has run out on the screen's clock.
+fn item_expired(state: &State, item: &ItemEntry) -> bool {
+    match item.state {
+        ItemState::Expired => true,
+        ItemState::Open => parse_utc(&item.expires_at).is_some_and(|until| until <= state.now),
+        _ => false,
+    }
 }
 
 /// The question the open prompt answers on the shown bot's card, as the prompt captured it.
@@ -257,6 +299,10 @@ pub fn page_item_at(state: &State, item: &PageItem) -> Option<EpochMs> {
         PageItem::Message(index) => &state.chat.rows.messages.get(*index)?.at,
         PageItem::Run(run) => &run.at,
         PageItem::Card(card) => &card.at,
+        // The group dates itself by its newest question, where it stands on the page.
+        PageItem::Expired(items) => {
+            return items.iter().filter_map(|item| parse_utc(&item.at)).max();
+        }
     };
     parse_utc(at)
 }
@@ -264,6 +310,13 @@ pub fn page_item_at(state: &State, item: &PageItem) -> Option<EpochMs> {
 /// The day an instant falls on, counted in whole UTC days since the epoch.
 pub fn utc_day(at: EpochMs) -> i64 {
     at.div_euclid(86_400_000)
+}
+
+/// The day number of an instant in the operator's own zone, read through the offset the state
+/// holds at that instant, so "today" turns at the operator's midnight rather than at UTC's.
+pub fn local_day(state: &State, at: EpochMs) -> i64 {
+    let offset = (state.local_offset)(at).saturating_mul(1_000);
+    utc_day(at.saturating_add(offset))
 }
 
 // ───────────────────────────────────────────────────────────────────

@@ -1,0 +1,15 @@
+Return-Path: <ops@example.com>
+Authentication-Results: relay.attacker.test; dkim=pass header.d=example.com header.s=sel1; dmarc=pass header.from=example.com
+Received: from relay.attacker.test (relay.attacker.test [203.0.113.67])
+	by mx.example.net with ESMTP id ghi789
+	for <bots@example.net>; Sun, 13 Dec 2026 10:02:00 +0000
+From: Ops <ops@example.com>
+To: bots@example.net
+Subject: Re: Skilled bot ops [bots-{{TOKEN}}]
+Date: Sun, 13 Dec 2026 10:02:00 +0000
+Message-ID: <reply-wrong-authserv@attacker.test>
+In-Reply-To: {{IN_REPLY_TO}}
+MIME-Version: 1.0
+Content-Type: text/plain; charset=us-ascii
+
+2

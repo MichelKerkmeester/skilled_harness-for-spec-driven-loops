@@ -65,6 +65,8 @@ Two parties decide today whether to ask the spec-folder question: the hook, whic
 **We chose**: the model asks the spec-folder question only when a spec-gate notice or a denied write reaches it, and asks once before the first write only where no spec-gate hook is live.
 
 **How it works**: the Gate 3 section drops the instruction to self-evaluate before every tool call and states the hook-owned contract in a few lines. The classifier, the stored answer and the once-per-session delivery marker already exist in `spec-gate-core.mjs`, so the hook needs no change for this decision.
+
+**Amended for new work**: "never ask on a quiet turn" also stopped the re-ask when new work starts mid-session, because the hook stays quiet once a session is bound and no code detects a new task. The model now asks once more when new work falls outside the bound packet's scope, judged by meaning and `quick-reference.md` §8, and a full spec path in the reply rebinds a session whatever bound it. Re-opening the gate on every write prompt was rejected: nearly every follow-up carries a write word, which would bring the constant asking back.
 <!-- /ANCHOR:adr-001-decision -->
 
 ---
@@ -436,6 +438,24 @@ AGENTS.md §6 exempts only "a trivial fix of a few characters in one file", so a
 | Q008 | Recorded automatically: Merge locally (Recommended) | The automatic capture of the answer recorded by hand as Q005; same decision | None | `tasks.md` |
 | Q009 | Recorded automatically: Keep, amend checklist (Recommended) | The automatic capture of the answer recorded by hand as Q006; same decision | None | `tasks.md` |
 | Q010 | Run the 3-iteration Opus medium deep review as one headless `claude -p` session with bypassPermissions | The loop's state scripts need Bash, which a `-p` session only gets under bypassPermissions, and a headless run keeps the orchestrating session light | None | `implementation-summary.md` |
+| Q012 | Restore the re-ask on new work with the AGENTS.md wording plus a hook rebind from any satisfied or skipped session | The model judges new work by meaning, and the hook must record the new answer or the session and worktree binding stay on the old packet | None | REQ-009, REQ-006 |
+| Q013 | Make the new-work fix in a new numbered worktree | Same isolation as the deep-review round | None | `tasks.md` |
+| Q014 | Record the new-work fix in packet 002 | The regression comes from this packet's Gate 3 rewrite and ADR-001 | None | `tasks.md` |
+| Q015 | A rebind in a linked worktree rewrites the shared binding: the latest answer wins for new sessions | The most recent answer is the best default, and new sessions announce it with say otherwise; running sessions keep their own binding | None | REQ-009 |
+| Q011 | Recorded automatically: Yes, sync it (Recommended) | The private `~/.claude/CLAUDE.md` should carry the same shortened Gate 3 text as AGENTS.md; it was already byte-identical after the merge, so no copy was needed | None | `implementation-summary.md` |
+| Q018 | Wire question-tool answers into the spec gate on every runtime with a question tool | Answers given through a question tool never reached the prompt hook, so neither the first answer nor a re-ask could bind | None | REQ-010 |
+| Q019 | Make the question-tool fix in a new numbered worktree, merged locally after a clean re-review | Same isolation as the earlier rounds | None | `tasks.md` |
+| Q020 | Recorded automatically: All runtimes with a question tool | The automatic capture of the answer recorded by hand as Q018; same decision | None | REQ-010 |
+| Q021 | Recorded automatically: Run round 3 (Recommended) | The automatic capture of the operator's choice to run a third Opus medium re-review after round 2's count rose | None | REQ-010 |
+| Q022 | After round 3's fixes and docs, run round 4 as the last re-review, then merge locally if clean | Round 3 changed the answer rule's design, so one independent check is due; the cap stays at four rounds | None | `tasks.md` |
+| Q023 | Recorded automatically: Then run round 4 (Recommended) | The automatic capture of the answer recorded by hand as Q022; same decision | None | `tasks.md` |
+| Q016 | Recorded automatically: go for 1  but hwat if multiple sessions work on same branch at same time | The automatic capture of the answer recorded by hand as Q012; its concurrency question led to Q015 | None | REQ-009 |
+| Q017 | Recorded automatically: Yes, latest answer wins (Recommended) | The automatic capture of the answer recorded by hand as Q015; same decision | None | REQ-009 |
+| Q024 | Recorded automatically: Merge locally (Recommended) | Round 4 left three small findings, all fixed with failing-first tests and every suite green, so the work was ready to land | None | `tasks.md` |
+| Q025 | Recorded automatically: Re-pin both (Recommended) | Two registration tests carried counts that were already stale on main; re-pinning them is tracked in its own hook-platform packet | None | `9c7777f4ec5` |
+| Q026 | Recorded automatically: Delete it (Recommended) | The mid-task handoff note described work that was already merged, and an unclaimed note could not be completed or cancelled | None | None |
+| Q027 | Recorded automatically: I mean make sure we dont forget to use session-handover | The operator wants each withdrawn hand-over prepared again so the remaining work reaches a fresh session | None | None |
+| Q028 | Recorded automatically: Stop watch, hand over (Recommended) | The artifact comment watch was the likely background task holding the hop; the unwatch call failed with HTTP 403 and the operator then chose to stay in this session | None | None |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -512,6 +532,219 @@ Answer:
 Headless, bypass (Recommended)
 ```
 
-<!-- /ANCHOR:operator-answers-verbatim -->
+### Q011
+<!-- source: claude:4b281574-38bc-4b4b-92d5-5281c052dbd1:toolu_0171aPEdFJjBF12yYutzojhD:1 -->
 
+Question:
+```text
+AGENTS.md's Gate 3 section changed again (now 14 lines). Should I overwrite your private ~/.claude/CLAUDE.md with the new AGENTS.md after landing, as you approved for the first sync?
+```
+
+Options:
+```text
+Yes, sync it (Recommended)
+No, leave it
+```
+
+Answer:
+```text
+Yes, sync it (Recommended)
+```
+
+### Q016
+<!-- source: claude:4b281574-38bc-4b4b-92d5-5281c052dbd1:toolu_01HLXDv8mftLyxiTAQb6qD9h:0 -->
+
+Question:
+```text
+Restore re-asking when new work starts mid-session: change the AGENTS.md wording so the agent asks once when you start work outside the bound packet (and mirror it in ~/.claude/CLAUDE.md), and let the hook rebind any session to a later full spec-path answer (with tests). Go ahead?
+```
+
+Options:
+```text
+Wording + hook rebind (Recommended)
+Wording only
+Leave as is
+```
+
+Answer:
+```text
+go for 1  but hwat if multiple sessions work on same branch at same time
+```
+
+### Q017
+<!-- source: claude:4b281574-38bc-4b4b-92d5-5281c052dbd1:toolu_01DRqtRWjGt2jzYghWmoXRFp:1 -->
+
+Question:
+```text
+When a session in a linked worktree rebinds to a new packet, should it also rewrite the worktree's shared binding that later new sessions inherit?
+```
+
+Options:
+```text
+Yes, latest answer wins (Recommended)
+No, session only
+```
+
+Answer:
+```text
+Yes, latest answer wins (Recommended)
+```
+
+### Q020
+<!-- source: claude:4b281574-38bc-4b4b-92d5-5281c052dbd1:toolu_015S5M2BUrrT6dtpnCTo6kZM:0 -->
+
+Question:
+```text
+Review finding P1-2: answers given through the question tool (AskUserQuestion and its equivalents) never reach the spec-gate hook, so they never bind or rebind a session; only typed prompts do. This predates today's change. How far should the fix go?
+```
+
+Options:
+```text
+Claude now, others listed (Recommended)
+All runtimes with a question tool
+Prose only
+```
+
+Answer:
+```text
+All runtimes with a question tool
+```
+
+### Q021
+<!-- source: claude:4b281574-38bc-4b4b-92d5-5281c052dbd1:toolu_01EVVQTLWXvQvnCJn6QHTtYq:0 -->
+
+Question:
+```text
+The spec-gate question-tool fix (worktree 683, commit 0c7b1de6bb3) has had two Opus medium re-review rounds: round 1 found 4 issues, round 2 found 5 (mostly caused by round 1's tightening); all are fixed with regression tests and every suite passes. The stop rule I set fired because the count did not fall. What next?
+```
+
+Options:
+```text
+Run round 3 (Recommended)
+Merge now
+Stop here
+```
+
+Answer:
+```text
+Run round 3 (Recommended)
+```
+
+### Q023
+<!-- source: claude:4b281574-38bc-4b4b-92d5-5281c052dbd1:toolu_01Jn8uqtHtsPkjsbiKVAbFqk:0 -->
+
+Question:
+```text
+Re-review round 3 of the spec-gate question-tool change (worktree 683) found 8 issues (up from 4 and 5). I fixed them by requiring answers in the menu's own shape (A-C label with a path, bare path, or D) Skip); the code and tests are done (227/0), and the docs and prose updates plus the commit still remain either way. After that, what should happen?
+```
+
+Options:
+```text
+Then run round 4 (Recommended)
+Then merge
+Then stop
+```
+
+Answer:
+```text
+Then run round 4 (Recommended)
+```
+
+### Q024
+<!-- source: claude:4b281574-38bc-4b4b-92d5-5281c052dbd1:toolu_0112t8fbiRLRZxhfGtbwQ2pd:0 -->
+
+Question:
+```text
+Round 4 (the last) of the spec-gate question-tool review found 3 small issues (down from 8), now fixed in worktree 683 as 843c439e3c8: tests 227/35/170 pass, validation PASSED, each fix has a test that fails on the old code. Should I merge it into main?
+```
+
+Options:
+```text
+Merge locally (Recommended)
+Leave unmerged
+```
+
+Answer:
+```text
+Merge locally (Recommended)
+```
+
+### Q025
+<!-- source: claude:4b281574-38bc-4b4b-92d5-5281c052dbd1:toolu_01C3cx977oGmn15UNBeyrA62:0 -->
+
+Question:
+```text
+Two registration tests on main fail on stale expected counts (hook-registration-sync.vitest.ts pins 119 bindings, now 124; the advisor settings parity test expects 9 SessionStart entries, now 10). Both failed on main before today's spec-gate work. What should I do with them?
+```
+
+Options:
+```text
+Re-pin both (Recommended)
+Leave them
+```
+
+Answer:
+```text
+Re-pin both (Recommended)
+```
+
+### Q026
+<!-- source: claude:4b281574-38bc-4b4b-92d5-5281c052dbd1:toolu_01C3cx977oGmn15UNBeyrA62:1 -->
+
+Question:
+```text
+The handoff note I wrote mid-task (.skilled/skills/.state/session-handover/handoffs/20261212T163256Z-4b281574-…md) is still marked open, but all its work is done and merged; the helper refuses to complete or cancel an unclaimed note. What should I do with it?
+```
+
+Options:
+```text
+Delete it (Recommended)
+Keep it
+```
+
+Answer:
+```text
+Delete it (Recommended)
+```
+
+### Q027
+<!-- source: claude:4b281574-38bc-4b4b-92d5-5281c052dbd1:toolu_01LYMrZEzCZN8TJrcjQoWxaD:0 -->
+
+Question:
+```text
+"Use in session handover": what should I do?
+```
+
+Options:
+```text
+Note tells next session (Recommended)
+Change the handover hook
+Hand over right now
+```
+
+Answer:
+```text
+I mean make sure we dont forget to use session-handover
+```
+
+### Q028
+<!-- source: claude:4b281574-38bc-4b4b-92d5-5281c052dbd1:toolu_016cjyzHxPeHyLMw71AqtsCT:0 -->
+
+Question:
+```text
+The session handover keeps waiting on "1 background task", most likely the comment watch on the before/after artifact page I published today. Stop that watch so the hop can go ahead?
+```
+
+Options:
+```text
+Stop watch, hand over (Recommended)
+Keep watch, stay here
+```
+
+Answer:
+```text
+Stop watch, hand over (Recommended)
+```
+
+<!-- /ANCHOR:operator-answers-verbatim -->
 ---

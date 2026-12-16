@@ -1,0 +1,32 @@
+Delivered-To: bots@example.net
+Received: by 2002:a05:6000:1a8e:b0:33e:aaaa:bbbb with SMTP id f14csp123456wrx;
+        Sun, 13 Dec 2026 02:00:01 -0800 (PST)
+ARC-Authentication-Results: i=1; mx.google.com;
+       dkim=pass header.i=@example.com header.s=20230601 header.b=AbCdEf12;
+       spf=pass (google.com: domain of ops@example.com designates 192.0.2.10 as permitted sender) smtp.mailfrom=ops@example.com;
+       dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=example.com
+Return-Path: <ops@example.com>
+Received: from mail.example.com (mail.example.com. [192.0.2.10])
+        by mx.google.com with SMTPS id a1b2c3
+        for <bots@example.net>;
+        Sun, 13 Dec 2026 02:00:01 -0800 (PST)
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@example.com header.s=20230601 header.b=AbCdEf12;
+       spf=pass (google.com: domain of ops@example.com designates 192.0.2.10 as permitted sender) smtp.mailfrom=ops@example.com;
+       dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=example.com
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=example.com; s=20230601;
+        h=to:subject:message-id:date:from:in-reply-to:references:mime-version; bh=fixturebodyhash=; b=fixturesignature=
+From: Ops <ops@example.com>
+To: bots@example.net
+Subject: Re: Skilled bot ops [bots-{{TOKEN}}]
+Date: Sun, 13 Dec 2026 10:00:01 +0000
+Message-ID: <reply-gmail@example.com>
+In-Reply-To: {{IN_REPLY_TO}}
+References: {{IN_REPLY_TO}}
+MIME-Version: 1.0
+Content-Type: text/plain; charset="UTF-8"
+
+2
+
+On Sun, 13 Dec 2026 at 09:58, <bots@example.net> wrote:
+> Prompt reference, keep it in the reply: bots-{{TOKEN}}

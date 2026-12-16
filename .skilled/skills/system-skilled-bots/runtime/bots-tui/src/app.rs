@@ -377,6 +377,9 @@ impl<'t, B: Backend> App<'t, B> {
                 | Effect::Verb { .. }
                 | Effect::ListConversations { .. }
                 | Effect::FetchShow { .. }
+                | Effect::FetchGrants { .. }
+                | Effect::RevokeGrant { .. }
+                | Effect::FetchRun { .. }
                 | Effect::RenameConversation { .. } => {
                     if let Some(worker) = &self.worker {
                         worker.submit(&effect);

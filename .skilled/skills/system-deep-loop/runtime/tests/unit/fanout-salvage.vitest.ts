@@ -12,10 +12,13 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { uniqueNamespace, cleanupNamespace } from '../helpers/spawn-cjs';
 
 const require = createRequire(import.meta.url);
-const { runSalvageSweep, extractTextFromOpencodeJson } = require('../../scripts/fanout-salvage.cjs') as {
-  runSalvageSweep: (lineageDir: string, loopType: 'research' | 'review', savedStdout: string) => { salvaged: number; failed: number };
-  extractTextFromOpencodeJson: (stdout: string | null) => string | null;
-};
+const { runSalvageSweep, extractTextFromOpencodeJson, readTimedToolEvents, readPathsFromToolEvent } =
+  require('../../scripts/fanout-salvage.cjs') as {
+    runSalvageSweep: (lineageDir: string, loopType: 'research' | 'review', savedStdout: string) => { salvaged: number; failed: number };
+    extractTextFromOpencodeJson: (stdout: string | null) => string | null;
+    readTimedToolEvents: (log: string) => Array<{ atMs: number; tool: string; input: Record<string, unknown> }> | null;
+    readPathsFromToolEvent: (event: { tool: string; input: Record<string, unknown> }) => string[];
+  };
 
 const tempDirs: string[] = [];
 
@@ -94,6 +97,58 @@ describe('extractTextFromOpencodeJson', () => {
       JSON.stringify({ type: 'text', part: { text: 'recovered content here' } }),
     ].join('\n');
     expect(extractTextFromOpencodeJson(lines)).toBe('recovered content here');
+  });
+});
+
+describe('readPathsFromToolEvent', () => {
+  const T0 = Date.parse('2026-11-20T10:00:00.000Z');
+
+  it('reads the path an opencode json read call names', () => {
+    const log = JSON.stringify({
+      type: 'tool_use',
+      timestamp: T0 + 500,
+      sessionID: 'ses_fixture',
+      part: {
+        type: 'tool',
+        tool: 'read',
+        state: { status: 'completed', input: { filePath: 'runtime/scripts/fanout-salvage.cjs' }, time: { start: T0, end: T0 + 500 } },
+      },
+    });
+
+    const events = readTimedToolEvents(log);
+    expect(events).not.toBeNull();
+    expect((events as Array<{ tool: string; input: Record<string, unknown> }>).map(readPathsFromToolEvent)).toEqual([
+      ['runtime/scripts/fanout-salvage.cjs'],
+    ]);
+  });
+
+  it('reads the path a claude stream-json read call names', () => {
+    const log = JSON.stringify({
+      type: 'assistant',
+      session_id: 'session-fixture',
+      timestamp: new Date(T0 + 500).toISOString(),
+      message: {
+        role: 'assistant',
+        content: [{ type: 'tool_use', id: 'toolu_1', name: 'Read', input: { file_path: 'specs/target/spec.md' } }],
+      },
+    });
+
+    const events = readTimedToolEvents(log);
+    expect(events).not.toBeNull();
+    expect((events as Array<{ tool: string; input: Record<string, unknown> }>).map(readPathsFromToolEvent)).toEqual([
+      ['specs/target/spec.md'],
+    ]);
+  });
+
+  it('reads every path key an input carries', () => {
+    expect(
+      readPathsFromToolEvent({ tool: 'read', input: { file_path: 'a.ts', filePath: 'b.ts', path: 'c.ts' } }),
+    ).toEqual(['a.ts', 'b.ts', 'c.ts']);
+  });
+
+  it('returns an empty array when the call names no path', () => {
+    expect(readPathsFromToolEvent({ tool: 'bash', input: { command: 'rg -n "seal" runtime' } })).toEqual([]);
+    expect(readPathsFromToolEvent({ tool: 'read', input: {} })).toEqual([]);
   });
 });
 

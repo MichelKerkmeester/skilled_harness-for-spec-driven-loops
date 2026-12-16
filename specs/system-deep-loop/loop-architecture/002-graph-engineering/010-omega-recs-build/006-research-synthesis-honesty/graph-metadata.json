@@ -1,0 +1,234 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/006-research-synthesis-honesty",
+  "spec_folder": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/006-research-synthesis-honesty",
+  "parent_id": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "research synthesis honesty",
+      "phase 6 research synthesis honesty",
+      "verifier independence telemetry",
+      "supported claims and non-claims",
+      "sources already read index",
+      "research synthesis honesty plan",
+      "verifier independence telemetry plan",
+      "claim sections closeout plan",
+      "source read index plan",
+      "research synthesis honesty tasks",
+      "verifier independence tasks",
+      "source read index tasks"
+    ],
+    "key_topics": [
+      "research",
+      "synthesis",
+      "honesty",
+      "phase",
+      "verifier",
+      "independence",
+      "telemetry",
+      "supported",
+      "claims",
+      "non-claims",
+      "sources",
+      "already"
+    ],
+    "importance_tier": "important",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-deep-loop/deep-research/scripts/reduce-state.cjs",
+      "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/research.md",
+      ".skilled/commands/deep/assets/deep-research.yaml",
+      ".skilled/commands/deep/assets/deep-review.yaml",
+      ".skilled/skills/system-deep-loop/deep-research/references/protocol/loop-protocol.md",
+      ".skilled/skills/system-deep-loop/deep-research/assets/prompt-pack-iteration.md.tmpl",
+      ".skilled/skills/system-deep-loop/deep-research/references/convergence/convergence-signals.md",
+      ".skilled/skills/system-deep-loop/deep-review/references/convergence/convergence.md",
+      ".skilled/skills/system-deep-loop/deep-research/references/state/state-reducer-registry.md",
+      ".skilled/skills/system-deep-loop/deep-research/references/state/state-outputs.md",
+      ".skilled/skills/system-deep-loop/deep-research/feature-catalog/loop-lifecycle/synthesis.md",
+      ".skilled/commands/deep/assets/compiled/deep-research.contract.markdown",
+      ".skilled/commands/deep/assets/compiled/deep-review.contract.markdown"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "reduce-state.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/deep-research/scripts/reduce-state.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "deep-research.yaml",
+        "kind": "config",
+        "path": ".skilled/commands/deep/assets/deep-research.yaml",
+        "source": "derived"
+      },
+      {
+        "name": "deep-review.yaml",
+        "kind": "config",
+        "path": ".skilled/commands/deep/assets/deep-review.yaml",
+        "source": "derived"
+      },
+      {
+        "name": "loop-protocol.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/deep-research/references/protocol/loop-protocol.md",
+        "source": "derived"
+      },
+      {
+        "name": "prompt-pack-iteration.md.tmpl",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/deep-research/assets/prompt-pack-iteration.md.tmpl",
+        "source": "derived"
+      },
+      {
+        "name": "convergence-signals.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/deep-research/references/convergence/convergence-signals.md",
+        "source": "derived"
+      },
+      {
+        "name": "convergence.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/deep-review/references/convergence/convergence.md",
+        "source": "derived"
+      },
+      {
+        "name": "state-reducer-registry.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/deep-research/references/state/state-reducer-registry.md",
+        "source": "derived"
+      },
+      {
+        "name": "state-outputs.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/deep-research/references/state/state-outputs.md",
+        "source": "derived"
+      },
+      {
+        "name": "synthesis.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/deep-research/feature-catalog/loop-lifecycle/synthesis.md",
+        "source": "derived"
+      },
+      {
+        "name": "deep-research.contract.markdown",
+        "kind": "file",
+        "path": ".skilled/commands/deep/assets/compiled/deep-research.contract.markdown",
+        "source": "derived"
+      },
+      {
+        "name": "deep-review.contract.markdown",
+        "kind": "file",
+        "path": ".skilled/commands/deep/assets/compiled/deep-review.contract.markdown",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Build Order",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The research quality guard counts distinct SOURCE nodes per answered question and never asks who confirmed the answer [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/convergence.cjs:1611] [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/convergence.cjs:917]",
+    "created_at": "2026-12-13T06:28:19Z",
+    "last_save_at": "2026-12-13T15:29:54.324Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:c1e97a6c9ff16d7830a26566225523978b682f1a47054d49d7da68abb5cf451c",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "c151a69f6de2f9fa44329cbf7d80e8b4601885d0b37e09a445b0e436b992eaee",
+      "plan.md": "3b809b78ffb85bc4324a6277722ba38878d7fd1c78746b3ef714ccc0e4613ff3",
+      "tasks.md": "fe6c4fb4f6ecf941d8b2e229305bd529c007d37abd21ebcc0fa4a03bae88d3ed",
+      "decision-record.md": "082fc6be6c6a6299c584785f7cbc1441d86039784182656f4f1a0e1afd33bfb8",
+      "implementation-summary.md": "94f06f218bbc378e5e76eb998d631c6593c058ae03b6c23149df1f6d019c0ce5"
+    },
+    "last_active_at": null
+  }
+}

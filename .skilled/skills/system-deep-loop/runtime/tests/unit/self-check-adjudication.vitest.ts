@@ -23,20 +23,32 @@ type GatewayReviewRun = {
   stateLogPath: string;
 };
 
+type ReviewIdentity = {
+  executor: string;
+  model: string;
+};
+
 type ReviewFinding = {
   findingId: string;
   severity: string;
   status: string;
   resolution?: string;
+  checkStatus?: string;
+  producer?: ReviewIdentity;
+  verifier?: ReviewIdentity;
+  verifierRelation?: string;
 };
 
 type ReviewRegistry = {
   openFindings: ReviewFinding[];
   resolvedFindings: ReviewFinding[];
+  abstainedP0?: number;
+  abstainedP1?: number;
 };
 
 type VerdictPayload = {
   verdict: string;
+  active_p0: number;
   active_p1: number;
   active_p2: number;
 };
@@ -80,9 +92,18 @@ function runOpenRow(): Record<string, unknown> {
   };
 }
 
-// One iteration that raised two findings of the same tier, so the two
+// One iteration that raised two findings of the same tier by default, so the two
 // adjudications below are the only thing that can separate them.
-function iterationRow(): Record<string, unknown> {
+function iterationRow(
+  findings: Array<{ id: string; severity: 'P0' | 'P1' | 'P2'; title: string; file: string }> = [
+    { id: 'F001', severity: 'P1', title: 'Unchecked index in parseFoo', file: 'src/foo.ts:10' },
+    { id: 'F002', severity: 'P1', title: 'Missing timeout on fetchBar', file: 'src/bar.ts:20' },
+  ],
+): Record<string, unknown> {
+  const findingsSummary = { P0: 0, P1: 0, P2: 0 };
+  for (const finding of findings) {
+    findingsSummary[finding.severity] += 1;
+  }
   return {
     stem: 'deep_review.iteration_recorded',
     scope: { runId: SESSION_ID, sessionId: SESSION_ID },
@@ -94,19 +115,20 @@ function iterationRow(): Record<string, unknown> {
         mode: 'review',
         status: 'complete',
         focus: 'correctness',
-        findingsCount: 2,
-        findingsSummary: { P0: 0, P1: 2, P2: 0 },
+        findingsCount: findings.length,
+        findingsSummary,
         newFindingsRatio: 1,
-        findingDetails: [
-          { id: 'F001', severity: 'P1', title: 'Unchecked index in parseFoo', file: 'src/foo.ts:10' },
-          { id: 'F002', severity: 'P1', title: 'Missing timeout on fetchBar', file: 'src/bar.ts:20' },
-        ],
+        findingDetails: findings,
       },
     },
   };
 }
 
-function claimAdjudicationRow(findingId: string, finalSeverity: string): Record<string, unknown> {
+function claimAdjudicationRow(
+  findingId: string,
+  finalSeverity: string,
+  selfCheck: Record<string, unknown> = {},
+): Record<string, unknown> {
   return {
     stem: 'deep_review.claim_adjudication',
     scope: { runId: SESSION_ID, sessionId: SESSION_ID },
@@ -121,6 +143,7 @@ function claimAdjudicationRow(findingId: string, finalSeverity: string): Record<
       generation: 1,
       findingId,
       finalSeverity,
+      ...selfCheck,
     },
   };
 }
@@ -233,6 +256,119 @@ describe('self-check adjudication through the append gateway', () => {
       expect(verdictResult.status, `${verdictResult.stdout}\n${verdictResult.stderr}`).toBe(0);
       const verdict = JSON.parse(verdictResult.stdout) as VerdictPayload;
       expect(verdict).toMatchObject({ active_p1: 0, active_p2: 1, verdict: 'PASS' });
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  // A check by a second executor is what turns a claim into a checked one: an
+  // abstained or confirmed reply leaves the finding at its severity and records
+  // who checked it, a stable refutation retires it, and a row written before the
+  // check existed still reduces to the finding it always did.
+  it('keeps an abstained claim at its severity and projects a row with no check', () => {
+    const root = mkdtempSync(join(tmpdir(), 'self-check-adjudication-'));
+    try {
+      const run = createGatewayReviewRun(root);
+      const reviewDir = join(run.runDirectory, 'review');
+      mkdirSync(reviewDir, { recursive: true });
+
+      const openResult = appendEvent(run, 'run-open', runOpenRow());
+      expect(openResult.status, `${openResult.stdout}\n${openResult.stderr}`).toBe(0);
+
+      const iterationResult = appendEvent(run, 'iteration-1', iterationRow([
+        { id: 'F001', severity: 'P0', title: 'Unchecked write in persistFoo', file: 'src/foo.ts:10' },
+        { id: 'F002', severity: 'P1', title: 'Missing timeout on fetchBar', file: 'src/bar.ts:20' },
+        { id: 'F003', severity: 'P1', title: 'Retried write in saveFoo', file: 'src/foo.ts:30' },
+        { id: 'F004', severity: 'P1', title: 'Wide catch in loadBaz', file: 'src/baz.ts:40' },
+      ]));
+      expect(iterationResult.status, `${iterationResult.stdout}\n${iterationResult.stderr}`).toBe(0);
+
+      const identity = {
+        producer: { executor: 'opencode', model: 'gpt-5.5' },
+        verifier: { executor: 'claude', model: 'opus-5' },
+        verifierRelation: 'cross-executor',
+        adjudicationEvidenceId: 'verdict-evidence-1',
+      };
+
+      // The check could not decide the P0, so it stays a P0 and says so.
+      const abstainedP0 = appendEvent(
+        run,
+        'adjudicate-F001',
+        claimAdjudicationRow('F001', 'P0', { ...identity, checkStatus: 'abstained' }),
+      );
+      expect(abstainedP0.status, `${abstainedP0.stdout}\n${abstainedP0.stderr}`).toBe(0);
+
+      // A stable refutation retires the claim as a false positive.
+      const refuted = appendEvent(
+        run,
+        'adjudicate-F002',
+        claimAdjudicationRow('F002', 'none', { ...identity, checkStatus: 'refuted' }),
+      );
+      expect(refuted.status, `${refuted.stdout}\n${refuted.stderr}`).toBe(0);
+
+      const abstainedP1 = appendEvent(
+        run,
+        'adjudicate-F003',
+        claimAdjudicationRow('F003', 'P1', { ...identity, checkStatus: 'abstained' }),
+      );
+      expect(abstainedP1.status, `${abstainedP1.stdout}\n${abstainedP1.stderr}`).toBe(0);
+
+      // A row written before the check existed carries none of the new fields.
+      const unchecked = appendEvent(run, 'adjudicate-F004', claimAdjudicationRow('F004', 'P1'));
+      expect(unchecked.status, `${unchecked.stdout}\n${unchecked.stderr}`).toBe(0);
+
+      writeFileSync(
+        join(reviewDir, 'deep-review-config.json'),
+        JSON.stringify({ maxIterations: 7, reviewTarget: 'self-check-second-opinion' }),
+        'utf8',
+      );
+      const reduceResult = spawnSync(process.execPath, [
+        REDUCER,
+        run.runDirectory,
+        '--artifact-dir', reviewDir,
+      ], {
+        cwd: REPOSITORY_ROOT,
+        encoding: 'utf8',
+      });
+      expect(reduceResult.status, `${reduceResult.stdout}\n${reduceResult.stderr}`).toBe(0);
+
+      const registryPath = join(reviewDir, 'deep-review-findings-registry.json');
+      const registry = JSON.parse(readFileSync(registryPath, 'utf8')) as ReviewRegistry;
+      const active = registry.openFindings.filter((finding) => finding.status === 'active');
+      expect(active.map((finding) => [finding.findingId, finding.severity]))
+        .toEqual([['F001', 'P0'], ['F003', 'P1'], ['F004', 'P1']]);
+
+      expect(active.find((finding) => finding.findingId === 'F001')).toMatchObject({
+        findingId: 'F001',
+        severity: 'P0',
+        checkStatus: 'abstained',
+        producer: { executor: 'opencode', model: 'gpt-5.5' },
+        verifier: { executor: 'claude', model: 'opus-5' },
+        verifierRelation: 'cross-executor',
+      });
+
+      // The row that recorded no check must not gain a status the run never saw.
+      const uncheckedFinding = active.find((finding) => finding.findingId === 'F004');
+      expect(uncheckedFinding?.findingId).toBe('F004');
+      expect(uncheckedFinding).not.toHaveProperty('checkStatus');
+
+      expect(registry.resolvedFindings.map((finding) => [finding.findingId, finding.resolution]))
+        .toEqual([['F002', 'false_positive']]);
+      expect(registry.abstainedP0).toBe(1);
+      expect(registry.abstainedP1).toBe(1);
+
+      const verdictResult = spawnSync(process.execPath, [
+        VERDICT,
+        '--registry-path', registryPath,
+        '--state-log', run.stateLogPath,
+      ], {
+        cwd: REPOSITORY_ROOT,
+        encoding: 'utf8',
+      });
+      expect(verdictResult.status, `${verdictResult.stdout}\n${verdictResult.stderr}`).toBe(0);
+      const verdict = JSON.parse(verdictResult.stdout) as VerdictPayload;
+      // An abstained P0 is still an open P0, so the run still fails.
+      expect(verdict).toMatchObject({ active_p0: 1, active_p1: 2, verdict: 'FAIL' });
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

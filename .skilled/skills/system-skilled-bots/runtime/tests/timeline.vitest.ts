@@ -117,9 +117,14 @@ describe('bots show', () => {
     const withAnswered = JSON.parse(runCli(world, ['show', 'manual-ok', '--json', '--answered']).stdout) as TimelinePayload;
     expect(withAnswered.entries.find((entry) => 'id' in entry && entry.id === closed.id)).toMatchObject({ kind: 'item', state: 'answered', answer: { text: 'merge' } });
 
-    const unknown = runCli(world, ['show', 'nobody', '--json']);
+    // Under --json an unknown bot is a usage error: the usage object on stdout, the typed id masked, no prose.
+    const unknown = runCli(world, ['show', 'tok_ghp_SECRETVALUE123', '--json']);
     expect(unknown.status).toBe(2);
-    expect(unknown.stderr).toBe('bots: no bot named nobody\n');
+    expect(JSON.parse(unknown.stdout)).toEqual({ version: 1, ok: false, refusal: 'usage', detail: 'no bot named <value>' });
+    expect(unknown.stderr).toBe('');
+    const plain = runCli(world, ['show', 'nobody']);
+    expect(plain.status).toBe(2);
+    expect(plain.stderr).toBe('bots: no bot named nobody\n');
     expect(runCli(world, ['show']).status).toBe(2);
   }, 60_000);
 

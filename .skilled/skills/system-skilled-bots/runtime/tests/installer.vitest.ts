@@ -30,6 +30,8 @@ import {
   enableSchedule,
   IDENTITY_CHANGED,
   installSchedule,
+  INTAKE_TUNNEL_ID,
+  INTAKE_TUNNEL_NAME,
   JOB_ENV_DIVERGES,
   jobEnv,
   launchdEnvironment,
@@ -51,7 +53,7 @@ import {
   uninstallSchedule,
 } from '../lib/installer.js';
 import { PINNED_IDENTITY_ENV } from '../lib/identity.js';
-import { FULL_ACCESS_ENV, QUICK_TUNNEL_WARNING, renderBotPlist, renderIntakePlist, SCHEDULED_FIRE_ENV } from '../lib/plist-render.js';
+import { FULL_ACCESS_ENV, QUICK_TUNNEL_WARNING, renderBotPlist, renderIntakePlist, SCHEDULED_FIRE_ENV, TUNNEL_NAME } from '../lib/plist-render.js';
 import { parsePlistXml, renderSystemdUnits } from '../lib/systemd-render.js';
 import { systemdSeams } from '../lib/systemd-seams.js';
 import { lineageCommandBuilder } from '../lib/dispatch.js';
@@ -1971,6 +1973,17 @@ describe('IO-13 a channel listener installs as a kept-alive job', () => {
     expect(readInstallRecord(world.stateRoot, IDENTITY, 'listen:slack')).not.toBeNull();
   });
 
+  it('installs the matrix listener job from the one channel list, running channel listen matrix', () => {
+    const world = installWorld();
+    const label = buildListenLabel(IDENTITY, 'matrix');
+    if (!label.ok) throw new Error(label.reason);
+    const report = mustInstall(world, 'listen:matrix');
+    expect(report.labels).toEqual([label.value]);
+    const args = plistJson(report.plistPaths[0] as string).ProgramArguments as string[];
+    expect(args.slice(2, 5)).toEqual(['channel', 'listen', 'matrix']);
+    expect(readInstallRecord(world.stateRoot, IDENTITY, 'listen:matrix')).toMatchObject({ agent: 'listen', botId: 'listen:matrix' });
+  });
+
   it('refuses a channel no listener job runs and writes no job file', () => {
     const world = installWorld();
     const refused = installSchedule(world.input('listen:terminal'));
@@ -2135,6 +2148,113 @@ describe('CS-08 the listener, daemon and tunnel jobs install as kept-alive jobs'
 
     if (!again.ok) throw new Error(`${again.reason}: ${again.detail ?? ''}`);
     expect(again.value.record.tunnel).toEqual({ kind: 'quick' });
+  });
+
+  it('installs tunnel:intake as the named skilled-bots-intake tunnel to the intake port, and keeps a named port on reinstall', () => {
+    const world = installWorld();
+    const tool = fakeTool('cloudflared');
+    const env = { ...world.env, PATH: dirname(tool) };
+    const installed = mustInstall(world, INTAKE_TUNNEL_ID, { env });
+    const label = buildTunnelLabel(IDENTITY, 'intake');
+    if (!label.ok) throw new Error(label.reason);
+    expect(installed.labels).toEqual([label.value]);
+    expect(installed.hold).toBe('first-install');
+    expect(installed.warnings).toEqual([]);
+    const jobPath = installed.plistPaths[0] as string;
+    const job = plistJson(jobPath);
+    expect(job.ProgramArguments).toEqual([tool, 'tunnel', '--url', 'http://127.0.0.1:47800', 'run', INTAKE_TUNNEL_NAME]);
+    expect(job.KeepAlive).toBe(true);
+    expect(readFileSync(jobPath, 'utf8')).not.toContain('--token');
+    expect(readInstallRecord(world.stateRoot, IDENTITY, INTAKE_TUNNEL_ID)).toMatchObject({
+      agent: 'tunnel',
+      botId: INTAKE_TUNNEL_ID,
+      tunnel: { kind: 'named', name: INTAKE_TUNNEL_NAME },
+      port: 47800,
+      executor: { kind: 'cloudflared', path: tool },
+    });
+
+    mustInstall(world, INTAKE_TUNNEL_ID, { env, port: 48123 });
+    const again = mustInstall(world, INTAKE_TUNNEL_ID, { env });
+    expect(plistJson(again.plistPaths[0] as string).ProgramArguments).toEqual([tool, 'tunnel', '--url', 'http://127.0.0.1:48123', 'run', INTAKE_TUNNEL_NAME]);
+    // The tunnel sends to the intake's port and binds none, so the intake installs beside it on the same port.
+    expect(installSchedule(world.input('intake:github', { port: 48123 })).ok).toBe(true);
+  });
+
+  it('refuses a quick intake tunnel, a port another service holds and a missing cloudflared, and writes no job file', () => {
+    const world = installWorld();
+    const tool = fakeTool('cloudflared');
+
+    const quick = installSchedule(world.input(INTAKE_TUNNEL_ID, { toolPath: tool, tunnel: { kind: 'quick' } }));
+    expect(quick).toMatchObject({ ok: false, reason: 'tunnel-kind-invalid' });
+    expect(!quick.ok && quick.detail).toContain('new hostname on every start');
+    // 8787 is the WhatsApp listener's, and a tunnel pointed there would publish it.
+    expect(installSchedule(world.input(INTAKE_TUNNEL_ID, { toolPath: tool, port: 8787 }))).toMatchObject({ ok: false, reason: 'intake-port-taken' });
+    const missing = installSchedule(world.input(INTAKE_TUNNEL_ID, { env: { ...world.env, PATH: tempDir('bots-bin-') } }));
+    expect(missing).toMatchObject({ ok: false, reason: 'tool-path-invalid' });
+    expect(!missing.ok && missing.detail).toContain('install cloudflared');
+    // The WhatsApp tunnel still takes no port.
+    expect(installSchedule(world.input('tunnel:whatsapp', { toolPath: tool, tunnel: { kind: 'quick' }, port: 48000 }))).toMatchObject({ ok: false, reason: 'intake-port-invalid' });
+
+    const written = existsSync(world.agentsDir) ? readdirSync(world.agentsDir) : [];
+    expect(written.filter((name) => name.includes('tunnel-'))).toEqual([]);
+    expect(readInstallRecord(world.stateRoot, IDENTITY, INTAKE_TUNNEL_ID)).toBeNull();
+  });
+
+  it('bots schedule install tunnel:intake --tunnel own installs nothing, and --tunnel is refused on any other id or kind', () => {
+    const world = installWorld();
+    const cli = (args: string[]) => spawnSync(process.execPath, [BOTS_CLI, ...args, '--repo', world.checkoutRoot], { cwd: world.checkoutRoot, env: world.env, encoding: 'utf8', timeout: 60_000 });
+
+    const own = cli(['schedule', 'install', INTAKE_TUNNEL_ID, '--tunnel', 'own', '--port', '48123']);
+    expect(own.status, own.stderr).toBe(0);
+    expect(own.stdout).toBe('bots: an own TLS reverse proxy is yours to run: send its webhook host to http://127.0.0.1:48123; no tunnel job was installed\n');
+    expect(readInstallRecord(world.stateRoot, IDENTITY, INTAKE_TUNNEL_ID)).toBeNull();
+
+    const other = cli(['schedule', 'install', 'tunnel:whatsapp', '--tunnel', 'own']);
+    expect(other.status).toBe(2);
+    expect(other.stderr).toContain('--tunnel is taken only by schedule install tunnel:intake');
+    const quick = cli(['schedule', 'install', INTAKE_TUNNEL_ID, '--tunnel', 'quick']);
+    expect(quick.status).toBe(2);
+    expect(quick.stderr).toContain('--tunnel takes named or own for tunnel:intake');
+  }, 60_000);
+
+  it('prints the port the installed intake records when --tunnel own names none', () => {
+    // The reverse proxy is configured from this line, so it must name the port the intake job binds,
+    // not a default nothing listens on.
+    const world = installWorld();
+    const cli = (args: string[]) => spawnSync(process.execPath, [BOTS_CLI, ...args, '--repo', world.checkoutRoot], { cwd: world.checkoutRoot, env: world.env, encoding: 'utf8', timeout: 60_000 });
+    const installed = installSchedule(world.input('intake:github', { port: 48123 }));
+    if (!installed.ok) throw new Error(`${installed.reason}: ${installed.detail ?? ''}`);
+
+    const own = cli(['schedule', 'install', INTAKE_TUNNEL_ID, '--tunnel', 'own']);
+
+    expect(own.status, own.stderr).toBe(0);
+    expect(own.stdout).toBe('bots: an own TLS reverse proxy is yours to run: send its webhook host to http://127.0.0.1:48123; no tunnel job was installed\n');
+  }, 60_000);
+
+  it('refuses a service port for --tunnel own with the same intake-port-taken line and prints no address', () => {
+    // 8787 is the WhatsApp listener's, so a proxy forwarded there would publish that listener.
+    const world = installWorld();
+    const cli = (args: string[]) => spawnSync(process.execPath, [BOTS_CLI, ...args, '--repo', world.checkoutRoot], { cwd: world.checkoutRoot, env: world.env, encoding: 'utf8', timeout: 60_000 });
+
+    const own = cli(['schedule', 'install', INTAKE_TUNNEL_ID, '--tunnel', 'own', '--port', '8787']);
+
+    expect(own.status, own.stdout).toBe(4);
+    expect(own.stderr).toContain('bots: intake-port-taken: port 8787 is held by the WhatsApp listener; pick another with --port; nothing changed');
+    expect(own.stdout).toBe('');
+  }, 60_000);
+
+  it('refuses the WhatsApp tunnel\u2019s name for the intake tunnel, and writes no job file', () => {
+    // Two connectors of one named tunnel split its traffic, so a record that carries the WhatsApp
+    // tunnel's name is refused rather than written as a second job on it.
+    const world = installWorld();
+    const tool = fakeTool('cloudflared');
+
+    const refused = installSchedule(world.input(INTAKE_TUNNEL_ID, { toolPath: tool, tunnel: { kind: 'named', name: TUNNEL_NAME } }));
+
+    expect(refused).toMatchObject({ ok: false, reason: 'tunnel-kind-invalid' });
+    expect(!refused.ok && refused.detail).toContain(`${TUNNEL_NAME} is the WhatsApp tunnel`);
+    expect(existsSync(world.agentsDir) ? readdirSync(world.agentsDir).filter((name) => name.includes('tunnel-')) : []).toEqual([]);
+    expect(readInstallRecord(world.stateRoot, IDENTITY, INTAKE_TUNNEL_ID)).toBeNull();
   });
 
   it('refuses a tunnel with no recorded kind and names setup', () => {

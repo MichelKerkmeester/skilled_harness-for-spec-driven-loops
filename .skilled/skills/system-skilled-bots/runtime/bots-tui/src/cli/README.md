@@ -44,11 +44,11 @@ cli/
 | File | Key items |
 |---|---|
 | `mod.rs` | The five module declarations, the re-exports, `test_dir` with its `TestDir` guard, `test_program` |
-| `argv.rs` | `Program`, `Program::production`, `read_argv`, `answer_argv`, `verb_argv`, `chat_transcript_argv`, `chat_transcript_in_argv`, `chat_list_argv`, `chat_rename_argv`, `chat_send_argv`, `chat_send_in_argv`, `verb`, `rerun_command` |
+| `argv.rs` | `Program`, `Program::production`, `read_argv`, `answer_argv`, `verb_argv`, `chat_transcript_argv`, `chat_transcript_in_argv`, `chat_list_argv`, `chat_rename_argv`, `chat_send_argv`, `chat_send_in_argv`, `grants_list_argv`, `grant_revoke_argv`, `run_show_argv`, `verb`, `rerun_command` |
 | `child.rs` | `Stop`, `ReadOutput`, `CHAT_SEND_COUNT`, `command`, `poll_step`, `wait_for`, `wait_with`, `read_output` |
-| `parse.rs` | `parse_payload`, `parse_transcript`, `parse_transcript_as`, `parse_conversations`, `check_version_for`, `no_payload_for`, `exit_line`, `first_line`, `refusal_name`, `run_helper` |
-| `read.rs` | `RefreshDocument`, `RefreshPart`, `read`, `read_refresh`, `chat_transcript`, `chat_transcript_in`, `chat_list` |
-| `write.rs` | `answer`, `send_verb`, `send_verb_unbounded`, `rename`, `answer_detached`, `send_verb_detached`, `chat_send`, `chat_send_in`, `without_progress`, `cli_line` |
+| `parse.rs` | `parse_payload`, `parse_transcript`, `parse_transcript_as`, `parse_conversations`, `parse_grants`, `parse_run`, `check_version_for`, `no_payload_for`, `exit_line`, `first_line`, `refusal_name`, `run_helper` |
+| `read.rs` | `RefreshDocument`, `RefreshPart`, `read`, `read_refresh`, `chat_transcript`, `chat_transcript_in`, `chat_list`, `grants`, `run_show` |
+| `write.rs` | `answer`, `send_verb`, `send_verb_unbounded`, `rename`, `answer_detached`, `send_verb_detached`, `revoke_grant`, `revoke_detached`, `chat_send`, `chat_send_in`, `without_progress`, `cli_line` |
 
 `mod.rs` holds no call of its own. It declares the five modules and re-exports the calls, and it re-exports `check_version_for`, `exit_line` and `no_payload_for` to the crate so a sibling module can compose the same line.
 

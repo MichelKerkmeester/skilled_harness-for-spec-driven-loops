@@ -134,8 +134,16 @@ export interface BotDefinition {
   postcheck: string | null;
   /** Minutes a run's child may write nothing to its output before the run is ended as stalled. Null means no watchdog. */
   stallMinutes: number | null;
+  /** What a schedule fire past its slot does: run anyway, skip past the grace window, or skip past this many minutes. Absent reads as run. */
+  catchUp: CatchUp;
+  /** How many times in a row the child may report the same tool error before the run is ended as stuck. Null means no judge. */
+  stuckRepeats: number | null;
+  /** MiB the run's stdout log may reach before the run is ended as output-capped. Null means no ceiling. */
+  maxOutputMib: number | null;
   /** Spec folder bound before dispatch. */
   specFolder: string | null;
+  /** Whether a completed run that changed the bound spec folder is checked with validate.sh --strict. Absent reads as false. */
+  specValidate: boolean;
   /** The pull request a completed run's commits are delivered as. Absent for a bot that does not opt in. */
   pullRequest?: PullRequestDelivery;
   /**
@@ -145,6 +153,23 @@ export interface BotDefinition {
   runtimeUndeclared?: true;
   body: string;
 }
+
+/** A cron bot's misfire policy: `run` (the default), `skip` past the grace window, or a lateness limit in minutes. */
+export type CatchUp = 'run' | 'skip' | number;
+
+/** The longest lateness limit `catch_up` takes, in minutes: a week. */
+export const CATCH_UP_MINUTES_MAX = 7 * 24 * 60;
+
+/** The fewest and the most repeats `stuck_repeats` takes. Fewer would end a run on a tool that failed twice and then worked. */
+export const STUCK_REPEATS_MIN = 3;
+export const STUCK_REPEATS_MAX = 50;
+
+/**
+ * The range `max_output_mib` takes, in MiB. A floor of one keeps a mistyped key from ending every
+ * run at once, and the top is the same unit as the 20 MiB read of a finished run's output.
+ */
+export const MAX_OUTPUT_MIB_MIN = 1;
+export const MAX_OUTPUT_MIB_MAX = 1024;
 
 /** Where an opted-in bot's pull request points: the branch a person merges it into. */
 export interface PullRequestDelivery {
@@ -231,7 +256,11 @@ const FRONTMATTER_KEYS = new Set([
   'precheck',
   'postcheck',
   'stall_minutes',
+  'catch_up',
+  'stuck_repeats',
+  'max_output_mib',
   'spec_folder',
+  'spec_validate',
   'deliver',
   'base',
   // The document edition sk-doc stamps on every authored asset, the template
@@ -572,7 +601,7 @@ export function collectDefinition(text: string): DefinitionCheck {
   if (raw.version !== undefined && !(typeof raw.version === 'string' && DOC_VERSION_PATTERN.test(raw.version))) {
     refuse('version-invalid', 'expected X.Y.Z.W');
   }
-  for (const key of ['enabled', 'memory', 'recovery', 'metered', 'gateway', 'retry_timeout', 'cursor']) {
+  for (const key of ['enabled', 'memory', 'recovery', 'metered', 'gateway', 'retry_timeout', 'cursor', 'spec_validate']) {
     if (raw[key] !== undefined && typeof raw[key] !== 'boolean') refuse(`${key}-invalid`, 'expected true or false');
   }
   // The gateway fronts the API-key path of two executors, so routing is a metered choice for one of them.
@@ -602,6 +631,10 @@ export function collectDefinition(text: string): DefinitionCheck {
     const unsafe = specFolderDefect(strings.spec_folder);
     if (unsafe !== null) refuse('spec_folder-invalid', unsafe);
   }
+  // The validator checks the bound folder, so a bot that binds none has nothing to validate.
+  if (raw.spec_validate === true && typeof strings.spec_folder !== 'string') {
+    refuse('spec_validate-needs-spec_folder', 'spec_validate checks the bound spec folder, so it needs spec_folder');
+  }
 
   // The name becomes a file name, a keychain account and an environment key, so only the bot id grammar is safe for all three.
   if (typeof strings.secrets === 'string' && (!BOT_ID_PATTERN.test(strings.secrets) || strings.secrets.length > SECRET_NAME_MAX)) {
@@ -617,6 +650,28 @@ export function collectDefinition(text: string): DefinitionCheck {
     // The watchdog judges a child by what it writes while it works. These kinds print their answer
     // only when they end and report nothing on stderr meanwhile, so a working run would read as stalled.
     refuse('stall_minutes-unsupported', `${runtime.kind} writes nothing until it ends, so a stall cannot be told from work`);
+  }
+
+  const catchUp = take(parseCatchUp(raw.catch_up));
+  // Only a cron fire has a slot to be late for.
+  if (catchUp !== null && catchUp !== 'run' && trigger !== null && trigger.kind !== 'cron') {
+    refuse('catch_up-needs-cron', 'a fire is late only against a cron slot, so the key is read only for a bot whose trigger is a cron start');
+  }
+
+  const stuck = raw.stuck_repeats;
+  if (stuck !== undefined && stuck !== null && (typeof stuck !== 'number' || !Number.isInteger(stuck) || stuck < STUCK_REPEATS_MIN || stuck > STUCK_REPEATS_MAX)) {
+    refuse('stuck_repeats-invalid', `expected a whole number from ${STUCK_REPEATS_MIN} to ${STUCK_REPEATS_MAX}`);
+  } else if (typeof stuck === 'number' && runtime !== null && STALL_UNJUDGED_KINDS.has(runtime.kind)) {
+    // The judge reads the errors a child reports while it works, which these kinds print only when they end.
+    refuse('stuck_repeats-unsupported', `${runtime.kind} writes nothing until it ends, so a repeated error cannot be seen while it runs`);
+  }
+
+  const ceiling = raw.max_output_mib;
+  if (ceiling !== undefined && ceiling !== null && (typeof ceiling !== 'number' || !Number.isInteger(ceiling) || ceiling < MAX_OUTPUT_MIB_MIN || ceiling > MAX_OUTPUT_MIB_MAX)) {
+    refuse('max_output_mib-invalid', `expected a whole number of MiB from ${MAX_OUTPUT_MIB_MIN} to ${MAX_OUTPUT_MIB_MAX}`);
+  } else if (typeof ceiling === 'number' && runtime !== null && STALL_UNJUDGED_KINDS.has(runtime.kind)) {
+    // The ceiling reads the bytes a child writes while it works, and these kinds write only when they end.
+    refuse('max_output_mib-unsupported', `${runtime.kind} writes nothing until it ends, so its output cannot be capped while it runs`);
   }
 
   // The list is shape only here: whether a name resolves is the runner's and the checker's to say.
@@ -654,12 +709,24 @@ export function collectDefinition(text: string): DefinitionCheck {
       precheck: strings.precheck ?? null,
       postcheck: strings.postcheck ?? null,
       stallMinutes: typeof stall === 'number' ? stall : null,
+      catchUp: catchUp ?? 'run',
+      stuckRepeats: typeof stuck === 'number' ? stuck : null,
+      maxOutputMib: typeof ceiling === 'number' ? ceiling : null,
       specFolder: strings.spec_folder ?? null,
+      specValidate: raw.spec_validate === true,
       ...(pullRequest !== null ? { pullRequest } : {}),
       ...(raw.runtime === undefined ? { runtimeUndeclared: true as const } : {}),
       body,
     },
   };
+}
+
+// A stale fire is a choice of the bot's, so the key is off unless it is set: absent and `run` both run every fire.
+function parseCatchUp(value: unknown): Result<CatchUp> {
+  if (value === undefined || value === null || value === 'run') return { ok: true, value: 'run' };
+  if (value === 'skip') return { ok: true, value: 'skip' };
+  if (typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= CATCH_UP_MINUTES_MAX) return { ok: true, value };
+  return { ok: false, reason: 'catch_up-invalid', detail: `expected run, skip or a whole number of minutes from 1 to ${CATCH_UP_MINUTES_MAX}` };
 }
 
 // A pull request is pushed from the run's own branch, which only a worktree run has: a shared run's

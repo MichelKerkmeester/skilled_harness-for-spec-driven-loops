@@ -7,7 +7,7 @@ trigger_phrases:
   - "final research document"
   - "eliminated alternatives table"
   - "close loop state"
-version: 1.14.1.0
+version: 1.14.2.0
 ---
 
 # Synthesis
@@ -25,6 +25,10 @@ Synthesis is the workflow-owned consolidation pass at the end of research. It tu
 The synthesis phase reads every iteration file plus the final strategy state, then writes the canonical `research/research.md` document in the standard 17-section format. This phase owns deduplication and final organization even when progressive synthesis has already been updating the file during earlier iterations.
 
 Negative knowledge is part of the live contract here. Synthesis must consolidate `ruledOut` entries and `Dead Ends` sections into a required `Eliminated Alternatives` table. It also updates the config status to `complete` and appends a `synthesis_complete` event so later tooling can tell the packet has reached terminal synthesis.
+
+Claim honesty is part of the same contract. Synthesis must write `## Supported Claims`, where each claim carries its SOURCE tags and the iterations that hold its evidence, and `## Non-Claims`, which states what the evidence does not show, including what the stop reason does not prove. Both sections sit after `## Divergence Map` and before Open Questions.
+
+When the registry `evidenceIntegrity.contaminatedIterations` list is not empty, `## Non-Claims` names each listed iteration and its declared flags. The closeout checks for both headings and records the invariant code `missing_claim_sections` when either is absent, which stages `synthesis_incomplete` and exits 2.
 
 ---
 

@@ -102,7 +102,7 @@ describe('bots channel', () => {
 
     for (const name of CHANNEL_NAMES) {
       expect(CAPABILITY_MATRIX[name].sendText).toBe(true);
-      expect(CAPABILITY_MATRIX[name].edit).toBe(name === 'slack' || name === 'telegram' || name === 'discord' || name === 'teams');
+      expect(CAPABILITY_MATRIX[name].edit).toBe(name === 'slack' || name === 'telegram' || name === 'discord' || name === 'teams' || name === 'matrix');
       expect(CAPABILITY_MATRIX[name].react).toBe(false);
       // Only the two transports that upload a file declare one; every other channel sends a file part as its link.
       expect(CAPABILITY_MATRIX[name].file).toBe(name === 'slack' || name === 'telegram');
@@ -346,7 +346,7 @@ describe('per-chat send interval', () => {
     expect(CHANNEL_DESCRIPTORS.teams).toMatchObject({ minIntervalMs: 500, groupMinIntervalMs: 500 });
     expect(CHANNEL_DESCRIPTORS.imessage).toMatchObject({ minIntervalMs: 1000, groupMinIntervalMs: 1000 });
     expect(CHANNEL_DESCRIPTORS.sms).toMatchObject({ minIntervalMs: 1000, groupMinIntervalMs: 1000 });
-    for (const name of ['terminal', 'signal', 'whatsapp', 'ntfy', 'discord', 'webpush'] as const) {
+    for (const name of ['terminal', 'signal', 'whatsapp', 'ntfy', 'discord', 'webpush', 'matrix'] as const) {
       expect(CHANNEL_DESCRIPTORS[name]).toMatchObject({ minIntervalMs: 0, groupMinIntervalMs: 0 });
     }
   });
@@ -419,7 +419,7 @@ describe('the channel names come from one list', () => {
     // The one list in the channel module is the only one allowed.
     const files = [...readdirSync(LIB).filter((file) => file.endsWith('.ts')).map((file) => join(LIB, file)), CLI];
     const lists = files.flatMap((file) => channelLists(readFileSync(file, 'utf8')).map((list) => `${file.slice(file.lastIndexOf('/') + 1)}: ${list}`));
-    expect(lists).toEqual(["channel.ts: ['terminal', 'telegram', 'slack', 'signal', 'whatsapp', 'ntfy', 'discord', 'teams', 'webpush', 'imessage', 'sms']"]);
+    expect(lists).toEqual(["channel.ts: ['terminal', 'telegram', 'slack', 'signal', 'whatsapp', 'ntfy', 'discord', 'teams', 'webpush', 'imessage', 'sms', 'email', 'matrix']"]);
   });
 
   it('the drift check sees a list written over several lines and a union type', () => {
@@ -430,7 +430,7 @@ describe('the channel names come from one list', () => {
 });
 
 describe('the channel trust tier', () => {
-  it('declares a tier on every channel descriptor: the chat channels at a and b, send-only ntfy and web push at d, signed-webhook teams at b, iMessage and spoofable sms at e', () => {
+  it('declares a tier on every channel descriptor: the chat channels at a and b, send-only ntfy and web push at d, signed-webhook teams at b, iMessage and spoofable sms at e, email at c, matrix at a', () => {
     for (const name of CHANNEL_NAMES) {
       expect(Object.keys(TIER_VERBS), name).toContain(CHANNEL_DESCRIPTORS[name].tier);
     }
@@ -446,6 +446,8 @@ describe('the channel trust tier', () => {
       webpush: 'd',
       imessage: 'e',
       sms: 'e',
+      email: 'c',
+      matrix: 'a',
     });
   });
 

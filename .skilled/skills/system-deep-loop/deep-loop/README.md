@@ -6,7 +6,7 @@ trigger_phrases:
   - "dynamic loop mode"
   - "bounded verified loop"
   - "/deep:loop"
-version: 1.0.1.0
+version: 1.0.5.0
 ---
 
 # deep-loop
@@ -28,21 +28,21 @@ version: 1.0.1.0
 
 ### What It Does
 
-The `loop` mode builds a bounded work plan in the packet, phase child or goal that owns it. The orchestrator dispatches ready items, verifies outcomes and records each result through `loop.cjs`.
+The `loop` mode builds a bounded work plan in the packet, phase child or goal that owns it. The orchestrator dispatches ready items, and `loop.cjs record --run` verifies and records each result.
 
 ---
 
 ## 2. QUICK START
 
-1. Add one `Loop:` row to the `Decisions` table in the owning `goal.md`.
-2. Create `loop.md` beside `goal.md` using the six columns in [the loop contract](./references/loop-contract.md).
+1. Add one `Loop:` row to the `Decisions` table in the owning `goal.md` with its shape, loop cap and no-progress exit.
+2. Create `loop.md` beside `goal.md` using the six columns in [the loop contract](./references/loop-contract.md). Optionally add `protected: <path>, <path>`, `baseline: skip <id> because <reason>`, `failure cap: <n>` or `final verify: <command>`. Keep each `verify` able to fail, and keep a repaired `new_cmd` equal to the declared `verify`.
 3. Check the packet:
 
 ```bash
 node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs check --packet <packet-dir>
 ```
 
-4. Repeat `next`, assistant dispatch, verification, `record` and `status` until a stop status is returned.
+4. Repeat `next`, assistant dispatch, `record --run` and `status` until a stop status is returned. Run `loop.cjs start --packet <packet-dir> --item <id>` before dispatching an item, so an interrupted unit shows as in flight instead of untouched. `next` baselines a mutating item before offering it. A passing baseline blocks a later `verified` row unless that item has a reasoned skip, and the per-item failure cap ends in `no_progress`. With a `final verify:` line, `next` runs it before `done`. `loop.cjs rollback --packet <packet-dir> --line <n> --reason <text>` reopens a verified row and returns the loop to `continue`.
 
 ---
 
@@ -53,11 +53,28 @@ node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs check --packet 
 | **Setup** | Declare a list, rotation or graph shape, cap and no-progress exit. |
 | **Check** | Validate the goal decision and loop table before work begins. |
 | **Dispatch** | The orchestrator assigns ready items. The script never spawns assistants. |
-| **Verify** | Run each item's `verify` command and inspect the evidence. |
-| **Record** | Append the actual result with `loop.cjs record`. Verified status requires a command and exit 0. |
+| **Verify and record** | `loop.cjs record --run` executes the item's `verify` from the project root under a 120-second timeout. It appends `verified` on exit zero, or `failed` with the observed exit code and a short output tail. |
 | **Status** | Continue on `continue`; stop on `done`, `blocked`, `no_progress` or `capped`. |
 
 The runner returns at most one ready item that mutates files. Read-only ready items may be dispatched together. Keep one mutating writer active per worktree.
+
+### Verification Integrity
+
+`loop.md` can add `protected: <path>, <path>`, `baseline: skip <id> because <reason>` and `failure cap: <n>` lines. Protected paths are relative to the project root and their SHA-256 values are stored under `contract.protected_sha256`. A changed file prints `protected file "<path>" changed since the loop was approved; run rebind to re-approve`.
+
+Before a mutating item is offered, `next` runs its declared `verify` against the untouched state and appends a row with `kind: "baseline"` and `status: "baseline"`. If that verify exits zero, a later success is refused with `verified is refused because the baseline already passed for <unit>`. The skip line opts an item out and requires a reason.
+
+`check` refuses empty or always-true verify commands. A repaired row uses `record --status repaired --old-cmd <command> --reason <text> --new-cmd <command>`, and its `new_cmd` must match the declared `verify`. A mismatch prints `repair verify for <id> differs from loop.md; edit the verify cell in loop.md, then run rebind`.
+
+The failure cap defaults to `3` and counts `failed` rows per item, or per item and area for repeated work. `repaired` rows do not count. Once the cap is reached, `status` reports `stop: "no_progress"` before `blocked`. Further `record` calls print `record is refused while the loop stop is no_progress (<unit> failed <count> times, reaching the failure cap of <cap>)`. The [loop contract](./references/loop-contract.md#integrity-refusal-messages) lists every integrity refusal.
+
+### Verify Review
+
+A mutating `verify` can exit zero without proving the change, so `:auto` asks a second executor before the first mutating item runs. `review-prompt` prints each mutating item's id, evidence bar and verify, the protected paths, the three questions and the exact answer lines. `review` parses the reviewer's own output into one `verify_review` row and never trusts a caller-supplied verdict. The reviewer answers three questions per mutating item: `independent` (the verify does not lean on the work under test), `covers` (it checks what the evidence bar claims) and `fails_on_wrong` (it would fail if the change were wrong).
+
+The verdict is `pass` only when every mutating item appears once with three yes answers. A missing, unknown, duplicate or empty answer records `fail` with the flaw named. In `:auto` a `fail` or `unavailable` verdict stops the run before round one, and the pin runs `rebind --require-review`, which refuses unless the latest `pass` row's `reviewed` digests equal the current contract. A verify swap reviews the edited contract, so a pass authorizes a verify-cell change while every other contract change stays operator-only. In `:confirm` the verdict is shown at the approval gate and the operator decides.
+
+`--no-review` opts out: in `:auto` it skips the review, writes no row and pins with `rebind --no-review`, which records `review_opt_out: true` on the pin row. A verify swap under it still stops with `verify change needs approval`. The row's `output_sha256`, executor and model make the answer auditable, but a review cannot prove the reviewer read the work, only that its answer is on record.
 
 ### Key Files
 
@@ -66,7 +83,7 @@ The runner returns at most one ready item that mutates files. Read-only ready it
 | [`SKILL.md`](./SKILL.md) | Mode workflow and operating rules |
 | [`ROUTER.md`](./ROUTER.md) | Packet-local resource router |
 | [`references/loop-contract.md`](./references/loop-contract.md) | Goal row, table, state and command contract |
-| [`scripts/loop.cjs`](./scripts/loop.cjs) | `check`, `next`, `record` and `status` runner |
+| [`scripts/loop.cjs`](./scripts/loop.cjs) | `check`, `next`, `start`, `record`, `status`, `rollback`, `rebind` and the `review-prompt` and `review` pair |
 
 ---
 
@@ -85,6 +102,8 @@ Use it when the current work needs a small, explicit loop with bounded retries a
 | `check` returns errors | The goal row or table does not match the contract | Fix the named rows and rerun `check` |
 | `next` returns no ready work | Dependencies remain open or a stop status was reached | Run `status` and inspect the reason |
 | `record` rejects the state log | The log belongs to another packet or worktree | Resume from the original packet and checkout |
+| `:auto` stops with a verify review flaw | The reviewer marked a mutating verify as unable to fail | Fix the evidence bar or the verify cell, then run the review again |
+| `rebind --require-review` refuses | No passing review of the current contract | Run `review-prompt`, then `review`, then rebind |
 
 ---
 
@@ -92,17 +111,21 @@ Use it when the current work needs a small, explicit loop with bounded retries a
 
 ### Does the runner dispatch assistants?
 
-No. The orchestrator dispatches the ready items. The runner only checks the plan, selects work, records outcomes and reports status.
+No. The orchestrator dispatches the ready items. The runner checks the plan, selects work, runs the verify it records and reports status.
 
 ### What counts as verified?
 
-The declared verification command ran and returned exit code `0`. The record must include that command and exit status.
+The runner executed the declared verification command and observed exit code `0`. A repaired row's `new_cmd` must match that command. A caller cannot state the outcome, a timeout is recorded as `failed`, and a successful baseline on the untouched state blocks a later `verified` row unless that item has a reasoned `baseline: skip` line.
+
+### Does every run need a reviewer?
+
+Only `:auto` with a mutating item, and only before the pin or a verify swap. `:confirm` shows the verdict and the operator decides, and `--no-review` opts out for the run while recording `review_opt_out: true` on the pin row.
 
 ---
 
 ## 7. VERIFICATION
 
-The packet check prints JSON with `ok: true` for a valid contract. Each verified item must also have a recorded verification command that exited `0`.
+The packet check prints JSON with `ok: true` for a valid contract. Each verified item must also carry the exit code the runner observed and the output tail it kept.
 
 ---
 

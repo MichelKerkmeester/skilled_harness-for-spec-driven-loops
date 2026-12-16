@@ -13,6 +13,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const FIXTURE_DIR = process.env.FAKE_LEG_FIXTURE;
+// Optional stdout text, so a case can prove what happens when a run prints a
+// sealed key's canary: the exposure guard must void the outcome.
+const ECHO = process.env.FAKE_LEG_ECHO;
 
 // The literal marker the SMOKE scenario contract declares.
 process.stdout.write('BENCH-SMOKE-MARKER\n');
@@ -31,5 +34,6 @@ if (process.env.FAKE_LEG_HANG === '1') {
       // best-effort; the runner tolerates a missing artifact
     }
   }
+  if (ECHO) process.stdout.write(ECHO + '\n');
   process.exit(0);
 }

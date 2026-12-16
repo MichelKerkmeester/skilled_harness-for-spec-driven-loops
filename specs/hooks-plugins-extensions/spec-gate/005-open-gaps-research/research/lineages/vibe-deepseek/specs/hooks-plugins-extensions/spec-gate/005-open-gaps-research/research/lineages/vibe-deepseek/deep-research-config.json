@@ -1,0 +1,118 @@
+{
+  "topic": "How to properly fix eight open spec-gate gaps, one ranked fix per gap with the root cause confirmed against the code. Shared code: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs. Recorded state: Known Limitations in specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md (gaps 2, 4, 5, 7, 8), specs/hooks-plugins-extensions/spec-gate/003-quoted-path-self-binding (gap 3), specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter (gap 6), and the decision-capture packet 018-auto-record-bound-packet (gap 1). Gap 1: linked worktrees skip auto-record; when a session moves into a linked worktree the gate state lands there but the Stop hook reads the main checkout, so answers wait for /speckit:save. Gap 2: detection skips deferral runtimes; DSH, OpenCode, Vibe and Pi without a dialog never auto-bind a detected packet, only Claude, Codex, Cursor, Devin and Pi with a dialog do. Gap 3: one real path in a first prompt still binds; a review report about exactly one existing packet binds the session to it. Gap 4: a menu-shaped answer to an unrelated question binds; \"Which spec folder should I validate?\" answered with A) specs/x reads as placement. Gap 5: Cursor binds only from typed replies; no Cursor question tool has been seen returning an answer to a hook. Gap 6: the report filter knows one wrapper; if Claude renames the task-notification block, agent reports reach the gate again, and other runtimes are not covered. Gap 7: POSIX paths only; containment checks append /, so binding fails on Windows paths. Gap 8: two registration tests carry stale counts; they failed on main before this work and still fail. For each gap give the confirmed root cause with file:line, the proper fix (not a symptom patch), its blast radius and callers, the test that would prove it, and a rank by value over risk. Research only, no implementation.",
+  "maxIterations": 5,
+  "minIterations": 3,
+  "convergenceThreshold": 0.05,
+  "antiConvergence": {
+    "minIterations": 3,
+    "convergenceMode": "default",
+    "depthMode": "default",
+    "stopPolicy": "fail-closed",
+    "divergent": {}
+  },
+  "expansiveDepth": {
+    "maxDepth": 3,
+    "maxChildrenPerNode": 6,
+    "budgetSplit": {
+      "depth1": 0.5,
+      "depth2": 0.35,
+      "depth3": 0.15
+    },
+    "maxFrontierNodes": null
+  },
+  "stuckThreshold": 3,
+  "minIdeaObservations": 2,
+  "maxDurationMinutes": 120,
+  "maxToolCallsPerIteration": 24,
+  "maxMinutesPerIteration": 10,
+  "progressiveSynthesis": true,
+  "specFolder": "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research",
+  "resource_map_present": false,
+  "resource_map": {
+    "emit": true
+  },
+  "createdAt": "2026-12-13T12:38:19.000Z",
+  "status": "complete",
+  "executionMode": "auto",
+  "executor": {
+    "kind": "cli-mistral-vibe",
+    "model": "deepseek-flash",
+    "reasoningEffort": null,
+    "serviceTier": null,
+    "sandboxMode": null,
+    "timeoutSeconds": 900
+  },
+  "lineage": {
+    "sessionId": "fanout-vibe-deepseek-1797165407305-qkm9a7",
+    "parentSessionId": null,
+    "lineageMode": "new",
+    "allowedModes": [
+      "new",
+      "resume",
+      "restart",
+      "completed-continue"
+    ],
+    "deferredModes": [
+      "fork"
+    ],
+    "generation": 1,
+    "continuedFromRun": null
+  },
+  "reducer": {
+    "enabled": true,
+    "version": "1.0",
+    "registryFile": "research/findings-registry.json",
+    "dashboardFile": "research/deep-research-dashboard.md",
+    "strategyFile": "research/deep-research-strategy.md",
+    "machineOwnedSections": [
+      "key-questions",
+      "answered-questions",
+      "what-worked",
+      "what-failed",
+      "exhausted-approaches",
+      "ruled-out-directions",
+      "divergence-frontier",
+      "next-focus"
+    ]
+  },
+  "capabilityMatrixPath": ".skilled/skills/system-deep-loop/deep-research/assets/runtime-capabilities.json",
+  "capabilityMatrixDocPath": ".skilled/skills/system-deep-loop/deep-research/references/guides/capability-matrix.md",
+  "runtimeCapabilityResolver": ".skilled/skills/system-deep-loop/deep-research/scripts/runtime-capabilities.cjs",
+  "reducerScriptPath": ".skilled/skills/system-deep-loop/deep-research/scripts/reduce-state.cjs",
+  "pauseSentinelPath": "research/.deep-research-pause",
+  "archiveRoot": "research_archive",
+  "migrationWindowDays": 28,
+  "fileProtection": {
+    "deep-research-config.json": "immutable",
+    "deep-research-state.jsonl": "append-only",
+    "deep-research-strategy.md": "mutable",
+    "deep-research-dashboard.md": "auto-generated",
+    "findings-registry.json": "auto-generated",
+    "iteration-*.md": "write-once",
+    "research/research.md": "mutable"
+  },
+  "_optimizerManaged": {
+    "description": "Fields managed by the offline loop optimizer (042.004). See optimizer-manifest.json for the canonical tunable/locked field registry.",
+    "manifestPath": ".skilled/skills/system-spec-kit/runtime/cli/optimizer/optimizer-manifest.json",
+    "tunableFields": [
+      "convergenceThreshold",
+      "stuckThreshold",
+      "maxIterations"
+    ],
+    "lockedFields": [
+      "lineage",
+      "reducer",
+      "fileProtection",
+      "sessionId",
+      "status",
+      "antiConvergence.convergenceMode",
+      "antiConvergence.depthMode",
+      "antiConvergence.stopPolicy"
+    ],
+    "promotionMode": "advisory-only"
+  },
+  "stopPolicy": "max-iterations",
+  "nextRunAt": null,
+  "remainingDelayMs": null,
+  "fanout_lineage_artifact_dir": "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research/research/lineages/vibe-deepseek"
+}

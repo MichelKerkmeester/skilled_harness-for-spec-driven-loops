@@ -57,12 +57,13 @@ import { readWorkflowWithDigest, workflowFilePath } from './chain.js';
 import { translateCron, translateCronStarts } from './cron-translator.js';
 import { BOT_ID_PATTERN, definitionPath, parseDefinition } from './definition.js';
 import { METERED_KEYS } from './dispatch.js';
+import { INTAKE_PROVIDERS } from './event-adapters.js';
 import { DEFAULT_INTAKE_PORT, pollStartExpressions } from './event-intake.js';
 import { CLICKUP_TEAM_ID_PATTERN } from './event-poll-clickup.js';
 import { findOnPath, HOST_TOOLS } from './host-tools.js';
 import { identityGuard, identityKey, PINNED_IDENTITY_ENV, shellIdentityGuard } from './identity.js';
 import { buildBotLabel, buildDaemonLabel, buildDrainLabel, buildGatewayLabel, buildIntakeLabel, buildListenLabel, buildTunnelLabel, GATEWAY_SUFFIX, LABEL_PREFIX, parseLabel, RESERVED_BOT_IDS } from './label.js';
-import { FULL_ACCESS_ENV, pinnedFromPlist, QUICK_TUNNEL_WARNING, renderBotPlist, renderDaemonPlist, renderDrainPlist, renderGatewayPlist, renderIntakePlist, renderListenPlist, renderTunnelPlist, sameSchedule, scheduleFromPlist, SIGNAL_DAEMON_ADDRESS, stateHomeFromPlist, SMS_LISTEN_PORT, TEAMS_LISTEN_PORT, TUNNEL_NAME_PATTERN, WEBPUSH_LISTEN_PORT, WHATSAPP_LISTEN_PORT } from './plist-render.js';
+import { FULL_ACCESS_ENV, pinnedFromPlist, QUICK_TUNNEL_WARNING, renderBotPlist, renderDaemonPlist, renderDrainPlist, renderGatewayPlist, renderIntakePlist, renderListenPlist, renderTunnelPlist, sameSchedule, scheduleFromPlist, SIGNAL_DAEMON_ADDRESS, stateHomeFromPlist, SMS_LISTEN_PORT, TEAMS_LISTEN_PORT, TUNNEL_NAME, TUNNEL_NAME_PATTERN, WEBPUSH_LISTEN_PORT, WHATSAPP_LISTEN_PORT } from './plist-render.js';
 import { GATEWAY_PORT } from './gateway.js';
 import { validatePosture } from './posture.js';
 import { processStopping } from './process-stop.js';
@@ -117,8 +118,19 @@ export const LISTEN_ID_PREFIX = 'listen:';
 /** The prefix of the id an install, enable or uninstall uses for the Signal daemon's kept-alive job, as in `daemon:signal`. */
 export const DAEMON_ID_PREFIX = 'daemon:';
 
-/** The prefix of the id an install, enable or uninstall uses for the WhatsApp tunnel's kept-alive job, as in `tunnel:whatsapp`. */
+/** The prefix of the id an install, enable or uninstall uses for a tunnel's kept-alive job, as in `tunnel:whatsapp` or `tunnel:intake`. */
 export const TUNNEL_ID_PREFIX = 'tunnel:';
+
+/** The id of the event intake's tunnel job, the public side GitHub and the other providers post their webhooks through. */
+export const INTAKE_TUNNEL_ID = `${TUNNEL_ID_PREFIX}intake`;
+
+/**
+ * The named tunnel the intake's tunnel job runs when its install names none.
+ * It is not the WhatsApp tunnel's name: two jobs running one named tunnel
+ * would each take part of its traffic, and each job sends every request to
+ * its own listener.
+ */
+export const INTAKE_TUNNEL_NAME = 'skilled-bots-intake';
 
 /** The prefix of the id an install, enable or uninstall uses for one provider's event intake job, as in `intake:clickup`. */
 export const INTAKE_ID_PREFIX = 'intake:';
@@ -158,7 +170,7 @@ export function intakeProvider(botId: string): string | null {
 /**
  * The kind of service job an id names, with the channel it serves, or null
  * for any other id. `daemon:x` names the Signal daemon's job and `tunnel:x`
- * the WhatsApp tunnel's.
+ * a tunnel's, the WhatsApp channel's or the event intake's.
  */
 export function serviceJob(botId: string): { kind: 'daemon' | 'tunnel'; channel: string } | null {
   if (botId.startsWith(DAEMON_ID_PREFIX)) return { kind: 'daemon', channel: botId.slice(DAEMON_ID_PREFIX.length) };
@@ -369,11 +381,12 @@ export interface InstallRecord {
    * on a bot's record.
    */
   executors?: ExecutorPin[];
-  /** The tunnel a WhatsApp tunnel job runs. Absent on every other record. */
+  /** The tunnel a tunnel job runs. Absent on every other record. */
   tunnel?: TunnelSpec;
   /**
-   * The port an intake job's listener binds. Absent on every other record, and
-   * an intake record written before the field reads as DEFAULT_INTAKE_PORT.
+   * The port an intake job's listener binds, or the port the intake's tunnel
+   * sends to. Absent on every other record, and an intake record written
+   * before the field reads as DEFAULT_INTAKE_PORT.
    */
   port?: number;
   /** The ClickUp team an intake:clickup job polls. Absent on every other record and on an intake that polls nothing. */
@@ -421,9 +434,9 @@ export interface InstallInput {
   interpreter?: string;
   /** The absolute path of the host tool a daemon or tunnel job runs, resolved from the installing shell's PATH and pinned in the job. */
   toolPath?: string;
-  /** Which tunnel a tunnel job runs. Required for tunnel:whatsapp. */
+  /** Which tunnel a tunnel job runs. Required for tunnel:whatsapp; tunnel:intake defaults to the named INTAKE_TUNNEL_NAME. */
   tunnel?: TunnelSpec;
-  /** The port an intake job's listener binds, from bots schedule install intake:<provider> --port. */
+  /** The port an intake job's listener binds, or the one the intake's tunnel sends to, from bots schedule install <id> --port. */
   port?: number;
   /** The ClickUp team an intake:clickup job polls, from bots schedule install intake:clickup --team. */
   team?: string;
@@ -952,6 +965,50 @@ function plistPathFor(seams: InstallerSeams, label: string): string {
   return join(seams.agentsDir, `${label}.plist`);
 }
 
+/**
+ * The port an installed intake job of this identity binds, as its record holds
+ * it, or null when none installed with one.
+ *
+ * A host answers every provider on one port, so the tunnel that forwards to the
+ * intake needs the port any of them took. The tunnel's own record is not read
+ * here: it holds a copy of this answer.
+ */
+function installedIntakePort(stateRoot: string, identity: string): number | null {
+  for (const provider of INTAKE_PROVIDERS) {
+    const port = readInstallRecord(stateRoot, identity, `${INTAKE_ID_PREFIX}${provider}`)?.port;
+    if (typeof port === 'number') return port;
+  }
+  return null;
+}
+
+/**
+ * The port an intake job binds and the intake tunnel forwards to: the typed
+ * one, else the record the job's own id holds, else for the tunnel the port an
+ * installed intake took, else the default.
+ *
+ * A record holds data, so a port read from one is checked like a typed one. A
+ * service job's port is refused for both jobs, because an intake on one would
+ * restart beside that service and a tunnel pointed at one would publish it.
+ *
+ * @param input - The install's state root, identity and id, and the typed port.
+ * @returns The port, `intake-port-invalid` outside 1024 to 65535, or
+ *   `intake-port-taken` for a port one of the hub's service jobs binds.
+ */
+export function resolveIntakePort(input: { stateRoot: string; identity: string; botId: string; port?: number }): Result<number> {
+  const recorded = readInstallRecord(input.stateRoot, input.identity, input.botId)?.port;
+  const own = typeof recorded === 'number' ? recorded : null;
+  const forwarded = input.botId === INTAKE_TUNNEL_ID ? installedIntakePort(input.stateRoot, input.identity) : null;
+  const port = input.port ?? own ?? forwarded ?? DEFAULT_INTAKE_PORT;
+  if (!Number.isInteger(port) || port < INTAKE_PORT_MIN || port > INTAKE_PORT_MAX) {
+    return { ok: false, reason: 'intake-port-invalid', detail: `expected a whole number from ${INTAKE_PORT_MIN} to ${INTAKE_PORT_MAX}, got ${port}; nothing changed` };
+  }
+  const reserved = RESERVED_INTAKE_PORTS.get(port);
+  if (reserved !== undefined) {
+    return { ok: false, reason: 'intake-port-taken', detail: `port ${port} is held by ${reserved}; pick another with --port; nothing changed` };
+  }
+  return { ok: true, value: port };
+}
+
 /** Read one install record; null when there is none or it does not read. */
 export function readInstallRecord(stateRoot: string, identity: string, botId: string): InstallRecord | null {
   try {
@@ -1274,32 +1331,40 @@ export function installSchedule(input: InstallInput): Result<InstallReport> {
     toolPath = input.toolPath ?? findOnPath(tool, input.env ?? process.env) ?? undefined;
     if (typeof toolPath !== 'string' || !isAbsolute(toolPath) || !isExecutableFile(toolPath)) {
       const channel = service?.channel ?? '';
+      // The intake has no channel setup, so its refusal names the tool itself.
+      const fix = input.botId === INTAKE_TUNNEL_ID ? 'install cloudflared' : `run bots channel setup ${channel}`;
       return {
         ok: false,
         reason: 'tool-path-invalid',
-        detail: `${input.botId} needs its host tool on PATH or an absolute path to it: run bots channel setup ${channel}; nothing changed`,
+        detail: `${input.botId} needs its host tool on PATH or an absolute path to it: ${fix}; nothing changed`,
       };
     }
   }
+  const intakeTunnel = input.botId === INTAKE_TUNNEL_ID;
   if (pre.agent === 'tunnel') {
     // The spec can arrive from a caller that read a record, so it is checked as data rather than trusted.
-    tunnel = input.tunnel ?? readInstallRecord(pre.stateRoot, pre.identity, input.botId)?.tunnel;
+    const recorded = readInstallRecord(pre.stateRoot, pre.identity, input.botId)?.tunnel;
+    tunnel = input.tunnel ?? recorded ?? (intakeTunnel ? { kind: 'named', name: INTAKE_TUNNEL_NAME } : undefined);
     const spec = tunnel as { kind: string; name?: unknown } | undefined;
-    const valid = spec !== undefined && (spec.kind === 'quick' || (spec.kind === 'named' && typeof spec.name === 'string' && TUNNEL_NAME_PATTERN.test(spec.name)));
+    const namedName = spec !== undefined && spec.kind === 'named' && typeof spec.name === 'string' ? spec.name : null;
+    const named = namedName !== null && TUNNEL_NAME_PATTERN.test(namedName);
+    // A quick tunnel answers on a new hostname at every start, and a provider's webhook URL cannot follow it.
+    if (intakeTunnel && !named) return { ok: false, reason: 'tunnel-kind-invalid', detail: 'tunnel:intake runs a named tunnel, because a quick tunnel gets a new hostname on every start and breaks the webhook URL; nothing changed' };
+    // Two connectors of one named tunnel each take part of its traffic and send it to their own listener, so the intake never shares the WhatsApp tunnel.
+    if (intakeTunnel && namedName === TUNNEL_NAME) return { ok: false, reason: 'tunnel-kind-invalid', detail: `${TUNNEL_NAME} is the WhatsApp tunnel, and two jobs on one named tunnel would each take part of its traffic; run this again with --tunnel named, which runs ${INTAKE_TUNNEL_NAME}; nothing changed` };
+    const valid = named || spec?.kind === 'quick';
     if (!valid) return { ok: false, reason: 'tunnel-kind-invalid', detail: 'expected a quick tunnel or a named tunnel with a valid name: run bots channel setup whatsapp first; nothing changed' };
   }
-  if (input.port !== undefined && pre.agent !== 'intake') return { ok: false, reason: 'intake-port-invalid', detail: 'only an intake:<provider> id takes a port; nothing changed' };
-  // An intake job binds the port its install names, else the one its record holds, else the default, so a plain reinstall keeps it.
+  if (input.port !== undefined && pre.agent !== 'intake' && !intakeTunnel) return { ok: false, reason: 'intake-port-invalid', detail: 'only an intake:<provider> id or tunnel:intake takes a port; nothing changed' };
+  // The intake job and the tunnel that forwards to it take their port from one resolution, so the
+  // tunnel cannot name a port the intake never binds.
   let port: number | undefined;
-  if (pre.agent === 'intake') {
-    const recorded = readInstallRecord(pre.stateRoot, pre.identity, input.botId);
-    port = input.port ?? recorded?.port ?? DEFAULT_INTAKE_PORT;
-    // A recorded port is data, so it is checked like a typed one.
-    if (!Number.isInteger(port) || port < INTAKE_PORT_MIN || port > INTAKE_PORT_MAX) return { ok: false, reason: 'intake-port-invalid', detail: `expected a whole number from ${INTAKE_PORT_MIN} to ${INTAKE_PORT_MAX}, got ${port}; nothing changed` };
-    const reserved = RESERVED_INTAKE_PORTS.get(port);
-    if (reserved !== undefined) return { ok: false, reason: 'intake-port-taken', detail: `port ${port} is held by ${reserved}; pick another with --port; nothing changed` };
+  if (pre.agent === 'intake' || intakeTunnel) {
+    const resolved = resolveIntakePort({ stateRoot: pre.stateRoot, identity: pre.identity, botId: input.botId, port: input.port });
+    if (!resolved.ok) return resolved;
+    port = resolved.value;
     // Two intake jobs on one port would leave the second restarting every minute, so the clash is refused before anything is written.
-    const holder = intakePortHolder(pre.stateRoot, pre.identity, input.botId, port);
+    const holder = intakeTunnel ? null : intakePortHolder(pre.stateRoot, pre.identity, input.botId, port);
     if (holder !== null) return { ok: false, reason: 'intake-port-taken', detail: `port ${port} is held by ${holder}; pick another with --port; nothing changed` };
   }
   if (input.team !== undefined && input.botId !== `${INTAKE_ID_PREFIX}clickup`) {
@@ -1450,7 +1515,7 @@ export function installSchedule(input: InstallInput): Result<InstallReport> {
       stateHome: pre.stateHome,
       pinned,
     };
-    rendered = pre.agent === 'daemon' ? renderDaemonPlist(shared) : renderTunnelPlist({ ...shared, tunnel: tunnel as TunnelSpec });
+    rendered = pre.agent === 'daemon' ? renderDaemonPlist(shared) : renderTunnelPlist({ ...shared, tunnel: tunnel as TunnelSpec, originPort: intakeTunnel ? port : null });
   } else {
     rendered = renderBotPlist({
       label: pre.label,
@@ -1617,7 +1682,7 @@ export function installSchedule(input: InstallInput): Result<InstallReport> {
     executor: serviceExecutor ?? (pre.definition !== null ? pinExecutor(pre.definition.runtime.kind, input.env ?? process.env) : null),
     ...(pre.agent === 'drain' ? { executors: pinAllExecutors(input.env ?? process.env) } : {}),
     ...(pre.agent === 'tunnel' ? { tunnel: tunnel as TunnelSpec } : {}),
-    ...(pre.agent === 'intake' ? { port } : {}),
+    ...(pre.agent === 'intake' || intakeTunnel ? { port } : {}),
     ...(pre.agent === 'intake' && team !== undefined ? { team } : {}),
     schedule: pre.definition !== null && pre.definition.trigger.kind === 'cron' ? { expression: pre.definition.trigger.expression, expressions: cronExpressions(pre.definition.routine, pre.definition.trigger), scheduleIndex: 0 } : null,
     hold,

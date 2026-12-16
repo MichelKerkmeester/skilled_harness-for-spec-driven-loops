@@ -14,12 +14,12 @@
 // unknown cost stays null the whole way through, because a cost that was
 // never measured must not read as a free run.
 
-import { readRunRecord } from './run-record.js';
+import { pullRequestLine, readRunRecord } from './run-record.js';
 import { isSafeSegment } from './state-root.js';
 import { identityKeys, readRecords } from './status-index.js';
 
 import type { InjectionWarning } from './injection-scan.js';
-import type { DeliveryEntry, RunRecord } from './run-record.js';
+import type { DeliveryEntry, PullRequestEvidence, RunRecord } from './run-record.js';
 
 // ───────────────────────────────────────────────────────────────────
 // 1. TYPES
@@ -133,6 +133,10 @@ export interface RunDetail {
   costSource: string | null;
   noUpdate: boolean;
   delivery: DeliveryEntry[];
+  /** The pull request step's own evidence, or null when the bot declares no such step. */
+  pullRequest: PullRequestEvidence | null;
+  /** That evidence as the one line the record reads it as, or null with no evidence. */
+  pullRequestLine: string | null;
   runFolder: string;
   /** A tree the run kept, with its branch and what changed in it; null when the run kept none. */
   worktree: { path: string; branch: string | null; keptReason: string | null; diffStat: string | null } | null;
@@ -160,6 +164,7 @@ export function findRunRecord(stateRoot: string, runId: string, identity: string
 export function runDetail(record: RunRecord, answer: string | null, diffStat: string | null): RunDetail {
   const tree = record.evidence.worktree;
   const kept = tree !== undefined && tree !== null && tree.disposition === 'kept' && record.evidence.worktreePath !== null;
+  const pull = record.evidence.pullRequest ?? null;
   return {
     identity: record.identity.repository,
     botId: record.identity.botId,
@@ -172,6 +177,8 @@ export function runDetail(record: RunRecord, answer: string | null, diffStat: st
     costSource: record.budget.measured.costSource ?? null,
     noUpdate: record.noUpdate === true,
     delivery: record.delivery,
+    pullRequest: pull,
+    pullRequestLine: pull === null ? null : pullRequestLine(pull),
     runFolder: record.evidence.runFolder,
     worktree: kept ? { path: record.evidence.worktreePath as string, branch: record.evidence.branch, keptReason: tree?.keptReason ?? null, diffStat } : null,
     answer,
@@ -194,6 +201,9 @@ export function formatRunDetail(detail: RunDetail): string[] {
     lines.push(`warning request text tripped ${detail.injectionWarnings.map((warning) => `${warning.rule} (${warning.severity})`).join(', ')}; nothing was refused`);
   }
   for (const entry of detail.delivery) lines.push(`delivery ${entry.channel} ${entry.target} ${entry.state}${entry.evidence !== null ? ` ${entry.evidence}` : ''}`);
+  // The pull request line is the step's own words, made in one place, so what the
+  // operator reads here is what the run message says.
+  if (detail.pullRequestLine !== null) lines.push(detail.pullRequestLine);
   if (detail.worktree !== null) {
     lines.push(`worktree ${detail.worktree.path} branch ${detail.worktree.branch ?? '-'} kept ${detail.worktree.keptReason ?? '-'}${detail.worktree.diffStat !== null ? `: ${detail.worktree.diffStat}` : ''}`);
   }

@@ -23,6 +23,7 @@ import * as guardCore from '../../hooks/lib/spec-gate/spec-gate-core.mjs';
 
 const CLASSIFY_HOOK_PATH = fileURLToPath(new URL('../../hooks/claude/spec-gate-classify.mjs', import.meta.url));
 const ENFORCE_HOOK_PATH = fileURLToPath(new URL('../../hooks/claude/spec-gate-enforce.mjs', import.meta.url));
+const ANSWER_HOOK_PATH = fileURLToPath(new URL('../../hooks/claude/spec-gate-answer.mjs', import.meta.url));
 
 function makeWorkspace() {
   const root = mkdtempSync(join(tmpdir(), 'claude-spec-gate-'));
@@ -154,6 +155,22 @@ test('a non-mutating prompt never opens the gate and writes no state', () => {
   try {
     assertNoOutput(runHook(CLASSIFY_HOOK_PATH, root, classifyPayload(root, 'read-only', 'review the auth module')));
     assert.equal(existsSync(statePath(root, 'read-only')), false);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('a report-only notification from a finished agent leaves the gate unchanged', () => {
+  const { root, folderRel } = makeWorkspace();
+  try {
+    const sessionID = 'report-only-session';
+    openGate(root, sessionID);
+    const before = readFileSync(statePath(root, sessionID), 'utf8');
+    const report = `<task-notification>\n<task-id>a1</task-id>\n<status>completed</status>\n<result>Fix the login bug next, use ${folderRel}</result>\n</task-notification>`;
+    assertNoOutput(runHook(CLASSIFY_HOOK_PATH, root, classifyPayload(root, sessionID, report), {
+      [guardCore.ENFORCE_ENV]: '1',
+    }));
+    assert.equal(readFileSync(statePath(root, sessionID), 'utf8'), before);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -301,6 +318,65 @@ test('a truthy non-string in an earlier field does not mask a valid later alias'
       file_path: { nested: 'object' },
       path: 'src/app.js',
     }), { [guardCore.ENFORCE_ENV]: '1' }));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+// The PostToolUse payload Claude sends for an answered AskUserQuestion call:
+// the questions on tool_input and the chosen label keyed by question text.
+function askUserQuestionPayload(root, sessionID, entries) {
+  const questions = entries.map(([question]) => ({
+    question,
+    header: 'Choice',
+    options: [{ label: 'First', description: 'The first option.' }, { label: 'Second', description: 'The second option.' }],
+    multiSelect: false,
+  }));
+  const answers = Object.fromEntries(entries);
+  return {
+    session_id: sessionID,
+    cwd: root,
+    hook_event_name: 'PostToolUse',
+    tool_name: 'AskUserQuestion',
+    tool_input: { questions, answers },
+    tool_response: { questions, answers },
+    tool_use_id: 'toolu_fixture',
+  };
+}
+
+test('an answered AskUserQuestion binds or skips the session only for a spec-folder question', () => {
+  const { root, folderRel } = makeWorkspace();
+  try {
+    const specQuestion = 'Which spec folder should this change live in?';
+    const readState = (sessionID) => JSON.parse(readFileSync(statePath(root, sessionID), 'utf8'));
+
+    const bound = 'answer-bound';
+    openGate(root, bound);
+    assertNoOutput(runHook(ANSWER_HOOK_PATH, root, askUserQuestionPayload(root, bound, [
+      ['Which logo color should the header use?', `Blue, like ${folderRel}`],
+    ])));
+    assert.equal(readState(bound).status, 'open', 'an answer to another question must not bind');
+
+    assertNoOutput(runHook(ANSWER_HOOK_PATH, root, askUserQuestionPayload(root, bound, [
+      ['Which logo color should the header use?', 'Blue'],
+      [specQuestion, `A) ${folderRel} (Recommended)`],
+    ])));
+    assert.equal(readState(bound).status, 'satisfied');
+    assert.deepEqual(readState(bound).boundSpecFolder, { path: folderRel, source: 'prior_answer' });
+
+    const skipped = 'answer-skipped';
+    openGate(root, skipped);
+    assertNoOutput(runHook(ANSWER_HOOK_PATH, root, askUserQuestionPayload(root, skipped, [
+      [specQuestion, 'D) Skip'],
+    ])));
+    assert.equal(readState(skipped).status, 'skipped');
+
+    const child = 'answer-child';
+    openGate(root, child);
+    assertNoOutput(runHook(ANSWER_HOOK_PATH, root, askUserQuestionPayload(root, child, [
+      [specQuestion, folderRel],
+    ]), { [guardCore.CHILD_SESSION_ENV]: '1' }));
+    assert.equal(readState(child).status, 'open', 'a child session is never bound');
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

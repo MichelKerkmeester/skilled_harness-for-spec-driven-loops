@@ -50,6 +50,49 @@
     "traceability": false,
     "maintainability": false
   },
+  "dimensionYield": {
+    "correctness": {
+      "raised": 1,
+      "confirmed": 0,
+      "refuted": 0,
+      "abstained": 0,
+      "falsePositive": 0,
+      "refutationRaised": 0,
+      "missRate": 0,
+      "sampleSize": 1
+    },
+    "security": {
+      "raised": 0,
+      "confirmed": 0,
+      "refuted": 0,
+      "abstained": 0,
+      "falsePositive": 0,
+      "refutationRaised": 0,
+      "missRate": 0,
+      "sampleSize": 0
+    },
+    "traceability": {
+      "raised": 0,
+      "confirmed": 0,
+      "refuted": 0,
+      "abstained": 0,
+      "falsePositive": 0,
+      "refutationRaised": 0,
+      "missRate": 0,
+      "sampleSize": 0
+    },
+    "maintainability": {
+      "raised": 0,
+      "confirmed": 0,
+      "refuted": 0,
+      "abstained": 0,
+      "falsePositive": 0,
+      "refutationRaised": 0,
+      "missRate": 0,
+      "sampleSize": 0
+    },
+    "refutationFocus": "correctness"
+  },
   "findingsBySeverity": {
     "P0": 0,
     "P1": 1,

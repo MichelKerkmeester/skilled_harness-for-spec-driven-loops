@@ -35,7 +35,7 @@
 // the file passes the attachments check.
 
 import { answerItem } from './answer.js';
-import { actionIdFor, answerFromChat } from './channel-approval.js';
+import { actionIdFor, answerFromChat, notApproverReply } from './channel-approval.js';
 import { CHANNEL_OFFLINE, errorCodeOf, isPreConnectCode, SEND_TIMEOUT_MS } from './channel-errors.js';
 import { FILE_SIZE_MAX, readSendableFile, renderMarkdown, stripMarkdown, uploadTimeoutMs } from './channel-format.js';
 import { mayStartFromChat, pairChat, resolveLink } from './channel-link.js';
@@ -679,7 +679,7 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
           // A channel whose tier lacks the start verb is refused before the roster is asked.
           // An actor the roster no longer names starts no run, so nothing is queued and the chat is told why.
           // The gate runs before the address check, so the reply is the same for any address.
-          replyText = start === 'roster-missing' ? REPLIES.M17() : start === 'not-approver' ? REPLIES.M24({ actor }) : verbRefusedReply({ channel: CHANNEL, verb: 'start' });
+          replyText = start === 'roster-missing' ? REPLIES.M17() : start === 'not-approver' ? notApproverReply(options.stateRoot, options.identity, actor, REPLIES.M24({ actor }), now()) : verbRefusedReply({ channel: CHANNEL, verb: 'start' });
         } else if (reset === 'other') {
           // A reset sent to another bot account in a shared chat clears nothing here and is not answered.
         } else if (reset === 'reset') {

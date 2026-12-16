@@ -28,6 +28,10 @@ import { createRequire } from 'node:module';
 // same core. Unlike the deep-loop guard's .cjs core, this core is real ESM
 // (it statically imports the ESM Gate-3 classifier), so it is imported directly.
 import * as guardCore from '../skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs';
+import {
+  bindQuestionToolAnswers,
+  openCodeQuestionAnswers,
+} from '../skills/system-spec-kit/runtime/hooks/lib/spec-gate/question-tool-answers.mjs';
 import { definePlugin } from './lib/v2-bridge.js';
 
 const require = createRequire(import.meta.url);
@@ -142,6 +146,9 @@ function sessionIdFromEvent(input) {
     ? guardCore.UNKNOWN_SESSION_ID
     : String(raw);
 }
+
+// OpenCode's question tool; a dismissed question fires no tool.execute.after.
+const QUESTION_TOOL = 'question';
 
 function filePathFromArgs(args) {
   if (!args || typeof args !== 'object') return null;
@@ -304,7 +311,21 @@ async function MkSpecGatePlugin(ctx) {
     // A detected packet binds without asking, and this surface cannot speak
     // before a call, so the announcement is appended to the output of the call
     // that bound it; the model reads it there and can correct the binding.
+    // An answered `question` call is the operator's choice arriving as a tool
+    // result, which the classify surface never sees, so it is handed to the
+    // core here; the core binds only when the question asks about the spec
+    // folder.
     async 'tool.execute.after'(input, output) {
+      try {
+        if (!disabled() && input?.tool === QUESTION_TOOL) {
+          bindQuestionToolAnswers(
+            openCodeQuestionAnswers(input.args, output?.metadata?.answers),
+            { sessionID: sessionIdFrom(input), projectDir, env: process.env },
+          );
+        }
+      } catch (_) {
+        // Fail open: a missed binding leaves the gate as it was and the tool result untouched.
+      }
       try {
         const sessionID = sessionIdFrom(input);
         const detail = pendingBoundNotices.get(sessionID);

@@ -1,7 +1,7 @@
 ---
 title: "BOT-089 -- A failed send's line returns only to the conversation it was sent from"
 description: "This scenario proves that a chat line whose run fails after the operator moved to another conversation of the same bot goes into no draft there, the resend key stays with the originating conversation, `Up` still recalls the line from the bot's history and both conversation files keep what each send appended."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-089 -- A failed send's line returns only to the conversation it was sent from
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-089`. It names the send, the ke
 
 ## 1. OVERVIEW
 
-The operator builds the release binary and makes a throwaway world holding one chat bot, `pb-chat`, with a second named conversation, `side`, seeded by one CLI send before the screen opens. The screen opens on the Chat tab on `pb-chat`'s own conversation. The operator types `run the report` and presses `Enter`, waits for the run to fail, then moves to conversation `side` through the picker. The line was written for `pb-chat`'s own conversation, so it must not land in the composer on `side`, where the next `Enter` would send it to a conversation it was never written for. The notice row still names the failure, and `Up` still recalls the line, because the composer history belongs to the bot.
+The operator builds the release binary and makes a throwaway world holding one chat bot, `pb-chat`, with a second named conversation, `side`, seeded by one CLI send before the screen opens. The screen opens on the Chat tab on `pb-chat`'s own conversation. The operator types `run the report` and presses `Enter`, waits for the run to fail, then moves to conversation `side` through the command menu. The line was written for `pb-chat`'s own conversation, so it must not land in the composer on `side`, where the next `Enter` would send it to a conversation it was never written for. The notice row still names the failure, and `Up` still recalls the line, because the composer history belongs to the bot.
 
 The scenario runs twice, once per executor variant. The stub variant writes a stand-in `codex` that sleeps four seconds and exits 1. The external variant makes `pb-chat` a `cli-pi` bot on `glm-5.3-flash` with a four second budget and a prompt that asks for a long answer, so the real run is stopped by its own timeout and fails.
 
@@ -27,7 +27,7 @@ Before this fix the send's reply named only its bot, so a failed line came back 
 - Objective: Prove that a failed send's line goes back only into the conversation it was sent from, that the failure is still named, and that the line is still recallable from the bot's history.
 - Real user request: `Send my bot a line, switch to another of its conversations while it runs, and show me the failed line does not end up in that other conversation's draft.`
 - Prompt: `Send my bot a line, switch to another of its conversations while it runs, and show me the failed line does not end up in that other conversation's draft.`
-- Expected execution process: build the binary, make the world with one chat bot, seed conversation `side` with one CLI send, open the screen at 120 columns by 30 rows, type `run the report` and press `Enter`, wait for the notice row, then press `Esc`, `b`, `Down` and `Enter` to choose `side`, read the composer and the notice row, press `Up`, leave with `Ctrl+D` twice, then read both conversations as JSON.
+- Expected execution process: build the binary, make the world with one chat bot, seed conversation `side` with one CLI send, open the screen at 120 columns by 30 rows, type `run the report` and press `Enter`, wait for the notice row, then press `Esc`, `Ctrl+P`, type `conv` and press `Enter` on `side`, read the composer and the notice row, press `Up`, leave with `Ctrl+D` twice, then read both conversations as JSON.
 - Expected signals: after the switch the caption on the pane's first row reads `pb-chat · hello side · 2 messages` over the seeded line `hello side`. After the failure the composer row on `side` reads `❯ Enter to type` at rest or `❯   Message pb-chat` once `Enter` focuses it, never `❯ run the report`. The notice row above the composer names `bots: chat --message exited 1`. `Up` draws `❯ run the report`. `exit=0` for both reads, `pb-chat`'s own conversation holding `run the report` and a bot message whose text starts `failed: `, and `side` holding only its seeded messages.
 - Desired user-visible outcome: the operator sees the failure named while reading `side`, finds no stray line in `side`'s draft, and can still pull the line back on purpose with `Up`.
 - Pass/fail: PASS if the composer on `side` stays empty after the failure, the notice row names the failure, `Up` recalls the line and the two files hold what this contract names. FAIL if `run the report` appears in the composer on `side` without `Up`, or either file holds another count or text.
@@ -46,7 +46,7 @@ Before this fix the send's reply named only its bot, so a failed line came back 
 
 > **Two executor variants.** Set `VARIANT=stub` for the stand-in that sleeps and exits 1, or `VARIANT=external` for a real `pi` run on llmgateway `glm-5.3-flash`, which its four second budget stops. The external variant needs the `pi` CLI logged in to llmgateway and network access.
 
-> **Wait for the failure, then switch.** The send keeps the composer's keys, where `Esc` is `Esc stop`, so press `Esc` only once the notice row draws, about four seconds after the send. Then `b`, `Down` and `Enter` choose `side`.
+> **Wait for the failure, then switch.** The send keeps the composer's keys, where `Esc` is `Esc stop`, so press `Esc` only once the notice row draws, about four seconds after the send. Then `Ctrl+P`, `conv` and `Enter` choose `side`.
 
 ### Commands
 
@@ -103,7 +103,7 @@ rm -rf "$W" && unset -f penv pbots pui
 
 ### Turn 2 -- the line goes out and the operator moves to conversation side
 
-- Action: type `run the report`, wait a quarter second and press `Enter`. Wait for the notice row, about four seconds, then press `Esc`, `b`, wait half a second for the conversation list, press `Down` until the row `side` under `pb-chat` is highlighted and press `Enter`.
+- Action: type `run the report`, wait a quarter second and press `Enter`. Wait for the notice row, about four seconds, then press `Esc`, `Ctrl+P`, wait half a second for the conversation list, type `conv` so the entry `conversation  side` is highlighted and press `Enter`.
 - Expected: while the send is out the transcript of the bot's own conversation shows the working line `pb-chat · working…`.
 - Expected: after `Enter` on `side` the transcript shows the seeded line `hello side` and its bot reply under the pane's title `pb-chat · hello side · 2 messages`, so the pane reads `side`, not the bot's own conversation, which holds only the line out.
 
@@ -152,11 +152,11 @@ Copy the frame right after the switch with the pane's title and the seeded line.
 ### Failure Triage
 
 1. `run the report` appears in the composer on `side`: the send's reply did not carry its conversation, so the line returned to the conversation on screen. Read `on_chat_sent` and `restore_failed_text` in `update/chat.rs`.
-2. The picker shows no `side` row: the conversation list had not landed. Close the picker with `Esc`, press `b` again and wait for the row.
+2. The menu lists no `side` entry: the conversation list had not landed. Close the menu with `Esc`, press `Ctrl+P` again and wait for the entry.
 3. The notice row reads `exited 1`: the recursion guard failed the chat send because the screen ran inside an AI session or with an executor word in its environment, and a chat send reports the guard as a failed run, never as exit 3. Start it from a plain terminal or a clean tmux session.
 4. The external run answers instead of failing: the model wrote its answer inside the four second budget. Lower `timeoutSeconds` to 2 and run again.
 5. `Enter` right after the typed line sends nothing: a driver that types faster than a person can have its `Enter` taken as part of a paste burst. A driver such as `tmux send-keys` waits a quarter second between the text and `Enter`.
-6. After the switch `Up` scrolls instead of recalling: choosing from the picker leaves the composer at rest, `❯ Enter to type`. Press `Enter` once to focus it, as Turn 3 says.
+6. After the switch `Up` scrolls instead of recalling: choosing from the command menu leaves the composer at rest, `❯ Enter to type`. Press `Enter` once to focus it, as Turn 3 says.
 
 ---
 

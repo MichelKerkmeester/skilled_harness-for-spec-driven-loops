@@ -34,8 +34,11 @@ function makeLoop(rows, options = {}) {
   const columns = options.columns || COLUMNS;
   const header = '| ' + columns.join(' | ') + ' |';
   const separator = '| ' + columns.map(() => '---').join(' | ') + ' |';
-  const body = rows.map((row) => '| ' + row.join(' | ') + ' |');
-  return [header, separator, ...body, '', ...(options.repeatLines || [])].join('\n');
+  const fixtureRows = options.allowAlwaysTrueVerify
+    ? rows
+    : rows.map((row) => row.map((cell, index) => index === 5 && cell.trim() === 'true' ? 'test -e .git' : cell));
+  const body = fixtureRows.map((row) => '| ' + row.join(' | ') + ' |');
+  return [header, separator, ...body, '', ...(options.extraLines || []), ...(options.repeatLines || [])].join('\n');
 }
 
 function createPacket(t, goalText, loopText, options = {}) {
@@ -49,8 +52,12 @@ function createPacket(t, goalText, loopText, options = {}) {
   return packetDir;
 }
 
-function runCli(args) {
-  return childProcess.spawnSync(process.execPath, [SCRIPT_PATH, ...args], { encoding: 'utf8' });
+function runCli(args, options = {}) {
+  return childProcess.spawnSync(process.execPath, [SCRIPT_PATH, ...args], {
+    encoding: 'utf8',
+    ...options,
+    env: { ...process.env, ...(options.env || {}) },
+  });
 }
 
 function runnerRow(packetDir, values) {
@@ -74,9 +81,25 @@ function writeState(packetDir, rows) {
   fs.writeFileSync(path.join(packetDir, 'loop-state.jsonl'), rows.map((row) => JSON.stringify(row)).join('\n') + (rows.length ? '\n' : ''), 'utf8');
 }
 
+// A rollback row pins the physical text of the line it names, so a fixture that
+// builds one by hand hashes the same JSON text writeState emits for that row.
+function stateLineSha256(row) {
+  return crypto.createHash('sha256').update(JSON.stringify(row)).digest('hex');
+}
+
 function readJsonResult(result) {
   assert.notEqual(result.stdout.trim(), '');
   return JSON.parse(result.stdout.trim());
+}
+
+// A run verify keeps its command result and adds the timing and source fields,
+// so the exact shape stays asserted instead of loosening to a subset match.
+function assertRunVerify(verify, expected) {
+  const { duration_ms: durationMs, source, ...rest } = verify;
+  assert.deepEqual(Object.keys(verify).sort(), ['cmd', 'duration_ms', 'exit', 'output_tail', 'source', 'timed_out']);
+  assert.deepEqual(rest, expected);
+  assert.ok(Number.isInteger(durationMs) && durationMs >= 0);
+  assert.deepEqual(source, { from: 'loop.md', approved_line: null });
 }
 
 function fileDigest(filePath) {
@@ -85,16 +108,33 @@ function fileDigest(filePath) {
 
 function repeatPacket(t, cap = '3 rotations', options = {}) {
   return createPacket(t, makeGoal('rotation', cap), makeLoop(options.rows || [
-    ['inspect', '', 'local agent', 'no', 'finding is recorded', 'node inspect.cjs'],
-  ], { repeatLines: options.repeatLines || ['repeat: inspect over source files, test files'] }), { git: true });
+    ['inspect', '', 'local agent', 'no', 'finding is recorded', 'true'],
+  ], {
+    extraLines: options.extraLines || [],
+    repeatLines: options.repeatLines || ['repeat: inspect over source files, test files'],
+  }), { git: true });
 }
 
-function listPacket(t, rows) {
-  return createPacket(t, makeGoal('list', '3 rounds'), makeLoop(rows), { git: true });
+function listPacket(t, rows, options = {}) {
+  return createPacket(t, makeGoal('list', '3 rounds'), makeLoop(rows, options), { git: true });
 }
 
 function recordArgs(packetDir, item, status, extra = []) {
   return ['record', '--packet', packetDir, '--item', item, '--status', status, ...extra];
+}
+
+function runRecordArgs(packetDir, item, extra = []) {
+  return ['record', '--packet', packetDir, '--item', item, '--run', ...extra];
+}
+
+function writeReviewAnswer(packetDir, lines) {
+  const answerPath = path.join(packetDir, 'review-answer.txt');
+  fs.writeFileSync(answerPath, lines.length > 0 ? lines.join('\n') + '\n' : '', 'utf8');
+  return answerPath;
+}
+
+function reviewArgs(packetDir, answerPath, extra = []) {
+  return ['review', '--packet', packetDir, '--executor', 'cli-codex', '--output', answerPath, ...extra];
 }
 
 function assertRecordRefusalUnchanged(packetDir, args, expectedError) {
@@ -436,6 +476,425 @@ test('exits with code 2 when loop.md is missing', (t) => {
   assert.equal(JSON.parse(result.stdout).ok, false);
 });
 
+test('protected files are hashed with the approved contract and matching records', (t) => {
+  const protectedFile = 'scorer.cjs';
+  const packetDir = createPacket(t, makeGoal('list', '3 rounds'), makeLoop([
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'test -e .git'],
+  ], { extraLines: ['protected: ' + protectedFile] }), { git: true });
+  fs.writeFileSync(path.join(packetDir, protectedFile), 'module.exports = 1;\n', 'utf8');
+
+  const checked = runCli(['check', '--packet', packetDir]);
+  assert.equal(checked.status, 0, checked.stderr);
+  assert.deepEqual(readJsonResult(checked).protectedFiles, [protectedFile]);
+
+  const rebound = readJsonResult(runCli(['rebind', '--packet', packetDir]));
+  const expectedContract = {
+    goal_sha256: fileDigest(path.join(packetDir, 'goal.md')),
+    loop_sha256: fileDigest(path.join(packetDir, 'loop.md')),
+    protected_sha256: { [protectedFile]: fileDigest(path.join(packetDir, protectedFile)) },
+  };
+  assert.deepEqual(rebound.contract, expectedContract);
+
+  const recorded = runCli(runRecordArgs(packetDir, 'inspect'));
+  assert.equal(recorded.status, 0, recorded.stderr);
+  assert.deepEqual(readJsonResult(recorded).contract, expectedContract);
+});
+
+test('changed protected files refuse runner commands until rebind', (t) => {
+  const protectedFile = 'scorer.cjs';
+  const packetDir = createPacket(t, makeGoal('list', '3 rounds'), makeLoop([
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'test -e .git'],
+  ], { extraLines: ['protected: ' + protectedFile] }), { git: true });
+  fs.writeFileSync(path.join(packetDir, protectedFile), 'module.exports = 1;\n', 'utf8');
+  const initialRebind = runCli(['rebind', '--packet', packetDir]);
+  assert.equal(initialRebind.status, 0, initialRebind.stderr);
+  fs.writeFileSync(path.join(packetDir, protectedFile), 'module.exports = 2;\n', 'utf8');
+
+  for (const command of ['next', 'status']) {
+    const result = runCli([command, '--packet', packetDir]);
+    assert.equal(result.status, 1);
+    assert.ok(readJsonResult(result).errors[0].includes('protected file "' + protectedFile + '" changed'));
+  }
+  assertRecordRefusalUnchanged(
+    packetDir,
+    ['--item', 'inspect', '--status', 'failed'],
+    'protected file "' + protectedFile + '" changed since the loop was approved; run rebind to re-approve',
+  );
+
+  const rebound = runCli(['rebind', '--packet', packetDir]);
+  assert.equal(rebound.status, 0, rebound.stderr);
+  const status = runCli(['status', '--packet', packetDir]);
+  assert.equal(status.status, 0, status.stderr);
+  assert.equal(readJsonResult(status).stop, 'continue');
+});
+
+test('check refuses a missing protected file and names its path', (t) => {
+  const protectedFile = 'missing-scorer.cjs';
+  const packetDir = createPacket(t, makeGoal('list', '3 rounds'), makeLoop([
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'test -e .git'],
+  ], { extraLines: ['protected: ' + protectedFile] }), { git: true });
+
+  const result = runCli(['check', '--packet', packetDir]);
+  assert.equal(result.status, 1);
+  const output = readJsonResult(result);
+  assert.equal(output.ok, false);
+  assert.ok(output.errors.some((error) => error.includes('protected file "' + protectedFile + '"')));
+});
+
+test('protected declarations reject empty paths, directories and pipes', (t) => {
+  const cases = [
+    { line: 'protected:', expected: 'empty path' },
+    { line: 'protected: folder', directory: 'folder', expected: 'not a file' },
+    { line: 'protected: scorer.cjs | extra', expected: 'must not contain a pipe' },
+  ];
+  for (const testCase of cases) {
+    const packetDir = createPacket(t, makeGoal('list', '3 rounds'), makeLoop([
+      ['inspect', '', 'local agent', 'no', 'finding is listed', 'test -e .git'],
+    ], { extraLines: [testCase.line] }), { git: true });
+    if (testCase.directory) fs.mkdirSync(path.join(packetDir, testCase.directory));
+
+    const result = runCli(['check', '--packet', packetDir]);
+    assert.equal(result.status, 1);
+    assert.ok(readJsonResult(result).errors.some((error) => error.includes(testCase.expected)));
+  }
+});
+
+test('check refuses empty and whitespace-only verify commands', (t) => {
+  for (const verify of ['', '   ']) {
+    const packetDir = createPacket(t, makeGoal('list', '3 rounds'), makeLoop([
+      ['inspect', '', 'local agent', 'no', 'finding is listed', verify],
+    ]));
+    const result = runCli(['check', '--packet', packetDir]);
+    assert.equal(result.status, 1);
+    assert.ok(readJsonResult(result).errors.some((error) => error.includes('empty verify value')));
+  }
+});
+
+test('check refuses always-true verify commands and accepts meaningful commands', (t) => {
+  const alwaysTrueCommands = ['true', ':', 'exit 0', 'exit 0 ', 'true; true', 'echo done', 'false || true'];
+  for (const verify of alwaysTrueCommands) {
+    const packetDir = createPacket(t, makeGoal('list', '3 rounds'), makeLoop([
+      ['inspect', '', 'local agent', 'no', 'finding is listed', verify.replace(/\|/g, '\\|')],
+    ], { allowAlwaysTrueVerify: true }));
+    const result = runCli(['check', '--packet', packetDir]);
+    assert.equal(result.status, 1, verify);
+    assert.ok(readJsonResult(result).errors.some((error) => error.includes(verify.trim())), verify);
+  }
+
+  for (const verify of ['node --test', 'rg -n approved decision-record.md']) {
+    const packetDir = createPacket(t, makeGoal('list', '3 rounds'), makeLoop([
+      ['inspect', '', 'local agent', 'no', 'finding is listed', verify],
+    ]));
+    assert.equal(runCli(['check', '--packet', packetDir]).status, 0, verify);
+  }
+});
+
+test('check accepts a final verify with a pipe and refuses an always-true one', (t) => {
+  const rows = [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'test -e .git'],
+  ];
+  const piped = listPacket(t, rows, {
+    extraLines: ['final verify: node --test tests/ | tee final.log'],
+  });
+  const accepted = runCli(['check', '--packet', piped]);
+  assert.equal(accepted.status, 0, accepted.stderr);
+  assert.equal(readJsonResult(accepted).finalVerify, 'node --test tests/ | tee final.log');
+
+  const plain = listPacket(t, rows);
+  const without = readJsonResult(runCli(['check', '--packet', plain]));
+  assert.equal(Object.prototype.hasOwnProperty.call(without, 'finalVerify'), false);
+
+  const refused = listPacket(t, rows, { extraLines: ['final verify: true'] });
+  const statePath = path.join(refused, 'loop-state.jsonl');
+  writeState(refused, [runnerRow(refused, { item: 'inspect', status: 'failed' })]);
+  const before = fs.readFileSync(statePath);
+
+  const rejected = runCli(['check', '--packet', refused]);
+  assert.equal(rejected.status, 1);
+  assert.ok(readJsonResult(rejected).errors.some((error) => error.includes('final verify command "true" is always true')));
+  assert.deepEqual(fs.readFileSync(statePath), before);
+});
+
+test('check refuses repeated and empty final verify lines without changing state', (t) => {
+  const rows = [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'test -e .git'],
+  ];
+  const cases = [
+    {
+      lines: ['final verify: node --test tests/', 'final verify: node --test tests/'],
+      error: 'may contain only one final verify line',
+    },
+    { lines: ['final verify:'], error: 'final verify must include a non-empty command' },
+    { lines: ['final verify:   '], error: 'final verify must include a non-empty command' },
+  ];
+  for (const testCase of cases) {
+    const packetDir = listPacket(t, rows, { extraLines: testCase.lines });
+    const statePath = path.join(packetDir, 'loop-state.jsonl');
+    writeState(packetDir, [runnerRow(packetDir, { item: 'inspect', status: 'failed' })]);
+    const before = fs.readFileSync(statePath);
+
+    const result = runCli(['check', '--packet', packetDir]);
+    assert.equal(result.status, 1, testCase.error);
+    assert.ok(readJsonResult(result).errors.some((error) => error.includes(testCase.error)), testCase.error);
+    assert.deepEqual(fs.readFileSync(statePath), before);
+  }
+});
+
+test('repaired records refuse empty, always-true and swapped verifies without changing state', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node check.cjs'],
+  ]);
+  writeState(packetDir, [runnerRow(packetDir, { item: 'inspect', status: 'failed' })]);
+  const alwaysTrueVerify = 'true';
+  const invalidCommands = [
+    { command: '', error: 'repaired verify command must not be empty' },
+    { command: '   ', error: 'repaired verify command must not be empty' },
+    { command: alwaysTrueVerify, error: 'repaired verify command "true" is always true and could not fail' },
+    { command: 'node other.cjs', error: 'repair verify for inspect differs from loop.md; edit the verify cell in loop.md, then run rebind' },
+  ];
+
+  for (const invalid of invalidCommands) {
+    assertRecordRefusalUnchanged(packetDir, [
+      '--item', 'inspect', '--status', 'repaired',
+      '--old-cmd', 'node check.cjs', '--reason', 'repair the check', '--new-cmd', invalid.command,
+    ], invalid.error);
+  }
+});
+
+test('a stored verify swap stays refused until the verify cell is rebound', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node check.cjs'],
+  ]);
+  writeState(packetDir, [runnerRow(packetDir, {
+    item: 'inspect',
+    status: 'repaired',
+    repair: { old_cmd: 'node check.cjs', reason: 'replace the check', new_cmd: 'node other.cjs' },
+  })]);
+
+  for (const command of ['next', 'status']) {
+    const result = runCli([command, '--packet', packetDir]);
+    assert.equal(result.status, 1);
+    assert.ok(readJsonResult(result).errors[0].includes('repair verify for inspect differs from loop.md; edit the verify cell in loop.md, then run rebind'));
+  }
+
+  fs.writeFileSync(path.join(packetDir, 'loop.md'), makeLoop([
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node other.cjs'],
+  ]), 'utf8');
+  const rebound = runCli(['rebind', '--packet', packetDir]);
+  assert.equal(rebound.status, 0, rebound.stderr);
+  const status = runCli(['status', '--packet', packetDir]);
+  assert.equal(status.status, 0, status.stderr);
+  assert.equal(readJsonResult(status).stop, 'continue');
+});
+
+test('next baselines a mutating unit before offering it and a failed baseline permits a pass', (t) => {
+  const markerDir = fs.mkdtempSync(path.join(os.tmpdir(), 'loop-baseline-'));
+  t.after(() => fs.rmSync(markerDir, { recursive: true, force: true }));
+  const markerPath = path.join(markerDir, 'ready.flag');
+  const verifyCommand = 'test -f ' + JSON.stringify(markerPath);
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'yes', 'the change passes its verify', verifyCommand],
+  ]);
+
+  const next = runCli(['next', '--packet', packetDir]);
+  assert.equal(next.status, 0, next.stderr);
+  assert.equal(readJsonResult(next).ready[0].id, 'inspect');
+  const baseline = JSON.parse(fs.readFileSync(path.join(packetDir, 'loop-state.jsonl'), 'utf8').trim());
+  assert.equal(baseline.kind, 'baseline');
+  assert.equal(baseline.status, 'baseline');
+  assert.equal(baseline.verify.cmd, verifyCommand);
+  assert.equal(baseline.verify.exit, 1);
+  assert.equal(typeof baseline.verify.output_tail, 'string');
+
+  fs.writeFileSync(markerPath, 'ready\n', 'utf8');
+  const verified = runCli(runRecordArgs(packetDir, 'inspect'));
+  assert.equal(verified.status, 0, verified.stderr);
+  assert.equal(readJsonResult(verified).status, 'verified');
+});
+
+test('a passed baseline is recorded and refuses a later verified row', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'yes', 'the change passes its verify', 'test -e .git'],
+  ]);
+  const next = runCli(['next', '--packet', packetDir]);
+  assert.equal(next.status, 0, next.stderr);
+  const rows = fs.readFileSync(path.join(packetDir, 'loop-state.jsonl'), 'utf8').trim().split('\n').map(JSON.parse);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].kind, 'baseline');
+  assert.equal(rows[0].verify.exit, 0);
+
+  const verified = runCli(runRecordArgs(packetDir, 'inspect'));
+  assert.equal(verified.status, 1);
+  assert.ok(readJsonResult(verified).errors[0].includes('baseline already passed'));
+  assert.equal(fs.readFileSync(path.join(packetDir, 'loop-state.jsonl'), 'utf8').trim().split('\n').length, 1);
+});
+
+test('a documented baseline skip creates no baseline row and permits verification', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'yes', 'the change passes its verify', 'test -e .git'],
+  ], { extraLines: ['baseline: skip inspect because the verify needs external state'] });
+
+  const next = runCli(['next', '--packet', packetDir]);
+  assert.equal(next.status, 0, next.stderr);
+  assert.equal(readJsonResult(next).ready[0].id, 'inspect');
+  assert.equal(fs.existsSync(path.join(packetDir, 'loop-state.jsonl')), false);
+
+  const verified = runCli(runRecordArgs(packetDir, 'inspect'));
+  assert.equal(verified.status, 0, verified.stderr);
+  assert.equal(readJsonResult(verified).status, 'verified');
+  assert.equal(readJsonResult(verified).kind, undefined);
+});
+
+test('check rejects a baseline skip for an unknown item', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'yes', 'the change passes its verify', 'test -e .git'],
+  ], { extraLines: ['baseline: skip missing because no verify is available'] });
+  const result = runCli(['check', '--packet', packetDir]);
+  assert.equal(result.status, 1);
+  assert.ok(readJsonResult(result).errors.some((error) => error.includes('unknown item id "missing"')));
+});
+
+test('check rejects a baseline skip without a reason', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'yes', 'the change passes its verify', 'test -e .git'],
+  ], { extraLines: ['baseline: skip inspect because'] });
+  const result = runCli(['check', '--packet', packetDir]);
+  assert.equal(result.status, 1);
+  assert.ok(readJsonResult(result).errors.some((error) => error.includes('non-empty reason')));
+});
+
+test('record --run lazily captures a passed baseline and refuses verification', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'yes', 'the change passes its verify', 'test -e .git'],
+  ]);
+  const verified = runCli(runRecordArgs(packetDir, 'inspect'));
+  assert.equal(verified.status, 1);
+  assert.ok(readJsonResult(verified).errors[0].includes('baseline already passed'));
+  const rows = fs.readFileSync(path.join(packetDir, 'loop-state.jsonl'), 'utf8').trim().split('\n').map(JSON.parse);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].kind, 'baseline');
+  assert.equal(rows[0].verify.exit, 0);
+});
+
+test('default failure cap stops a list item after three failed rows and refuses another record', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'test -e .git'],
+  ]);
+  writeState(packetDir, [
+    runnerRow(packetDir, { item: 'inspect', status: 'failed' }),
+    runnerRow(packetDir, { item: 'inspect', status: 'failed' }),
+  ]);
+  assert.equal(readJsonResult(runCli(['status', '--packet', packetDir])).stop, 'blocked');
+
+  const thirdFailure = runCli(recordArgs(packetDir, 'inspect', 'failed'));
+  assert.equal(thirdFailure.status, 0, thirdFailure.stderr);
+  const status = readJsonResult(runCli(['status', '--packet', packetDir]));
+  assert.equal(status.stop, 'no_progress');
+  assert.ok(status.reason.includes('inspect'));
+  assert.ok(status.reason.includes('3'));
+  assertRecordRefusalUnchanged(
+    packetDir,
+    ['--item', 'inspect', '--status', 'failed'],
+    'record is refused while the loop stop is no_progress (inspect failed 3 times, reaching the failure cap of 3)',
+  );
+});
+
+test('a configured failure cap moves the stop to the chosen count', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'test -e .git'],
+  ], { extraLines: ['failure cap: 5'] });
+  writeState(packetDir, Array.from({ length: 4 }, () => runnerRow(packetDir, { item: 'inspect', status: 'failed' })));
+  assert.equal(readJsonResult(runCli(['status', '--packet', packetDir])).stop, 'blocked');
+
+  const fifthFailure = runCli(recordArgs(packetDir, 'inspect', 'failed'));
+  assert.equal(fifthFailure.status, 0, fifthFailure.stderr);
+  const status = readJsonResult(runCli(['status', '--packet', packetDir]));
+  assert.equal(status.stop, 'no_progress');
+  assert.ok(status.reason.includes('5 times'));
+});
+
+test('check rejects a failure cap that is not a positive integer', (t) => {
+  for (const value of ['0', '-1', '1.5', 'many', '9007199254740992']) {
+    const packetDir = listPacket(t, [
+      ['inspect', '', 'local agent', 'no', 'finding is listed', 'test -e .git'],
+    ], { extraLines: ['failure cap: ' + value] });
+    const result = runCli(['check', '--packet', packetDir]);
+    assert.equal(result.status, 1, value);
+    assert.ok(readJsonResult(result).errors.some((error) => error.includes('failure cap must be a positive integer')), value);
+  }
+});
+
+test('the failure cap stops graph loops with no_progress', (t) => {
+  const packetDir = createPacket(t, makeGoal('graph', '3 generations'), makeLoop([
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'test -e .git'],
+  ]), { git: true });
+  writeState(packetDir, Array.from({ length: 3 }, () => runnerRow(packetDir, { item: 'inspect', status: 'failed' })));
+
+  const status = readJsonResult(runCli(['status', '--packet', packetDir]));
+  assert.equal(status.stop, 'no_progress');
+  assert.ok(status.reason.includes('inspect failed 3 times'));
+});
+
+test('the failure cap stops rotation units by item and area', (t) => {
+  const packetDir = repeatPacket(t, '3 rotations', { repeatLines: ['repeat: inspect over source files'] });
+  writeState(packetDir, Array.from({ length: 3 }, () => runnerRow(packetDir, {
+    item: 'inspect', area: 'source files', status: 'failed',
+  })));
+
+  const status = readJsonResult(runCli(['status', '--packet', packetDir]));
+  assert.equal(status.stop, 'no_progress');
+  assert.ok(status.reason.includes('inspect in source files'));
+  assert.ok(status.reason.includes('3 times'));
+});
+
+test('repaired rows do not count toward the failure cap', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'test -e .git'],
+  ]);
+  writeState(packetDir, [
+    runnerRow(packetDir, { item: 'inspect', status: 'failed' }),
+    runnerRow(packetDir, { item: 'inspect', status: 'failed' }),
+    runnerRow(packetDir, {
+      item: 'inspect',
+      status: 'repaired',
+      repair: { old_cmd: 'old', reason: 'restore the check', new_cmd: 'test -e .git' },
+    }),
+  ]);
+  assert.equal(readJsonResult(runCli(['status', '--packet', packetDir])).stop, 'continue');
+
+  const thirdFailure = runCli(recordArgs(packetDir, 'inspect', 'failed'));
+  assert.equal(thirdFailure.status, 0, thirdFailure.stderr);
+  const status = readJsonResult(runCli(['status', '--packet', packetDir]));
+  assert.equal(status.stop, 'no_progress');
+  assert.ok(status.reason.includes('3 times'));
+});
+
+test('a non-work row leaves status unchanged', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'test -e .git'],
+  ]);
+  // Two real failures sit one below the default cap, so a bookkeeping row that
+  // counted as work would reach the cap and move the stop.
+  const rows = [
+    runnerRow(packetDir, { item: 'inspect', status: 'failed' }),
+    runnerRow(packetDir, { item: 'inspect', status: 'failed' }),
+  ];
+  writeState(packetDir, rows);
+
+  const statusBefore = runCli(['status', '--packet', packetDir]).stdout;
+  const nextBefore = runCli(['next', '--packet', packetDir]).stdout;
+  assert.equal(JSON.parse(statusBefore).reason, 'latest row for inspect is failed');
+
+  rows.push(runnerRow(packetDir, { item: 'inspect', status: 'failed', kind: 'future_kind' }));
+  writeState(packetDir, rows);
+
+  assert.equal(runCli(['status', '--packet', packetDir]).stdout, statusBefore);
+  assert.equal(runCli(['next', '--packet', packetDir]).stdout, nextBefore);
+  const status = readJsonResult(runCli(['status', '--packet', packetDir]));
+  assert.equal(status.stop, 'blocked');
+  assert.equal(status.reason, 'latest row for inspect is failed');
+});
+
 test('reports every stop value from status and leaves ready empty after a stop', (t) => {
   const blockedDir = listPacket(t, [
     ['inspect', '', 'local agent', 'no', 'finding is listed', 'node inspect.cjs'],
@@ -487,10 +946,8 @@ test('reports every stop value from status and leaves ready empty after a stop',
 
 test('status reports the last completed round findings and open items when capped', (t) => {
   const packetDir = repeatPacket(t, '1 rotation', { repeatLines: ['repeat: inspect over src'] });
-  const record = runCli(recordArgs(packetDir, 'inspect', 'verified', [
+  const record = runCli(runRecordArgs(packetDir, 'inspect', [
     '--area', 'src',
-    '--verify-cmd', 'node inspect.cjs',
-    '--exit', '0',
     '--p0', '0',
     '--p1', '2',
     '--fixed', '1',
@@ -505,15 +962,13 @@ test('status reports the last completed round findings and open items when cappe
 
 test('status counts progress in a clean completed round when a non-repeat item remains', (t) => {
   const packetDir = createPacket(t, makeGoal('rotation', '3 rotations'), makeLoop([
-    ['inspect', '', 'local agent', 'no', 'findings are recorded', 'node inspect.cjs'],
-    ['report', 'inspect', 'local agent', 'no', 'report is recorded', 'node report.cjs'],
+    ['inspect', '', 'local agent', 'no', 'findings are recorded', 'true'],
+    ['report', 'inspect', 'local agent', 'no', 'report is recorded', 'true'],
   ], { repeatLines: ['repeat: inspect over a, b'] }), { git: true });
 
   for (const area of ['a', 'b']) {
-    const record = runCli(recordArgs(packetDir, 'inspect', 'verified', [
+    const record = runCli(runRecordArgs(packetDir, 'inspect', [
       '--area', area,
-      '--verify-cmd', 'node inspect.cjs',
-      '--exit', '0',
       '--p0', '0',
       '--p1', '0',
       '--fixed', '0',
@@ -581,42 +1036,43 @@ test('next returns only the first ready writer in table order', (t) => {
 test('next walks repeat areas in their declared order', (t) => {
   const packetDir = repeatPacket(t, '3 rotations', {
     rows: [
-      ['inspect', '', 'local agent', 'no', 'finding is recorded', 'node inspect.cjs'],
-      ['repair', 'inspect', 'local agent', 'yes', 'fix is verified', 'git diff --check'],
+      ['inspect', '', 'local agent', 'no', 'finding is recorded', 'true'],
+      ['repair', 'inspect', 'local agent', 'yes', 'fix is verified', 'true'],
     ],
+    extraLines: ['baseline: skip repair because this test checks repeat scheduling'],
     repeatLines: ['repeat: inspect, repair over z-area, a-area'],
   });
   const first = readJsonResult(runCli(['next', '--packet', packetDir]));
   assert.equal(first.ready[0].area, 'z-area');
   assert.equal(first.ready[0].id, 'inspect');
 
-  const firstRecord = runCli(recordArgs(packetDir, 'inspect', 'verified', ['--area', 'z-area', '--verify-cmd', 'node inspect.cjs', '--exit', '0', '--p0', '0', '--p1', '0', '--fixed', '0']));
+  const firstRecord = runCli(runRecordArgs(packetDir, 'inspect', ['--area', 'z-area', '--p0', '0', '--p1', '0', '--fixed', '0']));
   assert.equal(firstRecord.status, 0);
   assert.equal(readJsonResult(firstRecord).area, 'z-area');
   const repair = readJsonResult(runCli(['next', '--packet', packetDir]));
   assert.equal(repair.ready[0].id, 'repair');
   assert.equal(repair.ready[0].area, 'z-area');
 
-  const repairRecord = runCli(recordArgs(packetDir, 'repair', 'verified', ['--area', 'z-area', '--verify-cmd', 'git diff --check', '--exit', '0', '--p0', '0', '--p1', '0', '--fixed', '0']));
+  const repairRecord = runCli(runRecordArgs(packetDir, 'repair', ['--area', 'z-area', '--p0', '0', '--p1', '0', '--fixed', '0']));
   assert.equal(repairRecord.status, 0);
   const second = readJsonResult(runCli(['next', '--packet', packetDir]));
   assert.equal(second.ready[0].id, 'inspect');
   assert.equal(second.ready[0].area, 'a-area');
 
-  const secondRecord = runCli(recordArgs(packetDir, 'inspect', 'verified', ['--area', 'a-area', '--verify-cmd', 'node inspect.cjs', '--exit', '0', '--p0', '0', '--p1', '0', '--fixed', '0']));
+  const secondRecord = runCli(runRecordArgs(packetDir, 'inspect', ['--area', 'a-area', '--p0', '0', '--p1', '0', '--fixed', '0']));
   assert.equal(secondRecord.status, 0);
   assert.equal(readJsonResult(secondRecord).round, 1);
 });
 
 test('repeat items wait for their non-repeat dependencies', (t) => {
   const packetDir = createPacket(t, makeGoal('rotation', '3 rotations'), makeLoop([
-    ['setup', '', 'local agent', 'no', 'setup is complete', 'node setup.cjs'],
-    ['inspect', 'setup', 'local agent', 'no', 'finding is recorded', 'node inspect.cjs'],
+    ['setup', '', 'local agent', 'no', 'setup is complete', 'true'],
+    ['inspect', 'setup', 'local agent', 'no', 'finding is recorded', 'true'],
   ], { repeatLines: ['repeat: inspect over source files, test files'] }), { git: true });
 
   const first = readJsonResult(runCli(['next', '--packet', packetDir]));
   assert.deepEqual(first.ready.map((item) => item.id), ['setup']);
-  const setup = runCli(recordArgs(packetDir, 'setup', 'verified', ['--verify-cmd', 'node setup.cjs', '--exit', '0']));
+  const setup = runCli(runRecordArgs(packetDir, 'setup'));
   assert.equal(setup.status, 0);
   const next = readJsonResult(runCli(['next', '--packet', packetDir]));
   assert.equal(next.ready[0].id, 'inspect');
@@ -625,22 +1081,25 @@ test('repeat items wait for their non-repeat dependencies', (t) => {
 
 test('a non-repeat item between repeat items does not deadlock the rotation', (t) => {
   const packetDir = createPacket(t, makeGoal('rotation', '3 rotations'), makeLoop([
-    ['inspect', '', 'local agent', 'no', 'findings are recorded', 'node inspect.cjs'],
-    ['report', 'inspect', 'local agent', 'no', 'report is recorded', 'node report.cjs'],
-    ['repair', 'report, inspect', 'local agent', 'yes', 'fix is verified', 'git diff --check'],
-  ], { repeatLines: ['repeat: inspect, repair over first area, second area'] }), { git: true });
+    ['inspect', '', 'local agent', 'no', 'findings are recorded', 'true'],
+    ['report', 'inspect', 'local agent', 'no', 'report is recorded', 'true'],
+    ['repair', 'report, inspect', 'local agent', 'yes', 'fix is verified', 'true'],
+  ], {
+    extraLines: ['baseline: skip repair because this test checks repeat scheduling'],
+    repeatLines: ['repeat: inspect, repair over first area, second area'],
+  }), { git: true });
 
   const inspect = readJsonResult(runCli(['next', '--packet', packetDir]));
   assert.deepEqual(inspect.ready.map((item) => [item.id, item.area]), [['inspect', 'first area']]);
-  assert.equal(runCli(recordArgs(packetDir, 'inspect', 'verified', ['--area', 'first area', '--verify-cmd', 'node inspect.cjs', '--exit', '0', '--p0', '0', '--p1', '0', '--fixed', '0'])).status, 0);
+  assert.equal(runCli(runRecordArgs(packetDir, 'inspect', ['--area', 'first area', '--p0', '0', '--p1', '0', '--fixed', '0'])).status, 0);
 
   const report = readJsonResult(runCli(['next', '--packet', packetDir]));
   assert.deepEqual(report.ready.map((item) => [item.id, item.area]), [['report', null]]);
-  assert.equal(runCli(recordArgs(packetDir, 'report', 'verified', ['--verify-cmd', 'node report.cjs', '--exit', '0'])).status, 0);
+  assert.equal(runCli(runRecordArgs(packetDir, 'report')).status, 0);
 
   const repair = readJsonResult(runCli(['next', '--packet', packetDir]));
   assert.deepEqual(repair.ready.map((item) => [item.id, item.area]), [['repair', 'first area']]);
-  assert.equal(runCli(recordArgs(packetDir, 'repair', 'verified', ['--area', 'first area', '--verify-cmd', 'git diff --check', '--exit', '0', '--p0', '0', '--p1', '0', '--fixed', '0'])).status, 0);
+  assert.equal(runCli(runRecordArgs(packetDir, 'repair', ['--area', 'first area', '--p0', '0', '--p1', '0', '--fixed', '0'])).status, 0);
 
   const secondArea = readJsonResult(runCli(['next', '--packet', packetDir]));
   assert.deepEqual(secondArea.ready.map((item) => [item.id, item.area]), [['inspect', 'second area']]);
@@ -648,28 +1107,28 @@ test('a non-repeat item between repeat items does not deadlock the rotation', (t
 
 test('a non-repeat item after the last repeat item runs before the rotation is done', (t) => {
   const packetDir = createPacket(t, makeGoal('rotation', '3 rotations'), makeLoop([
-    ['inspect', '', 'local agent', 'no', 'findings are recorded', 'node inspect.cjs'],
-    ['report', 'inspect', 'local agent', 'no', 'report is recorded', 'node report.cjs'],
+    ['inspect', '', 'local agent', 'no', 'findings are recorded', 'true'],
+    ['report', 'inspect', 'local agent', 'no', 'report is recorded', 'true'],
   ], { repeatLines: ['repeat: inspect over a, b'] }), { git: true });
 
   for (const area of ['a', 'b']) {
-    const record = runCli(recordArgs(packetDir, 'inspect', 'verified', ['--area', area, '--verify-cmd', 'node inspect.cjs', '--exit', '0', '--p0', '0', '--p1', '0', '--fixed', '0']));
+    const record = runCli(runRecordArgs(packetDir, 'inspect', ['--area', area, '--p0', '0', '--p1', '0', '--fixed', '0']));
     assert.equal(record.status, 0, record.stderr);
   }
 
   assert.equal(readJsonResult(runCli(['status', '--packet', packetDir])).stop, 'continue');
   assert.deepEqual(readJsonResult(runCli(['next', '--packet', packetDir])).ready.map((item) => [item.id, item.area]), [['report', null]]);
 
-  const report = runCli(recordArgs(packetDir, 'report', 'verified', ['--verify-cmd', 'node report.cjs', '--exit', '0']));
+  const report = runCli(runRecordArgs(packetDir, 'report'));
   assert.equal(report.status, 0, report.stderr);
   assert.equal(readJsonResult(runCli(['status', '--packet', packetDir])).stop, 'done');
 });
 
 test('record appends one timestamped row and prints the row', (t) => {
   const packetDir = listPacket(t, [
-    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node inspect.cjs'],
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'true'],
   ]);
-  const result = runCli(recordArgs(packetDir, 'inspect', 'verified', ['--verify-cmd', 'node inspect.cjs', '--exit', '0', '--p0', '1', '--note', 'checked']));
+  const result = runCli(runRecordArgs(packetDir, 'inspect', ['--p0', '1', '--note', 'checked']));
   assert.equal(result.status, 0);
   const printed = readJsonResult(result);
   assert.equal(printed.packet_path, '.');
@@ -677,7 +1136,7 @@ test('record appends one timestamped row and prints the row', (t) => {
   assert.equal(printed.round, 1);
   assert.equal(printed.area, null);
   assert.equal(printed.status, 'verified');
-  assert.deepEqual(printed.verify, { cmd: 'node inspect.cjs', exit: 0 });
+  assertRunVerify(printed.verify, { cmd: 'test -e .git', exit: 0, timed_out: false, output_tail: '' });
   assert.deepEqual(printed.findings, { p0: 1, p1: 0, fixed: 0 });
   assert.equal(printed.note, 'checked');
   assert.equal(Number.isNaN(Date.parse(printed.ts)), false);
@@ -688,13 +1147,13 @@ test('record appends one timestamped row and prints the row', (t) => {
 
 test('record appends a separate row when the state file lacks a final newline', (t) => {
   const packetDir = listPacket(t, [
-    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node inspect.cjs'],
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'true'],
   ]);
   writeState(packetDir, [runnerRow(packetDir, { item: 'inspect', status: 'failed' })]);
   const statePath = path.join(packetDir, 'loop-state.jsonl');
   fs.writeFileSync(statePath, fs.readFileSync(statePath, 'utf8').replace(/\n$/, ''), 'utf8');
 
-  const result = runCli(recordArgs(packetDir, 'inspect', 'verified', ['--verify-cmd', 'node inspect.cjs', '--exit', '0']));
+  const result = runCli(runRecordArgs(packetDir, 'inspect'));
   assert.equal(result.status, 0);
   assert.equal(readJsonResult(result).status, 'verified');
   const lines = fs.readFileSync(statePath, 'utf8').trim().split('\n');
@@ -718,17 +1177,9 @@ test('status refuses a state file whose second line is invalid JSON', (t) => {
   assert.ok(output.errors.some((error) => error.includes('invalid JSON on line 2')), output.errors.join('\n'));
 });
 
-test('verified without --verify-cmd and --exit 0 refuses without changing state', (t) => {
+test('a self-reported verified record is refused and the refusal names --run', (t) => {
   const packetDir = listPacket(t, [
-    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node inspect.cjs'],
-  ]);
-  writeState(packetDir, [runnerRow(packetDir, { item: 'inspect', status: 'failed' })]);
-  assertRecordRefusalUnchanged(packetDir, ['--item', 'inspect', '--status', 'verified']);
-});
-
-test('verified record refuses a verify command that differs from the declared verify', (t) => {
-  const packetDir = listPacket(t, [
-    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node check.cjs'],
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'true'],
   ]);
   writeState(packetDir, [runnerRow(packetDir, { item: 'inspect', status: 'failed' })]);
   assertRecordRefusalUnchanged(packetDir, [
@@ -736,26 +1187,41 @@ test('verified record refuses a verify command that differs from the declared ve
     '--status', 'verified',
     '--verify-cmd', 'true',
     '--exit', '0',
-  ], 'verified record --verify-cmd must be the item\'s declared verify or its repaired verify');
+  ], 'verified is recorded only by --run, which executes the item verify itself; rerun with record --packet <dir> --item inspect --run');
 });
 
-test('verified record accepts an earlier repaired new command as the verify command', (t) => {
+test('record --run refuses a verify command that differs from the declared or repaired verify', (t) => {
   const packetDir = listPacket(t, [
     ['inspect', '', 'local agent', 'no', 'finding is listed', 'node check.cjs'],
   ]);
+  writeState(packetDir, [runnerRow(packetDir, { item: 'inspect', status: 'failed' })]);
+  assertRecordRefusalUnchanged(packetDir, [
+    '--item', 'inspect',
+    '--run',
+    '--verify-cmd', 'node other.cjs',
+  ], 'record --run verifies the item\'s declared verify or its repaired verify; drop --verify-cmd');
+});
+
+test('record --run keeps the declared verify for a repaired row', (t) => {
+  const verifyCommand = 'test -e .git';
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', verifyCommand],
+  ]);
   const repaired = runCli(recordArgs(packetDir, 'inspect', 'repaired', [
-    '--old-cmd', 'node check.cjs',
+    '--old-cmd', verifyCommand,
     '--reason', 'the check needed a strict flag',
-    '--new-cmd', 'node check.cjs --strict',
+    '--new-cmd', verifyCommand,
   ]));
   assert.equal(repaired.status, 0, repaired.stderr);
 
-  const verified = runCli(recordArgs(packetDir, 'inspect', 'verified', [
-    '--verify-cmd', 'node check.cjs --strict',
-    '--exit', '0',
-  ]));
+  const verified = runCli(runRecordArgs(packetDir, 'inspect'));
   assert.equal(verified.status, 0, verified.stderr);
-  assert.deepEqual(readJsonResult(verified).verify, { cmd: 'node check.cjs --strict', exit: 0 });
+  assertRunVerify(readJsonResult(verified).verify, {
+    cmd: verifyCommand,
+    exit: 0,
+    timed_out: false,
+    output_tail: '',
+  });
 });
 
 test('verified repeat rotation records require every findings count without changing state', (t) => {
@@ -771,10 +1237,8 @@ test('verified repeat rotation records require every findings count without chan
 
     assertRecordRefusalUnchanged(packetDir, [
       '--item', 'inspect',
-      '--status', 'verified',
+      '--run',
       '--area', 'source files',
-      '--verify-cmd', 'node inspect.cjs',
-      '--exit', '0',
       ...suppliedFlags,
     ], expectedError);
   }
@@ -782,10 +1246,8 @@ test('verified repeat rotation records require every findings count without chan
 
 test('verified repeat rotation record succeeds with all findings counts', (t) => {
   const packetDir = repeatPacket(t, '3 rotations', { repeatLines: ['repeat: inspect over source files'] });
-  const result = runCli(recordArgs(packetDir, 'inspect', 'verified', [
+  const result = runCli(runRecordArgs(packetDir, 'inspect', [
     '--area', 'source files',
-    '--verify-cmd', 'node inspect.cjs',
-    '--exit', '0',
     '--p0', '0',
     '--p1', '0',
     '--fixed', '0',
@@ -806,7 +1268,7 @@ test('failed and repaired repeat rotation records can omit findings counts', (t)
     '--area', 'source files',
     '--old-cmd', 'old check',
     '--reason', 'why it failed',
-    '--new-cmd', 'new check',
+    '--new-cmd', 'test -e .git',
   ]));
   assert.equal(repaired.status, 0, repaired.stderr);
   assert.equal(readJsonResult(repaired).findings, null);
@@ -814,10 +1276,10 @@ test('failed and repaired repeat rotation records can omit findings counts', (t)
 
 test('verified graph records can omit findings counts', (t) => {
   const packetDir = createPacket(t, makeGoal('graph', '3 generations'), makeLoop([
-    ['setup', '', 'local agent', 'no', 'setup is complete', 'node setup.cjs'],
-    ['inspect', 'setup', 'local agent', 'no', 'finding is listed', 'node inspect.cjs'],
+    ['setup', '', 'local agent', 'no', 'setup is complete', 'true'],
+    ['inspect', 'setup', 'local agent', 'no', 'finding is listed', 'true'],
   ]), { git: true });
-  const result = runCli(recordArgs(packetDir, 'setup', 'verified', ['--verify-cmd', 'node setup.cjs', '--exit', '0']));
+  const result = runCli(runRecordArgs(packetDir, 'setup'));
 
   assert.equal(result.status, 0, result.stderr);
   assert.equal(readJsonResult(result).findings, null);
@@ -838,20 +1300,16 @@ test('repaired requires old command, reason and new command', (t) => {
     assertRecordRefusalUnchanged(packetDir, ['--item', 'inspect', '--status', 'repaired', ...args]);
   }
 
-  const result = runCli(recordArgs(packetDir, 'inspect', 'repaired', ['--old-cmd', 'old check', '--reason', 'why it failed', '--new-cmd', 'new check']));
+  const result = runCli(recordArgs(packetDir, 'inspect', 'repaired', ['--old-cmd', 'old check', '--reason', 'why it failed', '--new-cmd', 'node inspect.cjs']));
   assert.equal(result.status, 0);
-  assert.deepEqual(readJsonResult(result).repair, { old_cmd: 'old check', reason: 'why it failed', new_cmd: 'new check' });
+  assert.deepEqual(readJsonResult(result).repair, { old_cmd: 'old check', reason: 'why it failed', new_cmd: 'node inspect.cjs' });
 });
 
 test('record rejects a non-integer --p0 as a usage error', (t) => {
   const packetDir = listPacket(t, [
-    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node inspect.cjs'],
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'true'],
   ]);
-  const result = runCli(recordArgs(packetDir, 'inspect', 'verified', [
-    '--verify-cmd', 'node inspect.cjs',
-    '--exit', '0',
-    '--p0', 'abc',
-  ]));
+  const result = runCli(runRecordArgs(packetDir, 'inspect', ['--p0', 'abc']));
   assert.equal(result.status, 2);
   const output = readJsonResult(result);
   assert.equal(output.ok, false);
@@ -877,11 +1335,64 @@ test('deep-loop workflow stops on runner error exits instead of reporting an und
 
   for (const step of [getNext, status]) {
     assert.match(step, /on_exit_1: "[^\n]*errors array/);
-    assert.match(step, /on_exit_1: "[^\n]*BLOCKED/);
     assert.match(step, /on_exit_2: "[^\n]*usage/);
   }
+  assert.match(status, /on_exit_1: "[^\n]*BLOCKED/);
   assert.match(getNext, /on_exit_1: "[^\n]*do not treat the error line as a stop value/i);
-  assert.match(dispatch, /on_fail: "[^\n]*BLOCKED[^\n]*record exits nonzero/);
+  assert.match(dispatch, /on_fail: >-[\s\S]*Stop before another dispatch/);
+  assert.match(dispatch, /For other refusals, print the errors array as Contract refused and do not call next again/);
+});
+
+test('deep-loop workflow gates the auto pin on a passing verify review', () => {
+  const workflow = fs.readFileSync(WORKFLOW_PATH, 'utf8');
+  const resume = workflow.slice(workflow.indexOf('step_resume_check:'), workflow.indexOf('step_draft_packet:'));
+  const verifyReview = workflow.slice(workflow.indexOf('step_verify_review:'), workflow.indexOf('gate_confirm:'));
+  const autoReady = workflow.slice(workflow.indexOf('step_auto_ready:'), workflow.indexOf('step_pin_contract:'));
+  const pinContract = workflow.slice(workflow.indexOf('step_pin_contract:'), workflow.indexOf('gate_rebind_approval:'));
+
+  assert.ok(workflow.includes('step_verify_review:'));
+  assert.ok(workflow.indexOf('step_verify_review:') > workflow.indexOf('step_check_contract:'));
+  assert.ok(workflow.indexOf('step_verify_review:') < workflow.indexOf('step_auto_ready:'));
+  assert.ok(workflow.includes('review-prompt --packet'));
+  assert.ok(workflow.includes('--require-review'));
+  assert.ok(workflow.includes('--no-review'));
+  assert.ok(workflow.includes('holds a row whose kind is `rebind`'));
+  assert.match(resume, /no_contract_row:\n\s+proceed_to: step_check_contract/);
+  assert.ok(workflow.includes('verify change needs approval'));
+  assert.equal(workflow.includes('Proceed to step_pin_contract after step_check_contract exits 0.'), false);
+
+  assert.ok(verifyReview.includes('skip step_verify_review'));
+  assert.ok(verifyReview.includes('write no verify_review row'));
+  assert.ok(verifyReview.includes('rebind --no-review'));
+  assert.ok(verifyReview.includes('`--no-review` with `--review-executor` is a usage error'));
+  assert.ok(autoReady.includes('or when the invocation carries `--no-review`'));
+  assert.ok(autoReady.includes('on_no_review:'));
+  assert.ok(autoReady.includes('rebind --no-review'));
+  assert.ok(pinContract.includes('command_auto_no_review:'));
+  assert.ok(pinContract.includes("rebind --packet '{spec_folder}' --no-review"));
+  assert.ok(workflow.includes('verify-cell swap under `--no-review` stops the same way, with `verify change needs approval`'));
+});
+
+test('deep-loop workflow starts each dispatched item and reports in-flight work on resume', () => {
+  const workflow = fs.readFileSync(WORKFLOW_PATH, 'utf8');
+  const resume = workflow.slice(workflow.indexOf('step_resume_check:'), workflow.indexOf('step_draft_packet:'));
+  const dispatch = workflow.slice(workflow.indexOf('step_dispatch_ready:'), workflow.indexOf('step_baseline_passed:'));
+
+  assert.match(dispatch, /loop\.cjs start --packet '\{spec_folder\}' --item \{item\.id\}/);
+  assert.match(dispatch, /--owner \{item\.executor\}/);
+  assert.match(resume, /in_flight/);
+  assert.match(resume, /owner, started_at and lease_expired/);
+});
+
+test('deep-loop workflow reads stalls and a failed final verify in step_report', () => {
+  const workflow = fs.readFileSync(WORKFLOW_PATH, 'utf8');
+  const report = workflow.slice(workflow.indexOf('step_report:'));
+
+  assert.ok(report.includes('stalls'));
+  assert.ok(report.includes('Stall line'));
+  assert.ok(report.includes('Final Verify Failed display'));
+  assert.ok(report.includes('`final verify failed`'));
+  assert.ok(report.includes('open_items'));
 });
 
 test('record refuses every invalid item and area binding without changing state', (t) => {
@@ -1082,13 +1593,13 @@ test('a directory named loop-state.jsonl is refused', (t) => {
 
 test('a non-git packet binds the same through a symlinked directory and its real path', (t) => {
   const packetDir = createPacket(t, makeGoal('list', '3 rounds'), makeLoop([
-    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node inspect.cjs'],
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'true'],
   ]));
   const linkPath = packetDir + '-link';
   fs.symlinkSync(packetDir, linkPath, 'dir');
   t.after(() => fs.unlinkSync(linkPath));
 
-  const recorded = runCli(recordArgs(linkPath, 'inspect', 'verified', ['--verify-cmd', 'node inspect.cjs', '--exit', '0']));
+  const recorded = runCli(runRecordArgs(linkPath, 'inspect'));
   assert.equal(recorded.status, 0, recorded.stderr);
   const realDir = fs.realpathSync(packetDir);
   const row = readJsonResult(recorded);
@@ -1098,4 +1609,1594 @@ test('a non-git packet binds the same through a symlinked directory and its real
   const status = runCli(['status', '--packet', realDir]);
   assert.equal(status.status, 0, status.stderr);
   assert.equal(readJsonResult(status).stop, 'done');
+});
+
+function nestedPacket(t, rows) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'loop-project-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const packetDir = path.join(root, 'specs', 'probe');
+  fs.mkdirSync(packetDir, { recursive: true });
+  fs.writeFileSync(path.join(packetDir, 'goal.md'), makeGoal('list', '3 rounds'), 'utf8');
+  fs.writeFileSync(path.join(packetDir, 'loop.md'), makeLoop(rows), 'utf8');
+  childProcess.execFileSync('git', ['init', '-q'], { cwd: root, stdio: 'ignore' });
+  return { root, packetDir };
+}
+
+function assertRecordRefusedWith(packetDir, args, expectedText) {
+  const statePath = path.join(packetDir, 'loop-state.jsonl');
+  const before = fs.existsSync(statePath) ? fs.readFileSync(statePath) : null;
+  const result = runCli(['record', '--packet', packetDir, ...args]);
+  assert.equal(result.status, 1, result.stderr);
+  const output = readJsonResult(result);
+  assert.equal(output.ok, false);
+  assert.ok(output.errors.some((error) => error.includes(expectedText)), output.errors.join('\n'));
+  assert.deepEqual(fs.existsSync(statePath) ? fs.readFileSync(statePath) : null, before);
+}
+
+function assertStartRefusedWith(packetDir, args, expectedText) {
+  const statePath = path.join(packetDir, 'loop-state.jsonl');
+  const before = fs.existsSync(statePath) ? fs.readFileSync(statePath) : null;
+  const result = runCli(['start', '--packet', packetDir, ...args]);
+  assert.equal(result.status, 1, result.stderr);
+  const output = readJsonResult(result);
+  assert.equal(output.ok, false);
+  assert.ok(output.errors.some((error) => error.includes(expectedText)), output.errors.join('\n'));
+  assert.deepEqual(fs.existsSync(statePath) ? fs.readFileSync(statePath) : null, before);
+}
+
+function appendState(packetDir, row) {
+  const statePath = path.join(packetDir, 'loop-state.jsonl');
+  const existing = fs.existsSync(statePath) ? fs.readFileSync(statePath, 'utf8') : '';
+  fs.writeFileSync(statePath, existing + JSON.stringify(row) + '\n', 'utf8');
+}
+
+test('record --run executes the declared verify in the project root and keeps its output tail', (t) => {
+  const { root, packetDir } = nestedPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'cat marker.txt'],
+  ]);
+  fs.writeFileSync(path.join(root, 'marker.txt'), 'reached the project root\n', 'utf8');
+  const subdirectory = path.join(root, 'sub');
+  fs.mkdirSync(subdirectory);
+
+  const result = runCli(runRecordArgs(packetDir, 'inspect'), { cwd: subdirectory });
+  assert.equal(result.status, 0, result.stderr);
+  const row = readJsonResult(result);
+  assert.equal(row.status, 'verified');
+  assertRunVerify(row.verify, {
+    cmd: 'cat marker.txt',
+    exit: 0,
+    timed_out: false,
+    output_tail: 'reached the project root',
+  });
+  assert.equal(readJsonResult(runCli(['status', '--packet', packetDir])).stop, 'done');
+});
+
+test('record --run uses the invocation directory outside a git project and fails when the verify cannot find its file', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'cat marker.txt'],
+  ]);
+  const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'loop-cwd-'));
+  t.after(() => fs.rmSync(workDir, { recursive: true, force: true }));
+
+  const missing = runCli(runRecordArgs(packetDir, 'inspect'), { cwd: workDir });
+  assert.equal(missing.status, 0, missing.stderr);
+  const failedRow = readJsonResult(missing);
+  assert.equal(failedRow.status, 'failed');
+  assert.equal(failedRow.verify.exit, 1);
+  assert.ok(failedRow.verify.output_tail.includes('marker.txt'), failedRow.verify.output_tail);
+});
+
+test('record --run appends a failed row with the observed exit code and a bounded output tail', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node -e "for (let i = 0; i < 400; i += 1) console.log(\'line \' + i); console.error(\'check failed\'); process.exit(3)"'],
+  ]);
+
+  const result = runCli(runRecordArgs(packetDir, 'inspect'));
+  assert.equal(result.status, 0, result.stderr);
+  const row = readJsonResult(result);
+  assert.equal(row.status, 'failed');
+  assert.equal(row.verify.exit, 3);
+  assert.equal(row.verify.timed_out, false);
+  assert.equal(row.verify.output_tail.length, 2000);
+  assert.ok(row.verify.output_tail.endsWith('check failed'), row.verify.output_tail);
+
+  const lines = fs.readFileSync(path.join(packetDir, 'loop-state.jsonl'), 'utf8').trim().split('\n');
+  assert.equal(lines.length, 1);
+  assert.equal(readJsonResult(runCli(['status', '--packet', packetDir])).stop, 'blocked');
+});
+
+test('record --run marks a timed out verify as failed without an exit code', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node -e "setTimeout(() => process.exit(0), 5000)"'],
+  ]);
+
+  const result = runCli(runRecordArgs(packetDir, 'inspect'), { env: { LOOP_VERIFY_TIMEOUT_MS: '300' } });
+  assert.equal(result.status, 0, result.stderr);
+  const row = readJsonResult(result);
+  assert.equal(row.status, 'failed');
+  assert.equal(row.verify.timed_out, true);
+  assert.equal(row.verify.exit, null);
+  assert.equal(readJsonResult(runCli(['status', '--packet', packetDir])).stop, 'blocked');
+});
+
+test('record --run refuses a second mutating item while another writer is open', (t) => {
+  const packetDir = listPacket(t, [
+    ['write-first', '', 'local agent', 'yes', 'first diff is present', 'true'],
+    ['write-second', '', 'local agent', 'yes', 'second diff is present', 'true'],
+  ], { extraLines: [
+    'baseline: skip write-first because this test checks writer ordering',
+    'baseline: skip write-second because this test checks writer ordering',
+  ] });
+
+  assertRecordRefusedWith(packetDir, ['--item', 'write-second', '--run'], 'while write-first is the open writer');
+
+  const first = runCli(runRecordArgs(packetDir, 'write-first'));
+  assert.equal(first.status, 0, first.stderr);
+  assert.equal(readJsonResult(first).status, 'verified');
+
+  const second = runCli(runRecordArgs(packetDir, 'write-second'));
+  assert.equal(second.status, 0, second.stderr);
+  assert.equal(readJsonResult(second).status, 'verified');
+  assert.equal(readJsonResult(runCli(['status', '--packet', packetDir])).stop, 'done');
+});
+
+test('record --run refuses an item whose after items are not verified', (t) => {
+  const packetDir = createPacket(t, makeGoal('graph', '2 generations'), makeLoop([
+    ['base', '', 'local agent', 'no', 'base is complete', 'true'],
+    ['child', 'base', 'local agent', 'no', 'child is complete', 'true'],
+  ]), { git: true });
+
+  assertRecordRefusedWith(packetDir, ['--item', 'child', '--run'], 'ready now: base');
+  assertRecordRefusedWith(packetDir, ['--item', 'child', '--status', 'failed'], 'record requires a ready item');
+
+  const base = runCli(runRecordArgs(packetDir, 'base'));
+  assert.equal(base.status, 0, base.stderr);
+  const child = runCli(runRecordArgs(packetDir, 'child'));
+  assert.equal(child.status, 0, child.stderr);
+  assert.equal(readJsonResult(child).status, 'verified');
+});
+
+test('record is refused at every terminal stop', (t) => {
+  const doneDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'true'],
+  ]);
+  writeState(doneDir, [runnerRow(doneDir, { item: 'inspect', status: 'verified' })]);
+  assertRecordRefusedWith(doneDir, ['--item', 'inspect', '--run'], 'while the loop stop is done');
+
+  const cappedDir = repeatPacket(t, '1 rotation', { repeatLines: ['repeat: inspect over src'] });
+  writeState(cappedDir, [
+    runnerRow(cappedDir, { item: 'inspect', area: 'src', status: 'verified', findings: { p0: 1, p1: 0, fixed: 1 } }),
+  ]);
+  assert.equal(readJsonResult(runCli(['status', '--packet', cappedDir])).stop, 'capped');
+  assertRecordRefusedWith(cappedDir, ['--item', 'inspect', '--run', '--area', 'src', '--p0', '0', '--p1', '0', '--fixed', '0'], 'while the loop stop is capped');
+
+  const noProgressDir = repeatPacket(t);
+  writeState(noProgressDir, [
+    runnerRow(noProgressDir, { item: 'inspect', area: 'source files', status: 'verified', findings: { p0: 1, p1: 0, fixed: 0 } }),
+    runnerRow(noProgressDir, { item: 'inspect', area: 'test files', status: 'verified', findings: { p0: 0, p1: 1, fixed: 0 } }),
+  ]);
+  assert.equal(readJsonResult(runCli(['status', '--packet', noProgressDir])).stop, 'no_progress');
+  assertRecordRefusedWith(noProgressDir, ['--item', 'inspect', '--run', '--area', 'source files', '--p0', '0', '--p1', '0', '--fixed', '1'], 'while the loop stop is no_progress');
+});
+
+test('a failed item stays recoverable through repaired until its verify passes', (t) => {
+  const markerDir = fs.mkdtempSync(path.join(os.tmpdir(), 'loop-repair-'));
+  t.after(() => fs.rmSync(markerDir, { recursive: true, force: true }));
+  const markerPath = path.join(markerDir, 'verified.flag');
+  const verifyCommand = 'test -f ' + JSON.stringify(markerPath);
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', verifyCommand],
+    ['report', 'inspect', 'local agent', 'no', 'report is written', 'true'],
+  ]);
+
+  const failed = runCli(runRecordArgs(packetDir, 'inspect'));
+  assert.equal(failed.status, 0, failed.stderr);
+  assert.equal(readJsonResult(failed).status, 'failed');
+  assert.equal(readJsonResult(runCli(['status', '--packet', packetDir])).stop, 'blocked');
+
+  assertRecordRefusedWith(packetDir, ['--item', 'report', '--run'], 'record requires a ready item');
+
+  const repaired = runCli(recordArgs(packetDir, 'inspect', 'repaired', [
+    '--old-cmd', verifyCommand,
+    '--reason', 'the check must read the new file',
+    '--new-cmd', verifyCommand,
+  ]));
+  assert.equal(repaired.status, 0, repaired.stderr);
+  assert.equal(readJsonResult(runCli(['status', '--packet', packetDir])).stop, 'continue');
+
+  fs.writeFileSync(markerPath, 'verified\n', 'utf8');
+  const verified = runCli(runRecordArgs(packetDir, 'inspect'));
+  assert.equal(verified.status, 0, verified.stderr);
+  const row = readJsonResult(verified);
+  assert.equal(row.status, 'verified');
+  assertRunVerify(row.verify, { cmd: verifyCommand, exit: 0, timed_out: false, output_tail: '' });
+
+  const status = readJsonResult(runCli(['status', '--packet', packetDir]));
+  assert.equal(status.stop, 'continue');
+  assert.deepEqual(status.open_items, [{ id: 'report', area: null }]);
+});
+
+test('record writes are refused at done, capped and no_progress for failed and repaired rows too', (t) => {
+  const doneDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'true'],
+  ]);
+  writeState(doneDir, [runnerRow(doneDir, { item: 'inspect', status: 'verified' })]);
+  assertRecordRefusedWith(doneDir, ['--item', 'inspect', '--status', 'failed'], 'while the loop stop is done');
+  assertRecordRefusedWith(doneDir, ['--item', 'inspect', '--status', 'repaired', '--old-cmd', 'a', '--reason', 'b', '--new-cmd', 'test -e .git'], 'while the loop stop is done');
+});
+
+test('status sums findings for list and graph loops and counts only the latest row per item', (t) => {
+  const listDir = listPacket(t, [
+    ['review', '', 'local agent', 'no', 'findings are listed', 'true'],
+    ['audit', '', 'local agent', 'no', 'findings are listed', 'true'],
+  ]);
+  writeState(listDir, [
+    runnerRow(listDir, { item: 'review', status: 'verified', findings: { p0: 1, p1: 2, fixed: 1 } }),
+    runnerRow(listDir, { item: 'audit', status: 'verified', findings: { p0: 0, p1: 3, fixed: 2 } }),
+  ]);
+  assert.deepEqual(readJsonResult(runCli(['status', '--packet', listDir])).findings, { p0: 1, p1: 5, fixed: 3 });
+
+  appendState(listDir, runnerRow(listDir, { item: 'review', status: 'verified', findings: { p0: 0, p1: 1, fixed: 3 } }));
+  assert.deepEqual(readJsonResult(runCli(['status', '--packet', listDir])).findings, { p0: 0, p1: 4, fixed: 5 });
+
+  const graphDir = createPacket(t, makeGoal('graph', '2 generations'), makeLoop([
+    ['correctness', '', 'local agent', 'no', 'finding is listed', 'true'],
+    ['security', '', 'local agent', 'no', 'finding is listed', 'true'],
+  ]), { git: true });
+  writeState(graphDir, [
+    runnerRow(graphDir, { item: 'correctness', status: 'verified', findings: { p0: 0, p1: 2, fixed: 0 } }),
+    runnerRow(graphDir, { item: 'security', status: 'verified', findings: { p0: 1, p1: 0, fixed: 1 } }),
+  ]);
+  assert.deepEqual(readJsonResult(runCli(['status', '--packet', graphDir])).findings, { p0: 1, p1: 2, fixed: 1 });
+});
+
+test('rebind pins the approved contract so an edit before the first record is refused', (t) => {
+  const pinnedDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'true'],
+  ]);
+  const pinned = runCli(['rebind', '--packet', pinnedDir]);
+  assert.equal(pinned.status, 0, pinned.stderr);
+  const recorded = runCli(runRecordArgs(pinnedDir, 'inspect'));
+  assert.equal(recorded.status, 0, recorded.stderr);
+
+  const editedDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'true'],
+  ]);
+  assert.equal(runCli(['rebind', '--packet', editedDir]).status, 0);
+  fs.writeFileSync(path.join(editedDir, 'loop.md'), makeLoop([
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node -e "process.exit(0)"'],
+  ]), 'utf8');
+  assertRecordRefusedWith(editedDir, ['--item', 'inspect', '--run'], 'changed since the loop was approved');
+});
+
+test('record --run takes no status, exit or repair flags', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'true'],
+  ]);
+
+  for (const args of [
+    ['--item', 'inspect', '--run', '--status', 'failed'],
+    ['--item', 'inspect', '--run', '--old-cmd', 'a', '--reason', 'b', '--new-cmd', 'c'],
+  ]) {
+    const result = runCli(['record', '--packet', packetDir, ...args]);
+    assert.equal(result.status, 2, result.stderr);
+    assert.equal(readJsonResult(result).ok, false);
+  }
+  assert.equal(fs.existsSync(path.join(packetDir, 'loop-state.jsonl')), false);
+});
+
+test('a caller-supplied exit code cannot make a failed verify verified', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node -e "process.exit(3)"'],
+  ]);
+
+  const result = runCli(runRecordArgs(packetDir, 'inspect', [
+    '--status', 'verified',
+    '--verify-cmd', 'node -e "process.exit(3)"',
+    '--exit', '0',
+  ]));
+  assert.equal(result.status, 0, result.stderr);
+  const row = readJsonResult(result);
+  assert.equal(row.status, 'failed');
+  assert.equal(row.verify.exit, 3);
+  assert.equal(row.verify.timed_out, false);
+  assert.equal(readJsonResult(runCli(['status', '--packet', packetDir])).stop, 'blocked');
+});
+
+test('review records a passing verdict with the current digests', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node inspect.cjs'],
+    ['repair', 'inspect', 'local agent', 'yes', 'each fix has a diff', 'node repair.cjs'],
+  ]);
+  const answerPath = writeReviewAnswer(packetDir, [
+    'ITEM repair independent=yes covers=yes fails_on_wrong=yes',
+  ]);
+
+  const reviewed = runCli(reviewArgs(packetDir, answerPath));
+  assert.equal(reviewed.status, 0, reviewed.stderr);
+  const row = readJsonResult(reviewed);
+  assert.equal(row.kind, 'verify_review');
+  assert.equal(row.verdict, 'pass');
+  assert.equal(row.packet_path, '.');
+  assert.equal(row.worktree, fs.realpathSync(packetDir));
+  assert.deepEqual(row.reviewer, { executor: 'cli-codex', model: null });
+  assert.deepEqual(row.reviewed, {
+    goal_sha256: fileDigest(path.join(packetDir, 'goal.md')),
+    loop_sha256: fileDigest(path.join(packetDir, 'loop.md')),
+  });
+  assert.equal(Object.prototype.hasOwnProperty.call(row, 'contract'), false);
+  assert.deepEqual(row.items, [
+    { id: 'repair', independent: 'yes', covers: 'yes', fails_on_wrong: 'yes', flaw: null },
+  ]);
+  assert.deepEqual(row.flaws, []);
+  assert.equal(row.output_sha256, fileDigest(answerPath));
+  assert.equal(row.output_tail, 'ITEM repair independent=yes covers=yes fails_on_wrong=yes');
+
+  const lines = fs.readFileSync(path.join(packetDir, 'loop-state.jsonl'), 'utf8').trim().split('\n');
+  assert.equal(lines.length, 1);
+  assert.deepEqual(JSON.parse(lines[0]), row);
+  assert.equal(readJsonResult(runCli(['status', '--packet', packetDir])).stop, 'continue');
+});
+
+test('review records a fail verdict and the reviewer flaw for a no answer', (t) => {
+  const packetDir = listPacket(t, [
+    ['repair', '', 'local agent', 'yes', 'each fix has a diff', 'node repair.cjs'],
+  ]);
+  const answerPath = writeReviewAnswer(packetDir, [
+    'ITEM repair independent=yes covers=no fails_on_wrong=yes',
+    'FLAW repair: the verify checks the file exists, not that the fix landed',
+  ]);
+
+  const reviewed = runCli(reviewArgs(packetDir, answerPath, ['--model', 'gpt-5.5']));
+  assert.equal(reviewed.status, 0, reviewed.stderr);
+  const row = readJsonResult(reviewed);
+  assert.equal(row.verdict, 'fail');
+  assert.deepEqual(row.reviewer, { executor: 'cli-codex', model: 'gpt-5.5' });
+  assert.deepEqual(row.items, [{
+    id: 'repair',
+    independent: 'yes',
+    covers: 'no',
+    fails_on_wrong: 'yes',
+    flaw: 'the verify checks the file exists, not that the fix landed',
+  }]);
+  assert.deepEqual(row.flaws, [
+    'repair: the verify checks the file exists, not that the fix landed',
+  ]);
+});
+
+test('review derives the item flaw when the answer carries no FLAW line', (t) => {
+  const packetDir = listPacket(t, [
+    ['repair', '', 'local agent', 'yes', 'each fix has a diff', 'node repair.cjs'],
+  ]);
+  const answerPath = writeReviewAnswer(packetDir, [
+    'ITEM repair independent=yes covers=no fails_on_wrong=yes',
+  ]);
+
+  const reviewed = runCli(reviewArgs(packetDir, answerPath));
+  assert.equal(reviewed.status, 0, reviewed.stderr);
+  const row = readJsonResult(reviewed);
+  assert.equal(row.verdict, 'fail');
+  assert.deepEqual(row.items, [{
+    id: 'repair',
+    independent: 'yes',
+    covers: 'no',
+    fails_on_wrong: 'yes',
+    flaw: 'repair answers covers=no',
+  }]);
+  assert.deepEqual(row.flaws, ['repair answers covers=no']);
+});
+
+test('review records a missing item as a fail', (t) => {
+  const packetDir = listPacket(t, [
+    ['repair', '', 'local agent', 'yes', 'each fix has a diff', 'node repair.cjs'],
+    ['publish', 'repair', 'local agent', 'yes', 'each publish has a log', 'node publish.cjs'],
+  ]);
+  const answerPath = writeReviewAnswer(packetDir, [
+    'ITEM repair independent=yes covers=yes fails_on_wrong=yes',
+  ]);
+
+  const reviewed = runCli(reviewArgs(packetDir, answerPath));
+  assert.equal(reviewed.status, 0, reviewed.stderr);
+  const row = readJsonResult(reviewed);
+  assert.equal(row.verdict, 'fail');
+  assert.deepEqual(row.items, [
+    { id: 'repair', independent: 'yes', covers: 'yes', fails_on_wrong: 'yes', flaw: null },
+    { id: 'publish', independent: null, covers: null, fails_on_wrong: null, flaw: 'no ITEM line for publish' },
+  ]);
+  assert.deepEqual(row.flaws, ['no ITEM line for publish']);
+});
+
+test('review records an unknown item as a fail and keeps it out of the row', (t) => {
+  const packetDir = listPacket(t, [
+    ['repair', '', 'local agent', 'yes', 'each fix has a diff', 'node repair.cjs'],
+  ]);
+  const answerPath = writeReviewAnswer(packetDir, [
+    'ITEM ghost independent=yes covers=yes fails_on_wrong=yes',
+    'ITEM repair independent=yes covers=yes fails_on_wrong=yes',
+  ]);
+
+  const reviewed = runCli(reviewArgs(packetDir, answerPath));
+  assert.equal(reviewed.status, 0, reviewed.stderr);
+  const row = readJsonResult(reviewed);
+  assert.equal(row.verdict, 'fail');
+  assert.deepEqual(row.items.map((item) => item.id), ['repair']);
+  assert.deepEqual(row.flaws, ['answer names unknown item "ghost"']);
+});
+
+test('review records a duplicate item as a fail', (t) => {
+  const packetDir = listPacket(t, [
+    ['repair', '', 'local agent', 'yes', 'each fix has a diff', 'node repair.cjs'],
+  ]);
+  const answerPath = writeReviewAnswer(packetDir, [
+    'ITEM repair independent=yes covers=yes fails_on_wrong=yes',
+    'ITEM repair independent=yes covers=no fails_on_wrong=yes',
+  ]);
+
+  const reviewed = runCli(reviewArgs(packetDir, answerPath));
+  assert.equal(reviewed.status, 0, reviewed.stderr);
+  const row = readJsonResult(reviewed);
+  assert.equal(row.verdict, 'fail');
+  assert.equal(row.items.length, 1);
+  assert.deepEqual(row.flaws, ['answer names item "repair" more than once']);
+});
+
+test('review records an echoed template line as a fail', (t) => {
+  const packetDir = listPacket(t, [
+    ['repair', '', 'local agent', 'yes', 'each fix has a diff', 'node repair.cjs'],
+  ]);
+  const answerPath = writeReviewAnswer(packetDir, [
+    'ITEM repair independent=yes|no covers=yes|no fails_on_wrong=yes|no',
+  ]);
+
+  const reviewed = runCli(reviewArgs(packetDir, answerPath));
+  assert.equal(reviewed.status, 0, reviewed.stderr);
+  const row = readJsonResult(reviewed);
+  assert.equal(row.verdict, 'fail');
+  assert.deepEqual(row.items, [
+    { id: 'repair', independent: null, covers: null, fails_on_wrong: null, flaw: 'no ITEM line for repair' },
+  ]);
+  assert.deepEqual(row.flaws, [
+    'ITEM line for repair must read independent=yes|no covers=yes|no fails_on_wrong=yes|no',
+    'no ITEM line for repair',
+  ]);
+});
+
+test('review records an empty answer file as a fail', (t) => {
+  const packetDir = listPacket(t, [
+    ['repair', '', 'local agent', 'yes', 'each fix has a diff', 'node repair.cjs'],
+  ]);
+  const answerPath = writeReviewAnswer(packetDir, []);
+
+  const reviewed = runCli(reviewArgs(packetDir, answerPath));
+  assert.equal(reviewed.status, 0, reviewed.stderr);
+  const row = readJsonResult(reviewed);
+  assert.equal(row.verdict, 'fail');
+  assert.deepEqual(row.items, [
+    { id: 'repair', independent: null, covers: null, fails_on_wrong: null, flaw: 'no ITEM line for repair' },
+  ]);
+  assert.deepEqual(row.flaws, ['no ITEM line for repair']);
+  assert.equal(row.output_sha256, fileDigest(answerPath));
+});
+
+test('parseVerifyReview names each failing item in its flaws', () => {
+  const { parseVerifyReview } = require('../loop.cjs');
+  const cases = [
+    ['a no answer', 'ITEM repair independent=no covers=yes fails_on_wrong=yes', 'repair'],
+    ['a missing item', 'ITEM inspect independent=yes covers=yes fails_on_wrong=yes', 'repair'],
+    ['an unknown item', 'ITEM ghost independent=yes covers=yes fails_on_wrong=yes', 'ghost'],
+    ['a duplicate item', 'ITEM repair independent=yes covers=yes fails_on_wrong=yes\nITEM repair independent=yes covers=yes fails_on_wrong=yes', 'repair'],
+    ['an echoed template line', 'ITEM repair independent=yes|no covers=yes|no fails_on_wrong=yes|no', 'repair'],
+    ['an empty answer', '', 'repair'],
+  ];
+  for (const [label, text, named] of cases) {
+    const review = parseVerifyReview(text, ['inspect', 'repair']);
+    assert.equal(review.verdict, 'fail', label);
+    assert.ok(review.flaws.some((flaw) => flaw.includes(named)), label + ': ' + review.flaws.join(' | '));
+  }
+});
+
+test('review-prompt prints the paths and the template that round-trips through the parser', (t) => {
+  const protectedFile = 'scorer.cjs';
+  const protectedContents = 'module.exports = 42;\n';
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node inspect.cjs'],
+    ['repair', 'inspect', 'local agent', 'yes', 'each fix has a diff', 'node repair.cjs'],
+  ], { extraLines: ['protected: ' + protectedFile] });
+  fs.writeFileSync(path.join(packetDir, protectedFile), protectedContents, 'utf8');
+
+  const prompted = runCli(['review-prompt', '--packet', packetDir]);
+  assert.equal(prompted.status, 0, prompted.stderr);
+  assert.ok(prompted.stdout.includes('Loop: list'), prompted.stdout);
+
+  const templates = prompted.stdout.split('\n').filter((line) => line.startsWith('ITEM '));
+  assert.deepEqual(templates, [
+    'ITEM repair independent=yes|no covers=yes|no fails_on_wrong=yes|no',
+  ]);
+  assert.ok(prompted.stdout.includes(protectedFile), prompted.stdout);
+  assert.equal(prompted.stdout.includes(protectedContents.trim()), false);
+
+  const answer = templates.map((line) => line.replace(/=yes\|no/g, '=yes')).join('\n');
+  assert.equal(require('../loop.cjs').parseVerifyReview(answer, ['repair']).verdict, 'pass');
+});
+
+test('review records an unavailable verdict without an answer file', (t) => {
+  const packetDir = listPacket(t, [
+    ['repair', '', 'local agent', 'yes', 'each fix has a diff', 'node repair.cjs'],
+  ]);
+
+  const reviewed = runCli([
+    'review', '--packet', packetDir, '--executor', 'cli-opencode',
+    '--unavailable', '--reason', 'no second cli is installed',
+  ]);
+  assert.equal(reviewed.status, 0, reviewed.stderr);
+  const row = readJsonResult(reviewed);
+  assert.equal(row.kind, 'verify_review');
+  assert.equal(row.verdict, 'unavailable');
+  assert.deepEqual(row.reviewer, { executor: 'cli-opencode', model: null });
+  assert.deepEqual(row.items, []);
+  assert.deepEqual(row.flaws, []);
+  assert.equal(row.output_sha256, null);
+  assert.equal(row.output_tail, null);
+  assert.equal(row.reason, 'no second cli is installed');
+});
+
+test('review refuses an unavailable verdict with a blank reason', (t) => {
+  const packetDir = listPacket(t, [
+    ['repair', '', 'local agent', 'yes', 'each fix has a diff', 'node repair.cjs'],
+  ]);
+
+  for (const reason of ['', '   ']) {
+    const refused = runCli([
+      'review', '--packet', packetDir, '--executor', 'cli-opencode',
+      '--unavailable', '--reason', reason,
+    ]);
+    assert.equal(refused.status, 2, refused.stderr);
+    const output = readJsonResult(refused);
+    assert.equal(output.ok, false);
+    assert.deepEqual(output.errors, ['missing --reason: --unavailable must say why the reviewer did not answer']);
+  }
+  assert.equal(fs.existsSync(path.join(packetDir, 'loop-state.jsonl')), false);
+});
+
+test('review refuses a native reviewer', (t) => {
+  const packetDir = listPacket(t, [
+    ['repair', '', 'local agent', 'yes', 'each fix has a diff', 'node repair.cjs'],
+  ]);
+  const pinned = runCli(['rebind', '--packet', packetDir]);
+  assert.equal(pinned.status, 0, pinned.stderr);
+  const statePath = path.join(packetDir, 'loop-state.jsonl');
+  const before = fs.readFileSync(statePath);
+  const answerPath = writeReviewAnswer(packetDir, [
+    'ITEM repair independent=yes covers=yes fails_on_wrong=yes',
+  ]);
+
+  const refused = runCli(['review', '--packet', packetDir, '--executor', 'native', '--output', answerPath]);
+  assert.equal(refused.status, 1, refused.stderr);
+  const output = readJsonResult(refused);
+  assert.equal(output.ok, false);
+  assert.ok(output.errors.some((error) => error.includes('native')), output.errors.join('\n'));
+  assert.deepEqual(fs.readFileSync(statePath), before);
+});
+
+// A refused pin is a no-op: a half-appended row would approve a contract no
+// review covers, so the state log must be byte-identical after the refusal.
+function assertRequireReviewRefused(packetDir, expectedText) {
+  const statePath = path.join(packetDir, 'loop-state.jsonl');
+  const before = fs.existsSync(statePath) ? fs.readFileSync(statePath) : null;
+  const result = runCli(['rebind', '--packet', packetDir, '--require-review']);
+  assert.equal(result.status, 1, result.stderr);
+  const output = readJsonResult(result);
+  assert.equal(output.ok, false);
+  assert.ok(output.errors.some((error) => error.includes(expectedText)), output.errors.join('\n'));
+  const after = fs.existsSync(statePath) ? fs.readFileSync(statePath) : null;
+  assert.deepEqual(after, before);
+  return output;
+}
+
+test('rebind --require-review refuses without a current passing review', (t) => {
+  const unreviewedDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node inspect.cjs'],
+    ['repair', 'inspect', 'local agent', 'yes', 'each fix has a diff', 'node repair.cjs'],
+  ]);
+  assertRequireReviewRefused(unreviewedDir, 'no passing verify review covers the current contract');
+
+  const pinned = runCli(['rebind', '--packet', unreviewedDir]);
+  assert.equal(pinned.status, 0, pinned.stderr);
+  assertRequireReviewRefused(unreviewedDir, 'no passing verify review covers the current contract');
+
+  const staleDir = listPacket(t, [
+    ['repair', '', 'local agent', 'yes', 'each fix has a diff', 'node repair.cjs'],
+  ]);
+  const answerPath = writeReviewAnswer(staleDir, [
+    'ITEM repair independent=yes covers=yes fails_on_wrong=yes',
+  ]);
+  const reviewed = runCli(reviewArgs(staleDir, answerPath));
+  assert.equal(reviewed.status, 0, reviewed.stderr);
+  assert.equal(readJsonResult(reviewed).verdict, 'pass');
+  fs.writeFileSync(path.join(staleDir, 'loop.md'), makeLoop([
+    ['repair', '', 'local agent', 'yes', 'each fix has a diff', 'node repair-v2.cjs'],
+  ]), 'utf8');
+
+  assertRequireReviewRefused(staleDir, 'no passing verify review covers the current contract');
+});
+
+test('rebind --require-review refuses a changed protected file under an approved contract', (t) => {
+  const protectedFile = 'scorer.cjs';
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node inspect.cjs'],
+    ['repair', 'inspect', 'local agent', 'yes', 'each fix has a diff', 'node repair.cjs'],
+  ], { extraLines: ['protected: ' + protectedFile] });
+  fs.writeFileSync(path.join(packetDir, protectedFile), 'module.exports = 1;\n', 'utf8');
+
+  const pinned = runCli(['rebind', '--packet', packetDir]);
+  assert.equal(pinned.status, 0, pinned.stderr);
+
+  fs.writeFileSync(path.join(packetDir, protectedFile), 'module.exports = 2;\n', 'utf8');
+  const answerPath = writeReviewAnswer(packetDir, [
+    'ITEM repair independent=yes covers=yes fails_on_wrong=yes',
+  ]);
+  const reviewed = runCli(reviewArgs(packetDir, answerPath));
+  assert.equal(reviewed.status, 0, reviewed.stderr);
+  const reviewRow = readJsonResult(reviewed);
+  assert.equal(reviewRow.verdict, 'pass');
+  assert.ok(reviewRow.reviewed.protected_sha256[protectedFile], JSON.stringify(reviewRow.reviewed));
+
+  assertRequireReviewRefused(packetDir, 'protected file "' + protectedFile + '" changed since the loop was approved');
+});
+
+test('rebind --require-review refuses a baseline-skip edit under an approved contract', (t) => {
+  const rows = [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node inspect.cjs'],
+    ['repair', 'inspect', 'local agent', 'yes', 'each fix has a diff', 'node repair.cjs'],
+  ];
+  const packetDir = listPacket(t, rows);
+  const pinned = runCli(['rebind', '--packet', packetDir]);
+  assert.equal(pinned.status, 0, pinned.stderr);
+
+  fs.writeFileSync(path.join(packetDir, 'loop.md'), makeLoop(rows, {
+    extraLines: ['baseline: skip repair because the baseline is checked by hand'],
+  }), 'utf8');
+  const answerPath = writeReviewAnswer(packetDir, [
+    'ITEM repair independent=yes covers=yes fails_on_wrong=yes',
+  ]);
+  const reviewed = runCli(reviewArgs(packetDir, answerPath));
+  assert.equal(reviewed.status, 0, reviewed.stderr);
+  assert.equal(readJsonResult(reviewed).verdict, 'pass');
+
+  const refused = assertRequireReviewRefused(packetDir, 'verify review authorizes only a verify cell change');
+  assert.deepEqual(refused.errors, ['verify review authorizes only a verify cell change; run rebind after operator approval']);
+});
+
+test('rebind --require-review accepts a contract with no mutating item without a review', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node inspect.cjs'],
+  ]);
+
+  const pinned = runCli(['rebind', '--packet', packetDir, '--require-review']);
+  assert.equal(pinned.status, 0, pinned.stderr);
+  const row = readJsonResult(pinned);
+  assert.equal(row.kind, 'rebind');
+  assert.match(row.loop_shape_sha256, /^[0-9a-f]{64}$/);
+  const lines = fs.readFileSync(path.join(packetDir, 'loop-state.jsonl'), 'utf8').trim().split('\n');
+  assert.deepEqual(JSON.parse(lines[lines.length - 1]), row);
+});
+
+test('rebind --require-review accepts a passing review of the current contract', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node inspect.cjs'],
+    ['repair', 'inspect', 'local agent', 'yes', 'each fix has a diff', 'node repair.cjs'],
+  ]);
+  const answerPath = writeReviewAnswer(packetDir, [
+    'ITEM repair independent=yes covers=yes fails_on_wrong=yes',
+  ]);
+  const reviewed = runCli(reviewArgs(packetDir, answerPath));
+  assert.equal(reviewed.status, 0, reviewed.stderr);
+  assert.equal(readJsonResult(reviewed).verdict, 'pass');
+
+  const pinned = runCli(['rebind', '--packet', packetDir, '--require-review']);
+  assert.equal(pinned.status, 0, pinned.stderr);
+  const pinRow = readJsonResult(pinned);
+  assert.equal(pinRow.kind, 'rebind');
+  assert.match(pinRow.loop_shape_sha256, /^[0-9a-f]{64}$/);
+
+  fs.writeFileSync(path.join(packetDir, 'loop.md'), makeLoop([
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node inspect.cjs'],
+    ['repair', 'inspect', 'local agent', 'yes', 'each fix has a diff', 'node repair-v2.cjs'],
+  ]), 'utf8');
+  const swapAnswerPath = writeReviewAnswer(packetDir, [
+    'ITEM repair independent=yes covers=yes fails_on_wrong=yes',
+  ]);
+  const swapReview = runCli(reviewArgs(packetDir, swapAnswerPath));
+  assert.equal(swapReview.status, 0, swapReview.stderr);
+  assert.equal(readJsonResult(swapReview).verdict, 'pass');
+
+  const rebound = runCli(['rebind', '--packet', packetDir, '--require-review']);
+  assert.equal(rebound.status, 0, rebound.stderr);
+  const row = readJsonResult(rebound);
+  assert.equal(row.kind, 'rebind');
+  assert.equal(row.loop_shape_sha256, pinRow.loop_shape_sha256);
+  assert.notEqual(row.contract.loop_sha256, pinRow.contract.loop_sha256);
+  assert.equal(row.contract.loop_sha256, fileDigest(path.join(packetDir, 'loop.md')));
+  const lines = fs.readFileSync(path.join(packetDir, 'loop-state.jsonl'), 'utf8').trim().split('\n');
+  assert.deepEqual(JSON.parse(lines[lines.length - 1]), row);
+});
+
+test('rebind --require-review accepts a verify swap after baseline and failed work rows', (t) => {
+  const packetDir = listPacket(t, [
+    ['repair', '', 'local agent', 'yes', 'each fix has a diff', 'test -f out.txt'],
+  ]);
+  const pinned = runCli(['rebind', '--packet', packetDir]);
+  assert.equal(pinned.status, 0, pinned.stderr);
+
+  const started = runCli(['next', '--packet', packetDir]);
+  assert.equal(started.status, 0, started.stderr);
+  const recorded = runCli(runRecordArgs(packetDir, 'repair'));
+  assert.equal(recorded.status, 0, recorded.stderr);
+  assert.equal(readJsonResult(recorded).status, 'failed');
+
+  // A baseline and a work row carry the contract digests but no shape digest,
+  // so a later pin must ignore them when it looks for the approved contract.
+  const stateRows = fs.readFileSync(path.join(packetDir, 'loop-state.jsonl'), 'utf8').trim().split('\n').map(JSON.parse);
+  const baselineRow = stateRows.find((row) => row.kind === 'baseline');
+  assert.ok(baselineRow.contract);
+  assert.equal(Object.prototype.hasOwnProperty.call(baselineRow, 'loop_shape_sha256'), false);
+  const workRow = stateRows.find((row) => row.kind === undefined && row.status === 'failed');
+  assert.ok(workRow.contract);
+  assert.equal(Object.prototype.hasOwnProperty.call(workRow, 'loop_shape_sha256'), false);
+
+  fs.writeFileSync(path.join(packetDir, 'loop.md'), makeLoop([
+    ['repair', '', 'local agent', 'yes', 'each fix has a diff', 'test -f done.txt'],
+  ]), 'utf8');
+  const answerPath = writeReviewAnswer(packetDir, [
+    'ITEM repair independent=yes covers=yes fails_on_wrong=yes',
+  ]);
+  const reviewed = runCli(reviewArgs(packetDir, answerPath));
+  assert.equal(reviewed.status, 0, reviewed.stderr);
+  assert.equal(readJsonResult(reviewed).verdict, 'pass');
+
+  const rebound = runCli(['rebind', '--packet', packetDir, '--require-review']);
+  assert.equal(rebound.status, 0, rebound.stderr);
+  const pinRow = readJsonResult(rebound);
+  assert.equal(pinRow.kind, 'rebind');
+  assert.equal(pinRow.loop_shape_sha256, readJsonResult(pinned).loop_shape_sha256);
+  assert.notEqual(pinRow.contract.loop_sha256, readJsonResult(pinned).contract.loop_sha256);
+});
+
+test('rebind --require-review accepts a first pin after a pre-pin baseline row', (t) => {
+  const packetDir = listPacket(t, [
+    ['repair', '', 'local agent', 'yes', 'each fix has a diff', 'test -f out.txt'],
+  ]);
+  const started = runCli(['next', '--packet', packetDir]);
+  assert.equal(started.status, 0, started.stderr);
+  const stateRows = fs.readFileSync(path.join(packetDir, 'loop-state.jsonl'), 'utf8').trim().split('\n').map(JSON.parse);
+  assert.deepEqual(stateRows.map((row) => row.kind), ['baseline']);
+  assert.ok(stateRows[0].contract);
+
+  const answerPath = writeReviewAnswer(packetDir, [
+    'ITEM repair independent=yes covers=yes fails_on_wrong=yes',
+  ]);
+  const reviewed = runCli(reviewArgs(packetDir, answerPath));
+  assert.equal(reviewed.status, 0, reviewed.stderr);
+  assert.equal(readJsonResult(reviewed).verdict, 'pass');
+
+  const pinned = runCli(['rebind', '--packet', packetDir, '--require-review']);
+  assert.equal(pinned.status, 0, pinned.stderr);
+  const row = readJsonResult(pinned);
+  assert.equal(row.kind, 'rebind');
+  assert.match(row.loop_shape_sha256, /^[0-9a-f]{64}$/);
+});
+
+test('rebind --no-review records the opt-out', (t) => {
+  const rows = [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node inspect.cjs'],
+    ['repair', 'inspect', 'local agent', 'yes', 'each fix has a diff', 'node repair.cjs'],
+  ];
+  const packetDir = listPacket(t, rows);
+  const plainDir = listPacket(t, rows);
+
+  const pinned = runCli(['rebind', '--packet', packetDir, '--no-review']);
+  assert.equal(pinned.status, 0, pinned.stderr);
+  const row = readJsonResult(pinned);
+  assert.equal(row.kind, 'rebind');
+  assert.equal(row.review_opt_out, true);
+  assert.match(row.loop_shape_sha256, /^[0-9a-f]{64}$/);
+  const lines = fs.readFileSync(path.join(packetDir, 'loop-state.jsonl'), 'utf8').trim().split('\n');
+  assert.deepEqual(JSON.parse(lines[lines.length - 1]), row);
+
+  const plain = runCli(['rebind', '--packet', plainDir]);
+  assert.equal(plain.status, 0, plain.stderr);
+  const plainRow = readJsonResult(plain);
+  assert.deepEqual(row.contract, plainRow.contract);
+  assert.equal(row.loop_shape_sha256, plainRow.loop_shape_sha256);
+  assert.equal(Object.prototype.hasOwnProperty.call(plainRow, 'review_opt_out'), false);
+});
+
+test('rebind --no-review --require-review exits 2 without touching the state file', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node inspect.cjs'],
+    ['repair', 'inspect', 'local agent', 'yes', 'each fix has a diff', 'node repair.cjs'],
+  ]);
+  const pinned = runCli(['rebind', '--packet', packetDir]);
+  assert.equal(pinned.status, 0, pinned.stderr);
+  const statePath = path.join(packetDir, 'loop-state.jsonl');
+  const before = fs.readFileSync(statePath);
+
+  const refused = runCli(['rebind', '--packet', packetDir, '--no-review', '--require-review']);
+  assert.equal(refused.status, 2, refused.stderr);
+  const output = readJsonResult(refused);
+  assert.equal(output.ok, false);
+  assert.ok(output.errors.some((error) => error.includes('--no-review') && error.includes('--require-review')), output.errors.join('\n'));
+  assert.deepEqual(fs.readFileSync(statePath), before);
+});
+
+test('a log without rollback rows keeps its status', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node inspect.cjs'],
+    ['repair', 'inspect', 'local agent', 'yes', 'each fix has a diff', 'node repair.cjs'],
+  ]);
+  writeState(packetDir, [
+    runnerRow(packetDir, { item: 'inspect', status: 'verified' }),
+    runnerRow(packetDir, { item: 'repair', status: 'failed' }),
+  ]);
+
+  const status = readJsonResult(runCli(['status', '--packet', packetDir]));
+  assert.deepEqual(status, {
+    shape: 'list',
+    cap: 3,
+    round: 1,
+    items_done: 1,
+    items_total: 2,
+    open_items: [{ id: 'repair', area: null }],
+    findings: { p0: 0, p1: 0, fixed: 0 },
+    stop: 'blocked',
+    reason: 'latest row for repair is failed',
+    stalls: [],
+    in_flight: [],
+    stale: [],
+  });
+});
+
+test('a rollback row drops the verified line it supersedes from items_done', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node inspect.cjs'],
+    ['repair', 'inspect', 'local agent', 'yes', 'each fix has a diff', 'node repair.cjs'],
+  ]);
+  writeState(packetDir, [
+    runnerRow(packetDir, { item: 'inspect', status: 'verified' }),
+    runnerRow(packetDir, { item: 'repair', status: 'verified' }),
+  ]);
+  const before = readJsonResult(runCli(['status', '--packet', packetDir]));
+  assert.equal(before.items_done, 2);
+  assert.equal(before.stop, 'done');
+
+  const statePath = path.join(packetDir, 'loop-state.jsonl');
+  const supersededText = fs.readFileSync(statePath, 'utf8').split('\n')[1];
+  fs.appendFileSync(statePath, JSON.stringify(runnerRow(packetDir, {
+    kind: 'rollback',
+    item: 'repair',
+    supersedes_line: 2,
+    supersedes_sha256: crypto.createHash('sha256').update(supersededText).digest('hex'),
+    reason: 'the verified row no longer holds',
+  })) + '\n', 'utf8');
+
+  const after = readJsonResult(runCli(['status', '--packet', packetDir]));
+  assert.equal(after.items_done, 1);
+  assert.deepEqual(after.open_items, [{ id: 'repair', area: null }]);
+  assert.equal(after.stop, 'continue');
+});
+
+test('rolling back the last verified row reopens a done list loop', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node inspect.cjs'],
+    ['repair', 'inspect', 'local agent', 'no', 'each fix has a diff', 'node repair.cjs'],
+  ]);
+  writeState(packetDir, [
+    runnerRow(packetDir, { item: 'inspect', status: 'verified' }),
+    runnerRow(packetDir, { item: 'repair', status: 'verified' }),
+  ]);
+  const statePath = path.join(packetDir, 'loop-state.jsonl');
+
+  assert.equal(readJsonResult(runCli(['status', '--packet', packetDir])).stop, 'done');
+
+  assert.equal(runCli(['rollback', '--packet', packetDir]).status, 2);
+  assert.equal(runCli(['rollback', '--packet', packetDir, '--line', '2']).status, 2);
+  assert.equal(runCli(['rollback', '--packet', packetDir, '--line', '0', '--reason', 'x']).status, 2);
+  assert.equal(runCli(['rollback', '--packet', packetDir, '--line', '2', '--reason', '  ']).status, 2);
+
+  const superseded = fs.readFileSync(statePath, 'utf8').trim().split('\n')[1];
+  const rolledBack = runCli(['rollback', '--packet', packetDir, '--line', '2', '--reason', 'the repair no longer holds']);
+  assert.equal(rolledBack.status, 0, rolledBack.stderr);
+  const row = readJsonResult(rolledBack);
+  assert.equal(row.kind, 'rollback');
+  assert.equal(row.supersedes_line, 2);
+  assert.equal(row.supersedes_sha256, crypto.createHash('sha256').update(superseded).digest('hex'));
+  assert.match(row.supersedes_sha256, /^[0-9a-f]{64}$/);
+  assert.equal(row.item, 'repair');
+  assert.equal(row.area, null);
+  assert.equal(row.reason, 'the repair no longer holds');
+  assert.equal(row.packet_path, '.');
+  assert.equal(row.worktree, fs.realpathSync(packetDir));
+  assert.deepEqual(row.contract, {
+    goal_sha256: fileDigest(path.join(packetDir, 'goal.md')),
+    loop_sha256: fileDigest(path.join(packetDir, 'loop.md')),
+  });
+  const lines = fs.readFileSync(statePath, 'utf8').trim().split('\n');
+  assert.deepEqual(JSON.parse(lines[lines.length - 1]), row);
+
+  const after = readJsonResult(runCli(['status', '--packet', packetDir]));
+  assert.equal(after.stop, 'continue');
+  assert.equal(after.items_done, 1);
+  assert.deepEqual(after.open_items, [{ id: 'repair', area: null }]);
+  const next = readJsonResult(runCli(['next', '--packet', packetDir]));
+  assert.equal(next.stop, 'continue');
+  assert.deepEqual(next.ready.map((unit) => unit.id), ['repair']);
+});
+
+test('rolling back a verified row with an earlier failure reopens the item', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node inspect.cjs'],
+  ]);
+  writeState(packetDir, [
+    runnerRow(packetDir, { item: 'inspect', status: 'failed' }),
+    runnerRow(packetDir, { item: 'inspect', status: 'failed' }),
+    runnerRow(packetDir, { item: 'inspect', status: 'verified' }),
+  ]);
+  assert.equal(readJsonResult(runCli(['status', '--packet', packetDir])).stop, 'done');
+
+  const rolledBack = runCli(['rollback', '--packet', packetDir, '--line', '3', '--reason', 'the verify no longer holds']);
+  assert.equal(rolledBack.status, 0, rolledBack.stderr);
+
+  const status = readJsonResult(runCli(['status', '--packet', packetDir]));
+  assert.equal(status.stop, 'continue');
+  assert.equal(status.items_done, 0);
+  assert.deepEqual(status.open_items, [{ id: 'inspect', area: null }]);
+  const next = readJsonResult(runCli(['next', '--packet', packetDir]));
+  assert.equal(next.stop, 'continue');
+  assert.deepEqual(next.ready.map((unit) => unit.id), ['inspect']);
+
+  // The superseded verify no longer decides the unit, but its earlier failures
+  // still count, so the next failure reaches the cap.
+  const failed = runCli(recordArgs(packetDir, 'inspect', 'failed'));
+  assert.equal(failed.status, 0, failed.stderr);
+  const capped = readJsonResult(runCli(['status', '--packet', packetDir]));
+  assert.equal(capped.stop, 'no_progress');
+  assert.match(capped.reason, /failed 3 times, reaching the failure cap of 3/);
+});
+
+test('rollback refuses rows it may not supersede', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node inspect.cjs'],
+  ]);
+  const verified = runnerRow(packetDir, { item: 'inspect', status: 'verified' });
+  writeState(packetDir, [
+    runnerRow(packetDir, { item: 'inspect', status: 'failed' }),
+    runnerRow(packetDir, { item: 'inspect', status: 'repaired', repair: null }),
+    runnerRow(packetDir, { kind: 'baseline', status: 'baseline', item: 'inspect' }),
+    runnerRow(packetDir, { kind: 'rebind' }),
+    runnerRow(packetDir, { kind: 'started', item: 'inspect' }),
+    runnerRow(packetDir, { kind: 'rollback', item: 'inspect', supersedes_line: 7, supersedes_sha256: stateLineSha256(verified) }),
+    verified,
+    runnerRow(packetDir, { kind: 'final', status: 'failed', item: 'inspect' }),
+    runnerRow(packetDir, { kind: 'final', status: 'passed', item: 'inspect' }),
+  ]);
+  const statePath = path.join(packetDir, 'loop-state.jsonl');
+
+  const refusals = [
+    [1, /failed/],
+    [2, /repaired/],
+    [3, /baseline/],
+    [4, /rebind/],
+    [5, /started/],
+    [6, /rollback/],
+    [7, /supersedes/],
+    [8, /failed final/],
+    [10, /past the end/],
+  ];
+  for (const [line, pattern] of refusals) {
+    const before = fs.readFileSync(statePath);
+    const refused = runCli(['rollback', '--packet', packetDir, '--line', String(line), '--reason', 'the row no longer holds']);
+    assert.equal(refused.status, 1, refused.stderr);
+    const output = readJsonResult(refused);
+    assert.equal(output.ok, false);
+    assert.ok(output.errors.some((error) => error.includes('line ' + line) && pattern.test(error)), output.errors.join('\n'));
+    assert.deepEqual(fs.readFileSync(statePath), before);
+  }
+
+  const passedFinal = runCli(['rollback', '--packet', packetDir, '--line', '9', '--reason', 'the final gate no longer holds']);
+  assert.equal(passedFinal.status, 0, passedFinal.stderr);
+  assert.equal(readJsonResult(passedFinal).supersedes_line, 9);
+});
+
+test('a hand-edited superseded line is refused', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node inspect.cjs'],
+    ['repair', 'inspect', 'local agent', 'no', 'each fix has a diff', 'node repair.cjs'],
+  ]);
+  writeState(packetDir, [
+    runnerRow(packetDir, { item: 'inspect', status: 'verified' }),
+    runnerRow(packetDir, { item: 'repair', status: 'verified' }),
+  ]);
+  const statePath = path.join(packetDir, 'loop-state.jsonl');
+  const rolledBack = runCli(['rollback', '--packet', packetDir, '--line', '2', '--reason', 'the repair no longer holds']);
+  assert.equal(rolledBack.status, 0, rolledBack.stderr);
+
+  const lines = fs.readFileSync(statePath, 'utf8').trimEnd().split('\n');
+  lines[1] = lines[1].replace('"item":"repair"', '"item":"inspect"');
+  fs.writeFileSync(statePath, lines.join('\n') + '\n', 'utf8');
+  const before = fs.readFileSync(statePath);
+
+  const commands = [
+    ['status', '--packet', packetDir],
+    ['next', '--packet', packetDir],
+    ['check', '--packet', packetDir],
+    ['record', '--packet', packetDir, '--item', 'inspect', '--status', 'failed'],
+    ['rollback', '--packet', packetDir, '--line', '2', '--reason', 'the repair no longer holds'],
+    ['start', '--packet', packetDir, '--item', 'inspect'],
+    ['rebind', '--packet', packetDir],
+  ];
+  for (const args of commands) {
+    const refused = runCli(args);
+    assert.equal(refused.status, 1, args[0] + ': ' + refused.stderr);
+    const output = readJsonResult(refused);
+    assert.equal(output.ok, false);
+    assert.ok(output.errors.some((error) => error.includes('line 3') && error.includes('rolls back line 2')), output.errors.join('\n'));
+  }
+  assert.deepEqual(fs.readFileSync(statePath), before);
+
+  const rollback = JSON.parse(lines[2]);
+  rollback.supersedes_line = 99;
+  lines[2] = JSON.stringify(rollback);
+  fs.writeFileSync(statePath, lines.join('\n') + '\n', 'utf8');
+  const missing = runCli(['status', '--packet', packetDir]);
+  assert.equal(missing.status, 1, missing.stderr);
+  assert.ok(readJsonResult(missing).errors.some((error) => error.includes('line 3') && error.includes('rolls back line 99') && error.includes('missing')), missing.stderr);
+});
+
+
+test('a failing final verify blocks and then caps', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node inspect.cjs'],
+  ], { extraLines: ['final verify: node final.cjs'] });
+  const verified = runnerRow(packetDir, { item: 'inspect', status: 'verified' });
+  const failedFinal = runnerRow(packetDir, { kind: 'final', status: 'failed' });
+
+  writeState(packetDir, [verified, failedFinal]);
+  const blocked = readJsonResult(runCli(['status', '--packet', packetDir]));
+  assert.equal(blocked.stop, 'blocked');
+  assert.equal(blocked.reason, 'final verify failed');
+  assert.equal(blocked.items_done, 1);
+
+  writeState(packetDir, [verified, failedFinal, failedFinal]);
+  assert.equal(readJsonResult(runCli(['status', '--packet', packetDir])).stop, 'blocked');
+
+  writeState(packetDir, [verified, failedFinal, failedFinal, failedFinal]);
+  const capped = readJsonResult(runCli(['status', '--packet', packetDir]));
+  assert.equal(capped.stop, 'no_progress');
+  assert.equal(capped.reason, 'the final verify failed 3 times, reaching the failure cap of 3');
+});
+
+test('next runs the final verify and status reaches done', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node inspect.cjs'],
+  ], { extraLines: ['final verify: node final.cjs'] });
+  writeState(packetDir, [runnerRow(packetDir, { item: 'inspect', status: 'verified' })]);
+  fs.writeFileSync(path.join(packetDir, 'final.cjs'), 'process.exitCode = 0;\n', 'utf8');
+
+  const next = readJsonResult(runCli(['next', '--packet', packetDir]));
+  assert.equal(next.stop, 'done');
+  assert.deepEqual(next.ready, []);
+
+  const statePath = path.join(packetDir, 'loop-state.jsonl');
+  const rows = fs.readFileSync(statePath, 'utf8').trim().split('\n').map(JSON.parse);
+  assert.equal(rows.length, 2);
+  const row = rows[1];
+  assert.equal(row.kind, 'final');
+  assert.equal(row.status, 'passed');
+  assert.equal(row.verify.cmd, 'node final.cjs');
+  assert.equal(row.verify.exit, 0);
+  assert.equal(row.verify.timed_out, false);
+  assert.ok(Number.isInteger(row.verify.duration_ms) && row.verify.duration_ms >= 0);
+  assert.equal(typeof row.verify.output_tail, 'string');
+  assert.equal(row.packet_path, '.');
+  assert.equal(row.worktree, fs.realpathSync(packetDir));
+  assert.deepEqual(Object.keys(row.contract).sort(), ['goal_sha256', 'loop_sha256']);
+
+  const status = readJsonResult(runCli(['status', '--packet', packetDir]));
+  assert.equal(status.stop, 'done');
+  assert.equal(status.reason, 'every item is verified');
+  assert.equal(Object.prototype.hasOwnProperty.call(status, 'final_gate'), false);
+
+  // A passed final row holds done, so another next writes nothing.
+  assert.equal(readJsonResult(runCli(['next', '--packet', packetDir])).stop, 'done');
+  assert.equal(fs.readFileSync(statePath, 'utf8').trim().split('\n').length, 2);
+});
+
+test('after a failed final, rolling back an item returns continue and next offers the item', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node inspect.cjs'],
+  ], { extraLines: ['final verify: node final.cjs'] });
+  writeState(packetDir, [
+    runnerRow(packetDir, { item: 'inspect', status: 'verified' }),
+    runnerRow(packetDir, { kind: 'final', status: 'failed' }),
+  ]);
+  assert.equal(readJsonResult(runCli(['status', '--packet', packetDir])).stop, 'blocked');
+
+  const rolledBack = runCli(['rollback', '--packet', packetDir, '--line', '1', '--reason', 'the verify no longer holds']);
+  assert.equal(rolledBack.status, 0, rolledBack.stderr);
+
+  const status = readJsonResult(runCli(['status', '--packet', packetDir]));
+  assert.equal(status.stop, 'continue');
+  assert.equal(status.items_done, 0);
+  assert.deepEqual(status.open_items, [{ id: 'inspect', area: null }]);
+  const next = readJsonResult(runCli(['next', '--packet', packetDir]));
+  assert.equal(next.stop, 'continue');
+  assert.deepEqual(next.ready.map((unit) => unit.id), ['inspect']);
+});
+
+test('a loop without a final verify reaches done as before', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node inspect.cjs'],
+  ]);
+  writeState(packetDir, [runnerRow(packetDir, { item: 'inspect', status: 'verified' })]);
+
+  const status = readJsonResult(runCli(['status', '--packet', packetDir]));
+  assert.equal(status.stop, 'done');
+  assert.equal(status.reason, 'every item is verified');
+  const next = readJsonResult(runCli(['next', '--packet', packetDir]));
+  assert.equal(next.stop, 'done');
+  assert.deepEqual(next.ready, []);
+  // No final verify means no bookkeeping row either.
+  assert.equal(fs.readFileSync(path.join(packetDir, 'loop-state.jsonl'), 'utf8').trim().split('\n').length, 1);
+});
+
+test('a rotation loop with a final verify reaches done only after it passes', (t) => {
+  const packetDir = repeatPacket(t, '3 rotations', { extraLines: ['final verify: node final.cjs'] });
+  const roundRows = [
+    runnerRow(packetDir, { item: 'inspect', area: 'source files', status: 'verified', findings: { p0: 0, p1: 0, fixed: 0 } }),
+    runnerRow(packetDir, { item: 'inspect', area: 'test files', status: 'verified', findings: { p0: 0, p1: 0, fixed: 0 } }),
+  ];
+
+  writeState(packetDir, roundRows);
+  const pending = readJsonResult(runCli(['status', '--packet', packetDir]));
+  assert.equal(pending.stop, 'continue');
+  assert.equal(pending.reason, 'the final verify has not passed');
+
+  writeState(packetDir, [...roundRows, runnerRow(packetDir, { kind: 'final', status: 'failed' })]);
+  assert.equal(readJsonResult(runCli(['status', '--packet', packetDir])).stop, 'blocked');
+
+  writeState(packetDir, [
+    ...roundRows,
+    runnerRow(packetDir, { kind: 'final', status: 'failed' }),
+    runnerRow(packetDir, { kind: 'final', status: 'passed' }),
+  ]);
+  const passed = readJsonResult(runCli(['status', '--packet', packetDir]));
+  assert.equal(passed.stop, 'done');
+  assert.equal(passed.reason, 'the last completed round has no open findings');
+
+  // Once the command exists, a clean round goes through its own final run.
+  fs.writeFileSync(path.join(packetDir, 'final.cjs'), 'process.exitCode = 0;\n', 'utf8');
+  writeState(packetDir, roundRows);
+  const next = readJsonResult(runCli(['next', '--packet', packetDir]));
+  assert.equal(next.stop, 'done');
+  const nextRows = fs.readFileSync(path.join(packetDir, 'loop-state.jsonl'), 'utf8').trim().split('\n').map(JSON.parse);
+  assert.equal(nextRows.length, 3);
+  assert.equal(nextRows[2].kind, 'final');
+  assert.equal(nextRows[2].status, 'passed');
+});
+
+test('rolling back a passed final row returns continue and the next next reruns the final verify', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node inspect.cjs'],
+  ], { extraLines: ['final verify: node final.cjs'] });
+  writeState(packetDir, [runnerRow(packetDir, { item: 'inspect', status: 'verified' })]);
+  fs.writeFileSync(path.join(packetDir, 'final.cjs'), [
+    "const fs = require('node:fs');",
+    "fs.appendFileSync('final-runs.txt', 'run\\n');",
+  ].join('\n'), 'utf8');
+
+  assert.equal(readJsonResult(runCli(['next', '--packet', packetDir])).stop, 'done');
+  assert.equal(fs.readFileSync(path.join(packetDir, 'final-runs.txt'), 'utf8'), 'run\n');
+
+  const rolledBack = runCli(['rollback', '--packet', packetDir, '--line', '2', '--reason', 'the final gate no longer holds']);
+  assert.equal(rolledBack.status, 0, rolledBack.stderr);
+
+  const status = readJsonResult(runCli(['status', '--packet', packetDir]));
+  assert.equal(status.stop, 'continue');
+  assert.equal(status.reason, 'the final verify has not passed');
+
+  const rerun = readJsonResult(runCli(['next', '--packet', packetDir]));
+  assert.equal(rerun.stop, 'done');
+  assert.equal(fs.readFileSync(path.join(packetDir, 'final-runs.txt'), 'utf8'), 'run\nrun\n');
+
+  const rows = fs.readFileSync(path.join(packetDir, 'loop-state.jsonl'), 'utf8').trim().split('\n').map(JSON.parse);
+  assert.equal(rows.length, 4);
+  assert.deepEqual(rows.map((row) => row.kind), [undefined, 'final', 'rollback', 'final']);
+  assert.equal(rows[3].status, 'passed');
+});
+
+
+test('a run row carries duration, producer and verify source', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'test -e .git'],
+  ]);
+  const recorded = runCli(runRecordArgs(packetDir, 'inspect'));
+  assert.equal(recorded.status, 0, recorded.stderr);
+  const row = readJsonResult(recorded);
+  assert.equal(row.status, 'verified');
+  assert.equal(typeof row.verify.duration_ms, 'number');
+  assert.ok(Number.isInteger(row.verify.duration_ms) && row.verify.duration_ms >= 0);
+  assert.deepEqual(row.producer, { executor: 'local agent', model: null });
+  assert.deepEqual(row.verify.source, { from: 'loop.md', approved_line: null });
+  assert.deepEqual(row.tree, { head: null, scope_sha256: null });
+
+  const reboundPacket = listPacket(t, [
+    ['inspect', '', 'cli-codex', 'no', 'finding is listed', 'test -e .git'],
+  ]);
+  const pinned = runCli(['rebind', '--packet', reboundPacket]);
+  assert.equal(pinned.status, 0, pinned.stderr);
+  const rebound = runCli(runRecordArgs(reboundPacket, 'inspect'));
+  assert.equal(rebound.status, 0, rebound.stderr);
+  const reboundRow = readJsonResult(rebound);
+  const reboundLines = fs.readFileSync(path.join(reboundPacket, 'loop-state.jsonl'), 'utf8').trim().split('\n').map(JSON.parse);
+  const rebindLine = reboundLines.findIndex((candidate) => candidate.kind === 'rebind') + 1;
+  assert.equal(rebindLine, 1);
+  assert.deepEqual(reboundRow.producer, { executor: 'cli-codex', model: null });
+  assert.deepEqual(reboundRow.verify.source, { from: 'loop.md', approved_line: rebindLine });
+
+  const repairPacket = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'test -e .git'],
+  ]);
+  const repaired = runCli(recordArgs(repairPacket, 'inspect', 'repaired', [
+    '--old-cmd', 'test -e .git',
+    '--reason', 're-record the same verify',
+    '--new-cmd', 'test -e .git',
+  ]));
+  assert.equal(repaired.status, 0, repaired.stderr);
+  assert.deepEqual(readJsonResult(repaired).verify.source, { from: 'repair', approved_line: null });
+
+  const markerDir = fs.mkdtempSync(path.join(os.tmpdir(), 'loop-duration-'));
+  t.after(() => fs.rmSync(markerDir, { recursive: true, force: true }));
+  const markerPath = path.join(markerDir, 'ready.flag');
+  const baselinePacket = listPacket(t, [
+    ['inspect', '', 'local agent', 'yes', 'the change passes its verify', 'test -f ' + JSON.stringify(markerPath)],
+  ]);
+  const next = runCli(['next', '--packet', baselinePacket]);
+  assert.equal(next.status, 0, next.stderr);
+  const baseline = JSON.parse(fs.readFileSync(path.join(baselinePacket, 'loop-state.jsonl'), 'utf8').trim());
+  assert.equal(baseline.kind, 'baseline');
+  assert.equal(typeof baseline.verify.duration_ms, 'number');
+  assert.ok(Number.isInteger(baseline.verify.duration_ms) && baseline.verify.duration_ms >= 0);
+});
+
+test('a valid scope line passes check', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'test -e .git'],
+  ], { extraLines: ['scope: inspect src/a.cjs, docs'] });
+  const result = runCli(['check', '--packet', packetDir]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(readJsonResult(result).scopes, { inspect: ['src/a.cjs', 'docs'] });
+});
+
+test('check rejects a scope line for an unknown item', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'test -e .git'],
+  ], { extraLines: ['scope: missing src/a.cjs'] });
+  const statePath = path.join(packetDir, 'loop-state.jsonl');
+  writeState(packetDir, [runnerRow(packetDir, { item: 'inspect', status: 'failed' })]);
+  const before = fs.readFileSync(statePath);
+
+  const result = runCli(['check', '--packet', packetDir]);
+  assert.equal(result.status, 1);
+  assert.ok(readJsonResult(result).errors.some((error) => error.includes('scope line names unknown item id "missing"')));
+  assert.deepEqual(fs.readFileSync(statePath), before);
+});
+
+test('check rejects a repeated scope line for the same item', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'test -e .git'],
+  ], { extraLines: ['scope: inspect src/a.cjs', 'scope: inspect docs'] });
+  const statePath = path.join(packetDir, 'loop-state.jsonl');
+  writeState(packetDir, [runnerRow(packetDir, { item: 'inspect', status: 'failed' })]);
+  const before = fs.readFileSync(statePath);
+
+  const result = runCli(['check', '--packet', packetDir]);
+  assert.equal(result.status, 1);
+  assert.ok(readJsonResult(result).errors.some((error) => error.includes('scope line names item id "inspect" more than once')));
+  assert.deepEqual(fs.readFileSync(statePath), before);
+});
+
+test('check rejects an absolute scope path', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'test -e .git'],
+  ], { extraLines: ['scope: inspect ' + path.join(os.tmpdir(), 'outside.cjs')] });
+  const statePath = path.join(packetDir, 'loop-state.jsonl');
+  writeState(packetDir, [runnerRow(packetDir, { item: 'inspect', status: 'failed' })]);
+  const before = fs.readFileSync(statePath);
+
+  const result = runCli(['check', '--packet', packetDir]);
+  assert.equal(result.status, 1);
+  assert.ok(readJsonResult(result).errors.some((error) => error.includes('must be relative to the project root')));
+  assert.deepEqual(fs.readFileSync(statePath), before);
+});
+
+test('check rejects a scope line with a pipe without breaking the table', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'test -e .git'],
+  ], { extraLines: ['scope: inspect src/a.cjs | docs'] });
+  const result = runCli(['check', '--packet', packetDir]);
+  assert.equal(result.status, 1);
+  const errors = readJsonResult(result).errors;
+  assert.ok(errors.some((error) => error.includes('scope line must not contain a pipe')), errors.join('\n'));
+  assert.ok(!errors.some((error) => error.includes('markdown table')), errors.join('\n'));
+});
+
+test('editing a scoped file marks its item stale', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'test -e .git'],
+  ], { extraLines: ['scope: inspect src/a.cjs'] });
+  fs.mkdirSync(path.join(packetDir, 'src'), { recursive: true });
+  const scopedPath = path.join(packetDir, 'src', 'a.cjs');
+  fs.writeFileSync(scopedPath, 'module.exports = 1;\n', 'utf8');
+
+  const recorded = runCli(runRecordArgs(packetDir, 'inspect'));
+  assert.equal(recorded.status, 0, recorded.stderr);
+  const row = readJsonResult(recorded);
+  assert.equal(row.status, 'verified');
+  assert.equal(row.tree.head, null);
+  assert.match(row.tree.scope_sha256, /^[a-f0-9]{64}$/);
+
+  const fresh = readJsonResult(runCli(['status', '--packet', packetDir]));
+  assert.deepEqual(fresh.stale, []);
+
+  fs.writeFileSync(scopedPath, 'module.exports = 2;\n', 'utf8');
+  const changed = readJsonResult(runCli(['status', '--packet', packetDir]));
+  assert.deepEqual(changed.stale, [{ item: 'inspect', line: 1 }]);
+});
+
+test('editing an unrelated file leaves stale empty', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'test -e .git'],
+  ], { extraLines: ['scope: inspect src/a.cjs'] });
+  fs.mkdirSync(path.join(packetDir, 'src'), { recursive: true });
+  fs.writeFileSync(path.join(packetDir, 'src', 'a.cjs'), 'module.exports = 1;\n', 'utf8');
+  const unrelatedPath = path.join(packetDir, 'notes.txt');
+  fs.writeFileSync(unrelatedPath, 'unrelated\n', 'utf8');
+
+  const recorded = runCli(runRecordArgs(packetDir, 'inspect'));
+  assert.equal(recorded.status, 0, recorded.stderr);
+
+  fs.writeFileSync(unrelatedPath, 'changed but still unrelated\n', 'utf8');
+  const status = readJsonResult(runCli(['status', '--packet', packetDir]));
+  assert.deepEqual(status.stale, []);
+});
+
+test('a failed run row stores its failure signature', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node -e "console.error(\'the same failure\'); process.exit(1)"'],
+  ]);
+  const recorded = runCli(runRecordArgs(packetDir, 'inspect'));
+  assert.equal(recorded.status, 0, recorded.stderr);
+  const row = readJsonResult(recorded);
+  assert.equal(row.status, 'failed');
+  assert.match(row.verify.failure_signature, /^[a-f0-9]{16}$/);
+
+  // A timeout prints the same text before the kill, so only its marker can keep
+  // the two signatures apart.
+  const timeoutDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node -e "console.error(\'the same failure\'); setTimeout(() => process.exit(0), 5000)"'],
+  ]);
+  const timedOut = runCli(runRecordArgs(timeoutDir, 'inspect'), { env: { LOOP_VERIFY_TIMEOUT_MS: '1000' } });
+  assert.equal(timedOut.status, 0, timedOut.stderr);
+  const timedOutRow = readJsonResult(timedOut);
+  assert.equal(timedOutRow.status, 'failed');
+  assert.equal(timedOutRow.verify.timed_out, true);
+  assert.match(timedOutRow.verify.failure_signature, /^[a-f0-9]{16}$/);
+  assert.notEqual(timedOutRow.verify.failure_signature, row.verify.failure_signature);
+});
+
+test('the same failure twice is a stall and stays blocked', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node fail.cjs'],
+  ]);
+  fs.writeFileSync(path.join(packetDir, 'attempt.txt'), '0', 'utf8');
+  fs.writeFileSync(path.join(packetDir, 'fail.cjs'), [
+    "const fs = require('node:fs');",
+    "const attempt = Number(fs.readFileSync('attempt.txt', 'utf8')) + 1;",
+    "fs.writeFileSync('attempt.txt', String(attempt));",
+    "console.error('missing input on attempt ' + attempt);",
+    'process.exit(1);',
+  ].join('\n'), 'utf8');
+
+  const first = runCli(runRecordArgs(packetDir, 'inspect'));
+  assert.equal(first.status, 0, first.stderr);
+  const second = runCli(runRecordArgs(packetDir, 'inspect'));
+  assert.equal(second.status, 0, second.stderr);
+
+  const rows = fs.readFileSync(path.join(packetDir, 'loop-state.jsonl'), 'utf8').trim().split('\n').map((line) => JSON.parse(line));
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0].status, 'failed');
+  assert.equal(rows[1].status, 'failed');
+  assert.equal(rows[0].verify.failure_signature, rows[1].verify.failure_signature);
+
+  const status = readJsonResult(runCli(['status', '--packet', packetDir]));
+  assert.deepEqual(status.stalls, [{ item: 'inspect', area: null, failure_signature: rows[1].verify.failure_signature }]);
+  assert.equal(status.stop, 'blocked');
+});
+
+test('two different failures give no stall', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node fail.cjs'],
+  ]);
+  fs.writeFileSync(path.join(packetDir, 'attempt.txt'), '0', 'utf8');
+  fs.writeFileSync(path.join(packetDir, 'fail.cjs'), [
+    "const fs = require('node:fs');",
+    "const attempt = Number(fs.readFileSync('attempt.txt', 'utf8')) + 1;",
+    "fs.writeFileSync('attempt.txt', String(attempt));",
+    "console.error(attempt === 1 ? 'missing input' : 'unexpected token');",
+    'process.exit(1);',
+  ].join('\n'), 'utf8');
+
+  const first = runCli(runRecordArgs(packetDir, 'inspect'));
+  assert.equal(first.status, 0, first.stderr);
+  const second = runCli(runRecordArgs(packetDir, 'inspect'));
+  assert.equal(second.status, 0, second.stderr);
+
+  const rows = fs.readFileSync(path.join(packetDir, 'loop-state.jsonl'), 'utf8').trim().split('\n').map((line) => JSON.parse(line));
+  assert.equal(rows.length, 2);
+  assert.notEqual(rows[0].verify.failure_signature, rows[1].verify.failure_signature);
+  assert.deepEqual(readJsonResult(runCli(['status', '--packet', packetDir])).stalls, []);
+});
+
+test('a failed row recorded without a verify tail gives no stall', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'test -e .git'],
+  ]);
+
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const recorded = runCli(recordArgs(packetDir, 'inspect', 'failed'));
+    assert.equal(recorded.status, 0, recorded.stderr);
+  }
+
+  const rows = fs.readFileSync(path.join(packetDir, 'loop-state.jsonl'), 'utf8').trim().split('\n').map((line) => JSON.parse(line));
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0].verify.failure_signature, undefined);
+  assert.equal(rows[1].verify.failure_signature, undefined);
+
+  const status = readJsonResult(runCli(['status', '--packet', packetDir]));
+  assert.deepEqual(status.stalls, []);
+  assert.equal(status.stop, 'blocked');
+});
+
+test('start appends a started row for a ready unit', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'test -e .git'],
+  ]);
+  const statePath = path.join(packetDir, 'loop-state.jsonl');
+
+  const missingItem = runCli(['start', '--packet', packetDir]);
+  assert.equal(missingItem.status, 2);
+  const badLease = runCli(['start', '--packet', packetDir, '--item', 'inspect', '--lease-ms', '0']);
+  assert.equal(badLease.status, 2);
+  assert.equal(fs.existsSync(statePath), false);
+
+  const result = runCli(['start', '--packet', packetDir, '--item', 'inspect', '--owner', 'cli-codex', '--lease-ms', '9000']);
+  assert.equal(result.status, 0, result.stderr);
+  const printed = readJsonResult(result);
+  assert.equal(printed.kind, 'started');
+  assert.equal(printed.item, 'inspect');
+  assert.equal(printed.area, null);
+  assert.equal(printed.owner, 'cli-codex');
+  assert.equal(printed.lease_ms, 9000);
+  assert.equal(printed.takes_over, null);
+  assert.equal(Number.isNaN(Date.parse(printed.started_at)), false);
+  assert.equal(printed.packet_path, '.');
+  assert.equal(printed.worktree, fs.realpathSync(packetDir));
+  assert.deepEqual(printed.contract, {
+    goal_sha256: fileDigest(path.join(packetDir, 'goal.md')),
+    loop_sha256: fileDigest(path.join(packetDir, 'loop.md')),
+  });
+
+  const lines = fs.readFileSync(statePath, 'utf8').trim().split('\n');
+  assert.equal(lines.length, 1);
+  assert.deepEqual(JSON.parse(lines[0]), printed);
+  const status = readJsonResult(runCli(['status', '--packet', packetDir]));
+  assert.equal(status.items_done, 0);
+  assert.equal(status.stop, 'continue');
+
+  const repeatDir = repeatPacket(t, '3 rotations', { repeatLines: ['repeat: inspect over source files'] });
+  const repeatStart = runCli(['start', '--packet', repeatDir, '--item', 'inspect', '--area', 'source files']);
+  assert.equal(repeatStart.status, 0, repeatStart.stderr);
+  assert.equal(readJsonResult(repeatStart).area, 'source files');
+});
+
+test('start on a unit that is not ready is refused', (t) => {
+  const graphDir = createPacket(t, makeGoal('graph', '2 generations'), makeLoop([
+    ['base', '', 'local agent', 'no', 'base is complete', 'test -e .git'],
+    ['child', 'base', 'local agent', 'no', 'child is complete', 'test -e .git'],
+  ]), { git: true });
+  assertStartRefusedWith(graphDir, ['--item', 'child'], 'start requires a ready item; child is not ready, ready now: base');
+
+  const repeatDir = repeatPacket(t, '3 rotations', { repeatLines: ['repeat: inspect over source files'] });
+  writeState(repeatDir, [runnerRow(repeatDir, { item: 'inspect', area: 'source files', status: 'failed' })]);
+  assertStartRefusedWith(repeatDir, ['--item', 'inspect'], 'repeat item requires --area');
+  assertStartRefusedWith(repeatDir, ['--item', 'inspect', '--area', 'unknown'], 'area is not listed for repeat item inspect');
+});
+
+test('a second start takes over the open started row', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'test -f missing.txt'],
+  ]);
+
+  const first = runCli(['start', '--packet', packetDir, '--item', 'inspect']);
+  assert.equal(first.status, 0, first.stderr);
+  const firstRow = readJsonResult(first);
+  assert.equal(firstRow.lease_ms, 600000);
+  assert.equal(firstRow.owner, null);
+  assert.equal(firstRow.takes_over, null);
+
+  const second = runCli(['start', '--packet', packetDir, '--item', 'inspect']);
+  assert.equal(second.status, 0, second.stderr);
+  assert.equal(readJsonResult(second).takes_over, 1);
+
+  const failed = runCli(runRecordArgs(packetDir, 'inspect'));
+  assert.equal(failed.status, 0, failed.stderr);
+  assert.equal(readJsonResult(failed).status, 'failed');
+
+  const third = runCli(['start', '--packet', packetDir, '--item', 'inspect']);
+  assert.equal(third.status, 0, third.stderr);
+  assert.equal(readJsonResult(third).takes_over, null);
+
+  const rows = fs.readFileSync(path.join(packetDir, 'loop-state.jsonl'), 'utf8').trim().split('\n').map((line) => JSON.parse(line));
+  assert.deepEqual(rows.map((row) => row.kind), ['started', 'started', undefined, 'started']);
+  assert.equal(rows[3].takes_over, null);
+  assert.equal(rows[2].status, 'failed');
+});
+
+test('a started unit is in flight until it is recorded', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'test -e .git'],
+  ]);
+
+  assert.deepEqual(readJsonResult(runCli(['status', '--packet', packetDir])).in_flight, []);
+
+  const started = runCli(['start', '--packet', packetDir, '--item', 'inspect', '--owner', 'cli-codex']);
+  assert.equal(started.status, 0, started.stderr);
+  const startRow = readJsonResult(started);
+
+  const status = readJsonResult(runCli(['status', '--packet', packetDir]));
+  assert.deepEqual(status.in_flight, [{
+    item: 'inspect',
+    area: null,
+    owner: 'cli-codex',
+    started_at: startRow.started_at,
+    lease_ms: 600000,
+    lease_expired: false,
+  }]);
+  // A started row is bookkeeping, so it moves neither progress nor the stop.
+  assert.equal(status.items_done, 0);
+  assert.equal(status.stop, 'continue');
+
+  assert.deepEqual(readJsonResult(runCli(['next', '--packet', packetDir])).in_flight, status.in_flight);
+
+  const verified = runCli(runRecordArgs(packetDir, 'inspect'));
+  assert.equal(verified.status, 0, verified.stderr);
+  const recorded = readJsonResult(runCli(['status', '--packet', packetDir]));
+  assert.deepEqual(recorded.in_flight, []);
+  assert.equal(recorded.items_done, 1);
+});
+
+test('a started unit past a tiny lease reports an expired lease', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'test -e .git'],
+  ]);
+
+  const started = runCli(['start', '--packet', packetDir, '--item', 'inspect', '--lease-ms', '1']);
+  assert.equal(started.status, 0, started.stderr);
+
+  const status = readJsonResult(runCli(['status', '--packet', packetDir]));
+  assert.deepEqual(status.in_flight.map((unit) => unit.lease_expired), [true]);
+  assert.equal(status.in_flight[0].lease_ms, 1);
+  // An expired lease is advisory, so the unit stays pending and the stop holds.
+  assert.equal(status.items_done, 0);
+  assert.equal(status.stop, 'continue');
 });

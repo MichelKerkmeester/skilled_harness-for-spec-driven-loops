@@ -18,7 +18,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-020-014"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -52,10 +52,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `cargo test --locked --test render_keys -- revoke` prints 0 failed.
-- [ ] `cargo test --locked --test panes -- run_detail` prints 0 failed.
-- [ ] `cargo test --locked --test panes -- expired` prints 0 failed.
-- [ ] `cargo test --locked` in bots-tui prints no FAILED line and `cargo clippy --locked --all-targets -- -D warnings` exits 0.
+- [x] `cargo test --locked --test render_keys -- revoke` prints 0 failed.
+- [x] `cargo test --locked --test panes -- run_detail` prints 0 failed.
+- [x] `cargo test --locked --test panes -- expired` prints 0 failed.
+- [x] `cargo test --locked` in bots-tui prints no FAILED line and `cargo clippy --locked --all-targets -- -D warnings` exits 0.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -71,11 +71,17 @@ and findings belong here.
 
 | Item | State | Evidence |
 |------|-------|----------|
-| Phase planned | Done | Spec docs written 2026-12-12 on `5bd376a5991`; nothing built yet |
+| Phase planned | Done | Spec docs written 2026-12-12 on `5bd376a5991` |
+| Crate baseline | Done | On `6113862f93b` before any change: `cargo test --locked --no-fail-fast` 1143 passed, 0 failed, 0 ignored; clippy exit 0 |
+| Built | Done | Revoke, run detail and the folded expired group, commits `f98c526b3d3` and `58610f9818e`; `cargo test --locked --no-fail-fast` 1153 passed, 0 failed on the final state; clippy exit 0 |
+| Pictures | Done | Shots 127, 128 and 129 taken headless with `capture.sh --no-window`; no published picture drew differently |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| None yet | The phase has not started |
+| No Inbox screen | The redesign removed `screens/inbox.rs`, so the folded group stands on the bot page's timeline, where expired questions drew one card each |
+| Run detail on the health sheet | The run opens on the sheet the health page and settings share, so it keeps their keys, rule and paging and adds no context |
+| Sheet paging | A page step on the sheet now moves by the rows it draws; before, at 70x16 it passed two of a run's steps no frame showed |
+| Pty flake | `interposer_passes_a_paste_with_escapes_whole` fails about 1 in 10 alone on the unchanged base too |
 <!-- /ANCHOR:log -->

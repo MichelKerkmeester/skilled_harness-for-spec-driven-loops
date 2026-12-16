@@ -18,7 +18,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-020-013"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -71,11 +71,14 @@ and findings belong here.
 
 | Item | State | Evidence |
 |------|-------|----------|
-| Phase planned | Done | Spec docs written 2026-12-12 on `5bd376a5991`; nothing built yet |
+| Phase planned | Done | Spec docs written 2026-12-12 on `5bd376a5991` |
+| Suite baseline | Done | On base `753c7b3b39c`: 16 targeted vitest files 500 passed, 0 failed; typecheck exit 0; post-commit-leg 34 passed |
+| Phase built | Done | 2026-12-13: 20 targeted files 601 passed, typecheck exit 0, post-rewrite-leg 38 passed, post-commit-leg 34 passed |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| None yet | The phase has not started |
+| Whole suite | The builder brief forbids the whole vitest suite on a worker; the coordinator's integration run is that gate |
+| Shared files | The trailer needed one key in the sk-git contract, one stamp in prepare-commit-msg and one alternation in the deep-loop caller namespace (ADR-003) |
 <!-- /ANCHOR:log -->

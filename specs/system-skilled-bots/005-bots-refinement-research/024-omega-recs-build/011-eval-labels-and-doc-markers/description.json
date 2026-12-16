@@ -1,0 +1,19 @@
+{
+  "specFolder": "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/011-eval-labels-and-doc-markers",
+  "description": "Phase 11: eval-labels-and-doc-markers",
+  "keywords": [
+    "phase",
+    "eval-labels-and-doc-markers"
+  ],
+  "lastUpdated": "2026-12-13T08:27:47.235Z",
+  "specId": "011",
+  "folderSlug": "eval-labels-and-doc-markers",
+  "parentChain": [
+    "system-skilled-bots",
+    "005-bots-refinement-research",
+    "024-omega-recs-build"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

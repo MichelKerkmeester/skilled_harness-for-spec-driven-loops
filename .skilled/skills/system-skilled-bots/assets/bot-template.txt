@@ -63,6 +63,21 @@ precheck: null
 # stays out of the failure streak. cli-pi, cli-cursor, cli-devin and cli-mistral-vibe write nothing until they end,
 # so the key is refused for them. Default: none.
 # stall_minutes: 30
+# How many times in a row the child may report the same tool error before the run is ended as stuck-repeating-error,
+# a whole number from 3 to 50. An error whose text changes between tries starts the count again, and a successful
+# tool call between two errors resets it. The run records only the count, never the error's text.
+# The drain never runs such a request again. Refused for the same kinds as stall_minutes. Default: none.
+# stuck_repeats: 5
+# How many MiB a run's stdout log may reach before the run is ended as output-capped, a whole number from 1
+# to 1024. The ceiling is checked about once a second and reads only the log's size, so a run stops within one
+# poll of crossing it and its record holds byte counts, never the output's text. The run counts toward the
+# failure streak, and the drain never runs such a request again. Refused for the same kinds as stall_minutes.
+# Default: none.
+# max_output_mib: 64
+# What a cron fire that comes late for its slot does: run (the default) runs it, skip refuses it once it is past the
+# grace window (half the schedule period, from 2 minutes to 2 hours), and a number of minutes from 1 to 10080 refuses
+# it once it is later than that. A refused fire is recorded as misfire-skipped and the next slot runs as usual.
+# catch_up: skip
 # Default: false. true runs a request again when the drain that started its run died, at most twice a day, and tells
 # the run it recovers the interrupted one so it checks what already happened before it acts.
 # recovery: true
@@ -75,7 +90,11 @@ precheck: null
 # budget is never run again, whatever this says.
 # retry_timeout: true
 # Spec folder bound before dispatch: a checkout-relative folder under specs/ that holds spec.md. Default: none.
+# The prompt carries the folder's goal slice, read through the goal hook, when the folder holds a goal.md.
 spec_folder: null
+# Default: false. true runs validate.sh --strict on the bound spec folder after a clean run that changed it, and a
+# run whose validate prints no RESULT: PASSED is recorded as postcheck-failed. Needs spec_folder.
+# spec_validate: true
 version: 1.0.0.0
 ---
 Write the standing instructions for every run here. The body must not be empty.

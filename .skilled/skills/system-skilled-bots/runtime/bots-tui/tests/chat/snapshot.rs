@@ -57,7 +57,6 @@ frames! {
     frame_c10_80x24, frame_c10_120x40 => "Chat, unanswered message",
     frame_c11_80x24, frame_c11_120x40 => "Chat, stale with the rows kept",
     frame_c12_80x24, frame_c12_120x40 => "Chat, load error with no rows",
-    frame_c13_80x24, frame_c13_120x40 => "Chat, bot picker",
 }
 
 /// Every chat frame loads at both sizes with the row count its size names.

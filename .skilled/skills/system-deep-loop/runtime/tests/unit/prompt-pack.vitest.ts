@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { createRequire } from 'node:module';
 
 import { PromptPackError, renderPromptPack, validatePromptPackTemplate } from '../../lib/deep-loop/prompt-pack';
+import type { PromptBudget } from '../../lib/deep-loop/prompt-pack';
 
 /**
  * Creates a temporary template file for prompt-pack tests.
@@ -379,5 +380,195 @@ describe('review frontier block', () => {
     expect(rendered).toContain(
       '- traceability\n\nFRONTIER (expansive depth)\nCurrent node: F-1-001\n\n## SHARED DOCTRINE',
     );
+  });
+});
+
+describe('prompt budget', () => {
+  const LONG_LINE = 'detail '.repeat(40).trimEnd();
+  const SECTION = '## STATE';
+  const MUST_KEEP = [
+    'Research Topic:',
+    'Iteration:',
+    'Focus Area:',
+    'Remaining Key Questions:',
+    'Pivot Lineage:',
+    'Saturated Directions:',
+    'Next focus:',
+  ];
+  const CUT_ORDER = ['last_3_summaries', 'carried_forward_open_questions', 'state_summary'];
+  const BUDGET_TEMPLATE = [
+    '# Iteration prompt',
+    '',
+    '## STATE',
+    '',
+    '{state_summary}',
+    '',
+    'Research Topic: {research_topic}',
+    'Iteration: {current_iteration}',
+    'Focus Area: {focus_area}',
+    'Remaining Key Questions: {remaining_questions}',
+    'Pivot Lineage: {pivot_lineage}',
+    'Saturated Directions: {saturated_directions}',
+    'Next focus: {next_focus}',
+    '',
+    'Last 3 Iterations Summary:',
+    '{last_3_summaries}',
+    '',
+    'Carried-Forward Open Questions:',
+    '{carried_forward_open_questions}',
+    '',
+    'Outside History:',
+    '{outside_block}',
+    '',
+    '## TASK',
+    '',
+    'Work the current focus.',
+    '',
+  ].join('\n');
+
+  function promptBudget(overrides: Partial<PromptBudget> = {}): PromptBudget {
+    return {
+      section: SECTION,
+      maxSectionBytes: 1800,
+      maxPromptBytes: 100_000,
+      mustKeep: MUST_KEEP,
+      cutOrder: CUT_ORDER,
+      ...overrides,
+    };
+  }
+
+  function budgetVariables(): Record<string, string | number> {
+    return {
+      state_summary: [
+        `${LONG_LINE} alpha`,
+        `${LONG_LINE} beta`,
+        'Focus Area: pinned focus line',
+        `${LONG_LINE} gamma`,
+      ].join('\n'),
+      research_topic: 'Prompt budget coverage',
+      current_iteration: 2,
+      focus_area: 'state section trimming',
+      remaining_questions: '- Q1',
+      pivot_lineage: 'none',
+      saturated_directions: '- none',
+      next_focus: 'report the cut',
+      last_3_summaries: [
+        `${LONG_LINE} one`,
+        `${LONG_LINE} two`,
+        'Saturated Directions: pinned saturation line',
+      ].join('\n'),
+      carried_forward_open_questions: `- ${LONG_LINE} one\n- ${LONG_LINE} two`,
+      outside_block: 'outside line one\noutside line two',
+    };
+  }
+
+  function sectionBytes(rendered: string, section: string): number {
+    const lines = rendered.split('\n');
+    const headingIndex = lines.indexOf(section);
+    expect(headingIndex).toBeGreaterThanOrEqual(0);
+    const nextHeadingOffset = lines.slice(headingIndex + 1).findIndex((line) => line.startsWith('## '));
+    const contentEnd = nextHeadingOffset === -1 ? lines.length : headingIndex + 1 + nextHeadingOffset;
+
+    return Buffer.byteLength(lines.slice(headingIndex + 1, contentEnd).join('\n'), 'utf8');
+  }
+
+  it('renders byte-identical output when the section is under its budget', () => {
+    withTempTemplate(BUDGET_TEMPLATE, (templatePath) => {
+      const variables = budgetVariables();
+      const unbudgeted = renderPromptPack(templatePath, variables);
+      const budgeted = renderPromptPack(templatePath, variables, {
+        budget: promptBudget({ maxSectionBytes: 2400 }),
+      });
+
+      expect(budgeted).toBe(unbudgeted);
+      expect(budgeted).not.toContain('[prompt budget]');
+      expect(sectionBytes(budgeted, SECTION)).toBeLessThanOrEqual(2400);
+    });
+  });
+
+  it('cuts in order until the section and its report line fit', () => {
+    withTempTemplate(BUDGET_TEMPLATE, (templatePath) => {
+      const rendered = renderPromptPack(templatePath, budgetVariables(), {
+        budget: promptBudget({ maxSectionBytes: 1800 }),
+      });
+
+      expect(sectionBytes(rendered, SECTION)).toBeLessThanOrEqual(1800);
+      expect(rendered).toContain('Saturated Directions: pinned saturation line');
+      expect(rendered).toContain('Focus Area: pinned focus line');
+      expect(rendered).toContain('Next focus: report the cut');
+      expect(rendered).toContain(
+        '[prompt budget] ## STATE 2380 -> 1526 bytes, budget 1800, '
+        + 'cut 3 lines from last_3_summaries, carried_forward_open_questions',
+      );
+      expect(rendered.match(/\[prompt budget\]/g)).toHaveLength(1);
+    });
+  });
+
+  it('keeps every must-keep line and reports when nothing droppable is left', () => {
+    withTempTemplate(BUDGET_TEMPLATE, (templatePath) => {
+      const rendered = renderPromptPack(templatePath, budgetVariables(), {
+        budget: promptBudget({ maxSectionBytes: 400 }),
+      });
+
+      expect(sectionBytes(rendered, SECTION)).toBeGreaterThan(400);
+      expect(rendered).toContain('Saturated Directions: pinned saturation line');
+      expect(rendered).toContain('Focus Area: pinned focus line');
+      expect(rendered).not.toContain(`${LONG_LINE} alpha`);
+      expect(rendered).not.toContain(`${LONG_LINE} gamma`);
+      expect(rendered).toContain(
+        '[prompt budget] ## STATE 2380 -> 384 bytes, budget 400, '
+        + 'cut 7 lines from last_3_summaries, carried_forward_open_questions, state_summary',
+      );
+      expect(rendered.match(/\[prompt budget\]/g)).toHaveLength(1);
+    });
+  });
+
+  it('adds the whole-prompt note when the whole render is still over its budget', () => {
+    withTempTemplate(BUDGET_TEMPLATE, (templatePath) => {
+      const rendered = renderPromptPack(templatePath, budgetVariables(), {
+        budget: promptBudget({ maxSectionBytes: 1800, maxPromptBytes: 100 }),
+      });
+
+      expect(rendered).toContain(
+        '[prompt budget] ## STATE 2380 -> 1526 bytes, budget 1800, '
+        + 'cut 3 lines from last_3_summaries, carried_forward_open_questions, over whole-prompt budget 100',
+      );
+      expect(rendered.match(/\[prompt budget\]/g)).toHaveLength(1);
+    });
+  });
+
+  it('never cuts a variable outside the cut order', () => {
+    withTempTemplate(BUDGET_TEMPLATE, (templatePath) => {
+      const rendered = renderPromptPack(templatePath, budgetVariables(), {
+        budget: promptBudget({ maxSectionBytes: 400 }),
+      });
+
+      expect(rendered).toContain('Outside History:\noutside line one\noutside line two');
+      expect(rendered).not.toContain('outside_block');
+    });
+  });
+
+  it('renders exactly the no-options output when no options are passed', () => {
+    withTempTemplate('Topic: {topic}\n\n## STATE\n\n{state_summary}\n\n## NEXT\n', (templatePath) => {
+      const expected = 'Topic: demo\n\n## STATE\n\nsummary line\n\n## NEXT\n';
+      const variables = { topic: 'demo', state_summary: 'summary line' };
+
+      expect(renderPromptPack(templatePath, variables)).toBe(expected);
+      expect(renderPromptPack(templatePath, variables, {})).toBe(expected);
+    });
+  });
+
+  it('throws PromptPackError when a budgeted render misses a variable', () => {
+    withTempTemplate('Topic: {topic} | Focus: {focus}', (templatePath) => {
+      try {
+        renderPromptPack(templatePath, { topic: 'Bound' }, { budget: promptBudget() });
+        throw new Error('Expected renderPromptPack to throw');
+      } catch (error: unknown) {
+        expect(error).toBeInstanceOf(PromptPackError);
+        if (error instanceof PromptPackError) {
+          expect(error.missingVariables).toEqual(['focus']);
+        }
+      }
+    });
   });
 });

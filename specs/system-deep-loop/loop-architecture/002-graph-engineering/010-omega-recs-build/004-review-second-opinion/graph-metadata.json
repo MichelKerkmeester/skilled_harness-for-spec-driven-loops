@@ -1,0 +1,228 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/004-review-second-opinion",
+  "spec_folder": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/004-review-second-opinion",
+  "parent_id": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "review second opinion",
+      "phase 4 review second opinion",
+      "cross-executor self-check",
+      "refutation pass clean verdict",
+      "claim check status abstained",
+      "review second opinion plan",
+      "blinded adjudication wiring plan",
+      "refutation pass plan",
+      "review second opinion tasks",
+      "cross-executor self-check tasks",
+      "refutation pass tasks",
+      "review second opinion acceptance criteria"
+    ],
+    "key_topics": [
+      "review",
+      "second",
+      "opinion",
+      "phase",
+      "cross-executor",
+      "self-check",
+      "refutation",
+      "pass",
+      "clean",
+      "verdict",
+      "claim",
+      "check"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      ".skilled/commands/deep/assets/deep-review.yaml",
+      ".skilled/commands/deep/review.md",
+      ".claude/commands/deep/review.md",
+      ".cursor/commands/deep-review.md",
+      ".skilled/commands/deep/assets/compiled/deep-review.contract.markdown",
+      ".skilled/skills/system-deep-loop/runtime/scripts/adjudicate-claims.cjs",
+      ".skilled/skills/system-deep-loop/runtime/scripts/run-reproduction.cjs"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "deep-review.yaml",
+        "kind": "config",
+        "path": ".skilled/commands/deep/assets/deep-review.yaml",
+        "source": "derived"
+      },
+      {
+        "name": "review.md",
+        "kind": "doc",
+        "path": ".skilled/commands/deep/review.md",
+        "source": "derived"
+      },
+      {
+        "name": "deep-review.md",
+        "kind": "doc",
+        "path": ".cursor/commands/deep-review.md",
+        "source": "derived"
+      },
+      {
+        "name": "deep-review.contract.markdown",
+        "kind": "file",
+        "path": ".skilled/commands/deep/assets/compiled/deep-review.contract.markdown",
+        "source": "derived"
+      },
+      {
+        "name": "adjudicate-claims.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/adjudicate-claims.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "run-reproduction.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/run-reproduction.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Shadow",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Data Flow After",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The final self-check runs Hunter, Skeptic and Referee over active P0 and P1 findings inside the orchestrator that wrote them [SOURCE: .skilled/commands/deep/assets/deep-review.yaml:2279] [SOURCE: .skilled/commands/deep/assets/deep-review.yaml:2283-2286], while a reviewer-blind service that refuses producer self-scoring sits unused [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/blinded-adjudication/README.md:12]",
+    "created_at": "2026-12-13T06:28:10Z",
+    "last_save_at": "2026-12-13T10:45:47.713Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:c6ccec2aadfd9affc650fb174b415777869dd2e2f804baa9a63c969432ffe0d8",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "798da64392121f6f5a86e069e243f30736e4e03eb22f5cbd029a99edb884324c",
+      "plan.md": "c7900d90f5861f82bc1b51036c270c97c7f20952a3a6b8d0fdf82313998ee82f",
+      "tasks.md": "5c383414931124713b37491bafda5cd0f5cc61270baf5e58acdf075ec2d07b8c",
+      "decision-record.md": "8acb5e538a9b68ad170a931c82abf1cbb9111b922f9be40a75f1a9939821796f",
+      "implementation-summary.md": "9e218097bc94defe3ff0ef0b56a4255245ba35befadeb4e15af3898c543cbe5c"
+    },
+    "last_active_at": null
+  }
+}

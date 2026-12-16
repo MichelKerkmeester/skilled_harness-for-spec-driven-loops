@@ -39,7 +39,7 @@ import { cleanupTemp } from './support.js';
 import { readApprovalIndex, writePromptEntry } from '../lib/channel-approval.js';
 import { CHANNEL_NAMES, REPLIES, RUN_RECEIPT_REPLY, THREAD_MODELS } from '../lib/channel.js';
 import { pairChat, resolveLink, rosterAdd, startLink } from '../lib/channel-link.js';
-import { chatTarget, drainQueue, enqueueChannel, listQueueEntries, readQueueEntry, replyKey } from '../lib/channel-queue.js';
+import { chatTarget, drainQueue, enqueueChannel, listQueueEntries, readQueueEntry, replyKey, splitChatThread } from '../lib/channel-queue.js';
 import { deliverRecord } from '../lib/delivery.js';
 import { readNeedsYouItem, writeNeedsYouItem } from '../lib/needs-you.js';
 import { queuePaths } from '../lib/request-queue.js';
@@ -50,6 +50,7 @@ import { setSecret } from '../lib/secrets.js';
 import type { ChannelName, ThreadModel } from '../lib/channel.js';
 import type { DrainHooks } from '../lib/channel-queue.js';
 import type { DiscordTransport } from '../lib/channel-discord.js';
+import type { MatrixTransport } from '../lib/channel-matrix.js';
 import type { SignalTransport } from '../lib/channel-signal.js';
 import type { SlackTransport } from '../lib/channel-slack.js';
 import type { WhatsAppTransport } from '../lib/channel-whatsapp.js';
@@ -116,9 +117,9 @@ async function runCase(name: string): Promise<void> {
 describe('the capability-matrix driver', () => {
   it('yields one case per transport and operation and matches each transport', async () => {
     const cases = conformanceCases();
-    expect(cases).toHaveLength(55);
-    expect(cases.filter((entry) => !entry.declared)).toHaveLength(32);
-    expect(cases.filter((entry) => entry.declared)).toHaveLength(23);
+    expect(cases).toHaveLength(65);
+    expect(cases.filter((entry) => !entry.declared)).toHaveLength(38);
+    expect(cases.filter((entry) => entry.declared)).toHaveLength(27);
     for (const channel of CHANNEL_NAMES) {
       const world = temporaryStateRoot();
       storeConformanceSecrets(world);
@@ -164,6 +165,12 @@ describe('R2 undeclared operations return the unsupported result and reach no pl
   it('sms edit R1 R2', () => runCase('sms edit R1 R2'), 120_000);
   it('sms react R1 R2', () => runCase('sms react R1 R2'), 120_000);
   it('sms file R1 R2', () => runCase('sms file R1 R2'), 120_000);
+  it('email edit R1 R2', () => runCase('email edit R1 R2'), 120_000);
+  it('email react R1 R2', () => runCase('email react R1 R2'), 120_000);
+  it('email file R1 R2', () => runCase('email file R1 R2'), 120_000);
+  it('matrix buttons R1 R2', () => runCase('matrix buttons R1 R2'), 120_000);
+  it('matrix react R1 R2', () => runCase('matrix react R1 R2'), 120_000);
+  it('matrix file R1 R2', () => runCase('matrix file R1 R2'), 120_000);
 });
 
 describe('declared operations return a receipt under one key', () => {
@@ -190,6 +197,10 @@ describe('declared operations return a receipt under one key', () => {
   it('webpush buttons R3 R4 R5', () => runCase('webpush buttons R3 R4 R5'), 120_000);
   it('imessage sendText R3 R4 R5', () => runCase('imessage sendText R3 R4 R5'), 120_000);
   it('sms sendText R3 R4 R5', () => runCase('sms sendText R3 R4 R5'), 120_000);
+  it('email sendText R3 R4 R5', () => runCase('email sendText R3 R4 R5'), 120_000);
+  it('email buttons R3 R4 R5', () => runCase('email buttons R3 R4 R5'), 120_000);
+  it('matrix sendText R3 R4 R5', () => runCase('matrix sendText R3 R4 R5'), 120_000);
+  it('matrix edit R3 R4 R5', () => runCase('matrix edit R3 R4 R5'), 120_000);
 });
 
 /** The thread model each adapter keeps, copied by hand from the design so the suite checks the code against it. */
@@ -205,6 +216,8 @@ const THREAD_DESIGN: Readonly<Record<ChannelName, ThreadModel>> = Object.freeze(
   webpush: 'none',
   imessage: 'none',
   sms: 'none',
+  email: 'none',
+  matrix: 'none',
 });
 
 describe('every adapter declares one thread model', () => {
@@ -224,6 +237,9 @@ describe('every adapter declares one thread model', () => {
     // A channel with no thread model posts every reply in the chat itself, so the thread is dropped.
     expect(chatTarget('discord', '1090000000000000001', '42')).toBe('discord:1090000000000000001');
     expect(chatTarget('signal', '+15550101', '42')).toBe('signal:+15550101');
+    // A mailbox local part may hold the thread mark, so an email address is never split at it.
+    expect(chatTarget('email', 'ops#oncall@example.com', '42')).toBe('email:ops#oncall@example.com');
+    expect(splitChatThread('email', 'ops#oncall@example.com')).toEqual({ chatId: 'ops#oncall@example.com', threadId: null });
   });
 });
 
@@ -367,7 +383,7 @@ describe('hardening', () => {
 describe('IO-02 every chat transport asks the roster gate before it queues a run', () => {
   it('calls mayStartFromChat before its one enqueueFromCheckout call, and the terminal does not', () => {
     // The terminal's actor is the OS user, who is the operator, so only the chat transports take the gate.
-    for (const name of ['telegram', 'slack', 'whatsapp', 'signal', 'discord', 'teams']) {
+    for (const name of ['telegram', 'slack', 'whatsapp', 'signal', 'discord', 'teams', 'matrix']) {
       const source = readFileSync(resolve(import.meta.dirname, '..', 'lib', `channel-${name}.ts`), 'utf8');
       const gate = source.indexOf("mayStartFromChat(options.stateRoot, options.identity, actor, CHANNEL_DESCRIPTORS[CHANNEL], 'start')");
       const enqueue = source.indexOf('enqueueFromCheckout(\n');
@@ -376,7 +392,7 @@ describe('IO-02 every chat transport asks the roster gate before it queues a run
       expect(address, name).toBeGreaterThan(gate);
       expect(enqueue, name).toBeGreaterThan(gate);
       expect(source.split('enqueueFromCheckout(\n').length - 1, name).toBe(1);
-      expect(source.slice(gate, enqueue), name).toContain("replyText = start === 'roster-missing' ? REPLIES.M17() : start === 'not-approver' ? REPLIES.M24({ actor }) : verbRefusedReply({ channel: CHANNEL, verb: 'start' });");
+      expect(source.slice(gate, enqueue), name).toContain("replyText = start === 'roster-missing' ? REPLIES.M17() : start === 'not-approver' ? notApproverReply(options.stateRoot, options.identity, actor, REPLIES.M24({ actor }), now()) : verbRefusedReply({ channel: CHANNEL, verb: 'start' });");
     }
 
     const terminal = readFileSync(resolve(import.meta.dirname, '..', 'lib', 'channel-terminal.ts'), 'utf8');
@@ -392,6 +408,7 @@ const TYPED_RUN = {
   signal: { chatId: '+15550111', senderId: '+15550111', messageId: '+15550111:1764104700000' },
   whatsapp: { chatId: '15550122', senderId: '15550122', messageId: 'wamid.io19.1' },
   discord: { chatId: '1090000000000000011', senderId: '1090000000000000012', messageId: 'message:1090000000000000013' },
+  matrix: { chatId: '!ada:conformance.test', senderId: '@ada:conformance.test', messageId: '$io19' },
 } as const;
 
 /** The chat transports this check drives, each by the inbound path its own loop uses. */
@@ -443,6 +460,20 @@ async function deliverTyped(channel: TypedChannel, world: ConformanceWorld, plat
     }));
     return;
   }
+  if (channel === 'matrix') {
+    const transport = conformanceTransport(world, 'matrix', platform) as MatrixTransport;
+    // The first sync only learns the position, so the typed line arrives on the second.
+    platform.matrixSyncs.push({ next_batch: 's-io-1' });
+    platform.matrixSyncs.push({
+      next_batch: 's-io-2',
+      rooms: { join: { [TYPED_RUN.matrix.chatId]: { timeline: { events: [{ type: 'm.room.message', event_id: TYPED_RUN.matrix.messageId, sender: TYPED_RUN.matrix.senderId, origin_server_ts: 1764104700000, content: { msgtype: 'm.text', body: text } }] } } } },
+    });
+    for (let sync = 0; sync < 2; sync += 1) {
+      const result = await transport.syncOnce();
+      if (!result.ok) throw new Error(`the matrix sync failed: ${result.detail}`);
+    }
+    return;
+  }
   const transport = conformanceTransport(world, 'signal', platform) as SignalTransport;
   transport.receive(JSON.stringify({ envelope: { source: '7a1c3e00-0000-4000-8000-000000000111', sourceNumber: '+15550111', sourceName: 'Ada', timestamp: 1764104700000, dataMessage: { timestamp: 1764104700000, message: text } } }));
 }
@@ -471,7 +502,7 @@ function chatLines(world: BotWorld, channel: TypedChannel): Array<{ text: string
 }
 
 describe('IO-19 every chat transport queues the receipt line before the run reply', () => {
-  for (const channel of ['telegram', 'slack', 'signal', 'whatsapp', 'discord'] as const) {
+  for (const channel of ['telegram', 'slack', 'signal', 'whatsapp', 'discord', 'matrix'] as const) {
     it(`${channel} queues one receipt line for a message that started a run`, async () => {
       const { world, conformance } = linkedRunWorld(channel);
       await deliverTyped(channel, conformance, fakePlatform(channel), '@digest summarise the notes');
@@ -522,7 +553,7 @@ describe('IO-19 every chat transport queues the receipt line before the run repl
 });
 
 describe('IO-20 a direct link from each chat transport queues the link confirmation alone', () => {
-  for (const channel of ['telegram', 'slack', 'signal', 'whatsapp', 'discord'] as const) {
+  for (const channel of ['telegram', 'slack', 'signal', 'whatsapp', 'discord', 'matrix'] as const) {
     it(`${channel} answers a code from a direct chat with M10 and no warning line`, async () => {
       const world = botWorld();
       const conformance = botConformanceWorld(world);
@@ -540,7 +571,7 @@ describe('IO-20 a direct link from each chat transport queues the link confirmat
   }
 
   it('every chat transport passes the group flag to pairChat and sends a returned warning after M10', () => {
-    for (const name of ['telegram', 'slack', 'signal', 'whatsapp', 'discord', 'teams']) {
+    for (const name of ['telegram', 'slack', 'signal', 'whatsapp', 'discord', 'teams', 'matrix']) {
       const source = readFileSync(resolve(import.meta.dirname, '..', 'lib', `channel-${name}.ts`), 'utf8');
       const start = source.indexOf('pairChat({');
       expect(start, name).toBeGreaterThan(-1);
@@ -553,7 +584,7 @@ describe('IO-20 a direct link from each chat transport queues the link confirmat
 describe('IO-14 every chat transport answers on its own named surface', () => {
   it('passes channel:<name> to answerItem and never a bare channel', () => {
     // A chat channel is the only surface that answers an item on a chat, so each transport names its own.
-    for (const name of ['telegram', 'slack', 'signal', 'whatsapp', 'discord', 'teams']) {
+    for (const name of ['telegram', 'slack', 'signal', 'whatsapp', 'discord', 'teams', 'matrix']) {
       const source = readFileSync(resolve(import.meta.dirname, '..', 'lib', `channel-${name}.ts`), 'utf8');
       expect(source.split('surface: `channel:${CHANNEL}`,'), name).toHaveLength(2);
       expect(source, name).not.toContain("surface: 'channel',");
@@ -566,7 +597,7 @@ describe('IO-14 every chat transport answers on its own named surface', () => {
 });
 
 describe('IO-38 a run thread reaches the wire on Slack alone', () => {
-  for (const channel of ['telegram', 'slack', 'signal', 'whatsapp', 'discord', 'teams'] as const) {
+  for (const channel of ['telegram', 'slack', 'signal', 'whatsapp', 'discord', 'teams', 'matrix'] as const) {
     it(`${channel} sends a threaded text message`, async () => {
       const world = temporaryStateRoot();
       storeConformanceSecrets(world);

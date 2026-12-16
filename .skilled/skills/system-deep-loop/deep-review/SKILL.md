@@ -304,7 +304,7 @@ All of these must hold:
 - Continuity is saved via `generate-context.js`.
 
 Nine binary quality gates, from config validity through adversarial P0 replay and acceptance coverage, must all pass before STOP is legal.
-The security-sensitive override also applies when the target touches security, path handling, env precedence, schema boundaries, persistence or shared policy (`minStabilizationPasses=2` plus fix-completeness replay).
+On a security-sensitive fix rerun, and on every re-review generation after the first, `fixCompletenessReplayGate` vetoes STOP until the prior P0/P1 findings carry passing replay rows. The workflow derives that scope flag from the prior review report, and the `minStabilizationPasses=2` override is not applied.
 Full gate-by-gate criteria and rationale: `references/protocol/completion-criteria.md`.
 
 Validate a completed run with `printf '%s' '{"prompt":"run a deep review loop"}' | node .skilled/bin/skill-advisor.cjs advisor_recommend --json - --format json` (the hub still tops the list at confidence 0.8 or above) and `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh <spec-folder> --strict` (exits 0).

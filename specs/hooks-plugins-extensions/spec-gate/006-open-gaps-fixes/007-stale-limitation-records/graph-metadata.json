@@ -1,0 +1,218 @@
+{
+  "schema_version": 1,
+  "packet_id": "hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/007-stale-limitation-records",
+  "spec_folder": "hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/007-stale-limitation-records",
+  "parent_id": "hooks-plugins-extensions/spec-gate/006-open-gaps-fixes",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "stale limitation records",
+      "phase 7 stale limitation records",
+      "registration count limitation stale",
+      "002 known limitations correction",
+      "stale limitation records plan",
+      "stale limitation records tasks",
+      "stale limitation records acceptance criteria",
+      "stale limitation records implementation summary"
+    ],
+    "key_topics": [
+      "stale",
+      "limitation",
+      "records",
+      "phase",
+      "registration",
+      "count",
+      "known",
+      "limitations",
+      "correction",
+      "plan",
+      "tasks",
+      "acceptance"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md",
+      "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/implementation-summary.md",
+      "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/graph-metadata.json",
+      "cli/tests/hook-registration-sync.vitest.ts"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "graph-metadata.json",
+        "kind": "config",
+        "path": "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/graph-metadata.json",
+        "source": "derived"
+      },
+      {
+        "name": "hook-registration-sync.vitest.ts",
+        "kind": "test",
+        "path": "cli/tests/hook-registration-sync.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Known Limitations",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Rerun",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Append",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verification Checklist",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verification Protocol",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Impact",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "Packet 002 limitation 12 says `hook-registration-sync.vitest.ts` pins 119 bindings and the advisor settings parity test expects 9 SessionStart entries, and that both fail",
+    "created_at": "2026-12-13T14:01:15Z",
+    "last_save_at": "2026-12-13T16:35:12.891Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:482eb33bf00404f1f75bb6dc04dae6f1664a0f584c32ccacc1f127410b02caea",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "7e7c0ace385c28b9834e6b88c0cdc22de5c1abe49732c53818bb435fc220fcc2",
+      "plan.md": "02261d271aaadf7daf53843c3f6dcd5744d3ce38becb0e37de5e19e62c500d05",
+      "tasks.md": "b5b1a1701d0c3972bd766f3375a149aea147c78844418f594f040f97a78c1925",
+      "implementation-summary.md": "05db7155c403ceefd754f1e70dfa3e47095e1dfa8905b7e75827011004680ec5"
+    },
+    "last_active_at": null
+  }
+}

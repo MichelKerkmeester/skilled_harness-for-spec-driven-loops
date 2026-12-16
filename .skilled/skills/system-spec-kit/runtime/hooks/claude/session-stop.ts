@@ -7,7 +7,7 @@
 
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { createReadStream, existsSync, openSync, fstatSync, readSync, closeSync, type Stats } from 'node:fs';
+import { createReadStream, existsSync, openSync, fstatSync, readSync, closeSync, realpathSync, type Stats } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
@@ -53,11 +53,40 @@ const SPEC_FOLDER_SEGMENT_RE = /^\d{2,3}(?:--|-)[\w-]+$/;
 const SPEC_FOLDER_NAMESPACE_SEGMENT_RE = /^[a-z][\w-]+$/i;
 const HOOK_DIR = dirname(fileURLToPath(import.meta.url));
 const AUTOSAVE_TIMEOUT_MS = 4000;
+const STOP_PROJECT_DIR_GIT_TIMEOUT_MS = 1_000;
 const IS_CLI_ENTRY = isMainModule(import.meta.url);
 
 // ───────────────────────────────────────────────────────────────────
 // 2. HELPERS
 // ───────────────────────────────────────────────────────────────────
+
+/** Resolve the checkout Stop must read because the spec-gate hooks wrote state there. */
+export function resolveStopProjectDir(
+  input: HookInput,
+  env: NodeJS.ProcessEnv | Record<string, string> = process.env,
+): string {
+  if (typeof input.cwd === 'string' && input.cwd.length > 0) {
+    try {
+      const result = spawnSync(
+        'git',
+        ['-c', 'core.fsmonitor=false', 'rev-parse', '--show-toplevel'],
+        {
+          cwd: input.cwd,
+          encoding: 'utf-8',
+          timeout: STOP_PROJECT_DIR_GIT_TIMEOUT_MS,
+          stdio: ['ignore', 'pipe', 'ignore'],
+        },
+      );
+      const gitRoot = result.stdout.trim();
+      if (result.status === 0 && gitRoot.length > 0) return gitRoot;
+    } catch {}
+    return input.cwd;
+  }
+
+  const projectDir = env.CLAUDE_PROJECT_DIR;
+  if (typeof projectDir === 'string' && projectDir.length > 0) return projectDir;
+  return process.cwd();
+}
 
 function resolveGenerateContextScriptPath(): string | null {
   // Test-only env override: SPECKIT_GENERATE_CONTEXT_SCRIPT is honored only when
@@ -141,7 +170,7 @@ export interface AutoRecordResult {
   status: 'recorded' | 'skipped' | 'failed';
   count: number;
   folder?: string;
-  reason?: 'child_session' | 'disabled' | 'nothing_pending' | 'no_transcript' | 'not_one_packet' | 'no_spec' | 'save_in_progress' | 'consumed_not_recorded';
+  reason?: 'child_session' | 'disabled' | 'nothing_pending' | 'no_transcript' | 'not_one_packet' | 'no_spec' | 'not_bound_packet' | 'save_in_progress' | 'consumed_not_recorded';
   detail?: string;
 }
 
@@ -153,11 +182,56 @@ interface QueuedAnswer {
   answer?: unknown;
 }
 
+interface SpecGateState {
+  status?: unknown;
+  boundSpecFolder?: { path?: unknown };
+  validatedResolvedPath?: unknown;
+}
+
+function realPathOrNull(path: string): string | null {
+  try {
+    return realpathSync(path);
+  } catch {
+    return null;
+  }
+}
+
+// The spec gate owns its state file, so its own reader says which packet the session
+// is bound to. A missing gate, a skipped or unbound session, or a read that fails all
+// count as not bound. The gate stores the folder's real path, so both sides are
+// compared as real paths: a project reached through a symlink still matches.
+async function isSessionBoundPacket(projectDir: string, sessionId: string, absoluteFolder: string): Promise<boolean> {
+  try {
+    const gatePath = join(
+      projectDir, '.skilled', 'skills', 'system-spec-kit', 'runtime', 'hooks', 'lib', 'spec-gate', 'spec-gate-core.mjs',
+    );
+    const gate = (await import(pathToFileURL(gatePath).href)) as {
+      resolveGuardPaths?: (dir: string) => { stateDir: string };
+      readGateState?: (stateDir: string, session: string) => SpecGateState;
+    };
+    if (typeof gate.resolveGuardPaths !== 'function' || typeof gate.readGateState !== 'function') return false;
+    const state = gate.readGateState(gate.resolveGuardPaths(projectDir).stateDir, sessionId);
+    if (state.status !== 'satisfied') return false;
+    const target = realPathOrNull(absoluteFolder);
+    if (!target) return false;
+    // A bare folder name is resolved by the gate, not against the project root, so
+    // only a bound path with a slash can stand in for the stored real path.
+    const boundPath = typeof state.boundSpecFolder?.path === 'string' ? state.boundSpecFolder.path : null;
+    const candidates = [
+      typeof state.validatedResolvedPath === 'string' ? state.validatedResolvedPath : null,
+      boundPath !== null && /[\\/]/.test(boundPath) ? resolve(projectDir, boundPath.replace(/^\.opencode[\\/]/, '')) : null,
+    ];
+    return candidates.some((candidate) => candidate !== null && realPathOrNull(candidate) === target);
+  } catch {
+    return false;
+  }
+}
+
 // A queued answer becomes durable only once a decision record quotes it. When the
-// session plainly worked in one packet, Stop writes the answers there at the end of
-// the turn, so a session that ends without a save leaves nothing orphaned. Several
-// packets, or none, leave the choice to a person, and the nudge that follows still
-// asks for a save. The keys are consumed here, so no later save offers them again:
+// session plainly worked in one packet and the spec gate bound it there, Stop writes
+// the answers there at the end of the turn, so a session that ends without a save
+// leaves nothing orphaned. Several packets, none, or one the session is not bound
+// to leave the choice to a person, and the nudge that follows still asks for a save. The keys are consumed here, so no later save offers them again:
 // each entry says it was recorded automatically and gives no reason, and a person
 // edits the row to add one. Best-effort: any failure leaves the answers pending.
 export async function autoRecordDecisions(
@@ -206,6 +280,13 @@ export async function autoRecordDecisions(
     const absoluteFolder = join(projectDir, folder);
     if (!existsSync(join(absoluteFolder, 'spec.md'))) {
       return { status: 'skipped', count: 0, folder, reason: 'no_spec' };
+    }
+    // The tail shows where the session ended, not what each answer was about: a
+    // session that answered in one packet and then touched another names only the
+    // second. The tail is trusted only when it agrees with the packet the spec gate
+    // bound the session to, and otherwise the answers wait for a save.
+    if (!(await isSessionBoundPacket(projectDir, sessionId, absoluteFolder))) {
+      return { status: 'skipped', count: 0, folder, reason: 'not_bound_packet' };
     }
 
     // The record is rebuilt from disk and renamed into place, so a save running at
@@ -823,9 +904,7 @@ async function main(): Promise<void> {
   await processStopHook(input);
 
   if (typeof input.session_id === 'string' && input.session_id.length > 0) {
-    const projectDir = process.env.CLAUDE_PROJECT_DIR
-      || (typeof input.cwd === 'string' ? input.cwd : '')
-      || process.cwd();
+    const projectDir = resolveStopProjectDir(input);
     const transcriptPath = typeof input.transcript_path === 'string' ? input.transcript_path : null;
     const recorded = await autoRecordDecisions(projectDir, input.session_id, transcriptPath);
     const nudge = await decisionCaptureNudge(projectDir, input.session_id);

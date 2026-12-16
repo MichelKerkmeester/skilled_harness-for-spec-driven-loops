@@ -57,6 +57,8 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 | AC-004 | REQ-004 | Given the saved old outputs, When the four old reads run again, Then each prints the same bytes | T011: four `diff` runs exit 0. Observed: four `diff` runs against `scratch/before/` exit 0 | Met | - |
 | AC-005 | REQ-005 | Given documents with and without `answer`, When the crate parses them, Then both parse | `cargo test --locked --lib model` prints 0 failed. Observed: `cargo test --locked --lib model` 17 passed, 0 failed | Met | - |
 | AC-006 | REQ-006 | Given the new verbs, When the drift test runs, Then usage and `VERB_SPECS` agree | `npx vitest run` prints 0 failed, the drift test included. Observed: `command-assets.vitest.ts` passes with `list` and `show` recorded; whole vitest 1990 passed | Met | - |
+| AC-007 | REQ-002 | Given an unknown bot id, When `node $B show <id> --json` runs, Then it exits 2 with the CLI contract's usage object on stdout (`../../020-bots-logic-build/010-cli-contracts-and-status-reads/`), the typed id masked as `<value>` and nothing on stderr; the plain form keeps `bots: no bot named <id>` on stderr, exit 2. The coordinator chose the contract over this phase's first edge-case line after the post-merge review | `npx vitest run tests/timeline.vitest.ts` prints 0 failed. Observed: the unknown-bot case runs `show tok_ghp_SECRETVALUE123 --json`: exit 2, stdout `{"version":1,"ok":false,"refusal":"usage","detail":"no bot named <value>"}`, stderr empty; 7 passed, 0 failed | Met | - |
+| AC-008 | REQ-001 | Given a state root with no index, one where a run ended after the last read, and an index left behind by a run, When `list` and `show` run, plain and `--json`, Then no file under the state root is added, removed or changes size or mtime, and a failed source prints one prose refusal line unless `--json` was asked | `npx vitest run tests/board.vitest.ts` prints 0 failed. Observed: the write-nothing case fingerprints every file's path, size and mtime before the first read and failed on the old code (one file more after the first `list --json`); after the fix 7 passed, 0 failed, the plain-refusal case included | Met | - |
 
 ### Status values
 
@@ -83,5 +85,5 @@ waiver is treated as an unmet criterion rather than as a pass.
 
 **Closeable:** Yes
 
-Every row is Met with evidence observed from the final state on 2026-12-12.
+Every row is Met with evidence observed from the final state on 2026-12-12. AC-007 and AC-008 were added on 2026-12-13 by the post-merge fix of the review's three P1 findings, with evidence from that fix's final state.
 <!-- /ANCHOR:closure -->

@@ -8,7 +8,7 @@ trigger_phrases:
   - "loop state JSONL"
 importance_tier: important
 contextType: reference
-version: 1.0.0.0
+version: 1.0.5.0
 ---
 
 # Loop Contract
@@ -46,13 +46,72 @@ contextType: "general"
 ---
 ```
 
-Each `id` is unique kebab-case and matches `^[a-z0-9][a-z0-9-]*$`. Leave `after` empty or give a comma-separated list of ids in the same table. Those dependencies must not form a cycle. `mutates` is `yes` or `no`. The `executor`, `evidence bar` and `verify` cells must contain text.
+Each `id` is unique kebab-case and matches `^[a-z0-9][a-z0-9-]*$`. Leave `after` empty or give a comma-separated list of ids in the same table. Those dependencies must not form a cycle. List only an item's direct dependencies, the ones the request names. An edge that another dependency already implies changes nothing in the order, but it makes the table differ from the graph that was asked for. `mutates` is `yes` or `no`. The `executor`, `evidence bar` and `verify` cells must contain text.
 
-The `verify` cell is one shell command that the AI runs exactly as written. It must exit nonzero when the evidence bar is unmet. A test suite that passes whether or not the row's work was done is not a verify for that row. Write the evidence bar as the yes or no question the row answers, and the verify as the command that answers it. An item done by hand gets a verify that checks what the operator left behind, such as `rg -n 'approved' decision-record.md`. Write a pipe inside a cell as `\|`.
+The `verify` cell is one shell command that `record --run` executes exactly as written from the project root. It must exit nonzero when the evidence bar is unmet. A test suite that passes whether or not the row's work was done is not a verify for that row, and a verify that passes on the untouched seed proves nothing about the item. Write the evidence bar as the yes or no question the row answers, and the verify as the command that answers it. An item done by hand gets a verify that checks what the operator left behind, such as `rg -n 'approved' decision-record.md`. Write a pipe inside a cell as `\|`.
 
 An optional single line can name the items that repeat for each area and list the areas in order. Every item id on that line must exist, each item id and each area name must appear once, and the area list must contain at least one non-empty area. The runner counts a duplicated id or area as a separate unit while one row satisfies every copy, so a duplicate can report `done` after one unit ran.
 
 The table must agree with the Loop decision. A `rotation` shape requires a `repeat:` line, and a `list` or `graph` shape must not have one. Any shape may use `after` edges.
+
+### Optional integrity lines
+
+These standalone lines are read from `loop.md` in addition to the six table columns. The integrity checks use the item's `id`, `mutates` and `verify` cells. A repeated unit is identified by its item `id` and `area`.
+
+| Line | Rule |
+| --- | --- |
+| `protected: <path>, <path>` | Lists files relative to the project root. Each path must be unique and resolve to a readable file. The runner adds a SHA-256 digest for each path to `contract.protected_sha256`. |
+| `baseline: skip <id> because <reason>` | Opts the named item out of the untouched-state baseline. The item id must exist and appear once, and the reason must be non-empty. The runner checks the form, id and presence of a reason, but does not judge the reason's justification. |
+| `failure cap: <n>` | Sets the maximum number of `failed` rows for one item, or one item and area when it repeats. It must be a positive integer. The default is `3`. `repaired` and `baseline` rows do not count. |
+| `final verify: <command>` | Names one command that covers the whole loop. It may appear once, must hold a non-empty command that can fail, and may contain a pipe. `next` runs it once the loop would otherwise report `done`. |
+| `scope: <id> <path>, <path>` | Names the files an item owns, relative to the project root. The item id must exist and appear on one scope line, and the line needs at least one non-empty relative path. A run row for that item then stores a fingerprint of their content. |
+
+The `final verify:` line names a command that runs after the loop's own done condition holds, so a list or graph loop does not report `done` until the command passes, and a rotation loop runs it after a clean round. `check` reads the line apart from the table, so the command may contain a pipe and is never split as a table cell. When the line is present, `next` runs the command where the loop would otherwise be done and appends one `kind: "final"` row with `status` set to `passed` or `failed`. A failed final row counts toward the same `failure cap` as a unit failure.
+
+The `scope:` line names the files an item owns, one line per item. A `record --run` row for that item stores `tree.scope_sha256` over the content of those files, and `status` lists a verified item under `stale` when the content no longer matches. An item with no `scope:` line stores no fingerprint and never goes stale, so an edit outside every scope changes nothing. The fingerprint covers file content rather than a commit, so committing the same content leaves it unchanged.
+
+`check` refuses a blank `verify` cell and commands the runner can determine always succeed. The detector covers `true`, `:`, `exit 0`, `echo done`, `true; true` and `false || true`, among other simple commands and command sequences. A repaired row is recorded with `record --status repaired --old-cmd <command> --reason <text> --new-cmd <command>`. Its `new_cmd` must match the declared `verify` after trimming. To change the verify, edit the cell in `loop.md` and run `rebind` so the change is approved with the contract.
+
+### Integrity refusal messages
+
+`check` prints validation refusals in its JSON `errors` array. `record`, `next`, `status`, `start` and `rollback` print runtime refusals in the same JSON shape. The following strings are emitted by `loop.cjs`; placeholders in angle brackets are replaced with the relevant path, command or unit values.
+
+| Condition | Refusal |
+| --- | --- |
+| More than one protected line | `loop.md may contain only one protected line` |
+| A protected line contains a pipe | `loop.md protected line must not contain a pipe` |
+| A protected path is empty | `loop.md protected line must not contain an empty path` |
+| A protected path is absolute | `protected path "<path>" must be relative to the project root` |
+| A protected path is repeated | `loop.md protected line lists path "<path>" more than once` |
+| A protected file is missing or unreadable | `protected file "<path>" is missing or unreadable` |
+| A protected path is a directory | `protected path "<path>" is not a file` |
+| A protected file cannot be read | `protected file "<path>" is unreadable` |
+| A protected file changes after approval | `protected file "<path>" changed since the loop was approved; run rebind to re-approve` |
+| The verify cell is blank | `loop.md item "<id>" has an empty verify value ""` |
+| The verify cell always succeeds | `loop.md item "<id>" has an always-true verify command "<command>"` |
+| A repaired row omits a required repair flag | `repaired status requires --old-cmd, --reason and --new-cmd` |
+| A repaired verify is empty | `repaired verify command must not be empty` |
+| A repaired verify always succeeds | `repaired verify command "<command>" is always true and could not fail` |
+| A repaired verify differs from the declared one | `repair verify for <id> differs from loop.md; edit the verify cell in loop.md, then run rebind` |
+| A baseline skip has the wrong form or no reason | `loop.md baseline skip must use "baseline: skip <id> because <reason>" with a non-empty reason` |
+| A baseline skip names an unknown item | `loop.md baseline skip names unknown item id "<id>"` |
+| A baseline skip has an empty reason | `loop.md baseline skip for "<id>" must include a non-empty reason` |
+| A baseline skip repeats an item id | `loop.md baseline skip names item id "<id>" more than once` |
+| More than one failure cap line is present | `loop.md may contain only one failure cap line` |
+| The failure cap is not a positive integer | `loop.md failure cap must be a positive integer` |
+| More than one final verify line is present | `loop.md may contain only one final verify line` |
+| The final verify command is empty | `loop.md final verify must include a non-empty command` |
+| The final verify command always succeeds | `loop.md final verify command "<command>" is always true` |
+| A scope line contains a pipe | `loop.md scope line must not contain a pipe` |
+| A scope line has no item id or no path | `loop.md scope line must use "scope: <id> <path>, <path>" with at least one path` |
+| A scope line names an unknown item | `loop.md scope line names unknown item id "<id>"` |
+| A scope line names an item twice | `loop.md scope line names item id "<id>" more than once` |
+| A scope line has an empty path | `loop.md scope line must not contain an empty path` |
+| A scope path is absolute | `scope path "<path>" must be relative to the project root` |
+| A successful verify already passed at baseline | `verified is refused because the baseline already passed for <unit>` |
+| A record is attempted after a unit reaches its failure cap | `record is refused while the loop stop is no_progress (<unit> failed <count> times, reaching the failure cap of <cap>)` |
+
+The failure-cap reason also appears in the `reason` field printed by `status`, without the `record is refused while the loop stop is no_progress (...)` wrapper. A changed protected file is refused by `next`, `record` and `status` until `rebind` records the newly approved digest.
 
 ### List example
 
@@ -88,23 +147,70 @@ repeat: inspect, repair over source files, test files
 
 ## 4. THE LOOP-STATE.JSONL LOG
 
-Place `loop-state.jsonl` beside `goal.md`. The file is append-only and only `loop.cjs record` and `loop.cjs rebind` write it. Each line is one JSON object with these fields:
+Place `loop-state.jsonl` beside `goal.md`. The file is append-only and only `loop.cjs record`, `loop.cjs start`, `loop.cjs rollback`, `loop.cjs rebind` and `loop.cjs review` write it. Each line is one JSON object with these fields:
 
 | Field | Value |
 | --- | --- |
 | `ts` | Timestamp |
 | `packet_path` | Repository-relative packet path |
 | `worktree` | Absolute repository top level |
-| `kind` | `"rebind"` on a rebind row, absent otherwise |
+| `kind` | `"rebind"` on a rebind row, `"baseline"` on a baseline row, `"verify_review"` on a review row, `"started"` on a start row, `"final"` on a final-verify row or `"rollback"` on a rollback row, absent on a work row |
 | `round` | Round number |
 | `item` | Loop item id |
 | `area` | Area name or `null` |
-| `status` | `verified`, `failed` or `repaired` |
-| `verify` | An object with `cmd` and `exit` |
+| `status` | `verified`, `failed` or `repaired` on a work row, `baseline` on a baseline row, or `passed` or `failed` on a final row |
+| `verify` | An object with `cmd` and `exit`. A `record --run`, baseline or final row also carries `timed_out`, `output_tail` and `duration_ms`; `output_tail` holds the last 2000 characters of the command's output and `duration_ms` holds how long the run took. A record row also carries `source`, an object with `from` set to `loop.md` or `repair` and `approved_line` set to the line of the latest rebind row or `null` when none exists. A failed `record --run` row also carries `failure_signature`, a 16-character hex digest of the normalised output tail |
 | `findings` | An object with `p0`, `p1` and `fixed` when a count flag was passed, or `null` when none was. A verified rotation repeat-item record always carries the object |
 | `repair` | An object with `old_cmd`, `reason` and `new_cmd`, or `null` |
 | `note` | Note text or `null` |
-| `contract` | An object with `goal_sha256` and `loop_sha256`, the sha256 of each file |
+| `producer` | A record row only: an object with `executor`, the item's `executor` cell, and `model`, which is `null` because the runner names no model |
+| `tree` | A `record --run` row only: an object with `head`, the commit at the project root or `null` outside a Git repository, and `scope_sha256`, a fingerprint of the content under the item's `scope:` line or `null` when it has none |
+| `contract` | An object with `goal_sha256` and `loop_sha256`, plus `protected_sha256` keyed by path when `protected:` is present. A review row never carries it |
+| `reviewer` | A `verify_review` row only: an object with `executor` and `model`. `model` is `null` when `--model` was not given |
+| `reviewed` | A `verify_review` row only: the `goal_sha256`, `loop_sha256` and `protected_sha256` digests the reviewer checked |
+| `items` | A `verify_review` row only: one object per mutating item with `id`, `independent`, `covers`, `fails_on_wrong` and `flaw`. An unanswered question is `null`, and `flaw` is `null` when the reviewer gave none |
+| `verdict` | A `verify_review` row only: `pass`, `fail` or `unavailable` |
+| `output_sha256` | A `verify_review` row only: the SHA-256 of the reviewer's answer file, or `null` when the verdict is `unavailable` |
+| `output_tail` | A `verify_review` row only: the last 2000 characters of the reviewer's answer, as a verify's `output_tail` is, or `null` when the verdict is `unavailable` |
+| `reason` | A `verify_review` row with `verdict: "unavailable"` only: the text given to `--reason`. A `rollback` row: the text given to `--reason` saying why the line is taken back |
+| `loop_shape_sha256` | A `rebind` row only: the SHA-256 of the `check` result with every item's `verify` removed |
+| `review_opt_out` | A `rebind` row only: `true` when `--no-review` recorded an explicit opt-out, absent otherwise |
+| `started_at` | A `started` row only: the timestamp the start was written |
+| `owner` | A `started` row only: the text given to `--owner`, or `null` |
+| `lease_ms` | A `started` row only: the advisory lease in milliseconds, `600000` unless `--lease-ms` set it |
+| `takes_over` | A `started` row only: the line of the open started row it replaces, or `null` |
+| `supersedes_line` | A `rollback` row only: the 1-based line of `loop-state.jsonl` it takes back |
+| `supersedes_sha256` | A `rollback` row only: the SHA-256 of the text of that line |
+
+### Row kinds
+
+A row's `kind` decides whether it is work. Only a row with no `kind` counts as a work row, so a bookkeeping row never moves progress, readiness, findings or the failure count.
+
+| Row | What it records | Work row | Carries `contract` |
+| --- | --- | --- | --- |
+| Work row, no `kind` | One item's recorded result | Yes | Yes |
+| `"baseline"` | The verify result on the untouched state | No | Yes |
+| `"started"` | One dispatch about to run: `started_at`, `owner`, `lease_ms` and `takes_over` | No | Yes |
+| `"final"` | One run of the declared final verify: `status` set to `passed` or `failed` | No | Yes |
+| `"rollback"` | One line taken back: `supersedes_line`, `supersedes_sha256`, `item`, `area` and `reason` | No | Yes |
+| `"rebind"` | An approved contract and binding | No | Yes |
+| `"verify_review"` | One review of the mutating verifies: `ts`, `packet_path`, `worktree`, `reviewer`, `reviewed`, `items`, `verdict`, `output_sha256` and `output_tail` | No | Never |
+
+A review row stores its digests under `reviewed`, never `contract`, because the runner reads the last row that carries `contract` as the approved contract. A review row with `contract` would approve an edit nobody pinned.
+
+A started row leaves its unit open until a work row for that unit follows it. While no later work row exists, `status` and `next` report the unit under `in_flight`, and the resume step reads it as started, not recorded. A second start of the same open unit takes over the first and names its line in `takes_over`.
+
+A final row names no item and describes no unit. It records one run of the whole-loop command and holds `done` only while it is the latest non-superseded final row after the latest work row. A later work row makes an earlier final row describe a tree that has changed since, so that row no longer holds `done`.
+
+A rollback row names one line and takes it back. The named line stops counting as work, so it no longer contributes to progress, readiness, findings or the failure count, and the rollback row stands as the latest row of the unit it names. Only a verified work row or a passed final row may be taken back, so the unit's earlier failed rows stay in the log and still count toward the failure cap. A rollback changes the log only and never the worktree, and it is accepted at any stop, including `done`.
+
+Rolling back an item that another verified item depended on leaves that dependent verified. A dependent whose files are named on a `scope:` line shows up under `stale` when the taken-back work changed them, and the final verify is the whole-loop gate that decides `done`.
+
+Every runner command reads the log through the same state reader, which checks that each superseded line still hashes to its `supersedes_sha256`. A hand-edited line is refused with `loop-state.jsonl line <n> rolls back line <m>, whose text no longer matches its recorded sha256`, and a missing line is refused with `loop-state.jsonl line <n> rolls back line <m>, which is missing`. `check` applies the same hash check without reading the rest of the log.
+
+### What the counts mean
+
+`p0` and `p1` are the open findings an item reports at the level it names. `fixed` counts distinct findings a run demonstrably resolved, and each finding counts once. A score, a rubric point, a work unit, a file touched and a test added are not findings, so none of them can be counted as fixed. When a later record resolves a finding an earlier record did not, count it in the record that resolved it. A row with no counts reads as zero everywhere the counts are summed.
 
 ---
 
@@ -114,35 +220,97 @@ All runner commands validate `goal.md` and `loop.md` first. An invalid contract 
 
 ### Get the next work
 
-Run `node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs next --packet <dir>`. It prints one JSON line with `round`, `ready` and `stop`. Each ready item has `id`, `area`, `mutates`, `executor`, `evidence_bar` and `verify`. `area` is `null` for a non-repeat item, and `mutates` is a boolean.
+Run `node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs next --packet <dir>`. It prints one JSON line with `round`, `ready`, `stop` and `in_flight`. Each ready item has `id`, `area`, `mutates`, `executor`, `evidence_bar` and `verify`. `area` is `null` for a non-repeat item, and `mutates` is a boolean. Before it offers a ready mutating unit, `next` runs that unit's declared `verify` against the untouched state and appends a baseline row with `kind: "baseline"` and `status: "baseline"`. When the final verify is the only open gate, `next` runs that command, appends a `kind: "final"` row and prints the status it decides.
 
 An item is complete when its latest row is `verified`. Repeat items complete separately for each area in the current round. The runner picks the first declared area that still has repeat work, then applies the `after` dependencies within that area. Non-repeat items wait for their dependencies. If any ready item mutates, `ready` contains only the first such item in table order. Otherwise it contains every ready item. When `stop` is not `continue`, `ready` is empty.
 
+### Start work
+
+Run `node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs start --packet <dir> --item <id> [--area <name>] [--owner <text>] [--lease-ms <n>]` before an executor is dispatched. It accepts only a unit `record` would accept and appends one JSON line with `kind` set to `"started"`, `started_at`, `owner`, `lease_ms` and `takes_over`. `owner` is the text given to `--owner`, or `null`. `--lease-ms` defaults to `600000` and must be a positive integer. `takes_over` is the line of the open started row it replaces, or `null` when the unit had no open start. A start never writes a work row, so it changes no progress, readiness, findings or failure count.
+
+A unit whose latest started row has no later work row is open, and `status` and `next` report it under `in_flight` with `item`, `area`, `owner`, `started_at`, `lease_ms` and `lease_expired`. The lease is advisory: an expired lease flags the entry so a resume can take over, and it never blocks the record that closes the entry. A second start of the same open unit takes over the first and names the earlier line in `takes_over`.
+
+A start is refused with `start requires a ready item; <unit> is not ready, ready now: <units>` or `start requires a ready item; <unit> is not ready, nothing is ready now` when the unit is not offered. It is refused with `start is refused while the loop stop is <stop> (<reason>)` at a `done`, `capped` or `no_progress` stop, and with `start is refused for mutating item <unit> while <unit> is the open writer` while another mutating unit is open. A refused start leaves the state file unchanged.
+
 ### Record work
 
-Run `node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs record --packet <dir> --item <id> --status <verified|failed|repaired> [--area <name>] [--verify-cmd <command> --exit <number>] [--p0 <n> --p1 <n> --fixed <n>] [--old-cmd <command> --reason <text> --new-cmd <command>] [--note <text>]`. It appends one JSON line to `loop-state.jsonl` and prints that row. The runner supplies the timestamp and round. A verified record's `--verify-cmd` must equal the item's declared verify or the `new_cmd` of an earlier repaired row for it. Every record row carries `contract`, the sha256 of `goal.md` and `loop.md`. For verified repeat-item rotation records, `record` refuses a row missing any of `--p0`, `--p1` or `--fixed`, and older rows with missing counts still read as zero and can make `status` report `done` while findings remain open.
+Run `node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs record --packet <dir> --item <id> --run [--area <name>] [--p0 <n> --p1 <n> --fixed <n>] [--note <text>]` from the project root. The runner executes the item's declared `verify` in the project root under a 120-second timeout, and appends one JSON line holding the exit code it observed plus `timed_out`, `output_tail` and `duration_ms`. The row also carries `producer` with the item's `executor` cell and `model` null, `verify.source` with `from` set to `loop.md` or `repair` and `approved_line`, and, on a run, `tree` with the Git `head` and the `scope_sha256` of the item's files. A failed run row stores `verify.failure_signature`, a 16-character digest of the normalised output tail, with a timeout hashed apart from a plain failure. Exit zero appends a `verified` row. Any other exit appends a `failed` row. A timeout appends a `failed` row with `exit` set to `null` and `timed_out` set to `true`, and a command killed by a signal appends a `failed` row with `exit` set to `null`. The command exits `0` whenever it appended a row, so read the printed row's `status` for the outcome. A refusal exits `1` and a usage error exits `2`. If `record --run` has to capture a missing baseline, it appends that baseline row before running the recorded verify, even when it later refuses a successful result.
 
-A repeat item requires an area from the declared list. A non-repeat item does not accept an area. `verified` requires `--verify-cmd` and `--exit 0`. `repaired` requires `--old-cmd`, `--reason` and `--new-cmd`. A refusal exits `1` without changing the state file.
+The project root is the Git top level of the packet. Outside a Git repository it is the directory `record` is invoked from. `LOOP_VERIFY_TIMEOUT_MS` lowers the 120-second ceiling for a test run and cannot raise it. A timeout stops the command the runner started, so a verify that launches a background process has to stop it itself.
+
+Every record is refused at a `done`, `capped` or `no_progress` stop, which keeps a cap and a no-progress exit in force at the write. Every record is also refused for a unit that is not ready, so an item waits for its `after` items to be verified. A `blocked` stop still accepts records, because that is how the loop is recovered. The unit whose latest row is `failed` or `repaired` remains recordable, which is the way back out of `blocked`. A mutating unit is refused while another ready mutating unit is still open, so a second writer cannot be closed before the first. A dispatched writer with no started row still shows up as a ready unit with no row, and that readiness is what the writer guard reads. A started row does not narrow the guard, because its lease is advisory.
+
+Every row except a `verify_review` row carries `contract`, the sha256 of `goal.md` and `loop.md` plus one `protected_sha256` entry per protected file. A changed protected file prints `protected file "<path>" changed since the loop was approved; run rebind to re-approve`, just as an edited goal or loop file requires `rebind`.
+
+`verified` is recorded only by `--run`. A `record --status verified --verify-cmd <command> --exit 0` call is refused with a message that names `--run`, because a caller-supplied exit code cannot establish that the work is done. A supplied `--exit` is never read, and `--status verified` alongside `--run` changes nothing, so a run record rests only on the run. `--status failed` and `--status repaired` keep their flags. `repaired` requires `--old-cmd`, `--reason` and `--new-cmd`. Its `new_cmd` must match the declared `verify`. A different command is refused with `repair verify for <id> differs from loop.md; edit the verify cell in loop.md, then run rebind`. After the verify cell is approved with `rebind`, `record --run` runs that declared command. A verified repeat-item rotation record requires `--p0`, `--p1` and `--fixed`. A repeat item requires an area from the declared list, and a non-repeat item does not accept one.
+
+For a mutating unit, `record --run` captures a baseline first if no baseline row exists. A baseline with `verify.exit` equal to `0` and `verify.timed_out` not set to `true` refuses a later `verified` row with `verified is refused because the baseline already passed for <unit>`. Use `baseline: skip <id> because <reason>` only when that item's verify cannot meaningfully run on the untouched state. A skipped item has no baseline row.
 
 The runner binds every row to its checkout. `packet_path` is relative to the Git top level and `worktree` is that absolute top level. If Git cannot provide a top level, both values use the real packet directory, with symlinks resolved. A symlinked `loop-state.jsonl` is refused.
 
+### Roll back a row
+
+Run `node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs rollback --packet <dir> --line <n> --reason <text>` to take back one verified work row or one passed final row. It appends one row with `kind` set to `"rollback"`, `supersedes_line`, `supersedes_sha256`, `item`, `area` and `reason`, then prints that row. The line is the 1-based line of `loop-state.jsonl`, and the hash is taken over that line's exact text. A rollback changes the log only: it reverts no file, so the worktree is left as it is.
+
+A rollback is accepted at any stop, including `done`, `capped` and `no_progress`, because that is how a finished loop is reopened. `--line` must be a positive integer and `--reason` must not be empty. A missing or invalid value exits `2` with `missing --line value`, `--line must be a positive integer`, `missing --reason value` or `--reason must not be empty`. A refusal exits `1` and leaves the state file unchanged.
+
+The runner refuses a line past the end of the log with `rollback refuses line <n>: it is past the end of loop-state.jsonl`, a line a rollback row already names with `rollback refuses line <n>: a rollback row already supersedes it`, and any bookkeeping row with `rollback refuses line <n>: a <kind> row cannot be rolled back`. A failed final row is refused with `rollback refuses line <n>: a failed final row cannot be rolled back`. Any other work row that is not verified is refused with `rollback refuses line <n>: only a verified run row or a passed final row can be rolled back; this row is <status>`.
+
 ### Check loop status
 
-Run `node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs status --packet <dir>`. It prints `shape`, `cap`, `round`, `items_done`, `items_total`, `open_items`, `findings`, `stop` and `reason`. `open_items` lists each unfinished unit as `id` and `area`. `findings` holds the last completed round's counts for a rotation and `null` otherwise. For a rotation, `round` is completed rounds plus one. Progress counts each non-repeat item once and each repeated item once per area.
+Run `node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs status --packet <dir>`. It prints `shape`, `cap`, `round`, `items_done`, `items_total`, `open_items`, `findings`, `stop`, `reason`, `stalls`, `in_flight` and `stale`. `open_items` lists each unfinished unit as `id` and `area`. `findings` holds the last completed round's counts for a rotation. For a list or graph it sums the counts on the latest row of every item, so the latest record for each item shows up in status. Only the latest row of an item counts, so a correcting record replaces the counts an earlier row carried. A `verify_review`, `baseline`, `started`, `final` or `rebind` row never counts, so it changes no finding, progress, readiness or failure count. `stalls` lists each unit whose last two failed rows share a `verify.failure_signature`, as `item`, `area` and `failure_signature`. The stall list is advisory: it changes no stop and refuses no record, because only the failure cap may end a loop. `in_flight` lists each unit whose latest started row has no later work row, as `item`, `area`, `owner`, `started_at`, `lease_ms` and `lease_expired`. `stale` lists each verified item whose scoped content changed since its row, as `item` and `line`, and is empty when no item has a `scope:` line. For a rotation, `round` is completed rounds plus one. Progress counts each non-repeat item once and each repeated item once per area.
 
 `stop` is chosen in this order:
 
-1. `blocked` when the latest row for a non-repeat item is `failed`, or the latest row for any area of a repeat item is `failed`.
-2. `done` when every list or graph item is verified, or the last completed rotation has no P0 or P1 findings and every non-repeat item is verified.
-3. `no_progress` when the last completed rotation fixed nothing and P0 or P1 findings remain.
-4. `capped` when completed rotations reach the cap.
-5. `continue` in every other case.
+1. `no_progress` when one item, or one repeated item and area, has reached its `failure cap` in `failed` rows. The reason names the unit and count, such as `inspect failed 3 times, reaching the failure cap of 3`.
+2. `blocked` when the latest row for a non-repeat item is `failed`, or the latest row for any area of a repeat item is `failed`, and its failure cap has not been reached.
+3. `done` when every list or graph item is verified, or the last completed rotation has no P0 or P1 findings and every non-repeat item is verified.
+4. For a rotation, `no_progress` when the last completed round fixed nothing and P0 or P1 findings remain.
+5. For a rotation, `capped` when completed rotations reach the cap.
+6. `continue` in every other case.
+
+Where a `done` branch would fire and `loop.md` declares `final verify:`, the final-verify gate replaces that `done`. The gate reports `continue` with `the final verify has not passed` when no non-superseded final row follows the latest work row, `blocked` with `final verify failed` when that row failed and the cap is not reached, and `no_progress` with `the final verify failed <count> times, reaching the failure cap of <cap>` when non-superseded failed final rows reach the cap. A passed final row leaves `done` in place. `next` runs the command while the gate reports `continue` or `blocked`, so a failing final runs again until it passes, reaches the cap, or a rollback reopens an item.
+
+At `no_progress` from the failure cap, `record` prints `record is refused while the loop stop is no_progress (<unit> failed <count> times, reaching the failure cap of <cap>)`. `repaired` rows do not count toward the cap, and the cap check runs before the `blocked` check for list, graph and rotation shapes. A failed final row counts under the same cap.
 
 When one item hides its own repeated cycle, such as a review that repeats over several areas until it is clean, make that cycle a child loop: its own folder with its own `goal.md`, `loop.md` and cap. The parent row's verify is `node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs status --packet <child> | grep -q '"stop":"done"'`, which exits 1 for every stop other than `done`.
 
+### Review the mutating verifies
+
+A mutating verify can exit zero without proving the change, so a second executor checks each one before an `:auto` pin and before a verify-cell swap. `:auto` requires the review, while `:confirm` shows its verdict to the operator. A contract with no mutating item has nothing to review, so the workflow dispatches nothing and writes no row.
+
+Run `node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs review-prompt --packet <dir>` to print the prompt. It prints the goal.md Loop row, each mutating item's `id`, `evidence bar` and `verify`, the protected paths, the three questions and the exact answer lines. It reads no state file, so it works on an edited contract that is not pinned yet, and it launches nothing.
+
+The reviewer answers with one line per mutating item in this form:
+
+```text
+ITEM <id> independent=yes|no covers=yes|no fails_on_wrong=yes|no
+FLAW <id>: <text>
+```
+
+The three questions ask whether the reviewer is independent of the work, whether the verify covers the evidence bar, and whether the verify fails when the work is wrong. A `FLAW` line names what is wrong with that item; a `no` answer without one still fails, and the row records the question that was answered `no`.
+
+Save the reviewer's own answer to a file, then run `node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs review --packet <dir> --executor <kind> [--model <name>] --output <file>`. `--executor` is a `cli-*` kind that can dispatch a second executor. `native` and an unknown kind are refused with exit `1`, and no row is written. `--model` records the model the executor used; without it the row stores `reviewer.model: null`.
+
+`review` reads the answer file, parses it fail-closed and appends one `kind: "verify_review"` row. The verdict is `pass` only when every mutating item appears once with three `yes` answers. A missing item, an unknown id, a duplicate line, a line that is not exactly the form above and an empty answer each make the verdict `fail`, and the row keeps the flaws. The parser reads the reviewer's file, never a verdict a caller passes in, so a caller cannot declare a pass.
+
+Run `node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs review --packet <dir> --executor <kind> --unavailable --reason <text>` when the named reviewer could not be dispatched. It appends a row with `verdict: "unavailable"` and the reason, so the gap is recorded instead of passing as a review. `--unavailable` without `--reason`, and a review with neither `--output` nor `--unavailable`, each exit `2`.
+
+The runner cannot prove the orchestrator did not write the answer file itself. The row stores `output_sha256`, the executor and the model so the claim can be audited. A forged pass still cannot change a protected file or `goal.md`, because those changes stay operator-only.
+
 ### Rebind
 
-Run `node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs rebind --packet <dir>`. It appends one row with `kind` set to `"rebind"`, the current binding and the digests of `goal.md` and `loop.md`, then prints that row. Use it after the operator approves an edited `goal.md` or `loop.md`, or after the packet moves. Without that row, `next`, `record` and `status` refuse a changed contract or a different binding.
+Run `node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs rebind --packet <dir>`. It appends one row with `kind` set to `"rebind"`, the current binding and the digests of `goal.md`, `loop.md` and any protected files, then prints that row.
+
+Run it once straight after the operator approves the loop, or straight after `:auto` checks it, before the first `record`. Until a row carries a contract digest, the first record stamps whatever `goal.md` and `loop.md` hold at that moment, so an edit made between the check and the first record would become the approved contract. The pin closes that window.
+
+Use it again after the operator approves an edited `goal.md` or `loop.md`, or after the packet moves. Without that row, `next`, `record` and `status` refuse a changed contract or a different binding, and the refusal names `rebind` as the repair.
+
+Every rebind row also carries `loop_shape_sha256`, the SHA-256 of the `check` result with every item's `verify` removed. The value changes when any other contract field changes, so a review of the current verifies can be told apart from a review of a different contract.
+
+`:auto` pins with `rebind --require-review` unless `--no-review` opted out. The flag refuses unless the latest `verify_review` row has `verdict: "pass"` and its `reviewed` digests equal the digests the rebind writes. It also refuses a review of an older `loop.md`, and, once a contract is approved, a changed `goal.md` or protected file. With an approved contract it additionally refuses with `verify review authorizes only a verify cell change; run rebind after operator approval` when the approved row's `loop_shape_sha256` is missing or differs from the current one. A passing review therefore authorizes only a verify cell change: a baseline skip, failure cap, evidence bar, item or `after` cell edited beside the swap needs the operator. The first pin has no approved contract, so that shape check does not apply, and a contract with no mutating item needs no review row.
+
+Run `rebind --no-review` to pin or re-approve a loop without a review. It appends the same pin row as plain `rebind` plus `review_opt_out: true`, so an explicit opt-out is in the state log. `--no-review` together with `--require-review` is a usage error and exits `2`. A verify-cell swap under an opt-out still stops with `verify change needs approval`. `rebind` without either flag is unchanged apart from `loop_shape_sha256`.
 
 ---
 
@@ -154,6 +322,6 @@ Run `node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs check --pa
 {"ok":true,"shape":"graph","cap":3,"items":[{"id":"define-contract","after":[],"executor":"local agent","mutates":false,"evidenceBar":"contract fields are listed","verify":"node check-contract.cjs"}],"repeat":null}
 ```
 
-The `mutates` value is a boolean in the output. A valid repeat line appears as `{"items":["inspect","repair"],"areas":["source files","test files"]}`. An invalid contract prints one JSON line with `ok` set to `false` and an `errors` array.
+The `mutates` value is a boolean in the output. A valid repeat line appears as `{"items":["inspect","repair"],"areas":["source files","test files"]}`. A declared `final verify:` line appears as `"finalVerify":"<command>"`, and `scope:` lines appear as a `scopes` object keyed by item id, such as `{"inspect":["src/a.cjs","docs"]}`. Neither key is printed when its line is absent. An invalid contract prints one JSON line with `ok` set to `false` and an `errors` array.
 
 The command exits with code `0` for a valid contract, `1` when a contract rule fails and `2` for a usage error such as an unknown subcommand, a missing `--packet` argument or a packet without `goal.md` or `loop.md`.

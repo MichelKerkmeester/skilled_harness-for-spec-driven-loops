@@ -54,7 +54,7 @@ import {
   unlinkSync,
   writeFileSync,
 } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import path, { dirname, join, resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { findRepoRoot } from '../workspace/repo-root.mjs';
@@ -182,12 +182,12 @@ export function boundNotice(path, reason) {
 // that cannot remember a delivery still stops asking after the first answer.
 export const GATE_3_MUTATION_NOTICE = [
   'SPEC FOLDER QUESTION - this session has no bound spec folder and a file mutation is about to run.',
-  'Ask the operator once where this change should live. Recommend one option first and say why, never a neutral menu. Then continue:',
+  'Ask the operator once where this change should live. Recommend one option first and say why, never a neutral menu. With a question tool, name the spec folder in the question and put the full path in each A to C label and start the D label with D) Skip, so the answer binds the session. Then continue:',
   `A) ${GATE_3_CHOICE_EXISTING} - reply with its path, e.g. specs/<track>/<NNN-name>`,
   `B) ${GATE_3_CHOICE_NEW} - reply with its path, e.g. specs/<track>/<NNN-name> (it does not have to exist yet)`,
   'C) A related folder, a phase child, a new or existing sub-track, or a series parent for a different change to the same artifact as an existing packet in the same track - reply with its path',
   `D) ${GATE_3_CHOICE_SKIP}`,
-  'The answer holds for the rest of this session: do not ask this again on later turns.',
+  'The answer holds for the rest of this session: ask again only when the operator starts work outside that folder.',
   'For a new folder, start /speckit:plan, or /speckit:complete when the operator asked for the build itself: read that command document in full and follow it without :auto.',
   'Once the folder is chosen, write its spec documents by following .skilled/skills/system-spec-kit/references/workflows/spec-authoring-card.md.',
 ].join('\n');
@@ -545,6 +545,116 @@ export function bindGate3Answer(request = {}) {
   }
 }
 
+const SPEC_QUESTION_TEXT_REGEX = /\bspecs?[- ]?(?:kit )?folders?\b|\bpackets?\b|\bgate[- ]?3\b|\bdocument(?:ed|ation|s)?\b/i;
+// The answer has to carry the menu's own shape, a lettered A to C label with
+// a path or the bare path, because many questions mention the spec folder
+// ("run validate.sh on the spec folder?") without asking where work lives.
+const QUESTION_TOOL_PATH_LABEL_REGEX = /^\s*(?:option\s+)?[A-C]\s*[).:(-]/i;
+// A skip is the menu's D option: a bare D or a D) Skip label, never an answer
+// that merely starts with D ("D) No") or says skip in passing.
+const QUESTION_TOOL_SKIP_REGEX = /^\s*(?:option\s+)?D\s*(?:$|[).:(,-]\s*\(?\s*skip\b)/i;
+
+function isDestinationQuestion(questionText) {
+  const text = typeof questionText === 'string' ? questionText : '';
+  if (/\bgate(?: |-)3\b|\bspec folder question\b/i.test(text)) return true;
+
+  const headerEnd = text.indexOf(':');
+  const header = headerEnd >= 0 ? text.slice(0, headerEnd) : '';
+  const question = (headerEnd >= 0 ? text.slice(headerEnd + 1) : text).trim().split('?')[0].trim();
+  const folderContext = /\b(?:(?:specs?|spec[- ]kit)\s+)?folders?\b|\bpackets?\b/i.test(`${header} ${question}`);
+  const whereQuestion = /\bwhere\b[\s\S]*?\b(?:work|change|fix|docs?|documentation|it|this|that)\b[\s\S]*?\b(?:go(?:es)?|live(?:s|d)?|land(?:s|ed)?|belong(?:s|ed)?|document(?:s|ed)?|record(?:s|ed)?|put|track(?:s|ed)?|file(?:s|d)?)\b/i.test(text)
+    || /\bwhere\b[\s\S]*?\b(?:document|record|put|track(?:s|ed)?|file(?:s|d)?)\b[\s\S]*?\b(?:work|change|fix|docs?|documentation|it|this|that)\b/i.test(text);
+  if (whereQuestion) return true;
+
+  if (!folderContext || !/^\s*(?:which|what)\b/i.test(question)) return false;
+  const bareQuestion = /^\s*(?:which|what)\s+(?:(?:existing|new)\s+)?(?:(?:specs?|spec[- ]kit)\s+)?(?:folders?|packets?)\s*[?.]?\s*$/i.test(question)
+    || (header && /^\s*(?:which|what)\s+one\s*[?.]?\s*$/i.test(question));
+  const destinationVerb = /\b(?:live|go|hold|house|use|own|belong|land|document|record|put|track|file)(?:s|d|ed)?\b/i.test(question);
+  return Boolean(bareQuestion || destinationVerb);
+}
+
+/**
+ * Bind, rebind or skip a session from the answer a question tool returned
+ * (AskUserQuestion and its equivalents). Those answers come back as tool
+ * results, never as a user prompt, so the prompt hook cannot see them.
+ *
+ * Accepted only for a marked folder prompt, a where question about the work, or
+ * a bare or destination-verb folder question. A topic mention alone is
+ * insufficient. An answer carrying exactly one spec path binds it, the same
+ * way a typed answer to an open gate does, and a D or skip answer records a
+ * skip. Works on an open, satisfied or skipped gate, so the re-ask for new
+ * work mid-session moves the session; a folder the operator set by flag is
+ * never moved.
+ *
+ * @param {{ questionText?: string, answerText?: string, sessionID?: string,
+ *   projectDir?: string, env?: object }} request
+ * @returns {{ accepted: boolean, status: string|null, resolvedPath: string|null, reason: string|null }}
+ */
+export function bindQuestionToolAnswer(request = {}) {
+  const reject = (reason, status = null) => ({ accepted: false, status, resolvedPath: null, reason });
+  try {
+    const safe = request && typeof request === 'object' ? request : {};
+    const environment = gate3Environment(safe.env);
+    if (gate3EmissionBlocked(environment)) return reject('disabled');
+    if (isChildSession(environment)) return reject('child_session');
+    const questionText = typeof safe.questionText === 'string' ? safe.questionText : '';
+    const answerText = typeof safe.answerText === 'string' ? safe.answerText.trim() : '';
+    if (!answerText) return reject('no_answer');
+    if (!SPEC_QUESTION_TEXT_REGEX.test(questionText)) return reject('not_spec_question');
+
+    const projectDir = safe.projectDir || process.cwd();
+    const { stateDir } = resolveGuardPaths(projectDir);
+    const state = readGateState(stateDir, safe.sessionID);
+    // No state yet means the gate never opened; a spec-folder answer given that
+    // early still decides where the work lives.
+    if (state.status !== undefined && !['open', 'satisfied', 'skipped'].includes(state.status)) {
+      return reject('gate_not_answerable', state.status ?? null);
+    }
+    if (state.boundSpecFolder?.source === 'flags') return reject('flag_bound', state.status);
+
+    const paths = [...new Set((answerText.match(SPEC_PATH_GLOBAL_REGEX) || [])
+      .map((match) => match.replace(TRAILING_PUNCTUATION_REGEX, '').replace(/\/+$/, '')))];
+    if (paths.length > 1) return reject('ambiguous_path', state.status);
+    if (paths.length === 0) {
+      if (!QUESTION_TOOL_SKIP_REGEX.test(answerText)) return reject('no_path', state.status);
+      if (!isDestinationQuestion(questionText)) return reject('not_destination_question', state.status);
+      const wrote = writeGateStateAtomic(stateDir, safe.sessionID, { status: 'skipped', answeredAtMs: Date.now() });
+      return wrote
+        ? { accepted: true, status: 'skipped', resolvedPath: null, reason: null }
+        : reject('state_write_failed', state.status);
+    }
+
+    const candidatePath = paths[0];
+    if (!QUESTION_TOOL_PATH_LABEL_REGEX.test(answerText) && !extractTypedRebindPath(answerText)) {
+      return reject('not_menu_answer', state.status);
+    }
+    if (!isDestinationQuestion(questionText)) return reject('not_destination_question', state.status);
+    const binding = acceptPriorAnswerBinding(candidatePath, projectDir);
+    if (!binding.accepted) return reject('binding_rejected', state.status);
+    const answeredAtMs = Date.now();
+    const wrote = writeGateStateAtomic(stateDir, safe.sessionID, {
+      status: 'satisfied',
+      boundSpecFolder: { path: candidatePath, source: 'prior_answer' },
+      validatedResolvedPath: binding.resolvedAbsolutePath,
+      answeredAtMs,
+    });
+    if (wrote) {
+      writeWorktreeBindingIfLinked(
+        stateDir,
+        projectDir,
+        { path: candidatePath, source: 'prior_answer' },
+        binding.resolvedAbsolutePath,
+        answeredAtMs,
+      );
+    }
+    return wrote
+      ? { accepted: true, status: 'satisfied', resolvedPath: binding.resolvedAbsolutePath, reason: null }
+      : reject('state_write_failed', state.status);
+  } catch (_) {
+    return reject('internal');
+  }
+}
+
 function gate3ReceiptStatus(receipt) {
   if (receipt === 'configured' || receipt === 'observed') return receipt;
   if (receipt && typeof receipt === 'object') {
@@ -815,6 +925,45 @@ export function sanitizePromptForClassify(text) {
     if (suffix.trim()) prompt = suffix;
   }
   return prompt;
+}
+
+/**
+ * Build the block pattern for the report wrapper names a runtime hands in.
+ * The name of a report wrapper belongs to the runtime that sends it, so the
+ * core knows none of its own and strips exactly what it is told. Each block
+ * keeps the same line-anchored rules: it starts where its opening tag opens
+ * a line and ends only at a closing tag that stands alone on its line, and
+ * an unclosed block runs to the end of the text. An operator can name a tag
+ * in prose, and a report can quote a closing tag mid-sentence.
+ *
+ * @param {string[]} reportWrappers
+ * @returns {RegExp}
+ */
+function reportBlockPattern(reportWrappers) {
+  const blocks = reportWrappers.map((name) => {
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return `<${escaped}>[\\s\\S]*?(?:\\n</${escaped}>[ \\t]*(?=\\n|$)|$)`;
+  });
+  return new RegExp(`(^|\\n)(?:${blocks.join('|')})`, 'g');
+}
+
+/**
+ * Remove the report blocks a runtime names from a prompt, leaving only what
+ * the operator typed. A prompt without one of those blocks comes back
+ * unchanged, and so does a prompt when no wrapper names are passed.
+ *
+ * @param {unknown} text
+ * @param {string[]} [reportWrappers]
+ * @returns {string}
+ */
+export function operatorTextOf(text, reportWrappers = []) {
+  const prompt = typeof text === 'string' ? text : '';
+  const names = (Array.isArray(reportWrappers) ? reportWrappers : [])
+    .filter((name) => typeof name === 'string' && name.trim())
+    .map((name) => name.trim());
+  if (names.length === 0) return prompt;
+  if (!names.some((name) => prompt.includes(`<${name}>`))) return prompt;
+  return prompt.replace(reportBlockPattern(names), '$1').trim();
 }
 
 /**
@@ -1261,6 +1410,28 @@ const NATURAL_LEAD_IN_LETTER_REGEX = /^\s*(?:option|choice|answer|go with|use op
 const SKIP_NEGATION_REGEX = /\b(?:not|n't|isn't|is not|never)\b[^.;]{0,30}\bskip\b|\bskip\b[^.;]{0,30}\b(?:not|n't|isn't|is not)\b/i;
 const SKIP_ALTERNATIVE_OPTION_REGEX = /\b(?:use|go with|choose|pick|option|choice|answer)\s+[a-cA-C]\b/;
 const SPEC_PATH_REGEX = /(?:\.opencode\/specs|specs)\/[a-zA-Z0-9][\w./-]*/;
+const SEPARATOR_TOLERANT_SPEC_PATH_REGEX = /(?:\.opencode[\\/])?specs[\\/][a-zA-Z0-9][\w.\\/-]*/g;
+const PACKET_SEGMENT_REGEX = /^\d{3}-[a-z0-9]/i;
+
+/**
+ * Rewrite backslashes to `/` inside Windows spec paths of a prompt. Every spec
+ * path pattern reads `/` only, so a Windows path typed as an answer would
+ * otherwise never bind. A token is rewritten only when its first separator is
+ * a backslash and it names a packet segment, so a forward-slash path followed
+ * by an escape such as `\n`, or a regex such as `specs\d+`, reads as before.
+ *
+ * @param {string} text
+ * @returns {string}
+ */
+function normalizePromptSpecPaths(text) {
+  if (!text.includes('\\')) return text;
+  return text.replace(SEPARATOR_TOLERANT_SPEC_PATH_REGEX, (match) => (
+    match[match.search(/[\\/]/)] === '\\'
+      && match.split(/[\\/]/).some((segment) => PACKET_SEGMENT_REGEX.test(segment))
+      ? match.replace(/\\/g, '/')
+      : match
+  ));
+}
 const BARE_FOLDER_TOKEN_REGEX = /\b\d{3}-[a-z0-9][a-z0-9-]*\b/i;
 const TRAILING_PUNCTUATION_REGEX = /[.,;:)]+$/;
 
@@ -1299,6 +1470,35 @@ export function isAnswerAttempt(promptText) {
     SKIP_WORD_REGEX.test(text) ||
     STANDALONE_LETTER_D_REGEX.test(text)
   );
+}
+
+// A typed rebind of a bound session must look like an answer, not like a
+// sentence that happens to cite a packet: one spec path, optionally after a
+// menu letter and one of these lead-ins. Any other word ("see", "review",
+// "delete") or a question mark means the packet is being talked about, not
+// chosen.
+const TYPED_REBIND_SHAPE_REGEX = new RegExp('^'
+  + '(?:(?:yes|ok|okay) )?'
+  + '(?:(?:use option|use|go with|option|choose|pick) )?'
+  + '(?:[a-c] )?'
+  + '(?:(?:use an existing spec folder|create a new spec folder|existing|new|related) )?'
+  + '(?:(?:use|option|go with|move to|switch to|put it in|bind to|rebind to) )?'
+  + '(?:recommended )?'
+  + '(?:please )?$');
+const SPEC_PATH_GLOBAL_REGEX = new RegExp(SPEC_PATH_REGEX.source, 'g');
+
+function extractTypedRebindPath(promptText) {
+  const text = typeof promptText === 'string' ? promptText.trim() : '';
+  if (!text) return null;
+  const paths = [...new Set((text.match(SPEC_PATH_GLOBAL_REGEX) || [])
+    .map((match) => match.replace(TRAILING_PUNCTUATION_REGEX, '').replace(/\/+$/, '')))];
+  if (paths.length !== 1 || text.includes('?')) return null;
+  const words = text.replace(SPEC_PATH_GLOBAL_REGEX, ' ')
+    .toLowerCase()
+    .split(/\s+/)
+    .map((word) => word.replace(/[^a-z0-9]/g, ''))
+    .filter(Boolean);
+  return TYPED_REBIND_SHAPE_REGEX.test(words.map((word) => `${word} `).join('')) ? paths[0] : null;
 }
 
 /**
@@ -1378,6 +1578,72 @@ export function extractSpecFolderCandidate(promptText) {
   if (bareMatch) return bareMatch[0].replace(TRAILING_PUNCTUATION_REGEX, '');
 
   return null;
+}
+
+function hasPlacementCueForPath(promptText, candidatePath) {
+  if (typeof promptText !== 'string' || typeof candidatePath !== 'string' || !candidatePath) return false;
+
+  const escapedPath = candidatePath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const quotedCandidatePath = `["'\\x60]?${escapedPath}(?![a-z0-9-])`;
+  const destinationCue = new RegExp(
+    `(?:^|\\b)(?:use|in|under|into|put\\s+it\\s+in|bind\\s+to|for\\s+this\\s+work)\\s+${quotedCandidatePath}`,
+    'i',
+  );
+  if (destinationCue.test(promptText)) return true;
+
+  const trailingCommaCue = new RegExp(
+    `,\\s*${quotedCandidatePath}(?=[\\s\\p{P}]*$)`,
+    'iu',
+  );
+  return trailingCommaCue.test(promptText);
+}
+
+const BARE_FOLDER_TOKEN_GLOBAL_REGEX = new RegExp(BARE_FOLDER_TOKEN_REGEX.source, 'gi');
+const FOLDER_SEGMENT_REGEX = /^\d{3}-[a-z0-9][a-z0-9-]*$/i;
+// Spec folder names carry no dot, so a last segment with one is a file.
+const FILE_SEGMENT_REGEX = /\/[^/]*\.[^/]*$/;
+
+/**
+ * Reduce a quoted spec path to the folder it points into. The path is cut
+ * after its last `NNN-name` segment, so a file or a subfolder such as
+ * `research/` inside a packet names that packet. A path with no such segment
+ * only loses a trailing file.
+ *
+ * @param {string} match
+ * @returns {string}
+ */
+function folderOfSpecPath(match) {
+  const segments = match.replace(TRAILING_PUNCTUATION_REGEX, '').replace(/^\.opencode\//, '')
+    .split('/').filter(Boolean);
+  const lastFolder = segments.findLastIndex((segment) => FOLDER_SEGMENT_REGEX.test(segment));
+  if (lastFolder >= 0) return segments.slice(0, lastFolder + 1).join('/');
+  return segments.join('/').replace(FILE_SEGMENT_REGEX, '');
+}
+
+/**
+ * Count the distinct spec folders a prompt names. A folder path, the same
+ * path under `.opencode/`, with a trailing slash or with a file or subfolder
+ * inside it all name one folder. A bare `NNN-name` token counts only when it
+ * resolves to an existing spec folder, so prose such as `404-not-found` does
+ * not, and not again when it is the last segment of a quoted path.
+ *
+ * @param {string} promptText
+ * @param {string} workspaceRoot
+ * @returns {number}
+ */
+function countFolderReferences(promptText, workspaceRoot) {
+  const text = typeof promptText === 'string' ? promptText : '';
+  const paths = new Set((text.match(SPEC_PATH_GLOBAL_REGEX) || []).map(folderOfSpecPath));
+  const lastSegments = new Set([...paths].map((path) => path.slice(path.lastIndexOf('/') + 1).toLowerCase()));
+  const bareTokens = new Set((text.replace(SPEC_PATH_GLOBAL_REGEX, ' ').match(BARE_FOLDER_TOKEN_GLOBAL_REGEX) || [])
+    .map((token) => token.toLowerCase())
+    .filter((token) => !lastSegments.has(token)));
+  let existingBareFolders = 0;
+  for (const token of bareTokens) {
+    const accepted = acceptPriorAnswerBinding(token, workspaceRoot);
+    if (accepted.accepted && directoryExists(accepted.resolvedAbsolutePath)) existingBareFolders += 1;
+  }
+  return paths.size + existingBareFolders;
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -1635,9 +1901,11 @@ function detectCandidatePacket(projectDir) {
     ]).split(/\r?\n/).filter(Boolean);
     const baseRef = refs.includes('main') ? 'main' : refs.includes('origin/main') ? 'origin/main' : null;
     const changedPaths = new Set();
+    // Every check below reads `/`-joined segments, so the separator is normalized
+    // once here instead of at each comparison.
     const addPaths = (output) => {
       for (const relativePath of output.split(/\r?\n/)) {
-        if (relativePath) changedPaths.add(relativePath);
+        if (relativePath) changedPaths.add(relativePath.split('\\').join('/'));
       }
     };
 
@@ -1650,7 +1918,7 @@ function detectCandidatePacket(projectDir) {
     for (const line of status.split(/\r?\n/)) {
       if (line.length < 4) continue;
       for (const relativePath of line.slice(3).split(' -> ')) {
-        if (relativePath) changedPaths.add(relativePath);
+        if (relativePath) changedPaths.add(relativePath.split('\\').join('/'));
       }
     }
 
@@ -1699,8 +1967,22 @@ function detectCandidatePacket(projectDir) {
 // 7. HELPERS -- PATH-CLASS EXEMPTIONS
 // ───────────────────────────────────────────────────────────────────
 
-function isPathWithin(parentAbsolute, candidateAbsolute) {
-  return candidateAbsolute === parentAbsolute || candidateAbsolute.startsWith(`${parentAbsolute}/`);
+/**
+ * True when the candidate is the parent itself or lies underneath it.
+ *
+ * The verdict comes from the path API's own relative(), so a Windows separator
+ * or drive letter is read the same way as a POSIX one; a string prefix test
+ * calls every backslash child outside its parent and misclassifies the
+ * exemption classes built on this helper.
+ */
+export function isPathWithin(parentAbsolute, candidateAbsolute, pathApi = path) {
+  const relativePath = pathApi.relative(parentAbsolute, candidateAbsolute);
+  if (relativePath === '') return true;
+  if (pathApi.isAbsolute(relativePath)) return false;
+  // `..foo` is a legal child name, so only `..` itself and `..<sep>` escape.
+  return relativePath !== '..'
+    && !relativePath.startsWith(`..${pathApi.sep}`)
+    && !relativePath.startsWith('../');
 }
 
 const SPEC_ROOT_RELATIVE_PATHS = ['specs', '.opencode/specs'];
@@ -1771,7 +2053,7 @@ export function isExemptTargetPath(filePath, projectDir) {
   const resolvedProjectDir = resolve(dir).replace(/\/+$/, '');
   // Resolve away any `..` segments before classifying so a crafted or
   // relative path cannot masquerade as an exempt root (e.g. "/tmp/../real").
-  const lexicalAbsolute = resolve(filePath.startsWith('/') ? filePath : join(resolvedProjectDir, filePath));
+  const lexicalAbsolute = resolve(path.isAbsolute(filePath) ? filePath : join(resolvedProjectDir, filePath));
 
   // Canonicalize both sides through real symlinks so an in-repo symlink whose
   // real target lands outside the repo (or vice versa) cannot be
@@ -1782,25 +2064,25 @@ export function isExemptTargetPath(filePath, projectDir) {
 
   if (!isPathWithin(projectDirReal, absolute)) return true;
 
-  const relative = absolute.slice(projectDirReal.length + 1);
-  if (relative === `${GATE_STATE_DIR_RELATIVE_PATH}/${WORKTREE_BINDING_FILENAME}`) return false;
-  if (relative === '.opencode/specs' || relative.startsWith('.opencode/specs/')) return true;
-  if (relative === 'specs' || relative.startsWith('specs/')) return true;
+  const relativePath = path.relative(projectDirReal, absolute).split(path.sep).join('/');
+  if (relativePath === `${GATE_STATE_DIR_RELATIVE_PATH}/${WORKTREE_BINDING_FILENAME}`) return false;
+  if (relativePath === '.opencode/specs' || relativePath.startsWith('.opencode/specs/')) return true;
+  if (relativePath === 'specs' || relativePath.startsWith('specs/')) return true;
   const specsDirOverride = (process.env.SPEC_KIT_SPECS_DIR || process.env.SPECKIT_SPECS_DIR || '').trim();
   if (specsDirOverride) {
     const overrideReal = realpathOrNearestExisting(resolve(resolvedProjectDir, specsDirOverride));
     if (isPathWithin(overrideReal, absolute)) return true;
   }
-  if (relative === '.git' || relative.startsWith('.git/')) return true;
+  if (relativePath === '.git' || relativePath.startsWith('.git/')) return true;
   // Runtime state is gitignored session data, such as a relaunch handoff note
   // written near the context limit, so it is never documented work. Git keeps
   // one concern README per state dir, and that README stays gated.
-  if (relative.startsWith(`${RUNTIME_STATE_RELATIVE_PATH}/`)) {
-    const stateSegments = relative.slice(RUNTIME_STATE_RELATIVE_PATH.length + 1).split('/');
+  if (relativePath.startsWith(`${RUNTIME_STATE_RELATIVE_PATH}/`)) {
+    const stateSegments = relativePath.slice(RUNTIME_STATE_RELATIVE_PATH.length + 1).split('/');
     if (!(stateSegments.length === 2 && stateSegments[1] === 'README.md')) return true;
   }
-  if (relative.includes('/node_modules/') || relative.startsWith('node_modules/')) return true;
-  if (relative === 'dist' || relative.startsWith('dist/') || relative.includes('/dist/')) return true;
+  if (relativePath.includes('/node_modules/') || relativePath.startsWith('node_modules/')) return true;
+  if (relativePath === 'dist' || relativePath.startsWith('dist/') || relativePath.includes('/dist/')) return true;
 
   return false;
 }
@@ -1963,7 +2245,7 @@ function existingMutationTargetPath(filePath, projectDir) {
   try {
     if (typeof filePath !== 'string' || !filePath.trim()) return null;
     const projectPath = resolve(projectDir || process.cwd());
-    const absolutePath = resolve(filePath.startsWith('/') ? filePath : join(projectPath, filePath));
+    const absolutePath = resolve(path.isAbsolute(filePath) ? filePath : join(projectPath, filePath));
     if (!statSync(absolutePath).isFile()) return null;
     return realpathSync.native(absolutePath);
   } catch (_) {
@@ -1990,7 +2272,7 @@ function existingMutationTargetPath(filePath, projectDir) {
  * writes gate state and never surfaces the question, because it has no user
  * turn to answer Gate 3 (see isChildSession).
  *
- * @param {{ prompt?: string, sessionID?: string, projectDir?: string, env?: NodeJS.ProcessEnv, classificationOptions?: { executionMode?: string, boundSpecFolder?: object|null, commandContract?: object|null } }} request
+ * @param {{ prompt?: string, reportWrappers?: string[], sessionID?: string, projectDir?: string, env?: NodeJS.ProcessEnv, classificationOptions?: { executionMode?: string, boundSpecFolder?: object|null, commandContract?: object|null } }} request
  * @returns {{ status: 'open'|'satisfied'|'skipped'|'closed', question: string|null }}
  */
 export function classifyIntent(request) {
@@ -2014,16 +2296,45 @@ export function classifyIntent(request) {
     // the question. Returning before any state read keeps it stateless.
     if (isChildSession(environment)) return { status: 'closed', question: null };
 
-    const { prompt, projectDir, classificationOptions } = safeRequest;
+    const { projectDir, classificationOptions } = safeRequest;
+    const prompt = normalizePromptSpecPaths(operatorTextOf(safeRequest.prompt, safeRequest.reportWrappers));
     sessionID = safeRequest.sessionID;
     const dir = projectDir || process.cwd();
     ({ stateDir } = resolveGuardPaths(dir));
     const state = readGateState(stateDir, sessionID);
 
+    // A turn that is nothing but an agent report leaves the gate exactly as
+    // it was: no question, no answer, no state write.
+    if (!prompt.trim() && typeof safeRequest.prompt === 'string' && safeRequest.prompt.trim()) {
+      const status = ['open', 'satisfied', 'skipped'].includes(state.status) ? state.status : 'closed';
+      return { status, question: null };
+    }
+
     const boundSpecFolder = state.boundSpecFolder;
     const canRebind = state.status === 'satisfied'
       && (boundSpecFolder?.source === 'worktree_binding' || boundSpecFolder?.source === 'detected');
-    const answer = answerParse(prompt, state.status === 'open' || canRebind);
+    let answer = answerParse(prompt, state.status === 'open' || canRebind);
+    // An auto-bound session is rebound by an answer, not by a path cited in a
+    // sentence, so a full path there must also be answer-shaped.
+    if (canRebind && answer?.type === 'binding'
+      && SPEC_PATH_REGEX.test(typeof prompt === 'string' ? prompt : '')
+      && !extractTypedRebindPath(prompt)) {
+      answer = null;
+    }
+    // New work can start mid-session, and the agent then asks again. A typed
+    // reply has to move the session, whatever bound it first, or the record
+    // stays on the old packet. Only a short answer-shaped turn naming one
+    // existing folder counts, so a path mentioned in passing ("see specs/x")
+    // never moves a bound session; a folder the operator set by flag never
+    // moves at all.
+    if (!answer && boundSpecFolder?.source !== 'flags'
+      && (state.status === 'satisfied' || state.status === 'skipped')) {
+      const typedPath = extractTypedRebindPath(prompt);
+      if (typedPath && typedPath !== boundSpecFolder?.path
+        && acceptPriorAnswerBinding(typedPath, dir).accepted) {
+        answer = { type: 'binding', path: typedPath };
+      }
+    }
     if (answer?.type === 'skip') {
       writeGateStateAtomic(stateDir, sessionID, { status: 'skipped', answeredAtMs: Date.now() });
       return { status: 'skipped', question: null };
@@ -2070,15 +2381,14 @@ export function classifyIntent(request) {
         return { status: 'satisfied', question: null };
       }
 
-      // Trigger-turn self-binding: the SAME prompt that just opened the gate
-      // may also already name a folder ("fix the login bug, use the auth
-      // folder") -- validate it before falling back to asking again, rather
-      // than opening the gate and denying the very next Write for a turn
-      // that already answered its own question.
+      // Trigger-turn self-binding: the same prompt can answer its placement
+      // question only when the candidate has a destination phrase immediately
+      // before it, or is the final comma-led item. A quoted report path alone
+      // leaves the question open.
       const candidatePath = extractSpecFolderCandidate(prompt);
-      if (candidatePath) {
+      if (candidatePath && hasPlacementCueForPath(prompt, candidatePath) && countFolderReferences(prompt, dir) <= 1) {
         const accepted = acceptPriorAnswerBinding(candidatePath, dir);
-        if (accepted.accepted) {
+        if (accepted.accepted && directoryExists(accepted.resolvedAbsolutePath)) {
           const answeredAtMs = Date.now();
           writeGateStateAtomic(stateDir, sessionID, {
             status: 'satisfied',
@@ -2301,7 +2611,10 @@ export function evaluateMutation(request) {
     }
 
     const undelivered = !gate3DeliveryMarker(state) || gate3EmissionAlwaysOn(environment);
-    if (tool !== 'bash' && undelivered) {
+    // The delivery marker stops a notice from repeating; it must not also decide whether detection ran.
+    if (tool !== 'bash' && (undelivered || state.detectionAttemptedForAskedAtMs !== state.askedAtMs)) {
+      state = { ...state, detectionAttemptedForAskedAtMs: state.askedAtMs };
+      writeGateStateAtomic(stateDir, sessionID, state);
       const candidatePath = isLinkedWorktree(dir) ? detectCandidatePacket(dir) : null;
       let candidateSpecMtimeMs = null;
       if (candidatePath && typeof state.askedAtMs === 'number' && Number.isFinite(state.askedAtMs)) {
@@ -2383,13 +2696,13 @@ export function evaluateMutation(request) {
  * observer. The adapter writes its envelope first and calls `observe()` after,
  * so delivery is recorded only once the runtime has the text.
  *
- * @param {{prompt: string, sessionID: string|undefined, projectDir: string, env?: NodeJS.ProcessEnv, runtimeLabel: string}} request
+ * @param {{prompt: string, reportWrappers?: string[], sessionID: string|undefined, projectDir: string, env?: NodeJS.ProcessEnv, runtimeLabel: string}} request
  * @returns {{question: string|null, observe: () => void}}
  */
 export function runClassifyGate(request = {}) {
   const env = request.env ?? process.env;
-  const { prompt, sessionID, projectDir, runtimeLabel } = request;
-  const result = classifyIntent({ prompt, sessionID, projectDir, env });
+  const { prompt, sessionID, projectDir, runtimeLabel, reportWrappers } = request;
+  const result = classifyIntent({ prompt, sessionID, projectDir, env, reportWrappers });
   if (!result || !result.question) return { question: null, observe: () => {} };
   const { stateDir } = resolveGuardPaths(projectDir);
   const lifecycleEpoch = currentGate3LifecycleEpoch(sessionID);

@@ -141,11 +141,20 @@ export interface PromptEscalation {
   reached: PromptChat[];
 }
 
-/** How often one actor answered a prompt it may not answer. */
+/** How often one actor answered a prompt it may not answer, and when it was last told so. */
 export interface NotApproverCount {
   failures: number;
   lastAt: string;
+  /** When the actor was last sent the refusal reply. A row written before replies were rate-limited has none. */
+  lastReplyAt?: string;
 }
+
+/**
+ * How long one actor the roster does not name waits between two refusal replies.
+ * Every refusal is still counted, so a stranger pressing or typing in a linked
+ * group makes the bot reply once per burst rather than once per message.
+ */
+export const NOT_APPROVER_REPLY_COOLDOWN_MS = 10 * 60_000;
 
 /** The approvals.json file: every prompt a chat holds, every escalation still running and every refusal count. */
 export interface ApprovalIndex {
@@ -368,10 +377,12 @@ function readApprovalsFile(stateRoot: string, identity: string): ChannelResult<A
   const notApprover: Record<string, NotApproverCount> = {};
   for (const [actor, entry] of Object.entries((file.notApprover ?? {}) as Record<string, unknown>)) {
     if (!isPlainObject(entry)) continue;
-    const fields = entry as { failures?: unknown; lastAt?: unknown };
+    const fields = entry as { failures?: unknown; lastAt?: unknown; lastReplyAt?: unknown };
     if (typeof fields.failures !== 'number' || !Number.isInteger(fields.failures) || fields.failures < 0) continue;
     if (typeof fields.lastAt !== 'string') continue;
-    notApprover[actor] = { failures: fields.failures, lastAt: fields.lastAt };
+    // A damaged reply time is dropped rather than the row, so the count survives and the next refusal replies.
+    const lastReplyAt = typeof fields.lastReplyAt === 'string' && Number.isFinite(Date.parse(fields.lastReplyAt)) ? fields.lastReplyAt : undefined;
+    notApprover[actor] = { failures: fields.failures, lastAt: fields.lastAt, ...(lastReplyAt !== undefined ? { lastReplyAt } : {}) };
   }
 
   return { ok: true, value: { schemaVersion: APPROVALS_SCHEMA_VERSION, prompts, notApprover, escalations } };
@@ -911,12 +922,14 @@ function cancelEscalatedPrompt(stateRoot: string, identity: string, itemId: stri
   if (!read.ok) return;
   const entry = read.value;
   if (entry.state !== 'queued' || entry.itemId !== itemId || entry.conversationId !== chat.conversation) return;
-  entry.state = 'failed';
+  // A queued prompt whose earlier try may have landed is not one that never went out, so it ends unknown and keeps the cancel's kind.
+  const landed = entry.mayHaveLanded === true;
+  entry.state = landed ? 'unknown' : 'failed';
   entry.nextAttemptAt = null;
-  entry.error = { ...ANSWERED_FIRST };
+  entry.error = landed ? { ...ANSWERED_FIRST, message: `${ANSWERED_FIRST.message}, though an earlier try may have landed`, sentBeforeError: true } : { ...ANSWERED_FIRST };
   entry.updatedAt = now.toISOString();
   writeStateFile(queueEntryFile(stateRoot, identity, key), entry);
-  markRowCancelled(stateRoot, identity, runId, chatTarget(chat.channel, chat.conversation, entry.chatThreadId ?? null), chat.channel, key);
+  markRowCancelled(stateRoot, identity, runId, chatTarget(chat.channel, chat.conversation, entry.chatThreadId ?? null), chat.channel, key, landed ? `${key}: ${entry.error.message}` : null);
 }
 
 /**
@@ -925,7 +938,7 @@ function cancelEscalatedPrompt(stateRoot: string, identity: string, itemId: stri
  * both are matched and both end `not-attempted`. The queue entry stays the authority, so a record
  * that cannot be read or written is left as it is.
  */
-function markRowCancelled(stateRoot: string, identity: string, runId: string, target: string, channel: ChannelName, key: string): void {
+function markRowCancelled(stateRoot: string, identity: string, runId: string, target: string, channel: ChannelName, key: string, mayHaveLanded: string | null = null): void {
   const read = readRunRecord(stateRoot, identity, runId);
   if (!read.ok) return;
   const record = read.value.record;
@@ -935,8 +948,9 @@ function markRowCancelled(stateRoot: string, identity: string, runId: string, ta
     const waiting = row.evidence === ESCALATION_WAITING;
     const queuedFirst = row.state === 'queued' && row.evidence === key;
     if (!waiting && !queuedFirst) continue;
-    row.state = 'not-attempted';
-    row.evidence = ESCALATION_CANCELLED;
+    // A prompt that may have landed was attempted, so its row says so instead of not-attempted.
+    row.state = mayHaveLanded === null ? 'not-attempted' : 'unknown';
+    row.evidence = mayHaveLanded ?? ESCALATION_CANCELLED;
     touched = true;
   }
   if (touched) writeRunRecord(stateRoot, record);
@@ -982,16 +996,20 @@ export function takeAnswerRecipients(input: { stateRoot: string; identity: strin
 }
 
 /**
- * Count one answer from an actor the roster does not name.
+ * Count one answer from an actor the roster does not name, and decide in the
+ * same locked write whether this refusal is the one that gets a reply.
  *
  * It counts and locks no chat, because the lockout belongs to a chat that has
- * no link yet. `bots channel list` is its only reader.
+ * no link yet. `bots channel list` reads the count. A reply is due when the
+ * actor was never replied to, or not within NOT_APPROVER_REPLY_COOLDOWN_MS, and
+ * a due reply stamps `lastReplyAt` with now.
  *
  * @param stateRoot - The resolved user-level state root.
  * @param identity - An `owner/name` identity.
  * @param actor - The actor the answer was attributed to.
  * @param now - The instant the refusal was seen at.
- * @returns The actor's count after this refusal, or a named refusal.
+ * @returns The actor's count after this refusal, whose `lastReplyAt` equals now
+ *   when this refusal is to be replied to, or a named refusal.
  */
 export function countNotApprover(
   stateRoot: string,
@@ -1000,9 +1018,15 @@ export function countNotApprover(
   now: Date = new Date(),
 ): ChannelResult<NotApproverCount> {
   return withIndex(stateRoot, identity, now, ({ index }) => {
+    const prior = index.notApprover[actor];
+    const repliedAt = prior?.lastReplyAt === undefined ? Number.NaN : Date.parse(prior.lastReplyAt);
+    // A reply time ahead of now came from a clock that ran ahead, so it never holds the next reply back.
+    const due = !Number.isFinite(repliedAt) || repliedAt > now.getTime() || now.getTime() - repliedAt >= NOT_APPROVER_REPLY_COOLDOWN_MS;
+    const lastReplyAt = due ? now.toISOString() : prior?.lastReplyAt;
     const count: NotApproverCount = {
-      failures: (index.notApprover[actor]?.failures ?? 0) + 1,
+      failures: (prior?.failures ?? 0) + 1,
       lastAt: now.toISOString(),
+      ...(lastReplyAt !== undefined ? { lastReplyAt } : {}),
     };
     index.notApprover[actor] = count;
     return { value: count, changed: true };
@@ -1256,12 +1280,27 @@ function removeEntry(input: ChatAnswerInput, itemId: string, now: Date): void {
   }
 }
 
-/** Count one refusal from an actor the roster does not name, ignoring a failure or a throw. */
-function countRefusal(input: ChatAnswerInput, now: Date): void {
+/**
+ * The refusal reply one actor the roster does not name gets, or null while that
+ * actor is inside the reply cooldown. Every call counts the refusal, so a press
+ * and a message are both seen in `bots channel list`, and only the first refusal
+ * of a burst is told. A failure or a throw while counting is ignored and the
+ * reply goes out, so a broken index costs the cooldown and never the reply.
+ *
+ * @param stateRoot - The resolved user-level state root.
+ * @param identity - An `owner/name` identity.
+ * @param actor - The actor the press or message was attributed to.
+ * @param reply - The refusal text the chat gets when a reply is due.
+ * @param now - The instant the refusal was seen at.
+ * @returns The reply, or null when the actor was told within the cooldown.
+ */
+export function notApproverReply(stateRoot: string, identity: string, actor: string, reply: string, now: Date = new Date()): string | null {
   try {
-    countNotApprover(input.stateRoot, input.identity, input.actor, now);
+    const counted = countNotApprover(stateRoot, identity, actor, now);
+    return !counted.ok || counted.value.lastReplyAt === now.toISOString() ? reply : null;
   } catch {
-    // The answer is already recorded, and a stale entry resolves to the duplicate row on the next press.
+    // Nothing was recorded, so the reply goes out as it did before replies were rate-limited.
+    return reply;
   }
 }
 
@@ -1310,8 +1349,8 @@ function settle(
 
   switch (result.reason) {
     case 'answer-not-approver':
-      countRefusal(input, now);
-      return replyOutcome(REPLIES.M14({ actor: input.actor }), itemId, 'answer-not-approver');
+      // Every refusal is counted, and only the first inside the cooldown is told, so a stranger cannot make the bot chatty.
+      return replyOutcome(notApproverReply(input.stateRoot, input.identity, input.actor, REPLIES.M14({ actor: input.actor }), now), itemId, 'answer-not-approver');
     case 'channel-roster-missing':
       return replyOutcome(REPLIES.M17(), itemId, result.reason);
     case 'item-expired':

@@ -36,6 +36,8 @@ type VerdictPayload = {
   active_p0: number;
   active_p1: number;
   active_p2: number;
+  abstained_p0?: number;
+  abstained_p1?: number;
   search_debt: number;
   failed_required_gate_ids: string[];
 };
@@ -211,6 +213,47 @@ describe('review-verdict CLI', () => {
       active_p2: 1,
       search_debt: 0,
       failed_required_gate_ids: [],
+    });
+  });
+
+  it('fails on an abstained P0 and counts the claims no check settled', () => {
+    const run = runRegistryVerdict(
+      {
+        openFindings: [
+          { findingId: 'f1', severity: 'P0', disposition: 'active', checkStatus: 'abstained' },
+          { findingId: 'f2', severity: 'P1', disposition: 'active', checkStatus: 'abstained' },
+          { findingId: 'f3', severity: 'P2', disposition: 'active', checkStatus: 'abstained' },
+        ],
+        terminalGates: { failedRequiredGateIds: [] },
+      },
+      [{ type: 'event', event: 'terminal_gates', failedRequiredGateIds: [] }],
+    );
+    const payload = JSON.parse(run.stdout) as VerdictPayload;
+
+    expect(run.status).toBe(0);
+    expect(payload).toMatchObject({
+      status: 'ok',
+      verdict: 'FAIL',
+      active_p0: 1,
+      active_p1: 1,
+      abstained_p0: 1,
+      abstained_p1: 1,
+    });
+  });
+
+  it('prints no abstained claim when no check recorded a status', () => {
+    const run = runRegistryVerdict(
+      { openFindings: [], terminalGates: { failedRequiredGateIds: [] } },
+      [{ type: 'event', event: 'terminal_gates', failedRequiredGateIds: [] }],
+    );
+    const payload = JSON.parse(run.stdout) as VerdictPayload;
+
+    expect(run.status).toBe(0);
+    expect(payload).toMatchObject({
+      status: 'ok',
+      verdict: 'PASS',
+      abstained_p0: 0,
+      abstained_p1: 0,
     });
   });
 

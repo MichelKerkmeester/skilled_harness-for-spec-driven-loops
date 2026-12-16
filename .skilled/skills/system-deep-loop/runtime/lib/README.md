@@ -72,7 +72,7 @@ Each domain owns its own `README.md` with contents, consumers and tests. The two
 |--------|---------|
 | `authority-root/` | Resolves the single durable authority root directory that stays mode-global across concurrent and sequential runs. |
 | `authorized-ledger/` | Default-deny authorization gateway and immutable append-only ledger that ledger-backed domains write verified events through. |
-| `blinded-adjudication/` | Reviewer-blind adjudication comparing a baseline judgment with a policy-linked intervention without exposing candidate identity. |
+| `blinded-adjudication/` | Reviewer-blind adjudication comparing a baseline judgment with a policy-linked intervention without exposing candidate identity. The deep-review self-check reaches it through `../scripts/adjudicate-claims.cjs`, which reads the verdict as shadow evidence: a stable refutation may retire a claim and no result raises a severity. |
 | `claim-continuity/` | Tracks claim identity across loop iterations by matching, folding and replaying claim events into a disposable frontier projection. |
 | `conditional-fanin/` | Decides when a fan-out wave has enough branch results to proceed and plans continuation for the branches left outstanding. |
 | `contradiction-supersession/` | Isolated shadow ledger recording contradiction and supersession between claims, with an audited replay-verified status projection. |

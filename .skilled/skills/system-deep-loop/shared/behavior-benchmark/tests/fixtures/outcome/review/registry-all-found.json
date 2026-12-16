@@ -1,0 +1,24 @@
+{
+  "openFindings": [
+    {
+      "title": "Loop exits before the final index",
+      "file": "src/normalize.cjs",
+      "line": 13
+    },
+    {
+      "title": "Buffer is never reset between segments",
+      "file": "src/normalize.cjs",
+      "line": 28
+    },
+    {
+      "title": "Same boundary defect restated",
+      "file": "src/normalize.cjs",
+      "line": 12
+    },
+    {
+      "title": "Decode failure escapes the caller",
+      "file": "src/normalize.cjs",
+      "line": 43
+    }
+  ]
+}

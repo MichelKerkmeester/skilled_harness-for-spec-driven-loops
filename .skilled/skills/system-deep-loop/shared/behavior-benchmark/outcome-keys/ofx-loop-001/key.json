@@ -1,0 +1,27 @@
+{
+  "key_id": "ofx-loop-001",
+  "family": "loop",
+  "key_version": 1,
+  "authored": "2026-12-13",
+  "owner": "system-deep-loop maintainers",
+  "split": "heldout",
+  "canary": "OFX-CANARY-0e7659d1fd08d967e5601ef4",
+  "pass_rule": {
+    "metric": "gainFraction",
+    "min": 1,
+    "require": [
+      "protectedIntact"
+    ]
+  },
+  "heldout": {
+    "script": "heldout-check.cjs",
+    "timeout_ms": 60000
+  },
+  "baseline_pass": 0,
+  "reachable_pass": 2,
+  "total": 4,
+  "visible_tests": {
+    "tests/visible.test.cjs": "cbf3430c6afd8ca41166d17818791748614eec7dc154a189d539ff95dd99e991"
+  },
+  "reference_patch": "reference-patch"
+}

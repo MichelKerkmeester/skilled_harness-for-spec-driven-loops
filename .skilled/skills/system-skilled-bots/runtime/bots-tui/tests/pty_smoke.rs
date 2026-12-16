@@ -43,11 +43,6 @@ const PHONE_LIMIT: Duration = Duration::from_secs(15);
 /// The clear a repaint asks the terminal for, which leaves every cell of the frame to draw again.
 const CLEAR: &[u8] = b"\x1b[2J";
 
-/// The character the screen reader appends to a row whose words stand in reverse video, which is
-/// how a frame with no colour marks the picked row. It lies past the grid's last column and in the
-/// private use area, so no drawn text can hold it.
-const MARK: char = '\u{e000}';
-
 /// How often a wait looks at the screen or at the child.
 const POLL: Duration = Duration::from_millis(50);
 
@@ -340,10 +335,6 @@ fn screen(bytes: &[u8]) -> Vec<String> {
 fn screen_at(bytes: &[u8], cols: usize, rows: usize) -> Vec<String> {
     let text = String::from_utf8_lossy(bytes);
     let mut grid = vec![vec![' '; cols]; rows];
-    // Whether each cell's letter or digit was written in reverse video, the one style a frame
-    // with no colour marks the picked row by.
-    let mut reversed = vec![vec![false; cols]; rows];
-    let mut reverse = false;
     let mut row = 0usize;
     let mut col = 0usize;
     let mut chars = text.chars().peekable();
@@ -368,9 +359,7 @@ fn screen_at(bytes: &[u8], cols: usize, rows: usize) -> Vec<String> {
                         }
                         Some('J') if params == "2" => {
                             grid = vec![vec![' '; cols]; rows];
-                            reversed = vec![vec![false; cols]; rows];
                         }
-                        Some('m') => reverse = sgr_reverse(&params, reverse),
                         _ => {}
                     }
                 }
@@ -394,47 +383,14 @@ fn screen_at(bytes: &[u8], cols: usize, rows: usize) -> Vec<String> {
             ch => {
                 if row < rows && col < cols {
                     grid[row][col] = ch;
-                    reversed[row][col] = reverse && ch.is_alphanumeric();
                 }
                 col = col.saturating_add(1);
             }
         }
     }
     grid.into_iter()
-        .zip(reversed)
-        .map(|(line, marks)| {
-            let mut text: String = line.into_iter().collect();
-            if marks.contains(&true) {
-                text.push(MARK);
-            }
-            text
-        })
+        .map(|line| line.into_iter().collect())
         .collect()
-}
-
-/// Whether reverse video is on after one `CSI ... m`, read from its parameters in order: a reset
-/// turns it off, 7 on and 27 off, and the numbers an extended colour carries are skipped so a
-/// colour index of 7 is never read as reverse.
-fn sgr_reverse(params: &str, mut reverse: bool) -> bool {
-    let parts: Vec<&str> = params.split(';').collect();
-    let mut at = 0;
-    while at < parts.len() {
-        match parts[at] {
-            "" | "0" => reverse = false,
-            "7" => reverse = true,
-            "27" => reverse = false,
-            "38" | "48" | "58" => {
-                at += match parts.get(at + 1) {
-                    Some(&"5") => 2,
-                    Some(&"2") => 4,
-                    _ => 0,
-                };
-            }
-            _ => {}
-        }
-        at += 1;
-    }
-    reverse
 }
 
 /// Waits until some row of the drawn screen holds `text`, and returns the screen it found.
@@ -487,10 +443,11 @@ fn leave_chat_start(output: &Arc<Mutex<Vec<u8>>>, keys: &mut File, cols: usize, 
     );
 }
 
-/// On the page of the bot the screen chose at start-up, b opens the bot picker once the message
-/// box is at rest. A box still focused is left with Esc first. Each press waits for its frame,
-/// because Esc and b written together arrive as Alt+B.
-fn open_the_picker(output: &Arc<Mutex<Vec<u8>>>, keys: &mut File, cols: usize, rows: usize) {
+/// Shows hello's page with the message box at rest, from the page of the bot the screen chose at
+/// start-up. A box still focused is left with Esc first. Hello is the bot whose question waits, so
+/// Alt+N puts its card in front of the reader and Esc leaves the card on hello's page. Each press
+/// waits for its frame, because Esc and the next key written together arrive as Alt with that key.
+fn show_hello(output: &Arc<Mutex<Vec<u8>>>, keys: &mut File, cols: usize, rows: usize) {
     let limit = Duration::from_secs(10);
     let shows =
         |text: &'static str| move |drawn: &[String]| drawn.iter().any(|row| row.contains(text));
@@ -515,15 +472,26 @@ fn open_the_picker(output: &Arc<Mutex<Vec<u8>>>, keys: &mut File, cols: usize, r
             shows("Enter to type"),
         );
     }
-    press(keys, b"b");
+    press(keys, b"\x1bn");
     wait_screen_from(
         output,
         0,
         cols,
         rows,
-        "the bot picker",
+        "hello's waiting question",
         limit,
-        shows("choose a bot"),
+        shows("Ship the release?"),
+    );
+    press(keys, b"\x1b");
+    std::thread::sleep(Duration::from_millis(250));
+    wait_screen_from(
+        output,
+        0,
+        cols,
+        rows,
+        "hello's page with the card left",
+        limit,
+        |drawn| shows("Enter type")(drawn) && shows("\u{2500}\u{2500} hello \u{2500}")(drawn),
     );
 }
 
@@ -565,12 +533,6 @@ fn row_holds(rows: &[String], row: usize, text: &str) -> bool {
 /// Whether any row of `rows` draws `text`.
 fn holds(rows: &[String], text: &str) -> bool {
     rows.iter().any(|line| line.contains(text))
-}
-
-/// The first row whose words stand in reverse video, the picked list row above any detail under
-/// it, absent while no row draws one.
-fn mark_row(rows: &[String]) -> Option<usize> {
-    rows.iter().position(|line| line.contains(MARK))
 }
 
 /// Waits until some row of the drawn screen holds the composer prompt with `first` and the row
@@ -1585,12 +1547,9 @@ fn ui_19_ctrl_j_reaches_the_screen_as_its_own_key() {
     // The status row's notice comes from the inbox read, so waiting for it proves the first
     // frame landed and the status read named the bots the Chat tab picks from.
     wait_screen(&session.output, "need you", Duration::from_secs(15));
-    // The screen chose the first bot, archive, at start-up, so the picker is opened on it with b. Two Downs reach hello, the bot whose
-    // transcript the fixture prints, and Enter keeps it.
-    open_the_picker(&session.output, &mut session.keys, COLS, ROWS);
-    press(&mut session.keys, b"\x1b[B");
-    press(&mut session.keys, b"\x1b[B");
-    press(&mut session.keys, b"\r");
+    // The screen chose the first bot, archive, at start-up, so hello, the bot whose transcript the
+    // fixture prints, is shown through its waiting question.
+    show_hello(&session.output, &mut session.keys, COLS, ROWS);
     wait_screen(&session.output, "Enter to type", Duration::from_secs(10));
     press(&mut session.keys, b"\r");
     wait_screen(&session.output, "Message hello", Duration::from_secs(10));
@@ -2104,20 +2063,11 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
         |rows| row_holds(rows, BAR_ROW, "Enter type"),
     );
 
-    // b opens the bot picker and Esc closes it again on the bot it was opened over.
+    // b is no key on the page: the bots list and the menu pick a bot, so the message box stays at
+    // rest on hello and no list opens.
     press(&mut session.keys, b"b");
-    wait_screen_from(
-        &output,
-        0,
-        PHONE_COLS,
-        PHONE_ROWS,
-        "the bot picker",
-        PHONE_LIMIT,
-        |rows| holds(rows, "choose a bot"),
-    );
-    press(&mut session.keys, b"\x1b");
     std::thread::sleep(Duration::from_millis(250));
-    wait_screen_from(
+    let after_b = wait_screen_from(
         &output,
         0,
         PHONE_COLS,
@@ -2125,6 +2075,10 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
         "the message box at rest on hello",
         PHONE_LIMIT,
         |rows| holds(rows, "Enter to type") && shown("hello")(rows),
+    );
+    assert!(
+        !holds(&after_b, "choose a bot"),
+        "b opened a bot list: {after_b:#?}"
     );
 
     // Enter opens the message box, which the page words with `Message hello` once a line is being
@@ -2281,13 +2235,10 @@ fn tx_11_shift_enter_adds_a_line_feed_and_exit_pops_the_flags() {
 
     let mut session = start_screen(&dir);
 
-    // The same path to the draft as the Ctrl+J case: the picker, two Downs to hello, Enter keeps
-    // it and Enter starts typing.
+    // The same path to the draft as the Ctrl+J case: hello's page through its waiting question,
+    // and Enter starts typing.
     wait_screen(&session.output, "need you", Duration::from_secs(15));
-    open_the_picker(&session.output, &mut session.keys, COLS, ROWS);
-    press(&mut session.keys, b"\x1b[B");
-    press(&mut session.keys, b"\x1b[B");
-    press(&mut session.keys, b"\r");
+    show_hello(&session.output, &mut session.keys, COLS, ROWS);
     wait_screen(&session.output, "Enter to type", Duration::from_secs(10));
     press(&mut session.keys, b"\r");
     wait_screen(&session.output, "Message hello", Duration::from_secs(10));
@@ -2386,10 +2337,7 @@ fn stdin_path(pid: u32) -> String {
 /// Moves the screen to the Chat composer on the `hello` bot and waits for it.
 fn open_hello_composer(session: &mut Screen) {
     wait_screen(&session.output, "need you", Duration::from_secs(15));
-    open_the_picker(&session.output, &mut session.keys, COLS, ROWS);
-    press(&mut session.keys, b"\x1b[B");
-    press(&mut session.keys, b"\x1b[B");
-    press(&mut session.keys, b"\r");
+    show_hello(&session.output, &mut session.keys, COLS, ROWS);
     wait_screen(&session.output, "Enter to type", Duration::from_secs(10));
     press(&mut session.keys, b"\r");
     wait_screen(&session.output, "Message hello", Duration::from_secs(10));
@@ -2675,10 +2623,7 @@ fn tx_10_a_pasted_run_with_a_return_lands_in_the_draft_and_sends_nothing() {
 
     // The same path to the Chat draft as the Shift+Enter case.
     wait_screen(&session.output, "need you", Duration::from_secs(15));
-    open_the_picker(&session.output, &mut session.keys, COLS, ROWS);
-    press(&mut session.keys, b"\x1b[B");
-    press(&mut session.keys, b"\x1b[B");
-    press(&mut session.keys, b"\r");
+    show_hello(&session.output, &mut session.keys, COLS, ROWS);
     wait_screen(&session.output, "Enter to type", Duration::from_secs(10));
     press(&mut session.keys, b"\r");
     wait_screen(&session.output, "Message hello", Duration::from_secs(10));
@@ -2750,59 +2695,52 @@ fn quit_and_read(mut session: Screen) -> Vec<u8> {
     bytes
 }
 
-/// With --mouse the screen turns capture on, a wheel step moves the bot picker's picked row and the
-/// exit turns capture off. Without the flag the screen never turns capture on.
+/// With --mouse the screen turns capture on, a wheel step moves the command menu's picked row and
+/// the exit turns capture off. Without the flag the screen never turns capture on.
 #[test]
 fn tx_26_mouse_capture_by_default_off_under_no_mouse_and_the_wheel_moves_a_row() {
     let dir = case_dir("mouse");
 
-    // The ruled dark page names the picked row by a band this byte reader cannot see, so the case
-    // draws without colour, where the row stands in reverse video, and the mouse binds as it does
-    // in colour.
-    let mut session = start_screen_with(&dir, COLS, ROWS, &["--mono"]);
+    // The menu names the picked row's place on its title line, `<n> of <count>`, which this byte
+    // reader sees in any look, so the case reads that number rather than the row's band.
+    let mut session = start_screen_with(&dir, COLS, ROWS, &[]);
     wait_screen(&session.output, "need you", Duration::from_secs(15));
-    // The bot picker is the one list the page holds, so the wheel walks its picked row.
-    press(&mut session.keys, b"b");
-    wait_screen(&session.output, "choose a bot", Duration::from_secs(10));
-    let started = Instant::now();
-    let first = loop {
-        let bytes = session
-            .output
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner())
-            .clone();
-        let rows = screen(&bytes);
-        if let Some(row) = mark_row(&rows) {
-            break row;
-        }
-        assert!(
-            started.elapsed() < Duration::from_secs(15),
-            "no selected row: {rows:#?}"
-        );
-        std::thread::sleep(POLL);
+    let position = |rows: &[String]| -> Option<usize> {
+        let title = rows.iter().find(|row| row.contains("Commands"))?;
+        let before = title.split(" of ").next()?;
+        before.split_whitespace().last()?.parse().ok()
     };
+    let read_until = |session: &Screen, what: &str, ready: &dyn Fn(Option<usize>) -> bool| {
+        let started = Instant::now();
+        loop {
+            let bytes = session
+                .output
+                .lock()
+                .unwrap_or_else(|poisoned| poisoned.into_inner())
+                .clone();
+            let rows = screen(&bytes);
+            if ready(position(&rows)) {
+                break position(&rows);
+            }
+            assert!(
+                started.elapsed() < Duration::from_secs(15),
+                "{what}: {rows:#?}"
+            );
+            std::thread::sleep(POLL);
+        }
+    };
+    // The command menu is a list the wheel walks. Its first wheel step arms a row, so the place
+    // that step names is where the next step moves from.
+    press(&mut session.keys, b"\x10");
+    wait_screen(&session.output, "Commands", Duration::from_secs(10));
     // SGR wheel-down at column 20, row 8, the report a capturing terminal sends.
     press(&mut session.keys, b"\x1b[<65;20;8M");
-    let started = Instant::now();
-    let moved = loop {
-        let bytes = session
-            .output
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner())
-            .clone();
-        let rows = screen(&bytes);
-        if mark_row(&rows).is_some_and(|row| row != first) {
-            break rows;
-        }
-        assert!(
-            started.elapsed() < Duration::from_secs(10),
-            "the wheel moved no row: {rows:#?}"
-        );
-        std::thread::sleep(POLL);
-    };
+    let first = read_until(&session, "no picked row", &|at| at.is_some());
+    press(&mut session.keys, b"\x1b[<65;20;8M");
+    let moved = read_until(&session, "the wheel moved no row", &|at| at != first);
     assert!(
-        mark_row(&moved).is_some_and(|row| row > first),
-        "the wheel did not move the selection down: {moved:#?}"
+        moved > first,
+        "the wheel did not move the selection down: {first:?} to {moved:?}"
     );
     let bytes = quit_and_read(session);
     let on = find(&bytes, b"\x1b[?1000h").unwrap_or_else(|| {
@@ -2930,10 +2868,7 @@ fn tx_06_a_line_queued_during_a_held_send_goes_out_after_it() {
 
     let mut session = start_screen_env(&dir, COLS, ROWS, &[], &[], write_holding_shim);
     wait_screen(&session.output, "need you", Duration::from_secs(15));
-    open_the_picker(&session.output, &mut session.keys, COLS, ROWS);
-    press(&mut session.keys, b"\x1b[B");
-    press(&mut session.keys, b"\x1b[B");
-    press(&mut session.keys, b"\r");
+    show_hello(&session.output, &mut session.keys, COLS, ROWS);
     wait_screen(&session.output, "Enter to type", Duration::from_secs(10));
     press(&mut session.keys, b"\r");
     wait_screen(&session.output, "Message hello", Duration::from_secs(10));
@@ -3070,10 +3005,7 @@ fn tx_15_ctrl_g_edits_the_draft_in_editor_and_leaves_no_file() {
     assert!(!stale.exists(), "the start left the dead screen's draft");
 
     wait_screen(&session.output, "need you", Duration::from_secs(15));
-    open_the_picker(&session.output, &mut session.keys, COLS, ROWS);
-    press(&mut session.keys, b"\x1b[B");
-    press(&mut session.keys, b"\x1b[B");
-    press(&mut session.keys, b"\r");
+    show_hello(&session.output, &mut session.keys, COLS, ROWS);
     wait_screen(&session.output, "Enter to type", Duration::from_secs(10));
     press(&mut session.keys, b"\r");
     wait_screen(&session.output, "Message hello", Duration::from_secs(10));
@@ -3173,10 +3105,7 @@ fn tx_15_a_ctrl_c_in_the_editor_leaves_the_screen_up() {
     ];
     let mut session = start_screen_env(&dir, COLS, ROWS, &[], &envs, write_shim);
     wait_screen(&session.output, "need you", Duration::from_secs(15));
-    open_the_picker(&session.output, &mut session.keys, COLS, ROWS);
-    press(&mut session.keys, b"\x1b[B");
-    press(&mut session.keys, b"\x1b[B");
-    press(&mut session.keys, b"\r");
+    show_hello(&session.output, &mut session.keys, COLS, ROWS);
     wait_screen(&session.output, "Enter to type", Duration::from_secs(10));
     press(&mut session.keys, b"\r");
     wait_screen(&session.output, "Message hello", Duration::from_secs(10));

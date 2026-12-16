@@ -38,6 +38,9 @@
     "sandboxMode": null,
     "timeoutSeconds": 900
   },
+  "selfCheck": {
+    "verifierExecutor": null
+  },
   "mode": "review",
   "reviewTarget": "",
   "reviewTargetType": "spec-folder",

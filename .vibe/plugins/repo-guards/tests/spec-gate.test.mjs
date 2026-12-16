@@ -11,7 +11,7 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
@@ -124,6 +124,40 @@ test('a one-line edit to an existing file passes an open gate as a trivial skip'
       tool_input: { file_path: 'notes.txt', old_string: 'hello', new_string: 'hello there' },
     }, {});
     assert.equal(edit, '');
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
+});
+
+// An answered ask_user_question arrives on post_tool with the question text
+// repeated beside each answer, so the answer hook binds the session the write
+// was denied for, and that write then passes.
+test('an answered spec-folder question on post_tool binds the session, so the write passes', () => {
+  const cwd = mkdtempSync(join(tmpdir(), 'vibe-spec-gate-'));
+  try {
+    const folderRel = 'specs/001-answered';
+    mkdirSync(join(cwd, folderRel), { recursive: true });
+    writeFileSync(join(cwd, folderRel, 'spec.md'), '# Test Spec\n\n| **Status** | Active |\n');
+    writeFileSync(join(cwd, folderRel, 'description.json'), '{}\n');
+    writeFileSync(join(cwd, folderRel, 'graph-metadata.json'), '{}\n');
+    const base = { session_id: 'vibe-test-answer', cwd, parent_session_id: null };
+    const write = () => runHook('spec-gate.mjs', {
+      ...base, hook_event_name: 'pre_tool', tool_name: 'file_system.write_file', tool_call_id: 'call-2',
+      tool_input: { file_path: 'notes.txt', content: 'hello\n' },
+    }, {});
+    runHook('spec-gate-classify.mjs', {
+      ...base, hook_event_name: 'pre_agent', agent_name: 'default', turn_id: 'turn-1', prompt: PROMPT,
+    }, {});
+    assert.equal(JSON.parse(write()).decision, 'deny');
+
+    const question = 'Which spec folder should this change live in?';
+    const answered = runHook('spec-gate-answer.mjs', {
+      ...base, hook_event_name: 'post_tool', tool_name: 'ui.ask_user_question', tool_call_id: 'call-1',
+      tool_input: { questions: [{ question, options: [{ label: folderRel }] }] },
+      tool_output: { answers: [{ question, answer: folderRel, isOther: false }], cancelled: false },
+    }, {});
+    assert.equal(answered, '');
+    assert.equal(write(), '');
   } finally {
     rmSync(cwd, { recursive: true, force: true });
   }

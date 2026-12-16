@@ -1,7 +1,7 @@
 ---
 title: "BOT-101 -- The bots column puts the bot that needs you first, and a click or Alt+J and Alt+K switch bots"
 description: "This scenario proves that the bots column draws a bot with a waiting question above a bot whose name sorts first, that `Alt+J` and `Alt+K` step through the column in that order on the Chat tab, wrapping, and that a click on a bot line in the column switches the conversation to that bot."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-101 -- The bots column puts the bot that needs you first, and a click or Alt+J and Alt+K switch bots
@@ -29,7 +29,7 @@ A waiting bot used to sit wherever the alphabet put it, below the fold on a long
 - Prompt: `Show the bot that needs me at the top of the bots list, and let me switch bots from that list.`
 - Expected execution process: build the binary, make the world, park one question from `pb-zed`, open the screen, read the column, press `Alt+J`, `Alt+J` and `Alt+K`, click the `pb-alpha` line, leave with `Ctrl+D` twice.
 - Expected signals: the `pb-alpha` run prints `exit=0` and the park prints `exit=5`. The column's caption on its first row reads `Bots 2` with the `pb-zed` line above the `pb-alpha` line. Each `Alt+J` or `Alt+K` changes the bot the caption on the chat pane's first row names, between `pb-zed` and `pb-alpha`. The click on the `pb-alpha` line makes that caption name `pb-alpha`.
-- Desired user-visible outcome: the operator sees the waiting bot first and switches bots without the picker.
+- Desired user-visible outcome: the operator sees the waiting bot first and switches bots from the bots column alone.
 - Pass/fail: PASS if the column order puts `pb-zed` first and every key and the click switch the caption on the chat pane's first row as listed. FAIL if `pb-alpha` stands first, a key leaves that caption unchanged or the click does nothing.
 
 ---

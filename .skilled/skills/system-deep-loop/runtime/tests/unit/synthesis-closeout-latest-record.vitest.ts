@@ -12,6 +12,10 @@ import { fileURLToPath } from 'node:url';
 
 const closeoutScript = join(dirname(fileURLToPath(import.meta.url)), '../../scripts/synthesis-closeout.cjs');
 
+// A research synthesis closes only when it states what the evidence shows and
+// what it does not, so the default research artifact carries both headings.
+const RESEARCH_OUTPUT = '# Output\n\n## Supported Claims\n\n## Non-Claims\n';
+
 type LoopMode = 'research' | 'review';
 
 function createCloseoutFixture(
@@ -32,7 +36,7 @@ function createCloseoutFixture(
   const dashboardPath = join(artifactDir, `deep-${mode}-dashboard.md`);
   fs.writeFileSync(stateLog, `${stateRecords.map((record) => JSON.stringify(record)).join('\n')}\n`);
   fs.writeFileSync(registryPath, JSON.stringify(registry));
-  fs.writeFileSync(outputPath, '# Output\n');
+  fs.writeFileSync(outputPath, mode === 'research' ? RESEARCH_OUTPUT : '# Output\n');
   fs.writeFileSync(dashboardPath, '# Dashboard\n');
 
   const modeArgs = mode === 'research'

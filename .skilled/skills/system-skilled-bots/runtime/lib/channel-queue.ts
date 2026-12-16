@@ -50,6 +50,16 @@ export const BACKOFF_MS: readonly number[] = Object.freeze([0, 5000, 25000, 1200
 export const MAX_ATTEMPTS = 5;
 
 /**
+ * The longest wait a provider may ask for, in milliseconds. An asked wait above it ends the
+ * send as a dead letter rather than holding this entry, and the chat behind it, for that long.
+ *
+ * The value is an operator default, not a provider figure: one hour sits above the longest
+ * back-off row above and above every wait a transport takes on its own. An operator who knows
+ * their providers may change it, and a test pins the value so the change is deliberate.
+ */
+export const RETRY_AFTER_CEILING_MS = 3_600_000;
+
+/**
  * The button label cap lives with the channel contract, so the approval index
  * reads it without importing the queue. It is re-exported here for the callers
  * that already read it from the queue.
@@ -158,6 +168,13 @@ export interface QueueEntry {
   failedPart?: number;
   /** The platform id a failure report named, kept so the part it belongs to is found even when the report came before the part's receipt was written. */
   failedMessageId?: string;
+  /**
+   * Set while the part the next send starts at had a try that may have landed,
+   * on a transport that repeats that part under the same provider key. Such an
+   * entry is tried again while attempts remain and ends unknown, never failed,
+   * because failed would say the part did not go out. Absent on every other entry.
+   */
+  mayHaveLanded?: true;
 }
 
 /** The form a prompt goes out in, chosen per prompt. */
@@ -470,6 +487,7 @@ export function readQueueEntry(stateRoot: string, identity: string, key: string)
       ...(resentAs !== undefined ? { resentAs } : {}),
       ...(failedPart !== undefined ? { failedPart } : {}),
       ...(failedMessageId !== undefined ? { failedMessageId } : {}),
+      ...(file.mayHaveLanded === true ? { mayHaveLanded: true as const } : {}),
     },
   };
 }
@@ -1403,6 +1421,8 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
             landedPart.platformMessageIds = [platformMessageId];
             landedPart.form = landedForm ?? partForm;
             landedInSend += 1;
+            // Only the part a send starts at can carry an uncertain try, so once it lands the entry carries none.
+            delete entry.mayHaveLanded;
             const next = entry.parts[offset + part + 1];
             // The last part's receipt is written with the outcome a moment later, so a one-part message costs no extra write.
             if (next === undefined) return;
@@ -1492,11 +1512,15 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
         advance(entry, 'delivered');
         entry.error = null;
         entry.nextAttemptAt = null;
+        delete entry.mayHaveLanded;
         // The ids are kept so a later message of the run threads under them and an answer can rewrite the prompt in place.
         if (landedInSend === 0 && from !== -1) receiptToParts(entry.parts.slice(sendFrom), result.receipt.platformMessageIds, form);
         for (const part of entry.parts) part.state = 'delivered';
       } else {
         const error = result.error;
+        // A part that may have landed on a transport that repeats it under the same provider key is tried again, and the entry keeps that it may have landed.
+        const repeatable = error.sentBeforeError && error.idempotentRetry === true;
+        if (repeatable) entry.mayHaveLanded = true;
         // The stored error is the five fields alone, so a provider wait is read and never written.
         entry.error = {
           kind: error.kind,
@@ -1505,9 +1529,13 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
           retryable: error.retryable,
           sentBeforeError: error.sentBeforeError,
         };
-        // A part that may have landed is unknown. Every other failure left the part unposted, so it waits for the next send.
-        if (stoppedAt !== undefined) stoppedAt.state = error.sentBeforeError ? 'unknown' : 'queued';
-        if (error.sentBeforeError) {
+        // A part that may have landed is unknown, unless the transport repeats it safely. Every other failure left the part unposted, so it waits for the next send.
+        if (stoppedAt !== undefined) stoppedAt.state = error.sentBeforeError && !repeatable ? 'unknown' : 'queued';
+        const wait = (error as SendErrorWithWait).retryAfterMs;
+        const retryAfterMs = typeof wait === 'number' && Number.isFinite(wait) && wait >= 0 ? wait : 0;
+        // A wait past the ceiling is never honoured, so the send ends a dead letter the operator sees rather than parking this entry, and the chat behind it, for as long as the provider asked.
+        const tooLong = error.retryable && retryAfterMs > RETRY_AFTER_CEILING_MS;
+        if (error.sentBeforeError && !repeatable) {
           // The part that failed may have landed, so a retry could post it twice. The parts before it stay on record as landed.
           advance(entry, 'unknown');
           entry.nextAttemptAt = null;
@@ -1521,12 +1549,28 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
           write(entry);
           report.lines.push({ key: entry.idempotencyKey, channel: entry.channel, state: entry.state, note: error.message });
           break;
-        } else if (error.retryable && entry.attempts < MAX_ATTEMPTS) {
-          const wait = (error as SendErrorWithWait).retryAfterMs;
-          const retryAfterMs = typeof wait === 'number' && Number.isFinite(wait) && wait >= 0 ? wait : 0;
+        } else if ((error.retryable || repeatable) && entry.attempts < MAX_ATTEMPTS && !tooLong) {
           advance(entry, 'queued');
           entry.nextAttemptAt = new Date(now.getTime() + Math.max(BACKOFF_MS[entry.attempts], retryAfterMs)).toISOString();
+        } else if (entry.mayHaveLanded === true) {
+          // An earlier try of this part may have landed, so neither running out of attempts nor a later refusal can say it did not go out.
+          if (stoppedAt !== undefined) stoppedAt.state = 'unknown';
+          // The stored error says so too, so no reader that keys on it takes the entry for one that is safe to send again.
+          entry.error = { ...entry.error, message: `${entry.error.message}; an earlier try may have landed`, retryable: false, sentBeforeError: true };
+          advance(entry, 'unknown');
+          entry.nextAttemptAt = null;
+          report.unknown.push(entry);
         } else {
+          // The stored error names the asked wait in whole seconds and keeps no raw value, so nothing the provider sent is written down.
+          if (tooLong) {
+            entry.error = {
+              kind: RETRY_AFTER_TOO_LONG_KIND,
+              message: `${error.kind}: ${error.message} (the provider asked to wait ${Math.ceil(retryAfterMs / 1000)} s, above the ${Math.round(RETRY_AFTER_CEILING_MS / 1000)} s ceiling)`,
+              unsupported: false,
+              retryable: false,
+              sentBeforeError: false,
+            };
+          }
           advance(entry, 'failed');
           entry.nextAttemptAt = null;
           report.failed += 1;
@@ -1812,6 +1856,9 @@ export const RECONCILE_NOT_SENT_KIND = 'reconcile-not-sent';
 /** The error kind of an entry whose uncertain part the provider holds, while the parts after it were never posted. */
 export const RECONCILE_INCOMPLETE_KIND = 'reconcile-incomplete';
 
+/** The error kind of a retryable send whose provider asked for a wait past the ceiling, so it ended a dead letter instead of waiting. */
+export const RETRY_AFTER_TOO_LONG_KIND = 'retry-after-too-long';
+
 /**
  * Whether one entry is a send that may not have arrived and waits for the
  * operator: unknown or failed, not yet dismissed or resent, and not a prompt
@@ -1840,6 +1887,8 @@ export interface DeadLetter {
   runId: string | null;
   itemId: string | null;
   error: ChannelSendError | null;
+  /** True when a try that may have landed was made, read from the entry and never from its stored error. */
+  mayHaveLanded: boolean;
 }
 
 /** The one-based parts of an entry on record as landed, leaving out a part the platform reported failed. */
@@ -1870,6 +1919,7 @@ export function listDeadLetters(stateRoot: string, identity: string, now: Date =
       runId: entry.runId,
       itemId: entry.itemId,
       error: entry.error,
+      mayHaveLanded: entry.mayHaveLanded === true,
     };
   });
 }
@@ -1882,6 +1932,12 @@ export interface DeadLetterInput {
   now?: Date;
   /** The wall clock the claim is stamped and aged by. Defaults to the system clock. */
   wallClock?: () => Date;
+  /**
+   * The operator saw that the entry may have landed and confirmed the resend
+   * anyway. A resend of an entry carrying mayHaveLanded is refused without it,
+   * so no caller sends such a message again on the strength of its error.
+   */
+  confirmedMayHaveLanded?: boolean;
 }
 
 /**
@@ -1993,6 +2049,9 @@ export function resendKey(key: string): string {
 export function resendDeadLetter(input: DeadLetterInput): ChannelResult<{ entry: QueueEntry; previous: QueueEntry }> {
   return withDeadLetter(input, (old) => {
     const now = input.now ?? new Date();
+    if (old.mayHaveLanded === true && input.confirmedMayHaveLanded !== true) {
+      return { ok: false, reason: 'queue-may-have-landed', detail: `${input.key} may have landed, and its resend was not confirmed with that shown` };
+    }
     if (old.itemId !== null) {
       const item = readNeedsYouItem(input.stateRoot, input.identity, old.itemId);
       if (!item.ok || needsYouState(item.value, now) !== 'open') {
@@ -2176,7 +2235,13 @@ export async function reconcileUnknown(input: ReconcileInput): Promise<Reconcile
         lines.push({ key, state: again.ok ? again.value.state : 'unknown', note: 'unresolved: the entry moved during the lookup' });
         continue;
       }
+      // An entry whose earlier try may have landed under a provider key the lookup does not search is never settled as not sent.
+      if (answer.kind === 'not-sent' && entry.mayHaveLanded === true) {
+        lines.push({ key, state: 'unknown', note: 'unresolved: an earlier try may have landed, so a lookup that finds nothing does not settle it' });
+        continue;
+      }
       const note = settleUnknown(entry, part, answer);
+      if (entry.state === 'delivered') delete entry.mayHaveLanded;
       entry.updatedAt = now.toISOString();
       entry.platformMessageIds = partIds(entry.parts);
       writeStateFile(queueEntryFile(input.stateRoot, input.identity, key), entry);

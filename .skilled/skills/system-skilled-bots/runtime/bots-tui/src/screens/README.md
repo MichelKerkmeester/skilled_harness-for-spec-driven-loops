@@ -84,7 +84,7 @@ src/screens/
 | `mod.rs` | `draw_shell` | Draws the three shell bands, the bots pane, the body, the six panels and the transcript viewer in the order above. |
 | `mod.rs` | `ascii_pass` | Gives every non-ASCII cell its stand-in and blanks the cells a wide symbol covered. |
 | `mod.rs` | `skip_covered_columns` | Marks the blank column a wide glyph covers as one the frame's diff skips, so an incremental write cannot shift the rest of the row. |
-| `bot_page.rs` | `chat_pane` | Builds the picker rows or the transcript window and the composer, and returns them as a `Body` and an optional `Composer`. |
+| `bot_page.rs` | `chat_pane` | Builds the transcript window and the composer, and returns them as a `Body` and an optional `Composer`. |
 | `bot_page.rs` | `chat_line`, `STALE_NOTE` | Turns one `ChatLine` into a line through the scroll marker, the turn, the working line or the stale note. |
 
 A pane screen builds a `Body` and never draws it. `pane_frame::Body` carries the title and the lines, and `pane_frame::Composer` carries the draft rows and the caret. In a tall body it also carries the frame's top edge titled with the bot's shown name, its alias when it has one and its id otherwise, its bottom edge and the status line under it.

@@ -1,0 +1,21 @@
+{
+  "level": "2",
+  "specFolder": "hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/003-question-destination-intent",
+  "description": "Phase 3: question-destination-intent",
+  "keywords": [
+    "phase",
+    "question-destination-intent"
+  ],
+  "lastUpdated": "2026-12-13T15:20:39.180Z",
+  "specId": "003",
+  "folderSlug": "question-destination-intent",
+  "parentChain": [
+    "hooks-plugins-extensions",
+    "spec-gate",
+    "006-open-gaps-fixes"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "13-12-26_16-20__gap-4-fixed-question-tool-answers-bind-or-skip.md"
+  ]
+}

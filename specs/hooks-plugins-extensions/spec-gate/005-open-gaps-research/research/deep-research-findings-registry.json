@@ -1,0 +1,1594 @@
+{
+  "mergedFrom": [
+    "luna",
+    "vibe-deepseek"
+  ],
+  "lineageExecutors": {
+    "luna": {
+      "kind": "cli-codex",
+      "model": "gpt-6-luna",
+      "reasoningEffort": "max"
+    },
+    "vibe-deepseek": {
+      "kind": "cli-mistral-vibe",
+      "model": "deepseek-flash",
+      "reasoningEffort": null
+    }
+  },
+  "openQuestions": [],
+  "resolvedQuestions": [
+    {
+      "id": "question-1-gap-1-which-workspace-root-owns-a-bound-spec-packet-when-a-session-moves-into-a-",
+      "inboxId": null,
+      "text": "Gap 1: Which workspace root owns a bound spec packet when a session moves into a linked worktree, and what root do the Save and Stop paths read?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 1,
+      "_lineages": [
+        "luna"
+      ]
+    },
+    {
+      "id": "question-1-gap-1-why-does-a-session-that-moves-into-a-linked-worktree-lose-auto-record-beca",
+      "inboxId": null,
+      "text": "Gap 1: why does a session that moves into a linked worktree lose auto-record because the Stop hook reads the main checkout, and what fixes the state root resolution?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 1,
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "question-2-gap-2-which-capability-or-runtime-condition-prevents-dsh-opencode-vibe-and-pi-wi",
+      "inboxId": null,
+      "text": "Gap 2: Which capability or runtime condition prevents DSH, OpenCode, Vibe, and Pi without a dialog from auto-binding a detected packet?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 2,
+      "_lineages": [
+        "luna"
+      ]
+    },
+    {
+      "id": "question-2-gap-2-which-runtimes-are-excluded-from-packet-detection-auto-bind-because-their-",
+      "inboxId": null,
+      "text": "Gap 2: which runtimes are excluded from packet-detection auto-bind because their classify hook relays a deferral, and where is that branch decided?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 2,
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "question-3-gap-3-what-makes-a-first-prompt-containing-one-real-packet-path-or-a-review-repo",
+      "inboxId": null,
+      "text": "Gap 3: what makes a first prompt containing one real packet path, or a review report naming one existing packet, bind the session when it should not?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 3,
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "question-3-gaps-3-and-4-which-prompt-intent-and-answer-provenance-checks-let-one-quoted-pat",
+      "inboxId": null,
+      "text": "Gaps 3 and 4: Which prompt-intent and answer-provenance checks let one quoted path or an A/B/C menu answer bind an unrelated session?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 3,
+      "_lineages": [
+        "luna"
+      ]
+    },
+    {
+      "id": "question-4-gap-4-what-makes-a-menu-shaped-answer-to-an-unrelated-spec-question-bind-as-a-pl",
+      "inboxId": null,
+      "text": "Gap 4: what makes a menu-shaped answer to an unrelated spec question bind as a placement answer, and how should the answer be qualified?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 3,
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "question-4-gaps-5-and-6-which-cursor-capture-and-agent-report-wrapper-checks-are-missing-an",
+      "inboxId": null,
+      "text": "Gaps 5 and 6: Which Cursor capture and agent-report wrapper checks are missing, and what shared hook contracts do they affect?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 4,
+      "_lineages": [
+        "luna"
+      ]
+    },
+    {
+      "id": "question-5-gap-5-why-does-a-cursor-session-bind-only-from-a-typed-reply-and-what-would-let-",
+      "inboxId": null,
+      "text": "Gap 5: why does a Cursor session bind only from a typed reply, and what would let a Cursor question tool answer reach the gate?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 2,
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "question-5-gaps-7-and-8-which-path-containment-primitive-is-posix-specific-and-which-regist",
+      "inboxId": null,
+      "text": "Gaps 7 and 8: Which path containment primitive is POSIX-specific, and which registration tests retain stale expected counts?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 5,
+      "_lineages": [
+        "luna"
+      ]
+    },
+    {
+      "id": "question-6-gap-6-how-does-the-agent-report-prompt-filter-recognize-a-report-wrapper-and-wha",
+      "inboxId": null,
+      "text": "Gap 6: how does the agent-report prompt filter recognize a report wrapper, and what happens when the wrapper name changes or belongs to another runtime?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 4,
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "question-7-gap-7-where-do-containment-and-binding-checks-assume-posix-separators-and-what-i",
+      "inboxId": null,
+      "text": "Gap 7: where do containment and binding checks assume POSIX separators, and what is the portable replacement?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 1,
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "question-8-gap-8-which-registration-tests-carry-stale-counts-what-are-the-real-counts-and-w",
+      "inboxId": null,
+      "text": "Gap 8: which registration tests carry stale counts, what are the real counts, and what makes the assertion self-maintaining?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 4,
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    }
+  ],
+  "keyFindings": [
+    {
+      "id": "finding-1-1-gap-1-linked-worktree-auto-record-the-classifier-takes-payload-cwd-before-claude",
+      "text": "**Gap 1 — linked-worktree auto-record.** The classifier takes payload.cwd before CLAUDE_PROJECT_DIR, so the gate state is rooted in the active worktree; resolveGuardPaths() then anchors state beneath the repository root it finds. The Stop hook reverses that precedence and takes CLAUDE_PROJECT_DIR before input.cwd. Its bound-packet check reads gate state from that selected project root, so a main-checkout environment value makes Stop miss the worktree's satisfied gate and leave answers queued. This matches the packet's recorded limitation. The proper fix is to centralize session project-root resolution and make the session payload's cwd authoritative for both gate and decision-capture state, with environment/process fallbacks only when it is absent. The selected root feeds pending-answer reads, gate validation, save-lock loading, decision writes, consumed-key writes, and the Stop nudge. Claude Stop is direct; Cursor sessionEnd, Devin Stop, and Pi shutdown proxy to the same compiled Stop adapter. Prove the fix with an end-to-end real linked-worktree Stop test where cwd names the worktree and CLAUDE_PROJECT_DIR names the main checkout: a bound gate and queued answer in the worktree must produce one worktree decision row while main-checkout state stays untouched; include the no-cwd fallback control. Existing Stop coverage exercises a symlinked root, not conflicting main/worktree roots. The value is high and the implementation risk is low to moderate; assign its final ordinal after comparing all eight fixes. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-classify.mjs:19] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts:174] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts:878] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:939] [SOURCE: specs/hooks-plugins-extensions/decision-capture/001-decision-capture/018-auto-record-bound-packet/implementation-summary.md:127] [SOURCE: .skilled/skills/system-spec-kit/runtime/tests/hook-session-stop.vitest.ts:1071] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/cursor/session-end.ts:38] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/devin/session-stop.ts:32] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/pi/session-stop-context.ts:29]",
+      "addedAtIteration": 1,
+      "sources": [
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-classify.mjs:19",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts:174",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts:878",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:939",
+        ".skilled/skills/system-spec-kit/runtime/tests/hook-session-stop.vitest.ts:1071",
+        ".skilled/skills/system-spec-kit/runtime/hooks/cursor/session-end.ts:38",
+        ".skilled/skills/system-spec-kit/runtime/hooks/devin/session-stop.ts:32",
+        ".skilled/skills/system-spec-kit/runtime/hooks/pi/session-stop-context.ts:29",
+        "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/018-auto-record-bound-packet/implementation-summary.md:127",
+        "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/018-auto-record-bound-packet/decision-record.md:37",
+        ".skilled/commands/speckit/save.md:15",
+        ".skilled/skills/system-spec-kit/runtime/cli/dist/continuity/generate-context.js:1051"
+      ],
+      "_lineages": [
+        "luna"
+      ]
+    },
+    {
+      "id": "finding-1-1-gap-1-root-cause-is-a-projectdir-precedence-inversion-not-a-worktree-detection-g",
+      "text": "**Gap 1 root cause is a projectDir precedence inversion, not a worktree-detection gap.** The write-path hooks resolve the project directory with the hook payload first: `payload?.cwd || process.env.CLAUDE_PROJECT_DIR || process.cwd()`. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-enforce.mjs:30] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-classify.mjs:19] The Stop hook resolves the same value with the environment variable first: `process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd()`. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts:878] When a session moves into a linked worktree, `payload.cwd` is the worktree and `CLAUDE_PROJECT_DIR` still names the main checkout, so the two hook families anchor on different roots for the same session.",
+      "addedAtIteration": 1,
+      "sources": [
+        "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:133-148",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:72",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:939-1110",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1680",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1891-1912",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1956-1995",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts:174-200",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts:208-292",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts:870-884",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-enforce.mjs:30",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-classify.mjs:19",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/workspace/repo-root.mjs:1-14"
+      ],
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "finding-1-2-the-two-anchors-then-write-and-read-different-gate-state-directories-resolveguar",
+      "text": "**The two anchors then write and read different gate state directories.** `resolveGuardPaths` anchors the state dir at `findRepoRoot(projectDir)`, so the write path stores session state under the worktree's own `.skilled/skills/.state/spec-gate`. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:943] The state dir is derived from `RUNTIME_STATE_RELATIVE_PATH`, which is the repo-relative `.skilled/skills/.state`. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:72] The Stop hook asks the same helper for the main checkout's state dir instead, and `readGateState` fails open to an empty object on a missing file. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1001]",
+      "addedAtIteration": 1,
+      "sources": [
+        "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:133-148",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:72",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:939-1110",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1680",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1891-1912",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1956-1995",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts:174-200",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts:208-292",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts:870-884",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-enforce.mjs:30",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-classify.mjs:19",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/workspace/repo-root.mjs:1-14"
+      ],
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "finding-1-3-the-auto-record-guard-rejects-on-that-empty-state-which-is-exactly-the-recorded-",
+      "text": "**The auto-record guard rejects on that empty state, which is exactly the recorded symptom.** `isSessionBoundPacket` returns false whenever `state.status !== 'satisfied'`, and `autoRecordDecisions` then returns `{status: 'skipped', reason: 'not_bound_packet'}` so the answers stay queued for a save. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts:184] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts:259]",
+      "addedAtIteration": 1,
+      "sources": [
+        "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:133-148",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:72",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:939-1110",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1680",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1891-1912",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1956-1995",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts:174-200",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts:208-292",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts:870-884",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-enforce.mjs:30",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-classify.mjs:19",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/workspace/repo-root.mjs:1-14"
+      ],
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "finding-1-4-a-second-independent-mismatch-compounds-gap-1-the-decision-capture-queue-is-also",
+      "text": "**A second independent mismatch compounds gap 1: the decision-capture queue is also read from the stale root.** `autoRecordDecisions` loads `capture-core.mjs` from `join(projectDir, '.skilled', ...)` and calls `pendingRecords(projectDir, sessionId)` with the same env-first directory. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts:228] A worktree session that queued answers wrote them under the worktree, so the main-checkout read finds `pending.length === 0` and returns `nothing_pending` before the bound-packet guard is even reached. Fixing only the gate-state anchor would still leave this silent early exit.",
+      "addedAtIteration": 1,
+      "sources": [
+        "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:133-148",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:72",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:939-1110",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1680",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1891-1912",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1956-1995",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts:174-200",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts:208-292",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts:870-884",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-enforce.mjs:30",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-classify.mjs:19",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/workspace/repo-root.mjs:1-14"
+      ],
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "finding-1-5-gap-7-root-cause-is-a-literal-separator-test-in-the-one-shared-containment-predi",
+      "text": "**Gap 7 root cause is a literal separator test in the one shared containment predicate.** `isPathWithin` returns `candidateAbsolute === parentAbsolute || candidateAbsolute.startsWith(\\`${parentAbsolute}/\\`)`, so a Windows candidate never matches its parent. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1891] Its six call sites are the packet-child check, the specs-root check, the three-way packet/spec containment check, and the two exemption checks. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1680] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1972]",
+      "addedAtIteration": 1,
+      "sources": [
+        "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:133-148",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:72",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:939-1110",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1680",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1891-1912",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1956-1995",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts:174-200",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts:208-292",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts:870-884",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-enforce.mjs:30",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-classify.mjs:19",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/workspace/repo-root.mjs:1-14"
+      ],
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "finding-1-6-gap-7-is-wider-than-ispathwithin-isexempttargetpath-carries-eight-more-posix-ass",
+      "text": "**Gap 7 is wider than `isPathWithin`: `isExemptTargetPath` carries eight more POSIX assumptions in one function.** The absolute-path test is `filePath.startsWith('/')`, the trailing-separator strip is `replace(/\\/+$/, '')`, the project-relative slice is `absolute.slice(projectDirReal.length + 1)`, and the exemption comparisons are literal `'specs/'`, `'.git/'`, `'node_modules/'`, `'/dist/'` strings, plus a `split('/')` on the runtime-state path. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1960] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1963] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1974] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1988] A Windows port touches all of them, and patching only the predicate named in the limitation would leave every exemption misclassified.",
+      "addedAtIteration": 1,
+      "sources": [
+        "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:133-148",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:72",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:939-1110",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1680",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1891-1912",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1956-1995",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts:174-200",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts:208-292",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts:870-884",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-enforce.mjs:30",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-classify.mjs:19",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/workspace/repo-root.mjs:1-14"
+      ],
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "finding-1-7-one-posix-assumption-lives-outside-the-core-in-the-auto-record-guard-the-bound-p",
+      "text": "**One POSIX assumption lives outside the core, in the auto-record guard.** The bound-path standing-in rule is gated on `boundPath?.includes('/')`, so a Windows bound path never qualifies as a candidate and the real-path comparison is skipped. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts:193] [INFERENCE: this is the same defect class as finding 6, and a fix that only converts `isPathWithin` would leave the auto-record path Windows-broken in a second place]",
+      "addedAtIteration": 1,
+      "sources": [
+        "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:133-148",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:72",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:939-1110",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1680",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1891-1912",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1956-1995",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts:174-200",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts:208-292",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts:870-884",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-enforce.mjs:30",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-classify.mjs:19",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/workspace/repo-root.mjs:1-14"
+      ],
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "finding-2-1-gap-2-root-cause-and-fix-the-shared-core-gates-linked-worktree-detection-behind-",
+      "text": "**Gap 2 root cause and fix:** the shared core gates linked-worktree detection behind the generic `undelivered` question marker, while the DSH, OpenCode, Vibe, and headless Pi classify adapters persist that same marker when they send a deferral; the first mutation therefore skips `detectCandidatePacket()` even though no human question was delivered [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2524-2526] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-classify.mjs:91-97] [SOURCE: .opencode/plugins/system-spec-gate.js:249-258] [SOURCE: .vibe/plugins/repo-guards/spec-gate-classify.mjs:70-78] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-classify.ts:49-67] [SOURCE: specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:139]. Proper fix: separate “deferral delivered” from “mutation question delivered” and track the one-time detection attempt independently, so the first eligible mutation still checks the candidate while an unsuccessful check does not replay the deferral or question. Blast radius includes the shared core's persisted gate-state markers, detection/enforcement flow, the four deferral adapters and their tests; other adapters share the core and need regression coverage. Proving test: in a linked-worktree fixture, classify through each no-dialog adapter so it records the deferral, then assert the first eligible Write auto-binds a valid changed packet; add the no-candidate case to assert the deferral is not duplicated, and retain dialog-runtime detection coverage. Existing core coverage confirms the current no-deferral path [SOURCE: .skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs:3549-3596]. Value/risk: high value, moderate cross-runtime state risk; final rank pending comparison with all gaps.",
+      "addedAtIteration": 2,
+      "sources": [
+        "`.skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:427-460,2524-2558`",
+        "`.skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-classify.mjs:74-97`",
+        "`.opencode/plugins/system-spec-gate.js:238-258`",
+        "`.vibe/plugins/repo-guards/spec-gate-classify.mjs:70-78`",
+        "`.skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-classify.ts:42-67`",
+        "`.skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs:3549-3596`",
+        "`specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:139`",
+        "`.skilled/skills/system-deep-loop/deep-research/assets/runtime-capabilities.json`",
+        "`.skilled/skills/system-deep-loop/deep-research/scripts/runtime-capabilities.cjs`"
+      ],
+      "_lineages": [
+        "luna"
+      ]
+    },
+    {
+      "id": "finding-2-1-gap-2-root-cause-is-one-boolean-doing-two-jobs-undelivered-gates-detection-detec",
+      "text": "**Gap 2 root cause is one boolean doing two jobs: `undelivered` gates detection.** Detection runs only inside `if (tool !== 'bash' && undelivered)`, where `undelivered = !gate3DeliveryMarker(state) || gate3EmissionAlwaysOn(environment)`. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2524] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2525] The delivery marker exists to stop a text notice repeating, not to describe whether detection is safe, so any runtime forced to relay text loses detection permanently.",
+      "addedAtIteration": 2,
+      "sources": [
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:427-451",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:452-475",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:499-546",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:524-570",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2524-2571",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2641-2665",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/question-tool-answers.mjs:70-248",
+        ".skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-classify.mjs:91-96",
+        ".skilled/skills/system-spec-kit/runtime/hooks/opencode/system-spec-gate.js:240-260",
+        ".skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-classify.ts:49-67",
+        ".skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-enforce.ts:156-160",
+        ".skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-classify.mjs:19-24",
+        ".skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-enforce.mjs:30-52",
+        ".skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-prebind.mjs:70-96",
+        ".skilled/skills/system-spec-kit/runtime/hooks/vibe/completion-evidence-post-agent.cjs",
+        "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:139"
+      ],
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "finding-2-2-exactly-three-adapters-relay-a-deferral-and-each-must-set-the-marker-to-avoid-re",
+      "text": "**Exactly three adapters relay a deferral, and each must set the marker to avoid repeating it.** DSH records channel `classify-deferral`, OpenCode records `system-deferral`, and Pi records `classify-deferral` only when `!ctx.hasUI`. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-classify.mjs:96] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/opencode/system-spec-gate.js:257] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-classify.ts:49] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-classify.ts:66] Pi's `!ctx.hasUI` condition is the code fact behind the limitation's \"Pi with a dialog\" exception.",
+      "addedAtIteration": 2,
+      "sources": [
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:427-451",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:452-475",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:499-546",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:524-570",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2524-2571",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2641-2665",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/question-tool-answers.mjs:70-248",
+        ".skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-classify.mjs:91-96",
+        ".skilled/skills/system-spec-kit/runtime/hooks/opencode/system-spec-gate.js:240-260",
+        ".skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-classify.ts:49-67",
+        ".skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-enforce.ts:156-160",
+        ".skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-classify.mjs:19-24",
+        ".skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-enforce.mjs:30-52",
+        ".skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-prebind.mjs:70-96",
+        ".skilled/skills/system-spec-kit/runtime/hooks/vibe/completion-evidence-post-agent.cjs",
+        "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:139"
+      ],
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "finding-2-3-the-exclusion-is-wider-than-the-recorded-limitation-says-the-core-s-own-mutation",
+      "text": "**The exclusion is wider than the recorded limitation says: the core's own mutation-time advisory sets the same marker.** `runEnforceGate` returns an `observe()` that calls `recordGate3NoticeDelivered` with channel `mutation`, and every adapter calls it once its envelope is on the wire. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2648] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-enforce.mjs:45] So detection is also unavailable in Claude, Codex, Cursor, Devin and dialog-Pi after the first advisory, which the limitation does not state. [INFERENCE: the limitation describes the deferral path and missed the mutation path, which reaches the same flag by a different door]",
+      "addedAtIteration": 2,
+      "sources": [
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:427-451",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:452-475",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:499-546",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:524-570",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2524-2571",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2641-2665",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/question-tool-answers.mjs:70-248",
+        ".skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-classify.mjs:91-96",
+        ".skilled/skills/system-spec-kit/runtime/hooks/opencode/system-spec-gate.js:240-260",
+        ".skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-classify.ts:49-67",
+        ".skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-enforce.ts:156-160",
+        ".skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-classify.mjs:19-24",
+        ".skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-enforce.mjs:30-52",
+        ".skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-prebind.mjs:70-96",
+        ".skilled/skills/system-spec-kit/runtime/hooks/vibe/completion-evidence-post-agent.cjs",
+        "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:139"
+      ],
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "finding-2-4-detection-is-worktree-only-so-the-main-checkout-never-auto-binds-in-any-runtime-",
+      "text": "**Detection is worktree-only, so the main checkout never auto-binds in any runtime.** The candidate is computed as `isLinkedWorktree(dir) ? detectCandidatePacket(dir) : null`, which means a session in the primary working tree has no detection path at all. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2526] That is a second, independent constraint on gap 2 and it is not mentioned in the recorded limitation.",
+      "addedAtIteration": 2,
+      "sources": [
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:427-451",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:452-475",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:499-546",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:524-570",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2524-2571",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2641-2665",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/question-tool-answers.mjs:70-248",
+        ".skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-classify.mjs:91-96",
+        ".skilled/skills/system-spec-kit/runtime/hooks/opencode/system-spec-gate.js:240-260",
+        ".skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-classify.ts:49-67",
+        ".skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-enforce.ts:156-160",
+        ".skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-classify.mjs:19-24",
+        ".skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-enforce.mjs:30-52",
+        ".skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-prebind.mjs:70-96",
+        ".skilled/skills/system-spec-kit/runtime/hooks/vibe/completion-evidence-post-agent.cjs",
+        "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:139"
+      ],
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "finding-2-5-detection-already-has-its-own-freshness-guard-which-makes-the-delivery-flag-remo",
+      "text": "**Detection already has its own freshness guard, which makes the delivery flag removable rather than load-bearing.** The candidate is accepted only when the packet's `spec.md` mtime is older than `state.askedAtMs`, and only after two containment checks plus `acceptPriorAnswerBinding`. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2528] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2537] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2544] The proper fix is therefore to delete the `undelivered` conjunct from the detection condition, not to add a second flag beside it.",
+      "addedAtIteration": 2,
+      "sources": [
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:427-451",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:452-475",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:499-546",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:524-570",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2524-2571",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2641-2665",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/question-tool-answers.mjs:70-248",
+        ".skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-classify.mjs:91-96",
+        ".skilled/skills/system-spec-kit/runtime/hooks/opencode/system-spec-gate.js:240-260",
+        ".skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-classify.ts:49-67",
+        ".skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-enforce.ts:156-160",
+        ".skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-classify.mjs:19-24",
+        ".skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-enforce.mjs:30-52",
+        ".skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-prebind.mjs:70-96",
+        ".skilled/skills/system-spec-kit/runtime/hooks/vibe/completion-evidence-post-agent.cjs",
+        "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:139"
+      ],
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "finding-2-6-gap-5-root-cause-is-a-missing-adapter-not-a-failing-one-question-tool-answers-mj",
+      "text": "**Gap 5 root cause is a missing adapter, not a failing one: `question-tool-answers.mjs` ships seven runtime readers and none for Cursor.** The file carries readers for Claude `AskUserQuestion`, Codex `request_user_input`, Devin `ask_user_question`, OpenCode `question`, Pi `ask_user_question` and `question`, DSH `ask_user_question`, and Vibe `ask_user_question`. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/question-tool-answers.mjs:74] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/question-tool-answers.mjs:205] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/question-tool-answers.mjs:218] There is no Cursor function in the file, so even a Cursor answer that reached a hook could not be turned into a question/answer pair.",
+      "addedAtIteration": 2,
+      "sources": [
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:427-451",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:452-475",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:499-546",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:524-570",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2524-2571",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2641-2665",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/question-tool-answers.mjs:70-248",
+        ".skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-classify.mjs:91-96",
+        ".skilled/skills/system-spec-kit/runtime/hooks/opencode/system-spec-gate.js:240-260",
+        ".skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-classify.ts:49-67",
+        ".skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-enforce.ts:156-160",
+        ".skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-classify.mjs:19-24",
+        ".skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-enforce.mjs:30-52",
+        ".skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-prebind.mjs:70-96",
+        ".skilled/skills/system-spec-kit/runtime/hooks/vibe/completion-evidence-post-agent.cjs",
+        "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:139"
+      ],
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "finding-2-7-cursor-s-two-adapters-between-them-expose-no-answer-channel-the-classify-hook-de",
+      "text": "**Cursor's two adapters between them expose no answer channel.** The classify hook deliberately emits no question and records no delivery, delegating delivery to the first mutation. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-classify.mjs:22] The enforce hook speaks only the permission envelope: `permission: deny` with `user_message` and `agent_message`, or `permission: allow` with `agent_message`. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-enforce.mjs:37] The prebind hook is the only confirmed state-establishment point and it reads `SYSTEM_SPEC_FOLDER` or `SYSTEM_SPEC_GATE_ENFORCE`, never an answer. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-prebind.mjs:76] A typed prompt is therefore the only answer surface Cursor has.",
+      "addedAtIteration": 2,
+      "sources": [
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:427-451",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:452-475",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:499-546",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:524-570",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2524-2571",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2641-2665",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/question-tool-answers.mjs:70-248",
+        ".skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-classify.mjs:91-96",
+        ".skilled/skills/system-spec-kit/runtime/hooks/opencode/system-spec-gate.js:240-260",
+        ".skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-classify.ts:49-67",
+        ".skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-enforce.ts:156-160",
+        ".skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-classify.mjs:19-24",
+        ".skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-enforce.mjs:30-52",
+        ".skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-prebind.mjs:70-96",
+        ".skilled/skills/system-spec-kit/runtime/hooks/vibe/completion-evidence-post-agent.cjs",
+        "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:139"
+      ],
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "finding-2-8-contradictory-evidence-the-vibe-clause-of-gap-2-cannot-be-confirmed-in-this-chec",
+      "text": "**Contradictory evidence: the Vibe clause of gap 2 cannot be confirmed in this checkout.** `runtime/hooks/vibe/` holds only `completion-evidence-post-agent.cjs`, and no Vibe spec-gate adapter registers the deferral marker, so the limitation's claim that Vibe records a deferral as the delivered notice has no code behind it here. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/vibe/completion-evidence-post-agent.cjs] [INFERENCE: either the Vibe gate hook lives outside this checkout or the limitation's Vibe clause is stale; the recorded sentence and the tree disagree, and this iteration cannot decide which]",
+      "addedAtIteration": 2,
+      "sources": [
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:427-451",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:452-475",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:499-546",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:524-570",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2524-2571",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2641-2665",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/question-tool-answers.mjs:70-248",
+        ".skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-classify.mjs:91-96",
+        ".skilled/skills/system-spec-kit/runtime/hooks/opencode/system-spec-gate.js:240-260",
+        ".skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-classify.ts:49-67",
+        ".skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-enforce.ts:156-160",
+        ".skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-classify.mjs:19-24",
+        ".skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-enforce.mjs:30-52",
+        ".skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-prebind.mjs:70-96",
+        ".skilled/skills/system-spec-kit/runtime/hooks/vibe/completion-evidence-post-agent.cjs",
+        "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:139"
+      ],
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "finding-2-9-the-binding-path-clears-the-marker-which-is-the-exact-asymmetry-the-limitation-r",
+      "text": "**The binding path clears the marker, which is the exact asymmetry the limitation reports.** `bindGate3Answer` writes a fresh `{status: 'satisfied', ...}` object with no delivery marker, whereas the deferral writer merges one in. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:525] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:452] A dialog-answered session therefore keeps detection available while a deferred session cannot get it back.",
+      "addedAtIteration": 2,
+      "sources": [
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:427-451",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:452-475",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:499-546",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:524-570",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2524-2571",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2641-2665",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/question-tool-answers.mjs:70-248",
+        ".skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-classify.mjs:91-96",
+        ".skilled/skills/system-spec-kit/runtime/hooks/opencode/system-spec-gate.js:240-260",
+        ".skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-classify.ts:49-67",
+        ".skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-enforce.ts:156-160",
+        ".skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-classify.mjs:19-24",
+        ".skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-enforce.mjs:30-52",
+        ".skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-prebind.mjs:70-96",
+        ".skilled/skills/system-spec-kit/runtime/hooks/vibe/completion-evidence-post-agent.cjs",
+        "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:139"
+      ],
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "finding-3-1-gap-3-root-cause-and-fix-the-trigger-turn-branch-extracts-the-first-spec-path-an",
+      "text": "**Gap 3 root cause and fix:** the trigger-turn branch extracts the first spec path and binds when it resolves and the prompt names at most one distinct folder; it does not check whether that path is assigned as the destination for the current work, so a review report that mentions exactly one existing packet satisfies the same checks [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2291-2308] [SOURCE: specs/hooks-plugins-extensions/spec-gate/003-quoted-path-self-binding/implementation-summary.md:65,127]. Proper fix: require positive placement intent that links the current task to the candidate folder, while retaining path validation and distinct-folder counting; a reference-only prompt must leave the gate open. Blast radius is shared `classifyIntent()` and every runtime classify adapter. Proving test: a mutation prompt quoting one real packet only in a reviewer report stays open, while an otherwise equivalent explicit “use this packet for the change” prompt binds; preserve the current explicit self-binding and multiple-folder controls [SOURCE: .skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs:1841-1865,1903-1915,1921-1939]. Value/risk: high value, low-to-moderate risk; final rank pending comparison.",
+      "addedAtIteration": 3,
+      "sources": [
+        "`.skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:548-612,2291-2308`",
+        "`.skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs:1841-1865,1903-1915,1921-1939,3377-3394,3416-3424`",
+        "`specs/hooks-plugins-extensions/spec-gate/003-quoted-path-self-binding/implementation-summary.md:61-65,127-128`",
+        "`specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:90`",
+        "`.skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/question-tool-answers.mjs:238`",
+        "`.skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-answer.mjs:10-24`",
+        "`.skilled/skills/system-spec-kit/runtime/hooks/codex/spec-gate-answer.mjs:11-26`",
+        "`.skilled/skills/system-spec-kit/runtime/hooks/devin/spec-gate-answer.mjs:10-29`",
+        "`.skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-enforce.mjs:118-123`",
+        "`.skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-enforce.ts:122`",
+        "`.opencode/plugins/system-spec-gate.js:321`",
+        "`.vibe/plugins/repo-guards/spec-gate-answer.mjs:46`",
+        "`.skilled/skills/system-deep-loop/runtime/scripts/convergence.cjs:2195-2216`"
+      ],
+      "_lineages": [
+        "luna"
+      ]
+    },
+    {
+      "id": "finding-3-1-gap-3-root-cause-the-trigger-turn-self-binding-accepts-on-cardinality-not-on-int",
+      "text": "**Gap 3 root cause: the trigger-turn self-binding accepts on cardinality, not on intent.** The branch binds when `candidatePath && countFolderReferences(prompt, dir) <= 1`, so a prompt naming exactly one existing folder binds whether or not the prompt is choosing it. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2299] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2300]",
+      "addedAtIteration": 3,
+      "sources": [
+        "specs/hooks-plugins-extensions/spec-gate/003-quoted-path-self-binding/implementation-summary.md:124-129",
+        "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:147",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:155-166",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:548-557",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:574-635",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1395-1443",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1511-1570",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2291-2320",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-answer.mjs:24",
+        ".skilled/skills/system-spec-kit/runtime/hooks/codex/spec-gate-answer.mjs:26",
+        ".skilled/skills/system-spec-kit/runtime/hooks/devin/spec-gate-answer.mjs:29",
+        ".skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-enforce.mjs:119"
+      ],
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "finding-3-2-a-review-report-is-indistinguishable-from-a-choice-at-that-test-because-the-coun",
+      "text": "**A review report is indistinguishable from a choice at that test, because the count only counts folders that exist.** `countFolderReferences` adds one for the deduplicated quoted paths plus one per bare token that `acceptPriorAnswerBinding` resolves and that exists on disk, so a report about a live packet always yields exactly one. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1559] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1567]",
+      "addedAtIteration": 3,
+      "sources": [
+        "specs/hooks-plugins-extensions/spec-gate/003-quoted-path-self-binding/implementation-summary.md:124-129",
+        "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:147",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:155-166",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:548-557",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:574-635",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1395-1443",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1511-1570",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2291-2320",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-answer.mjs:24",
+        ".skilled/skills/system-spec-kit/runtime/hooks/codex/spec-gate-answer.mjs:26",
+        ".skilled/skills/system-spec-kit/runtime/hooks/devin/spec-gate-answer.mjs:29",
+        ".skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-enforce.mjs:119"
+      ],
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "finding-3-2-gap-4-root-cause-and-fix-spec-question-text-regex-accepts-any-question-containin",
+      "text": "**Gap 4 root cause and fix:** `SPEC_QUESTION_TEXT_REGEX` accepts any question containing terms such as “spec folder,” “packet,” “Gate 3,” or “documentation,” then `bindQuestionToolAnswer()` accepts a menu-shaped answer with one valid path. Thus “Which spec folder should I validate?” passes the broad topic regex even though it asks which folder to operate on, not where current work belongs [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:548-584,596-612]. The existing test rejects “Which logo color?” but accepts “Which spec folder?” and does not cover the validation wording [SOURCE: .skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs:3377-3394,3416-3424]. Proper fix: classify question intent as a destination choice, using both the question and its header, and bind only when that intent is present; do not solve this with a denylist of verbs such as “validate.” Blast radius is the shared answer binder and question-tool readers for Claude, Codex, Devin, DSH, OpenCode, Pi, and Vibe. Proving test: reject the exact validation question and leave state unchanged, while accepting the real Gate 3 destination question including the header-only “Spec folder” case. Value/risk: high value, moderate compatibility risk across answer-tool adapters; final rank pending comparison.",
+      "addedAtIteration": 3,
+      "sources": [
+        "`.skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:548-612,2291-2308`",
+        "`.skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs:1841-1865,1903-1915,1921-1939,3377-3394,3416-3424`",
+        "`specs/hooks-plugins-extensions/spec-gate/003-quoted-path-self-binding/implementation-summary.md:61-65,127-128`",
+        "`specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:90`",
+        "`.skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/question-tool-answers.mjs:238`",
+        "`.skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-answer.mjs:10-24`",
+        "`.skilled/skills/system-spec-kit/runtime/hooks/codex/spec-gate-answer.mjs:11-26`",
+        "`.skilled/skills/system-spec-kit/runtime/hooks/devin/spec-gate-answer.mjs:10-29`",
+        "`.skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-enforce.mjs:118-123`",
+        "`.skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-enforce.ts:122`",
+        "`.opencode/plugins/system-spec-gate.js:321`",
+        "`.vibe/plugins/repo-guards/spec-gate-answer.mjs:46`",
+        "`.skilled/skills/system-deep-loop/runtime/scripts/convergence.cjs:2195-2216`"
+      ],
+      "_lineages": [
+        "luna"
+      ]
+    },
+    {
+      "id": "finding-3-3-the-intent-test-gap-3-needs-already-exists-in-the-same-file-and-the-trigger-path",
+      "text": "**The intent test gap 3 needs already exists in the same file and the trigger path does not call it.** `extractTypedRebindPath` rejects a text containing a question mark, requires exactly one spec path, and then requires the leftover words to match an answer shape such as `use specs/...` or `option b specs/...`. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1431] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1436] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1421] The trigger branch instead calls `extractSpecFolderCandidate`, which returns the first path-like match with no shape test at all. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1511]",
+      "addedAtIteration": 3,
+      "sources": [
+        "specs/hooks-plugins-extensions/spec-gate/003-quoted-path-self-binding/implementation-summary.md:124-129",
+        "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:147",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:155-166",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:548-557",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:574-635",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1395-1443",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1511-1570",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2291-2320",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-answer.mjs:24",
+        ".skilled/skills/system-spec-kit/runtime/hooks/codex/spec-gate-answer.mjs:26",
+        ".skilled/skills/system-spec-kit/runtime/hooks/devin/spec-gate-answer.mjs:29",
+        ".skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-enforce.mjs:119"
+      ],
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "finding-3-4-so-gap-3-s-proper-fix-is-reuse-not-new-logic-gate-the-trigger-turn-candidate-on-",
+      "text": "**So gap 3's proper fix is reuse, not new logic: gate the trigger-turn candidate on the typed-rebind shape.** Passing the prompt through `extractTypedRebindPath` keeps `countFolderReferences <= 1` as the ambiguity check and adds the missing \"is this a choice\" check, which is what makes a review report stop binding. [INFERENCE: the two tests are complementary, one rejects ambiguity and the other rejects mention, and only the second is absent from the trigger path]",
+      "addedAtIteration": 3,
+      "sources": [
+        "specs/hooks-plugins-extensions/spec-gate/003-quoted-path-self-binding/implementation-summary.md:124-129",
+        "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:147",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:155-166",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:548-557",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:574-635",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1395-1443",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1511-1570",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2291-2320",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-answer.mjs:24",
+        ".skilled/skills/system-spec-kit/runtime/hooks/codex/spec-gate-answer.mjs:26",
+        ".skilled/skills/system-spec-kit/runtime/hooks/devin/spec-gate-answer.mjs:29",
+        ".skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-enforce.mjs:119"
+      ],
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "finding-3-5-gap-4-root-cause-the-question-intent-test-is-keyword-presence-bindquestiontoolan",
+      "text": "**Gap 4 root cause: the question-intent test is keyword presence.** `bindQuestionToolAnswer` rejects only when `!SPEC_QUESTION_TEXT_REGEX.test(questionText)`, and that regex matches any text containing `spec folder`, `packet`, `gate-3`, or `document`. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:550] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:584] \"Which spec folder should I validate?\" therefore passes, exactly as the limitation says.",
+      "addedAtIteration": 3,
+      "sources": [
+        "specs/hooks-plugins-extensions/spec-gate/003-quoted-path-self-binding/implementation-summary.md:124-129",
+        "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:147",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:155-166",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:548-557",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:574-635",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1395-1443",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1511-1570",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2291-2320",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-answer.mjs:24",
+        ".skilled/skills/system-spec-kit/runtime/hooks/codex/spec-gate-answer.mjs:26",
+        ".skilled/skills/system-spec-kit/runtime/hooks/devin/spec-gate-answer.mjs:29",
+        ".skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-enforce.mjs:119"
+      ],
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "finding-3-6-the-stated-intent-of-that-regex-and-its-behaviour-disagree-in-the-file-s-own-com",
+      "text": "**The stated intent of that regex and its behaviour disagree in the file's own comment.** The comment says the regex exists \"so that an answer to any other question is never read as a spec-folder choice\", while the pattern matches a question that merely mentions the folder. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:548] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:549]",
+      "addedAtIteration": 3,
+      "sources": [
+        "specs/hooks-plugins-extensions/spec-gate/003-quoted-path-self-binding/implementation-summary.md:124-129",
+        "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:147",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:155-166",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:548-557",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:574-635",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1395-1443",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1511-1570",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2291-2320",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-answer.mjs:24",
+        ".skilled/skills/system-spec-kit/runtime/hooks/codex/spec-gate-answer.mjs:26",
+        ".skilled/skills/system-spec-kit/runtime/hooks/devin/spec-gate-answer.mjs:29",
+        ".skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-enforce.mjs:119"
+      ],
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "finding-3-7-gap-4-s-second-half-the-answer-test-is-shape-only-and-never-compares-against-the",
+      "text": "**Gap 4's second half: the answer test is shape only and never compares against the gate's own choices.** Acceptance requires `QUESTION_TOOL_PATH_LABEL_REGEX` to see an A-to-C label and one spec path, or a typed-rebind shape, but the gate ships four canonical choice strings whose label text would be a positive test. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:554] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:608] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:155] A menu that answers \"Which folder should I validate?\" with `A) specs/x` names the folder but quotes none of those four labels, so a label comparison would reject it where the current shape test accepts.",
+      "addedAtIteration": 3,
+      "sources": [
+        "specs/hooks-plugins-extensions/spec-gate/003-quoted-path-self-binding/implementation-summary.md:124-129",
+        "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:147",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:155-166",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:548-557",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:574-635",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1395-1443",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1511-1570",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2291-2320",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-answer.mjs:24",
+        ".skilled/skills/system-spec-kit/runtime/hooks/codex/spec-gate-answer.mjs:26",
+        ".skilled/skills/system-spec-kit/runtime/hooks/devin/spec-gate-answer.mjs:29",
+        ".skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-enforce.mjs:119"
+      ],
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "finding-3-8-both-gaps-are-one-defect-class-and-both-fixes-are-already-present-as-unused-help",
+      "text": "**Both gaps are one defect class, and both fixes are already present as unused helpers.** Gap 3 infers intent from path count and gap 4 infers it from keyword presence, while the file already holds the answer-shape regex (finding 3) and the canonical choice labels (finding 7). [INFERENCE: this makes gaps 3 and 4 the cheapest pair in the set to fix properly, because the proper fix reuses a tested artifact in both cases rather than introducing a heuristic]",
+      "addedAtIteration": 3,
+      "sources": [
+        "specs/hooks-plugins-extensions/spec-gate/003-quoted-path-self-binding/implementation-summary.md:124-129",
+        "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:147",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:155-166",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:548-557",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:574-635",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1395-1443",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1511-1570",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2291-2320",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-answer.mjs:24",
+        ".skilled/skills/system-spec-kit/runtime/hooks/codex/spec-gate-answer.mjs:26",
+        ".skilled/skills/system-spec-kit/runtime/hooks/devin/spec-gate-answer.mjs:29",
+        ".skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-enforce.mjs:119"
+      ],
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "finding-3-9-blast-radius-differs-sharply-between-the-two-even-though-the-defect-class-matche",
+      "text": "**Blast radius differs sharply between the two even though the defect class matches.** Gap 3's fix touches one call site in the classify path, while gap 4's fix touches a binder that seven answer adapters import: claude, codex, devin, dsh, pi, opencode and vibe each ship a `spec-gate-answer` module that calls it. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-answer.mjs:24] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/codex/spec-gate-answer.mjs:26] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/devin/spec-gate-answer.mjs:29] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-enforce.mjs:119] A stricter label test that rejects one adapter's real menu wording would silently stop binding in that runtime, so gap 4 needs a per-runtime fixture before the test tightens.",
+      "addedAtIteration": 3,
+      "sources": [
+        "specs/hooks-plugins-extensions/spec-gate/003-quoted-path-self-binding/implementation-summary.md:124-129",
+        "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:147",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:155-166",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:548-557",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:574-635",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1395-1443",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1511-1570",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2291-2320",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-answer.mjs:24",
+        ".skilled/skills/system-spec-kit/runtime/hooks/codex/spec-gate-answer.mjs:26",
+        ".skilled/skills/system-spec-kit/runtime/hooks/devin/spec-gate-answer.mjs:29",
+        ".skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-enforce.mjs:119"
+      ],
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "finding-4-1-gap-5-cursor-has-no-question-answer-adapter-branch-cursor-hooks-json-already-reg",
+      "text": "**Gap 5 — Cursor has no question-answer adapter branch.** `.cursor/hooks.json` already registers `postToolUse`, but `cursor/post-tool-use.mjs` handles only `Write` and `Shell` before approving every other tool; the Cursor classifier sends only the prompt to `runClassifyGate`. The shared question-answer reader has no Cursor reader, while its existing runtime readers feed `bindQuestionToolAnswers`. This confirms the local omission. It does not confirm whether Cursor emits a question-tool result to `postToolUse`: the public hook contract documents a generic `tool_output`, while the prior probe recorded no observed question answer. Proper fix: capture a redacted Cursor question-tool event fixture first; if that event reaches `postToolUse`, add a Cursor-specific payload reader and route its normalized question/answer pair through the shared binder. If the event is not delivered, no hook-side answer-capture fix is supported and typed replies remain the available path. Blast radius: Cursor's post-tool adapter and its tests, with the shared answer reader/binder touched only if a real payload is observed. Proving test: replay the captured event and assert a valid placement answer binds, while a non-question tool and a result without an answer leave state unchanged. **Rank pending final comparison.** [SOURCE: .cursor/hooks.json:110-124] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/cursor/post-tool-use.mjs:103-149] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-classify.mjs:16-24] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/question-tool-answers.mjs:73-87,157-247] [SOURCE: specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:144] [SOURCE: https://cursor.com/docs/agent/hooks]",
+      "addedAtIteration": 4,
+      "sources": [
+        "`.cursor/hooks.json:110-124`",
+        "`.skilled/skills/system-spec-kit/runtime/hooks/cursor/post-tool-use.mjs:103-149`",
+        "`.skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-classify.mjs:16-24`",
+        "`.skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/question-tool-answers.mjs:73-87,157-247`",
+        "`.skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:897-929,2206-2217`",
+        "`.skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs:2025-2116`",
+        "`.skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-classify.mjs:74-89`",
+        "`.skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-classify.ts:22-29`",
+        "`specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:144`",
+        "`https://cursor.com/docs/agent/hooks`"
+      ],
+      "_lineages": [
+        "luna"
+      ]
+    },
+    {
+      "id": "finding-4-1-gap-6-root-cause-the-filter-is-one-literal-wrapper-name-and-the-function-refuses",
+      "text": "**Gap 6 root cause: the filter is one literal wrapper name, and the function refuses to run without that literal.** `AGENT_REPORT_BLOCK_REGEX` hard-codes `<task-notification>` in both its open and close branches. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:917] `operatorTextOf` returns the prompt unchanged unless it literally contains that substring, so a renamed wrapper is not partially filtered, it is not filtered at all. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:928]",
+      "addedAtIteration": 4,
+      "sources": [
+        "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/implementation-summary.md:124-130",
+        "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:146",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:897-907",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:909-930",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2206-2216",
+        ".skilled/skills/system-spec-kit/runtime/cli/tests/hook-registration-sync.vitest.ts:135-143",
+        ".skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/hook-registry.json",
+        ".skilled/skills/system-skilled-advisor/runtime/tests/hooks/settings-driven-invocation-parity.vitest.ts:102-107",
+        ".skilled/skills/system-skilled-advisor/runtime/tests/hooks/settings-driven-invocation-parity.vitest.ts:162-166",
+        ".claude/settings.json"
+      ],
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "finding-4-2-gap-6-report-filtering-depends-on-one-literal-wrapper-in-shared-policy-operatort",
+      "text": "**Gap 6 — report filtering depends on one literal wrapper in shared policy.** `operatorTextOf()` returns prompts unchanged unless they contain `<task-notification>`, then removes only blocks matching that tag; `runClassifyGate()` calls it for all classify requests. A renamed Claude wrapper therefore reaches classification, while the DSH and Pi adapters' history sanitizer only selects the latest user text and strips advisor/history layers. The current report tests construct only the exact `<task-notification>` wrapper. Proper fix: make each runtime adapter pass normalized operator-authored text or explicit prompt-source metadata into the shared core. Parse Claude report provenance at its adapter boundary with fixtures for old and renamed host wrappers; preserve structured role/source information in adapters that provide it. Keep the shared core responsible for the Gate 3 decision, not runtime-specific wrapper names. Blast radius: the shared classify request contract plus Claude, Codex, Cursor, Devin, DSH, Pi, OpenCode, and Vibe classify callers; DSH/Pi history sanitization needs compatibility coverage. Proving test: old and renamed Claude report-only payloads leave state unchanged, mixed operator text still classifies, and structured DSH/Pi inputs retain only the actual operator turn. **Rank pending final comparison.** [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:897-929,2206-2217] [SOURCE: .skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs:2025-2116] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-classify.mjs:74-89] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-classify.ts:22-29]",
+      "addedAtIteration": 4,
+      "sources": [
+        "`.cursor/hooks.json:110-124`",
+        "`.skilled/skills/system-spec-kit/runtime/hooks/cursor/post-tool-use.mjs:103-149`",
+        "`.skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-classify.mjs:16-24`",
+        "`.skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/question-tool-answers.mjs:73-87,157-247`",
+        "`.skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:897-929,2206-2217`",
+        "`.skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs:2025-2116`",
+        "`.skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-classify.mjs:74-89`",
+        "`.skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-classify.ts:22-29`",
+        "`specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:144`",
+        "`https://cursor.com/docs/agent/hooks`"
+      ],
+      "_lineages": [
+        "luna"
+      ]
+    },
+    {
+      "id": "finding-4-2-that-one-literal-is-the-single-gate-in-front-of-every-prompt-driven-decision-cla",
+      "text": "**That one literal is the single gate in front of every prompt-driven decision.** `classifyIntent` assigns `const prompt = operatorTextOf(safeRequest.prompt)` and every later branch reads that variable: the open decision, the folder-answer acceptance, the trigger-turn self-binding, and the report-only early return. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2207] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2215] A wrapper the regex does not know therefore reaches all four decisions unfiltered, not just the bind decision.",
+      "addedAtIteration": 4,
+      "sources": [
+        "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/implementation-summary.md:124-130",
+        "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:146",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:897-907",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:909-930",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2206-2216",
+        ".skilled/skills/system-spec-kit/runtime/cli/tests/hook-registration-sync.vitest.ts:135-143",
+        ".skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/hook-registry.json",
+        ".skilled/skills/system-skilled-advisor/runtime/tests/hooks/settings-driven-invocation-parity.vitest.ts:102-107",
+        ".skilled/skills/system-skilled-advisor/runtime/tests/hooks/settings-driven-invocation-parity.vitest.ts:162-166",
+        ".claude/settings.json"
+      ],
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "finding-4-3-the-filter-encodes-one-runtime-s-layout-and-cannot-branch-because-it-takes-no-ru",
+      "text": "**The filter encodes one runtime's layout and cannot branch, because it takes no runtime argument.** The comment states the rule assumes Claude writes each tag on a line of its own, and the signature is `operatorTextOf(text)`, so the function has no way to select a different wrapper for a different runtime. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:913] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:926] Covering other runtimes is therefore a signature change, not a regex change.",
+      "addedAtIteration": 4,
+      "sources": [
+        "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/implementation-summary.md:124-130",
+        "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:146",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:897-907",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:909-930",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2206-2216",
+        ".skilled/skills/system-spec-kit/runtime/cli/tests/hook-registration-sync.vitest.ts:135-143",
+        ".skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/hook-registry.json",
+        ".skilled/skills/system-skilled-advisor/runtime/tests/hooks/settings-driven-invocation-parity.vitest.ts:102-107",
+        ".skilled/skills/system-skilled-advisor/runtime/tests/hooks/settings-driven-invocation-parity.vitest.ts:162-166",
+        ".claude/settings.json"
+      ],
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "finding-4-4-the-blast-radius-of-gap-6-is-one-call-site-which-makes-it-cheap-to-fix-and-cheap",
+      "text": "**The blast radius of gap 6 is one call site, which makes it cheap to fix and cheap to test.** `operatorTextOf` is called only from `classifyIntent` and only re-exported for tests, so widening it to `(text, runtimeKey)` with a wrapper registry touches one production caller. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2207]",
+      "addedAtIteration": 4,
+      "sources": [
+        "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/implementation-summary.md:124-130",
+        "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:146",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:897-907",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:909-930",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2206-2216",
+        ".skilled/skills/system-spec-kit/runtime/cli/tests/hook-registration-sync.vitest.ts:135-143",
+        ".skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/hook-registry.json",
+        ".skilled/skills/system-skilled-advisor/runtime/tests/hooks/settings-driven-invocation-parity.vitest.ts:102-107",
+        ".skilled/skills/system-skilled-advisor/runtime/tests/hooks/settings-driven-invocation-parity.vitest.ts:162-166",
+        ".claude/settings.json"
+      ],
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "finding-4-5-prompt-shaping-is-split-across-two-functions-with-disjoint-assumptions-so-a-wrap",
+      "text": "**Prompt shaping is split across two functions with disjoint assumptions, so a wrapper-only fix would leave the other half in place.** `sanitizePromptForClassify` independently truncates at a `\\nDirectives:` marker and keeps only the text after the last `[user]` marker, and it is not called from the classify path that uses `operatorTextOf`. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:897] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:899] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:901] Any proper fix to prompt provenance has to decide which of the two is the sanitizer of record.",
+      "addedAtIteration": 4,
+      "sources": [
+        "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/implementation-summary.md:124-130",
+        "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:146",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:897-907",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:909-930",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2206-2216",
+        ".skilled/skills/system-spec-kit/runtime/cli/tests/hook-registration-sync.vitest.ts:135-143",
+        ".skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/hook-registry.json",
+        ".skilled/skills/system-skilled-advisor/runtime/tests/hooks/settings-driven-invocation-parity.vitest.ts:102-107",
+        ".skilled/skills/system-skilled-advisor/runtime/tests/hooks/settings-driven-invocation-parity.vitest.ts:162-166",
+        ".claude/settings.json"
+      ],
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "finding-4-6-gap-8-s-first-half-is-stale-as-recorded-the-assertion-pins-124-and-the-registry-",
+      "text": "**Gap 8's first half is stale as recorded: the assertion pins 124 and the registry counts 124.** The test computes `bindingCount` from `hook-registry.json` and asserts `toBe(124)`, not the 119 the limitation names. [SOURCE: .skilled/skills/system-spec-kit/runtime/cli/tests/hook-registration-sync.vitest.ts:142] [SOURCE: .skilled/skills/system-spec-kit/runtime/cli/tests/hook-registration-sync.vitest.ts:143] No test file in the runtime carries the number 119.",
+      "addedAtIteration": 4,
+      "sources": [
+        "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/implementation-summary.md:124-130",
+        "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:146",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:897-907",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:909-930",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2206-2216",
+        ".skilled/skills/system-spec-kit/runtime/cli/tests/hook-registration-sync.vitest.ts:135-143",
+        ".skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/hook-registry.json",
+        ".skilled/skills/system-skilled-advisor/runtime/tests/hooks/settings-driven-invocation-parity.vitest.ts:102-107",
+        ".skilled/skills/system-skilled-advisor/runtime/tests/hooks/settings-driven-invocation-parity.vitest.ts:162-166",
+        ".claude/settings.json"
+      ],
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "finding-4-7-running-the-same-expression-the-test-runs-yields-124-over-37-hooks-so-that-asser",
+      "text": "**Running the same expression the test runs yields 124, over 37 hooks, so that assertion's inputs currently agree.** [INFERENCE: the assertion holds at this revision, because it parses the same registry with the same expression; I did not execute the vitest run in this iteration]",
+      "addedAtIteration": 4,
+      "sources": [
+        "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/implementation-summary.md:124-130",
+        "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:146",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:897-907",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:909-930",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2206-2216",
+        ".skilled/skills/system-spec-kit/runtime/cli/tests/hook-registration-sync.vitest.ts:135-143",
+        ".skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/hook-registry.json",
+        ".skilled/skills/system-skilled-advisor/runtime/tests/hooks/settings-driven-invocation-parity.vitest.ts:102-107",
+        ".skilled/skills/system-skilled-advisor/runtime/tests/hooks/settings-driven-invocation-parity.vitest.ts:162-166",
+        ".claude/settings.json"
+      ],
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "finding-4-8-gap-8-s-second-half-is-stale-as-recorded-too-the-parity-test-expects-10-sessions",
+      "text": "**Gap 8's second half is stale as recorded too: the parity test expects 10 SessionStart entries and the committed settings carry 10.** The limitation says 9, while `EXPECTED_HOOK_COUNTS.SessionStart` is 10 and the assertion compares the matcher group's `hooks` array against that map. [SOURCE: .skilled/skills/system-skilled-advisor/runtime/tests/hooks/settings-driven-invocation-parity.vitest.ts:105] [SOURCE: .skilled/skills/system-skilled-advisor/runtime/tests/hooks/settings-driven-invocation-parity.vitest.ts:165] The committed `.claude/settings.json` holds one SessionStart matcher group with ten hook entries tuning the same portable wrapper.",
+      "addedAtIteration": 4,
+      "sources": [
+        "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/implementation-summary.md:124-130",
+        "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:146",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:897-907",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:909-930",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2206-2216",
+        ".skilled/skills/system-spec-kit/runtime/cli/tests/hook-registration-sync.vitest.ts:135-143",
+        ".skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/hook-registry.json",
+        ".skilled/skills/system-skilled-advisor/runtime/tests/hooks/settings-driven-invocation-parity.vitest.ts:102-107",
+        ".skilled/skills/system-skilled-advisor/runtime/tests/hooks/settings-driven-invocation-parity.vitest.ts:162-166",
+        ".claude/settings.json"
+      ],
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "finding-4-9-so-gap-8-is-not-an-open-defect-it-is-a-stale-record-plus-a-brittleness-pattern-b",
+      "text": "**So gap 8 is not an open defect; it is a stale record plus a brittleness pattern.** Both numbers are bare literals, which is why a record written against an older revision disagrees with them, and a pinned total fails whenever any unrelated feature adds a binding regardless of whether the rendered files are correct. [INFERENCE: gap 8 should rank last by value, because its user-visible risk is zero and its only remaining work is correcting the record and optionally deriving the count instead of pinning it]",
+      "addedAtIteration": 4,
+      "sources": [
+        "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/implementation-summary.md:124-130",
+        "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:146",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:897-907",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:909-930",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2206-2216",
+        ".skilled/skills/system-spec-kit/runtime/cli/tests/hook-registration-sync.vitest.ts:135-143",
+        ".skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/hook-registry.json",
+        ".skilled/skills/system-skilled-advisor/runtime/tests/hooks/settings-driven-invocation-parity.vitest.ts:102-107",
+        ".skilled/skills/system-skilled-advisor/runtime/tests/hooks/settings-driven-invocation-parity.vitest.ts:162-166",
+        ".claude/settings.json"
+      ],
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "finding-5-1-gap-1-s-proving-test-cannot-enter-through-autorecorddecisions-because-the-existi",
+      "text": "**Gap 1's proving test cannot enter through `autoRecordDecisions`, because the existing linked-root test already does and that is why the defect is invisible.** The suite's \"symlinked project root\" case calls `autoRecordDecisions(linkedRoot, 'linked', transcriptPath, { env: {} })`, passing one root to the capture-queue read and the gate-state read at once. [SOURCE: .skilled/skills/system-spec-kit/runtime/tests/hook-session-stop.vitest.ts:1086] The Stop hook's real boundary is that those two roots differ, so the proving test must enter at the Stop entry point with `CLAUDE_PROJECT_DIR` at the main checkout and `input.cwd` at the worktree.",
+      "addedAtIteration": 5,
+      "sources": [
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs:932",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs:3514-3626",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/gate-3-menu-parity.test.mjs:1",
+        ".skilled/skills/system-spec-kit/runtime/tests/hook-session-stop.vitest.ts:1058-1100",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1375-1377",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1540",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1891",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1960-1992",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2524-2526",
+        "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/implementation-summary.md:127-128"
+      ],
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "finding-5-1-gap-7-containment-uses-posix-separator-concatenation-throughout-the-shared-path-",
+      "text": "**Gap 7 — containment uses POSIX separator concatenation throughout the shared path gate.** `isPathWithin()` checks equality or `candidate.startsWith(parent + \"/\")`; on Windows the resolved paths use backslashes, so an in-root child does not match that prefix. This helper is used by scaffold phase-child containment, spec-root detection, real-path packet and `spec.md` containment, and mutation exemptions. The exemption path also recognizes absolute inputs with `startsWith('/')`, trims only `/`, then slices and classifies relative paths with `/`. Proper fix: centralize containment and relative-path classification on the active path implementation, use `relative(parent, candidate)` with explicit same-root and parent-escape checks, and keep the existing realpath/symlink checks around it. Audit all separator-dependent branches in `isExemptTargetPath`, not only `isPathWithin`. Blast radius: packet detection/binding, phase-child acceptance, and write enforcement across every runtime. Proving tests: unit-test same path, child, sibling-prefix, parent escape, drive-letter, UNC, and mixed-separator cases with `path.posix` and `path.win32`; add a Windows integration case for realpath and exemption behavior. **Rank pending final comparison.** [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1891-1910,1956-1981] [SOURCE: .skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs:1709-1742] [SOURCE: specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:142]",
+      "addedAtIteration": 5,
+      "sources": [
+        "`.skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1891-1910,1956-1981`",
+        "`.skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs:1709-1742`",
+        "`specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:142,146`",
+        "`.skilled/skills/system-spec-kit/runtime/cli/tests/hook-registration-sync.vitest.ts:142-144`",
+        "`.skilled/skills/system-skilled-advisor/runtime/tests/hooks/settings-driven-invocation-parity.vitest.ts:102-106,162-166`",
+        "`.skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/hook-registry.json:1-2`",
+        "`.claude/settings.json:180-186`"
+      ],
+      "_lineages": [
+        "luna"
+      ]
+    },
+    {
+      "id": "finding-5-2-gap-1-s-test-is-also-the-only-way-to-prove-the-capture-queue-half-of-the-defect-",
+      "text": "**Gap 1's test is also the only way to prove the capture-queue half of the defect.** Because finding 4 of iteration 1 showed the queue read fails first with `nothing_pending`, a test that asserts on the gate-state message alone would pass under a partial fix. The proving test must assert the recorded row lands, not the reason string. [INFERENCE: asserting the reason would accept a fix that only moves the state anchor and leaves the queue split]",
+      "addedAtIteration": 5,
+      "sources": [
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs:932",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs:3514-3626",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/gate-3-menu-parity.test.mjs:1",
+        ".skilled/skills/system-spec-kit/runtime/tests/hook-session-stop.vitest.ts:1058-1100",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1375-1377",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1540",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1891",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1960-1992",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2524-2526",
+        "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/implementation-summary.md:127-128"
+      ],
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "finding-5-2-gap-8-the-recorded-stale-count-values-conflict-with-the-current-checkout-the-kno",
+      "text": "**Gap 8 — the recorded stale-count values conflict with the current checkout.** The Known Limitations entry says `hook-registration-sync.vitest.ts` pins 119 bindings and the advisor parity test expects 9 SessionStart hooks, but the current assertions are 124 and 10. The current registry count is 124, and the checked-in Claude settings currently have 10 SessionStart handlers. This confirms the historical report named two static expected-count assertions, but does not confirm the failure still reproduces here; no tests were run in this research-only pass. Proper resolution: compare the two suites' failure output against the current canonical registry and settings on the target baseline. Do not change their expectations from the old 119/9 values; if a target run still fails, fix the actual drift it reports. Blast radius: only the two test contracts and their registration data, with no production code change indicated by the current files. Proving test: run both named test files against the target baseline and report the registry binding count and actual SessionStart array length alongside each failure. **Rank pending final comparison; no current code edit is justified.** [SOURCE: specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:146] [SOURCE: .skilled/skills/system-spec-kit/runtime/cli/tests/hook-registration-sync.vitest.ts:142-144] [SOURCE: .skilled/skills/system-skilled-advisor/runtime/tests/hooks/settings-driven-invocation-parity.vitest.ts:102-106,162-166] [SOURCE: .skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/hook-registry.json:1-2] [SOURCE: .claude/settings.json:180-186]",
+      "addedAtIteration": 5,
+      "sources": [
+        "`.skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1891-1910,1956-1981`",
+        "`.skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs:1709-1742`",
+        "`specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:142,146`",
+        "`.skilled/skills/system-spec-kit/runtime/cli/tests/hook-registration-sync.vitest.ts:142-144`",
+        "`.skilled/skills/system-skilled-advisor/runtime/tests/hooks/settings-driven-invocation-parity.vitest.ts:102-106,162-166`",
+        "`.skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/hook-registry.json:1-2`",
+        "`.claude/settings.json:180-186`"
+      ],
+      "_lineages": [
+        "luna"
+      ]
+    },
+    {
+      "id": "finding-5-3-gap-2-s-tests-already-encode-the-worktree-only-constraint-so-the-suite-will-not-",
+      "text": "**Gap 2's tests already encode the worktree-only constraint, so the suite will not notice the fix unless the constraint is exercised directly.** The detection tests build a worktree root and a candidate packet and assert an `auto-bound` warning-log line. [SOURCE: .skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs:3514] [SOURCE: .skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs:3588] [SOURCE: .skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs:3626] The proving test is the same scenario run twice, once with a delivered marker already on the state and once from a non-worktree root, since those are the two conjuncts the fix removes.",
+      "addedAtIteration": 5,
+      "sources": [
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs:932",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs:3514-3626",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/gate-3-menu-parity.test.mjs:1",
+        ".skilled/skills/system-spec-kit/runtime/tests/hook-session-stop.vitest.ts:1058-1100",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1375-1377",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1540",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1891",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1960-1992",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2524-2526",
+        "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/implementation-summary.md:127-128"
+      ],
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "finding-5-4-gap-7-s-surface-is-larger-than-iteration-1-recorded-the-prompt-parsers-are-posix",
+      "text": "**Gap 7's surface is larger than iteration 1 recorded: the prompt parsers are POSIX-only too.** `SPEC_PATH_REGEX` matches `specs` with a literal forward slash and a class that excludes a backslash, and `folderOfSpecPath` splits on `/`. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1375] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1540] So on Windows a prompt naming a packet is not recognized as naming one, which breaks trigger-turn binding and the count rule before any containment check runs. Gap 7 therefore spans four functions, one regex and one hook line, not the nine lines iteration 1 scoped.",
+      "addedAtIteration": 5,
+      "sources": [
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs:932",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs:3514-3626",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/gate-3-menu-parity.test.mjs:1",
+        ".skilled/skills/system-spec-kit/runtime/tests/hook-session-stop.vitest.ts:1058-1100",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1375-1377",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1540",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1891",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1960-1992",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2524-2526",
+        "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/implementation-summary.md:127-128"
+      ],
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "finding-5-5-gap-7-s-proving-test-is-platform-bound-which-constrains-the-fix-shape-rather-tha",
+      "text": "**Gap 7's proving test is platform-bound, which constrains the fix shape rather than the test.** A `path.relative`-based rewrite is correct on the platform it runs on but cannot be exercised by this repo's suite on a POSIX runner, and the suite contains no `path.win32` case at all. [SOURCE: .skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs:932] The shape that is provable here is explicit separator normalization before comparison, which a POSIX test can assert with Windows-shaped input; the trade-off is that a POSIX path whose filename contains a backslash would then compare as if it were a separator. [INFERENCE: no such filename exists in the tree, but the gate would misread one]",
+      "addedAtIteration": 5,
+      "sources": [
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs:932",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs:3514-3626",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/gate-3-menu-parity.test.mjs:1",
+        ".skilled/skills/system-spec-kit/runtime/tests/hook-session-stop.vitest.ts:1058-1100",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1375-1377",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1540",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1891",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1960-1992",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2524-2526",
+        "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/implementation-summary.md:127-128"
+      ],
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "finding-5-6-gap-6-has-a-design-fork-the-evidence-cannot-settle-and-the-fork-should-be-stated",
+      "text": "**Gap 6 has a design fork the evidence cannot settle, and the fork should be stated rather than hidden.** A runtime-keyed wrapper registry is provable and cheap, because `operatorTextOf` has one caller and no runtime argument today. A structural detector for an unknown wrapper is not provable, because no sample of a renamed wrapper exists anywhere in the tree and the recorded limitation itself notes that recent transcripts contain none. [SOURCE: specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/implementation-summary.md:127] [INFERENCE: the registry removes the code change per runtime but does not close the rename case, so gap 6's fix should ship as the registry plus a documented residual]",
+      "addedAtIteration": 5,
+      "sources": [
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs:932",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs:3514-3626",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/gate-3-menu-parity.test.mjs:1",
+        ".skilled/skills/system-spec-kit/runtime/tests/hook-session-stop.vitest.ts:1058-1100",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1375-1377",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1540",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1891",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1960-1992",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2524-2526",
+        "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/implementation-summary.md:127-128"
+      ],
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "finding-5-7-gap-1-and-gap-2-must-be-sequenced-not-fixed-together-because-gap-1-s-fix-moves-t",
+      "text": "**Gap 1 and gap 2 must be sequenced, not fixed together, because gap 1's fix moves the ground gap 2 stands on.** Detection is gated on `isLinkedWorktree(dir)` in addition to the delivery marker, so if gap 1's fix anchors gate state at the shared common directory, the worktree predicate stops distinguishing one state root from another and the detection condition has to be re-derived. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2526] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:943] Fixing gap 2 first, as a one-line removal, keeps the two changes independently provable.",
+      "addedAtIteration": 5,
+      "sources": [
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs:932",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs:3514-3626",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/gate-3-menu-parity.test.mjs:1",
+        ".skilled/skills/system-spec-kit/runtime/tests/hook-session-stop.vitest.ts:1058-1100",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1375-1377",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1540",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1891",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1960-1992",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2524-2526",
+        "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/implementation-summary.md:127-128"
+      ],
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "finding-5-8-gap-6-and-gap-3-both-filter-prompt-text-and-neither-fix-covers-the-other-s-input",
+      "text": "**Gap 6 and gap 3 both filter prompt text, and neither fix covers the other's input.** Gap 6 removes a wrapper the regex knows; gap 3 rejects a prompt that mentions one folder without choosing it. A pasted review report is prose rather than a wrapper, so gap 6 cannot reach it, and a report that survives gap 6 still reaches gap 3's count. [SOURCE: specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/implementation-summary.md:128] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2300] Both fixes are needed and each is provable on its own, so the interaction is a sequencing note rather than a dependency.",
+      "addedAtIteration": 5,
+      "sources": [
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs:932",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs:3514-3626",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/gate-3-menu-parity.test.mjs:1",
+        ".skilled/skills/system-spec-kit/runtime/tests/hook-session-stop.vitest.ts:1058-1100",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1375-1377",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1540",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1891",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1960-1992",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2524-2526",
+        "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/implementation-summary.md:127-128"
+      ],
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "finding-5-9-the-value-over-risk-order-is-gap-2-gap-1-gap-3-gap-6-gap-4-gap-7-gap-5-gap-8-usi",
+      "text": "**The value-over-risk order is gap 2, gap 1, gap 3, gap 6, gap 4, gap 7, gap 5, gap 8, using value as operator pain removed and risk as files touched times adapter surface times test-harness availability.** Gap 2 wins on the smallest diff with the largest live benefit, gap 1 is second on high pain but three files and a state-root decision, and gap 8 loses because its recorded numbers are stale and it protects no operator. [INFERENCE: the ordering weighs a working fix today over a latent platform fix, which is why gap 7 sits below four gaps with no Windows impact claimed]",
+      "addedAtIteration": 5,
+      "sources": [
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs:932",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs:3514-3626",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/gate-3-menu-parity.test.mjs:1",
+        ".skilled/skills/system-spec-kit/runtime/tests/hook-session-stop.vitest.ts:1058-1100",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1375-1377",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1540",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1891",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1960-1992",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2524-2526",
+        "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/implementation-summary.md:127-128"
+      ],
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    }
+  ],
+  "ruledOutDirections": [
+    {
+      "id": "ruled-out-2cdbd88d0fa7",
+      "text": "The gate has no linked-worktree persistence path. The core writes a separate worktree-binding.json for linked worktrees and tests that later-session binding survives sweeps; the failure is Stop resolving a different repository root.",
+      "contentHash": "2cdbd88d0fa7",
+      "addedAtIteration": 1,
+      "_lineages": [
+        "luna"
+      ]
+    },
+    {
+      "id": "ruled-out-461926ed3e40",
+      "text": "**Treating gap 1 as a `session-stop.ts` bug alone.** The precedence line is where the symptom becomes visible, but the write path and the Stop hook both call one helper, so the divergence is a contract defect across three files rather than a single-line typo.",
+      "contentHash": "461926ed3e40",
+      "addedAtIteration": 1,
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "ruled-out-51d1a4e2944e",
+      "text": "Searching for a `worktree` module the Stop hook could import to reconcile roots produced nothing: the only worktree knowledge in the core is the binding file helpers, so any fix must create the shared resolver rather than reuse one.",
+      "contentHash": "51d1a4e2944e",
+      "addedAtIteration": 1,
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "ruled-out-61a3bfd6e2f1",
+      "text": "**Assuming the worktree binding was missing.** `writeWorktreeBindingIfLinked` and `readValidatedWorktreeBinding` already exist and already bridge worktrees, including a real-path revalidation of the stored path. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1062] The binding is not the defect; the anchor the reader and writer disagree on is.",
+      "contentHash": "61a3bfd6e2f1",
+      "addedAtIteration": 1,
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "ruled-out-719a8925abee",
+      "text": "A missing source dependency. An initial capture-core path guess failed, then file discovery located the actual queue implementation under .skilled/hooks/decision-capture/lib/capture-core.mjs; the follow-up read succeeded.",
+      "contentHash": "719a8925abee",
+      "addedAtIteration": 1,
+      "_lineages": [
+        "luna"
+      ]
+    },
+    {
+      "id": "ruled-out-006ebfd0349a",
+      "text": "Searching for a Vibe spec-gate adapter under `runtime/hooks/vibe/` and for a plugin tree under `.skilled/plugins` found neither. A repo-wide recursive grep for the deferral symbol that would have covered other locations hit the 120-second command ceiling twice and was abandoned in favour of the bounded directory checks.",
+      "contentHash": "006ebfd0349a",
+      "addedAtIteration": 2,
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "ruled-out-072cd2df98b0",
+      "text": "No implementation alternatives were exercised; the recommendation avoids clearing the shared delivery marker because that could replay a notice on later mutations. [INFERENCE: based on the marker's repeat-suppression contract in .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:442-460 and detection guard at :2524-2526]",
+      "contentHash": "072cd2df98b0",
+      "addedAtIteration": 2,
+      "_lineages": [
+        "luna"
+      ]
+    },
+    {
+      "id": "ruled-out-4ebb2b1b3772",
+      "text": "**Assuming Cursor's classify hook runs under the CLI.** Its own comment states Cursor does not deliver the prompt-classification event under the CLI, and the prebind hook comment repeats it, so no typed-reply binding can be attributed to that path without a probe.",
+      "contentHash": "4ebb2b1b3772",
+      "addedAtIteration": 2,
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "ruled-out-7bad723ac750",
+      "text": "Reading `bindQuestionToolAnswer` in full for a Cursor branch was wasted: the function is runtime-agnostic, so a missing reader cannot be compensated there.",
+      "contentHash": "7bad723ac750",
+      "addedAtIteration": 2,
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "ruled-out-883e50c692dc",
+      "text": "**Setting `undelivered` to always true to restore detection.** That would re-emit the deferral text on every turn, which is the repeat the marker exists to prevent. The two concerns have to be separated, not the flag forced.",
+      "contentHash": "883e50c692dc",
+      "addedAtIteration": 2,
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "ruled-out-9d39c07fc74f",
+      "text": "**Treating gap 5 as a bug in `bindQuestionToolAnswer`.** The binder is generic over a question/answer pair and has no runtime knowledge, so the defect is upstream in the missing reader.",
+      "contentHash": "9d39c07fc74f",
+      "addedAtIteration": 2,
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "ruled-out-c265d726684a",
+      "text": "None established in this iteration.",
+      "contentHash": "c265d726684a",
+      "addedAtIteration": 2,
+      "_lineages": [
+        "luna"
+      ]
+    },
+    {
+      "id": "ruled-out-5c5a2f01edae",
+      "text": "**Requiring an exact match against `GATE_3_QUESTION` for gap 4.** The gate's question is rendered into adapter-specific envelopes and models reword it, so an exact-text test would reject legitimate answers in every dialog runtime.",
+      "contentHash": "5c5a2f01edae",
+      "addedAtIteration": 3,
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "ruled-out-9fbe3ecc4186",
+      "text": "**Tightening the count instead of adding an intent test.** Any cardinality rule treats \"the prompt mentions three folders in a review\" as ambiguous, which is a different failure. The count answers \"which folder\", never \"is this a choice\".",
+      "contentHash": "9fbe3ecc4186",
+      "addedAtIteration": 3,
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "ruled-out-a40627500f2a",
+      "text": "**Fixing gap 3 by stripping report blocks from the prompt.** That is gap 6's filter, and the limitation itself says a pasted review report is prose rather than a wrapper, so a wrapper filter cannot reach it.",
+      "contentHash": "a40627500f2a",
+      "addedAtIteration": 3,
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "ruled-out-e7f6487fab16",
+      "text": "Reading `folderOfSpecPath` for a report heuristic found none: it reduces a path to its packet folder by the `NNN-name` segment rule and has no notion of who wrote the surrounding text. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1538]",
+      "contentHash": "e7f6487fab16",
+      "addedAtIteration": 3,
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "ruled-out-26b58845fe03",
+      "text": "No confirmed Cursor question-tool result was available to derive a payload parser from. Do not invent a Cursor payload shape.",
+      "contentHash": "26b58845fe03",
+      "addedAtIteration": 4,
+      "_lineages": [
+        "luna"
+      ]
+    },
+    {
+      "id": "ruled-out-42121a48a6f2",
+      "text": "**Rewriting `AGENT_REPORT_BLOCK_REGEX` to match any tag name.** A regex that accepts any `<...>` wrapper would strip legitimate operator text that mentions a tag, which is the failure the line-anchored close tag exists to avoid.",
+      "contentHash": "42121a48a6f2",
+      "addedAtIteration": 4,
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "ruled-out-47fb675f8991",
+      "text": "Looking for a runtime-keyed wrapper table elsewhere in the hooks tree found none: `operatorTextOf` is the only wrapper filter, so gap 6's fix introduces the registry rather than extending one.",
+      "contentHash": "47fb675f8991",
+      "addedAtIteration": 4,
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "ruled-out-8eaa5fea8bec",
+      "text": "Searching the runtime test trees for the literal 119 returned nothing, which settles that the recorded number refers to no assertion in the tree rather than to an assertion that moved.",
+      "contentHash": "8eaa5fea8bec",
+      "addedAtIteration": 4,
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "ruled-out-cfa8ecd315ea",
+      "text": "**Extending the filter by adding a second literal beside the first.** That keeps the wrapper name in code and repeats gap 6's defect for the next runtime.",
+      "contentHash": "cfa8ecd315ea",
+      "addedAtIteration": 4,
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "ruled-out-d1e48d8c5f67",
+      "text": "Missing Cursor hook registration is not the cause: `postToolUse` is already registered. The unresolved dependency is whether the host delivers a question-tool result to that event.",
+      "contentHash": "d1e48d8c5f67",
+      "addedAtIteration": 4,
+      "_lineages": [
+        "luna"
+      ]
+    },
+    {
+      "id": "ruled-out-f4e83a49f3ea",
+      "text": "**Treating gap 8 as a failing test to repair.** Both assertions compare against values their inputs currently satisfy, so an edit would be churn on a green assertion. Whatever is red in the full runtime suite, it is not these two numbers at this revision.",
+      "contentHash": "f4e83a49f3ea",
+      "addedAtIteration": 4,
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "ruled-out-2c8e4ecbfa60",
+      "text": "The present test files do not retain literal expectations of 119 bindings or 9 SessionStart hooks; their current pins are 124 and 10.",
+      "contentHash": "2c8e4ecbfa60",
+      "addedAtIteration": 5,
+      "_lineages": [
+        "luna"
+      ]
+    },
+    {
+      "id": "ruled-out-5bc4f0c97c8f",
+      "text": "**Ranking gap 7 above the binding gaps because \"paths are foundational\".** Its value on the platforms this repo runs on is zero, and its surface grew in finding 4, so the ordering would trade a live binding hazard for a latent one.",
+      "contentHash": "5bc4f0c97c8f",
+      "addedAtIteration": 5,
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "ruled-out-6c1ad7894ce1",
+      "text": "**Treating gap 8 as a fix to schedule at all.** Findings 6 and 8 of iteration 4 show both numbers are current, so the remaining work is a document correction.",
+      "contentHash": "6c1ad7894ce1",
+      "addedAtIteration": 5,
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "ruled-out-708e37e90a56",
+      "text": "No Windows execution was available in this source-only pass. POSIX-host string tests alone cannot establish native Windows realpath behavior.",
+      "contentHash": "708e37e90a56",
+      "addedAtIteration": 5,
+      "_lineages": [
+        "luna"
+      ]
+    },
+    {
+      "id": "ruled-out-a0c24000665f",
+      "text": "**Ranking gap 4 with gap 3 because they share a defect class.** Finding 9 of iteration 3 measured the blast radius difference, and finding 5 here confirms the adapter fixtures do not exist yet.",
+      "contentHash": "a0c24000665f",
+      "addedAtIteration": 5,
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "ruled-out-a91eee49ee3a",
+      "text": "Searching the gate suite for a Windows or `path.win32` case returned nothing, so gap 7 has no existing harness to extend and a normalization test would be new coverage rather than a variant. [SOURCE: .skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs:932]",
+      "contentHash": "a91eee49ee3a",
+      "addedAtIteration": 5,
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    },
+    {
+      "id": "ruled-out-fbc735b0c7b4",
+      "text": "Looking for a per-runtime menu fixture for gap 4 found a menu parity test that is 55 lines long, which is too thin to serve as the fixture set the stricter label test needs. [SOURCE: .skilled/skills/system-spec-kit/runtime/tests/hooks/gate-3-menu-parity.test.mjs:1]",
+      "contentHash": "fbc735b0c7b4",
+      "addedAtIteration": 5,
+      "_lineages": [
+        "vibe-deepseek"
+      ]
+    }
+  ],
+  "metrics": {
+    "iterationsCompleted": 10,
+    "openQuestions": 0,
+    "resolvedQuestions": 13,
+    "keyFindings": 51,
+    "sourceFindings": 51,
+    "reconstructionGaps": 0,
+    "convergenceScore": 0.97,
+    "coverageBySources": {}
+  }
+}

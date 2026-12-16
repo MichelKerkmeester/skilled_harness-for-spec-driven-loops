@@ -18,17 +18,23 @@ Shared behavior-benchmark contract consumed by every deep-loop mode (`deep-resea
 ```text
 behavior-benchmark/
 +-- behavior-bench-run.cjs   # Reference runner and CLI
++-- outcome-score.cjs        # Pure outcome scorer for review, research and loop runs
 +-- framework.md             # Normative scenario contract and rubric
++-- outcome-fixtures/        # Frozen review, research and loop fixtures
++-- outcome-keys/            # Sealed answer keys, never named by a prompt or fixture
 +-- tests/                   # Hermetic runner tests
-|   `-- fixtures/            # Fake executor leg and synthetic scenario
+|   `-- fixtures/            # Fake executor leg, synthetic scenario and recorded outcome artifacts
 `-- README.md
 ```
 
 | File | Purpose |
 |------|---------|
 | `behavior-bench-run.cjs` | Reference runner. Spawns an executor leg for one scenario, watches the live process against a no-progress watchdog, extracts checkpoints and delegation evidence from the transcript and scores the run against the five-dimension rubric. |
-| `framework.md` | Normative scenario contract: v1/v2 schema, D1-D5 scoring rubric, classification taxonomy, entry-surface and clarity codes, budget policy. |
-| `tests/` | Hermetic test suite for the runner. See `tests/README.md`. |
+| `outcome-score.cjs` | Pure outcome scorer for review, research and loop runs. Loads a fixture's sealed key, grades the run's own artifacts, applies the graded rule and the key's pass rule and scans stdout and the scored artifacts for key exposure. A schema v2 contract opts in with `outcome: { "key_id": <id>, "family": <family> }`; the OUTCOME SCORING section of `framework.md` owns the contract. |
+| `framework.md` | Normative scenario contract: v1/v2 schema, D1-D5 scoring rubric, classification taxonomy, entry-surface and clarity codes, budget policy and the outcome scoring rules. |
+| `outcome-fixtures/` | The fixtures a subject may read: `ofx-review-001`, `ofx-research-001` and `ofx-loop-001`, scored by `RVO-001`, `RSO-001` and `LPO-001`. The loop fixture also carries the packet files a loop run needs, such as `goal.md`, `loop.md` and its visible tests. |
+| `outcome-keys/` | `outcome-keys/<key_id>/key.json` per fixture, plus the loop's held-out test and reference patch. No prompt or fixture may name this tree: a canary or key-path hit in stdout or a scored artifact voids the run. The guard detects exposure rather than preventing it, because the subject runs with `cwd` at the repository root. See the OUTCOME SCORING section of [`framework.md`](framework.md). |
+| `tests/` | Hermetic test suite for the runner and the scorer. See `tests/README.md`. |
 
 ---
 

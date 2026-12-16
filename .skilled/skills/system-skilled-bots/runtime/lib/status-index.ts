@@ -295,6 +295,68 @@ export function openIndex(stateRoot: string, options: IndexOptions = {}): Result
   return { ok: true, value: { db, path, close: () => db.close() } };
 }
 
+/**
+ * Open a copy of the index that lives in memory only, for a read that must
+ * write nothing under the state root. The index file's bytes are loaded when
+ * the file exists and no write-ahead file holds newer pages; otherwise the
+ * copy is filled from the run records and needs-you items, the way a build
+ * fills it but with no retention. Whatever the caller then changes in the copy
+ * dies with it. Opening the file itself, even read-only, can leave its
+ * shared-memory and write-ahead files behind, so it is never opened.
+ *
+ * @returns The copy, carrying the index file's path, or `index-binding-failed`, `index-unreadable` or `index-build-failed`.
+ */
+export function openIndexInMemory(stateRoot: string, options: IndexOptions = {}): Result<StatusIndex> {
+  const path = statusIndexFile(stateRoot);
+  const binding = loadBinding(options.loader);
+  if (!binding.ok) return binding;
+  const wal = `${path}-wal`;
+  if (existsSync(path) && !(existsSync(wal) && statSync(wal).size > 0)) {
+    let db: Db | null = null;
+    try {
+      const bytes = readFileSync(path);
+      // A file the WAL journal mode wrote says so in its header, and a copy in memory has no write-ahead file to read.
+      if (bytes.length >= 20 && bytes[18] === 2 && bytes[19] === 2) bytes[18] = bytes[19] = 1;
+      // The binding opens a buffer as a database in memory, which its type declarations do not list.
+      db = new (binding.value as unknown as new (data: Buffer) => Db)(bytes);
+      const row = db.prepare("SELECT value FROM meta WHERE key = 'schemaVersion'").get() as { value?: string } | undefined;
+      if (row?.value !== SCHEMA_VERSION) throw new Error(`schema version ${String(row?.value)} is not ${SCHEMA_VERSION}`);
+    } catch (error: unknown) {
+      db?.close();
+      return { ok: false, reason: 'index-unreadable', detail: `${path}: ${errorText(error)}` };
+    }
+    const opened = db;
+    return { ok: true, value: { db: opened, path, close: () => opened.close() } };
+  }
+  const db = new binding.value(':memory:');
+  try {
+    const now = options.now ?? new Date();
+    db.exec(SCHEMA);
+    const handle = { db };
+    db.transaction(() => {
+      db.prepare('INSERT INTO meta (key, value) VALUES (?, ?)').run('schemaVersion', SCHEMA_VERSION);
+      db.prepare('INSERT INTO meta (key, value) VALUES (?, ?)').run('builtAt', now.toISOString());
+      db.prepare('INSERT INTO meta (key, value) VALUES (?, ?)').run('updatedAt', now.toISOString());
+      for (const [key, entry] of Object.entries(readRetiredIdentities(stateRoot))) {
+        db.prepare('INSERT INTO retired (identity_key, identity, retired_at) VALUES (?, ?, ?)').run(key, entry.identity, entry.retiredAt);
+      }
+      for (const key of identityKeys(stateRoot)) {
+        const generation = readGeneration(stateRoot, key);
+        if (generation !== null) recordGeneration(handle, key, generation);
+        const { records } = readRecords(stateRoot, key);
+        const retention = retentionFor(stateRoot, key, records.map((record) => record.identity.repositoryPath));
+        const slots = retention?.skippedSlotsPerSummary ?? DEFAULT_RETENTION.skippedSlotsPerSummary;
+        for (const record of records) indexRunRecord(handle, record, { skippedSlotsPerSummary: slots });
+        refreshItemRows(handle, stateRoot, key, now);
+      }
+    })();
+  } catch (error: unknown) {
+    db.close();
+    return { ok: false, reason: 'index-build-failed', detail: `${path}: ${errorText(error)}` };
+  }
+  return { ok: true, value: { db, path, close: () => db.close() } };
+}
+
 // ───────────────────────────────────────────────────────────────────
 // 3. ROWS
 // ───────────────────────────────────────────────────────────────────

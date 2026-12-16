@@ -1044,7 +1044,7 @@ describe('FS-07 the screen is built from source after a yes', () => {
 
   it('a tree with no crate leaves nothing open once the channels are answered', async () => {
     const checkout = readyRepo('{kind: manual}');
-    const run = world({ checkoutRoot: checkout, answers: ['yes'], replies: ['no', 'no', 'no', 'no', 'no', 'no', 'no', 'no', 'no'] });
+    const run = world({ checkoutRoot: checkout, answers: ['yes'], replies: ['no', 'no', 'no', 'no', 'no', 'no', 'no', 'no', 'no', 'no', 'no'] });
     await setupFirstRun(run.options);
 
     const fresh = world({ checkoutRoot: checkout, stateRoot: run.options.stateRoot });
@@ -1096,7 +1096,7 @@ describe('FS-07 the screen is built from source after a yes', () => {
     const run = world({
       checkoutRoot: checkout,
       answers: ['yes', 'no'],
-      replies: ['no', 'no', 'no', 'no', 'no', 'no', 'no', 'no', 'no'],
+      replies: ['no', 'no', 'no', 'no', 'no', 'no', 'no', 'no', 'no', 'no', 'no'],
       skilledTree: tree,
       pathDirs: [bin],
     });
@@ -1132,7 +1132,7 @@ describe('FS-07 the screen is built from source after a yes', () => {
     const run = world({
       checkoutRoot: checkout,
       answers: ['yes'],
-      replies: ['no', 'no', 'no', 'no', 'no', 'no', 'no', 'no', 'no'],
+      replies: ['no', 'no', 'no', 'no', 'no', 'no', 'no', 'no', 'no', 'no', 'no'],
       skilledTree: tree,
       pathDirs: [empty],
     });

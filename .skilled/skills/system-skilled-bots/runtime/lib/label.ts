@@ -41,7 +41,7 @@ export const LISTEN_PART_PREFIX = 'listen-';
 /** The prefix of the Signal daemon job's label part, followed by the channel name. */
 export const DAEMON_PART_PREFIX = 'daemon-';
 
-/** The prefix of the WhatsApp tunnel job's label part, followed by the channel name. */
+/** The prefix of a tunnel job's label part, followed by the listener it serves. */
 export const TUNNEL_PART_PREFIX = 'tunnel-';
 
 /** The prefix of the event intake job's label part, followed by the provider name. */
@@ -50,8 +50,8 @@ export const INTAKE_PART_PREFIX = 'intake-';
 /** The channels whose listener talks to a host daemon that needs a kept-alive job of its own. */
 export const DAEMON_CHANNELS = ['signal'] as const;
 
-/** The channels whose listener is reachable only through a public tunnel that needs a kept-alive job of its own. */
-export const TUNNEL_CHANNELS = ['whatsapp'] as const;
+/** The listeners reachable only through a public tunnel that needs a kept-alive job of its own: the WhatsApp channel and the event intake. */
+export const TUNNEL_CHANNELS = ['whatsapp', 'intake'] as const;
 
 /** The bot id every memory proposal item carries, so a review item names a queue and never a real bot. */
 export const MEMORY_PROPOSALS_BOT_ID = 'memory-proposals';

@@ -64,3 +64,18 @@ The `--theme light` notice is written before the screen starts (`src/lib.rs:519`
 Not checked: NFR-P01 timing, and clicks. The harness cannot send mouse events; the click tests pass.
 
 COUNTS p0=0 p1=1
+
+## Re-check after the UI fixes
+
+Range checked: `git diff worktrees/679-bots-claude-code-dark-match...HEAD` (618c5ce3bfe, 8261f784ec0, 12facef2960, 6dc30b1047d).
+
+| ID | Sev | Status at HEAD | Evidence |
+|----|-----|----------------|----------|
+| F1 | P1 | Fixed | `page_title_line` now styles the name with `pane_title_focus` (`$C/src/components/sidebar.rs:581-584`), which is `role(Text).bold()` with no reverse (`$C/src/style/sheet.rs:68`). The welcome heading takes `row_band` instead of `row_selected` (`$C/src/components/welcome.rs:283-290`). Headless capture at 80x24 with `--mono`, panel focused (shot 94): the only reverse-video word on screen is the panel row `archive`; the page title `archive` on the row below the rule is bold only. Test: `panes::panel::one_reverse_video_name_at_low_colour` (`$C/tests/panes/panel.rs`). With the old `row` plus `row_picked` style put back in a copy of the crate, that test fails (1 failed). |
+| F2 | P2 | Fixed | `index.md:46` was reworded; the sweep `rg -n -i 'light\|theme-list'` over the screenshot folder no longer prints it. The remaining hits are `highlight`, which the line names were never about. |
+| F3 to F7 | P2 | Not fixed | Untouched by this range. |
+| F8 | P2 | Not checked | The closure metadata was not reread in this pass. |
+
+What I ran: `cargo test --locked --no-fail-fast` (1140 passed, 1 failed: the known `pty_smoke` paste flake, which passed alone), `cargo clippy --locked --all-targets -- -D warnings` (exit 0), the mutation above in a copy under `$TMPDIR`, and `capture.sh --no-window` with a shot list and output under `$TMPDIR`, `SKILLED_BOTS_STATE_ROOT` and `HOME` pointed at a fresh `$TMPDIR` folder, and the release build of HEAD.
+
+COUNTS p0=0 p1=0

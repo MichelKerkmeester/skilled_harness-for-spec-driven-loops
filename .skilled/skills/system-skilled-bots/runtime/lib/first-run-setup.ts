@@ -10,6 +10,7 @@
 // own. The state root is the tool's own owner-only state, so it is created
 // with no question.
 
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
   existsSync,
@@ -24,16 +25,18 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { createRequire } from 'node:module';
-import { homedir } from 'node:os';
+import { homedir, userInfo } from 'node:os';
 import { basename, delimiter, dirname, join, resolve, sep } from 'node:path';
 
 import { checkChannel, setupChannel } from './channel-setup.js';
 import { CONFIGURED_CHANNELS } from './channel.js';
 import { readDefinition } from './definition.js';
-import { probeExecutorLogin, READ_ONLY_UNCONFINED, withLoginToken } from './dispatch.js';
+import { METERED_KEYS, probeExecutorLogin, READ_ONLY_UNCONFINED, withLoginToken } from './dispatch.js';
+import { INTAKE_PROVIDERS } from './event-adapters.js';
+import { DEFAULT_INTAKE_PORT } from './event-intake.js';
 import { findOnPath, HOST_TOOLS, installPlan, uninstallPlan } from './host-tools.js';
 import { resolveIdentity } from './identity.js';
-import { accountHome, defaultSeams, detectSkilledTree, DRAIN_ID, launchdJobEnv, pinExecutor, SCHEDULER_ENV_UNREADABLE } from './installer.js';
+import { accountHome, defaultSeams, detectSkilledTree, DRAIN_ID, INTAKE_ID_PREFIX, launchdJobEnv, pinExecutor, readInstallRecord, SCHEDULER_ENV_UNREADABLE, SERVICE_PORTS } from './installer.js';
 import { kindHonorsSandbox, validatePosture } from './posture.js';
 import { parseRepoConfig, readRepoConfig } from './repo-config.js';
 import {
@@ -44,6 +47,7 @@ import {
   EXECUTOR_LOGIN_STEP,
   executorLoginStep,
   FIRST_RUN_SCOPE,
+  hostCheckSteps,
   isSettled,
   readSetupRecord,
   runSteps,
@@ -59,6 +63,7 @@ import type { SecretBackend, SecretStoreOptions } from './secrets.js';
 import type {
   CheckDocument,
   CheckRow,
+  HostProbes,
   LoginProber,
   RunOutcome,
   ScopeRecord,
@@ -224,6 +229,8 @@ export interface FirstRunOptions {
   loginProbe?: LoginProber;
   /** The scheduler's own environment a scheduled run starts with, defaulting to the host scheduler's read. */
   schedulerEnv?: () => Record<string, string> | null;
+  /** The platform the host group is decided by and the host reads it makes, so a test runs the Linux group on any machine. */
+  hostCheck?: { platform?: NodeJS.Platform; probes?: Partial<HostProbes> };
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -590,6 +597,78 @@ function dispatchLoginProbe(options: FirstRunOptions): LoginProber {
     }
     return { kind, ok: false, detail: 'no bot uses this kind' };
   };
+}
+
+/** The real path of a folder, or of its nearest parent that exists, since the state root may not be created yet. */
+function nearestRealPath(path: string): string {
+  let at = resolve(path);
+  while (!existsSync(at)) {
+    const parent = dirname(at);
+    if (parent === at) return at;
+    at = parent;
+  }
+  return realpathSync(at);
+}
+
+/** A file's text, or null when it does not read. */
+function textOrNull(path: string): string | null {
+  try {
+    return readFileSync(path, 'utf8');
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The ports a bots listener binds on this host: every service port and the
+ * port of each installed intake, else the intake's default.
+ */
+function botsPorts(options: FirstRunOptions): Array<readonly [number, string]> {
+  const ports = new Map<number, string>(SERVICE_PORTS);
+  const intake = INTAKE_PROVIDERS.map((provider) => readInstallRecord(options.stateRoot, options.identity, `${INTAKE_ID_PREFIX}${provider}`)?.port)
+    .filter((port): port is number => typeof port === 'number');
+  for (const port of intake.length === 0 ? [DEFAULT_INTAKE_PORT] : intake) if (!ports.has(port)) ports.set(port, 'the event intake');
+  return [...ports.entries()];
+}
+
+/** The real host reads: loginctl, the mount table, the kernel's TCP tables and the user manager's environment. */
+function defaultHostProbes(options: FirstRunOptions): HostProbes {
+  let user: string;
+  try {
+    user = userInfo().username;
+  } catch {
+    user = options.host.env.USER ?? '';
+  }
+  return {
+    user,
+    stateRoot: options.stateRoot,
+    loginctl: (args) => {
+      const run = spawnSync('loginctl', args, { encoding: 'utf8', timeout: 10_000 });
+      return { status: run.error !== undefined ? null : run.status, stdout: run.stdout ?? '', stderr: run.error?.message ?? run.stderr ?? '' };
+    },
+    mounts: () => textOrNull('/proc/self/mounts'),
+    realPath: nearestRealPath,
+    sockets: () => {
+      const tables = ['/proc/net/tcp', '/proc/net/tcp6'].map(textOrNull).filter((text): text is string => text !== null);
+      return tables.length === 0 ? null : tables.join('\n');
+    },
+    ports: botsPorts(options),
+    unitEnvironment: () => (options.schedulerEnv ?? defaultSeams('linux').schedulerEnvironment ?? ((): null => null))(),
+    meteredKeys: METERED_KEYS,
+    meteredChosen: () => listBotIds(options.checkoutRoot).some((id) => {
+      const definition = readDefinition(join(options.checkoutRoot, 'bots', id, 'BOT.md'));
+      return definition.ok && definition.value.metered;
+    }),
+  };
+}
+
+/**
+ * The host group on a Linux host, which runs bots unattended, and nothing on
+ * macOS, whose launchd jobs and desktop need none of it.
+ */
+function hostSteps(options: FirstRunOptions): SetupStep[] {
+  if ((options.hostCheck?.platform ?? process.platform) !== 'linux') return [];
+  return hostCheckSteps({ ...defaultHostProbes(options), ...options.hostCheck?.probes });
 }
 
 /**
@@ -1243,6 +1322,8 @@ export function firstRunSteps(options: FirstRunOptions): SetupStep[] {
     fontStep(options),
     // iMessage waits on the operator's own reading of Apple's terms, so a first run never offers it; bots channel setup imessage does.
     ...CONFIGURED_CHANNELS.filter((channel) => channel !== 'imessage').map((channel) => channelStep(options, channel)),
+    // The host group sits just before the login proof, which is the host's last readiness item.
+    ...hostSteps(options),
     // Last, because it is the one step that spends an executor call.
     executorLoginStep({
       kinds: () => executorKindsInUse(options.checkoutRoot),

@@ -61,6 +61,16 @@ export const STOPPED_BY_OPERATOR = 'stopped-by-operator';
 /** The exit of a run whose child wrote nothing for the bot's stall bound. */
 export const STALLED = 'stalled';
 
+/** The exit of a run whose child reported the same tool error as many times in a row as its bot's `stuck_repeats` allows. */
+export const STUCK_REPEATING_ERROR = 'stuck-repeating-error';
+
+/**
+ * The exit of a run whose stdout log reached the ceiling its bot set with `max_output_mib`. The
+ * bot chose that limit, so the run counts in the failure streak as a spent budget does: a bot that
+ * keeps hitting it is its author's to fix. No answer is decoded from a stream cut at the ceiling.
+ */
+export const OUTPUT_CAPPED = 'output-capped';
+
 /**
  * The exit of a run whose own process was told to end, by SIGTERM or SIGHUP, while it worked:
  * a schedule reinstall, a job bootout, a logout or a service stop. The run ends its child's
@@ -287,12 +297,16 @@ export interface PullRequestEvidence {
 /**
  * The one line a record's pull request step reads as, in the record's own words, such as
  * `pr: opened #3 <url>`, `pr: none (no commits)` or `pr-failed: push-failed: <git's line>`.
+ * A skipped, refused or failed end whose push already landed says so, as in
+ * `pr-failed (branch pushed): <reason>`, because the branch is then on the remote and
+ * opening the pull request by hand is the whole fix. The marker follows `pushed`, so a
+ * rejected push never claims the branch landed.
  */
 export function pullRequestLine(pull: PullRequestEvidence): string {
   const cause = `${pull.reason ?? 'unknown'}${pull.detail !== null && pull.detail !== '' ? `: ${pull.detail}` : ''}`;
   if (pull.state === 'opened' || pull.state === 'updated') return `pr: ${pull.state} #${pull.number ?? '?'} ${pull.url ?? ''}`.trimEnd();
   if (pull.state === 'none') return `pr: none (${(pull.reason ?? 'nothing to push').replace(/-/g, ' ')})`;
-  return `pr-${pull.state}: ${cause}`;
+  return `pr-${pull.state}${pull.pushed ? ' (branch pushed)' : ''}: ${cause}`;
 }
 
 /** Where a bot worktree stands: still in use by its run, removed, or kept for the operator. */

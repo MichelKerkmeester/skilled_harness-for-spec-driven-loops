@@ -66,10 +66,14 @@ const USAGE = [
   '                 queue one request per bot with a git-hook trigger, when',
   '                 bots/config.json sets gitHookTrigger (the post-commit hook); --json prints',
   '                 one document with a row per request',
+  '  enqueue --git-rewrite <amend|rebase> [--json]',
+  '                 read git\'s old and new commit pairs on stdin and supersede each',
+  '                 waiting request of an old commit with one for its new commit',
+  '                 (the post-rewrite hook); --json prints one document',
   '  drain [--scheduled]',
   '                 claim every queued request once, run it, and route the outcome;',
   '                 --scheduled backs off after a setup fault (the drain job uses it)',
-  '  schedule install <id> [--full-access] [--metered] [--port <n>] [--team <id>]',
+  '  schedule install <id> [--full-access] [--metered] [--port <n>] [--team <id>] [--tunnel named|own]',
   '                 install a cron bot\'s schedule, held disabled until bots enable;',
   '                 the id drain installs this repository\'s queue-drain job',
   '                 the id listen:<channel> a kept-alive listener for that channel',
@@ -77,6 +81,10 @@ const USAGE = [
   '                 and the id intake:<provider> a kept-alive webhook listener',
   '                 that binds --port, from 1024 to 65535, else the port its last install',
   '                 recorded, else 47800; a port another installed intake holds is refused',
+  '                 the id tunnel:intake a kept-alive cloudflared job that runs the named',
+  '                 skilled-bots-intake tunnel to 127.0.0.1 on --port, else its recorded',
+  '                 port, else the port an installed intake holds, else 47800; --tunnel own',
+  '                 installs nothing and prints that address, for a TLS reverse proxy',
   '                 --team names the ClickUp team intake:clickup polls on a bot\'s poll start, kept on reinstall',
   '                 --full-access lets a definition\'s danger-full-access sandbox run',
   '                 and needs a tty',
@@ -90,7 +98,7 @@ const USAGE = [
   '  schedule preview <id> [--json]',
   '                 print a cron bot\'s next five fire times in the local zone; writes nothing;',
   '                 --json prints them as one document',
-  '  answer <item-id> <text> [--as <name>] [--scope once|deny|always] [--expires <hours>] [--json]',
+  '  answer <item-id> <text> [--as <name>] [--scope once|deny|always] [--expires <hours>] [--target <type>:<value>] [--json]',
   '                 answer a needs-you item and queue the run that continues it, or',
   '                 confirm or reject a memory or skill proposal, or dismiss a failure',
   '                 notice; --as records who answered',
@@ -98,10 +106,13 @@ const USAGE = [
   '                 answer grants, once or deny, and a NO with no --scope records',
   '                 deny; --scope always approves the item once and lets its bot',
   '                 act on that kind of action without asking for --expires hours,',
-  '                 1 to 24, which it needs; conversation is refused grant-scope-unsupported;',
+  '                 1 to 24, which it needs; --target narrows that grant to one',
+  '                 recipient:<email or @handle>, channel:#<name> or domain:<host>;',
+  '                 conversation is refused grant-scope-unsupported;',
   '                 --json prints what the answer recorded as one document',
-  '  grants list [--json]',
-  '                 list each live standing grant with its bot, kind and expiry',
+  '  grants list [--history] [--json]',
+  '                 list each live standing grant with its bot, kind, expiry and target;',
+  '                 --history prints every grant issue, replace and revoke instead',
   '  grants revoke <grant-id>',
   '                 end one standing grant now, so its bot asks again; both grant',
   '                 verbs are refused inside a bot run',
@@ -140,8 +151,8 @@ const USAGE = [
   '  channel link <channel> [--secret <name>] [--as <name>]',
   '                 print a one-time code that a chat sends back to link itself to',
   '                 you, or with --as to a roster member, which needs a tty unless',
-  '                 it is you; the channel is telegram, slack, signal, whatsapp, discord or',
-  '                 sms and --secret names the vault secret it reads, the channel name by default',
+  '                 it is you; the channel is telegram, slack, signal, whatsapp, discord,',
+  '                 sms, email or matrix and --secret names the vault secret it reads, the channel name by default',
   '  channel unlink <channel>',
   '                 switch a channel off and remove its linked chats',
   '  channel roster add <name> [--role owner|member]',
@@ -169,7 +180,7 @@ const USAGE = [
   '                 have landed, and never resends a message that may have landed',
   '  channel listen <channel>',
   '                 run one transport until stopped: telegram, slack, signal, whatsapp, ntfy, discord,',
-  '                 teams, webpush, imessage, sms or terminal',
+  '                 teams, webpush, imessage, sms, email, matrix or terminal',
   '  setup channel <channel> [--check [--json]] [--remove] [--secret <name>] [--as <name>]',
   '                 [--tunnel quick|named|own] [--hostname <host>]',
   '                 take a channel from nothing to a linked chat: store its secrets, start its jobs',
@@ -291,7 +302,7 @@ const SHORT_USAGE = [
  * for the old reads go on as before. When a person types one, one line on stderr names the new
  * verb. Under --json, or inside a scheduled fire, nothing is said: stdout and job logs stay clean.
  * The forms installed jobs and the git hook run, run --schedule-index, drain --scheduled, channel
- * listen, intake listen and enqueue --git-commit, are current names and are never listed here.
+ * listen, intake listen, enqueue --git-commit and enqueue --git-rewrite, are current names and are never listed here.
  */
 const VERB_ALIASES = Object.freeze([
   { words: ['channel', 'setup'], now: 'setup channel' },
@@ -305,7 +316,7 @@ const VERB_ALIASES = Object.freeze([
 
 const COMMON_OPTIONS = ['repo', 'skilled-tree'];
 // Options that are switches and take no value.
-const FLAG_OPTIONS = new Set(['scheduled', 'rebuild', 'json', 'all', 'full-access', 'ascii', 'bell', 'bell-failed', 'mouse', 'no-mouse', 'no-motion', 'download', 'list', 'transcript', 'check', 'remove', 'reset', 'delete', 'prune', 'nerd-font', 'answered', 'metered']);
+const FLAG_OPTIONS = new Set(['scheduled', 'rebuild', 'json', 'all', 'full-access', 'ascii', 'bell', 'bell-failed', 'mouse', 'no-mouse', 'no-motion', 'download', 'list', 'transcript', 'check', 'remove', 'reset', 'delete', 'prune', 'nerd-font', 'answered', 'metered', 'history']);
 const SCHEDULE_ACTIONS = ['install', 'uninstall', 'preview'];
 // The themes the terminal screen's --theme takes, mirroring ThemeName::parse in the crate.
 const UI_THEMES = ['system', 'dark', 'mono'];
@@ -320,7 +331,11 @@ const SKILL_ACTIONS = ['propose'];
 // The name grammar a skill folder must match, mirroring SKILL_NAME_PATTERN in the runtime's skills
 // module. The pattern is repeated here because these refusals run before the runtime loads.
 const SKILL_NAME_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
-const ENQUEUE_OPTIONS = ['source', 'event-id', 'key', 'prompt', 'origin', 'fired-slot', 'git-commit'];
+const ENQUEUE_OPTIONS = ['source', 'event-id', 'key', 'prompt', 'origin', 'fired-slot', 'git-commit', 'git-rewrite'];
+// The rewrite kinds git passes its post-rewrite hook.
+const GIT_REWRITE_KINDS = ['amend', 'rebase'];
+// One line of the pairs git writes to post-rewrite: the old SHA, the new SHA and, after a rebase, extra data.
+const REWRITE_PAIR_PATTERN = /^([0-9a-f]{40}|[0-9a-f]{64}) ([0-9a-f]{40}|[0-9a-f]{64})(?: .*)?$/;
 const STATUS_OPTIONS = ['rebuild', 'json', 'all', 'unregister'];
 // The reads --with may name, in the order the screen draws them.
 const WITH_NAMES = ['status', 'activity', 'routines'];
@@ -387,8 +402,8 @@ const VERB_SPECS = {
   inbox: { ids: 0, options: ['json', 'all', 'with'] },
   enqueue: { ids: 1, options: [...ENQUEUE_OPTIONS, 'json'] },
   drain: { ids: 0, options: ['scheduled'] },
-  answer: { ids: 2, options: ['as', 'scope', 'expires', 'json'] },
-  grants: { ids: 2, options: ['json'] },
+  answer: { ids: 2, options: ['as', 'scope', 'expires', 'target', 'json'] },
+  grants: { ids: 2, options: ['json', 'history'] },
   chat: { ids: 1, options: ['message', 'transcript', 'list', 'conversation', 'json', 'reset', 'delete', 'prune', 'older-than', 'search', 'rename'] },
   remember: { ids: 1, options: REMEMBER_OPTIONS },
   channel: { ids: 0, options: ['role', 'secret', 'as', 'json', 'check', 'remove', 'tunnel', 'hostname', 'older-than'] },
@@ -397,7 +412,7 @@ const VERB_SPECS = {
   secret: { ids: 0, options: ['store'] },
   'git-credential': { ids: 1, options: ['run-id'] },
   skill: { ids: 2, options: ['name'] },
-  schedule: { ids: 2, options: ['full-access', 'metered', 'port', 'team', 'json'] },
+  schedule: { ids: 2, options: ['full-access', 'metered', 'port', 'team', 'tunnel', 'json'] },
   status: { ids: 0, options: STATUS_OPTIONS },
   activity: { ids: 0, options: ['json', 'explain'] },
   stop: { ids: 1, options: ['json'] },
@@ -411,7 +426,7 @@ const VERB_SPECS = {
 };
 // Verbs whose id is a bot, so identity and the state root come from that bot's installed job first.
 const ON_ONE_BOT = new Set(['run', 'enable', 'disable', 'pause', 'resume', 'stop']);
-const KNOWN_OPTIONS = new Set([...COMMON_OPTIONS, ...ENQUEUE_OPTIONS, ...STATUS_OPTIONS, 'schedule-index', 'as', 'scope', 'expires', 'bot', 'type', 'forget', 'role', 'secret', 'port', 'team', 'store', 'name', 'message', 'conversation', 'search', 'rename', 'older-than', 'tunnel', 'hostname', 'with', 'theme', 'terminal', 'explain', 'state', 'run-id', ...FLAG_OPTIONS]);
+const KNOWN_OPTIONS = new Set([...COMMON_OPTIONS, ...ENQUEUE_OPTIONS, ...STATUS_OPTIONS, 'schedule-index', 'as', 'scope', 'expires', 'target', 'bot', 'type', 'forget', 'role', 'secret', 'port', 'team', 'store', 'name', 'message', 'conversation', 'search', 'rename', 'older-than', 'tunnel', 'hostname', 'with', 'theme', 'terminal', 'explain', 'state', 'run-id', ...FLAG_OPTIONS]);
 // The marker a bot schedule's job file sets, the renderer's SCHEDULED_FIRE_ENV. A schedule index
 // moves the schedule's slot accounting, so only the installed job may pass one.
 const SCHEDULED_FIRE_ENV = 'SKILLED_BOTS_SCHEDULED_FIRE';
@@ -616,6 +631,8 @@ function checkActorOptions(parsed) {
   }
   // Only a standing grant has a length, so an expiry beside any other scope means the scope was left out.
   if (isAnswer && options.expires !== undefined && options.scope !== 'always') return { message: '--expires needs --scope always' };
+  // Only a standing grant has a target, for the same reason.
+  if (isAnswer && options.target !== undefined && options.scope !== 'always') return { message: '--target needs --scope always' };
   const me = osUser();
   const tty = process.stdin.isTTY === true;
   if (given && !(me !== null && actor === me.trim()) && !tty) return { message: '--as needs a tty' };
@@ -671,6 +688,13 @@ function checkEnqueue(options, ids) {
     const extra = ENQUEUE_OPTIONS.find((name) => name !== 'git-commit' && options[name] !== undefined);
     if (extra) return `--git-commit takes no --${extra}`;
     if (ids.length > 0) return 'enqueue --git-commit takes no bot id';
+    return null;
+  }
+  if (options['git-rewrite'] !== undefined) {
+    const extra = ENQUEUE_OPTIONS.find((name) => name !== 'git-rewrite' && options[name] !== undefined);
+    if (extra) return `--git-rewrite takes no --${extra}`;
+    if (ids.length > 0) return 'enqueue --git-rewrite takes no bot id';
+    if (!GIT_REWRITE_KINDS.includes(options['git-rewrite'])) return `--git-rewrite takes ${GIT_REWRITE_KINDS.join(' or ')}`;
     return null;
   }
   if (ids.length === 0) return 'enqueue needs a bot id';
@@ -942,10 +966,12 @@ function parseArgs(argv) {
     if (ids[0] === 'preview' && options['full-access'] === true) return { error: 'schedule preview takes no --full-access' };
     if (ids[0] !== 'install' && options.metered === true) return { error: `schedule ${ids[0]} takes no --metered` };
     if (ids[0] !== 'preview' && options.json === true) return { error: `schedule ${ids[0]} takes no --json` };
-    if (options.port !== undefined && (ids[0] !== 'install' || !ids[1].startsWith('intake:'))) return { error: 'intake-port-invalid: --port is taken only by schedule install intake:<provider>' };
+    if (options.port !== undefined && (ids[0] !== 'install' || !(ids[1].startsWith('intake:') || ids[1] === 'tunnel:intake'))) return { error: 'intake-port-invalid: --port is taken only by schedule install intake:<provider> or tunnel:intake' };
     if (options.port !== undefined && (!/^[1-9]\d{3,4}$/.test(options.port) || Number(options.port) < INTAKE_PORT_MIN || Number(options.port) > 65535)) return { error: 'intake-port-invalid: --port takes a whole number from 1024 to 65535' };
     if (options.team !== undefined && (ids[0] !== 'install' || ids[1] !== 'intake:clickup')) return { error: 'intake-poll-team-invalid: --team is taken only by schedule install intake:clickup' };
     if (options.team !== undefined && !/^[0-9]{1,20}$/.test(options.team)) return { error: 'intake-poll-team-invalid: --team takes a ClickUp team id of 1 to 20 digits' };
+    if (options.tunnel !== undefined && (ids[0] !== 'install' || ids[1] !== 'tunnel:intake')) return { error: 'tunnel-kind-invalid: --tunnel is taken only by schedule install tunnel:intake' };
+    if (options.tunnel !== undefined && !['named', 'own'].includes(options.tunnel)) return { error: 'tunnel-kind-invalid: --tunnel takes named or own for tunnel:intake' };
     return { verb, id: ids[1], args: [ids[0]], options };
   }
   if (verb === 'skill') {
@@ -966,6 +992,7 @@ function parseArgs(argv) {
       return { verb, id: undefined, args: ['list'], options };
     }
     if (options.json === true) return { error: 'grants revoke takes no --json' };
+    if (options.history === true) return { error: 'grants revoke takes no --history' };
     if (!ids[1]) return { error: 'grants revoke needs a grant id' };
     if (ids.length > 2) return { error: `unexpected argument: ${ids[2]}` };
     return { verb, id: ids[1], args: ['revoke'], options };
@@ -1176,6 +1203,21 @@ function writeRefusal(stream, rt, result, json, prose = describeRefusal(result))
   stream.write(`${json ? JSON.stringify(refusalObject(rt, result)) : prose}\n`);
 }
 
+// The prose form of the stderr a read wrote in the machine form: each refusal object becomes the line
+// a plain call of that read prints, and every other line passes unchanged.
+function proseRefusals(text) {
+  return text.replace(/^\{.*\}$/gm, (line) => {
+    let object;
+    try {
+      object = JSON.parse(line);
+    } catch {
+      return line;
+    }
+    if (object === null || typeof object.reason !== 'string' || !('class' in object)) return line;
+    return describeRefusal({ reason: object.reason, detail: object.detail ?? undefined });
+  });
+}
+
 function printEnqueued(prefix, result) {
   const { status, requestId } = result.value;
   process.stdout.write(`bots: ${prefix}${status === 'duplicate' ? 'duplicate' : 'enqueued'} ${requestId}\n`);
@@ -1188,9 +1230,52 @@ function enqueueRow(rt, botId, result) {
   return { botId, ok: false, reason, class: refusalClass, detail };
 }
 
+// The pairs git writes to post-rewrite, one per line. A line that is not a pair is a refusal, so a
+// caller that pipes the wrong text learns it rather than superseding nothing in silence.
+function readRewritePairs() {
+  const pairs = [];
+  for (const line of require('node:fs').readFileSync(0, 'utf8').split('\n')) {
+    if (line.trim() === '') continue;
+    const match = REWRITE_PAIR_PATTERN.exec(line.trim());
+    if (match === null) return { ok: false, reason: 'rewrite-pairs-invalid', detail: 'each stdin line must be <old sha> <new sha>' };
+    pairs.push({ oldSha: match[1], newSha: match[2] });
+  }
+  return { ok: true, value: pairs };
+}
+
+function rewriteVerb(rt, json, checkoutRoot, resolveEnv) {
+  const pairs = readRewritePairs();
+  const result = pairs.ok ? rt.queue.supersedeRewritten(checkoutRoot, pairs.value, resolveEnv) : pairs;
+  if (!result.ok) {
+    writeRefusal(process.stderr, rt, result, json);
+    return rt.runner.EXIT_CODES.refused;
+  }
+  const refused = result.value.some(({ replacement }) => !replacement.ok);
+  if (json) {
+    const superseded = result.value.map(({ botId, oldSha, newSha, requestId, replacement }) => ({
+      botId,
+      oldSha,
+      newSha,
+      requestId,
+      replacement: enqueueRow(rt, botId, replacement),
+    }));
+    process.stdout.write(`${JSON.stringify({ version: 1, superseded })}\n`);
+    return refused ? rt.runner.EXIT_CODES.refused : 0;
+  }
+  for (const { botId, requestId, replacement } of result.value) {
+    if (replacement.ok) {
+      process.stdout.write(`bots: ${botId} superseded ${requestId} by ${replacement.value.requestId}\n`);
+    } else {
+      process.stderr.write(`${describeRefusal(replacement)} (${botId})\n`);
+    }
+  }
+  return refused ? rt.runner.EXIT_CODES.refused : 0;
+}
+
 function enqueueVerb(rt, parsed, checkoutRoot, resolveEnv) {
   const { options } = parsed;
   const json = options.json === true;
+  if (options['git-rewrite'] !== undefined) return rewriteVerb(rt, json, checkoutRoot, resolveEnv);
   if (options['git-commit'] !== undefined) {
     const result = rt.queue.enqueueCommit(checkoutRoot, options['git-commit'], resolveEnv);
     if (!result.ok) {
@@ -1279,6 +1364,11 @@ async function drainVerb(rt, checkoutRoot, skilledTree, scheduled, resolveEnv) {
 }
 
 function answerVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
+  // A target that does not read is a mistyped call, so it is a usage refusal before anything is read or written.
+  if (parsed.options.target !== undefined) {
+    const target = rt.stateRoot.parseGrantTarget(parsed.options.target);
+    if (!target.ok) return usageExit(`--target: ${target.reason}: ${target.detail}`);
+  }
   const result = rt.answer.answerItem({
     checkoutRoot,
     skilledTree,
@@ -1290,6 +1380,7 @@ function answerVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
     actor: parsed.options.as === undefined ? undefined : parsed.options.as.trim(),
     scheduled: process.env[SCHEDULED_FIRE_ENV] === '1',
     scope: parsed.options.scope,
+    ...(parsed.options.target === undefined ? {} : { target: parsed.options.target }),
     // A value that is not a whole number reaches the runtime as one, so the runtime refuses it grant-expiry-required.
     ...(parsed.options.expires === undefined ? {} : { expires: /^[0-9]+$/.test(parsed.options.expires) ? Number(parsed.options.expires) : Number.NaN }),
   });
@@ -1308,12 +1399,14 @@ function answerVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
       status,
       requestId: status === 'reviewed' ? null : requestId,
       kind: result.value.kind ?? null,
-      grant: grant === undefined ? null : { grantId: grant.grantId, botId: grant.botId, kind: grant.kind, grantedBy: grant.grantedBy, grantedAt: grant.grantedAt, expiresAt: grant.expiresAt },
+      // A grant with no target keeps the row it always had, and a narrowed one adds its target.
+      grant: grant === undefined ? null : { grantId: grant.grantId, botId: grant.botId, kind: grant.kind, grantedBy: grant.grantedBy, grantedAt: grant.grantedAt, expiresAt: grant.expiresAt, ...(grant.target === undefined ? {} : { target: grant.target }) },
       installedSkill: skill === undefined ? null : { name: skill.name, status: skill.status, path: skill.path },
     })}\n`);
     return 0;
   }
-  if (grant !== undefined) process.stdout.write(`bots: grant ${grant.grantId} lets ${grant.botId} ${grant.kind} without asking until ${grant.expiresAt}\n`);
+  // A grant with no target prints the line it always printed, and a narrowed one names where it reaches.
+  if (grant !== undefined) process.stdout.write(`bots: grant ${grant.grantId} lets ${grant.botId} ${grant.kind}${grant.target === undefined ? '' : ` to ${rt.stateRoot.formatGrantTarget(grant.target)}`} without asking until ${grant.expiresAt}\n`);
   // A review item settles in place and queues no resume, so it reports the kind that settled it.
   if (status === 'reviewed') {
     process.stdout.write(`bots: item ${itemId} answered; ${result.value.kind ?? 'decision'} review recorded\n`);
@@ -1338,7 +1431,9 @@ function grantsVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
   }
   const { stateRoot, identity } = context.value;
   if (parsed.args[0] === 'revoke') {
-    const revoked = rt.stateRoot.revokeStandingGrant(stateRoot, identity, parsed.id);
+    // The history line names who revoked the grant, the same name an answer would record.
+    const actor = rt.actor.resolveActor({ as: null, env: process.env, scheduled: false });
+    const revoked = rt.stateRoot.revokeStandingGrant(stateRoot, identity, parsed.id, { by: actor.ok ? actor.value : null });
     if (!revoked.ok) {
       process.stderr.write(`${describeRefusal(revoked)}\n`);
       return rt.runner.EXIT_CODES.refused;
@@ -1346,6 +1441,7 @@ function grantsVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
     process.stdout.write(`bots: grant ${revoked.value} revoked; its bot asks again\n`);
     return 0;
   }
+  if (parsed.options.history === true) return grantsHistory(rt, stateRoot, identity, json);
   const listed = rt.stateRoot.listLiveGrants(stateRoot, identity);
   if (!listed.ok) {
     writeRefusal(process.stderr, rt, listed, json);
@@ -1360,6 +1456,8 @@ function grantsVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
       grantedBy: grant.grantedBy,
       grantedAt: grant.grantedAt,
       expiresAt: grant.expiresAt,
+      // A grant with no target keeps the row it always had, and a narrowed one adds its target.
+      ...(grant.target === undefined ? {} : { target: grant.target }),
     }));
     process.stdout.write(`${JSON.stringify({ version: 1, grants: payload }, null, 2)}\n`);
     return 0;
@@ -1370,7 +1468,32 @@ function grantsVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
     return 0;
   }
   for (const grant of grants) {
-    process.stdout.write(`${grant.grantId}\t${grant.botId}\t${grant.kind}\tuntil ${grant.expiresAt}\tby ${grant.grantedBy}\n`);
+    // A grant with no target prints the row it always printed, and a narrowed one adds where it reaches.
+    const target = grant.target === undefined ? '' : `\tto ${rt.stateRoot.formatGrantTarget(grant.target)}`;
+    process.stdout.write(`${grant.grantId}\t${grant.botId}\t${grant.kind}\tuntil ${grant.expiresAt}\tby ${grant.grantedBy}${target}\n`);
+  }
+  return 0;
+}
+
+// The history is append-only and outlives every revoke, so it is read in the order it was written.
+function grantsHistory(rt, stateRoot, identity, json) {
+  const read = rt.stateRoot.readGrantHistory(stateRoot, identity);
+  if (!read.ok) {
+    writeRefusal(process.stderr, rt, read, json);
+    return rt.runner.EXIT_CODES.runFailure;
+  }
+  if (json) {
+    process.stdout.write(`${JSON.stringify({ version: 1, history: read.value }, null, 2)}\n`);
+    return 0;
+  }
+  if (read.value.length === 0) {
+    process.stdout.write('bots: no grant history\n');
+    return 0;
+  }
+  for (const line of read.value) {
+    const target = line.target === null ? '-' : rt.stateRoot.formatGrantTarget(line.target);
+    const until = line.expiresAt === null ? '' : `\tuntil ${line.expiresAt}`;
+    process.stdout.write(`${line.at}\t${line.event}\t${line.grantId}\t${target}\tby ${line.by ?? 'unknown'}${until}\n`);
   }
   return 0;
 }
@@ -2054,9 +2177,9 @@ const CHANNEL_TRANSPORTS = Object.freeze({});
 // The transports bots channel listen can run, keyed by channel name: the runtime module and the
 // factory it exports. Each later transport adds one row. A row marked announces prints its own ready
 // line once it has bound its port, so listen prints none for it. A row marked private prints its ready
-// line without the probed name, because that name is the account's phone number and the job writes
-// this line to its log. A row marked messagesIo is handed the Messages database and the osascript
-// sender here, explicitly, because its transport has no default for either.
+// line without the probed name, because that name is the account's phone number or mailbox address
+// and the job writes this line to its log. A row marked messagesIo is handed the Messages database
+// and the osascript sender here, explicitly, because its transport has no default for either.
 const LISTEN_TRANSPORTS = Object.freeze({
   telegram: Object.freeze({ module: 'channel-telegram', create: 'createTelegramTransport' }),
   slack: Object.freeze({ module: 'channel-slack', create: 'createSlackTransport' }),
@@ -2068,6 +2191,8 @@ const LISTEN_TRANSPORTS = Object.freeze({
   webpush: Object.freeze({ module: 'channel-webpush', create: 'createWebPushTransport' }),
   imessage: Object.freeze({ module: 'channel-imessage', create: 'createIMessageTransport', private: true, messagesIo: true }),
   sms: Object.freeze({ module: 'channel-sms', create: 'createSmsTransport', announces: true }),
+  email: Object.freeze({ module: 'channel-email', create: 'createEmailTransport', private: true }),
+  matrix: Object.freeze({ module: 'channel-matrix', create: 'createMatrixTransport' }),
   terminal: Object.freeze({ module: 'channel-terminal', create: 'createTerminalTransport' }),
 });
 
@@ -2491,7 +2616,8 @@ function deadVerb(queue, ctx, parsed, io) {
   // The oldest come first and the list stops at a cap, so a pile never buries the line that says how to close it.
   for (const dead of letters.slice(0, DEAD_LIST_CAP)) {
     const why = dead.error === null ? '' : ` (${dead.error.message})`;
-    io.stdout.write(`${dead.key} ${dead.channel} ${deadChat(dead)} ${dead.state} age ${deadAge(dead.ageSeconds)} landed ${dead.landedParts.length}/${dead.partCount}${why}\n`);
+    const doubt = dead.mayHaveLanded === true ? ' may have landed' : '';
+    io.stdout.write(`${dead.key} ${dead.channel} ${deadChat(dead)} ${dead.state} age ${deadAge(dead.ageSeconds)} landed ${dead.landedParts.length}/${dead.partCount}${doubt}${why}\n`);
   }
   if (letters.length > DEAD_LIST_CAP) io.stdout.write(`and ${letters.length - DEAD_LIST_CAP} newer dead letters; --json lists them all\n`);
   io.stderr.write('bots: resend one with bots channel resend <key>, close it with bots channel dismiss <key>, or close a pile with bots channel dismiss --older-than <age>\n');
@@ -2551,7 +2677,14 @@ function closeDeadVerb(rt, queue, ctx, io) {
   const landed = dead === undefined ? [] : dead.landedParts;
   io.stdout.write(landed.length === 0 ? `bots: no part of ${entry.parts.length} is on record as landed\n` : `bots: parts ${landed.join(', ')} of ${entry.parts.length} landed\n`);
   const uncertain = entry.parts.findIndex((part) => part.state === 'unknown');
-  if (uncertain !== -1) io.stdout.write(`bots: part ${uncertain + 1} may have landed too\n`);
+  // The entry's own flag says a try may have landed, whatever its stored error says, so the prompt names it before any yes.
+  const doubted = entry.mayHaveLanded === true;
+  if (doubted) {
+    const part = uncertain !== -1 ? uncertain : entry.parts.findIndex((candidate) => candidate.state !== 'delivered');
+    io.stdout.write(`bots: an earlier try of part ${part + 1} may have landed, so a resend may post it a second time\n`);
+  } else if (uncertain !== -1) {
+    io.stdout.write(`bots: part ${uncertain + 1} may have landed too\n`);
+  }
   io.stdout.write('bots: a resend posts the whole message again under a new key, so a part that landed arrives twice\n');
   io.stderr.write('Type yes to resend it: ');
   const answer = (io.readLine ?? readTerminalLine)().replace(/\r+$/, '').trim();
@@ -2559,7 +2692,7 @@ function closeDeadVerb(rt, queue, ctx, io) {
     io.stderr.write('bots: nothing resent\n');
     return refused;
   }
-  const resent = queue.resendDeadLetter({ stateRoot, identity, key });
+  const resent = queue.resendDeadLetter({ stateRoot, identity, key, confirmedMayHaveLanded: doubted });
   if (!resent.ok) {
     io.stderr.write(`${describeRefusal(resent)}\n`);
     return refused;
@@ -3720,12 +3853,31 @@ function scheduleVerb(rt, parsed, checkoutRoot, skilledTree) {
     process.stdout.write('bots: run folders and run records were left in place\n');
     return 0;
   }
+  // An own TLS reverse proxy belongs to the operator, so there is no job to install for it. The
+  // address it forwards to is resolved through the installer, so this line names the same port the
+  // named tunnel would install and refuses a service port the same way.
+  if (parsed.options.tunnel === 'own') {
+    const config = rt.repoConfig.readRepoConfig(checkoutRoot);
+    if (!config.ok) return installerRefusal(rt, config);
+    const identity = rt.identity.resolveIdentity({ checkoutRoot, config: config.value, env: process.env });
+    if (!identity.ok) return installerRefusal(rt, identity);
+    const port = rt.installer.resolveIntakePort({
+      stateRoot: rt.stateRoot.userStateRoot(config.value, process.env),
+      identity: identity.value.identity,
+      botId: parsed.id,
+      ...(parsed.options.port === undefined ? {} : { port: Number(parsed.options.port) }),
+    });
+    if (!port.ok) return installerRefusal(rt, port);
+    process.stdout.write(`bots: an own TLS reverse proxy is yours to run: send its webhook host to http://127.0.0.1:${port.value}; no tunnel job was installed\n`);
+    return 0;
+  }
   const result = rt.installer.installSchedule({
     ...input,
     fullAccess: parsed.options['full-access'] === true,
     metered: parsed.options.metered === true,
     ...(parsed.options.port === undefined ? {} : { port: Number(parsed.options.port) }),
     ...(parsed.options.team === undefined ? {} : { team: parsed.options.team }),
+    ...(parsed.options.tunnel === 'named' ? { tunnel: { kind: 'named', name: rt.installer.INTAKE_TUNNEL_NAME } } : {}),
   });
   if (!result.ok) return installerRefusal(rt, result);
   if (result.value.recordedOnly !== undefined) {
@@ -3878,6 +4030,12 @@ function jsonPart(parsed) {
   return { ...parsed, options };
 }
 
+// The machine form of a read that folds others and must write nothing, so the status and activity
+// reads it runs answer a missing or stale index from memory instead of building or refreshing it.
+function readOnlyPart(parsed) {
+  return { ...jsonPart(parsed), readOnly: true };
+}
+
 // Run one read verb into memory, so its bytes, its exit code and its stderr can be kept or folded.
 // A verb that throws is reported the way the entry point reports one.
 async function captureRead(verb) {
@@ -3898,9 +4056,11 @@ async function captureRead(verb) {
 }
 
 // The document a captured read printed, or null when it failed. Its stderr is passed on either way,
-// so a note such as an unreadable item still reaches the operator.
-function capturedDocument(read) {
-  process.stderr.write(read.stderr);
+// so a note such as an unreadable item still reaches the operator. The capture always ran in the
+// machine form, so a refusal object it wrote is turned back into the prose line unless the outer
+// call asked for --json itself.
+function capturedDocument(read, json) {
+  process.stderr.write(json ? read.stderr : proseRefusals(read.stderr));
   if (read.code !== 0) return null;
   try {
     return JSON.parse(read.stdout);
@@ -3912,7 +4072,7 @@ function capturedDocument(read) {
 // Every bot of this checkout once, in its most urgent group. It folds the four reads the screen
 // already makes, each run exactly as its own verb runs, so the board can never disagree with them.
 async function boardVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
-  const part = jsonPart(parsed);
+  const part = readOnlyPart(parsed);
   const reads = [
     ['inbox', await captureRead((io) => inboxVerb(rt, part, checkoutRoot, skilledTree, resolveEnv, io))],
     ['status', await captureRead((io) => statusVerb(rt, part, checkoutRoot, resolveEnv, io))],
@@ -3921,7 +4081,7 @@ async function boardVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
   ];
   const documents = {};
   for (const [name, read] of reads) {
-    const document = capturedDocument(read);
+    const document = capturedDocument(read, parsed.options.json === true);
     // A board missing one source would place bots in the wrong group, so a failed source fails the read.
     if (document === null) return read.code === 0 ? rt.runner.EXIT_CODES.runFailure : read.code;
     documents[name] = document;
@@ -3955,6 +4115,8 @@ async function timelineVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
   const json = parsed.options.json === true;
   const resolved = rt.conversation.resolveBotAddress(checkoutRoot, parsed.id);
   if (!resolved.ok) {
+    // Under --json this is the usage object every other mistyped call gets, with the typed id masked.
+    if (json) return usageExit(resolved.reason === 'bot-unknown' ? `no bot named ${parsed.id}` : `${resolved.reason}: ${parsed.id}`);
     const name = rt.conversation.cleanMessageText(parsed.id);
     process.stderr.write(resolved.reason === 'bot-unknown' ? `bots: no bot named ${name}\n` : `bots: ${resolved.reason}: ${name}\n`);
     return 2;
@@ -3966,10 +4128,10 @@ async function timelineVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
     return rt.runner.EXIT_CODES.refused;
   }
   const { stateRoot, identity } = context.value;
-  const part = jsonPart(parsed);
-  const inbox = capturedDocument(await captureRead((io) => inboxVerb(rt, { ...part, options: { ...part.options, all: true } }, checkoutRoot, skilledTree, resolveEnv, io)));
-  const activity = capturedDocument(await captureRead((io) => activityVerb(rt, part, checkoutRoot, resolveEnv, io)));
-  const routines = capturedDocument(await captureRead((io) => routinesVerb(rt, part, checkoutRoot, skilledTree, resolveEnv, io)));
+  const part = readOnlyPart(parsed);
+  const inbox = capturedDocument(await captureRead((io) => inboxVerb(rt, { ...part, options: { ...part.options, all: true } }, checkoutRoot, skilledTree, resolveEnv, io)), json);
+  const activity = capturedDocument(await captureRead((io) => activityVerb(rt, part, checkoutRoot, resolveEnv, io)), json);
+  const routines = capturedDocument(await captureRead((io) => routinesVerb(rt, part, checkoutRoot, skilledTree, resolveEnv, io)), json);
   let messages = null;
   try {
     const file = rt.conversation.conversationFile(stateRoot, identity, botId);
@@ -4044,7 +4206,7 @@ async function statusVerb(rt, parsed, checkoutRoot, resolveEnv, io = { stdout: p
   }
   // The state root the installed jobs use, resolved under the job's environment like every other verb.
   const stateRoot = stateRootModule.userStateRoot(config.value, resolveEnv);
-  const input = { stateRoot, env: process.env, includeRetired: options.all === true };
+  const input = { stateRoot, env: process.env, includeRetired: options.all === true, readOnly: parsed.readOnly === true };
   const indexFailure = (result) => {
     writeRefusal(io.stderr, rt, result, options.json === true);
     return rt.runner.EXIT_CODES.runFailure;
@@ -4112,7 +4274,7 @@ async function activityVerb(rt, parsed, checkoutRoot, resolveEnv, io = { stdout:
   }
   // The state root the installed jobs use, resolved under the job's environment like every other verb.
   const stateRoot = stateRootModule.userStateRoot(config.value, resolveEnv);
-  const report = status.activityReport({ stateRoot, env: process.env });
+  const report = status.activityReport({ stateRoot, env: process.env, readOnly: parsed.readOnly === true });
   if (!report.ok) {
     writeRefusal(io.stderr, rt, report, options.json === true);
     return rt.runner.EXIT_CODES.runFailure;

@@ -5,15 +5,16 @@
 // Every send goes to a stub sender that counts its calls. No test reaches
 // the real desktop channel, so no notice is ever shown.
 
-import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, symlinkSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { answerItem } from '../lib/answer.js';
 import { escalatePrompts, queueAnsweredPromptEdits, readApprovalIndex, writePromptEntry } from '../lib/channel-approval.js';
-import { noticeKey, readQueueEntry } from '../lib/channel-queue.js';
+import { noticeKey, queueEntryFile, readQueueEntry } from '../lib/channel-queue.js';
 import { webpushTitle } from '../lib/channel-webpush.js';
+import { linkKey, linksFile } from '../lib/channel-link.js';
 import { appendMessage, CHAT_SOURCE, conversationFile, humanMessage, removeConversation } from '../lib/conversation.js';
 import { createDesktopSender, deliverRecord, ESCALATION_WAITING, NO_SEND_ENTRY, QUIET_FAILURE_EVIDENCE, resolveDeliveryEntries } from '../lib/delivery.js';
 import { holdForBot, listNeedsYouItems } from '../lib/needs-you.js';
@@ -21,7 +22,7 @@ import { readRunRecord, writeRunRecord } from '../lib/run-record.js';
 import { failureNoticeQuestion, readRoutineState } from '../lib/routine-state.js';
 import { enqueueFromCheckout, queuePaths } from '../lib/request-queue.js';
 import { runBot } from '../lib/runner.js';
-import { deliveryClaimFolder, generationStampFile, identityStatePaths, recordFile } from '../lib/state-root.js';
+import { deliveryClaimFolder, generationStampFile, identityStatePaths, recordFile, writeStateFile } from '../lib/state-root.js';
 import { readSwitch, setSwitch } from '../lib/switches.js';
 import { cleanupTemp, tempDir, writeConfig } from './support.js';
 import { approveBots, botWorld, IDENTITY, writeBot } from './runner-support.js';
@@ -86,8 +87,8 @@ describe('target resolution', () => {
     const delivery = { mode: 'targets' as const, targets: ['desktop:team'], onFailure: ['desktop:oncall', 'desktop:oncall'] };
     expect(resolveDeliveryEntries(delivery, failed)).toEqual([{ channel: 'desktop', target: 'desktop:oncall', state: 'queued', evidence: null }]);
     expect(resolveDeliveryEntries(delivery, completed)).toEqual([{ channel: 'desktop', target: 'desktop:team', state: 'queued', evidence: null }]);
-    expect(resolveDeliveryEntries({ mode: 'targets', targets: ['email:ops'], onFailure: null }, completed)).toEqual([
-      { channel: 'email', target: 'email:ops', state: 'not-attempted', evidence: 'channel-unsupported' },
+    expect(resolveDeliveryEntries({ mode: 'targets', targets: ['pager:ops'], onFailure: null }, completed)).toEqual([
+      { channel: 'pager', target: 'pager:ops', state: 'not-attempted', evidence: 'channel-unsupported' },
     ]);
   });
 });
@@ -507,6 +508,30 @@ describe('delivery through the runner', () => {
     expect(recordOf(world, runId).delivery.find((entry) => entry.channel === 'slack')).toMatchObject({ state: 'not-attempted', evidence: 'escalation-cancelled: item-answered' });
   });
 
+  it('escalation: a queued prompt whose earlier try may have landed ends unknown, never failed, when its item is answered first', async () => {
+    const world = botWorld();
+    writeBot(
+      world,
+      'escalate-doubt',
+      bot('escalate-doubt', '{targets: [telegram:81234567, signal:99887766], escalateAfter: 10m}', 'STUB:decide=Merge the fix branch or open a PR?\nSTUB:option=merge\n'),
+    );
+    const outcome = await runBot(world.input('escalate-doubt'));
+    expect(outcome.kind).toBe('awaiting-decision');
+    const runId = outcome.runId as string;
+    const itemId = outcome.kind === 'awaiting-decision' ? outcome.itemId : '';
+    const key = noticeKey(runId, 'telegram');
+    const queued = readQueueEntry(world.stateRoot, IDENTITY, key);
+    if (!queued.ok) throw new Error(queued.reason);
+    // A try already went out under a provider key and may have landed, though its error reads as a plain refusal.
+    writeStateFile(queueEntryFile(world.stateRoot, IDENTITY, key), { ...queued.value, attempts: 1, mayHaveLanded: true, error: { kind: 'rejected', message: 'refused', unsupported: false, retryable: false, sentBeforeError: false } });
+
+    expect(answerItem({ checkoutRoot: world.checkoutRoot, itemId, text: 'merge', env: world.env, surface: 'terminal' }).ok).toBe(true);
+    queueAnsweredPromptEdits({ stateRoot: world.stateRoot, identity: IDENTITY });
+
+    expect(readQueueEntry(world.stateRoot, IDENTITY, key)).toMatchObject({ ok: true, value: { state: 'unknown', mayHaveLanded: true, error: { kind: 'item-answered', sentBeforeError: true } } });
+    expect(recordOf(world, runId).delivery.find((entry) => entry.channel === 'telegram')).toMatchObject({ state: 'unknown' });
+  });
+
   it('escalation: a first chat whose queued prompt is cancelled because the item was answered first says so in the run record', async () => {
     const world = botWorld();
     writeBot(
@@ -645,6 +670,73 @@ describe('delivery through the runner', () => {
       state: 'not-attempted',
       evidence: expect.stringContaining('PLANTED_TOKEN'),
     });
+  });
+});
+
+describe('desktop delivery off macOS', () => {
+  /** A finished run whose one delivery entry is a queued desktop target, so the platform a pass is handed decides it. */
+  async function desktopRun(world: BotWorld): Promise<string> {
+    writeBot(world, 'notify-host', bot('notify-host', 'local-only'));
+    const outcome = await runBot(world.input('notify-host'));
+    const runId = outcome.runId as string;
+    const queued = { ...recordOf(world, runId), delivery: [{ channel: 'desktop', target: 'desktop', state: 'queued' as const, evidence: null }] };
+    expect(writeRunRecord(world.stateRoot, queued).ok).toBe(true);
+    return runId;
+  }
+
+  /** Link one chat to the host, written straight to the links file the delivery reads. */
+  function linkChat(world: BotWorld, channel: 'telegram' | 'slack', chatId: string, linkedAt: string): void {
+    const path = linksFile(world.stateRoot, IDENTITY);
+    const links = existsSync(path)
+      ? (JSON.parse(readFileSync(path, 'utf8')) as { links: Record<string, unknown> })
+      : { schemaVersion: 1, links: {} as Record<string, unknown>, codes: {}, lockouts: {} };
+    links.links[linkKey(channel, chatId)] = { channel, chatId, senderId: chatId, actor: 'ada', linkedAt };
+    writeStateFile(path, links);
+  }
+
+  it('sends a desktop target to the chat linked first on linux and names that chat in the record', async () => {
+    const world = botWorld();
+    const runId = await desktopRun(world);
+    linkChat(world, 'slack', 'C024BE91L', '2026-12-02T09:00:00.000Z');
+    linkChat(world, 'telegram', '81234567', '2026-12-01T09:00:00.000Z');
+    const { messages, senders } = stubSender(() => ({ outcome: 'attempted', evidence: 'stub' }));
+
+    const pass = deliverRecord({ stateRoot: world.stateRoot, identity: IDENTITY, runId, senders, platform: 'linux' });
+
+    expect(pass).toMatchObject({ ok: true, value: { sends: 0 } });
+    expect(messages).toEqual([]);
+    const key = noticeKey(runId, 'telegram');
+    expect(recordOf(world, runId).delivery).toEqual([{ channel: 'telegram', target: 'telegram:81234567', state: 'queued', evidence: key }]);
+    expect(readQueueEntry(world.stateRoot, IDENTITY, key)).toMatchObject({ ok: true, value: { channel: 'telegram', conversationId: '81234567' } });
+  });
+
+  it('records local-only with its evidence on linux when no chat is linked, and names a links file that does not read', async () => {
+    const world = botWorld();
+    const runId = await desktopRun(world);
+    const { messages, senders } = stubSender(() => ({ outcome: 'attempted', evidence: 'stub' }));
+
+    expect(deliverRecord({ stateRoot: world.stateRoot, identity: IDENTITY, runId, senders, platform: 'linux' })).toMatchObject({ ok: true, value: { sends: 0 } });
+    expect(messages).toEqual([]);
+    expect(recordOf(world, runId).delivery).toEqual([{ channel: 'local-only', target: 'desktop', state: 'not-attempted', evidence: 'desktop unavailable on linux' }]);
+
+    const broken = botWorld();
+    const brokenRun = await desktopRun(broken);
+    mkdirSync(dirname(linksFile(broken.stateRoot, IDENTITY)), { recursive: true });
+    writeFileSync(linksFile(broken.stateRoot, IDENTITY), 'not json');
+    deliverRecord({ stateRoot: broken.stateRoot, identity: IDENTITY, runId: brokenRun, senders, platform: 'linux' });
+    expect(recordOf(broken, brokenRun).delivery[0]).toMatchObject({ channel: 'local-only', state: 'not-attempted', evidence: 'desktop unavailable on linux: channel-links-invalid' });
+    expect(messages).toEqual([]);
+  });
+
+  it('keeps the osascript desktop sender on macOS, with a chat linked as well', async () => {
+    const world = botWorld();
+    const runId = await desktopRun(world);
+    linkChat(world, 'telegram', '81234567', '2026-12-01T09:00:00.000Z');
+    const { messages, senders } = stubSender(() => ({ outcome: 'attempted', evidence: 'stub' }));
+
+    expect(deliverRecord({ stateRoot: world.stateRoot, identity: IDENTITY, runId, senders, platform: 'darwin' })).toMatchObject({ ok: true, value: { sends: 1 } });
+    expect(messages.map((message) => message.target)).toEqual(['desktop']);
+    expect(recordOf(world, runId).delivery).toEqual([{ channel: 'desktop', target: 'desktop', state: 'attempted', evidence: 'stub' }]);
   });
 });
 

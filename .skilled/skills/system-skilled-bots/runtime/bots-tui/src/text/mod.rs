@@ -88,6 +88,39 @@ pub fn clip(text: &str, width: usize, ellipsis: &str) -> String {
     drawn
 }
 
+/// Cuts text to a display width after the last whole word that fits, marking the cut with the
+/// ellipsis, so a cut line never ends inside a word or on a blank before the ellipsis.
+///
+/// A word wider than half the room reads as a token, such as a long id, whose head tells more
+/// than a line that drops it whole; that word, and text with no blank before the cut, falls back
+/// to the character cut `clip` makes.
+pub fn clip_words(text: &str, width: usize, ellipsis: &str) -> String {
+    let cut = clip(text, width, ellipsis);
+    if cut == text {
+        return cut;
+    }
+    let Some(kept) = cut.strip_suffix(ellipsis) else {
+        return cut;
+    };
+    // `kept` is a prefix of `text`, so its length is a character boundary of `text`.
+    let rest = &text[kept.len()..];
+    if rest.starts_with(char::is_whitespace) {
+        return format!("{}{ellipsis}", kept.trim_end());
+    }
+    let word_start = kept.rfind(char::is_whitespace).map_or(0, |blank| {
+        blank + kept[blank..].chars().next().map_or(0, char::len_utf8)
+    });
+    let word_end = kept.len() + rest.find(char::is_whitespace).unwrap_or(rest.len());
+    let room = width.saturating_sub(UnicodeWidthStr::width(ellipsis));
+    let token = UnicodeWidthStr::width(&text[word_start..word_end]) > room / 2;
+    let whole_words = kept[..word_start].trim_end();
+    let kept = match whole_words.is_empty() || token {
+        true => kept.trim_end(),
+        false => whole_words,
+    };
+    format!("{kept}{ellipsis}")
+}
+
 /// Pads text with spaces to a display width, always adding at least one.
 pub fn pad(text: &str, width: usize) -> String {
     let mut out = String::from(text);
@@ -349,6 +382,28 @@ mod tests {
         assert_eq!(strip_hidden("one\ntwo"), ("one\ntwo".to_string(), 0));
         assert_eq!(strip_hidden("a\u{200d}b"), ("a\u{200d}b".to_string(), 0));
         assert_eq!(strip_hidden(""), (String::new(), 0));
+    }
+
+    /// A word cut keeps whole words before the ellipsis, and cuts a long token at a character.
+    #[test]
+    fn clips_after_the_last_whole_word() {
+        let ellipsis = "\u{2026}";
+        assert_eq!(clip_words("hello world", 11, ellipsis), "hello world");
+        assert_eq!(
+            clip_words("say hi to the world", 15, ellipsis),
+            "say hi to the\u{2026}"
+        );
+        assert_eq!(
+            clip_words("say hi to the world", 14, ellipsis),
+            "say hi to the\u{2026}"
+        );
+        assert_eq!(clip_words("abcdefghijkl", 6, ellipsis), "abcde\u{2026}");
+        // A word wider than half the room is a token whose head is kept rather than dropped.
+        assert_eq!(
+            clip_words("go -- abcdefghijkl", 9, ellipsis),
+            "go -- ab\u{2026}"
+        );
+        assert_eq!(clip_words("hello", 0, ellipsis), "");
     }
 
     /// A clipped string keeps its text when it fits and never draws wider than its width.

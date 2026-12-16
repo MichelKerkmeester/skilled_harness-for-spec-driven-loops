@@ -60,14 +60,14 @@ use bots_tui::style::sheet::SHEET;
 /// The state count of each component, alphabetical, so a component cannot lose a state unnoticed.
 ///
 /// A component is a file under `src/components`, named without its `.rs`, and its count is the
-/// number of gallery entries it holds. The counts add up to the library's 118 states.
-const STATES: [(&str, usize); 31] = [
+/// number of gallery entries it holds. The counts add up to the library's 113 states.
+const STATES: [(&str, usize); 29] = [
     ("activity_row", 0),
     ("composer", 7),
     ("detail_block", 2),
     ("empty_state", 3),
     ("first_run", 2),
-    ("footer_keys", 9),
+    ("footer_keys", 8),
     ("group_heading", 5),
     ("header", 7),
     ("health_page", 2),
@@ -77,9 +77,7 @@ const STATES: [(&str, usize); 31] = [
     ("palette_confirm", 2),
     ("palette_panel", 5),
     ("panel", 4),
-    ("pane_frame", 3),
-    ("pane_title", 1),
-    ("picker_row", 4),
+    ("pane_frame", 4),
     ("question_card", 3),
     ("rule", 3),
     ("schedule_line", 3),

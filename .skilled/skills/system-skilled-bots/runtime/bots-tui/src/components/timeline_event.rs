@@ -2,8 +2,8 @@
 // MODULE: Timeline Event
 // ───────────────────────────────────────────────────────────────────
 
-//! One run on a bot's page as one line, with its age at the right edge, and the line that marks
-//! where the page's day changes.
+//! One run on a bot's page as one line, with its age at the right edge, the line that marks
+//! where the page's day changes, and the one line the page's expired questions fold into.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
@@ -15,9 +15,8 @@ use unicode_width::UnicodeWidthStr;
 
 use crate::components::clip_spans;
 use crate::components::status_mark::{marker, state_color};
-use crate::ids::EpochMs;
 use crate::model::{RunEntry, RunState};
-use crate::state::{utc_day, State};
+use crate::state::{local_day, State};
 use crate::style::look::Look;
 use crate::text::age::age;
 use crate::text::printable;
@@ -123,9 +122,40 @@ pub fn event_line(state: &State, look: &Look, run: &RunEntry, width: usize) -> L
     split_line(left, right, width, ellipsis)
 }
 
-/// The name a UTC day reads by from the day the screen's clock is on.
-pub fn day_name(now: EpochMs, day: i64) -> String {
-    let today = utc_day(now);
+/// The one line the page's expired questions fold into: the fold mark, how many there are in the
+/// heading's weight, and the command that opens or folds them in the quiet ink.
+///
+/// A question past its time takes no answer, so the group asks nothing of the reader and draws no
+/// warning ink; its count is what the eye lands on.
+pub fn expired_line(look: &Look, count: usize, open: bool, width: usize) -> Line<'static> {
+    let separator = look.glyph(|glyphs| glyphs.separator);
+    let (mark, verb) = match open {
+        true => (look.glyph(|glyphs| glyphs.fold_open), "folds"),
+        false => (look.glyph(|glyphs| glyphs.fold_closed), "shows"),
+    };
+    let noun = match count {
+        1 => "expired question",
+        _ => "expired questions",
+    };
+    let heading = look.role(|roles| roles.group_heading);
+    clip_spans(
+        vec![
+            Span::styled(format!("{mark} "), heading),
+            Span::styled(format!("{count} {noun}"), heading),
+            Span::styled(
+                format!(" {separator} Ctrl+P expired {verb} them"),
+                look.role(|roles| roles.hint),
+            ),
+        ],
+        width,
+        look.glyph(|glyphs| glyphs.ellipsis),
+    )
+}
+
+/// The name a day in the operator's own zone reads by from the day the screen's clock is on there.
+pub fn day_name(state: &State, day: i64) -> String {
+    let now = state.now;
+    let today = local_day(state, now);
     match today - day {
         0 => "Today".to_string(),
         1 => "Yesterday".to_string(),
@@ -139,7 +169,7 @@ pub fn day_name(now: EpochMs, day: i64) -> String {
 /// The line where the page's day changes: the day's name between two dashed rules.
 pub fn day_line(state: &State, look: &Look, day: i64, width: usize) -> Line<'static> {
     let dash = look.glyph(|glyphs| glyphs.dash);
-    let name = format!(" {} ", day_name(state.now, day));
+    let name = format!(" {} ", day_name(state, day));
     let room = width.saturating_sub(UnicodeWidthStr::width(name.as_str()) + 2);
     let left = room / 2;
     let rule: Style = look.role(|roles| roles.panel_dash);
@@ -233,14 +263,44 @@ mod tests {
         assert!(drawn.starts_with("✓ run done"), "{drawn:?}");
     }
 
+    /// The folded group names its count and the command that opens it, and the open one the
+    /// command that folds it; a narrow line keeps the count and cuts the hint.
+    #[test]
+    fn timeline_event_names_the_expired_group() {
+        let look = look();
+        let folded = text(&expired_line(&look, 30, false, 80));
+        assert_eq!(folded, "▸ 30 expired questions · Ctrl+P expired shows them");
+        let open = text(&expired_line(&look, 1, true, 80));
+        assert_eq!(open, "▾ 1 expired question · Ctrl+P expired folds them");
+        let narrow = text(&expired_line(&look, 30, false, 24));
+        assert!(narrow.starts_with("▸ 30 expired questions"), "{narrow:?}");
+        assert!(UnicodeWidthStr::width(narrow.as_str()) <= 24, "{narrow:?}");
+    }
+
     /// The day line names today, yesterday, a recent day and an older date.
     #[test]
     fn timeline_event_names_the_day() {
-        let now = state().now;
-        let today = utc_day(now);
-        assert_eq!(day_name(now, today), "Today");
-        assert_eq!(day_name(now, today - 1), "Yesterday");
-        assert_eq!(day_name(now, today - 3), "3 days ago");
-        assert_eq!(day_name(now, today - 30), "26 Oct");
+        let state = state();
+        let today = local_day(&state, state.now);
+        assert_eq!(day_name(&state, today), "Today");
+        assert_eq!(day_name(&state, today - 1), "Yesterday");
+        assert_eq!(day_name(&state, today - 3), "3 days ago");
+        assert_eq!(day_name(&state, today - 30), "26 Oct");
+    }
+
+    /// Today is the operator's own day: west of UTC the evening after UTC midnight is still
+    /// today, and the UTC day it falls on is tomorrow there.
+    #[test]
+    fn timeline_event_names_the_operators_own_day() {
+        let state = State {
+            // 21:00 on 25 Nov in Los Angeles, which is 05:00 on 26 Nov in UTC.
+            now: parse_utc("2026-11-26T05:00:00.000Z").expect("a fixed clock"),
+            local_offset: |_| -8 * 3_600,
+            ..State::default()
+        };
+        let today = local_day(&state, state.now);
+        assert_eq!(today + 1, crate::state::utc_day(state.now));
+        assert_eq!(day_name(&state, today), "Today");
+        assert_eq!(day_name(&state, today - 1), "Yesterday");
     }
 }

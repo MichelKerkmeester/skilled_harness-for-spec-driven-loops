@@ -1,7 +1,7 @@
 ---
 title: "BOT-172 -- The Chat pane names its bot by alias and its conversation by title"
 description: "This scenario proves that the Chat pane's title reads the bot's alias and the conversation's title, that the turns and the composer name the alias, and that the Chat fields keep the id beside it."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BOT-172 -- The Chat pane names its bot by alias and its conversation by title
@@ -46,7 +46,7 @@ The pane title is the line that says which bot and which session the operator is
 
 > **The world.** Three bots: `pb-chat` carries `alias: helper`, `pb-hal` carries `alias: hal` and `pb-plain` carries no alias.
 
-> **The screen opens with the message line holding the keys.** The Chat tab opens in typing mode, so a letter typed there goes into the message. A turn that presses `t`, `b` or `d` first presses `Esc` and waits one second, so the screen is at rest and the status bar names `b bot` and `t title`.
+> **The screen opens with the message line holding the keys.** The Chat tab opens in typing mode, so a letter typed there goes into the message. A turn that presses `t` or `d` first presses `Esc` and waits one second, so the screen is at rest and the status bar names `t title`.
 
 ### Commands
 
@@ -129,7 +129,7 @@ Copy the pane title, the transcript, the composer and the fields panel. Name the
 ### Failure Triage
 
 1. The title reads `helper · 2 messages`: the list read never landed. Run `"$W/pbots" chat pb-chat --list --json` and look for `"title"`.
-2. The screen opens on the picker: the CLI message did not land. Read `chat: exit=` above.
+2. The screen opens on no bot: the CLI message did not land. Read `chat: exit=` above.
 
 ---
 

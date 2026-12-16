@@ -36,6 +36,7 @@ Additive-dark service for `system-deep-loop` modes that need a counterfactual ve
 - `../provenance-reduction/reducer.ts`
 - `../provenance-reduction/types.ts`
 - `../mode-contracts/substrate-ports.ts`
+- `../../scripts/adjudicate-claims.cjs` runs each active P0 and P1 claim from the deep-review self-check through the service with a second executor as judge. It records the verdict as shadow evidence: the review mode owns the transition, so a stable refutation may retire the finding and no result raises a severity or changes the verdict rule.
 
 ---
 
