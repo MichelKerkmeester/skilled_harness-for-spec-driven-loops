@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.116.0
+version: 1.2.117.0
 ---
 
 # Skilled Bots User Guide
@@ -3066,3 +3066,32 @@ It prints `bots: setup removed` and exits 0. When the record holds no first-run 
 - [ARCHITECTURE.md](./ARCHITECTURE.md) is the module map, and [assets/architecture-map.html](./assets/architecture-map.html) is the same map drawn.
 
 From an AI assistant, the four commands `/bots:create`, `/bots:run`, `/bots:schedule` and `/bots:status` run the four modes for you, and `/doctor:bots` runs the definition check read-only.
+
+---
+
+## 13. CHECK BOT READINESS
+
+`bots status --ready` answers whether each bot of this repository can run unattended now and, when it cannot, what fixes it. It reads the vault index, approval files, setup record, channel config and links, install records and the host check. It never reads a secret value, never writes state, spends no executor call and runs no fix.
+
+```bash
+bots status --ready
+bots status --ready --json
+bots status --ready --bot nightly
+```
+
+Each plain line names one bot that is ready, or one gap of a bot with its fix. Host gaps print first on their own lines. The `--bot <id>` option limits the report to one bot, and an unknown id is refused with exit 2. The exit is 0 when every reported bot is ready and no host gap is open, and 1 when any gap is open. `--json` prints one document `{version: 1, host: [...], bots: [{botId, ready, gaps: [{kind, reason, detail, fix}]}]}`. It takes no `--rebuild` or `--unregister`.
+
+An empty checkout prints `bots: no bots defined` and exits 0. A ready bot prints one line, and a gapped bot prints one line per gap:
+
+```text
+digest	ready
+deploy	secret	secret-missing	deploy-key is not in the vault index	fix bots secret set deploy-key
+nightly	approval	definition-unapproved	no approval is recorded for nightly; run bots enable nightly, reinstall its schedule, or run it by hand once	fix bots enable nightly
+nightly	executor-login	login-unproven	executor login for cli-codex is not proven	fix bots setup
+notify	channel	telegram-not-set-up	target telegram:123 names telegram, which has no channel config entry	fix bots setup channel telegram
+nightly	schedule	schedule-not-installed	no install record for nightly	fix bots schedule install nightly
+host	host:linger	Linger=no; fix: sudo loginctl enable-linger 'ada'	fix sudo loginctl enable-linger 'ada'
+broken	definition	definition-unreadable	missing-frontmatter; run /doctor:bots (scripts/bot-check.cjs)	fix /doctor:bots
+```
+
+The gap kinds are `secret` (missing from the vault index or keychain-unreadable), `approval` (the unattended definition has no approval or drifted), `executor-login` (the recorded `bots setup` proof does not name the bot's executor), `channel` (a delivery target has no channel setup, an SMS number is unlinked, or an ntfy reply path is not ready), `schedule` (an enabled cron bot has no install, needs a reinstall or holds its job), `host` (a host check item is unsettled, which makes every bot unready) and `definition` (BOT.md does not parse, so the report names `/doctor:bots` and stops there for that bot).

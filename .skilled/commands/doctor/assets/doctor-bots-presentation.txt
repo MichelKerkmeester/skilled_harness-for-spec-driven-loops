@@ -97,6 +97,19 @@ Listener check
 
 A disabled channel with no listener is not named. When every listener is up, show `Listener check: every listener up`. When no channel is configured or the read could not run, show `Listener check: not run` with the output quoted. The listener check never changes the STATUS line.
 
+### Readiness Check
+
+After the listener check, show what `node .skilled/bin/bots.cjs status --ready --json --repo {root}` printed as one document. It reads local state only and changes nothing. Show one line for every host gap and every bot gap, naming the bot, the kind, the reason, the detail and the fix, and show each bot with no gap as ready.
+
+```text
+Readiness check
+- host [reason]: [detail]. Fix: [fix]
+- [bot id]: ready
+- [bot id]: [kind] [reason]: [detail]. Fix: [fix]
+```
+
+When every reported bot is ready and no host gap is open, show `Readiness check: every reported bot ready`. When the read could not run or its document does not parse, show `Readiness check: not run` with the output quoted. The readiness check never changes the STATUS line.
+
 ### Success (checker exit 0)
 
 ```text
@@ -146,6 +159,7 @@ STATUS=CANCELLED
 | The setup check lists a step left | `node .skilled/bin/bots.cjs setup` | Run the guided setup, which asks a typed yes before each change |
 | A FAIL line names a `workflow.` invariant | `bots workflow check` | Fix the workflow file or the BOT.md the step names, then re-check the workflows alone |
 | The listener check names a credential-rejected listener | `/bots:status` | Find the open needs-you notice that names the secret to set |
+| A readiness gap names a fix | The fix command the gap line prints | Close the one missing secret, approval, login proof, channel or schedule |
 | The bots folder is clean | `/bots:status` | Read what the installed bots did |
 
 End interactive presentations with a single next-step prompt.

@@ -102,6 +102,8 @@ const WAIVERS: Waiver[] = [
   { verb: 'stop', option: 'json', reason: 'the route quotes the lines the CLI prints, not the json document' },
   { verb: 'schedule', option: 'json', reason: 'the route quotes the preview lines the CLI prints, not the json document' },
   { verb: 'runs', option: 'all', reason: 'the route reads the checkout own identity' },
+  { verb: 'status', option: 'ready', reason: 'the readiness report is routed by /doctor:bots, whose readiness leg runs it' },
+  { verb: 'status', option: 'bot', reason: 'it only narrows the readiness report, which /doctor:bots routes' },
   { verb: 'answer', option: 'as', reason: 'the answer records the OS user as the person who answered' },
   { verb: 'chat', option: 'conversation', reason: 'the route sends or reads one conversation, which the bot id names' },
   { verb: 'chat', option: 'json', reason: 'the route renders the text the operator reads, not the json document' },

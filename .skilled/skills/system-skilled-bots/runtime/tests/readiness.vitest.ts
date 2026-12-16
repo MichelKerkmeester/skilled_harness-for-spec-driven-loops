@@ -1,0 +1,606 @@
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Bot Readiness Tests
+// ───────────────────────────────────────────────────────────────────
+//
+// Every case works in a temp checkout and state root. The vault is file
+// backed, the host probes are fakes, the login prober is a spy and the
+// scheduler seams answer in memory, so no case reaches a real credential,
+// message, host or schedule.
+
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
+
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { approveDefinition, digestOf } from '../lib/approval.js';
+import { writeChannelConfig } from '../lib/channel.js';
+import { linksFile } from '../lib/channel-link.js';
+import { definitionPath } from '../lib/definition.js';
+import { botReadiness, formatReadiness, readinessExit } from '../lib/readiness.js';
+import { setSecret } from '../lib/secrets.js';
+import { provenDetail } from '../lib/setup-steps.js';
+import { identityStatePaths, installFile, setupFile, writeStateFile } from '../lib/state-root.js';
+import { cleanupTemp, tempDir, TEST_MARKER_ENV } from './support.js';
+import { fakeInstall, statusCheckout, statusWorld } from './status-support.js';
+import { BOTS_CLI, IDENTITY } from './runner-support.js';
+
+import type { HostProbes } from '../lib/setup-steps.js';
+import type { InstallRecord } from '../lib/installer.js';
+import type { ReadinessInput } from '../lib/readiness.js';
+import type { StatusWorld } from './status-support.js';
+
+afterEach(cleanupTemp);
+
+const INTERCEPT = resolve(import.meta.dirname, 'fixtures', 'launchctl-intercept.cjs');
+const TCP_HEADER = '  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode';
+const SECRET_VALUE = 'fake-vault-value-7f3a-not-printed';
+
+/** One checkout and state root whose scheduler and install folders live in temp folders. */
+interface World {
+  status: StatusWorld;
+  checkout: string;
+  stateRoot: string;
+  identity: string;
+  home: string;
+  env: NodeJS.ProcessEnv;
+}
+
+function makeWorld(): World {
+  const status = statusWorld();
+  const checkout = statusCheckout(status, IDENTITY);
+  const env: NodeJS.ProcessEnv = {
+    PATH: process.env.PATH ?? '',
+    HOME: status.home,
+    ...TEST_MARKER_ENV,
+  };
+  return { status, checkout, stateRoot: status.stateRoot, identity: IDENTITY, home: status.home, env };
+}
+
+function readiness(world: World, extra: Partial<ReadinessInput> = {}) {
+  return botReadiness({
+    checkoutRoot: world.checkout,
+    stateRoot: world.stateRoot,
+    identity: world.identity,
+    env: world.env,
+    seams: world.status.seams,
+    host: { platform: 'darwin' },
+    ...extra,
+  });
+}
+
+function putBot(
+  world: World,
+  id: string,
+  options: {
+    trigger?: string;
+    runtime?: string;
+    isolation?: string;
+    delivery?: string;
+    secrets?: string;
+    extra?: string;
+    body?: string;
+  } = {},
+): void {
+  const lines = [
+    `id: ${id}`,
+    options.trigger ?? 'trigger: {kind: manual}',
+    options.runtime ?? 'runtime: {kind: native}',
+    options.isolation ?? 'isolation: shared',
+    options.delivery ?? 'delivery: local-only',
+    ...(options.secrets === undefined ? [] : [`secrets: ${options.secrets}`]),
+    ...(options.extra === undefined ? [] : [options.extra]),
+  ];
+  const folder = join(world.checkout, 'bots', id);
+  mkdirSync(folder, { recursive: true });
+  writeFileSync(join(folder, 'BOT.md'), `---\n${lines.join('\n')}\n---\n${options.body ?? 'Report on the notes folder.'}\n`);
+}
+
+function approve(world: World, id: string): void {
+  approveDefinition({
+    stateRoot: world.stateRoot,
+    identity: world.identity,
+    checkoutRoot: world.checkout,
+    botId: id,
+    skilledTree: world.status.skilledTree,
+    definitionDigest: digestOf(readFileSync(definitionPath(world.checkout, id))),
+    by: 'enable',
+  });
+}
+
+function storeSecret(world: World, name: string, value: string): void {
+  const stored = setSecret({
+    stateRoot: world.stateRoot,
+    identity: world.identity,
+    name,
+    value,
+    store: 'file',
+    setBy: null,
+    env: { PATH: '' },
+  });
+  if (!stored.ok) throw new Error(stored.reason);
+}
+
+function setLoginProof(world: World, detail: string, state: 'done' | 'skipped' = 'done'): void {
+  const at = '2026-12-01T00:00:00.000Z';
+  writeStateFile(setupFile(world.stateRoot, world.identity), {
+    schemaVersion: 1,
+    scopes: {
+      'first-run': {
+        startedAt: at,
+        updatedAt: at,
+        steps: {
+          'executor-login': { state, by: 'setup', at, detail, undo: null },
+        },
+      },
+    },
+  });
+}
+
+function installBot(world: World, id: string, changes: Partial<InstallRecord> = {}): void {
+  fakeInstall(world.status, world.identity, id, world.checkout);
+  const file = installFile(world.stateRoot, world.identity, id);
+  const record = JSON.parse(readFileSync(file, 'utf8')) as InstallRecord;
+  writeStateFile(file, { ...record, ...changes });
+}
+
+const HOST_BOT = ['---', 'id: host-bot', 'trigger: {kind: manual}', 'runtime: {kind: native}', 'isolation: shared', 'delivery: local-only', '---', 'Report on the notes folder.', ''].join('\n');
+
+function putHostBot(world: World, id = 'host-bot'): void {
+  const folder = join(world.checkout, 'bots', id);
+  mkdirSync(folder, { recursive: true });
+  writeFileSync(join(folder, 'BOT.md'), HOST_BOT.replace('id: host-bot', `id: ${id}`));
+}
+
+function listenRow(address: string, port: number): string {
+  return `   0: ${address}:${port.toString(16).toUpperCase().padStart(4, '0')} 00000000:0000 0A 00000000:00000000 00:00000000 00000000  1000        0 12345 1`;
+}
+
+function hostProbes(overrides: Partial<HostProbes> = {}): Partial<HostProbes> {
+  return {
+    user: 'ada',
+    stateRoot: '/home/ada/.local/state/system-skilled-bots',
+    loginctl: () => ({ status: 0, stdout: 'Linger=yes\n', stderr: '' }),
+    mounts: () => '/dev/sda1 / ext4 rw,relatime 0 0\n',
+    realPath: (path) => path,
+    sockets: () => [TCP_HEADER, listenRow('0100007F', 47800)].join('\n'),
+    ports: [[47800, 'the event intake']],
+    unitEnvironment: () => ({ HOME: '/home/ada', PATH: '/usr/bin:/bin' }),
+    meteredKeys: ['OPENAI_API_KEY'],
+    meteredChosen: () => false,
+    ...overrides,
+  };
+}
+
+function cli(world: World, args: string[]) {
+  const log = join(tempDir('bots-ready-log-'), 'calls.jsonl');
+  const run = spawnSync(
+    process.execPath,
+    ['--require', INTERCEPT, BOTS_CLI, ...args, '--repo', world.checkout, '--skilled-tree', world.status.skilledTree],
+    {
+      cwd: world.checkout,
+      encoding: 'utf8',
+      timeout: 60_000,
+      env: {
+        PATH: process.env.PATH,
+        HOME: world.home,
+        GIT_CONFIG_NOSYSTEM: '1',
+        BOTS_TEST_LAUNCHCTL_LOG: log,
+        BOTS_TEST_ACCOUNT_HOME: world.home,
+        ...TEST_MARKER_ENV,
+      },
+    },
+  );
+  return { status: run.status, stdout: run.stdout, stderr: run.stderr };
+}
+
+function snapshotFolder(root: string): Array<{ path: string; size: number; mtimeMs: number }> {
+  const rows: Array<{ path: string; size: number; mtimeMs: number }> = [];
+  const walk = (folder: string): void => {
+    for (const name of readdirSync(folder).sort()) {
+      const path = join(folder, name);
+      const info = statSync(path);
+      if (info.isDirectory()) {
+        walk(path);
+        continue;
+      }
+      rows.push({ path: relative(root, path), size: info.size, mtimeMs: info.mtimeMs });
+    }
+  };
+  walk(root);
+  return rows;
+}
+
+describe('botReadiness', () => {
+  it('secret gap: reports missing, file-present and unreadable keychain rows and an unreadable index', async () => {
+    const missing = makeWorld();
+    putBot(missing, 'deploy', { secrets: 'deploy-key' });
+    const missingReport = await readiness(missing);
+    expect(missingReport.bots[0]?.gaps).toContainEqual(expect.objectContaining({
+      kind: 'secret',
+      reason: 'secret-missing',
+      fix: 'bots secret set deploy-key',
+    }));
+    expect(readinessExit(missingReport)).toBe(1);
+
+    const present = makeWorld();
+    putBot(present, 'deploy', { secrets: 'deploy-key' });
+    storeSecret(present, 'deploy-key', SECRET_VALUE);
+    const presentReport = await readiness(present);
+    expect(presentReport.bots[0]?.gaps.filter((gap) => gap.kind === 'secret')).toEqual([]);
+
+    const keychain = makeWorld();
+    putBot(keychain, 'deploy', { secrets: 'deploy-key' });
+    const secretsFolder = identityStatePaths(keychain.stateRoot, keychain.identity).secrets;
+    writeFileSync(join(secretsFolder, 'index.json'), JSON.stringify({
+      schemaVersion: 1,
+      entries: {
+        'deploy-key': {
+          backend: 'keychain',
+          createdAt: '2026-12-01T00:00:00.000Z',
+          updatedAt: '2026-12-01T00:00:00.000Z',
+          setBy: null,
+        },
+      },
+    }));
+    const keychainReport = await readiness(keychain, { secretOptions: { env: { PATH: '' }, platform: 'darwin' } });
+    expect(keychainReport.bots[0]?.gaps).toContainEqual(expect.objectContaining({ kind: 'secret', reason: 'secret-unreadable' }));
+
+    const unreadable = makeWorld();
+    putBot(unreadable, 'deploy', { secrets: 'deploy-key' });
+    putBot(unreadable, 'plain');
+    writeFileSync(join(identityStatePaths(unreadable.stateRoot, unreadable.identity).secrets, 'index.json'), 'not json');
+    const unreadableReport = await readiness(unreadable);
+    const broken = unreadableReport.bots.find((bot) => bot.botId === 'deploy');
+    const plain = unreadableReport.bots.find((bot) => bot.botId === 'plain');
+    expect(broken?.gaps).toContainEqual(expect.objectContaining({ kind: 'secret', reason: 'secret-store-unreadable' }));
+    expect(plain?.gaps.filter((gap) => gap.kind === 'secret')).toEqual([]);
+    expect(readinessExit(unreadableReport)).toBe(1);
+  });
+
+  it('approval gap: reports unapproved then drifted against BOT.md and skips manual bots', async () => {
+    const unapproved = makeWorld();
+    putBot(unapproved, 'cronbot', { trigger: 'trigger: {kind: cron, expression: "0 9 * * *"}' });
+    const unapprovedReport = await readiness(unapproved);
+    expect(unapprovedReport.bots[0]?.gaps).toContainEqual(expect.objectContaining({
+      kind: 'approval',
+      reason: 'definition-unapproved',
+      fix: 'bots enable cronbot',
+    }));
+
+    const drifted = makeWorld();
+    putBot(drifted, 'cronbot', { trigger: 'trigger: {kind: cron, expression: "0 9 * * *"}' });
+    approve(drifted, 'cronbot');
+    writeFileSync(definitionPath(drifted.checkout, 'cronbot'), `${readFileSync(definitionPath(drifted.checkout, 'cronbot'), 'utf8')}Changed.\n`);
+    const driftedReport = await readiness(drifted);
+    const approval = driftedReport.bots[0]?.gaps.find((gap) => gap.kind === 'approval');
+    expect(approval).toMatchObject({ kind: 'approval', reason: 'definition-drifted' });
+    expect(approval?.detail).toContain('bots/cronbot/BOT.md');
+
+    const manual = makeWorld();
+    putBot(manual, 'byhand');
+    const manualReport = await readiness(manual);
+    expect(manualReport.bots[0]?.gaps.filter((gap) => gap.kind === 'approval')).toEqual([]);
+  });
+
+  it('executor-login gap: proves only recorded kinds, leaves native alone and calls no prober', async () => {
+    const world = makeWorld();
+    putBot(world, 'codex', { runtime: 'runtime: {kind: cli-codex}' });
+    putBot(world, 'claude', { runtime: 'runtime: {kind: cli-claude-code}' });
+    putBot(world, 'native', { runtime: 'runtime: {kind: native}' });
+    setLoginProof(world, provenDetail(['cli-claude-code']));
+    const prober = vi.fn();
+    const report = await readiness(world, { loginProbe: prober });
+    const codex = report.bots.find((bot) => bot.botId === 'codex');
+    const claude = report.bots.find((bot) => bot.botId === 'claude');
+    const native = report.bots.find((bot) => bot.botId === 'native');
+    expect(codex?.gaps).toContainEqual(expect.objectContaining({
+      kind: 'executor-login',
+      reason: 'login-unproven',
+      fix: 'bots setup',
+    }));
+    expect(claude?.gaps.filter((gap) => gap.kind === 'executor-login')).toEqual([]);
+    expect(native?.gaps).toEqual([]);
+    expect(native?.ready).toBe(true);
+    expect(prober).toHaveBeenCalledTimes(0);
+  });
+
+  it('channel gap: reports missing config, an unlinked number and an ntfy reply path without an answer key', async () => {
+    const telegram = makeWorld();
+    putBot(telegram, 'notify', { delivery: 'delivery: {targets: ["telegram:123"]}' });
+    const telegramReport = await readiness(telegram);
+    expect(telegramReport.bots[0]?.gaps).toContainEqual(expect.objectContaining({
+      kind: 'channel',
+      reason: 'telegram-not-set-up',
+      fix: 'bots setup channel telegram',
+    }));
+
+    const sms = makeWorld();
+    putBot(sms, 'textme', { delivery: 'delivery: {targets: ["sms:+15550123"]}' });
+    writeChannelConfig(sms.stateRoot, sms.identity, { schemaVersion: 1, channels: { sms: { secret: 'sms', enabled: true } } });
+    const smsReport = await readiness(sms);
+    expect(smsReport.bots[0]?.gaps).toContainEqual(expect.objectContaining({ kind: 'channel', reason: 'channel-not-linked' }));
+
+    const ntfy = makeWorld();
+    putBot(ntfy, 'phone', { delivery: 'delivery: {targets: ["ntfy:skilled-alerts"]}' });
+    writeChannelConfig(ntfy.stateRoot, ntfy.identity, { schemaVersion: 1, channels: { ntfy: { secret: 'ntfy', enabled: true } } });
+    storeSecret(ntfy, 'ntfy-reply', 'skilled-alerts');
+    writeStateFile(linksFile(ntfy.stateRoot, ntfy.identity), {
+      schemaVersion: 1,
+      links: {
+        'ntfy:skilled-alerts': {
+          channel: 'ntfy',
+          chatId: 'skilled-alerts',
+          senderId: 'skilled-alerts',
+          actor: 'ada',
+          linkedAt: '2026-12-01T00:00:00.000Z',
+        },
+      },
+      codes: {},
+      lockouts: {},
+    });
+    const ntfyReport = await readiness(ntfy);
+    expect(ntfyReport.bots[0]?.gaps).toContainEqual(expect.objectContaining({
+      kind: 'channel',
+      reason: 'ntfy-answer-key-unset',
+      fix: 'bots channel link ntfy',
+    }));
+
+    const local = makeWorld();
+    putBot(local, 'quiet', { delivery: 'delivery: local-only' });
+    const localReport = await readiness(local);
+    expect(localReport.bots[0]?.gaps.filter((gap) => gap.kind === 'channel')).toEqual([]);
+
+    const desktop = makeWorld();
+    putBot(desktop, 'notice', { delivery: 'delivery: {targets: ["desktop"]}' });
+    const desktopReport = await readiness(desktop, { platform: 'linux', host: { platform: 'darwin' } });
+    const desktopGap = desktopReport.bots[0]?.gaps.find((gap) => gap.kind === 'channel');
+    expect(desktopGap?.detail).toContain('desktop unavailable on linux');
+  });
+
+  it('schedule gap: reports missing installs, needs-reinstall reasons and a hold, not manual or queue bots', async () => {
+    const missing = makeWorld();
+    putBot(missing, 'nightly', { trigger: 'trigger: {kind: cron, expression: "0 9 * * *"}' });
+    approve(missing, 'nightly');
+    const missingReport = await readiness(missing);
+    expect(missingReport.bots[0]?.gaps).toContainEqual(expect.objectContaining({
+      kind: 'schedule',
+      reason: 'schedule-not-installed',
+      fix: 'bots schedule install nightly',
+    }));
+
+    const reinstall = makeWorld();
+    putBot(reinstall, 'nightly', { trigger: 'trigger: {kind: cron, expression: "0 9 * * *"}' });
+    approve(reinstall, 'nightly');
+    installBot(reinstall, 'nightly', { hold: null });
+    unlinkSync(join(reinstall.checkout, '.skilled', 'bin', 'bots.cjs'));
+    const reinstallReport = await readiness(reinstall);
+    const needs = reinstallReport.bots[0]?.gaps.find((gap) => gap.kind === 'schedule' && gap.reason === 'schedule-needs-reinstall');
+    expect(needs).toBeDefined();
+    expect(needs?.detail).toContain('runner-missing');
+
+    const held = makeWorld();
+    putBot(held, 'nightly', { trigger: 'trigger: {kind: cron, expression: "0 9 * * *"}' });
+    approve(held, 'nightly');
+    installBot(held, 'nightly');
+    const heldReport = await readiness(held);
+    expect(heldReport.bots[0]?.gaps).toContainEqual(expect.objectContaining({
+      kind: 'schedule',
+      reason: 'schedule-held',
+      fix: 'bots enable nightly',
+    }));
+
+    const other = makeWorld();
+    putBot(other, 'byhand');
+    putBot(other, 'queued', { trigger: 'trigger: {kind: queue, name: "inbox"}' });
+    approve(other, 'queued');
+    const otherReport = await readiness(other);
+    for (const bot of otherReport.bots) expect(bot.gaps.filter((gap) => gap.kind === 'schedule')).toEqual([]);
+  });
+
+  it('host leg: fakes one unsettled host row into a host gap and makes every bot unready, clean rows leave host empty', async () => {
+    const world = makeWorld();
+    putHostBot(world);
+    const clean = await readiness(world, { host: { platform: 'linux', probes: hostProbes() } });
+    expect(clean.host).toEqual([]);
+    expect(clean.bots[0]).toMatchObject({ botId: 'host-bot', ready: true, gaps: [] });
+
+    const failed = await readiness(world, {
+      host: {
+        platform: 'linux',
+        probes: hostProbes({ loginctl: () => ({ status: 0, stdout: 'Linger=no\n', stderr: '' }) }),
+      },
+    });
+    expect(failed.host).toHaveLength(1);
+    expect(failed.host[0]).toMatchObject({ kind: 'host', reason: 'host:linger' });
+    expect(failed.host[0]?.detail).toContain("Linger=no; fix: sudo loginctl enable-linger 'ada'");
+    expect(failed.host[0]?.fix).toContain("sudo loginctl enable-linger 'ada'");
+    expect(failed.bots[0]?.gaps).toEqual([]);
+    expect(failed.bots[0]?.ready).toBe(false);
+    expect(readinessExit(failed)).toBe(1);
+  });
+
+  it('definition gap: one unreadable definition names the doctor and the valid bot still appears', async () => {
+    const world = makeWorld();
+    mkdirSync(join(world.checkout, 'bots', 'broken'), { recursive: true });
+    writeFileSync(join(world.checkout, 'bots', 'broken', 'BOT.md'), 'not a bot definition\n');
+    putBot(world, 'good');
+    const report = await readiness(world);
+    const broken = report.bots.find((bot) => bot.botId === 'broken');
+    const good = report.bots.find((bot) => bot.botId === 'good');
+    expect(broken?.ready).toBe(false);
+    expect(broken?.gaps).toHaveLength(1);
+    expect(broken?.gaps[0]).toMatchObject({ kind: 'definition', reason: 'definition-unreadable', fix: '/doctor:bots' });
+    expect(broken?.gaps[0]?.detail).toContain('/doctor:bots');
+    expect(good).toMatchObject({ botId: 'good', ready: true, gaps: [] });
+  });
+
+  it('no leak and no write: a stored fake value appears nowhere and the state root is unchanged', async () => {
+    const world = makeWorld();
+    putBot(world, 'vaulted', { secrets: 'deploy-key', delivery: 'delivery: {targets: ["telegram:123"]}' });
+    storeSecret(world, 'deploy-key', SECRET_VALUE);
+    const before = snapshotFolder(world.stateRoot);
+
+    const report = await readiness(world);
+    expect(report.bots[0]?.gaps.filter((gap) => gap.kind === 'secret')).toEqual([]);
+    const lines = formatReadiness(report).join('\n');
+    const json = JSON.stringify(report);
+    expect(lines).not.toContain(SECRET_VALUE);
+    expect(json).not.toContain(SECRET_VALUE);
+
+    const plain = cli(world, ['status', '--ready']);
+    const document = cli(world, ['status', '--ready', '--json']);
+    expect(plain.status).toBe(1);
+    expect(document.status).toBe(1);
+    for (const output of [plain.stdout, plain.stderr, document.stdout, document.stderr]) {
+      expect(output).not.toContain(SECRET_VALUE);
+    }
+    expect(JSON.parse(document.stdout)).toEqual(report);
+    expect(snapshotFolder(world.stateRoot)).toEqual(before);
+  });
+
+  it('edge case: fifty bots with every gap kind open each get one line per gap and exit 1', async () => {
+    const world = makeWorld();
+    for (let index = 0; index < 49; index += 1) {
+      const id = `bot-${String(index).padStart(2, '0')}`;
+      putBot(world, id, {
+        trigger: 'trigger: {kind: cron, expression: "0 9 * * *"}',
+        runtime: 'runtime: {kind: cli-codex}',
+        delivery: 'delivery: {targets: ["telegram:123"]}',
+        secrets: 'deploy-key',
+      });
+    }
+    mkdirSync(join(world.checkout, 'bots', 'broken'), { recursive: true });
+    writeFileSync(join(world.checkout, 'bots', 'broken', 'BOT.md'), 'not a bot definition\n');
+    const started = Date.now();
+    const report = await readiness(world, {
+      host: {
+        rows: [{
+          id: 'host:linger',
+          state: 'failed',
+          by: null,
+          detail: "Linger=no; fix: sudo loginctl enable-linger 'ada'",
+          commands: ["sudo loginctl enable-linger 'ada'"],
+        }],
+      },
+    });
+    const elapsed = Date.now() - started;
+    expect(report.bots).toHaveLength(50);
+    expect(elapsed).toBeLessThan(5_000);
+    const lines = formatReadiness(report);
+    const kinds = new Set([...report.host, ...report.bots.flatMap((bot) => bot.gaps)].map((gap) => gap.kind));
+    expect([...kinds].sort()).toEqual(['approval', 'channel', 'definition', 'executor-login', 'host', 'schedule', 'secret']);
+    const gapCount = report.host.length + report.bots.reduce((sum, bot) => sum + bot.gaps.length, 0);
+    expect(lines).toHaveLength(gapCount);
+    expect(lines.some((line) => line.startsWith('bot-48\t'))).toBe(true);
+    expect(readinessExit(report)).toBe(1);
+  });
+});
+
+describe('bots status --ready cli', () => {
+  it('cli prints one line per bot and gap, emits one json document and limits with --bot', () => {
+    const world = makeWorld();
+    putBot(world, 'ready-bot');
+    putBot(world, 'gapped-bot', { secrets: 'deploy-key' });
+
+    const plain = cli(world, ['status', '--ready']);
+    expect(plain.status).toBe(1);
+    expect(plain.stdout).toContain('ready-bot\tready');
+    expect(plain.stdout).toContain('gapped-bot\tsecret\tsecret-missing');
+    expect(plain.stdout).toContain('fix bots secret set deploy-key');
+
+    const json = cli(world, ['status', '--ready', '--json']);
+    expect(json.status).toBe(1);
+    const document = JSON.parse(json.stdout) as {
+      version: number;
+      host: unknown[];
+      bots: Array<{ botId: string; ready: boolean; gaps: Array<{ kind: string; reason: string; detail: string; fix: string }> }>;
+    };
+    expect(Object.keys(document).sort()).toEqual(['bots', 'host', 'version']);
+    expect(document.version).toBe(1);
+    expect(document.host).toEqual([]);
+    expect(document.bots.map((bot) => bot.botId)).toEqual(['gapped-bot', 'ready-bot']);
+    const readyBot = document.bots.find((bot) => bot.botId === 'ready-bot');
+    const gappedBot = document.bots.find((bot) => bot.botId === 'gapped-bot');
+    expect(Object.keys(readyBot ?? {}).sort()).toEqual(['botId', 'gaps', 'ready']);
+    expect(readyBot).toMatchObject({ ready: true, gaps: [] });
+    expect(Object.keys(gappedBot?.gaps[0] ?? {}).sort()).toEqual(['detail', 'fix', 'kind', 'reason']);
+    expect(gappedBot?.ready).toBe(false);
+    expect(gappedBot?.gaps[0]).toMatchObject({
+      kind: 'secret',
+      reason: 'secret-missing',
+      fix: 'bots secret set deploy-key',
+    });
+
+    const limited = cli(world, ['status', '--ready', '--bot', 'ready-bot']);
+    expect(limited.status).toBe(0);
+    expect(limited.stdout).toBe('ready-bot\tready\n');
+
+    const limitedJson = cli(world, ['status', '--ready', '--json', '--bot', 'gapped-bot']);
+    expect(limitedJson.status).toBe(1);
+    const oneBot = JSON.parse(limitedJson.stdout) as { bots: Array<{ botId: string }> };
+    expect(oneBot.bots.map((bot) => bot.botId)).toEqual(['gapped-bot']);
+  });
+
+  it('cli refuses an unknown bot, --ready with --rebuild or --unregister, and --bot without --ready', () => {
+    const world = makeWorld();
+    putBot(world, 'ready-bot');
+
+    const unknown = cli(world, ['status', '--ready', '--bot', 'nosuch']);
+    expect(unknown.status).toBe(2);
+    expect(unknown.stderr).toContain('no bot named nosuch');
+
+    expect(cli(world, ['status', '--ready', '--rebuild']).status).toBe(2);
+    expect(cli(world, ['status', '--ready', '--unregister', IDENTITY]).status).toBe(2);
+    expect(cli(world, ['status', '--bot', 'ready-bot']).status).toBe(2);
+  });
+
+  it('cli exits 0 when every bot is ready and prints the empty message when no bots are defined', () => {
+    const ready = makeWorld();
+    putBot(ready, 'ready-bot');
+    const plain = cli(ready, ['status', '--ready']);
+    expect(plain.status).toBe(0);
+    expect(plain.stdout).toBe('ready-bot\tready\n');
+    const json = cli(ready, ['status', '--ready', '--json']);
+    expect(json.status).toBe(0);
+    expect(JSON.parse(json.stdout)).toEqual({
+      version: 1,
+      host: [],
+      bots: [{ botId: 'ready-bot', ready: true, gaps: [] }],
+    });
+
+    const empty = makeWorld();
+    const emptyPlain = cli(empty, ['status', '--ready']);
+    expect(emptyPlain.status).toBe(0);
+    expect(emptyPlain.stdout).toContain('bots: no bots defined');
+    const emptyJson = cli(empty, ['status', '--ready', '--json']);
+    expect(emptyJson.status).toBe(0);
+    expect(JSON.parse(emptyJson.stdout)).toEqual({ version: 1, host: [], bots: [] });
+  });
+
+  it('status unchanged without --ready keeps the status header and the existing json keys', () => {
+    const world = makeWorld();
+    putBot(world, 'manual-ok');
+    const plain = cli(world, ['status']);
+    expect(plain.status).toBe(0);
+    expect(plain.stdout).toContain('index built');
+    expect(plain.stdout).not.toContain('\tready');
+    const json = cli(world, ['status', '--json']);
+    expect(json.status).toBe(0);
+    const document = JSON.parse(json.stdout) as Record<string, unknown>;
+    expect(Object.keys(document).sort()).toEqual([
+      'builtAt',
+      'checkout',
+      'duplicateRoots',
+      'indexPath',
+      'listeners',
+      'notes',
+      'quarantined',
+      'rows',
+      'stale',
+      'staleIdentities',
+      'updatedAt',
+      'version',
+    ]);
+  });
+});

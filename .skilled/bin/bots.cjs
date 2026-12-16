@@ -227,7 +227,7 @@ const USAGE = [
   '                 only for https://github.com and the one repository it was minted for, and',
   '                 nothing otherwise. store and erase keep nothing. The state root and identity',
   '                 come only from SKILLED_BOTS_STATE_ROOT and SKILLED_BOTS_IDENTITY. Refused inside a bot run',
-  '  status [--json] [--rebuild] [--all] [--unregister <owner/name>]',
+  '  status [--json] [--ready [--bot <id>]] [--rebuild] [--all] [--unregister <owner/name>]',
   '                 show every installed bot, its last run and delivery, and open',
   '                 needs-you items, from the status index; --rebuild rebuilds the',
   '                 index from run records, --unregister hides an identity\'s rows',
@@ -329,7 +329,7 @@ const VERB_ALIASES = Object.freeze([
 
 const COMMON_OPTIONS = ['repo', 'skilled-tree'];
 // Options that are switches and take no value.
-const FLAG_OPTIONS = new Set(['scheduled', 'rebuild', 'json', 'all', 'full-access', 'ascii', 'bell', 'bell-failed', 'mouse', 'no-mouse', 'no-motion', 'download', 'list', 'transcript', 'check', 'remove', 'reset', 'delete', 'prune', 'nerd-font', 'answered', 'metered', 'history', 'acceptance', 'yes', 'dry-run']);
+const FLAG_OPTIONS = new Set(['scheduled', 'rebuild', 'json', 'all', 'ready', 'full-access', 'ascii', 'bell', 'bell-failed', 'mouse', 'no-mouse', 'no-motion', 'download', 'list', 'transcript', 'check', 'remove', 'reset', 'delete', 'prune', 'nerd-font', 'answered', 'metered', 'history', 'acceptance', 'yes', 'dry-run']);
 const SCHEDULE_ACTIONS = ['install', 'uninstall', 'preview'];
 // The themes the terminal screen's --theme takes, mirroring ThemeName::parse in the crate.
 const UI_THEMES = ['system', 'dark', 'mono'];
@@ -349,7 +349,7 @@ const ENQUEUE_OPTIONS = ['source', 'event-id', 'key', 'prompt', 'origin', 'fired
 const GIT_REWRITE_KINDS = ['amend', 'rebase'];
 // One line of the pairs git writes to post-rewrite: the old SHA, the new SHA and, after a rebase, extra data.
 const REWRITE_PAIR_PATTERN = /^([0-9a-f]{40}|[0-9a-f]{64}) ([0-9a-f]{40}|[0-9a-f]{64})(?: .*)?$/;
-const STATUS_OPTIONS = ['rebuild', 'json', 'all', 'unregister'];
+const STATUS_OPTIONS = ['rebuild', 'json', 'all', 'unregister', 'ready', 'bot'];
 // The reads --with may name, in the order the screen draws them.
 const WITH_NAMES = ['status', 'activity', 'routines'];
 // The groups bots list places a bot in, most urgent first, mirroring BOARD_GROUPS in the runtime's
@@ -4245,6 +4245,12 @@ async function refreshVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
 // that fails to load can only break status, never a kill switch such as disable.
 async function statusVerb(rt, parsed, checkoutRoot, resolveEnv, io = { stdout: process.stdout, stderr: process.stderr }) {
   const { options } = parsed;
+  if (options.ready === true && (options.rebuild === true || options.unregister !== undefined)) {
+    return usageExit('--ready takes no --rebuild or --unregister', io.stderr);
+  }
+  if (options.bot !== undefined && options.ready !== true) {
+    return usageExit('--bot needs --ready', io.stderr);
+  }
   let status;
   let repoConfig;
   let stateRootModule;
@@ -4261,6 +4267,33 @@ async function statusVerb(rt, parsed, checkoutRoot, resolveEnv, io = { stdout: p
   }
   // The state root the installed jobs use, resolved under the job's environment like every other verb.
   const stateRoot = stateRootModule.userStateRoot(config.value, resolveEnv);
+  if (options.ready === true) {
+    const skilledTree = skilledTreeFor(rt, parsed, checkoutRoot);
+    const context = rt.runner.resolveBotContext({ checkoutRoot, skilledTree, env: resolveEnv });
+    if (!context.ok) {
+      writeRefusal(io.stderr, rt, context, options.json === true);
+      return rt.runner.EXIT_CODES.refused;
+    }
+    const readiness = await runtimeModule('readiness');
+    const report = await readiness.botReadiness({
+      checkoutRoot,
+      stateRoot,
+      identity: context.value.identity,
+      skilledTree,
+      env: process.env,
+      platform: process.platform,
+      ...(options.bot === undefined ? {} : { botId: options.bot }),
+    });
+    if (options.bot !== undefined && report.bots.length === 0) {
+      return usageExit(`no bot named ${options.bot}`, io.stderr);
+    }
+    if (options.json === true) {
+      io.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
+    } else {
+      for (const line of readiness.formatReadiness(report)) io.stdout.write(`${line}\n`);
+    }
+    return readiness.readinessExit(report);
+  }
   const input = { stateRoot, env: process.env, includeRetired: options.all === true, readOnly: parsed.readOnly === true };
   const indexFailure = (result) => {
     writeRefusal(io.stderr, rt, result, options.json === true);

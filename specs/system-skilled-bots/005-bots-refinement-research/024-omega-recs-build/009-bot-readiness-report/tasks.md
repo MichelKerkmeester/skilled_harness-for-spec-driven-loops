@@ -33,9 +33,9 @@ contextType: "general"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Confirm 022/004 merged and record its host check's exported name and signature (`$L/setup-steps.ts`, `goal.md`). Verify: `rg -n -i 'linger' $L/setup-steps.ts` prints at least one line, and `goal.md` section 4 names the function.
-- [ ] T002 Record the targeted baseline before any edit (`$R`). Verify: `(cd $R && npx vitest run --no-coverage tests/status.vitest.ts tests/setup-steps.vitest.ts tests/delivery.vitest.ts tests/cli-golden-output.vitest.ts)` prints 0 failed, and its passed count is written in `goal.md` section 4 as `Baseline`.
-- [ ] T003 Write the failing cases first, one per REQ, on a temp checkout and state root built from `status-support.ts` (`$T/readiness.vitest.ts`). Verify: `(cd $R && npx vitest run tests/readiness.vitest.ts)` fails, and every case fails for the missing module or option, not for a fixture error.
+- [x] T001 Confirm 022/004 merged and record its host check's exported name and signature (`$L/setup-steps.ts`, `goal.md`). Verify: `rg -n -i 'linger' $L/setup-steps.ts` prints at least one line, and `goal.md` section 4 names the function. Evidence: `HOST_STEP_IDS` and `hostCheckSteps(probes: HostProbes): SetupStep[]` are in `setup-steps.ts`; `goal.md` section 4 records them.
+- [x] T002 Record the targeted baseline before any edit (`$R`). Verify: `(cd $R && npx vitest run --no-coverage tests/status.vitest.ts tests/setup-steps.vitest.ts tests/delivery.vitest.ts tests/cli-golden-output.vitest.ts)` prints 0 failed, and its passed count is written in `goal.md` section 4 as `Baseline`. Evidence: printed `Test Files 4 passed (4)`, `Tests 110 passed (110)`, exit 0; recorded as Baseline in `goal.md` section 4.
+- [x] T003 Write the failing cases first, one per REQ, on a temp checkout and state root built from `status-support.ts` (`$T/readiness.vitest.ts`). Verify: `(cd $R && npx vitest run tests/readiness.vitest.ts)` fails, and every case fails for the missing module or option, not for a fixture error. Evidence: the first run exited 1 with `Cannot find module '../lib/readiness.js'`; no fixture error appeared.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -43,16 +43,16 @@ contextType: "general"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T004 Export `targetLinkedWhereRequired`, body unchanged (`$L/delivery.ts`). Verify: `git diff -U0 $L/delivery.ts` shows one changed line, and `(cd $R && npx vitest run tests/delivery.vitest.ts)` prints 0 failed.
-- [ ] T005 Add `provenKinds(detail)`, the inverse of `provenDetail`, with a round-trip case (`$L/setup-steps.ts`, `$T/setup-steps.vitest.ts`). Verify: `(cd $R && npx vitest run tests/setup-steps.vitest.ts)` prints 0 failed.
-- [ ] T006 Create `readiness.ts` with the gap types, `botReadiness`, the `definition` and `secret` adapters (`$L/readiness.ts`). Verify: the REQ-001 and REQ-009 cases print 0 failed.
-- [ ] T007 Add the `approval` and `executor-login` adapters (`$L/readiness.ts`). Verify: the REQ-002 and REQ-003 cases print 0 failed, and the spy prober's call count is 0.
-- [ ] T008 Add the `channel` and `schedule` adapters (`$L/readiness.ts`). Verify: the REQ-004 and REQ-005 cases print 0 failed.
-- [ ] T009 Add the `host` list from the 022/004 check named in T001, and `formatReadiness` (`$L/readiness.ts`). Verify: the REQ-006 case prints 0 failed.
-- [ ] T010 Add `--ready` and `--bot` to `bots status`: `STATUS_OPTIONS`, `FLAG_OPTIONS`, the usage line and a `--ready` branch in `statusVerb` (`$B`). Verify: the REQ-007 cases print 0 failed.
-- [ ] T011 Regenerate the plain golden once and read the diff (`$T/fixtures/golden/cli-plain-output.txt`). Verify: `(cd $R && BOTS_GOLDEN_UPDATE=1 npx vitest run --no-coverage tests/cli-golden-output.vitest.ts)` then `git diff $T/fixtures/golden/` shows only the `status` usage line changed, and a plain rerun prints 0 failed.
-- [ ] T012 [P] Add the readiness leg to the doctor route (`$C/assets/doctor-bots-auto.yaml`, `$C/assets/doctor-bots-confirm.yaml`, `$C/assets/doctor-bots-presentation.txt`, `$C/bots.md`). Verify: `rg -n 'status --ready' $C/assets/doctor-bots-auto.yaml $C/assets/doctor-bots-confirm.yaml` prints one line per file.
-- [ ] T013 [P] Document `bots status --ready` with one example line per gap kind (`$S/USER-GUIDE.md`). Verify: `rg -n -e 'status --ready' $S/USER-GUIDE.md` prints at least one line.
+- [x] T004 Export `targetLinkedWhereRequired`, body unchanged (`$L/delivery.ts`). Verify: `git diff -U0 $L/delivery.ts` shows one changed line, and `(cd $R && npx vitest run tests/delivery.vitest.ts)` prints 0 failed. Evidence: the diff shows only `function` to `export function` on line 85; delivery suite passed in the targeted five-file run (124 passed).
+- [x] T005 Add `provenKinds(detail)`, the inverse of `provenDetail`, with a round-trip case (`$L/setup-steps.ts`, `$T/setup-steps.vitest.ts`). Verify: `(cd $R && npx vitest run tests/setup-steps.vitest.ts)` prints 0 failed. Evidence: the new case failed first with `provenKinds is not a function`; after the export the setup-steps suite passed in the targeted five-file run (124 passed overall).
+- [x] T006 Create `readiness.ts` with the gap types, `botReadiness`, the `definition` and `secret` adapters (`$L/readiness.ts`). Verify: the REQ-001 and REQ-009 cases print 0 failed. Evidence: `-t "secret gap"` and `-t "definition gap"` each printed 1 passed and 12 skipped (13), exit 0.
+- [x] T007 Add the `approval` and `executor-login` adapters (`$L/readiness.ts`). Verify: the REQ-002 and REQ-003 cases print 0 failed, and the spy prober's call count is 0. Evidence: `-t "approval gap"` and `-t "executor-login gap"` each printed 1 passed and 12 skipped (13), exit 0; the spy count assertion passed.
+- [x] T008 Add the `channel` and `schedule` adapters (`$L/readiness.ts`). Verify: the REQ-004 and REQ-005 cases print 0 failed. Evidence: `-t "channel gap"` and `-t "schedule gap"` each printed 1 passed and 12 skipped (13), exit 0.
+- [x] T009 Add the `host` list from the 022/004 check named in T001, and `formatReadiness` (`$L/readiness.ts`). Verify: the REQ-006 case prints 0 failed. Evidence: `-t "host leg"` printed 1 passed and 12 skipped (13), exit 0.
+- [x] T010 Add `--ready` and `--bot` to `bots status`: `STATUS_OPTIONS`, `FLAG_OPTIONS`, the usage line and a `--ready` branch in `statusVerb` (`$B`). Verify: the REQ-007 cases print 0 failed. Evidence: `-t "cli"` printed 4 passed and 9 skipped (13), exit 0.
+- [x] T011 Regenerate the plain golden once and read the diff (`$T/fixtures/golden/cli-plain-output.txt`). Verify: `(cd $R && BOTS_GOLDEN_UPDATE=1 npx vitest run --no-coverage tests/cli-golden-output.vitest.ts)` then `git diff $T/fixtures/golden/` shows only the `status` usage line changed, and a plain rerun prints 0 failed. Evidence: update run printed 1 passed, exit 0; `git diff` showed only the `status [--json] [--ready [--bot <id>]] [--rebuild] [--all] [--unregister <owner/name>]` line changed; the plain rerun passed in the targeted five-file run.
+- [x] T012 [P] Add the readiness leg to the doctor route (`$C/assets/doctor-bots-auto.yaml`, `$C/assets/doctor-bots-confirm.yaml`, `$C/assets/doctor-bots-presentation.txt`, `$C/bots.md`). Verify: `rg -n 'status --ready' $C/assets/doctor-bots-auto.yaml $C/assets/doctor-bots-confirm.yaml` prints one line per file. Evidence: `rg` printed `doctor-bots-auto.yaml:45` and `doctor-bots-confirm.yaml:56`, one line per file, exit 0.
+- [x] T013 [P] Document `bots status --ready` with one example line per gap kind (`$S/USER-GUIDE.md`). Verify: `rg -n -e 'status --ready' $S/USER-GUIDE.md` prints at least one line. Evidence: `rg -n 'status --ready'` printed the new section 13 lines at 3074, 3077, 3078 and 3079, exit 0.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -60,10 +60,10 @@ contextType: "general"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T014 Run the no-leak and no-write cases (`$T/readiness.vitest.ts`). Verify: the REQ-008 cases print 0 failed.
-- [ ] T015 Run the unchanged-status guard (`$T/status.vitest.ts`, `$T/cli-golden-output.vitest.ts`). Verify: the REQ-011 command in `acceptance-criteria.md` prints 0 failed.
-- [ ] T016 Run the targeted gates (`$R`). Verify: `(cd $R && npx vitest run --no-coverage tests/readiness.vitest.ts tests/status.vitest.ts tests/setup-steps.vitest.ts tests/delivery.vitest.ts tests/cli-golden-output.vitest.ts)` prints 0 failed, and `npm --prefix $R run typecheck` exits 0.
-- [ ] T017 Check the whole diff for ephemeral labels, bypass flags and stray files (all changed files). Verify: the CHK-011, CHK-013 and CHK-050 commands in this file print nothing outside the named paths.
+- [x] T014 Run the no-leak and no-write cases (`$T/readiness.vitest.ts`). Verify: the REQ-008 cases print 0 failed. Evidence: `-t "no leak and no write"` printed 1 passed and 12 skipped (13), exit 0, including the state-root snapshot compare.
+- [x] T015 Run the unchanged-status guard (`$T/status.vitest.ts`, `$T/cli-golden-output.vitest.ts`). Verify: the REQ-011 command in `acceptance-criteria.md` prints 0 failed. Evidence: `tests/status.vitest.ts tests/cli-golden-output.vitest.ts tests/readiness.vitest.ts -t "status unchanged"` printed 1 passed and 67 skipped (68), exit 0; both existing suites passed in the targeted five-file run.
+- [x] T016 Run the targeted gates (`$R`). Verify: `(cd $R && npx vitest run --no-coverage tests/readiness.vitest.ts tests/status.vitest.ts tests/setup-steps.vitest.ts tests/delivery.vitest.ts tests/cli-golden-output.vitest.ts)` prints 0 failed, and `npm --prefix $R run typecheck` exits 0. Evidence: the targeted run printed `Test Files 5 passed (5)`, `Tests 124 passed (124)`, exit 0; `npm run typecheck` exited 0 with no diagnostic.
+- [x] T017 Check the whole diff for ephemeral labels, bypass flags and stray files (all changed files). Verify: the CHK-011, CHK-013 and CHK-050 commands in this file print nothing outside the named paths. Evidence: CHK-011 and CHK-013 `git diff` scans printed nothing (exit 1); the new files scanned with the same patterns printed nothing; `git status --short` listed only allowed paths and this phase folder; scratch holds only `.gitkeep`.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -71,10 +71,10 @@ contextType: "general"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Every row of `acceptance-criteria.md` reads `Met`
-- [ ] `bots status --ready --json` on the fake world lists each gap kind once with its fix
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] Every row of `acceptance-criteria.md` reads `Met`
+- [x] `bots status --ready --json` on the fake world lists each gap kind once with its fix
 <!-- /ANCHOR:completion -->
 
 ---
@@ -109,9 +109,9 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 <!-- ANCHOR:pre-impl -->
 ## Pre-Implementation
 
-- [ ] CHK-001 [P0] Requirements documented in spec.md. Verify: `rg -c '^\| REQ-' spec.md` prints 11.
-- [ ] CHK-002 [P0] Technical approach defined in plan.md. Verify: `rg -n '^### Gap Adapters' plan.md` prints one line.
-- [ ] CHK-003 [P1] 022/004 has merged and the baseline is in `goal.md` section 4. Verify: `rg -n 'Baseline' goal.md` prints at least one line with a count.
+- [x] CHK-001 [P0] Requirements documented in spec.md. Verify: `rg -c '^\| REQ-' spec.md` prints 11. Evidence: spec.md holds REQ-001 through REQ-011.
+- [x] CHK-002 [P0] Technical approach defined in plan.md. Verify: `rg -n '^### Gap Adapters' plan.md` prints one line. Evidence: the Gap Adapters table names every adapter and check.
+- [x] CHK-003 [P1] 022/004 has merged and the baseline is in `goal.md` section 4. Verify: `rg -n 'Baseline' goal.md` prints at least one line with a count. Evidence: `goal.md` section 4 records `Baseline` with `Tests 110 passed (110)` and names `hostCheckSteps(probes: HostProbes): SetupStep[]`.
 <!-- /ANCHOR:pre-impl -->
 
 ---
@@ -119,10 +119,10 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-010 [P0] Types pass. Verify: `npm --prefix $R run typecheck` exits 0.
-- [ ] CHK-011 [P0] No comment carries a spec path, phase number or task id. Verify: `git diff -U0 | rg -n '^\+.*(024-|022-|[Pp]hase [0-9]|T0[0-9]{2}|REQ-0)'` prints nothing.
-- [ ] CHK-012 [P1] No readiness rule is copied. Each adapter calls an existing check. Verify: code review of `$L/readiness.ts` names the called function for every gap reason.
-- [ ] CHK-013 [P0] No executor command line gains a bypass or skip-permission mode. Verify: `git diff -U0 | rg -n -i '^\+.*(dangerously|bypassPermissions|skip-permissions|yolo)'` prints nothing.
+- [x] CHK-010 [P0] Types pass. Verify: `npm --prefix $R run typecheck` exits 0. Evidence: `npm run typecheck` exited 0 with no diagnostic on the final code.
+- [x] CHK-011 [P0] No comment carries a spec path, phase number or task id. Verify: `git diff -U0 | rg -n '^\+.*(024-|022-|[Pp]hase [0-9]|T0[0-9]{2}|REQ-0)'` prints nothing. Evidence: the command printed nothing (exit 1); the two new untracked files scanned with the same pattern also printed nothing.
+- [x] CHK-012 [P1] No readiness rule is copied. Each adapter calls an existing check. Verify: code review of `$L/readiness.ts` names the called function for every gap reason. Evidence: `secretGaps` calls `listSecrets` and `hostKeychainProgram`; `approvalGaps` calls `checkApproval` and `digestOf`; `executorLoginGaps` calls `readSetupRecord` and `provenKinds`; `channelGapsForTarget` calls `parseTarget`, `linkedChatTarget`, `readChannelConfig`, `targetLinkedWhereRequired` and `replyPathState`; `scheduleGaps` calls `readInstallRecord` and `checkInstallsFor`; `hostRows` calls `hostCheckSteps` and `firstRunSettled`; `definitionGap` wraps `readDefinition`.
+- [x] CHK-013 [P0] No executor command line gains a bypass or skip-permission mode. Verify: `git diff -U0 | rg -n -i '^\+.*(dangerously|bypassPermissions|skip-permissions|yolo)'` prints nothing. Evidence: printed nothing (exit 1); new files scanned the same way printed nothing.
 <!-- /ANCHOR:code-quality -->
 
 ---
@@ -130,10 +130,10 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] All acceptance criteria met. Verify: every row of `acceptance-criteria.md` reads `Met`.
-- [ ] CHK-021 [P0] The targeted suites pass. Verify: the T016 command prints 0 failed.
-- [ ] CHK-022 [P1] The four edge cases in spec.md each have a test. Verify: `tests/readiness.vitest.ts` holds one case per edge case and prints 0 failed.
-- [ ] CHK-023 [P1] No test touches a real account, network service or host. Verify: `rg -n -e 'https://' -e 'api\.' $T/readiness.vitest.ts` prints nothing a test calls.
+- [x] CHK-020 [P0] All acceptance criteria met. Verify: every row of `acceptance-criteria.md` reads `Met`. Evidence: AC-001 through AC-011 each read `Met` with observed results and `Closeable: Yes`.
+- [x] CHK-021 [P0] The targeted suites pass. Verify: the T016 command prints 0 failed. Evidence: printed `Test Files 5 passed (5)`, `Tests 124 passed (124)`, exit 0.
+- [x] CHK-022 [P1] The four edge cases in spec.md each have a test. Verify: `tests/readiness.vitest.ts` holds one case per edge case and prints 0 failed. Evidence: the no-bots CLI case prints `bots: no bots defined`; the 50-bot case prints one line per gap and exits 1; the `secret-store-unreadable` case keeps other bots unaffected; the desktop-off-macOS case carries `desktop unavailable on linux`; the readiness suite printed 13 passed.
+- [x] CHK-023 [P1] No test touches a real account, network service or host. Verify: `rg -n -e 'https://' -e 'api\.' $T/readiness.vitest.ts` prints nothing a test calls. Evidence: the search printed nothing (exit 1).
 <!-- /ANCHOR:testing -->
 
 ---
@@ -149,9 +149,9 @@ N/A: this phase fixes no reported finding, so no finding class applies.
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-030 [P0] No hardcoded secrets. Verify: `git diff | rg -n -i '^\+.*(token|secret|password|api_key)\s*[:=]\s*["\x27][A-Za-z0-9_-]{12,}'` prints nothing outside test fakes.
-- [ ] CHK-031 [P0] No secret value is read or shown. Verify: the REQ-008 leak case prints 0 failed, and `rg -n 'resolveSecret|knownSecretValues' $L/readiness.ts` prints nothing.
-- [ ] CHK-032 [P0] The report writes nothing. Verify: the REQ-008 snapshot case prints 0 failed.
+- [x] CHK-030 [P0] No hardcoded secrets. Verify: `git diff | rg -n -i '^\+.*(token|secret|password|api_key)\s*[:=]\s*["\x27][A-Za-z0-9_-]{12,}'` prints nothing outside test fakes. Evidence: the command printed nothing (exit 1); the fake value in the new test is assigned to a helper parameter, not a secret literal on a changed line.
+- [x] CHK-031 [P0] No secret value is read or shown. Verify: the REQ-008 leak case prints 0 failed, and `rg -n 'resolveSecret|knownSecretValues' $L/readiness.ts` prints nothing. Evidence: the leak case passed; the search printed nothing (exit 1).
+- [x] CHK-032 [P0] The report writes nothing. Verify: the REQ-008 snapshot case prints 0 failed. Evidence: the file list, sizes and mtimes before and after the direct and CLI reads compared equal in the passing `no leak and no write` case.
 <!-- /ANCHOR:security -->
 
 ---
@@ -159,9 +159,9 @@ N/A: this phase fixes no reported finding, so no finding class applies.
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] Spec, plan and tasks name the same files. Verify: each path in spec.md's Files to Change appears in plan.md or this file.
-- [ ] CHK-041 [P1] The user guide and the doctor route describe the option. Verify: `rg -n 'status --ready' $S/USER-GUIDE.md $C/bots.md` prints a line in each file.
-- [ ] CHK-042 [P2] The doctor mirror stays in step. Verify: `/doctor:runtime-mirrors` reports no drift for `doctor/bots.md`.
+- [x] CHK-040 [P1] Spec, plan and tasks name the same files. Verify: each path in spec.md's Files to Change appears in plan.md or this file. Evidence: all eleven paths in spec.md's Files to Change are named in plan.md and this file; `tests/setup-steps.vitest.ts` is added by T005 inside the allowed tests folder.
+- [x] CHK-041 [P1] The user guide and the doctor route describe the option. Verify: `rg -n 'status --ready' $S/USER-GUIDE.md $C/bots.md` prints a line in each file. Evidence: printed `USER-GUIDE.md:3074` and `bots.md:36`, exit 0.
+- [x] CHK-042 [P2] The doctor mirror stays in step. Verify: `/doctor:runtime-mirrors` reports no drift for `doctor/bots.md`. Evidence: `.opencode/commands/doctor` is a symlink to `.skilled/commands/doctor`; `stat -f '%i'` on both `doctor/bots.md` paths returned the same inode `1892940206`, so there is no separate mirrored copy to drift.
 <!-- /ANCHOR:docs -->
 
 ---
@@ -169,8 +169,8 @@ N/A: this phase fixes no reported finding, so no finding class applies.
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Temp files in scratch/ only. Verify: `git status --short` lists no new file outside spec.md's Files to Change and this folder.
-- [ ] CHK-051 [P1] scratch/ cleaned before completion. Verify: `find scratch -type f` prints only `.gitkeep` or files the summary names.
+- [x] CHK-050 [P1] Temp files in scratch/ only. Verify: `git status --short` lists no new file outside spec.md's Files to Change and this folder. Evidence: `git status --short` listed only the eleven files named in spec.md's Files to Change, `tests/setup-steps.vitest.ts` from T005, and this phase folder; no temp file was created outside them.
+- [x] CHK-051 [P1] scratch/ cleaned before completion. Verify: `find scratch -type f` prints only `.gitkeep` or files the summary names. Evidence: printed only `scratch/.gitkeep`.
 <!-- /ANCHOR:file-org -->
 
 ---
@@ -180,11 +180,11 @@ N/A: this phase fixes no reported finding, so no finding class applies.
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 10 | 0/10 |
-| P1 Items | 8 | 0/8 |
-| P2 Items | 1 | 0/1 |
+| P0 Items | 10 | 10/10 |
+| P1 Items | 8 | 8/8 |
+| P2 Items | 1 | 1/1 |
 
-**Verification Date**: not yet verified
+**Verification Date**: 2026-12-16
 <!-- /ANCHOR:summary -->
 
 ---
