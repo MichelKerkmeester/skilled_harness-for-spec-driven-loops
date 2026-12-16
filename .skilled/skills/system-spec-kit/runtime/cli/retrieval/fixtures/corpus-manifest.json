@@ -1,5 +1,5 @@
 {
-  "corpusHash": "e5c4ff9f0e666ed7688ac89b69e9e808e5101873531abbfab70f060afc91e767",
+  "corpusHash": "3ed7d42ab3e8972cb4979fd83abb5d7429665523ba7653aa5647bb2ded605bdf",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31312,
+  "includedPathCount": 31319,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -499,6 +499,9 @@
     ".skilled/skills/mcp-code-mode/SKILL.md",
     ".skilled/skills/mcp-code-mode/assets/config-template.md",
     ".skilled/skills/mcp-code-mode/assets/env-template.md",
+    ".skilled/skills/mcp-code-mode/benchmark/reports/2026-12-16--manual-testing-playbook--manual-inventory/README.md",
+    ".skilled/skills/mcp-code-mode/benchmark/reports/2026-12-16--manual-testing-playbook--manual-inventory/source.md",
+    ".skilled/skills/mcp-code-mode/benchmark/reports/README.md",
     ".skilled/skills/mcp-code-mode/changelog/v1.0.0.0.md",
     ".skilled/skills/mcp-code-mode/changelog/v1.0.0.31.md",
     ".skilled/skills/mcp-code-mode/changelog/v1.0.1.0.md",
@@ -8473,6 +8476,8 @@
     ".skilled/skills/system-skilled-doctor/benchmark/README.md",
     ".skilled/skills/system-skilled-doctor/benchmark/reports/2026-12-15--manual-testing-playbook--doctor-env-change-setting-conversation/README.md",
     ".skilled/skills/system-skilled-doctor/benchmark/reports/2026-12-15--manual-testing-playbook--doctor-env-change-setting-conversation/source.md",
+    ".skilled/skills/system-skilled-doctor/benchmark/reports/2026-12-16--manual-testing-playbook--mcp-doctor-routing/README.md",
+    ".skilled/skills/system-skilled-doctor/benchmark/reports/2026-12-16--manual-testing-playbook--mcp-doctor-routing/source.md",
     ".skilled/skills/system-skilled-doctor/benchmark/reports/README.md",
     ".skilled/skills/system-skilled-doctor/changelog/v1.0.0.0.md",
     ".skilled/skills/system-skilled-doctor/changelog/v1.1.0.0.md",
@@ -8494,6 +8499,7 @@
     ".skilled/skills/system-skilled-doctor/changelog/v2.0.2.0.md",
     ".skilled/skills/system-skilled-doctor/changelog/v2.0.3.0.md",
     ".skilled/skills/system-skilled-doctor/changelog/v2.0.4.0.md",
+    ".skilled/skills/system-skilled-doctor/changelog/v2.0.5.0.md",
     ".skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/README.md",
     ".skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-agents-md-check.md",
     ".skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-agents-md-embed-restore.md",
@@ -8577,6 +8583,7 @@
     ".skilled/skills/system-skilled-doctor/manual-testing-playbook/overlays/status-without-overlays.md",
     ".skilled/skills/system-skilled-doctor/manual-testing-playbook/overlays/strict-guard-refuses-unowned-write.md",
     ".skilled/skills/system-skilled-doctor/manual-testing-playbook/routing/integration-request-routing.md",
+    ".skilled/skills/system-skilled-doctor/manual-testing-playbook/routing/mcp-doctor-prompt-routing.md",
     ".skilled/skills/system-skilled-doctor/manual-testing-playbook/routing/moved-command-contract.md",
     ".skilled/skills/system-skilled-doctor/references/overlays.md",
     ".skilled/skills/system-spec-kit/ARCHITECTURE.md",
@@ -31336,7 +31343,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "3511d03a5c889da627a28364fb7543dd35e51de5322439c79cb1f7f5d96a83c6",
+  "manifestHash": "f7af6b309550ebca50f8d96da3d345ee94606379ddf961c5f06fa1b69e54c862",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [

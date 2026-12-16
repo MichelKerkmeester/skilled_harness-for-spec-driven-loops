@@ -1,5 +1,5 @@
 {
-  "manifestHash": "3511d03a5c889da627a28364fb7543dd35e51de5322439c79cb1f7f5d96a83c6",
+  "manifestHash": "f7af6b309550ebca50f8d96da3d345ee94606379ddf961c5f06fa1b69e54c862",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -72747,6 +72747,9 @@
     "mcp code mode 1 0 9 0": [
       "mcp-code-mode 1.0.9.0"
     ],
+    "mcp code mode benchmark reports": [
+      "mcp-code-mode benchmark reports"
+    ],
     "mcp code mode changelog retrofit": [
       "mcp-code-mode changelog retrofit"
     ],
@@ -123681,6 +123684,9 @@
     "skcode qualityconfig": [
       "skcode.qualityConfig"
     ],
+    "skd 016": [
+      "skd-016"
+    ],
     "skd036 019 implementation summary": [
       "skd036-019 implementation summary"
     ],
@@ -134685,6 +134691,9 @@
     "system skilled doctor 2 0 4 0": [
       "system-skilled-doctor 2.0.4.0"
     ],
+    "system skilled doctor 2 0 5 0": [
+      "system-skilled-doctor 2.0.5.0"
+    ],
     "system skilled doctor benchmark": [
       "system-skilled-doctor benchmark"
     ],
@@ -134783,6 +134792,9 @@
     ],
     "system skilled doctor v2 0 4 0": [
       "system-skilled-doctor v2.0.4.0"
+    ],
+    "system skilled doctor v2 0 5 0": [
+      "system-skilled-doctor v2.0.5.0"
     ],
     "system spec gate": [
       "system-spec-gate"
