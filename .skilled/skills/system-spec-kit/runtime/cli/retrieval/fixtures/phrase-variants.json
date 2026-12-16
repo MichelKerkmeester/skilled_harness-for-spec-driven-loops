@@ -1,5 +1,5 @@
 {
-  "manifestHash": "509dabb8620ac4d64b92c3623967137b248a9ec0f6009c4c188c1ff888cb5e4c",
+  "manifestHash": "d6c47b9152301945857e28a973c9f34fe7a5cb6aac78c860616374ebca8d3a9c",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -27345,6 +27345,9 @@
     ],
     "clickup task": [
       "clickup task"
+    ],
+    "clickup task checkbox spelling": [
+      "clickup task checkbox spelling"
     ],
     "clickup timezone": [
       "clickup timezone"
@@ -72183,6 +72186,9 @@
     "mcp click up 1 2 25 0": [
       "mcp-click-up 1.2.25.0"
     ],
+    "mcp click up 1 2 26 0": [
+      "mcp-click-up 1.2.26.0"
+    ],
     "mcp click up 1 2 3 0": [
       "mcp-click-up 1.2.3.0"
     ],
@@ -72305,6 +72311,9 @@
     ],
     "mcp click up v1 2 25 0": [
       "mcp-click-up v1.2.25.0"
+    ],
+    "mcp click up v1 2 26 0": [
+      "mcp-click-up v1.2.26.0"
     ],
     "mcp click up v1 2 3 0": [
       "mcp-click-up v1.2.3.0"
