@@ -1,0 +1,1866 @@
+{
+  "sessionId": "fanout-vibe-deepseek-1797398725448-bgat9i",
+  "parentSessionId": null,
+  "lineageMode": "new",
+  "generation": 1,
+  "continuedFromRun": null,
+  "terminalStop": {
+    "stopReason": "converged",
+    "totalIterations": 10,
+    "answeredCount": 6,
+    "totalQuestions": 6,
+    "timestamp": "2026-12-16T05:34:06.347Z"
+  },
+  "keyQuestions": [
+    {
+      "id": "question-1-how-does-the-gate-3-spec-folder-question-originate-today-and-which-flag-surface-",
+      "inboxId": null,
+      "text": "How does the Gate 3 spec-folder question originate today, and which flag surface can carry a command-only mode through the spec-gate hook?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 1,
+      "resolved": true
+    },
+    {
+      "id": "question-2-which-agents-md-and-claude-md-gate-3-and-section-6-passages-must-change-to-read-",
+      "inboxId": null,
+      "text": "Which AGENTS.md and CLAUDE.md Gate 3 and section 6 passages must change to read the flag instead of hard-coding either behavior?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 5,
+      "resolved": true
+    },
+    {
+      "id": "question-3-how-does-each-runtime-claude-code-opencode-codex-pi-mistral-vibe-hermes-reach-th",
+      "inboxId": null,
+      "text": "How does each runtime (Claude Code, OpenCode, Codex, Pi, Mistral Vibe, Hermes) reach the spec-gate hook, and how would each read the flag?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 10,
+      "resolved": true
+    },
+    {
+      "id": "question-4-what-rollout-path-takes-the-flag-from-off-in-the-skilled-source-to-on-in-sandbox",
+      "inboxId": null,
+      "text": "What rollout path takes the flag from OFF in the Skilled source to ON in sandboxes and then into Barter coder overlays, and how is it tested per runtime?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 8,
+      "resolved": true
+    },
+    {
+      "id": "question-5-which-commands-carry-spec-kit-integration-and-does-each-one-still-bind-a-spec-fo",
+      "inboxId": null,
+      "text": "Which commands carry spec-kit integration, and does each one still bind a spec folder correctly when the flag is on?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 7,
+      "resolved": true
+    },
+    {
+      "id": "question-6-what-is-the-ranked-implementation-plan-with-file-level-changes-per-runtime-test-",
+      "inboxId": null,
+      "text": "What is the ranked implementation plan with file-level changes, per-runtime test approach and risks?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 10,
+      "resolved": true
+    }
+  ],
+  "openQuestions": [],
+  "resolvedQuestions": [
+    {
+      "id": "question-1-how-does-the-gate-3-spec-folder-question-originate-today-and-which-flag-surface-",
+      "inboxId": null,
+      "text": "How does the Gate 3 spec-folder question originate today, and which flag surface can carry a command-only mode through the spec-gate hook?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 1
+    },
+    {
+      "id": "question-2-which-agents-md-and-claude-md-gate-3-and-section-6-passages-must-change-to-read-",
+      "inboxId": null,
+      "text": "Which AGENTS.md and CLAUDE.md Gate 3 and section 6 passages must change to read the flag instead of hard-coding either behavior?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 5
+    },
+    {
+      "id": "question-3-how-does-each-runtime-claude-code-opencode-codex-pi-mistral-vibe-hermes-reach-th",
+      "inboxId": null,
+      "text": "How does each runtime (Claude Code, OpenCode, Codex, Pi, Mistral Vibe, Hermes) reach the spec-gate hook, and how would each read the flag?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 10
+    },
+    {
+      "id": "question-4-what-rollout-path-takes-the-flag-from-off-in-the-skilled-source-to-on-in-sandbox",
+      "inboxId": null,
+      "text": "What rollout path takes the flag from OFF in the Skilled source to ON in sandboxes and then into Barter coder overlays, and how is it tested per runtime?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 8
+    },
+    {
+      "id": "question-5-which-commands-carry-spec-kit-integration-and-does-each-one-still-bind-a-spec-fo",
+      "inboxId": null,
+      "text": "Which commands carry spec-kit integration, and does each one still bind a spec folder correctly when the flag is on?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 7
+    },
+    {
+      "id": "question-6-what-is-the-ranked-implementation-plan-with-file-level-changes-per-runtime-test-",
+      "inboxId": null,
+      "text": "What is the ranked implementation plan with file-level changes, per-runtime test approach and risks?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 10
+    }
+  ],
+  "carriedForwardOpenQuestions": [],
+  "uncoveredQuestions": [],
+  "keyFindings": [
+    {
+      "id": "finding-1-3-a-command-awareness-seam-already-exists-but-answers-a-different-question-command",
+      "text": "A command-awareness seam already exists but answers a different question. `CommandContract` carries `declaresAutonomousExecution`, `ownsSpecFolderSetup`, `allowedSpecFolderSources` and `writeBoundary`, and `applyGate3Satisfaction` honours it only when `executionMode === 'AUTONOMOUS'`, the contract declares autonomous execution, owns setup, and a prebound folder arrives from an allowed source. That is a \"the command already bound a folder\" path, not a \"no command was invoked, so stay silent\" path. [SOURCE: .skilled/skills/system-spec-kit/shared/gate-3-classifier.ts:68-78] [SOURCE: .skilled/skills/system-spec-kit/shared/gate-3-classifier.ts:691-702]",
+      "addedAtIteration": 1,
+      "sources": [
+        ".skilled/hooks/hook-flags.env",
+        ".skilled/hooks/README.md",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/README.md",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs",
+        ".skilled/skills/system-spec-kit/shared/gate-3-classifier.ts",
+        ".skilled/skills/system-spec-kit/runtime/ENV-REFERENCE.md",
+        ".skilled/skills/system-spec-kit/runtime/hooks/{claude,codex,opencode,pi,vibe}",
+        ".skilled/hooks/spec-gate/"
+      ]
+    },
+    {
+      "id": "finding-1-5-a-value-normalisation-split-matters-for-any-new-flag-the-shared-hook-flag-resolv",
+      "text": "A value-normalisation split matters for any new flag. The shared hook-flag resolver treats `1`, `true`, `yes` and `on` as on, in any case, while the gate core compares its enforcement and child-session flags against exact `'1'`; `SYSTEM_SPEC_GATE_DISABLED` is documented as needing exactly `1` because the gate core reads only that value while `true`/`yes`/`on` reach only the hooks hub check. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/README.md:115] [SOURCE: .skilled/skills/system-spec-kit/runtime/ENV-REFERENCE.md:255]",
+      "addedAtIteration": 1,
+      "sources": [
+        ".skilled/hooks/hook-flags.env",
+        ".skilled/hooks/README.md",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/README.md",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs",
+        ".skilled/skills/system-spec-kit/shared/gate-3-classifier.ts",
+        ".skilled/skills/system-spec-kit/runtime/ENV-REFERENCE.md",
+        ".skilled/skills/system-spec-kit/runtime/hooks/{claude,codex,opencode,pi,vibe}",
+        ".skilled/hooks/spec-gate/"
+      ]
+    },
+    {
+      "id": "finding-1-2-gate-3-is-classified-from-prompt-text-alone-classifyprompt-prompt-options-runs-c",
+      "text": "Gate 3 is classified from prompt text alone. `classifyPrompt(prompt, options)` runs `classifyPromptCore(prompt)` over the FILE_WRITE, MEMORY_SAVE, RESUME and READ_ONLY trigger vocabularies and then applies `applyGate3Satisfaction`. Nothing in that path observes whether a slash command was invoked, so the topic's premise holds: today the question is prompt-content-triggered, not command-triggered. [SOURCE: .skilled/skills/system-spec-kit/shared/gate-3-classifier.ts:892]",
+      "addedAtIteration": 1,
+      "sources": [
+        ".skilled/hooks/hook-flags.env",
+        ".skilled/hooks/README.md",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/README.md",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs",
+        ".skilled/skills/system-spec-kit/shared/gate-3-classifier.ts",
+        ".skilled/skills/system-spec-kit/runtime/ENV-REFERENCE.md",
+        ".skilled/skills/system-spec-kit/runtime/hooks/{claude,codex,opencode,pi,vibe}",
+        ".skilled/hooks/spec-gate/"
+      ]
+    },
+    {
+      "id": "finding-1-6-precedent-exists-for-process-environment-only-gate-flags-which-is-the-safest-sha",
+      "text": "Precedent exists for process-environment-only gate flags, which is the safest shape for a switch that must not be flipped by a stray file edit: `SYSTEM_SPEC_GATE_ENFORCE` and `SYSTEM_SPEC_GATE_TRIVIAL_MAX_LINES` are documented as process-environment-only and explicitly not settable from `hook-flags.env`. [SOURCE: .skilled/hooks/README.md:213]",
+      "addedAtIteration": 1,
+      "sources": [
+        ".skilled/hooks/hook-flags.env",
+        ".skilled/hooks/README.md",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/README.md",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs",
+        ".skilled/skills/system-spec-kit/shared/gate-3-classifier.ts",
+        ".skilled/skills/system-spec-kit/runtime/ENV-REFERENCE.md",
+        ".skilled/skills/system-spec-kit/runtime/hooks/{claude,codex,opencode,pi,vibe}",
+        ".skilled/hooks/spec-gate/"
+      ]
+    },
+    {
+      "id": "finding-1-4-the-flag-surface-is-a-two-layer-mechanism-hook-flags-env-gitignored-copied-from-",
+      "text": "The flag surface is a two-layer mechanism. `hook-flags.env` (gitignored, copied from `hook-flags.env.example`) holds per-concern switches, and `.skilled/hooks/shared/hook-flags.{cjs,mjs,ts,sh}` resolves them with a real environment variable overriding the file. `SYSTEM_SPEC_GATE_DISABLED` is already declared there with the note that \"deny is a separate opt-in, read from the process environment, not this file\". [SOURCE: .skilled/hooks/hook-flags.env:46] [SOURCE: .skilled/hooks/hook-flags.env:12]",
+      "addedAtIteration": 1,
+      "sources": [
+        ".skilled/hooks/hook-flags.env",
+        ".skilled/hooks/README.md",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/README.md",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs",
+        ".skilled/skills/system-spec-kit/shared/gate-3-classifier.ts",
+        ".skilled/skills/system-spec-kit/runtime/ENV-REFERENCE.md",
+        ".skilled/skills/system-spec-kit/runtime/hooks/{claude,codex,opencode,pi,vibe}",
+        ".skilled/hooks/spec-gate/"
+      ]
+    },
+    {
+      "id": "finding-1-1-the-spec-folder-question-is-decided-by-one-runtime-neutral-policy-core-skilled-s",
+      "text": "The spec-folder question is decided by one runtime-neutral policy core, `.skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs` (2757 lines), which every adapter calls; the adapters only choose the delivery channel. The README states the concern key is `spec-gate`, its switch `SYSTEM_SPEC_GATE_DISABLED`, and the master switch `SYSTEM_HOOKS_DISABLED`. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/README.md:30]",
+      "addedAtIteration": 1,
+      "sources": [
+        ".skilled/hooks/hook-flags.env",
+        ".skilled/hooks/README.md",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/README.md",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs",
+        ".skilled/skills/system-spec-kit/shared/gate-3-classifier.ts",
+        ".skilled/skills/system-spec-kit/runtime/ENV-REFERENCE.md",
+        ".skilled/skills/system-spec-kit/runtime/hooks/{claude,codex,opencode,pi,vibe}",
+        ".skilled/hooks/spec-gate/"
+      ]
+    },
+    {
+      "id": "finding-1-7-the-spec-gate-is-wired-for-five-runtimes-not-six-the-readme-s-runtime-coverage-t",
+      "text": "The spec-gate is wired for five runtimes, not six. The README's runtime-coverage table names Claude, Codex, OpenCode, Pi and Vibe, with concrete entry files for each, and `.skilled/hooks/spec-gate/` holds exactly those five adapter folders. No Hermes spec-gate adapter or `Hermes` runtime directory appeared in the repository root, so the topic's sixth runtime has no gate path to gate. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/README.md:54]",
+      "addedAtIteration": 1,
+      "sources": [
+        ".skilled/hooks/hook-flags.env",
+        ".skilled/hooks/README.md",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/README.md",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs",
+        ".skilled/skills/system-spec-kit/shared/gate-3-classifier.ts",
+        ".skilled/skills/system-spec-kit/runtime/ENV-REFERENCE.md",
+        ".skilled/skills/system-spec-kit/runtime/hooks/{claude,codex,opencode,pi,vibe}",
+        ".skilled/hooks/spec-gate/"
+      ]
+    },
+    {
+      "id": "finding-2-7-because-hooks-are-separate-processes-spawned-by-the-runtime-an-environment-varia",
+      "text": "Because hooks are separate processes spawned by the runtime, an environment variable exported inside a command's own bash step cannot reach a later hook. The command signal therefore has to come from prompt or transcript content, or from a session-state file the command writes. A bare `export SKILLED_COMMAND=...` in a command document is not a viable transport. [INFERENCE: based on the adapter request shapes in findings 2 and 3, which read only the runtime payload and `process.env` of the hook process]",
+      "addedAtIteration": 2,
+      "sources": [
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-classify.mjs",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-enforce.mjs",
+        ".skilled/hooks/ask-surface-guard/claude/ask-surface-stop.test.mjs",
+        ".skilled/skills/system-spec-kit/runtime/cli/lib/content-filter.ts",
+        ".skilled/hooks/session-handover/lib/context-usage.cjs",
+        ".skilled/skills/system-spec-kit/runtime/cli/spec-folder/folder-detector.ts"
+      ]
+    },
+    {
+      "id": "finding-2-5-no-command-invocation-environment-variable-or-context-file-exists-anywhere-in-th",
+      "text": "No command-invocation environment variable or context file exists anywhere in the hook layer. Greps for `SPECKIT_COMMAND`, `SKILLED_COMMAND`, `active-command`, `command-context` and `slashCommand` returned only unrelated hits (`folder-detector.ts` naming a CLI for an error message, `generate-command-routers.cjs` naming a router file, and a Pi test helper). [SOURCE: .skilled/skills/system-spec-kit/runtime/cli/spec-folder/folder-detector.ts:981]",
+      "addedAtIteration": 2,
+      "sources": [
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-classify.mjs",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-enforce.mjs",
+        ".skilled/hooks/ask-surface-guard/claude/ask-surface-stop.test.mjs",
+        ".skilled/skills/system-spec-kit/runtime/cli/lib/content-filter.ts",
+        ".skilled/hooks/session-handover/lib/context-usage.cjs",
+        ".skilled/skills/system-spec-kit/runtime/cli/spec-folder/folder-detector.ts"
+      ]
+    },
+    {
+      "id": "finding-2-2-no-deployed-adapter-passes-classificationoptions-the-only-occurrences-in-the-ada",
+      "text": "No deployed adapter passes `classificationOptions`. The only occurrences in the adapter trees and the Vibe plugin directory are the core's own doc comment, its destructuring and its call to `classifyPrompt`. The Claude prompt adapter sends exactly `{ prompt, reportWrappers, sessionID, projectDir, env, runtimeLabel }`, so `CommandContract` is unreachable at runtime today. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-classify.mjs:35]",
+      "addedAtIteration": 2,
+      "sources": [
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-classify.mjs",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-enforce.mjs",
+        ".skilled/hooks/ask-surface-guard/claude/ask-surface-stop.test.mjs",
+        ".skilled/skills/system-spec-kit/runtime/cli/lib/content-filter.ts",
+        ".skilled/hooks/session-handover/lib/context-usage.cjs",
+        ".skilled/skills/system-spec-kit/runtime/cli/spec-folder/folder-detector.ts"
+      ]
+    },
+    {
+      "id": "finding-2-6-one-command-signal-does-exist-in-the-repository-but-only-for-claude-transcripts-",
+      "text": "One command signal does exist in the repository, but only for Claude transcripts: slash commands are stored as `<command-name>/speckit:plan</command-name>` with sibling `<command-message>` and `<command-args>` tags, and repo code already parses or filters exactly those tags in the session-handover reader, the ask-surface guard and the content filter. That is a reusable, tested marker for \"a command was invoked\", and it is transcript-side, not prompt-side. [SOURCE: .skilled/hooks/ask-surface-guard/claude/ask-surface-stop.test.mjs:107] [SOURCE: .skilled/skills/system-spec-kit/runtime/cli/lib/content-filter.ts:273]",
+      "addedAtIteration": 2,
+      "sources": [
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-classify.mjs",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-enforce.mjs",
+        ".skilled/hooks/ask-surface-guard/claude/ask-surface-stop.test.mjs",
+        ".skilled/skills/system-spec-kit/runtime/cli/lib/content-filter.ts",
+        ".skilled/hooks/session-handover/lib/context-usage.cjs",
+        ".skilled/skills/system-spec-kit/runtime/cli/spec-folder/folder-detector.ts"
+      ]
+    },
+    {
+      "id": "finding-2-4-the-gate-already-persists-per-session-state-across-those-two-events-writegatesta",
+      "text": "The gate already persists per-session state across those two events: `writeGateStateAtomic` stores `{ status, askedAtMs }` when the gate opens, and later merges `detectionAttemptedForAskedAtMs` and the `questionDelivered*` marker fields. A persisted command signal would ride the same record, which is what makes a two-event design workable. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2426] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:381]",
+      "addedAtIteration": 2,
+      "sources": [
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-classify.mjs",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-enforce.mjs",
+        ".skilled/hooks/ask-surface-guard/claude/ask-surface-stop.test.mjs",
+        ".skilled/skills/system-spec-kit/runtime/cli/lib/content-filter.ts",
+        ".skilled/hooks/session-handover/lib/context-usage.cjs",
+        ".skilled/skills/system-spec-kit/runtime/cli/spec-folder/folder-detector.ts"
+      ]
+    },
+    {
+      "id": "finding-2-3-the-mutation-adapter-is-where-the-question-is-actually-delivered-and-it-carries-",
+      "text": "The mutation adapter is where the question is actually delivered, and it carries no prompt at all: the Claude enforce hook forwards only `{ tool, filePath, toolInput, sessionID, projectDir, env, runtimeKey }` to `runEnforceGate`, and acknowledges delivery only after the notice is on the wire. So any command signal must either be persisted from the prompt event or be re-derivable at mutation time. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-enforce.mjs:34]",
+      "addedAtIteration": 2,
+      "sources": [
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-classify.mjs",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-enforce.mjs",
+        ".skilled/hooks/ask-surface-guard/claude/ask-surface-stop.test.mjs",
+        ".skilled/skills/system-spec-kit/runtime/cli/lib/content-filter.ts",
+        ".skilled/hooks/session-handover/lib/context-usage.cjs",
+        ".skilled/skills/system-spec-kit/runtime/cli/spec-folder/folder-detector.ts"
+      ]
+    },
+    {
+      "id": "finding-2-1-the-seam-is-classifyintent-request-which-accepts-prompt-reportwrappers-sessionid",
+      "text": "The seam is `classifyIntent(request)`, which accepts `{ prompt, reportWrappers, sessionID, projectDir, env, classificationOptions }` where `classificationOptions` is `{ executionMode, boundSpecFolder, commandContract }`. That object is the only intended entry point for a command-aware decision and it already exists in the shipped core. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2275]",
+      "addedAtIteration": 2,
+      "sources": [
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-classify.mjs",
+        ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-enforce.mjs",
+        ".skilled/hooks/ask-surface-guard/claude/ask-surface-stop.test.mjs",
+        ".skilled/skills/system-spec-kit/runtime/cli/lib/content-filter.ts",
+        ".skilled/hooks/session-handover/lib/context-usage.cjs",
+        ".skilled/skills/system-spec-kit/runtime/cli/spec-folder/folder-detector.ts"
+      ]
+    },
+    {
+      "id": "finding-3-1-all-five-adapters-share-one-contract-and-it-is-prompt-in-no-prompt-out-claude-pa",
+      "text": "All five adapters share one contract and it is prompt-in, no-prompt-out: Claude passes `{prompt, reportWrappers, sessionID, projectDir, env, runtimeLabel}`, Codex passes `{prompt, sessionID, projectDir, env, runtimeLabel}`, Pi passes a sanitised `event.text`, Vibe passes `core.sanitizePromptForClassify(prompt)`, and OpenCode recovers a prompt through its own transport. None passes `classificationOptions`, so the command seam is unreachable in all five. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/codex/spec-gate-classify.mjs:24] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-classify.ts:42] [SOURCE: .vibe/plugins/repo-guards/spec-gate-classify.mjs:62]",
+      "addedAtIteration": 3,
+      "sources": [
+        ".skilled/skills/system-spec-kit/runtime/hooks/{claude,codex,opencode,pi}/{spec-gate-classify*,spec-gate-enforce*,system-spec-gate.js}",
+        ".vibe/plugins/repo-guards/spec-gate-classify.mjs",
+        ".vibe/plugins/repo-guards/spec-gate.mjs",
+        ".vibe/hooks.toml",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/",
+        ".skilled/skills/system-spec-kit/runtime/tests/spec-gate-pi-extension.vitest.ts"
+      ]
+    },
+    {
+      "id": "finding-3-6-codex-s-adapter-is-the-thinnest-of-the-five-it-forwards-payload-prompt-payload-s",
+      "text": "Codex's adapter is the thinnest of the five: it forwards `payload.prompt`, `payload.session_id` and `cwd` and nothing else, so on Codex the only possible command signal is whatever text the runtime puts in `prompt`. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/codex/spec-gate-classify.mjs:17]",
+      "addedAtIteration": 3,
+      "sources": [
+        ".skilled/skills/system-spec-kit/runtime/hooks/{claude,codex,opencode,pi}/{spec-gate-classify*,spec-gate-enforce*,system-spec-gate.js}",
+        ".vibe/plugins/repo-guards/spec-gate-classify.mjs",
+        ".vibe/plugins/repo-guards/spec-gate.mjs",
+        ".vibe/hooks.toml",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/",
+        ".skilled/skills/system-spec-kit/runtime/tests/spec-gate-pi-extension.vitest.ts"
+      ]
+    },
+    {
+      "id": "finding-3-3-opencode-is-the-only-adapter-that-can-read-session-history-at-prompt-time-its-ex",
+      "text": "OpenCode is the only adapter that can read session history at prompt time. Its `experimental.chat.system.transform` input is `{ sessionID?, model }` with no prompt field, so it calls `ctx.client.session.messages({ path: { id: sessionID }, query: { directory, limit: 20 } })` and takes the last user-authored text. That is the one place where a transcript-side command marker is reachable today, and it means OpenCode could support a command signal without new plumbing. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/opencode/system-spec-gate.js:82]",
+      "addedAtIteration": 3,
+      "sources": [
+        ".skilled/skills/system-spec-kit/runtime/hooks/{claude,codex,opencode,pi}/{spec-gate-classify*,spec-gate-enforce*,system-spec-gate.js}",
+        ".vibe/plugins/repo-guards/spec-gate-classify.mjs",
+        ".vibe/plugins/repo-guards/spec-gate.mjs",
+        ".vibe/hooks.toml",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/",
+        ".skilled/skills/system-spec-kit/runtime/tests/spec-gate-pi-extension.vitest.ts"
+      ]
+    },
+    {
+      "id": "finding-3-4-the-gate-already-contains-a-prompt-text-tag-parser-which-is-the-natural-home-for",
+      "text": "The gate already contains a prompt-text tag parser, which is the natural home for a command marker: Claude's adapter passes `reportWrappers: ['task-notification']` and the core strips those blocks before classification, so the core is already in the business of reading tags in operator text and deciding which spans count. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-classify.mjs:18]",
+      "addedAtIteration": 3,
+      "sources": [
+        ".skilled/skills/system-spec-kit/runtime/hooks/{claude,codex,opencode,pi}/{spec-gate-classify*,spec-gate-enforce*,system-spec-gate.js}",
+        ".vibe/plugins/repo-guards/spec-gate-classify.mjs",
+        ".vibe/plugins/repo-guards/spec-gate.mjs",
+        ".vibe/hooks.toml",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/",
+        ".skilled/skills/system-spec-kit/runtime/tests/spec-gate-pi-extension.vitest.ts"
+      ]
+    },
+    {
+      "id": "finding-3-5-the-test-surface-is-per-runtime-and-uneven-runtime-tests-hooks-holds-spec-gate-c",
+      "text": "The test surface is per-runtime and uneven. `runtime/tests/hooks/` holds `spec-gate-core.test.mjs`, `spec-gate-claude.test.mjs`, `spec-gate-codex.test.mjs` and `gate-3-menu-parity.test.mjs`, `runtime/tests/` holds `spec-gate-pi-extension.vitest.ts`, and `runtime/cli/tests/gate-3-classifier.vitest.ts` covers the classifier. No OpenCode or Vibe spec-gate test file exists, so a flag that changes delivery behaviour would be untested on two of the five runtimes unless tests are added. [SOURCE: .skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs] [SOURCE: .skilled/skills/system-spec-kit/runtime/tests/spec-gate-pi-extension.vitest.ts]",
+      "addedAtIteration": 3,
+      "sources": [
+        ".skilled/skills/system-spec-kit/runtime/hooks/{claude,codex,opencode,pi}/{spec-gate-classify*,spec-gate-enforce*,system-spec-gate.js}",
+        ".vibe/plugins/repo-guards/spec-gate-classify.mjs",
+        ".vibe/plugins/repo-guards/spec-gate.mjs",
+        ".vibe/hooks.toml",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/",
+        ".skilled/skills/system-spec-kit/runtime/tests/spec-gate-pi-extension.vitest.ts"
+      ]
+    },
+    {
+      "id": "finding-3-2-vibe-registers-three-separate-hooks-for-the-gate-and-one-of-them-owns-the-deny-o",
+      "text": "Vibe registers three separate hooks for the gate, and one of them owns the deny opt-in: `spec-gate-classify` runs on `pre_agent`, `spec-gate` on `pre_tool`, and `spec-gate-answer` separately so that a composer failure cannot open the gate. A command-only flag therefore has to be honoured in the Vibe plugin as well as in the shared core. [SOURCE: .vibe/hooks.toml:8] [SOURCE: .vibe/hooks.toml:34] [SOURCE: .vibe/hooks.toml:137]",
+      "addedAtIteration": 3,
+      "sources": [
+        ".skilled/skills/system-spec-kit/runtime/hooks/{claude,codex,opencode,pi}/{spec-gate-classify*,spec-gate-enforce*,system-spec-gate.js}",
+        ".vibe/plugins/repo-guards/spec-gate-classify.mjs",
+        ".vibe/plugins/repo-guards/spec-gate.mjs",
+        ".vibe/hooks.toml",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/",
+        ".skilled/skills/system-spec-kit/runtime/tests/spec-gate-pi-extension.vitest.ts"
+      ]
+    },
+    {
+      "id": "finding-4-1-doctor-env-builds-its-switch-inventory-at-invocation-time-from-two-live-sources-",
+      "text": "`/doctor:env` builds its switch inventory at invocation time from two live sources: it parses both table shapes in `ENV-REFERENCE.md`, then adds every setting in `.env.example` that the reference does not document. The router explicitly keeps no inventory of its own. Documenting a new flag in `ENV-REFERENCE.md` is therefore the complete integration for the doctor surface, and skipping it makes the flag invisible there. [SOURCE: .skilled/commands/doctor/env.md:54] [SOURCE: .skilled/commands/doctor/env.md:9]",
+      "addedAtIteration": 4,
+      "sources": [
+        ".skilled/hooks/shared/hook-flags.cjs",
+        ".skilled/hooks/README.md",
+        ".skilled/skills/system-spec-kit/runtime/ENV-REFERENCE.md",
+        ".skilled/commands/doctor/env.md"
+      ]
+    },
+    {
+      "id": "finding-4-2-env-reference-md-distinguishes-two-flag-types-in-its-type-column-a-truthy-disabl",
+      "text": "`ENV-REFERENCE.md` distinguishes two flag types in its Type column: a `truthy disable flag` that accepts `1`, `true`, `yes` or `on`, and a `disable flag (1)` that the surface reads as exact `1`. `SYSTEM_SPEC_GATE_DISABLED` is already the exact-`1` kind, so a second gate flag must either match that type or document the difference explicitly. [SOURCE: .skilled/skills/system-spec-kit/runtime/ENV-REFERENCE.md:74] [SOURCE: .skilled/skills/system-spec-kit/runtime/ENV-REFERENCE.md:76]",
+      "addedAtIteration": 4,
+      "sources": [
+        ".skilled/hooks/shared/hook-flags.cjs",
+        ".skilled/hooks/README.md",
+        ".skilled/skills/system-spec-kit/runtime/ENV-REFERENCE.md",
+        ".skilled/commands/doctor/env.md"
+      ]
+    },
+    {
+      "id": "finding-4-4-hook-flag-names-are-derived-not-enumerated-concernflag-builds-system-concern-dis",
+      "text": "Hook flag names are derived, not enumerated: `concernFlag()` builds `SYSTEM_<CONCERN>_DISABLED` from the concern slug and `CONCERN_CANONICAL` overrides six concerns, so the reference warns that grepping for a derived name finds nothing and that is expected rather than evidence the flag is dead. A new gate flag that is not a concern switch must be a named switch resolved through `isFlagOn`, or it will read as dead code to anyone grepping. [SOURCE: .skilled/skills/system-spec-kit/runtime/ENV-REFERENCE.md:72] [SOURCE: .skilled/hooks/shared/hook-flags.cjs:311]",
+      "addedAtIteration": 4,
+      "sources": [
+        ".skilled/hooks/shared/hook-flags.cjs",
+        ".skilled/hooks/README.md",
+        ".skilled/skills/system-spec-kit/runtime/ENV-REFERENCE.md",
+        ".skilled/commands/doctor/env.md"
+      ]
+    },
+    {
+      "id": "finding-4-5-the-resolver-is-testable-without-touching-a-real-home-directory-configpath-honou",
+      "text": "The resolver is testable without touching a real home directory: `configPath()` honours `HOOK_FLAGS_CONFIG`, the config is cached through `fileConfig()`, and `_resetConfigCache()` exists for test isolation. A per-runtime flag test can therefore point the resolver at a fixture file. [SOURCE: .skilled/hooks/shared/hook-flags.cjs:156] [SOURCE: .skilled/hooks/shared/hook-flags.cjs:211]",
+      "addedAtIteration": 4,
+      "sources": [
+        ".skilled/hooks/shared/hook-flags.cjs",
+        ".skilled/hooks/README.md",
+        ".skilled/skills/system-spec-kit/runtime/ENV-REFERENCE.md",
+        ".skilled/commands/doctor/env.md"
+      ]
+    },
+    {
+      "id": "finding-4-3-two-precedents-exist-for-a-flag-that-may-not-come-from-hook-flags-env-system-spe",
+      "text": "Two precedents exist for a flag that may not come from `hook-flags.env`. `SYSTEM_SPEC_GATE_ENFORCE` and `SYSTEM_SPEC_GATE_TRIVIAL_MAX_LINES` are documented in the hooks README as process-environment-only, and `SYSTEM_ENV_SECRET_GUARD_DISABLED` states the reason in the reference itself: \"Read from the process environment only, never from `hook-flags.env`, which an agent can write.\" That rationale applies directly to a flag whose whole purpose is to stop the agent asking a question, because a file-writable switch would let the agent silence its own gate. [SOURCE: .skilled/hooks/README.md:213] [SOURCE: .skilled/skills/system-spec-kit/runtime/ENV-REFERENCE.md:88]",
+      "addedAtIteration": 4,
+      "sources": [
+        ".skilled/hooks/shared/hook-flags.cjs",
+        ".skilled/hooks/README.md",
+        ".skilled/skills/system-spec-kit/runtime/ENV-REFERENCE.md",
+        ".skilled/commands/doctor/env.md"
+      ]
+    },
+    {
+      "id": "finding-5-2-gate-3-already-delegates-the-decision-to-the-hook-the-spec-gate-hook-decides-whe",
+      "text": "Gate 3 already delegates the decision to the hook: \"The spec-gate hook decides when to ask, not you: never run this gate yourself, and never ask on a turn it left quiet\". That delegation means the flag-off behaviour needs no wording change at all, and the flag-on behaviour needs exactly one added clause, because the hook will never ask and a spec-integrated command's own setup will. [SOURCE: AGENTS.md:75]",
+      "addedAtIteration": 5,
+      "sources": [
+        "AGENTS.md",
+        ".skilled/commands/doctor/scripts/agents-md-embed.cjs",
+        ".skilled/commands/doctor/scripts/agents-md-check.cjs"
+      ]
+    },
+    {
+      "id": "finding-5-6-no-claude-md-and-no-per-runtime-agents-md-exists-in-this-checkout-at-the-root-or",
+      "text": "No `CLAUDE.md` and no per-runtime `AGENTS.md` exists in this checkout, at the root or under `.claude`, `.opencode`, `.codex`, `.pi`, `.vibe` or `.hermes`. The \"AGENTS.md / CLAUDE.md\" pair in the topic is therefore one authored template plus composed downstream copies, including the folded \"Claude copy\" the embed engine names, rather than two files to edit here. [SOURCE: .skilled/commands/doctor/scripts/agents-md-embed.cjs:12]",
+      "addedAtIteration": 5,
+      "sources": [
+        "AGENTS.md",
+        ".skilled/commands/doctor/scripts/agents-md-embed.cjs",
+        ".skilled/commands/doctor/scripts/agents-md-check.cjs"
+      ]
+    },
+    {
+      "id": "finding-5-1-section-6-opens-with-an-unconditional-rule-that-the-flag-falsifies-every-convers",
+      "text": "Section 6 opens with an unconditional rule that the flag falsifies: \"Every conversation that modifies files MUST have a spec folder, at `specs/[track]/[###-short-name]/`. The only exemptions are a trivial fix of a few characters in one file and a one-file edit of 10 lines or fewer\". With the flag on and no command invoked, there is no spec folder and no exemption applies, so this sentence is the primary passage that must read the flag. [SOURCE: AGENTS.md:235]",
+      "addedAtIteration": 5,
+      "sources": [
+        "AGENTS.md",
+        ".skilled/commands/doctor/scripts/agents-md-embed.cjs",
+        ".skilled/commands/doctor/scripts/agents-md-check.cjs"
+      ]
+    },
+    {
+      "id": "finding-5-4-the-consolidated-question-protocol-assumes-a-hook-raised-question-exists-a-gate-",
+      "text": "The Consolidated Question Protocol assumes a hook-raised question exists: \"A Gate 3 question the hook raised is asked first\". With the flag on, the only Gate 3 question is the one a command's setup flow raises, so the protocol must name the command path or it has no subject on an ordinary turn. [SOURCE: AGENTS.md:99]",
+      "addedAtIteration": 5,
+      "sources": [
+        "AGENTS.md",
+        ".skilled/commands/doctor/scripts/agents-md-embed.cjs",
+        ".skilled/commands/doctor/scripts/agents-md-check.cjs"
+      ]
+    },
+    {
+      "id": "finding-5-5-the-wording-change-is-template-first-not-a-hand-edit-per-repository-agents-md-em",
+      "text": "The wording change is template-first, not a hand edit per repository. `agents-md-embed.cjs` composes one new document per target from the shipped template, prints the plan, diff, byte budget and survival ledger, hashes the composed bytes, writes only inside a code-checked allowlist, and proves afterwards that every line the repository had survived. `agents-md-check.cjs` classifies a downstream repo read-only against the manifest across twelve rows and refuses to invent two of them. A Gate 3 clause added to the template therefore propagates by plan-and-apply to each downstream copy. [SOURCE: .skilled/commands/doctor/scripts/agents-md-embed.cjs:9] [SOURCE: .skilled/commands/doctor/scripts/agents-md-check.cjs:9]",
+      "addedAtIteration": 5,
+      "sources": [
+        "AGENTS.md",
+        ".skilled/commands/doctor/scripts/agents-md-embed.cjs",
+        ".skilled/commands/doctor/scripts/agents-md-check.cjs"
+      ]
+    },
+    {
+      "id": "finding-5-3-three-separate-passages-would-still-force-a-question-with-the-flag-on-and-each-n",
+      "text": "Three separate passages would still force a question with the flag on, and each needs a flag-conditional: the no-live-hook fallback \"With no live hook (`/doctor:setup` reports it), ask once before the session's first write\", VIOLATION RECOVERY's \"You wrote past a spec-gate notice ... → ASK Gate 3 (A/B/C/D) → WAIT\", and the Memory Save Rule's \"If NO folder and Gate 3 never answered → HARD BLOCK → Ask user\". [SOURCE: AGENTS.md:77] [SOURCE: AGENTS.md:102] [SOURCE: AGENTS.md:140]",
+      "addedAtIteration": 5,
+      "sources": [
+        "AGENTS.md",
+        ".skilled/commands/doctor/scripts/agents-md-embed.cjs",
+        ".skilled/commands/doctor/scripts/agents-md-check.cjs"
+      ]
+    },
+    {
+      "id": "finding-6-7-deep-research-already-contains-the-command-side-precedent-for-flag-on-behaviour-",
+      "text": "`/deep:research` already contains the command-side precedent for flag-on behaviour: it instructs the model not to emit the consolidated setup question and not to halt for the repo-wide Gate-3 documentation gate when AUTONOMOUS execution has a validated prebound spec folder, because that folder is the write authority. [SOURCE: .skilled/commands/deep/research.md:66]",
+      "addedAtIteration": 6,
+      "sources": [
+        ".skilled/commands/speckit/{plan,complete,implement,ai-council,resume,save,search,handoff}.md",
+        ".skilled/commands/speckit/assets/speckit-plan.yaml",
+        ".skilled/commands/deep/{research,review,loop}.md",
+        ".skilled/commands/deep/assets/deep-research-presentation.txt"
+      ]
+    },
+    {
+      "id": "finding-6-5-deep-research-owns-its-own-mode-to-execution-mode-mapping-auto-binds-autonomous-",
+      "text": "`/deep:research` owns its own mode-to-execution-mode mapping: `:auto` binds AUTONOMOUS, `:confirm` binds INTERACTIVE and no suffix binds ASK, and the setup contract requires the consolidated prompt to be the first visible response for `:confirm` or no suffix. [SOURCE: .skilled/commands/deep/research.md:87] [SOURCE: .skilled/commands/deep/assets/deep-research-presentation.txt:9]",
+      "addedAtIteration": 6,
+      "sources": [
+        ".skilled/commands/speckit/{plan,complete,implement,ai-council,resume,save,search,handoff}.md",
+        ".skilled/commands/speckit/assets/speckit-plan.yaml",
+        ".skilled/commands/deep/{research,review,loop}.md",
+        ".skilled/commands/deep/assets/deep-research-presentation.txt"
+      ]
+    },
+    {
+      "id": "finding-6-8-speckit-complete-has-no-spec-folder-wording-at-all-zero-mentions-of-spec-folder-",
+      "text": "`/speckit:complete` has no spec-folder wording at all: zero mentions of spec folder, spec_folder or specFolder, while it does refer to \"the packet\" and to `--phase-folder` for targeting an existing child. With the gate silent and no packet active, this command has no path that binds one. [SOURCE: .skilled/commands/speckit/complete.md:48] [SOURCE: .skilled/commands/speckit/complete.md:51]",
+      "addedAtIteration": 6,
+      "sources": [
+        ".skilled/commands/speckit/{plan,complete,implement,ai-council,resume,save,search,handoff}.md",
+        ".skilled/commands/speckit/assets/speckit-plan.yaml",
+        ".skilled/commands/deep/{research,review,loop}.md",
+        ".skilled/commands/deep/assets/deep-research-presentation.txt"
+      ]
+    },
+    {
+      "id": "finding-6-2-speckit-plan-already-resolves-an-unbound-folder-without-a-question-in-auto-spec-",
+      "text": "`/speckit:plan` already resolves an unbound folder without a question in `:auto`: `spec_folder` is documented as \"Leave empty to auto-create next available\" and the default is `Auto-create specs/{NNN} from highest +001`. So this command binds a folder correctly with the gate silent, by creating one rather than by asking. [SOURCE: .skilled/commands/speckit/assets/speckit-plan.yaml:110] [SOURCE: .skilled/commands/speckit/assets/speckit-plan.yaml:124]",
+      "addedAtIteration": 6,
+      "sources": [
+        ".skilled/commands/speckit/{plan,complete,implement,ai-council,resume,save,search,handoff}.md",
+        ".skilled/commands/speckit/assets/speckit-plan.yaml",
+        ".skilled/commands/deep/{research,review,loop}.md",
+        ".skilled/commands/deep/assets/deep-research-presentation.txt"
+      ]
+    },
+    {
+      "id": "finding-6-1-speckit-plan-has-a-complete-setup-mode-contract-it-parses-auto-confirm-autopilot",
+      "text": "`/speckit:plan` has a complete setup-mode contract: it parses `:auto`, `:confirm`, `:autopilot` and `:unattended` as execution modes, treats the rest as workflow inputs, and routes `:auto` through an auto-resolution table before loading YAML. [SOURCE: .skilled/commands/speckit/plan.md:32]",
+      "addedAtIteration": 6,
+      "sources": [
+        ".skilled/commands/speckit/{plan,complete,implement,ai-council,resume,save,search,handoff}.md",
+        ".skilled/commands/speckit/assets/speckit-plan.yaml",
+        ".skilled/commands/deep/{research,review,loop}.md",
+        ".skilled/commands/deep/assets/deep-research-presentation.txt"
+      ]
+    },
+    {
+      "id": "finding-6-9-mode-support-is-near-universal-inside-these-two-families-so-the-setup-machinery-",
+      "text": "Mode support is near-universal inside these two families, so the setup machinery exists to carry the question: `speckit/ai-council` has 7 `:auto` and 4 `:confirm` occurrences, `complete` 10/4, `implement` 10/4, `plan` 10/4, `resume` 5/3, and the deep trio 7/9, 14/8 and 11/6. The exceptions are `speckit/handoff`, `speckit/save` and `speckit/search`, which carry no mode suffix at all. [SOURCE: .skilled/commands/speckit/save.md] [SOURCE: .skilled/commands/speckit/search.md]",
+      "addedAtIteration": 6,
+      "sources": [
+        ".skilled/commands/speckit/{plan,complete,implement,ai-council,resume,save,search,handoff}.md",
+        ".skilled/commands/speckit/assets/speckit-plan.yaml",
+        ".skilled/commands/deep/{research,review,loop}.md",
+        ".skilled/commands/deep/assets/deep-research-presentation.txt"
+      ]
+    },
+    {
+      "id": "finding-6-3-one-line-in-the-plan-workflow-explicitly-hands-the-question-back-to-the-gate-and",
+      "text": "One line in the plan workflow explicitly hands the question back to the gate, and it is the single line a command-only mode must change: under `auto`, \"The spec folder question is Gate 3 and is still put to the operator when no folder is bound\". [SOURCE: .skilled/commands/speckit/assets/speckit-plan.yaml:362]",
+      "addedAtIteration": 6,
+      "sources": [
+        ".skilled/commands/speckit/{plan,complete,implement,ai-council,resume,save,search,handoff}.md",
+        ".skilled/commands/speckit/assets/speckit-plan.yaml",
+        ".skilled/commands/deep/{research,review,loop}.md",
+        ".skilled/commands/deep/assets/deep-research-presentation.txt"
+      ]
+    },
+    {
+      "id": "finding-6-6-the-deep-presentation-contract-asks-the-folder-question-itself-as-q1-spec-folder",
+      "text": "The deep presentation contract asks the folder question itself, as `Q1. Spec Folder (required)` inside one consolidated prompt, and its auto-mode table marks that field as a targeted ask only when the topic names no resolvable folder and the choice is ambiguous. [SOURCE: .skilled/commands/deep/assets/deep-research-presentation.txt:233] [SOURCE: .skilled/commands/deep/assets/deep-research-presentation.txt:122]",
+      "addedAtIteration": 6,
+      "sources": [
+        ".skilled/commands/speckit/{plan,complete,implement,ai-council,resume,save,search,handoff}.md",
+        ".skilled/commands/speckit/assets/speckit-plan.yaml",
+        ".skilled/commands/deep/{research,review,loop}.md",
+        ".skilled/commands/deep/assets/deep-research-presentation.txt"
+      ]
+    },
+    {
+      "id": "finding-6-4-the-plan-workflow-treats-a-skip-answer-as-a-command-level-stop-rather-than-a-gat",
+      "text": "The plan workflow treats a Skip answer as a command-level stop rather than a gate state: `spec_folder_skip` records that option D stops the run before step 1 and writes nothing, because the command exists to write a packet. That is the command-side equivalent of Gate 3's skip, and the two must not disagree when the flag is on. [SOURCE: .skilled/commands/speckit/assets/speckit-plan.yaml:125]",
+      "addedAtIteration": 6,
+      "sources": [
+        ".skilled/commands/speckit/{plan,complete,implement,ai-council,resume,save,search,handoff}.md",
+        ".skilled/commands/speckit/assets/speckit-plan.yaml",
+        ".skilled/commands/deep/{research,review,loop}.md",
+        ".skilled/commands/deep/assets/deep-research-presentation.txt"
+      ]
+    },
+    {
+      "id": "finding-7-1-create-is-genuinely-mixed-so-the-topic-s-blanket-listing-is-inaccurate-thirteen-",
+      "text": "`/create:*` is genuinely mixed, so the topic's blanket listing is inaccurate. Thirteen create commands exist, four presentation assets ask a spec-folder question with the same A/B/C/D menu (`create-skill-parent`, `create-feature-catalog`, `create-manual-testing-playbook`, `create-sk-skill`), and the rest take an output path: `/create:readme`'s hint is `<target> [--type ...] [--output <path>]` with no packet concept. [SOURCE: .skilled/commands/create/assets/create-skill-parent-presentation.txt:86] [SOURCE: .skilled/commands/create/readme.md:3]",
+      "addedAtIteration": 7,
+      "sources": [
+        ".skilled/commands/create/assets/create-skill-parent-presentation.txt",
+        ".skilled/commands/create/{readme,changelog}.md",
+        ".skilled/commands/design/{chart,diagram,extract}.md",
+        ".skilled/commands/bots/{create,run,schedule,status}.md",
+        ".skilled/commands/prompt/improve.md",
+        ".skilled/commands/doctor/update.md",
+        ".skilled/commands/local-alignment.md, local-doc-alignment.md, local-skilled-alignment.md",
+        ".skilled/commands/doctor/assets/agents-md-manifest.json",
+        ".skilled/commands/doctor/scripts/agents-md-manifest.cjs"
+      ]
+    },
+    {
+      "id": "finding-7-2-create-changelog-treats-a-spec-folder-as-a-source-only-a-spec-folder-is-a-source",
+      "text": "`/create:changelog` treats a spec folder as a source only: \"A spec folder is a source only. Spec folders no longer get changelogs, and `--nested` is recognised only to refuse before anything is written.\" It is spec-aware but binds nothing. [SOURCE: .skilled/commands/create/changelog.md:15]",
+      "addedAtIteration": 7,
+      "sources": [
+        ".skilled/commands/create/assets/create-skill-parent-presentation.txt",
+        ".skilled/commands/create/{readme,changelog}.md",
+        ".skilled/commands/design/{chart,diagram,extract}.md",
+        ".skilled/commands/bots/{create,run,schedule,status}.md",
+        ".skilled/commands/prompt/improve.md",
+        ".skilled/commands/doctor/update.md",
+        ".skilled/commands/local-alignment.md, local-doc-alignment.md, local-skilled-alignment.md",
+        ".skilled/commands/doctor/assets/agents-md-manifest.json",
+        ".skilled/commands/doctor/scripts/agents-md-manifest.cjs"
+      ]
+    },
+    {
+      "id": "finding-7-4-prompt-improve-has-optional-integration-only-it-optionally-saves-the-prompt-into",
+      "text": "`/prompt:improve` has optional integration only: it \"optionally saves the prompt into a spec folder's `prompts/` directory\", so it can write inside a packet but never needs one. [SOURCE: .skilled/commands/prompt/improve.md:87]",
+      "addedAtIteration": 7,
+      "sources": [
+        ".skilled/commands/create/assets/create-skill-parent-presentation.txt",
+        ".skilled/commands/create/{readme,changelog}.md",
+        ".skilled/commands/design/{chart,diagram,extract}.md",
+        ".skilled/commands/bots/{create,run,schedule,status}.md",
+        ".skilled/commands/prompt/improve.md",
+        ".skilled/commands/doctor/update.md",
+        ".skilled/commands/local-alignment.md, local-doc-alignment.md, local-skilled-alignment.md",
+        ".skilled/commands/doctor/assets/agents-md-manifest.json",
+        ".skilled/commands/doctor/scripts/agents-md-manifest.cjs"
+      ]
+    },
+    {
+      "id": "finding-7-7-combining-both-audit-halves-the-commands-that-still-bind-correctly-with-the-gate",
+      "text": "Combining both audit halves, the commands that still bind correctly with the gate silent are the ones whose own setup asks or resolves: `deep:research`, `deep:review`, `deep:loop`, `speckit:plan`, `speckit:implement`, `speckit:ai-council`, `speckit:resume`, `speckit:save`, `speckit:handoff` and the four create commands whose presentation asks. The one clear break is `/speckit:complete`, which operates on \"the packet\" with no binding path of its own. [SOURCE: .skilled/commands/speckit/complete.md:48]",
+      "addedAtIteration": 7,
+      "sources": [
+        ".skilled/commands/create/assets/create-skill-parent-presentation.txt",
+        ".skilled/commands/create/{readme,changelog}.md",
+        ".skilled/commands/design/{chart,diagram,extract}.md",
+        ".skilled/commands/bots/{create,run,schedule,status}.md",
+        ".skilled/commands/prompt/improve.md",
+        ".skilled/commands/doctor/update.md",
+        ".skilled/commands/local-alignment.md, local-doc-alignment.md, local-skilled-alignment.md",
+        ".skilled/commands/doctor/assets/agents-md-manifest.json",
+        ".skilled/commands/doctor/scripts/agents-md-manifest.cjs"
+      ]
+    },
+    {
+      "id": "finding-7-5-the-doctor-family-is-spec-aware-without-binding-doctor-update-instructs-the-oper",
+      "text": "The doctor family is spec-aware without binding: `/doctor:update` instructs the operator to read \"Spec Folder Compatibility\" as a compatibility note, and no doctor command asks for a folder. [SOURCE: .skilled/commands/doctor/update.md:93]",
+      "addedAtIteration": 7,
+      "sources": [
+        ".skilled/commands/create/assets/create-skill-parent-presentation.txt",
+        ".skilled/commands/create/{readme,changelog}.md",
+        ".skilled/commands/design/{chart,diagram,extract}.md",
+        ".skilled/commands/bots/{create,run,schedule,status}.md",
+        ".skilled/commands/prompt/improve.md",
+        ".skilled/commands/doctor/update.md",
+        ".skilled/commands/local-alignment.md, local-doc-alignment.md, local-skilled-alignment.md",
+        ".skilled/commands/doctor/assets/agents-md-manifest.json",
+        ".skilled/commands/doctor/scripts/agents-md-manifest.cjs"
+      ]
+    },
+    {
+      "id": "finding-7-6-the-gate-3-wording-has-a-generated-twin-and-the-two-copies-already-disagree-agen",
+      "text": "The Gate 3 wording has a generated twin, and the two copies already disagree. `AGENTS.md` is the authored root document, `agents-md-manifest.cjs` generates `.skilled/commands/doctor/assets/agents-md-manifest.json`, and that manifest's section bodies carry both the current Gate 3 opening \"THE HOOK ASKS\" and an older released variant opening \"ASKED FIRST\" whose body instead describes a trigger list and says to re-ask when the user names a different spec folder. Editing `AGENTS.md` without regenerating the manifest would ship two contradictory Gate 3 contracts. [SOURCE: .skilled/commands/doctor/assets/agents-md-manifest.json:773] [SOURCE: .skilled/commands/doctor/assets/agents-md-manifest.json:1012]",
+      "addedAtIteration": 7,
+      "sources": [
+        ".skilled/commands/create/assets/create-skill-parent-presentation.txt",
+        ".skilled/commands/create/{readme,changelog}.md",
+        ".skilled/commands/design/{chart,diagram,extract}.md",
+        ".skilled/commands/bots/{create,run,schedule,status}.md",
+        ".skilled/commands/prompt/improve.md",
+        ".skilled/commands/doctor/update.md",
+        ".skilled/commands/local-alignment.md, local-doc-alignment.md, local-skilled-alignment.md",
+        ".skilled/commands/doctor/assets/agents-md-manifest.json",
+        ".skilled/commands/doctor/scripts/agents-md-manifest.cjs"
+      ]
+    },
+    {
+      "id": "finding-7-3-three-families-have-no-spec-kit-integration-at-all-all-three-design-commands-all",
+      "text": "Three families have no spec-kit integration at all: all three `design/*` commands, all four `bots/*` commands, and all three `local-*` alignment commands have zero mentions of spec folder, spec_folder or specFolder, while they do carry `:auto`/`:confirm` setup modes. They are unaffected by the flag and never had a binding path to lose. [SOURCE: .skilled/commands/design/chart.md] [SOURCE: .skilled/commands/bots/run.md] [SOURCE: .skilled/commands/local-alignment.md]",
+      "addedAtIteration": 7,
+      "sources": [
+        ".skilled/commands/create/assets/create-skill-parent-presentation.txt",
+        ".skilled/commands/create/{readme,changelog}.md",
+        ".skilled/commands/design/{chart,diagram,extract}.md",
+        ".skilled/commands/bots/{create,run,schedule,status}.md",
+        ".skilled/commands/prompt/improve.md",
+        ".skilled/commands/doctor/update.md",
+        ".skilled/commands/local-alignment.md, local-doc-alignment.md, local-skilled-alignment.md",
+        ".skilled/commands/doctor/assets/agents-md-manifest.json",
+        ".skilled/commands/doctor/scripts/agents-md-manifest.cjs"
+      ]
+    },
+    {
+      "id": "finding-8-6-applying-overlays-is-an-operator-step-by-design-doctor-overlay-pins-execution-mo",
+      "text": "Applying overlays is an operator step by design: `/doctor:overlay` pins `execution_mode` to INTERACTIVE, states that no `:auto` or `:confirm` suffix is supported, refuses to run a writing target before the operator has read the engine's report, and never runs one without a yes. Rollout to Barter cannot ride a command's auto mode. [SOURCE: .skilled/commands/doctor/overlay.md:33]",
+      "addedAtIteration": 8,
+      "sources": [
+        "barter/ai-speckit/overlays/README.md",
+        "barter/ai-speckit/overlays/overlay-manifest.json",
+        "barter/ai-speckit/.skilled/hooks/hook-flags.env",
+        "barter/ai-speckit/.skilled/hooks/hook-flags.env.example",
+        ".gitignore",
+        ".skilled/hooks/shared/hook-flags.cjs",
+        ".skilled/commands/doctor/overlay.md",
+        ".skilled/commands/doctor/scripts/hook-wiring-check.cjs"
+      ]
+    },
+    {
+      "id": "finding-8-3-barter-s-live-switch-file-is-not-empty-and-not-gate-related-it-is-14-lines-carry",
+      "text": "Barter's live switch file is not empty and not gate-related: it is 14 lines carrying `SYSTEM_LIVE_SYNC_DISABLED=1`, `SYSTEM_GIT_HOOKS_CHECK_DISABLED=1` and two session-handover enable flags set to `0`, with no `SYSTEM_SPEC_GATE_*` line at all. Barter developers therefore run the gate exactly as upstream ships it. [SOURCE: barter/ai-speckit/.skilled/hooks/hook-flags.env:1]",
+      "addedAtIteration": 8,
+      "sources": [
+        "barter/ai-speckit/overlays/README.md",
+        "barter/ai-speckit/overlays/overlay-manifest.json",
+        "barter/ai-speckit/.skilled/hooks/hook-flags.env",
+        "barter/ai-speckit/.skilled/hooks/hook-flags.env.example",
+        ".gitignore",
+        ".skilled/hooks/shared/hook-flags.cjs",
+        ".skilled/commands/doctor/overlay.md",
+        ".skilled/commands/doctor/scripts/hook-wiring-check.cjs"
+      ]
+    },
+    {
+      "id": "finding-8-2-barter-s-overlay-folder-is-the-only-durable-divergence-surface-framework-holds-s",
+      "text": "Barter's overlay folder is the only durable divergence surface: `framework/` holds sources for destinations under `.skilled/`, `root/` holds sources for everything outside it, `overlay-manifest.json` maps them with `strictWrites: true`, and `sync-state.json` records the hash last applied per destination. Enabling the flag by editing the vendored gate is therefore the one approach the model forbids. [SOURCE: barter/ai-speckit/overlays/README.md:33] [SOURCE: barter/ai-speckit/overlays/overlay-manifest.json:8]",
+      "addedAtIteration": 8,
+      "sources": [
+        "barter/ai-speckit/overlays/README.md",
+        "barter/ai-speckit/overlays/overlay-manifest.json",
+        "barter/ai-speckit/.skilled/hooks/hook-flags.env",
+        "barter/ai-speckit/.skilled/hooks/hook-flags.env.example",
+        ".gitignore",
+        ".skilled/hooks/shared/hook-flags.cjs",
+        ".skilled/commands/doctor/overlay.md",
+        ".skilled/commands/doctor/scripts/hook-wiring-check.cjs"
+      ]
+    },
+    {
+      "id": "finding-8-5-the-resolver-reads-exactly-one-config-file-configpath-returns-hook-flags-config-",
+      "text": "The resolver reads exactly one config file: `configPath()` returns `HOOK_FLAGS_CONFIG` when set, otherwise `.skilled/hooks/hook-flags.env`. A committed default layered under the local file is therefore a resolver change, not a configuration change, and that is the file-level cost of making the flag default ON for a downstream team. [SOURCE: .skilled/hooks/shared/hook-flags.cjs:156]",
+      "addedAtIteration": 8,
+      "sources": [
+        "barter/ai-speckit/overlays/README.md",
+        "barter/ai-speckit/overlays/overlay-manifest.json",
+        "barter/ai-speckit/.skilled/hooks/hook-flags.env",
+        "barter/ai-speckit/.skilled/hooks/hook-flags.env.example",
+        ".gitignore",
+        ".skilled/hooks/shared/hook-flags.cjs",
+        ".skilled/commands/doctor/overlay.md",
+        ".skilled/commands/doctor/scripts/hook-wiring-check.cjs"
+      ]
+    },
+    {
+      "id": "finding-8-7-the-sandbox-test-mechanism-is-the-runtime-s-own-environment-every-adapter-passes",
+      "text": "The sandbox test mechanism is the runtime's own environment: every adapter passes `env: process.env` into the core, so the flag takes effect when it is exported in the shell that launches the runtime, and no hook-side plumbing is required. The read-only verifications available are `/doctor:env list` for the inventory and `hook-wiring-check.cjs`, which is a read-only `/doctor` diagnostic that names the runtime and the file to repair when a prompt hook entry is missing or unreadable. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-classify.mjs:39] [SOURCE: .skilled/commands/doctor/scripts/hook-wiring-check.cjs:7]",
+      "addedAtIteration": 8,
+      "sources": [
+        "barter/ai-speckit/overlays/README.md",
+        "barter/ai-speckit/overlays/overlay-manifest.json",
+        "barter/ai-speckit/.skilled/hooks/hook-flags.env",
+        "barter/ai-speckit/.skilled/hooks/hook-flags.env.example",
+        ".gitignore",
+        ".skilled/hooks/shared/hook-flags.cjs",
+        ".skilled/commands/doctor/overlay.md",
+        ".skilled/commands/doctor/scripts/hook-wiring-check.cjs"
+      ]
+    },
+    {
+      "id": "finding-8-4-the-switch-file-is-gitignored-in-the-source-repository-at-gitignore-391-which-is",
+      "text": "The switch file is gitignored in the source repository, at `.gitignore:391`, which is what the file's own header promises (\"hook-flags.env is gitignored, so your choices stay local\"). That makes it the wrong channel for a team-wide default: a per-developer file is neither carried by a re-pin nor shared with a colleague. A durable Barter-wide ON needs either a committed file the resolver reads or a process-environment setting documented in Barter's setup. [SOURCE: .gitignore:391] [SOURCE: .skilled/hooks/hook-flags.env:7]",
+      "addedAtIteration": 8,
+      "sources": [
+        "barter/ai-speckit/overlays/README.md",
+        "barter/ai-speckit/overlays/overlay-manifest.json",
+        "barter/ai-speckit/.skilled/hooks/hook-flags.env",
+        "barter/ai-speckit/.skilled/hooks/hook-flags.env.example",
+        ".gitignore",
+        ".skilled/hooks/shared/hook-flags.cjs",
+        ".skilled/commands/doctor/overlay.md",
+        ".skilled/commands/doctor/scripts/hook-wiring-check.cjs"
+      ]
+    },
+    {
+      "id": "finding-8-1-the-vendored-tree-holds-one-upstream-skilled-commit-imported-by-git-archive-and-",
+      "text": "The vendored tree holds one upstream Skilled commit imported by `git archive`, and a new release arrives by copying the tree again, which replaces every vendored file at once with no merge base. Any edit made inside the vendored tree disappears on the next copy, which is why every deliberate divergence lives in `overlays/` and is re-applied by `overlay-engine.cjs`. [SOURCE: barter/ai-speckit/overlays/README.md:17]",
+      "addedAtIteration": 8,
+      "sources": [
+        "barter/ai-speckit/overlays/README.md",
+        "barter/ai-speckit/overlays/overlay-manifest.json",
+        "barter/ai-speckit/.skilled/hooks/hook-flags.env",
+        "barter/ai-speckit/.skilled/hooks/hook-flags.env.example",
+        ".gitignore",
+        ".skilled/hooks/shared/hook-flags.cjs",
+        ".skilled/commands/doctor/overlay.md",
+        ".skilled/commands/doctor/scripts/hook-wiring-check.cjs"
+      ]
+    },
+    {
+      "id": "finding-9-1-r1-the-core-switch-foundation-add-one-constant-and-one-early-return-in-skilled-s",
+      "text": "**R1, the core switch (foundation).** Add one constant and one early return in `.skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs`: `SYSTEM_SPEC_GATE_COMMAND_ONLY`, read beside `DISABLED_ENV`, returning `{ status: 'closed', question: null }` from `classifyIntent` before any prompt classification, exactly as `isChildSession` already returns before any state read. `evaluateMutation` then sees a closed gate and allows, so no second branch is needed. The resolver call goes through `hook-flags` so the file and environment layers stay consistent. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2292] [INFERENCE: derived from the existing `DISABLED_ENV` and child-session early-return pattern in the same function]",
+      "addedAtIteration": 9,
+      "sources": [
+        "AGENTS.md",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs",
+        ".skilled/hooks/shared/hook-flags.cjs",
+        ".skilled/skills/system-spec-kit/runtime/ENV-REFERENCE.md",
+        ".skilled/commands/doctor/env.md",
+        ".skilled/commands/doctor/assets/agents-md-manifest.json",
+        ".skilled/commands/speckit/assets/speckit-plan.yaml",
+        ".skilled/commands/speckit/complete.md",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs",
+        ".gitignore",
+        "barter/ai-speckit/overlays/README.md"
+      ]
+    },
+    {
+      "id": "finding-9-2-r2-the-flag-registration-register-system-spec-gate-command-only-as-a-named-switc",
+      "text": "**R2, the flag registration.** Register `SYSTEM_SPEC_GATE_COMMAND_ONLY` as a named switch in `.skilled/hooks/shared/hook-flags.cjs` (and its `.mjs`, `.ts` and `.sh` mirrors) so `isFlagOn` resolves it, add the commented line to `.skilled/hooks/hook-flags.env.example` and to the local `.skilled/hooks/hook-flags.env` block, and document it in `.skilled/hooks/README.md`'s non-concern paragraph. Without the named-switch registration the flag reads as dead code to a grep, which the reference itself warns about. [SOURCE: .skilled/hooks/shared/hook-flags.cjs:311] [SOURCE: .skilled/skills/system-spec-kit/runtime/ENV-REFERENCE.md:72]",
+      "addedAtIteration": 9,
+      "sources": [
+        "AGENTS.md",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs",
+        ".skilled/hooks/shared/hook-flags.cjs",
+        ".skilled/skills/system-spec-kit/runtime/ENV-REFERENCE.md",
+        ".skilled/commands/doctor/env.md",
+        ".skilled/commands/doctor/assets/agents-md-manifest.json",
+        ".skilled/commands/speckit/assets/speckit-plan.yaml",
+        ".skilled/commands/speckit/complete.md",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs",
+        ".gitignore",
+        "barter/ai-speckit/overlays/README.md"
+      ]
+    },
+    {
+      "id": "finding-9-3-r3-the-reference-row-add-the-system-spec-gate-command-only-row-to-skilled-skills",
+      "text": "**R3, the reference row.** Add the `SYSTEM_SPEC_GATE_COMMAND_ONLY` row to `.skilled/skills/system-spec-kit/runtime/ENV-REFERENCE.md` with the unset default, the type, and the core as source. This one row is what makes `/doctor:env` list the flag, because that command parses the reference at invocation and keeps no inventory of its own. [SOURCE: .skilled/commands/doctor/env.md:54]",
+      "addedAtIteration": 9,
+      "sources": [
+        "AGENTS.md",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs",
+        ".skilled/hooks/shared/hook-flags.cjs",
+        ".skilled/skills/system-spec-kit/runtime/ENV-REFERENCE.md",
+        ".skilled/commands/doctor/env.md",
+        ".skilled/commands/doctor/assets/agents-md-manifest.json",
+        ".skilled/commands/speckit/assets/speckit-plan.yaml",
+        ".skilled/commands/speckit/complete.md",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs",
+        ".gitignore",
+        "barter/ai-speckit/overlays/README.md"
+      ]
+    },
+    {
+      "id": "finding-9-4-r4-the-root-doc-wording-change-five-passages-in-agents-md-the-gate-3-opening-gai",
+      "text": "**R4, the root-doc wording.** Change five passages in `AGENTS.md`: the Gate 3 opening gains the flag sentence, section 6's universal requirement becomes conditional, VIOLATION RECOVERY and the Memory Save Rule hard block gain the flag case, and the Consolidated Question Protocol names the command-owned question. Then regenerate `.skilled/commands/doctor/assets/agents-md-manifest.json` with `agents-md-manifest.cjs`, because that manifest carries its own Gate 3 body and already holds an older variant that disagrees. [SOURCE: AGENTS.md:235] [SOURCE: .skilled/commands/doctor/assets/agents-md-manifest.json:1012]",
+      "addedAtIteration": 9,
+      "sources": [
+        "AGENTS.md",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs",
+        ".skilled/hooks/shared/hook-flags.cjs",
+        ".skilled/skills/system-spec-kit/runtime/ENV-REFERENCE.md",
+        ".skilled/commands/doctor/env.md",
+        ".skilled/commands/doctor/assets/agents-md-manifest.json",
+        ".skilled/commands/speckit/assets/speckit-plan.yaml",
+        ".skilled/commands/speckit/complete.md",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs",
+        ".gitignore",
+        "barter/ai-speckit/overlays/README.md"
+      ]
+    },
+    {
+      "id": "finding-9-5-r5-the-command-attribution-line-change-skilled-commands-speckit-assets-speckit-p",
+      "text": "**R5, the command attribution line.** Change `.skilled/commands/speckit/assets/speckit-plan.yaml:362`, which currently says the spec folder question is Gate 3 and is still put when no folder is bound, to say the question belongs to the command's own setup under the flag. It is a one-line change with a large behavioural effect. [SOURCE: .skilled/commands/speckit/assets/speckit-plan.yaml:362]",
+      "addedAtIteration": 9,
+      "sources": [
+        "AGENTS.md",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs",
+        ".skilled/hooks/shared/hook-flags.cjs",
+        ".skilled/skills/system-spec-kit/runtime/ENV-REFERENCE.md",
+        ".skilled/commands/doctor/env.md",
+        ".skilled/commands/doctor/assets/agents-md-manifest.json",
+        ".skilled/commands/speckit/assets/speckit-plan.yaml",
+        ".skilled/commands/speckit/complete.md",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs",
+        ".gitignore",
+        "barter/ai-speckit/overlays/README.md"
+      ]
+    },
+    {
+      "id": "finding-9-6-r6-the-speckit-complete-gap-add-a-folder-binding-step-to-skilled-commands-specki",
+      "text": "**R6, the `/speckit:complete` gap.** Add a folder-binding step to `.skilled/commands/speckit/complete.md`, which today names no spec folder and assumes a packet is bound. Without it the flag turns a silent gate into an unbound run of the completion workflow. [SOURCE: .skilled/commands/speckit/complete.md:48]",
+      "addedAtIteration": 9,
+      "sources": [
+        "AGENTS.md",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs",
+        ".skilled/hooks/shared/hook-flags.cjs",
+        ".skilled/skills/system-spec-kit/runtime/ENV-REFERENCE.md",
+        ".skilled/commands/doctor/env.md",
+        ".skilled/commands/doctor/assets/agents-md-manifest.json",
+        ".skilled/commands/speckit/assets/speckit-plan.yaml",
+        ".skilled/commands/speckit/complete.md",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs",
+        ".gitignore",
+        "barter/ai-speckit/overlays/README.md"
+      ]
+    },
+    {
+      "id": "finding-9-7-r7-the-tests-extend-spec-gate-core-test-mjs-with-the-flag-on-flag-off-and-flag-p",
+      "text": "**R7, the tests.** Extend `spec-gate-core.test.mjs` with the flag-on, flag-off and flag-plus-child-session cases; add the flag to the Claude, Codex and Pi adapter tests; and add the missing OpenCode and Vibe plugin tests, because those two runtimes have no gate test today and the flag changes what their plugins deliver. [SOURCE: .skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs]",
+      "addedAtIteration": 9,
+      "sources": [
+        "AGENTS.md",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs",
+        ".skilled/hooks/shared/hook-flags.cjs",
+        ".skilled/skills/system-spec-kit/runtime/ENV-REFERENCE.md",
+        ".skilled/commands/doctor/env.md",
+        ".skilled/commands/doctor/assets/agents-md-manifest.json",
+        ".skilled/commands/speckit/assets/speckit-plan.yaml",
+        ".skilled/commands/speckit/complete.md",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs",
+        ".gitignore",
+        "barter/ai-speckit/overlays/README.md"
+      ]
+    },
+    {
+      "id": "finding-9-8-r8-the-rollout-ship-the-flag-off-in-the-source-document-the-sandbox-enable-as-an",
+      "text": "**R8, the rollout.** Ship the flag OFF in the source, document the sandbox enable as an export in the shell that launches the runtime, and give Barter coder a documented enablement step plus an overlay note, accepting that `hook-flags.env` is gitignored and therefore per-developer. [SOURCE: .gitignore:391] [SOURCE: barter/ai-speckit/overlays/README.md:17]",
+      "addedAtIteration": 9,
+      "sources": [
+        "AGENTS.md",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs",
+        ".skilled/hooks/shared/hook-flags.cjs",
+        ".skilled/skills/system-spec-kit/runtime/ENV-REFERENCE.md",
+        ".skilled/commands/doctor/env.md",
+        ".skilled/commands/doctor/assets/agents-md-manifest.json",
+        ".skilled/commands/speckit/assets/speckit-plan.yaml",
+        ".skilled/commands/speckit/complete.md",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs",
+        ".gitignore",
+        "barter/ai-speckit/overlays/README.md"
+      ]
+    },
+    {
+      "id": "finding-9-9-the-order-matters-in-one-direction-only-r1-and-r2-must-land-together-because-a-c",
+      "text": "The order matters in one direction only: R1 and R2 must land together, because a core that reads a flag no resolver registers is a silent no-op, and R3 must land with R2 or `/doctor:env` cannot explain it. R4 and R5 must land after R1, because a root doc that promises the new behaviour before the hook has it would be false. R6 is independent and can ship first as a pure gap fix. [INFERENCE: ordered from the resolver dependency in findings 1-3 and the behavioural dependency in findings 4-5]",
+      "addedAtIteration": 9,
+      "sources": [
+        "AGENTS.md",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs",
+        ".skilled/hooks/shared/hook-flags.cjs",
+        ".skilled/skills/system-spec-kit/runtime/ENV-REFERENCE.md",
+        ".skilled/commands/doctor/env.md",
+        ".skilled/commands/doctor/assets/agents-md-manifest.json",
+        ".skilled/commands/speckit/assets/speckit-plan.yaml",
+        ".skilled/commands/speckit/complete.md",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs",
+        ".gitignore",
+        "barter/ai-speckit/overlays/README.md"
+      ]
+    },
+    {
+      "id": "finding-9-10-the-plan-deliberately-does-not-touch-system-spec-kit-shared-gate-3-classifier-ts",
+      "text": "The plan deliberately does not touch `system-spec-kit/shared/gate-3-classifier.ts`. The classifier is a pure function over prompt text with an options object and no environment access, and iteration 2 showed the `CommandContract` option it already accepts is never constructed by an adapter. A future command-detection step would be added at the core, passing a populated `commandContract`, not by editing the classifier. [SOURCE: .skilled/skills/system-spec-kit/shared/gate-3-classifier.ts:892]",
+      "addedAtIteration": 9,
+      "sources": [
+        "AGENTS.md",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs",
+        ".skilled/hooks/shared/hook-flags.cjs",
+        ".skilled/skills/system-spec-kit/runtime/ENV-REFERENCE.md",
+        ".skilled/commands/doctor/env.md",
+        ".skilled/commands/doctor/assets/agents-md-manifest.json",
+        ".skilled/commands/speckit/assets/speckit-plan.yaml",
+        ".skilled/commands/speckit/complete.md",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs",
+        ".gitignore",
+        "barter/ai-speckit/overlays/README.md"
+      ]
+    },
+    {
+      "id": "finding-10-6-a-the-switch-file-is-gitignored-so-a-team-wide-default-cannot-ride-skilled-hooks",
+      "text": "**A. The switch file is gitignored**, so a team-wide default cannot ride `.skilled/hooks/hook-flags.env`. Mitigation: document the export in the runtime launch path and, if a durable default is required, add a second committed defaults file to the resolver. [SOURCE: .gitignore:391]",
+      "addedAtIteration": 10,
+      "sources": [
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-claude.test.mjs",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-codex.test.mjs",
+        ".skilled/skills/system-spec-kit/runtime/tests/spec-gate-pi-extension.vitest.ts",
+        ".skilled/hooks/README.md",
+        ".skilled/commands/doctor/assets/agents-md-manifest.json",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/README.md",
+        ".skilled/skills/system-deep-loop/deep-research/references/convergence/convergence.md"
+      ]
+    },
+    {
+      "id": "finding-10-7-b-the-manifest-twin-agents-md-json-holds-its-own-gate-3-body-and-an-older-disagr",
+      "text": "**B. The manifest twin.** `agents-md.json` holds its own Gate 3 body and an older disagreeing variant. Mitigation: regenerate after the wording change and treat `agents-md-check.cjs` as the proof. [SOURCE: .skilled/commands/doctor/assets/agents-md-manifest.json:1012]",
+      "addedAtIteration": 10,
+      "sources": [
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-claude.test.mjs",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-codex.test.mjs",
+        ".skilled/skills/system-spec-kit/runtime/tests/spec-gate-pi-extension.vitest.ts",
+        ".skilled/hooks/README.md",
+        ".skilled/commands/doctor/assets/agents-md-manifest.json",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/README.md",
+        ".skilled/skills/system-deep-loop/deep-research/references/convergence/convergence.md"
+      ]
+    },
+    {
+      "id": "finding-10-8-c-speckit-complete-binds-nothing-mitigation-land-r6-before-the-flag-is-enabled-a",
+      "text": "**C. `/speckit:complete` binds nothing.** Mitigation: land R6 before the flag is enabled anywhere. [SOURCE: .skilled/commands/speckit/complete.md:48]",
+      "addedAtIteration": 10,
+      "sources": [
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-claude.test.mjs",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-codex.test.mjs",
+        ".skilled/skills/system-spec-kit/runtime/tests/spec-gate-pi-extension.vitest.ts",
+        ".skilled/hooks/README.md",
+        ".skilled/commands/doctor/assets/agents-md-manifest.json",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/README.md",
+        ".skilled/skills/system-deep-loop/deep-research/references/convergence/convergence.md"
+      ]
+    },
+    {
+      "id": "finding-10-9-d-a-file-settable-flag-is-agent-writable-an-agent-could-silence-its-own-gate-by-",
+      "text": "**D. A file-settable flag is agent-writable.** An agent could silence its own gate by editing the switch file. Mitigation: accepted for asking, never for enforcement, and document that `SYSTEM_SPEC_GATE_ENFORCE` stays process-only. [SOURCE: .skilled/hooks/README.md:213]",
+      "addedAtIteration": 10,
+      "sources": [
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-claude.test.mjs",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-codex.test.mjs",
+        ".skilled/skills/system-spec-kit/runtime/tests/spec-gate-pi-extension.vitest.ts",
+        ".skilled/hooks/README.md",
+        ".skilled/commands/doctor/assets/agents-md-manifest.json",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/README.md",
+        ".skilled/skills/system-deep-loop/deep-research/references/convergence/convergence.md"
+      ]
+    },
+    {
+      "id": "finding-10-10-e-two-runtimes-have-no-gate-test-mitigation-r7-adds-them-until-then-the-delivery",
+      "text": "**E. Two runtimes have no gate test.** Mitigation: R7 adds them; until then the delivery change is unverified there. [SOURCE: .skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs]",
+      "addedAtIteration": 10,
+      "sources": [
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-claude.test.mjs",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-codex.test.mjs",
+        ".skilled/skills/system-spec-kit/runtime/tests/spec-gate-pi-extension.vitest.ts",
+        ".skilled/hooks/README.md",
+        ".skilled/commands/doctor/assets/agents-md-manifest.json",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/README.md",
+        ".skilled/skills/system-deep-loop/deep-research/references/convergence/convergence.md"
+      ]
+    },
+    {
+      "id": "finding-10-11-f-hermes-has-no-adapter-mitigation-scope-the-change-to-the-five-wired-runtimes-a",
+      "text": "**F. Hermes has no adapter.** Mitigation: scope the change to the five wired runtimes and record Hermes as out of scope for this flag rather than as a gap in the work. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/README.md:54]",
+      "addedAtIteration": 10,
+      "sources": [
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-claude.test.mjs",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-codex.test.mjs",
+        ".skilled/skills/system-spec-kit/runtime/tests/spec-gate-pi-extension.vitest.ts",
+        ".skilled/hooks/README.md",
+        ".skilled/commands/doctor/assets/agents-md-manifest.json",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/README.md",
+        ".skilled/skills/system-deep-loop/deep-research/references/convergence/convergence.md"
+      ]
+    },
+    {
+      "id": "finding-10-1-core-level-tests-inject-an-env-object-straight-into-the-gate-request-and-referen",
+      "text": "Core-level tests inject an `env` object straight into the gate request and reference exported constants rather than string literals: `env: { [core.CHILD_SESSION_ENV]: '0' }` and `env: { [core.ENFORCE_ENV]: '1' }`. A command-only test therefore needs the flag exported as `core.COMMAND_ONLY_ENV` and three fixtures, flag-on, flag-off, and flag-on plus child session. [SOURCE: .skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs:124] [SOURCE: .skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs:164]",
+      "addedAtIteration": 10,
+      "sources": [
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-claude.test.mjs",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-codex.test.mjs",
+        ".skilled/skills/system-spec-kit/runtime/tests/spec-gate-pi-extension.vitest.ts",
+        ".skilled/hooks/README.md",
+        ".skilled/commands/doctor/assets/agents-md-manifest.json",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/README.md",
+        ".skilled/skills/system-deep-loop/deep-research/references/convergence/convergence.md"
+      ]
+    },
+    {
+      "id": "finding-10-4-per-runtime-test-matrix-for-the-flag-core-fixtures-for-the-policy-the-claude-and",
+      "text": "Per-runtime test matrix for the flag: core fixtures for the policy, the Claude and Codex adapter tests for the two payload shapes that already exist, the Pi extension vitest for the third, and two new files for OpenCode and Vibe, whose plugins have no gate test today. [SOURCE: .skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-codex.test.mjs] [SOURCE: .skilled/skills/system-spec-kit/runtime/tests/spec-gate-pi-extension.vitest.ts]",
+      "addedAtIteration": 10,
+      "sources": [
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-claude.test.mjs",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-codex.test.mjs",
+        ".skilled/skills/system-spec-kit/runtime/tests/spec-gate-pi-extension.vitest.ts",
+        ".skilled/hooks/README.md",
+        ".skilled/commands/doctor/assets/agents-md-manifest.json",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/README.md",
+        ".skilled/skills/system-deep-loop/deep-research/references/convergence/convergence.md"
+      ]
+    },
+    {
+      "id": "finding-10-5-ranked-risk-register-highest-first",
+      "text": "Ranked risk register, highest first:",
+      "addedAtIteration": 10,
+      "sources": [
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-claude.test.mjs",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-codex.test.mjs",
+        ".skilled/skills/system-spec-kit/runtime/tests/spec-gate-pi-extension.vitest.ts",
+        ".skilled/hooks/README.md",
+        ".skilled/commands/doctor/assets/agents-md-manifest.json",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/README.md",
+        ".skilled/skills/system-deep-loop/deep-research/references/convergence/convergence.md"
+      ]
+    },
+    {
+      "id": "finding-10-2-the-claude-adapter-test-spawns-the-real-hook-through-spawnsync-with-an-env-built",
+      "text": "The Claude adapter test spawns the real hook through `spawnSync` with an env built from `process.env` and then deletes every gate variable (`DISABLED_ENV`, `ENFORCE_ENV`, `CHILD_SESSION_ENV`, `SYSTEM_SPEC_FOLDER`, `CLAUDE_PROJECT_DIR`) before applying overrides. Per-runtime end-to-end proof is therefore a two-line change per adapter test: scrub the new variable, then add the exported case. [SOURCE: .skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-claude.test.mjs:42] [SOURCE: .skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-claude.test.mjs:51]",
+      "addedAtIteration": 10,
+      "sources": [
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-claude.test.mjs",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-codex.test.mjs",
+        ".skilled/skills/system-spec-kit/runtime/tests/spec-gate-pi-extension.vitest.ts",
+        ".skilled/hooks/README.md",
+        ".skilled/commands/doctor/assets/agents-md-manifest.json",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/README.md",
+        ".skilled/skills/system-deep-loop/deep-research/references/convergence/convergence.md"
+      ]
+    },
+    {
+      "id": "finding-10-3-the-environment-channel-is-a-documented-contract-not-an-inference-the-hooks-read",
+      "text": "The environment channel is a documented contract, not an inference: the hooks README states that flags resolve from the live environment and the config file, that the environment always wins, and that a flag can be set inline, for a session, or in the shell profile. That closes the sandbox-enablement question with repository evidence. [SOURCE: .skilled/hooks/README.md:203]",
+      "addedAtIteration": 10,
+      "sources": [
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-claude.test.mjs",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-codex.test.mjs",
+        ".skilled/skills/system-spec-kit/runtime/tests/spec-gate-pi-extension.vitest.ts",
+        ".skilled/hooks/README.md",
+        ".skilled/commands/doctor/assets/agents-md-manifest.json",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/README.md",
+        ".skilled/skills/system-deep-loop/deep-research/references/convergence/convergence.md"
+      ]
+    },
+    {
+      "id": "finding-10-12-the-flag-on-early-return-should-be-observable-because-it-deliberately-writes-no-",
+      "text": "The flag-on early return should be observable, because it deliberately writes no gate state: the core already owns a bounded warning log sized by `SYSTEM_SPEC_GATE_WARNING_LOG_MAX_BYTES`, so one `command-only` row per suppressed turn gives `/doctor` something to show without touching session state. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:78] [INFERENCE: the early return writes no state, so without a log row a suppression leaves no trace]",
+      "addedAtIteration": 10,
+      "sources": [
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-claude.test.mjs",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-codex.test.mjs",
+        ".skilled/skills/system-spec-kit/runtime/tests/spec-gate-pi-extension.vitest.ts",
+        ".skilled/hooks/README.md",
+        ".skilled/commands/doctor/assets/agents-md-manifest.json",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/README.md",
+        ".skilled/skills/system-deep-loop/deep-research/references/convergence/convergence.md"
+      ]
+    },
+    {
+      "id": "finding-10-13-with-this-iteration-every-key-question-has-an-answer-the-origin-and-flag-surface",
+      "text": "With this iteration every key question has an answer: the origin and flag surface (iterations 1, 2 and 4), the root-doc passages (5), per-runtime reach and env reading (3 and 10), the rollout (8), and the command audit with the ranked plan, tests and risks (6, 7, 9 and 10). The convergence reference nominates STOP when all key questions are answered. [SOURCE: .skilled/skills/system-deep-loop/deep-research/references/convergence/convergence.md:44]",
+      "addedAtIteration": 10,
+      "sources": [
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-claude.test.mjs",
+        ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-codex.test.mjs",
+        ".skilled/skills/system-spec-kit/runtime/tests/spec-gate-pi-extension.vitest.ts",
+        ".skilled/hooks/README.md",
+        ".skilled/commands/doctor/assets/agents-md-manifest.json",
+        ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/README.md",
+        ".skilled/skills/system-deep-loop/deep-research/references/convergence/convergence.md"
+      ]
+    }
+  ],
+  "ruledOutDirections": [
+    {
+      "id": "ruled-out-a3520d788edd",
+      "text": "Reading the classifier as the place to add the flag. It is a pure function over prompt text with an options object; the session/gate state and the environment live in the core, so a flag check there would be untestable in isolation and would not see the file-or-environment precedence.",
+      "contentHash": "a3520d788edd",
+      "addedAtIteration": 1
+    },
+    {
+      "id": "ruled-out-6f86b70a79b4",
+      "text": "Searching the repository root for a Hermes runtime tree (`ls -d .hermes*`) returned nothing. Hermes coverage must come from another location or from the runtime-mirrors registry; that is deferred to the runtime-parity iteration rather than re-probed here.",
+      "contentHash": "6f86b70a79b4",
+      "addedAtIteration": 1
+    },
+    {
+      "id": "ruled-out-c57cd52500d8",
+      "text": "Treating `CommandContract` as the existing implementation of command-only mode. It only suppresses the question when a command already bound a folder; it cannot say \"this turn came from no command, so assume no folder\".",
+      "contentHash": "c57cd52500d8",
+      "addedAtIteration": 1
+    },
+    {
+      "id": "ruled-out-ebc0e30d7c90",
+      "text": "Reusing `CommandContract` as-is to mean \"no command invoked\". It is a positive declaration from a command that already bound a folder, and it is unreachable because no adapter constructs it.",
+      "contentHash": "ebc0e30d7c90",
+      "addedAtIteration": 2
+    },
+    {
+      "id": "ruled-out-8fb0edd9a313",
+      "text": "Searching for an `active-command` or `command-context` marker file: none exists, so a marker-file transport would be new machinery, not reuse. Recorded rather than pursued further.",
+      "contentHash": "8fb0edd9a313",
+      "addedAtIteration": 2
+    },
+    {
+      "id": "ruled-out-ed9a2c4cb9ca",
+      "text": "Using an env var exported by the command document as the command signal, for the process-isolation reason in finding 7.",
+      "contentHash": "ed9a2c4cb9ca",
+      "addedAtIteration": 2
+    },
+    {
+      "id": "ruled-out-ffa1c5321b2a",
+      "text": "A single uniform command-signal source across runtimes. Findings 3 and 6 show the transports differ too much: OpenCode has a client history API, Codex has only prompt text, Vibe has three separate hook surfaces.",
+      "contentHash": "ffa1c5321b2a",
+      "addedAtIteration": 3
+    },
+    {
+      "id": "ruled-out-16fbc5e8c38b",
+      "text": "Adding the flag check to each adapter instead of the core. Five copies of one policy, and the core already owns the environment read.",
+      "contentHash": "16fbc5e8c38b",
+      "addedAtIteration": 3
+    },
+    {
+      "id": "ruled-out-796859a41354",
+      "text": "Looking for a Vibe or OpenCode gate test to extend: none exists, so the plan has to add them rather than modify them.",
+      "contentHash": "796859a41354",
+      "addedAtIteration": 3
+    },
+    {
+      "id": "ruled-out-da6412f922ac",
+      "text": "Adding the flag only to `.env.example`. The doctor adds `.env.example` settings the reference omits, but the reference is the documented contract and the hooks README's concern table is what a reader checks first.",
+      "contentHash": "da6412f922ac",
+      "addedAtIteration": 4
+    },
+    {
+      "id": "ruled-out-5f15b11a286f",
+      "text": "Making the new switch a concern switch (`SYSTEM_SPEC_GATE_COMMAND_ONLY_DISABLED` style). The concern machinery exists to disable a whole hook, whereas this flag changes what the hook says, not whether it runs.",
+      "contentHash": "5f15b11a286f",
+      "addedAtIteration": 4
+    },
+    {
+      "id": "ruled-out-c771a0b6f1a8",
+      "text": "Searching the doctor assets for a static flag list: the workflow reads the reference instead, so there is no list to edit.",
+      "contentHash": "c771a0b6f1a8",
+      "addedAtIteration": 4
+    },
+    {
+      "id": "ruled-out-bbfcb27dddd5",
+      "text": "Adding a flag check inside the Gate 3 block alone. Findings 1 and 3 show four other passages would re-introduce the question.",
+      "contentHash": "bbfcb27dddd5",
+      "addedAtIteration": 5
+    },
+    {
+      "id": "ruled-out-7e6fd70548e2",
+      "text": "Editing a `CLAUDE.md` in this repository. It does not exist, and the embed engine is what produces the Claude copy in a target repository.",
+      "contentHash": "7e6fd70548e2",
+      "addedAtIteration": 5
+    },
+    {
+      "id": "ruled-out-d9989ba07f21",
+      "text": "Searching `.skilled/bin` and `.skilled/scripts` for an AGENTS.md generator returned nothing; the generator lives in the doctor command's scripts, which is why the first search missed it.",
+      "contentHash": "d9989ba07f21",
+      "addedAtIteration": 5
+    },
+    {
+      "id": "ruled-out-e91d35b507f7",
+      "text": "Assuming `/speckit:plan` needs new setup logic for the flag. It already has both an asking path and an auto-create path; only the Gate-3 attribution line needs to change.",
+      "contentHash": "e91d35b507f7",
+      "addedAtIteration": 6
+    },
+    {
+      "id": "ruled-out-fb9ff4d928fc",
+      "text": "Counting spec-folder mentions as a proxy for integration quality. `/speckit:complete` scores zero while clearly operating on a packet, so the count is a triage signal only and each command's binding path has to be read.",
+      "contentHash": "fb9ff4d928fc",
+      "addedAtIteration": 6
+    },
+    {
+      "id": "ruled-out-15446b91706f",
+      "text": "Treating `:auto` as \"the gate stays silent\" evidence. `speckit-plan.yaml` says the gate question is still put when no folder is bound, which is the opposite.",
+      "contentHash": "15446b91706f",
+      "addedAtIteration": 6
+    },
+    {
+      "id": "ruled-out-44a7b5aef659",
+      "text": "Editing only `AGENTS.md` for the wording change, because the manifest carries a second Gate 3 body.",
+      "contentHash": "44a7b5aef659",
+      "addedAtIteration": 7
+    },
+    {
+      "id": "ruled-out-e76382d37f29",
+      "text": "Looking for a runtime-specific AGENTS.md under `.opencode`, `.codex`, `.pi`, `.vibe` or `.hermes`: none exists, and the manifest plus the compose engine is the whole propagation mechanism.",
+      "contentHash": "e76382d37f29",
+      "addedAtIteration": 7
+    },
+    {
+      "id": "ruled-out-41367d9860ad",
+      "text": "Treating the whole `create/*` family as spec-integrated. Nine of thirteen commands take an output path, so only the four with a folder question belong in the flag's audit.",
+      "contentHash": "41367d9860ad",
+      "addedAtIteration": 7
+    },
+    {
+      "id": "ruled-out-b8f991fbf547",
+      "text": "Automating the rollout through `/doctor:overlay`: it is INTERACTIVE-only and gates every write on a yes.",
+      "contentHash": "b8f991fbf547",
+      "addedAtIteration": 8
+    },
+    {
+      "id": "ruled-out-0dc556d03922",
+      "text": "Enabling the flag by patching Barter's vendored `.skilled` tree: replaced wholesale on the next re-pin.",
+      "contentHash": "0dc556d03922",
+      "addedAtIteration": 8
+    },
+    {
+      "id": "ruled-out-641cef5ddf40",
+      "text": "Querying the overlay manifest for an existing hook-flags entry: there is none, so Barter has no precedent for overlaying a switch file and the plan must create the pattern or avoid it.",
+      "contentHash": "641cef5ddf40",
+      "addedAtIteration": 8
+    },
+    {
+      "id": "ruled-out-607e89cf2b58",
+      "text": "Relying on `hook-flags.env` alone for a team-wide default, because the file is gitignored and per-developer.",
+      "contentHash": "607e89cf2b58",
+      "addedAtIteration": 8
+    },
+    {
+      "id": "ruled-out-34e32eb50b21",
+      "text": "Looking for an existing \"command mode\" precedent to copy in the hook layer: none exists beyond the unreachable `CommandContract` option, so this flag is new surface rather than a switch flip.",
+      "contentHash": "34e32eb50b21",
+      "addedAtIteration": 9
+    },
+    {
+      "id": "ruled-out-1cbf3d5bead5",
+      "text": "Making the flag an exact-`1` process-environment-only switch like `SYSTEM_SPEC_GATE_ENFORCE`. Enforcement grants or removes write authority and must stay locked down; asking is a preference, and a team needs a durable way to set it. The trade-off is named in the risk register instead.",
+      "contentHash": "1cbf3d5bead5",
+      "addedAtIteration": 9
+    },
+    {
+      "id": "ruled-out-a555699e00a4",
+      "text": "Splitting the flag per runtime. Five adapters read the same core, so one flag covers all five; a per-runtime flag would add surfaces without adding capability.",
+      "contentHash": "a555699e00a4",
+      "addedAtIteration": 9
+    },
+    {
+      "id": "ruled-out-bdc722ebf0fa",
+      "text": "A separate test harness for the flag per runtime. The existing spawn harness already scrubs and overrides gate env, so extending it is cheaper and proves the real adapter path.",
+      "contentHash": "bdc722ebf0fa",
+      "addedAtIteration": 10
+    },
+    {
+      "id": "ruled-out-ea991f4cdd26",
+      "text": "Searching for a runtime-side env-forwarding test: none exists, and the documented configuration contract is the available evidence. Recorded rather than pursued.",
+      "contentHash": "ea991f4cdd26",
+      "addedAtIteration": 10
+    },
+    {
+      "id": "ruled-out-838b552e3ed4",
+      "text": "Treating Hermes as a sixth test target. There is no adapter, so there is nothing to test; the honest scope is five runtimes.",
+      "contentHash": "838b552e3ed4",
+      "addedAtIteration": 10
+    }
+  ],
+  "sourceReadIndex": [
+    {
+      "source": ".gitignore",
+      "iterations": [
+        8,
+        9
+      ]
+    },
+    {
+      "source": ".skilled/commands/bots/{create,run,schedule,status}.md",
+      "iterations": [
+        7
+      ]
+    },
+    {
+      "source": ".skilled/commands/create/assets/create-skill-parent-presentation.txt",
+      "iterations": [
+        7
+      ]
+    },
+    {
+      "source": ".skilled/commands/create/changelog.md",
+      "iterations": [
+        7
+      ]
+    },
+    {
+      "source": ".skilled/commands/create/readme.md",
+      "iterations": [
+        7
+      ]
+    },
+    {
+      "source": ".skilled/commands/create/{readme,changelog}.md",
+      "iterations": [
+        7
+      ]
+    },
+    {
+      "source": ".skilled/commands/deep/assets/deep-research-presentation.txt",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": ".skilled/commands/deep/research.md",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": ".skilled/commands/deep/{research,review,loop}.md",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": ".skilled/commands/design/{chart,diagram,extract}.md",
+      "iterations": [
+        7
+      ]
+    },
+    {
+      "source": ".skilled/commands/doctor/assets/agents-md-manifest.json",
+      "iterations": [
+        7,
+        9,
+        10
+      ]
+    },
+    {
+      "source": ".skilled/commands/doctor/env.md",
+      "iterations": [
+        4,
+        9
+      ]
+    },
+    {
+      "source": ".skilled/commands/doctor/overlay.md",
+      "iterations": [
+        8
+      ]
+    },
+    {
+      "source": ".skilled/commands/doctor/scripts/agents-md-check.cjs",
+      "iterations": [
+        5
+      ]
+    },
+    {
+      "source": ".skilled/commands/doctor/scripts/agents-md-embed.cjs",
+      "iterations": [
+        5
+      ]
+    },
+    {
+      "source": ".skilled/commands/doctor/scripts/agents-md-manifest.cjs",
+      "iterations": [
+        7
+      ]
+    },
+    {
+      "source": ".skilled/commands/doctor/scripts/hook-wiring-check.cjs",
+      "iterations": [
+        8
+      ]
+    },
+    {
+      "source": ".skilled/commands/doctor/update.md",
+      "iterations": [
+        7
+      ]
+    },
+    {
+      "source": ".skilled/commands/local-alignment.md, local-doc-alignment.md, local-skilled-alignment.md",
+      "iterations": [
+        7
+      ]
+    },
+    {
+      "source": ".skilled/commands/prompt/improve.md",
+      "iterations": [
+        7
+      ]
+    },
+    {
+      "source": ".skilled/commands/speckit/assets/speckit-plan.yaml",
+      "iterations": [
+        6,
+        9
+      ]
+    },
+    {
+      "source": ".skilled/commands/speckit/complete.md",
+      "iterations": [
+        6,
+        9
+      ]
+    },
+    {
+      "source": ".skilled/commands/speckit/plan.md",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": ".skilled/commands/speckit/save.md",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": ".skilled/commands/speckit/search.md",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": ".skilled/commands/speckit/{plan,complete,implement,ai-council,resume,save,search,handoff}.md",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": ".skilled/hooks/README.md",
+      "iterations": [
+        1,
+        4,
+        10
+      ]
+    },
+    {
+      "source": ".skilled/hooks/ask-surface-guard/claude/ask-surface-stop.test.mjs",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": ".skilled/hooks/hook-flags.env",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": ".skilled/hooks/session-handover/lib/context-usage.cjs",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": ".skilled/hooks/shared/hook-flags.cjs",
+      "iterations": [
+        4,
+        8,
+        9
+      ]
+    },
+    {
+      "source": ".skilled/hooks/spec-gate/",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-deep-loop/deep-research/references/convergence/convergence.md",
+      "iterations": [
+        10
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-spec-kit/runtime/ENV-REFERENCE.md",
+      "iterations": [
+        1,
+        4,
+        9
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-spec-kit/runtime/cli/lib/content-filter.ts",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-spec-kit/runtime/cli/spec-folder/folder-detector.ts",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-classify.mjs",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-enforce.mjs",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-spec-kit/runtime/hooks/codex/spec-gate-classify.mjs",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/README.md",
+      "iterations": [
+        1,
+        10
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs",
+      "iterations": [
+        1,
+        2,
+        9
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-spec-kit/runtime/hooks/opencode/system-spec-gate.js",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-classify.ts",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-spec-kit/runtime/hooks/{claude,codex,opencode,pi,vibe}",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-spec-kit/runtime/hooks/{claude,codex,opencode,pi}/{spec-gate-classify*,spec-gate-enforce*,system-spec-gate.js}",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-spec-kit/runtime/tests/hooks/",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-claude.test.mjs",
+      "iterations": [
+        10
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-codex.test.mjs",
+      "iterations": [
+        10
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs",
+      "iterations": [
+        3,
+        9,
+        10
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-spec-kit/runtime/tests/spec-gate-pi-extension.vitest.ts",
+      "iterations": [
+        3,
+        10
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-spec-kit/shared/gate-3-classifier.ts",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": ".vibe/hooks.toml",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": ".vibe/plugins/repo-guards/spec-gate-classify.mjs",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": ".vibe/plugins/repo-guards/spec-gate.mjs",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "AGENTS.md",
+      "iterations": [
+        5,
+        9
+      ]
+    },
+    {
+      "source": "barter/ai-speckit/.skilled/hooks/hook-flags.env",
+      "iterations": [
+        8
+      ]
+    },
+    {
+      "source": "barter/ai-speckit/.skilled/hooks/hook-flags.env.example",
+      "iterations": [
+        8
+      ]
+    },
+    {
+      "source": "barter/ai-speckit/overlays/README.md",
+      "iterations": [
+        8,
+        9
+      ]
+    },
+    {
+      "source": "barter/ai-speckit/overlays/overlay-manifest.json",
+      "iterations": [
+        8
+      ]
+    }
+  ],
+  "confirmedClaims": [],
+  "rejectedPatterns": [],
+  "rejectedPatternIndex": {
+    "maxEntries": 100,
+    "fuzzyThreshold": 0.85,
+    "entries": []
+  },
+  "rejectedPatternWarnings": [],
+  "suppressedCandidates": [],
+  "minIdeaObservations": 2,
+  "observedIdeas": [],
+  "promotedIdeas": [],
+  "suppressedIdeas": [],
+  "blockedStopHistory": [],
+  "graphConvergenceScore": 0,
+  "graphDecision": null,
+  "graphBlockers": [],
+  "divergence": {
+    "started": [],
+    "completed": [],
+    "failed": [],
+    "overrides": [],
+    "saturatedDirections": [],
+    "remainingFrontier": [],
+    "currentFocus": "",
+    "activePivotId": null,
+    "activeSourceIteration": null
+  },
+  "metrics": {
+    "iterationsCompleted": 10,
+    "openQuestions": 0,
+    "resolvedQuestions": 6,
+    "carriedForwardOpenQuestions": 0,
+    "keyFindings": 77,
+    "sourceFindings": 77,
+    "rejectedPatterns": 0,
+    "suppressedCandidates": 0,
+    "observedIdeas": 0,
+    "promotedIdeas": 0,
+    "suppressedIdeas": 0,
+    "convergenceScore": 0.5,
+    "coverageBySources": {
+      "other": 59
+    },
+    "completedPivots": 0,
+    "failedPivots": 0,
+    "pivotOverrides": 0
+  },
+  "corruptionWarnings": [],
+  "inboxPath": "/Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/research/lineages/vibe-deepseek/inbox.jsonl",
+  "inboxWarnings": [],
+  "status": "COMPLETE",
+  "advisoryEvents": [],
+  "strategyWarnings": []
+}

@@ -1,0 +1,227 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/006-sandbox-and-barter-rollout",
+  "spec_folder": "system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/006-sandbox-and-barter-rollout",
+  "parent_id": "system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "sandbox and barter rollout",
+      "phase 6 sandbox and barter rollout",
+      "sandbox and barter rollout plan",
+      "sandbox and barter rollout tasks",
+      "sandbox and barter rollout acceptance criteria",
+      "sandbox and barter rollout implementation summary"
+    ],
+    "key_topics": [
+      "sandbox",
+      "barter",
+      "rollout",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "implementation",
+      "summary",
+      "switch",
+      "documented"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      ".skilled/hooks/README.md",
+      ".skilled/commands/doctor/assets/agents-md-manifest.json",
+      ".skilled/commands/deep/research.md",
+      ".skilled/commands/deep/review.md",
+      ".skilled/commands/deep/assets/deep-research-presentation.txt",
+      ".skilled/commands/deep/assets/deep-review-presentation.txt",
+      ".skilled/commands/doctor/overlay.md",
+      ".skilled/hooks/hook-flags.env",
+      "barter/ai-speckit/overlays/framework/hooks/hook-flags.env",
+      "barter/ai-speckit/overlays/overlay-manifest.json",
+      "barter/ai-speckit/overlays/root/AGENTS.md",
+      "barter/ai-speckit/overlays/framework/hooks/README.md",
+      "barter/ai-speckit/overlays/framework/hooks/hook-flags.env.example",
+      "barter/ai-speckit/overlays/framework/skills/system-spec-kit/runtime/ENV-REFERENCE.md",
+      "barter/ai-speckit/overlays/framework/commands/deep/research.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": ".skilled/hooks/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "agents-md-manifest.json",
+        "kind": "config",
+        "path": ".skilled/commands/doctor/assets/agents-md-manifest.json",
+        "source": "derived"
+      },
+      {
+        "name": "review.md",
+        "kind": "doc",
+        "path": ".skilled/commands/deep/review.md",
+        "source": "derived"
+      },
+      {
+        "name": "deep-research-presentation.txt",
+        "kind": "file",
+        "path": ".skilled/commands/deep/assets/deep-research-presentation.txt",
+        "source": "derived"
+      },
+      {
+        "name": "deep-review-presentation.txt",
+        "kind": "file",
+        "path": ".skilled/commands/deep/assets/deep-review-presentation.txt",
+        "source": "derived"
+      },
+      {
+        "name": "overlay.md",
+        "kind": "doc",
+        "path": ".skilled/commands/doctor/overlay.md",
+        "source": "derived"
+      },
+      {
+        "name": "hook-flags.env",
+        "kind": "file",
+        "path": ".skilled/hooks/hook-flags.env",
+        "source": "derived"
+      },
+      {
+        "name": "overlay-manifest.json",
+        "kind": "config",
+        "path": "barter/ai-speckit/overlays/overlay-manifest.json",
+        "source": "derived"
+      },
+      {
+        "name": "AGENTS.md",
+        "kind": "doc",
+        "path": "barter/ai-speckit/overlays/root/AGENTS.md",
+        "source": "derived"
+      },
+      {
+        "name": "hook-flags.env.example",
+        "kind": "file",
+        "path": "barter/ai-speckit/overlays/framework/hooks/hook-flags.env.example",
+        "source": "derived"
+      },
+      {
+        "name": "ENV-REFERENCE.md",
+        "kind": "doc",
+        "path": "barter/ai-speckit/overlays/framework/skills/system-spec-kit/runtime/ENV-REFERENCE.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The switch is built, documented and tested after phases 001 to 005, but nothing rolls it out",
+    "created_at": "2026-12-16T07:57:47Z",
+    "last_save_at": "2026-12-16T10:02:56.449Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:757fd544eb2fd06d829fe2ab14663db135624394c58f8d2b1b8f4dc559a1571f",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "026239cc8c20164d0b53461dfd989a82f92564ff5ec1c5860d900397b3e65277",
+      "plan.md": "eed29a5fb7d2d6b1c6cff75523af557c0821de05ecdcd7dbac5ea70ded63aae6",
+      "tasks.md": "aaea04b94d95ae01b0e8a1bc722d382c94bfe1ab933a148b40db4a535a61a8fc",
+      "implementation-summary.md": "6d42c7da726404ebfc6736f6382acd9278acba31216e5b52024af978c611ec02"
+    },
+    "last_active_at": null
+  }
+}

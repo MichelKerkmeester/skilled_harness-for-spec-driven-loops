@@ -112,6 +112,7 @@ beforeEach(() => {
   delete process.env[core.DISABLED_ENV];
   delete process.env[core.CHILD_SESSION_ENV];
   delete process.env[core.GATE_3_DELIVERY_SUPPRESSION_ENV];
+  delete process.env[core.COMMAND_ONLY_ENV];
 });
 
 afterEach(() => {
@@ -120,6 +121,7 @@ afterEach(() => {
   delete process.env[core.DISABLED_ENV];
   delete process.env[core.CHILD_SESSION_ENV];
   delete process.env[core.GATE_3_DELIVERY_SUPPRESSION_ENV];
+  delete process.env[core.COMMAND_ONLY_ENV];
 });
 
 describe("pi classify", () => {
@@ -334,5 +336,58 @@ describe("pi enforce", () => {
     }), makeCtx(root));
     expect(readState(root).status).toBe("satisfied");
     expect(readState(root).boundSpecFolder).toEqual({ path: FOLDER_REL, source: "prior_answer" });
+  });
+});
+
+// The command-only switch silences ordinary turns: each spec-kit command asks for
+// its folder in its own setup, so the classifier opens nothing and a write passes.
+describe("pi command-only switch", () => {
+  const writeCall = { toolName: "write", input: { path: "src/app.ts" } };
+
+  it("opens no gate on a mutating turn and lets a write through a seeded open state under enforce", async () => {
+    process.env[core.COMMAND_ONLY_ENV] = "1";
+    const classify = makeApi();
+    specGateClassify(classify.api);
+    const outcome = await invoke(classify.handlers, "input", { text: "fix the login bug", source: "interactive" }, makeCtx(root));
+    expect(outcome).toEqual({ action: "continue" });
+    expect(existsSync(statePath(root))).toBe(false);
+
+    const { stateDir } = core.resolveGuardPaths(root);
+    core.writeGateStateAtomic(stateDir, "pi-session", { status: "open", askedAtMs: Date.now() });
+    expect(readState(root).status).toBe("open");
+    process.env[core.ENFORCE_ENV] = "1";
+    let asked = false;
+    const enforce = makeApi();
+    specGateEnforce(enforce.api);
+    const ctx = makeCtx(root, { select: async () => { asked = true; return undefined; } });
+    expect(await invoke(enforce.handlers, "tool_call", writeCall, ctx)).toBeUndefined();
+    expect(asked).toBe(false);
+  });
+
+  it("asks and blocks at the first write when the switch is explicitly 0", async () => {
+    process.env[core.COMMAND_ONLY_ENV] = "0";
+    const classify = makeApi();
+    specGateClassify(classify.api);
+    await invoke(classify.handlers, "input", { text: "fix the login bug", source: "interactive" }, makeCtx(root));
+    expect(readState(root).status).toBe("open");
+
+    const enforce = makeApi();
+    specGateEnforce(enforce.api);
+    const ctx = makeCtx(root, { select: async () => CHOICE_SKIP });
+    const blocked = await invoke(enforce.handlers, "tool_call", writeCall, ctx);
+    expect(blocked.block).toBe(true);
+  });
+
+  it("stays silent for a dispatched child with the switch on", async () => {
+    process.env[core.COMMAND_ONLY_ENV] = "1";
+    process.env[core.CHILD_SESSION_ENV] = "1";
+    const classify = makeApi();
+    specGateClassify(classify.api);
+    await invoke(classify.handlers, "input", { text: "fix the login bug" }, makeCtx(root));
+    expect(existsSync(statePath(root))).toBe(false);
+
+    const enforce = makeApi();
+    specGateEnforce(enforce.api);
+    expect(await invoke(enforce.handlers, "tool_call", writeCall, makeCtx(root))).toBeUndefined();
   });
 });

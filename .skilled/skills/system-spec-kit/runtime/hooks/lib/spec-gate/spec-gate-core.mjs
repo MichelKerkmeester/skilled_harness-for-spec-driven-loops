@@ -85,6 +85,12 @@ export const ENFORCE_ENV = 'SYSTEM_SPEC_GATE_ENFORCE';
 /** Full no-op kill-switch: both classify and enforce become inert. */
 export const DISABLED_ENV = 'SYSTEM_SPEC_GATE_DISABLED';
 /**
+ * Command-only mode: ordinary turns never raise Gate 3, and each spec-kit command asks
+ * for and binds its own folder in its setup. It silences the asking side only. It never
+ * implies enforcement is off, and the answer binders keep accepting a folder answer.
+ */
+export const COMMAND_ONLY_ENV = 'SYSTEM_SPEC_GATE_COMMAND_ONLY';
+/**
  * Repeat-suppression override. Suppression is default-on through the persisted delivery
  * marker on the session's gate state; `1` only arms the legacy shadow telemetry that
  * records the decision, while an explicit off value (`0`/`false`/`no`/`off`) makes every
@@ -118,6 +124,23 @@ function specGateConcernDisabled() {
       fileURLToPath(new URL('../../../../../../hooks/shared/hook-flags.cjs', import.meta.url)),
     );
     return typeof isHookEnabled === 'function' && isHookEnabled('spec-gate') === false;
+  } catch {
+    return false;
+  }
+}
+
+// An env key the adapter passed decides on its own, even when empty, so an explicit off
+// value beats the saved file. Only an absent key falls through to isFlagOn() called with
+// no env, the one call that also reads hook-flags.env. A resolver failure reads as off.
+function commandOnlyMode(env) {
+  try {
+    const { isFlagOn, isTruthy } = specGateGuardRequire(
+      fileURLToPath(new URL('../../../../../../hooks/shared/hook-flags.cjs', import.meta.url)),
+    );
+    if (env && typeof env === 'object' && env[COMMAND_ONLY_ENV] !== undefined) {
+      return isTruthy(env[COMMAND_ONLY_ENV]);
+    }
+    return isFlagOn(COMMAND_ONLY_ENV) === true;
   } catch {
     return false;
   }
@@ -428,7 +451,7 @@ export function shouldDeliverGate3Deferral(request = {}) {
   try {
     const safe = request && typeof request === 'object' ? request : {};
     const environment = gate3Environment(safe.env);
-    if (gate3EmissionBlocked(environment) || isChildSession(environment)) return { deliver: false };
+    if (gate3EmissionBlocked(environment) || isChildSession(environment) || commandOnlyMode(environment)) return { deliver: false };
     const { stateDir } = resolveGuardPaths(safe.projectDir || process.cwd());
     const state = readGateState(stateDir, safe.sessionID);
     if (state.status !== 'open') return { deliver: false };
@@ -453,7 +476,7 @@ export function recordGate3NoticeDelivered(request = {}) {
   try {
     const safe = request && typeof request === 'object' ? request : {};
     const environment = gate3Environment(safe.env);
-    if (gate3EmissionBlocked(environment) || isChildSession(environment)) return false;
+    if (gate3EmissionBlocked(environment) || isChildSession(environment) || commandOnlyMode(environment)) return false;
     const { stateDir } = resolveGuardPaths(safe.projectDir || process.cwd());
     const state = readGateState(stateDir, safe.sessionID);
     if (state.status !== 'open') return false;
@@ -476,7 +499,7 @@ export function rearmGate3NoticeDelivery(request = {}) {
   try {
     const safe = request && typeof request === 'object' ? request : {};
     const environment = gate3Environment(safe.env);
-    if (gate3EmissionBlocked(environment) || isChildSession(environment)) return false;
+    if (gate3EmissionBlocked(environment) || isChildSession(environment) || commandOnlyMode(environment)) return false;
     const { stateDir } = resolveGuardPaths(safe.projectDir || process.cwd());
     const state = readGateState(stateDir, safe.sessionID);
     if (state.status !== 'open' || !gate3DeliveryMarker(state)) return false;
@@ -2295,6 +2318,9 @@ export function classifyIntent(request) {
     // answer Gate 3, so it must never open the gate, persist state, or receive
     // the question. Returning before any state read keeps it stateless.
     if (isChildSession(environment)) return { status: 'closed', question: null };
+    // Command-only mode leaves the folder question to the command the operator runs, so an
+    // ordinary turn opens no gate and writes no state.
+    if (commandOnlyMode(environment)) return { status: 'closed', question: null };
 
     const { projectDir, classificationOptions } = safeRequest;
     const prompt = normalizePromptSpecPaths(operatorTextOf(safeRequest.prompt, safeRequest.reportWrappers));
@@ -2504,6 +2530,9 @@ export function evaluateMutation(request) {
     // state read or telemetry: it has no user turn to answer Gate 3, so it must
     // never be denied, advised, or recorded as a would-deny row.
     if (isChildSession(environment)) return { decision: 'allow', detail: null, wouldDeny: false, gateOpenUndelivered: false };
+    // Checked here as well as in classifyIntent(), because a gate opened before the switch
+    // was set would otherwise keep advising or denying.
+    if (commandOnlyMode(environment)) return { decision: 'allow', detail: null, wouldDeny: false, gateOpenUndelivered: false };
 
     const { filePath, sessionID, projectDir } = safeRequest;
     const tool = String(safeRequest.tool || '').toLowerCase();

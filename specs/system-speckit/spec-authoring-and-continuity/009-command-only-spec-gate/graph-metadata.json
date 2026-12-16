@@ -1,0 +1,233 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate",
+  "spec_folder": "system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate",
+  "parent_id": "system-speckit/spec-authoring-and-continuity",
+  "children_ids": [
+    "system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/001-hook-core-flag",
+    "system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/002-flag-registry-and-docs",
+    "system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/003-agents-md-wording",
+    "system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/004-command-wording",
+    "system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/005-runtime-tests",
+    "system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/006-sandbox-and-barter-rollout"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "command only spec gate phase parent spec",
+      "system spec gate command only flag",
+      "command-only spec gate",
+      "silence gate 3 outside commands",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding"
+    ],
+    "key_topics": [
+      "command",
+      "only",
+      "spec",
+      "gate",
+      "phase",
+      "parent",
+      "system",
+      "flag",
+      "command-only",
+      "silence",
+      "outside",
+      "commands"
+    ],
+    "importance_tier": "important",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "goal.md",
+      "research/research.md",
+      ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs",
+      ".skilled/hooks/README.md",
+      ".skilled/hooks/hook-flags.env.example",
+      ".skilled/hooks/shared/hook-flags.test.cjs",
+      ".skilled/skills/system-spec-kit/runtime/ENV-REFERENCE.md",
+      ".skilled/commands/doctor/assets/agents-md-manifest.json",
+      "001-hook-core-flag/goal.md",
+      "002-flag-registry-and-docs/goal.md",
+      "003-agents-md-wording/goal.md",
+      "004-command-wording/goal.md",
+      "005-runtime-tests/goal.md",
+      "barter/ai-speckit/overlays/framework/hooks/hook-flags.env",
+      ".skilled/hooks/hook-flags.env",
+      ".skilled/commands/doctor/scripts/agents-md-manifest.cjs",
+      ".skilled/commands/doctor/scripts/agents-md-check.cjs",
+      ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs",
+      ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-claude.test.mjs"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "research.md",
+        "kind": "doc",
+        "path": "research/research.md",
+        "source": "derived"
+      },
+      {
+        "name": "spec-gate-core.mjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": ".skilled/hooks/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "hook-flags.env.example",
+        "kind": "file",
+        "path": ".skilled/hooks/hook-flags.env.example",
+        "source": "derived"
+      },
+      {
+        "name": "hook-flags.test.cjs",
+        "kind": "file",
+        "path": ".skilled/hooks/shared/hook-flags.test.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "ENV-REFERENCE.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-spec-kit/runtime/ENV-REFERENCE.md",
+        "source": "derived"
+      },
+      {
+        "name": "agents-md-manifest.json",
+        "kind": "config",
+        "path": ".skilled/commands/doctor/assets/agents-md-manifest.json",
+        "source": "derived"
+      },
+      {
+        "name": "hook-flags.env",
+        "kind": "file",
+        "path": "barter/ai-speckit/overlays/framework/hooks/hook-flags.env",
+        "source": "derived"
+      },
+      {
+        "name": "agents-md-manifest.cjs",
+        "kind": "file",
+        "path": ".skilled/commands/doctor/scripts/agents-md-manifest.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "agents-md-check.cjs",
+        "kind": "file",
+        "path": ".skilled/commands/doctor/scripts/agents-md-check.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "spec-gate-core.test.mjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs",
+        "source": "derived"
+      },
+      {
+        "name": "spec-gate-claude.test.mjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-claude.test.mjs",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Packet",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Purpose Ship",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Decisions Frozen",
+        "kind": "proper_noun",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "Claude Code",
+        "kind": "proper_noun",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "Mistral Vibe",
+        "kind": "proper_noun",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Progress",
+        "kind": "proper_noun",
+        "path": "goal.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The spec-gate hook raises the Gate 3 spec-folder question on any turn it classifies as a write, so an agent in ordinary conversation stops to ask for a packet before small edits",
+    "created_at": "2026-12-16T07:57:42Z",
+    "last_save_at": "2026-12-16T10:11:10.147Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "goal.md",
+      "research/research.md"
+    ],
+    "source_fingerprint": "sha256:4763804e0d6ec5abf090cccd2130418a27876fd1b915e620e44d8f460d75fb77",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "127583396926ac24fb6a464016a691bc08f8fddf8244dc8004c626b576c1c0a5",
+      "research/research.md": "6e005fae59ee40d2cb6b9f430a2f8c49832a94bc5b7d0d72ffa914c935ea4fe0"
+    },
+    "last_active_child_id": "system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/005-runtime-tests",
+    "last_active_at": "2026-12-16T09:39:16.689Z"
+  }
+}

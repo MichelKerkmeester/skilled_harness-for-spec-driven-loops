@@ -1,0 +1,232 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/002-flag-registry-and-docs",
+  "spec_folder": "system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/002-flag-registry-and-docs",
+  "parent_id": "system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "flag registry and docs",
+      "phase 2 flag registry and docs",
+      "spec gate command only docs",
+      "flag registry and docs plan",
+      "flag registry and docs tasks",
+      "flag registry and docs acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "flag registry and docs implementation summary"
+    ],
+    "key_topics": [
+      "flag",
+      "registry",
+      "docs",
+      "phase",
+      "spec",
+      "gate",
+      "command",
+      "only",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".skilled/hooks/README.md",
+      ".skilled/hooks/hook-flags.env.example",
+      ".skilled/skills/system-spec-kit/runtime/ENV-REFERENCE.md",
+      ".skilled/hooks/shared/hook-flags.test.cjs",
+      ".skilled/hooks/hook-flags.env",
+      "hooks/lib/spec-gate/spec-gate-core.mjs",
+      ".skilled/hooks/shared/hook-flags.cjs",
+      ".skilled/hooks/shared/hook-flags.mjs",
+      ".skilled/hooks/shared/hook-flags.sh",
+      ".skilled/hooks/shared/README.md",
+      "barter/ai-speckit/overlays/framework/hooks/hook-flags.env",
+      ".skilled/commands/doctor/env.md",
+      ".skilled/commands/doctor/assets/doctor-env.yaml"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": ".skilled/hooks/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "hook-flags.env.example",
+        "kind": "file",
+        "path": ".skilled/hooks/hook-flags.env.example",
+        "source": "derived"
+      },
+      {
+        "name": "ENV-REFERENCE.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-spec-kit/runtime/ENV-REFERENCE.md",
+        "source": "derived"
+      },
+      {
+        "name": "hook-flags.test.cjs",
+        "kind": "file",
+        "path": ".skilled/hooks/shared/hook-flags.test.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "hook-flags.env",
+        "kind": "file",
+        "path": ".skilled/hooks/hook-flags.env",
+        "source": "derived"
+      },
+      {
+        "name": "spec-gate-core.mjs",
+        "kind": "file",
+        "path": "hooks/lib/spec-gate/spec-gate-core.mjs",
+        "source": "derived"
+      },
+      {
+        "name": "hook-flags.cjs",
+        "kind": "file",
+        "path": ".skilled/hooks/shared/hook-flags.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "hook-flags.mjs",
+        "kind": "file",
+        "path": ".skilled/hooks/shared/hook-flags.mjs",
+        "source": "derived"
+      },
+      {
+        "name": "hook-flags.sh",
+        "kind": "script",
+        "path": ".skilled/hooks/shared/hook-flags.sh",
+        "source": "derived"
+      },
+      {
+        "name": "env.md",
+        "kind": "doc",
+        "path": ".skilled/commands/doctor/env.md",
+        "source": "derived"
+      },
+      {
+        "name": "doctor-env.yaml",
+        "kind": "config",
+        "path": ".skilled/commands/doctor/assets/doctor-env.yaml",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "One Spec Gate",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "After Phase 1 the spec-gate core honors `SYSTEMSPECGATECOMMANDONLY`, but the name appears nowhere under `.skilled/hooks` or in `ENV-REFERENCE.md`",
+    "created_at": "2026-12-16T07:57:43Z",
+    "last_save_at": "2026-12-16T10:11:08.674Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:1285e84cc9f0d6389cf135c102dd7d07c3ecfa1091b261b345e75c76dddbbf40",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "d162c93269884cc00cc04be71d655b9719faedce82796ec218801bf9e365a6cd",
+      "plan.md": "fc14329a6c4c74b03219bf4e47439df20d9a72b8741e6691cef7bc26811f6727",
+      "tasks.md": "995a0af5a756ea9bec0d32be07449d73947604bc39cc41a64341546b6ba74919",
+      "implementation-summary.md": "fccca2182c8251ebecb5f9f44ceacbacfc6fce39ce619276f299317ff99c4fa7"
+    },
+    "last_active_at": null
+  }
+}
