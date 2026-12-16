@@ -1607,7 +1607,7 @@ describe('fanout-run.cjs — cli-mistral-vibe adapter', () => {
     VIBE_ROSTER_ALIASES: ReadonlySet<string>;
   };
 
-  function writeVibeStub(binDir: string, version = '3.2.1'): string {
+  function writeVibeStub(binDir: string, version = '3.2.4'): string {
     const stubPath = join(binDir, 'vibe');
     writeFileSync(
       stubPath,
@@ -1644,7 +1644,7 @@ describe('fanout-run.cjs — cli-mistral-vibe adapter', () => {
 
     expect([...VIBE_ALLOWED_MODELS]).toEqual([...VIBE_SUPPORTED_MODELS]);
     expect([...VIBE_ALLOWED_MODELS]).toEqual([...VIBE_ROSTER_ALIASES]);
-    expect(VIBE_VERSION).toBe('3.2.1');
+    expect(VIBE_VERSION).toBe('3.2.4');
     expect(isVibeBinaryAvailable(env)).toBe(true);
 
     const command = buildLineageCommand(
@@ -1751,7 +1751,7 @@ describe('fanout-run.cjs — cli-mistral-vibe adapter', () => {
         repoRoot: makeVibeRepo(),
         lineageDir: makeTempDir('fanout-run-vibe-wrong-version-lineage-'),
       },
-    )).toThrow(/requires vibe 3\.2\.1; found '3\.0\.0'/);
+    )).toThrow(/requires vibe 3\.2\.4; found '3\.0\.0'/);
   });
 
   it('rejects an off-roster model alias', () => {
@@ -1811,7 +1811,7 @@ describe('fanout-run.cjs — cli-mistral-vibe adapter', () => {
     const binDir = makeTempDir('fanout-run-vibe-partial-bin-');
     writeFileSync(join(binDir, 'vibe'), [
       '#!/bin/sh',
-      'if [ "$1" = "--version" ]; then printf "vibe 3.2.1\\n"; exit 0; fi',
+      'if [ "$1" = "--version" ]; then printf "vibe 3.2.4\\n"; exit 0; fi',
       'lineage_dir=$(dirname "$VIBE_HOME")',
       'output_dir=""',
       'while [ $# -gt 0 ]; do',
@@ -1856,7 +1856,7 @@ describe('fanout-run.cjs — cli-mistral-vibe adapter', () => {
     const binDir = makeTempDir('fanout-run-vibe-replicas-bin-');
     writeFileSync(join(binDir, 'vibe'), [
       '#!/bin/sh',
-      'if [ "$1" = "--version" ]; then printf "vibe 3.2.1\\n"; exit 0; fi',
+      'if [ "$1" = "--version" ]; then printf "vibe 3.2.4\\n"; exit 0; fi',
       'lineage_dir=$(dirname "$VIBE_HOME")',
       'output_dir=""',
       'while [ $# -gt 0 ]; do',
@@ -6938,7 +6938,7 @@ describe('fanout-run.cjs — expansive depth frontier', () => {
     const stubPath = join(binDir, 'vibe');
     writeFileSync(stubPath, [
       '#!/bin/sh',
-      'if [ "$1" = "--version" ]; then printf "vibe 3.2.1\\n"; exit 0; fi',
+      'if [ "$1" = "--version" ]; then printf "vibe 3.2.4\\n"; exit 0; fi',
       'lineage_dir=$(dirname "$VIBE_HOME")',
       'output_dir=""',
       'while [ $# -gt 0 ]; do',

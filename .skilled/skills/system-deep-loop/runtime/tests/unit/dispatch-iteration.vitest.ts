@@ -1017,7 +1017,7 @@ describe.skipIf(detectFromAncestry('cli-mistral-vibe'))('dispatch-iteration sing
         + "const fs = require('node:fs');\n"
         + "const path = require('node:path');\n"
         + 'const argv = process.argv.slice(2);\n'
-        + "if (argv[0] === '--version') { process.stdout.write('vibe 3.2.1\\n'); process.exit(0); }\n"
+        + "if (argv[0] === '--version') { process.stdout.write('vibe 3.2.4\\n'); process.exit(0); }\n"
         + "const flag = (name) => argv[argv.indexOf(name) + 1];\n"
         + "const env = {};\n"
         + "for (const key of ['VIBE_HOME', 'VIBE_SPEC_FOLDER', 'AI_SESSION_CHILD', 'SYSTEM_SPEC_GATE_DISABLED', 'SPECKIT_DIST_AUTO_REBUILD']) env[key] = process.env[key] ?? null;\n"
@@ -1156,7 +1156,7 @@ describe('dispatch-iteration cli-mistral-vibe widening refusal', () => {
         // The version probe is the builder's first act, so its marker is the record that the
         // builder ran at all.
         + `fs.writeFileSync(${JSON.stringify(probeMarker)}, 'x');\n`
-        + "process.stdout.write('vibe 3.2.1\\n');\n"
+        + "process.stdout.write('vibe 3.2.4\\n');\n"
         + 'process.exit(0);\n',
       'utf8',
     );
