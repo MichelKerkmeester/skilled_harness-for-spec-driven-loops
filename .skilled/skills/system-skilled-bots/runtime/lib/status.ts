@@ -39,6 +39,7 @@ import { validateRequest } from './request-record.js';
 import { quarantineByReason, queuePaths } from './request-queue.js';
 import { describeStart } from './routine.js';
 import { listSlots } from './slot-lister.js';
+import { readSpendWindowState } from './spend-window.js';
 import { identityStatePaths, isSafeSegment, readRegisteredRoots, readRetiredIdentities, recordFile, retireIdentityRoots } from './state-root.js';
 import { readSwitch } from './switches.js';
 import {
@@ -76,6 +77,8 @@ export const BOT_ROW_STATES = [
   'missing',
   'unreadable',
   'needs-reinstall',
+  'spend-paused',
+  'paused',
   'held',
   'completed',
   'launchd-failed',
@@ -394,6 +397,16 @@ function botRow(
   if (pathState === 'missing') flags.push('missing');
   if (pathState === 'unreadable') flags.push('unreadable');
   if (check?.status === 'needs-reinstall') flags.push('needs-reinstall');
+  // A window pause sets the same paused switch as the operator verb; the state record names which one it was.
+  if (isSafeSegment(botId) && readSwitch(input.stateRoot, context.identity, botId, 'paused') !== null) {
+    const spendWindow = readSpendWindowState(input.stateRoot, context.identity, botId);
+    if (!spendWindow.damaged && spendWindow.state.pausedAt !== null) {
+      flags.push('spend-paused');
+      flags.push('paused');
+    } else {
+      flags.push('paused');
+    }
+  }
   if (openItem !== undefined) flags.push('held');
   // The completed switch is set when a routine's until check exits 0, so the row reads from the switch itself.
   if (isSafeSegment(botId) && readSwitch(input.stateRoot, context.identity, botId, 'completed') !== null) flags.push('completed');

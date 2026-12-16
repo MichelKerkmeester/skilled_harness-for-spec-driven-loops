@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.122.0
+version: 1.2.123.0
 ---
 
 # Skilled Bots User Guide
@@ -1047,7 +1047,7 @@ bots: digest paused
 bots: digest no longer paused
 ```
 
-`bots pause` holds a bot's runs after the lease, so a paused run still shows who asked. `bots resume` lifts the pause.
+`bots pause` holds a bot's runs after the lease, so a paused run still shows who asked. `bots resume` lifts the pause. A bot can also be paused by its spend window; its status row reads `spend-paused` and `bots resume` lifts it too (see 5.3.1).
 
 A run holds its bot's lease from before its precheck until it ends, and a timer of its own refreshes that lease every 15 seconds while it runs. The lease records the pid of the run and the instant that process started, so it reads stale in two cases: at once when the pid is gone or now belongs to a later process, and after 20 minutes with no refresh. A stale lease is reclaimed, so the next run of the bot takes it over.
 
@@ -1072,6 +1072,23 @@ A run that ended on its own before it read the stop, such as one that had alread
 A run that died, such as one whose drain was killed, can leave its executor child working, and that child holds the bot until it ends or reaches the deadline its run would have ended it at. `bots activity` lists it as working with reason `leftover-child` and the child's pid, and `bots stop digest` ends it at once the same way, printing `bots: digest leftover child pid <pid> of run <run-id> ended`. A child that takes no signal from your user prints `did not end` and the stop exits 1.
 
 With no run in flight and no leftover child it prints `bots: no-live-run: digest has no run in flight` and exits 4. A stopped run counts toward no failure streak, and a stopped queued request is not retried.
+
+### 5.3.1 Spend window
+
+Two optional budget keys bound what a bot spends across runs:
+
+| Key | Default | What it bounds |
+|---|---|---|
+| `maxWindowCostUsd` | none | the total metered and gateway spend, in US dollars, a bot may reach in one rolling window before it is paused |
+| `windowHours` | 24 | the length of the rolling window in whole hours, 1 to 720; it needs `maxWindowCostUsd` |
+
+Only real spend counts: run records whose `costSource` basis is `metered`, plus each credential gateway request once from the gateway spend ledger. Subscription-billed runs never count, because their figure is an API equivalent rather than a charge, and an unknown basis or a null cost never counts either. A ledger or spend-window state record that cannot be read fails closed and pauses the bot with a notice that says the spend could not be read.
+
+The check runs after each run is recorded, so the run that crosses the cap still finishes and the cap can be passed by at most one run. The bot then gets one `failure-notice` inbox item naming the sum, the cap, the window hours and `bots resume <bot>`, and the existing `paused` switch refuses its next run `paused`. Its status row reads `spend-paused`, where a manual `bots pause` reads `paused`. Dismissing the notice does not resume the bot. `bots resume <bot>` dismisses the notice, clears the window pause and records a floor, so spend dispatched before the resume no longer counts toward the window.
+
+| What you see | What it means | What to do |
+|---|---|---|
+| `bots status` row state `spend-paused`, or `bots: <id> refused before dispatch (paused)` after a window pause | the bot reached `budget.maxWindowCostUsd` in its window, or a ledger or state record could not be read and the window failed closed | read the notice in `bots inbox`, then run `bots resume <id>` |
 
 ### 5.4 Remove a schedule
 

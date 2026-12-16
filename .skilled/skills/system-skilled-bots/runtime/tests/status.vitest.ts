@@ -171,6 +171,52 @@ describe('row states', () => {
     expect(world.calls.every((call) => call[0] === 'print')).toBe(true);
   });
 
+  it('shows spend-paused for a window pause and paused for an operator pause, both words in flags', () => {
+    const world = statusWorld();
+    const checkout = statusCheckout(world, 'acme/tool');
+    writeRecord(world.stateRoot, { identity: 'acme/tool', botId: 'windowed', runId: 'w1', dispatchedAt: at(1), repositoryPath: checkout, skilledTree: world.skilledTree });
+    writeRecord(world.stateRoot, { identity: 'acme/tool', botId: 'manual', runId: 'm1', dispatchedAt: at(2), repositoryPath: checkout, skilledTree: world.skilledTree });
+    setSwitch(world.stateRoot, 'acme/tool', 'windowed', 'paused');
+    const spendWindows = identityStatePaths(world.stateRoot, 'acme/tool').spendWindows;
+    mkdirSync(spendWindows, { recursive: true });
+    writeFileSync(
+      join(spendWindows, 'windowed.json'),
+      JSON.stringify({ schemaVersion: 1, pausedAt: at(2), itemId: null, floorAt: null }),
+    );
+    setSwitch(world.stateRoot, 'acme/tool', 'manual', 'paused');
+    // An open notice would hold the bot, but the spend pause word comes first.
+    writeStatusItem(world.stateRoot, { identity: 'acme/tool', botId: 'windowed', id: 'w-notice', createdAt: at(1), expiresAt: '2026-12-30T00:00:00.000Z' });
+    rebuild(world);
+
+    const value = report(world, { now: new Date('2026-11-23T12:00:00Z') });
+    const windowed = bot(value, 'acme/tool', 'windowed');
+    expect(windowed.state).toBe('spend-paused');
+    expect(windowed.flags).toContain('spend-paused');
+    expect(windowed.flags).toContain('paused');
+    expect(windowed.flags).toContain('held');
+    const manual = bot(value, 'acme/tool', 'manual');
+    expect(manual.state).toBe('paused');
+    expect(manual.flags).toContain('paused');
+    expect(manual.flags).not.toContain('spend-paused');
+  });
+
+  it('keeps spend-paused after the notice expires', () => {
+    const world = statusWorld();
+    const checkout = statusCheckout(world, 'acme/tool');
+    writeRecord(world.stateRoot, { identity: 'acme/tool', botId: 'expired', runId: 'e1', dispatchedAt: at(1), repositoryPath: checkout, skilledTree: world.skilledTree });
+    setSwitch(world.stateRoot, 'acme/tool', 'expired', 'paused');
+    mkdirSync(identityStatePaths(world.stateRoot, 'acme/tool').spendWindows, { recursive: true });
+    writeFileSync(
+      join(identityStatePaths(world.stateRoot, 'acme/tool').spendWindows, 'expired.json'),
+      JSON.stringify({ schemaVersion: 1, pausedAt: at(2), itemId: null, floorAt: null }),
+    );
+    writeStatusItem(world.stateRoot, { identity: 'acme/tool', botId: 'expired', id: 'e-notice', createdAt: at(1), expiresAt: '2026-11-21T00:00:00.000Z' });
+    rebuild(world);
+    const row = bot(report(world, { now: new Date('2026-11-23T12:00:00Z') }), 'acme/tool', 'expired');
+    expect(row.state).toBe('spend-paused');
+    expect(row.flags).not.toContain('held');
+  });
+
   it('judges a checkout under a locked parent unreadable, never missing', () => {
     const parent = tempDir('bots-parent-');
     const checkout = join(parent, 'repo');

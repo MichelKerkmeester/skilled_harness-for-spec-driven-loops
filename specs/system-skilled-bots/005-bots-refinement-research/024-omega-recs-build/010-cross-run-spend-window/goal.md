@@ -8,17 +8,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/010-cross-run-spend-window"
-    last_updated_at: "2026-12-13T08:27:44Z"
-    last_updated_by: "scaffold"
-    recent_action: "Authored the durable directive"
-    next_safe_action: "Execute against the completion criteria"
+    last_updated_at: "2026-12-16T21:45:00Z"
+    last_updated_by: "deepseek-v4.1-flash"
+    recent_action: "Built and verified the phase; all criteria Met"
+    next_safe_action: "Review the diff and let the coordinator commit the phase"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "[SESSION-ID]"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -57,11 +57,11 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/spend-window.vitest.ts)` prints 0 failed.
-- [ ] A bot over a $1 window is paused with one notice, and a subscription-billed bot is never paused, each pinned by a passing case.
-- [ ] `bots resume` on a window-paused bot prints `no longer paused` and the next run under the cap is not paused, pinned by a passing case.
-- [ ] `npm --prefix .skilled/skills/system-skilled-bots/runtime run typecheck` exits 0.
-- [ ] Every row of `acceptance-criteria.md` reads `Met`.
+- [x] `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/spend-window.vitest.ts)` prints 0 failed.
+- [x] A bot over a $1 window is paused with one notice, and a subscription-billed bot is never paused, each pinned by a passing case.
+- [x] `bots resume` on a window-paused bot prints `no longer paused` and the next run under the cap is not paused, pinned by a passing case.
+- [x] `npm --prefix .skilled/skills/system-skilled-bots/runtime run typecheck` exits 0.
+- [x] Every row of `acceptance-criteria.md` reads `Met`.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -78,14 +78,17 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Phase planned | Done | Spec docs written 2026-12-13 |
-| Gate | Pending | gate-022-010: the credential gateway merge, recorded verified in the 022 loop state |
-| Baseline | Pending | Recorded by the first setup task before any edit |
-| Ledger read | Pending | The merged gateway read the window uses, named by the second setup task |
-| Build | Pending | Built in worktree `*-r024-010` |
+| Gate | Done | `grep -q -F '"item":"merge-010","area":null,"status":"verified"' specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/loop-state.jsonl` exits 0 |
+| Baseline | Done | Before any edit, the eight existing targeted files (definition, run-cost, status, cli-run, request-queue, routine-state, command-assets, cli-golden-output) printed `Test Files 8 passed (8)`, `Tests 310 passed (310)`, 0 failed, exit 0; typecheck exited 0. The whole suite was not run because the conductor brief forbids it |
+| Ledger read | Done | Merged `runtime/lib/gateway.ts` exposed only `readLedger(paths, key)` with no list of entries. Added one read export, `readGatewaySpend(stateRoot, identity, ownerOf?): Result<GatewaySpendEntry[]>`, returning `{ botId, requestId, runId, usd, at }` per ledger file with no write-path change |
+| Build | Done | Built in worktree `760-r024-010`: spend-window suite 16 passed, eight non-spend targeted files 317 passed, typecheck exit 0, validate strict `RESULT: PASSED` |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
 | Credential gateway spec at planning time | Its spec.md did not yet carry the coordinator's amendment text. The amendment is recorded in the parent decision record as D003. The builder confirms it in the merged code before T002 |
+| LOGIC-SYNC REQUIRED: merged gateway ledger shape | The merged 022/010 ledger is keyed by request id or run id and stores `key`, `spentUsd`, `runs`, `inflight`, `capped` and `updatedAt`; it stores no bot id and no per-entry time. Rather than invent a ledger field, `readGatewaySpend` derives `botId` and the dispatch time `at` from the run records that name the request or run, leaves an unattributable entry with `botId: null`, and never changes how the ledger is written. The window counts a gateway entry once for the matching bot by its request id |
+| Whole-suite baseline | T001 names the whole suite in tasks.md; the conductor brief forbids running it. The baseline recorded above is the eight targeted files that already existed before the change |
+| Gateway ledger time | The window keys on the owning run's `dispatch.dispatchedAt`, so a run dispatched before a resume floor never counts from its ledger settlement after it; an entry with no owning record falls back to `updatedAt` and stays unattributed |
 <!-- /ANCHOR:log -->

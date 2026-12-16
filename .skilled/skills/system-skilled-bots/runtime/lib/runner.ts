@@ -115,6 +115,7 @@ import { SEATBELT_NESTED, SEATBELT_UNAVAILABLE } from './seatbelt.js';
 import { createSecretMatcher, encodedSecretForms, unwrapEncodedRuns } from './secret-matcher.js';
 import { resolveSecret, secretEnvKey } from './secrets.js';
 import { loadSkillReferences, loadSkills, renderSkillsPrompt, resolveSkillPins } from './skills.js';
+import { evaluateSpendWindow } from './spend-window.js';
 import { HELD_SLOT_REASON, misfireDetail, recordScheduledFire } from './slot-accounting.js';
 import { createStuckJudge } from './stuck-judge.js';
 import {
@@ -3153,6 +3154,19 @@ async function runSeeded(
           : null),
       }),
     );
+    // A completed run spends too, so the rolling window is checked after the record lands, outside the failure-streak block.
+    const spendWindow = evaluateSpendWindow({
+      stateRoot: context.stateRoot,
+      identity: context.identity,
+      botId: input.botId,
+      budget: definition.budget,
+      expiryDays: context.config.needsYou.expiryDays,
+      runId,
+      now: new Date(),
+    });
+    if (spendWindow.ok && spendWindow.value.paused) {
+      writeGenerationStamp(context.stateRoot, context.identity);
+    }
     // The streak counts this run, so the rule is read after its record is written. A refused
     // evaluation leaves the bot running, which is the side a later failed run repairs.
     if (counted) {

@@ -36,7 +36,7 @@
       "tasks"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -44,7 +44,20 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
-      ".skilled/bin/bots.cjs"
+      ".skilled/skills/system-skilled-bots/runtime/lib/spend-window.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/run-cost.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/gateway.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/status.ts",
+      ".skilled/bin/bots.cjs",
+      ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+      ".skilled/skills/system-skilled-bots/runtime/tests/spend-window.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/definition.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/run-cost.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/status.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/cli-run.vitest.ts"
     ],
     "entities": [
       {
@@ -84,9 +97,87 @@
         "source": "derived"
       },
       {
+        "name": "spend-window.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/spend-window.ts",
+        "source": "derived"
+      },
+      {
+        "name": "definition.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts",
+        "source": "derived"
+      },
+      {
+        "name": "run-cost.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/run-cost.ts",
+        "source": "derived"
+      },
+      {
+        "name": "state-root.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts",
+        "source": "derived"
+      },
+      {
+        "name": "gateway.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/gateway.ts",
+        "source": "derived"
+      },
+      {
+        "name": "runner.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
+        "source": "derived"
+      },
+      {
+        "name": "status.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/status.ts",
+        "source": "derived"
+      },
+      {
         "name": "bots.cjs",
         "kind": "file",
         "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "USER-GUIDE.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+        "source": "derived"
+      },
+      {
+        "name": "spend-window.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/spend-window.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "definition.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/definition.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "run-cost.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/run-cost.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "status.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/status.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "cli-run.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/cli-run.vitest.ts",
         "source": "derived"
       },
       {
@@ -112,89 +203,11 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Problem Statement Bots",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Pattern Post",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Data Flow Run",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Current Role",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Checklist",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "Bots measures what each run cost, but nothing adds those figures up across runs",
     "created_at": "2026-12-13T08:27:42Z",
-    "last_save_at": "2026-12-13T08:48:35.553Z",
+    "last_save_at": "2026-12-16T21:04:37.263Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -205,13 +218,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:7e4fad9c6df34ae037165d6f0a4fba95e4294d1f833bbc5d3ec616641b7981cb",
+    "source_fingerprint": "sha256:835633e55def6d9e89469ce41346ef3883052616ca8b37337ebec29dcf66c6d8",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "76831719d42826ef7c9b327d2732a1b14d24b67c2512f170878fbb83c3096129",
+      "spec.md": "f8e2242427f617647cbbaa0eab4f066c22c6dc67c35f8594db306cb2de5c759f",
       "plan.md": "d0f6b46bf309c8f2f8e417f90d48b9efacd549fe207bf907b35348dd50fe535a",
-      "tasks.md": "22161d549e487dc9b6766f8bb389161cd88998c78090c5c607eed984d6383d39",
-      "implementation-summary.md": "ed1239bd9731addd04750c412e713ef5f6eed8f9928e1cd24b92eb43d0a0a17b"
+      "tasks.md": "cdd3a3bc8f7b27bd9c49f945225c05b123f75ffa749754167d4503de5c0bac6e",
+      "implementation-summary.md": "577af7f8766b8f5696d71412576cce82cceb598282564bb4e6b0d494a7ecaf8d"
     },
     "last_active_at": null
   }

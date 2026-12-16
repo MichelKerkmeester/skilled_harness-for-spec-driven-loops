@@ -27,13 +27,13 @@
 // two API-key names below are read from the vault.
 
 import { createHash, randomBytes } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer, request as httpRequest } from 'node:http';
 import { request as httpsRequest } from 'node:https';
 import { join } from 'node:path';
 
 import { buildEgressAllowlist, egressPaths, startEgressProxy } from './egress.js';
-import { COST_CAPPED, GATEWAY_UNAVAILABLE } from './run-record.js';
+import { COST_CAPPED, GATEWAY_UNAVAILABLE, readRunRecord } from './run-record.js';
 import { priceUsage, unpricedSource } from './run-cost.js';
 import { identityStatePaths, isSafeSegment, STATE_DIR_MODE, STATE_FILE_MODE } from './state-root.js';
 
@@ -408,6 +408,144 @@ export function readLedger(paths: GatewayPaths, key: string): SpendLedger {
   }
   // A ledger written before holds existed has none, and a hold table that does not read holds nothing.
   return { ...(raw as unknown as SpendLedger), inflight: isObject(raw.inflight) ? (raw.inflight as Record<string, InflightCall>) : {} };
+}
+
+/** The bot and dispatch instant a ledger entry belongs to, found from the run records that used it. */
+export interface GatewaySpendOwner {
+  botId: string;
+  at: string;
+}
+
+/** What one ledger key names, passed to a caller that resolves the ledger's bot and dispatch instant. */
+export interface GatewaySpendKey {
+  requestId: string | null;
+  runId: string | null;
+  runIds: readonly string[];
+}
+
+/** One request's or direct run's settled spend from the gateway ledger. */
+export interface GatewaySpendEntry {
+  /** The bot that dispatched the request or direct run; null when no run record names one. */
+  botId: string | null;
+  /** The queued request the ledger is keyed by; null for a direct or scheduled run. */
+  requestId: string | null;
+  /** The run the ledger is keyed by for a direct or scheduled run; null for a request ledger. */
+  runId: string | null;
+  /** The ledger's total settled spend in US dollars. */
+  usd: number;
+  /** The owning run's dispatch instant, or the ledger's last update instant when no run record names one. */
+  at: string;
+}
+
+/** The owner lookup readGatewaySpend builds from the identity's run records when no lookup is passed. */
+function defaultSpendOwnerLookup(stateRoot: string, identity: string): (key: GatewaySpendKey) => GatewaySpendOwner | null {
+  let byRun: Map<string, GatewaySpendOwner> | null = null;
+  let byRequest: Map<string, GatewaySpendOwner> | null = null;
+  const load = (): void => {
+    byRun = new Map();
+    byRequest = new Map();
+    const folder = identityStatePaths(stateRoot, identity).records;
+    let names: string[] = [];
+    try {
+      names = readdirSync(folder).filter((name) => name.endsWith('.json'));
+    } catch {
+      names = [];
+    }
+    for (const name of names) {
+      const runId = name.slice(0, -'.json'.length);
+      if (!isSafeSegment(runId)) continue;
+      const read = readRunRecord(stateRoot, identity, runId);
+      if (!read.ok) continue;
+      const { record } = read.value;
+      const owner: GatewaySpendOwner = { botId: record.identity.botId, at: record.dispatch.dispatchedAt };
+      byRun.set(record.identity.runId, owner);
+      const requestId = record.request.requestId;
+      if (requestId !== null) {
+        const previous = byRequest.get(requestId);
+        if (previous === undefined || Date.parse(owner.at) >= Date.parse(previous.at)) byRequest.set(requestId, owner);
+      }
+    }
+  };
+  return (key) => {
+    if (byRun === null || byRequest === null) load();
+    if (key.requestId !== null) {
+      const found = byRequest?.get(key.requestId);
+      if (found !== undefined) return found;
+      for (const runId of key.runIds) {
+        const byRunFound = byRun?.get(runId);
+        if (byRunFound !== undefined) return byRunFound;
+      }
+    }
+    if (key.runId !== null) return byRun?.get(key.runId) ?? null;
+    return null;
+  };
+}
+
+/**
+ * Read every settled ledger file of one identity's gateway, one entry per request or direct run.
+ * A missing spend folder is empty; a folder, file or ledger that cannot be read fails with
+ * `gateway-ledger-unreadable` rather than reading as zero. Writes nothing.
+ *
+ * @param stateRoot - The resolved user-level state root.
+ * @param identity - An `owner/name` identity.
+ * @param ownerOf - Resolves the bot and dispatch time of one ledger key; absent reads the identity's run records.
+ * @returns The entries sorted by ledger key, or `gateway-ledger-unreadable`.
+ */
+export function readGatewaySpend(
+  stateRoot: string,
+  identity: string,
+  ownerOf?: (key: GatewaySpendKey) => GatewaySpendOwner | null,
+): Result<GatewaySpendEntry[]> {
+  const paths = gatewayPaths(stateRoot, identity);
+  let names: string[];
+  try {
+    names = readdirSync(paths.spend).filter((name) => name.endsWith('.json')).sort();
+  } catch (error: unknown) {
+    const code = (error as NodeJS.ErrnoException | null)?.code;
+    if (code === 'ENOENT') return { ok: true, value: [] };
+    return { ok: false, reason: 'gateway-ledger-unreadable', detail: `spend folder: ${code ?? 'unknown error'}` };
+  }
+  const owners = ownerOf ?? defaultSpendOwnerLookup(stateRoot, identity);
+  const entries: GatewaySpendEntry[] = [];
+  for (const name of names) {
+    const key = name.slice(0, -'.json'.length);
+    let raw: unknown;
+    try {
+      raw = JSON.parse(readFileSync(join(paths.spend, name), 'utf8')) as unknown;
+    } catch (error: unknown) {
+      const code = (error as NodeJS.ErrnoException | null)?.code;
+      return { ok: false, reason: 'gateway-ledger-unreadable', detail: `${name}: ${code ?? 'not valid JSON'}` };
+    }
+    if (
+      !isObject(raw)
+      || typeof raw.spentUsd !== 'number'
+      || !Number.isFinite(raw.spentUsd)
+      || raw.spentUsd < 0
+      || typeof raw.updatedAt !== 'string'
+      || Number.isNaN(Date.parse(raw.updatedAt))
+    ) {
+      return { ok: false, reason: 'gateway-ledger-unreadable', detail: `${name}: damaged ledger` };
+    }
+    if (raw.key !== undefined && raw.key !== key) {
+      return { ok: false, reason: 'gateway-ledger-unreadable', detail: `${name}: ledger key mismatch` };
+    }
+    let requestId: string | null = null;
+    let runId: string | null = null;
+    if (key.startsWith('request-')) requestId = key.slice('request-'.length);
+    else if (key.startsWith('run-')) runId = key.slice('run-'.length);
+    else return { ok: false, reason: 'gateway-ledger-unreadable', detail: `${name}: unknown ledger key` };
+    if (requestId === '' || runId === '') return { ok: false, reason: 'gateway-ledger-unreadable', detail: `${name}: empty ledger key` };
+    const runIds = isObject(raw.runs) ? Object.keys(raw.runs) : [];
+    const owner = owners({ requestId, runId, runIds });
+    entries.push({
+      botId: owner?.botId ?? null,
+      requestId,
+      runId,
+      usd: raw.spentUsd,
+      at: owner?.at ?? raw.updatedAt,
+    });
+  }
+  return { ok: true, value: entries };
 }
 
 function writeLedger(paths: GatewayPaths, ledger: SpendLedger, now: Date): void {
