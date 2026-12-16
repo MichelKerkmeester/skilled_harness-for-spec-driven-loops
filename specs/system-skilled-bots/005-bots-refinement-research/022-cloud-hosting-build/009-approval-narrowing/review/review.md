@@ -114,3 +114,10 @@ The byte truncation itself is safe:
 
 Review status: changes-needed
 COUNTS p0=1 p1=2 p2=3
+
+## Current verdict (after review-7)
+
+Later rounds were reviewed in `review-2.md` to `review-7.md`. Review-7 found R6-001 and R6-002 fixed and no new finding; the runner-crash window between the spend and the child is accepted out of scope by the operator. The counts below supersede every earlier count in this file.
+
+Review status: clean
+COUNTS p0=0 p1=0 p2=0
