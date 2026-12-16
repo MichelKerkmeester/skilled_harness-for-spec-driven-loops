@@ -115,6 +115,63 @@ run_case 1 "toml_violation" "toml" "key = \"v\" # ADR-12 x"
 run_case 0 "toml_clean" "toml" "key = \"a # ADR-12\" # a normal comment"
 run_case 1 "sql_violation" "sql" "SELECT 1; -- ADR-12 x"
 run_case 0 "sql_clean" "sql" "SELECT '-- ADR-12'; -- a normal comment"
+# Swift uses double-quoted strings, triple-quoted and hash-raw strings, nested block
+# comments and interpolation that can hold its own nested quotes.
+run_case 1 "swift_line_violation" "swift" "// T123 stale task reference"
+run_case 0 "swift_clean_comment" "swift" "// Keeps the fixture stable."
+run_case 1 "swift_nested_block_after_inner_close" "swift" "/* outer /* inner */ T123 still inside */"
+run_case 1 "swift_nested_block_lines" "swift" $'/* outer\n/* inner */\nT123 still inside\n*/'
+run_case 0 "swift_raw_string" "swift" 'let s = #"// T123 not a comment"#'
+run_case 0 "swift_raw_hashed_string" "swift" 'let s = ##"a "# // T123"##'
+run_case 0 "swift_multiline_string" "swift" $'let note = """\n// T123 not a comment\n"""'
+run_case 0 "swift_raw_multiline_string" "swift" $'let note = #"""\n/* T123 not a comment */\n"""#'
+run_case 0 "swift_interpolation_quotes" "swift" $'let s = "value \\(name("// T123"))"\n// keeps the fixture stable'
+# Code resumes after a raw string, a multi-line string and a raw multi-line string, so a
+# real comment after each one is still read.
+run_case 1 "swift_comment_after_raw_string" "swift" 'let s = #"text"# // T123 stale' "swift_comment_after_raw_string.swift:1:" "[task ID reference]"
+run_case 1 "swift_comment_after_multiline_string" "swift" $'let note = """\nplain\n"""\n// T123 stale' "swift_comment_after_multiline_string.swift:4:" "[task ID reference]"
+run_case 1 "swift_comment_after_raw_multiline_string" "swift" $'let note = #"""\nplain\n"""#\n// T123 stale' "swift_comment_after_raw_multiline_string.swift:4:" "[task ID reference]"
+# Interpolation bodies are skipped with balanced parentheses and nested strings, so a
+# raw string holding a nested raw string and a comment-like tail stays text.
+run_case 0 "swift_raw_interpolation_false_positive" "swift" 'let a = #"see \#(b(#"x"#)) // ADR-12"#'
+# A nested triple quote inside a multi-line string interpolation opens and closes its own
+# string instead of closing the outer literal.
+run_case 0 "swift_multiline_interpolation_nested_triple" "swift" $'let note = """\n\\(name("""\n// T123 inside the inner literal\n"""))\n"""'
+# A single-line string can hold an interpolation with a nested multi-line literal that
+# spans lines, both plain and raw. The literal stays text and a later comment is read.
+run_case 0 "swift_nested_multiline_false_positive" "swift" $'let s = "\\(("""\n// T123\n"""))"'
+run_case 1 "swift_comment_after_nested_multiline" "swift" $'let s = "\\(("""\n// T123\n"""))"\n// T123 stale' "swift_comment_after_nested_multiline.swift:4:" "[task ID reference]"
+run_case 0 "swift_raw_nested_multiline_false_positive" "swift" $'let s = #"\\#(#"""\n// T123\n"""#)"#'
+run_case 1 "swift_comment_after_raw_nested_multiline" "swift" $'let s = #"\\#(#"""\n// T123\n"""#)"#\n// T123 stale' "swift_comment_after_raw_nested_multiline.swift:4:" "[task ID reference]"
+# An interpolation body is code, so comments inside single-line and multi-line
+# strings are reported for line and block comments.
+run_case 1 "swift_interp_single_block_comment" "swift" $'let x = 1\nlet s = "\\(x /* T123 */)"' "swift_interp_single_block_comment.swift:2:" "[task ID reference]"
+run_case 1 "swift_interp_multiline_line_comment" "swift" $'let s = """\n\\(x // T123\n)\n"""' "swift_interp_multiline_line_comment.swift:2:" "[task ID reference]"
+run_case 1 "swift_interp_multiline_block_comment" "swift" $'let s = """\n\\(1 /* T123\nstill inside */ + 2)\n"""' "swift_interp_multiline_block_comment.swift:2:" "[task ID reference]"
+# A block comment inside an interpolation skips any ) or quote in its body and reports
+# its text on every line it spans.
+run_case 1 "swift_interp_block_comment_delimiters" "swift" $'let s = "\\(1 /* ) " T123 */)"' "swift_interp_block_comment_delimiters.swift:1:" "[task ID reference]"
+run_case 1 "swift_interp_block_comment_spans_lines" "swift" $'let s = """\n\\(1 /* ) " keep going\nT123 still inside */ + 2)\n"""' "swift_interp_block_comment_spans_lines.swift:3:" "[task ID reference]"
+# A raw multi-line string interpolates with the matching hash count, so its text stays
+# text and a nested string in the interpolation keeps comment-like text unseen.
+run_case 0 "swift_raw_multiline_interpolation" "swift" $'let x = 1\nlet note = #"""\nvalue \\#(x) \\(not interpolation)\n"""#'
+run_case 0 "swift_multihash_raw_multiline_interpolation" "swift" $'let x = 1\nlet note = ##"""\nvalue \\##(name("// T123"))\n"""##'
+run_case 1 "swift_raw_multiline_interp_comment" "swift" $'let s = #"""\n\\#(1 /* T123 */)\n"""#' "swift_raw_multiline_interp_comment.swift:2:" "[task ID reference]"
+# Deeply nested interpolation nesting stays bounded without a recursion error.
+swift_deep_interp="let s = \""
+for ((i = 0; i < 80; i++)); do swift_deep_interp+='\("'; done
+swift_deep_interp+='x'
+for ((i = 0; i < 80; i++)); do swift_deep_interp+=')"'; done
+swift_deep_interp+='"'
+run_case 0 "swift_deep_nested_interpolation" "swift" "$swift_deep_interp"
+# Swift hashed regex literals are self-delimiting, so comment-like content inside stays
+# text while code after the literal is scanned again.
+run_case 0 "swift_regex_literal" "swift" 'let r = #/foo// T123/#'
+run_case 0 "swift_regex_block_like_content" "swift" 'let r = #/ /* T123 */ /#'
+run_case 0 "swift_regex_multihash" "swift" 'let r = ##/foo// T123/##'
+run_case 1 "swift_comment_after_regex" "swift" $'let r = #/foo// T123/#\n// T123 stale' "swift_comment_after_regex.swift:2:" "[task ID reference]"
+run_case 1 "swift_comment_after_multiline_regex" "swift" $'let r = #/\nfoo // T123\n/#\n// T123 stale' "swift_comment_after_multiline_regex.swift:4:" "[task ID reference]"
+run_case 1 "swift_division_not_regex" "swift" 'let r = 4 / 2 // T123 stale' "swift_division_not_regex.swift:1:" "[task ID reference]"
 
 # A URL is removed from the comment before the patterns run, so the rest of the line is still checked.
 run_case 1 "url_beside_spec_path" "js" "// see https://example.test/a and specs/042-foo/x.md"

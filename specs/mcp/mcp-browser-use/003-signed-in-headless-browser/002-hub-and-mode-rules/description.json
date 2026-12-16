@@ -1,0 +1,19 @@
+{
+  "specFolder": "mcp/mcp-browser-use/003-signed-in-headless-browser/002-hub-and-mode-rules",
+  "description": "Phase 2: hub-and-mode-rules",
+  "keywords": [
+    "phase",
+    "hub-and-mode-rules"
+  ],
+  "lastUpdated": "2026-12-16T11:29:58.612Z",
+  "specId": "002",
+  "folderSlug": "hub-and-mode-rules",
+  "parentChain": [
+    "mcp",
+    "mcp-browser-use",
+    "003-signed-in-headless-browser"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

@@ -259,7 +259,7 @@ Two opt-in flags let a loop reach further. `--depth-mode=expansive` keeps a fron
 
 A loop can also spread across several AI CLIs at once. Each executor runs its own lineage, and for a review the strictest verdict wins the merge. A pool caps how many lineages run at once. A stall watchdog stops a lineage that stops making progress. The [Deep Loop README](.skilled/skills/system-deep-loop/README.md) describes all three modes and the shared runtime.
 
-Research and review also share a behavior benchmark that scores a live run on a review, research or loop fixture. It runs eight executor legs, including three DeepSeek V4.1 Flash routes: `opencode-go-flash`, `vibe-flash` and `pi-opencode-go-flash`. `--effort max|high` sets the Flash reasoning effort, default `max`, and every result records its command start: `prompt`, `prompt-slash` on Claude Code or `inline-command-body` elsewhere.
+Research and review also share a behavior benchmark that scores a live run on a review, research or loop fixture. It runs eight executor legs, including three DeepSeek V4.1 Flash routes: `opencode-go-flash`, `vibe-flash` and `pi-opencode-go-flash`. `--effort max|high` sets the reasoning effort for `opencode-go-flash` and `pi-opencode-go-flash`, default `max`, while `vibe-flash` stays max-only, and every result records its command start: `prompt`, `prompt-slash` on Claude Code or `inline-command-body` elsewhere.
 
 A keyed benchmark run stages its sealed answer keys out of the checkout into a runner-private vault and restores them after scoring. A run that writes outside its fixture and output folder is voided as an isolation violation, its stray paths move to `--out-dir/quarantine/`, and changed files are restored. Setting `BEHAVIOR_BENCH_PRIVATE_DIR` to an absolute path outside the repository keeps an unredacted transcript and raw stdout copy of a voided run there for diagnosis.
 
@@ -287,7 +287,7 @@ Fourteen skills ship with Skilled. Gate 2 loads one when the advisor matches it 
 
 ### Parent Hubs
 
-**[sk-code](.skilled/skills/sk-code/README.md)** writes, reviews and verifies code in the stack you are in. Its five modes are quality, for the checks after implementation, and review, for findings-first code review. CI covers GitHub Actions workflows and frontend covers CSS, HTML and browser work. The skilled mode holds the standards for this repository's own TypeScript, Python, shell, Rust and config code, Rust CLIs and terminal apps included.
+**[sk-code](.skilled/skills/sk-code/README.md)** writes, reviews and verifies code in the stack you are in. Its quality mode checks Swift comments. Its five modes are quality, for the checks after implementation, and review, for findings-first code review. CI covers GitHub Actions workflows and frontend covers CSS, HTML and browser work. The skilled mode holds the standards for this repository's own TypeScript, Python, shell, Rust and config code, Rust CLIs and terminal apps included.
 
 **[sk-doc](.skilled/skills/sk-doc/README.md)** authors documentation and components. Its fifteen modes create skills, parent hubs, READMEs, agents, commands, feature catalogs, manual testing playbooks, benchmarks, changelogs, diffs, frontmatter, repo rules and goals. Two more run quality control and apply the human voice rules.
 
@@ -299,7 +299,7 @@ Fourteen skills ship with Skilled. Gate 2 loads one when the advisor matches it 
 
 **[mcp-tooling](.skilled/skills/mcp-tooling/README.md)** bridges outside tools through Code Mode. Three of its six modes cover ClickUp, Notion and Obsidian. The other three are read-only design sources: Figma, Refero and Mobbin.
 
-**[mcp-browser-use](.skilled/skills/mcp-browser-use/README.md)** routes browser work to three modes, tried in this order. Aside comes first, for agent tasks, deterministic signed-in proof, page reads with console and network capture, session control and read-only memory and history. Bladebro covers stealth and agentic browsing. Chrome DevTools keeps the Chrome-only work: raw CDP, Lighthouse, performance traces, HAR export and the user's own Chrome.
+**[mcp-browser-use](.skilled/skills/mcp-browser-use/README.md)** routes browser work to three modes, tried in this order. Aside comes first, for agent tasks, deterministic signed-in proof, page reads with console and network capture, session control and read-only memory and history. Bladebro covers stealth and agentic browsing. Chrome DevTools keeps the Chrome-only work: raw CDP, Lighthouse, performance traces, HAR export and the user's own Chrome. Signed-in work that must leave the user's screens alone runs in a headless browser that a shared script starts, from a copy of the Aside profile or a Chrome agent profile.
 
 **[system-skilled-bots](.skilled/skills/system-skilled-bots/README.md)** runs file-defined headless bots through four modes. `skilled-bot-creation` writes a bot's `BOT.md`, and `skilled-bot-execution` runs a bot, queues a run or answers its needs-you question. `skilled-bot-scheduling` installs or pauses its launchd schedule, or its systemd user units on Linux, and `skilled-bot-status` shows bot status and the needs-you inbox. The `bots` CLI also opens a terminal screen with `bots ui` and reports what every bot is doing with `bots activity`, grouped as needs you, working, scheduled, done, stopped, failed or recurring. Every run's prompt names the directory it works in, the branch that directory is on and the run folder. A status row adds `branch <name>` and `worktree <path>` when the last run recorded them. It keeps routines, shared and per-bot memory, a secret vault and per-bot apps. A bot's `skills` field loads a named `SKILL.md` into its prompt whole. A finished run can become a skill proposal, `bots chat` keeps a conversation per bot, and `bots channel` links a chat on Telegram, Slack, Signal or WhatsApp.
 
@@ -638,7 +638,7 @@ Eighteen doctor commands check and repair the setup, one area each. Seventeen be
 | `/doctor:agents-md` | Checks your root AGENTS.md against the shipped template, then embeds or restores it |
 | `/doctor:runtime-mirrors` | Checks that each runtime folder still matches the shared source |
 | `/doctor:env` | Shows every setting and where it is set, then saves a change after your yes |
-| `/doctor:mcp` | Installs, registers or debugs Code Mode |
+| `/doctor:mcp` | Installs, registers or debugs Code Mode, with an optional Peekaboo check |
 | `/doctor:git` | Checks the git hooks and sk-git settings, switches gates and edits the commit rules |
 | `/doctor:ci` | Lists the GitHub Actions workflows, scaffolds one or toggles a CI switch |
 | `/doctor:speckit` | Checks the trigger index, its lookup and the ripgrep recipes |
@@ -654,9 +654,9 @@ Eighteen doctor commands check and repair the setup, one area each. Seventeen be
 
 Code Mode lets the agent call external tools, such as Figma, GitHub, Chrome DevTools, ClickUp and Webflow, through one TypeScript interface. Tool definitions load when a call needs them, not up front, so they cost no context until then.
 
-Code Mode is the only MCP server Skilled registers. Its seven tools find tools, describe one, list them all, run a chain of calls, add or remove a provider and name the keys a tool needs. A provider config file declares 14 external providers. Their keys live in a dotenv file that only Code Mode reads.
+Code Mode is the only MCP server Skilled registers. Its seven tools find tools, describe one, list them all, run a chain of calls, add or remove a provider and name the keys a tool needs. A provider config file declares 16 external providers, among them Peekaboo for macOS screen automation and `chrome_devtools_headless` for the signed-in headless browser. Their keys live in a dotenv file that only Code Mode reads.
 
-`/doctor:mcp install` builds Code Mode and registers it in five project config files for four runtimes: OpenCode, Claude Code (two files), Codex and Pi. Each write waits for its own approval. Mistral Vibe has no Code Mode registration. `/doctor:mcp debug` reports PASS, WARN or FAIL per check, and its fix mode adds guided repair.
+`/doctor:mcp install` builds Code Mode and registers it in five project config files for four runtimes: OpenCode, Claude Code (two files), Codex and Pi. Each write waits for its own approval. Mistral Vibe has no Code Mode registration. `/doctor:mcp debug` reports PASS, WARN, FAIL or SKIP per check, including an optional Peekaboo check that reads SKIP when the manual is not registered, and its fix mode adds guided repair.
 
 A call runs TypeScript against the registered tools, and one chain can call several tools in a single round trip. The [Code Mode README](.skilled/skills/mcp-code-mode/README.md) shows example calls and how each tool is named.
 

@@ -1,0 +1,34 @@
+TASK: correct test values in ONE file: .opencode/plugins/tests/session-handover.test.cjs
+Do not read any other file. Do not change anything else. There are two literal replacements.
+
+WHY: the nudge step is 0.05, so after a first nudge at 80% or more the second level starts at 85%. A test of one nudge must keep every later usage below 85.
+
+REPLACEMENT 1. Find this exact text:
+
+  const first = await idleWithUsage(hooks, sessionID, 'assistant-last-step', 85);
+  const beforeDelivery = await idleWithUsage(hooks, sessionID, 'assistant-last-step', 85);
+  await transform(hooks, sessionID);
+  const afterDelivery = await idleWithUsage(hooks, sessionID, 'assistant-continued-step', 86);
+
+Replace it with:
+
+  const first = await idleWithUsage(hooks, sessionID, 'assistant-last-step', 80);
+  const beforeDelivery = await idleWithUsage(hooks, sessionID, 'assistant-last-step', 80);
+  await transform(hooks, sessionID);
+  const afterDelivery = await idleWithUsage(hooks, sessionID, 'assistant-continued-step', 81);
+
+REPLACEMENT 2. Find this exact text:
+
+  const delivered = await transformWithUsage(hooks, sessionID, 'assistant-step-1', 85);
+  const first = await idleWithUsage(hooks, sessionID, 'assistant-step-2', 86);
+  const second = await idleWithUsage(hooks, sessionID, 'assistant-step-3', 87);
+
+Replace it with:
+
+  const delivered = await transformWithUsage(hooks, sessionID, 'assistant-step-1', 80);
+  const first = await idleWithUsage(hooks, sessionID, 'assistant-step-2', 81);
+  const second = await idleWithUsage(hooks, sessionID, 'assistant-step-3', 82);
+
+VERIFY: run from the repository root, WITHOUT the AI_SESSION_CHILD variable, and report the last lines and exit status:
+  env -u AI_SESSION_CHILD node --test .opencode/plugins/tests/session-handover.test.cjs 2>&1 | tail -8
+Expected: "pass 91" and "fail 0".

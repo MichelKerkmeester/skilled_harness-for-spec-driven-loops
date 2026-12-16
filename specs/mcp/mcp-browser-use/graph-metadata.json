@@ -5,7 +5,8 @@
   "parent_id": "mcp",
   "children_ids": [
     "mcp/mcp-browser-use/001-mcp-browser-use-hub",
-    "mcp/mcp-browser-use/002-aside-2-0-alignment"
+    "mcp/mcp-browser-use/002-aside-2-0-alignment",
+    "mcp/mcp-browser-use/003-signed-in-headless-browser"
   ],
   "manual": {
     "depends_on": [],

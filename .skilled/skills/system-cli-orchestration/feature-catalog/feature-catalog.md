@@ -120,11 +120,11 @@ See [`opencode-version-dispatch/opencode-version-dispatch.md`](opencode-version-
 
 #### Description
 
-`cli-mistral-vibe` is the fifth workflow mode. It composes and checks a one-task `vibe -p` print-mode dispatch over a closed two-alias DeepSeek V4.1 Flash roster, and it remains experimental. Print mode is pinned on vibe 3.2.1 from captures in this repository; both roster rows are hand-written, `allowed_models` closes the roster by model name, and ACP (`vibe-acp`) is deferred.
+`cli-mistral-vibe` is the fifth workflow mode. It composes and checks a one-task `vibe -p` print-mode dispatch over a closed single-alias DeepSeek V4.1 Flash roster, and it remains experimental. Print mode is pinned on vibe 3.2.1 from captures in this repository; the roster row is hand-written, `allowed_models` closes the roster by model name, and ACP (`vibe-acp`) is deferred.
 
 #### Current Reality
 
-The mode routes on Vibe vocabulary only: `mistral vibe`, `vibe -p`, `vibe print mode` and `delegate to vibe`. The bare word "vibe" stays ordinary design language and selects nothing. A dispatch runs from a scratch cwd with a disposable `VIBE_HOME`, names one of `deepseek-flash` and `deepseek-flash-1214`, and counts as complete only when `export.json` records `exit_code` 0 and `outcome` `finished`. The shared dispatch inspector classifies a Vibe print run as `direct cli-mistral-vibe`, and the rule engine judges it against the packet's seven hard rules before it spawns.
+The mode routes on Vibe vocabulary only: `mistral vibe`, `vibe -p`, `vibe print mode` and `delegate to vibe`. The bare word "vibe" stays ordinary design language and selects nothing. A dispatch runs from a scratch cwd with a disposable `VIBE_HOME`, names the roster alias `deepseek-flash`, and counts as complete only when `export.json` records `exit_code` 0 and `outcome` `finished`. The shared dispatch inspector classifies a Vibe print run as `direct cli-mistral-vibe`, and the rule engine judges it against the packet's seven hard rules before it spawns.
 
 #### Source Files
 

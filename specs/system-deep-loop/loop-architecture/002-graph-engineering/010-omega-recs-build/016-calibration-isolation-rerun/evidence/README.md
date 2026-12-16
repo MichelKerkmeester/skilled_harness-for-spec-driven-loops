@@ -129,7 +129,7 @@ The nine current cells are strictly sequential when ordered by `startedAt`: `RVO
 
 ## 3. SUPERSEDED ATTEMPTS (HISTORY)
 
-Earlier attempts stay in the `superseded-run-N` folders beside the current cells and are not part of the nine current cells. Every superseded result file is listed below with the reason it was superseded. A superseded result is never counted as a current cell; the `LPO-001` `vibe-flash` transcript in `superseded-run-2` has no result JSON and is not a cell.
+Earlier attempts stay in the `superseded-run-N` folders beside the current cells and are not part of the nine current cells. Every superseded result file is listed below with the reason it was superseded. A superseded result is never counted as a current cell; the `LPO-001` `vibe-flash` transcript in `superseded-run-2` has no result JSON and is not a cell. Literal outcome-key paths in the superseded-run result JSONs and transcripts under this folder were redacted after the fact to the benchmark runner's `[redacted]` marker, with every file and every other byte kept.
 
 | Attempt file | Scenario / leg | Started (UTC) | Ended (UTC) | Exit | Outcome status / reason | Metrics / classification / isolation | Why superseded |
 |--------------|----------------|---------------|-------------|------|-------------------------|--------------------------------------|----------------|

@@ -1,7 +1,7 @@
 ---
 title: "mcp-bladebro: Manual Testing Playbook"
 description: "Operator playbook for the mcp-bladebro mode: install and pin checks, the MCP and Code Mode lane, the agent-browser probe, the real-browser probe and teardown, following the 14-step macOS plan."
-version: 1.1.0.0
+version: 1.1.1.0
 ---
 
 # mcp-bladebro: Manual Testing Playbook
@@ -17,7 +17,7 @@ This playbook holds the manual validation contract for the `mcp-bladebro` mode o
 
 ## 1. OVERVIEW
 
-The playbook holds 15 scenarios across 5 categories. Plan steps 1 to 5 cover preflight, install, the digest pin and the health check. Step 6 covers the MCP and Code Mode lane. Steps 7 to 10 are the agent-browser probe and steps 11 to 13 the real-browser probe, with BB-015 as the attach-mode alternative to step 13. Step 14 is teardown, split into the lane reset and the uninstall that waits for operator approval.
+The playbook holds 16 scenarios across 5 categories. Plan steps 1 to 5 cover preflight, install, the digest pin and the health check. Step 6 covers the MCP and Code Mode lane. Steps 7 to 10 are the agent-browser probe and steps 11 to 13 the real-browser probe, with BB-015 as the attach-mode alternative to step 13 and BB-016 as the no-window clone run. Step 14 is teardown, split into the lane reset and the uninstall that waits for operator approval.
 
 ### Realistic Test Model
 
@@ -34,7 +34,7 @@ The playbook holds 15 scenarios across 5 categories. Plan steps 1 to 5 cover pre
 - The operator has said yes to the install and its rollback before scenario BB-002 runs.
 - Node 14 or later and a Chromium-family browser are present.
 - Every page action targets `https://example.com`. No sign-in, no form submit and no other site.
-- The real-browser scenarios BB-010 to BB-012 and BB-015 run only after the operator picks the browser and profile and confirms the target site. `profile` mode is never used on a live branded Chrome 136 or later.
+- The real-browser scenarios BB-010 to BB-012, BB-015 and BB-016 run only after the operator picks the browser and profile and confirms the target site. `profile` mode is never used on a live branded Chrome 136 or later.
 
 ---
 
@@ -73,7 +73,7 @@ A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and r
 - Wave 1, in order: BB-001 to BB-004. Each step gates the next.
 - Wave 2: BB-005, the MCP and Code Mode lane.
 - Wave 3, one browser at a time: BB-006 to BB-009 on the isolated agent browser.
-- Wave 4, after the operator gates: BB-010 to BB-012 on the real-browser lane, then BB-015 by attaching to the running browser.
+- Wave 4, after the operator gates: BB-010 to BB-012 on the real-browser lane, then BB-015 by attaching to the running browser and BB-016 on the clone lane with `rb visible off`.
 - Wave 5: BB-013, then BB-014 once the operator approves the uninstall.
 
 ---
@@ -269,6 +269,19 @@ Expected signals: the debug port answers with a browser version, each read retur
 #### Test Execution
 > **Feature File:** [BB-015](real-browser/attach-mode-reads.md)
 
+### BB-016 | No-window clone run
+
+#### Description
+Run the clone lane with `rb visible off`, read the confirmed signed-in site with no window on any screen, then put the lane back.
+
+#### Scenario Contract
+Prompt summary: Run Bladebro's clone lane with no window, read the site I confirmed, then reset the lane.
+
+Expected signals: `rb visible off` and `rb on` exit 0, the read returns `ok: true` with a signed-in page, no window appears on any screen, and `rb visible on`, `rb off` and `rb forget` exit 0
+
+#### Test Execution
+> **Feature File:** [BB-016](real-browser/no-window-clone-run.md)
+
 ---
 
 ## 11. TEARDOWN
@@ -322,6 +335,7 @@ Each scenario maps to the feature-catalog entry that describes the behavior it v
 | BB-011 | Real-browser lane on in clone mode | Real Browser | [BB-011](real-browser/lane-on-clone.md) | [Clone mode](../feature-catalog/real-browser/clone-mode.md) |
 | BB-012 | Reads and actions in the real-browser lane | Real Browser | [BB-012](real-browser/real-mode-reads.md) | [Clone mode](../feature-catalog/real-browser/clone-mode.md) |
 | BB-015 | Reads by attaching to a running browser | Real Browser | [BB-015](real-browser/attach-mode-reads.md) | [Attach mode](../feature-catalog/real-browser/attach-mode.md) |
+| BB-016 | No-window clone run | Real Browser | [BB-016](real-browser/no-window-clone-run.md) | [Clone mode](../feature-catalog/real-browser/clone-mode.md) |
 | BB-013 | Lane off, clone wiped and daemon stopped | Teardown | [BB-013](teardown/lane-off-and-stop.md) | [Teardown and rollback](../feature-catalog/install-and-health/teardown-and-rollback.md) |
 | BB-014 | Uninstall and data root removal | Teardown | [BB-014](teardown/uninstall-and-data-root.md) | [Teardown and rollback](../feature-catalog/install-and-health/teardown-and-rollback.md) |
 

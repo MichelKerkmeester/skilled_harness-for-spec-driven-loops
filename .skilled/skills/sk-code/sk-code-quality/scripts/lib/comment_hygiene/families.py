@@ -92,6 +92,13 @@ def load_table(path: str) -> Dict[str, Any]:
             "block_scalars": bool(spec.get("blockScalars", False)),
             "char_literals": bool(spec.get("charLiterals", False)),
             "leading_star": bool(spec.get("leadingStarComment", False)),
+            # Nested block comments carry their open depth across lines instead of ending at
+            # the first closer.
+            "nested_block_comments": bool(spec.get("nestedBlockComments", False)),
+            # Raw strings close only at their own hash count, and a backslash is text inside them.
+            "raw_strings": bool(spec.get("rawStrings", False)),
+            # An interpolation inside a quote opens code where nested quotes are strings.
+            "string_interpolation": bool(spec.get("stringInterpolation", False)),
         }
 
     by_extension = {}

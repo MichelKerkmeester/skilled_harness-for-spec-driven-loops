@@ -158,7 +158,27 @@
     "visit this url",
     "fill out the form on",
     "fill in the form on",
-    "check the form on"
+    "check the form on",
+    "chrome devtools headless",
+    "headless chrome",
+    "headless chrome profile",
+    "chrome agent profile",
+    "headless signed-in",
+    "signed-in headless",
+    "headless signed in",
+    "signed in headless",
+    "browser with no window",
+    "no-window browser",
+    "without a browser window",
+    "headless aside",
+    "aside headless",
+    "rb visible off",
+    "bladebro headless",
+    "bladebro no window",
+    "bladebro without a window",
+    "chrome_devtools_headless",
+    "no visible window",
+    "headless-profile"
   ],
   "derived": {
     "trigger_phrases": [
@@ -177,7 +197,10 @@
       "stealth browser",
       "bladebro rb",
       "aside exec",
-      "aside session resume"
+      "aside session resume",
+      "chrome_devtools_headless",
+      "no visible window",
+      "headless-profile"
     ],
     "key_topics": [
       "mcp-browser-use",
@@ -360,6 +383,23 @@
     "visit this url",
     "fill out the form on",
     "fill in the form on",
-    "check the form on"
+    "check the form on",
+    "chrome devtools headless",
+    "headless chrome",
+    "headless chrome profile",
+    "chrome agent profile",
+    "headless signed-in",
+    "signed-in headless",
+    "headless signed in",
+    "signed in headless",
+    "browser with no window",
+    "no-window browser",
+    "without a browser window",
+    "headless aside",
+    "aside headless",
+    "rb visible off",
+    "bladebro headless",
+    "bladebro no window",
+    "bladebro without a window"
   ]
 }

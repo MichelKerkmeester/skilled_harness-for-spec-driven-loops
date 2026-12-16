@@ -22,8 +22,11 @@ from .constructs import (
     CHAR_LITERAL,
     HEREDOC_OPENER,
     _arithmetic_scan,
+    _hashed_regex_opener,
     _heredoc_closes,
+    _raw_string_opener,
     _regex_opens,
+    _skip_raw_literal,
     _skip_regex,
     _skip_string,
     _yaml_block_base,
@@ -59,14 +62,18 @@ class ScanState:
     """What one line leaves open for the next.
 
     contexts holds the constructs that run past the end of a line, the innermost last. A
-    frame is ("block",) inside a block comment, ("string", closer, is_comment, templated)
-    inside a string that spans lines, ("code", depth) inside a template literal's
-    interpolation, whose brace depth counts from 1, or ("arith", depth) inside an arithmetic
-    construct, whose paren depth does. scalar_base is the column a YAML block scalar's text
-    must be deeper than, and heredocs holds the words of the bodies still open. The rest
-    serve the families that read string statements: the open bracket depth, the code of the
-    unfinished logical line, what that line holds so far, and the text of its literals,
-    which stays here until the logical line ends.
+    frame is ("block", depth) inside a block comment, ("string", closer, is_comment,
+    templated, raw_hashes) inside a string that spans lines or a Swift single-line string
+    whose interpolation spans lines, ("swift_interp", depth) inside a Swift string
+    interpolation, whose paren depth counts from 1, ("swift_skip_block", depth) inside a
+    block comment inside one, ("swift_regex", hashes) inside a Swift hashed regex literal,
+    ("code", depth) inside a template literal's interpolation, whose brace depth counts
+    from 1, or ("arith", depth) inside an arithmetic construct, whose paren depth does.
+    scalar_base is the column a YAML block scalar's text must be deeper than, and heredocs
+    holds the words of the bodies still open. The rest serve the families that read string
+    statements: the open bracket depth, the code of the unfinished logical line, what that
+    line holds so far, and the text of its literals, which stays here until the logical
+    line ends.
     """
 
     def __init__(self) -> None:
@@ -155,18 +162,70 @@ def _end_logical_line(state: ScanState) -> List[str]:
 # 5. LINE SCANNING
 # ───────────────────────────────────────────────────────────────
 
-def _find_closer(line: str, start: int, closer: str, escapes: bool, opener: Optional[str] = None) -> int:
+def _find_string_event(line: str, start: int, closer: str, escapes: bool,
+                       raw_hashes: int, interpolates: bool) -> Tuple[str, int]:
+    """Return the next closer or interpolation opener in a string that spans lines.
+
+    A raw family matches only the quote followed by its own hash count. A family with
+    escapes skips an escaped character before comparing the closer. An interpolation
+    opener returns the index just past its ( so the caller can scan the body as code,
+    and a closer returns its quote index. The result is ("none", -1) when neither
+    appears on this line.
+    """
+    index = start
+    if raw_hashes:
+        hashes = "#" * raw_hashes
+        opener = "\\" + hashes + "(" if interpolates else ""
+        while index < len(line):
+            if interpolates and line.startswith(opener, index):
+                return "interp", index + len(opener)
+            if line.startswith(closer, index):
+                after = index + len(closer)
+                if line.startswith(hashes, after):
+                    end = after + raw_hashes
+                    if end >= len(line) or line[end] != "#":
+                        return "close", index
+            index += 1
+        return "none", -1
+    while index < len(line):
+        if escapes and line[index] == "\\":
+            if interpolates and line[index + 1:index + 2] == "(":
+                return "interp", index + 2
+            index += 2
+            continue
+        if interpolates and not escapes and line.startswith("\\(", index):
+            return "interp", index + 2
+        if line.startswith(closer, index):
+            return "close", index
+        index += 1
+    return "none", -1
+
+
+def _find_closer(line: str, start: int, closer: str, escapes: bool,
+                  opener: Optional[str] = None, raw_hashes: int = 0) -> int:
     """Return the index where the string's text ends, or -1 when it runs past this line.
 
     A backslash before a candidate escapes it only in the families whose language reads
-    escapes in a string that spans lines, so a Go raw string ends at its first backtick. An
-    opener ends the text too, a template literal's interpolation, and the caller tells the
-    two apart by reading the token at the index returned. Whichever comes first ends the
-    text, and reading on past an escaped candidate leaves it as text.
+    escapes in a string that spans lines, so a Go raw string ends at its first backtick. A
+    raw family closes only at the quote followed by its own hash count. An opener ends the
+    text too, a template literal's interpolation, and the caller tells the two apart by
+    reading the token at the index returned. Whichever comes first ends the text, and
+    reading on past an escaped candidate leaves it as text.
     """
     index = start
     while True:
-        close = line.find(closer, index)
+        if raw_hashes:
+            hashes = "#" * raw_hashes
+            close = line.find(closer, index)
+            while close >= 0:
+                after = close + len(closer)
+                if line.startswith(hashes, after):
+                    end = after + raw_hashes
+                    if end >= len(line) or line[end] != "#":
+                        break
+                close = line.find(closer, close + 1)
+        else:
+            close = line.find(closer, index)
         if opener:
             opened = line.find(opener, index)
             if 0 <= opened and (close < 0 or opened < close):
@@ -230,6 +289,32 @@ def _skip_arithmetic(line: str, index: int, family: Dict[str, Any], state: ScanS
     return end
 
 
+def _block_comment_end(
+    line: str, index: int, opener: str, closer: str, depth: int, nested: bool
+) -> Tuple[int, int]:
+    """Return the index past the closer that ends the comment and the depth left open.
+
+    The depth counts openers still unmatched, so a nested family keeps the text after an
+    inner closer inside the outer comment. A scan that reaches the line end returns the
+    line length and the depth still open, which the next line carries.
+    """
+    while index < len(line):
+        close = line.find(closer, index)
+        if nested:
+            opened = line.find(opener, index)
+            if 0 <= opened and (close < 0 or opened < close):
+                depth += 1
+                index = opened + len(opener)
+                continue
+        if close < 0:
+            return len(line), depth
+        depth -= 1
+        index = close + len(closer)
+        if depth == 0:
+            return index, 0
+    return index, depth
+
+
 def _scan_line(line: str, family: Dict[str, Any], state: ScanState) -> List[str]:
     """Split one line into comment segments, updating state in place.
 
@@ -245,7 +330,17 @@ def _scan_line(line: str, family: Dict[str, Any], state: ScanState) -> List[str]
         context = state.open
         # A block comment and a string that spans lines take the text up to where each ends,
         # while an interpolation holds code, which the tail of this loop reads as code.
-        if context is not None and context[0] != "code":
+        if context is not None and context[0] not in ("code", "swift_interp"):
+            if context[0] == "swift_regex":
+                # A hashed regex literal is text until its own closer, so comment-like
+                # content inside it never reaches the rule patterns.
+                closer = "/" + "#" * context[1]
+                close = line.find(closer, index)
+                if close < 0:
+                    return segments
+                state.leave()
+                index = close + len(closer)
+                continue
             if context[0] == "arith":
                 # Arithmetic that ran past the line end is still arithmetic, so a shift here
                 # opens no heredoc and the scan resumes after the )) that closes it.
@@ -256,22 +351,38 @@ def _scan_line(line: str, family: Dict[str, Any], state: ScanState) -> List[str]
                 state.leave()
                 index = close
                 continue
-            if context[0] == "block":
-                close = line.find(block[1], index)
-                if close < 0:
-                    segments.append(line[index:])
+            if context[0] in ("block", "swift_skip_block"):
+                depth = context[1] if len(context) > 1 else 1
+                end, remaining = _block_comment_end(
+                    line, index, block[0], block[1], depth,
+                    family.get("nested_block_comments", False))
+                segments.append(line[index:end])
+                if remaining:
+                    state.set_depth(remaining)
                     return segments
-                segments.append(line[index:close + len(block[1])])
-                index = close + len(block[1])
+                index = end
                 state.leave()
                 continue
-            _, closer, is_comment, templated = context
-            close = _find_closer(line, index, closer, family["multiline_escapes"],
-                                 INTERPOLATION_OPENER if templated else None)
-            if close < 0:
-                if is_comment:
-                    segments.append(line[index:])
-                return segments
+            _, closer, is_comment, templated, raw_hashes = context
+            escapes = family["multiline_escapes"] and not raw_hashes
+            if family.get("string_interpolation", False) and not templated:
+                event, close = _find_string_event(
+                    line, index, closer, escapes, raw_hashes, True)
+                if event == "interp":
+                    state.enter(("swift_interp", 1))
+                    index = close
+                    continue
+                if event == "none":
+                    if is_comment:
+                        segments.append(line[index:])
+                    return segments
+            else:
+                close = _find_closer(line, index, closer, escapes,
+                                     INTERPOLATION_OPENER if templated else None, raw_hashes)
+                if close < 0:
+                    if is_comment:
+                        segments.append(line[index:])
+                    return segments
             if is_comment:
                 segments.append(line[index:close])
             if templated and line.startswith(INTERPOLATION_OPENER, close):
@@ -280,11 +391,33 @@ def _scan_line(line: str, family: Dict[str, Any], state: ScanState) -> List[str]
                 state.enter(("code", 1))
                 index = close + len(INTERPOLATION_OPENER)
                 continue
-            index = close + len(closer)
+            index = close + len(closer) + raw_hashes
             state.leave()
             continue
 
         char = line[index]
+        # Swift extended regex literals share the hash prefix of raw strings. Only the
+        # hashed form is self-delimiting here, because a bare slash after an expression
+        # is a division and one line cannot safely tell the two apart.
+        if family.get("raw_strings", False) and char == "#":
+            regex_hashes = _hashed_regex_opener(line, index)
+            if regex_hashes:
+                state.enter(("swift_regex", regex_hashes))
+                index += regex_hashes + 1
+                continue
+        # A raw string opener carries its hashes before the quote, so it is read before the
+        # plain quote tokens. Only a matching hash run after the quote closes it. A family
+        # whose interpolation is code keeps the literal in a frame until its interpolation
+        # closes, so a nested literal can span lines.
+        raw = _raw_string_opener(line, index) if family.get("raw_strings", False) else None
+        if raw is not None:
+            hashes, delimiter = raw
+            if delimiter == '"""' or family.get("string_interpolation", False):
+                state.enter(("string", delimiter, False, False, hashes))
+                index += hashes + len(delimiter)
+            else:
+                index = _skip_raw_literal(line, index, hashes, delimiter, family)
+            continue
         # A triple quote or a backtick opens a string that spans lines, and its body holds data
         # unless it opens a bare string statement.
         token = next((t for t in family["multiline"] if line.startswith(t, index)), None)
@@ -293,7 +426,7 @@ def _scan_line(line: str, family: Dict[str, Any], state: ScanState) -> List[str]
             if tracks_statements:
                 state.line_kind = "strings" if is_comment else "code"
             templated = family["template_interpolation"] and token == TEMPLATE_DELIMITER
-            state.enter(("string", token, is_comment, templated))
+            state.enter(("string", token, is_comment, templated, 0))
             index += len(token)
             continue
         if family["char_literals"] and char == "'":
@@ -301,6 +434,12 @@ def _scan_line(line: str, family: Dict[str, Any], state: ScanState) -> List[str]
             index = literal.end() if literal else index + 1
             continue
         if char in family["quotes"]:
+            if family.get("string_interpolation", False):
+                # The interpolation body is code, so the literal stays open in a frame
+                # and its interpolation can carry a nested literal across lines.
+                state.enter(("string", char, False, False, 0))
+                index += 1
+                continue
             end = _skip_string(line, index, char, family)
             if tracks_statements:
                 text = line[index + 1:end]
@@ -328,16 +467,21 @@ def _scan_line(line: str, family: Dict[str, Any], state: ScanState) -> List[str]
                     continue
         # An opener counts only at the start of a line, after whitespace or after
         # punctuation that can end code, so a glob such as src/** in prose or an
-        # escaped slash in a regex literal never opens a block comment.
+        # escaped slash in a regex literal never opens a block comment. Swift code
+        # reads a block comment after any token, because its regex forms are skipped
+        # before this point.
         if block and line.startswith(block[0], index) and (
-                index == 0 or line[index - 1].isspace() or line[index - 1] in BLOCK_OPENER_AFTER):
-            close = line.find(block[1], index + len(block[0]))
-            if close < 0:
-                segments.append(line[index:])
-                state.enter(("block",))
+                index == 0 or line[index - 1].isspace() or line[index - 1] in BLOCK_OPENER_AFTER
+                or family.get("string_interpolation", False)):
+            end, remaining = _block_comment_end(
+                line, index + len(block[0]), block[0], block[1], 1,
+                family.get("nested_block_comments", False))
+            segments.append(line[index:end])
+            if remaining:
+                frame = "swift_skip_block" if context is not None and context[0] == "swift_interp" else "block"
+                state.enter((frame, remaining))
                 return segments
-            segments.append(line[index:close + len(block[1])])
-            index = close + len(block[1])
+            index = end
             continue
         if _line_comment_at(line, index, family):
             segments.append(line[index:])
@@ -354,8 +498,20 @@ def _scan_line(line: str, family: Dict[str, Any], state: ScanState) -> List[str]
                 index = end
                 continue
         # An interpolation's code ends at the brace that closes it, and a pair inside that
-        # code nests, so the frame carries the depth from one line to the next.
+        # code nests, so the frame carries the depth from one line to the next. A Swift
+        # string interpolation closes at the paren that balances its opener instead.
         if context is not None:
+            if context[0] == "swift_interp":
+                if char == "(":
+                    state.set_depth(context[1] + 1)
+                elif char == ")":
+                    depth = context[1] - 1
+                    if depth == 0:
+                        state.leave()
+                    else:
+                        state.set_depth(depth)
+                index += 1
+                continue
             if char in "{}":
                 depth = context[1] + (1 if char == "{" else -1)
                 if depth:

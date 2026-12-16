@@ -8,7 +8,7 @@ trigger_phrases:
   - "deep-loop resource map"
 importance_tier: important
 contextType: general
-version: 1.6.17.0
+version: 1.6.20.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -50,6 +50,12 @@ selects reasoning effort, sealed outcome keys are staged into an outcome-key vau
 for the run, an isolation violation voids the cell and quarantines its created paths,
 and `BEHAVIOR_BENCH_PRIVATE_DIR` receives an unredacted private copy of a voided run.
 
+The hub's runtime also owns the deep-loop documentation drift check for library
+wiring, command paths and excerpts and the cross-run run index record of what
+ran. Behavior-benchmark results carry result labels and provenance, a paired
+hub-version comparison produces an experiment decision record, and fan-out
+overhead numbers come from the stub-executor benchmark.
+
 The unqualified phrase "deep loop" alone names no mode, so it fires no intent
 and falls back to the hub default (disambiguation).
 
@@ -71,8 +77,8 @@ DEFAULT_RESOURCE = []
 
 INTENT_SIGNALS = {
     "RESEARCH":          {"weight": 4, "keywords": ["deep research", "iterative investigation", "research loop", "research summary", "investigate why", "autoresearch", "research convergence", "deep-research", "iterative investigation workflow", "research convergence detection", "iterative-research", "find out everything", "this research run", "follow-up question frontier", "frontier of follow-up questions", "iterative research", "multi-round research", "autonomous research", "research state packet", "citation quote", "verbatim source quote", "research fan-out"]},
-    "REVIEW":            {"weight": 4, "keywords": ["deep-review", "deep review of", "before running deep review", "review request", "review loop", "iterative review", "severity findings", "release readiness", "review convergence", "deep review", "iterative review loop", "severity weighted findings", "convergence review", "release-readiness", "deep-review wave", "findings stop changing", "review target", "sub-targets", "resource map coverage gate", "AC_COVERAGE", "ac_coverage validation signal", "acceptance coverage", "second-opinion adjudication", "blinded adjudication", "claim adjudication", "refutation pass", "describing-doc sweep", "docs describing the change sweep", "deep review of the spec folder"]},
-    "LOOP":              {"weight": 4, "keywords": ["deep loop mode", "/deep:loop", "dynamic loop", "loop mode", "bounded loop", "loop contract", "loop.md", "build a loop", "on the fly loop", "rotation loop", "graph loop", "verified loop"]}
+    "REVIEW":            {"weight": 4, "keywords": ["deep-review", "deep review of", "before running deep review", "review request", "review loop", "iterative review", "severity findings", "release readiness", "review convergence", "deep review", "iterative review loop", "severity weighted findings", "convergence review", "release-readiness", "deep-review wave", "findings stop changing", "review target", "sub-targets", "resource map coverage gate", "AC_COVERAGE", "ac_coverage validation signal", "acceptance coverage", "second-opinion adjudication", "blinded adjudication", "claim adjudication", "refutation pass", "describing-doc sweep", "docs describing the change sweep"]},
+    "LOOP":              {"weight": 4, "keywords": ["deep loop mode", "/deep:loop", "dynamic loop", "loop mode", "bounded loop", "loop contract", "loop.md", "build a loop", "create a deep loop", "create a loop", "on the fly loop", "rotation loop", "graph loop", "verified loop", "verification command and clear stop condition", "verification command and stop condition", "clear stop condition", "loop runner state log", "started final and rollback rows", "producer and tree fingerprint", "diagnose and confirm sets", "scorer cannot overfit", "diagnose confirm split", "repeated scorer trials", "isolated workspace copy", "isolate mutating item", "second-executor review gate", "verify review gate", "loop verify step", "verify cell swap"]}
 }
 
 RESOURCE_MAP = {

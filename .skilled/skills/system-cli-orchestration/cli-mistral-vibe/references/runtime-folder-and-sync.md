@@ -10,7 +10,7 @@ trigger_phrases:
   - "vibe home isolation"
 importance_tier: normal
 contextType: implementation
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # Mistral Vibe - Runtime Folder and Sync
@@ -85,7 +85,7 @@ The folder splits the same way: a hand-authored config and sync manifest, genera
 
 | Path | Kind | Source | Holds |
 |---|---|---|---|
-| `config.toml` | hand-authored | none | The `mistral` provider, the two model rows with `thinking = "max"`, `allowed_models` closed to the two model names, `deepseek-v4-1-flash-1017` and `deepseek-v4-1-flash-1214` (an alias list closes nothing), `skill_paths` unset |
+| `config.toml` | hand-authored | none | The `mistral` provider, the model row with `thinking = "max"`, `allowed_models` closed to the model name `deepseek-v4-1-flash-1017` (an alias list closes nothing), `skill_paths` unset |
 | `agents/<name>.toml` | generated | `.skilled/agents/*.md` | One profile per agent, the agent body as `instructions`, and `agent_type = "subagent"` for a `mode: subagent` source |
 | `skills/<name>` | generated | `.skilled/skills/**/SKILL.md` | One relative symlink per canonical skill, named by frontmatter `name` |
 | `prompts/*.md` | generated | `.skilled/commands/**/*.md` | Pointer stubs the dispatcher composes into the task |
@@ -93,7 +93,7 @@ The folder splits the same way: a hand-authored config and sync manifest, genera
 | `plugins/repo-guards/` | hand-authored | none | The guard bundle; the guard phase owns it |
 | `SYNC.md` | hand-authored | none | The inventory and the drift commands |
 
-The runtime-folder phase hand-authors two files here, `config.toml` and `SYNC.md`, and generates the rest. `config.toml` carries the `mistral` provider, the two model rows with `thinking = "max"`, and `allowed_models` closed to the two model names, `deepseek-v4-1-flash-1017` and `deepseek-v4-1-flash-1214`. The provider fields, the row values and the probe that shows an alias list closes nothing are in [providers-and-models.md](./providers-and-models.md).
+The runtime-folder phase hand-authors two files here, `config.toml` and `SYNC.md`, and generates the rest. `config.toml` carries the `mistral` provider, the model row with `thinking = "max"`, and `allowed_models` closed to the model name `deepseek-v4-1-flash-1017`. The provider fields, the row values and the probe that shows an alias list closes nothing are in [providers-and-models.md](./providers-and-models.md).
 
 ### Skills
 
@@ -159,7 +159,7 @@ The schema describes `skill_paths` as additional directories to search, absolute
 
 ## 7. RELATED
 
-- [providers-and-models.md](./providers-and-models.md) - the `mistral` provider row, the two model rows and the `allowed_models` close this config carries.
+- [providers-and-models.md](./providers-and-models.md) - the `mistral` provider row, the model row and the `allowed_models` close this config carries.
 - [cli-reference.md](./cli-reference.md) - the flag set, including `--trust`, and the dispatch shape.
 - [../hard-rules.json](../hard-rules.json) - the `isolated-vibe-home` rule.
 - `.vibe/SYNC.md` - the inventory and drift commands the runtime-folder phase writes.

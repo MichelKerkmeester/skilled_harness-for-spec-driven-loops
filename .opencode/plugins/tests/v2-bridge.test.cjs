@@ -1135,7 +1135,9 @@ test('setup bridges mapped hooks, counts skipped keys, and cleans up registratio
 
   const contextEvent = { sessionID: 'session_1', system: [] };
   await sessionHooks.get('context')(contextEvent);
-  assert.deepEqual(systemPair, {
+  const { readLatestUsage: systemRead, ...systemInput } = systemPair.input;
+  assert.equal(typeof systemRead, 'function');
+  assert.deepEqual({ input: systemInput, initialSystem: systemPair.initialSystem }, {
     input: { sessionID: 'session_1' },
     initialSystem: [],
   });
@@ -1388,7 +1390,9 @@ test('system transform receives the model when the v2 context event includes one
 
   await sessionHooks.get('context')({ sessionID: 'session_1', model, system: [] });
 
-  assert.deepEqual(receivedInput, { sessionID: 'session_1', model });
+  const { readLatestUsage, ...modelInput } = receivedInput;
+  assert.equal(typeof readLatestUsage, 'function');
+  assert.deepEqual(modelInput, { sessionID: 'session_1', model });
   await cleanup();
 });
 
@@ -1689,4 +1693,200 @@ test('setup forwards its options to the factory, which stays a hidden property',
     { directory: '/workspace/project', options },
     { directory: '/workspace/project', options: undefined },
   ]);
+});
+
+function storedUsageContext(messagesOrError) {
+  const { context, sessionHooks } = createV2Context();
+  const contextCalls = [];
+  context.session.context = async (input) => {
+    contextCalls.push(input);
+    if (messagesOrError instanceof Error) throw messagesOrError;
+    return messagesOrError;
+  };
+  return { context, sessionHooks, contextCalls };
+}
+
+test('readLatestUsage gives the newest stored step usage after the last completed compaction', async () => {
+  const { definePlugin } = await import('../lib/v2-bridge.js');
+  const { context, sessionHooks, contextCalls } = storedUsageContext([
+    { id: 'msg_old', type: 'assistant', tokens: { input: 50, output: 1, reasoning: 0, cache: { read: 5, write: 0 } } },
+    { id: 'msg_compact', type: 'compaction', status: 'completed', reason: 'auto', summary: 'summary' },
+    { id: 'msg_new', type: 'assistant', tokens: { input: 70, output: 2, reasoning: 3, cache: { read: 4, write: 1 } } },
+    { id: 'msg_open', type: 'assistant', content: [] },
+    { id: 'msg_user', type: 'user', text: 'next' },
+  ]);
+  const reads = [];
+  const plugin = definePlugin('latest-usage-test', async () => ({
+    'experimental.chat.system.transform': async (input) => {
+      reads.push(await input.readLatestUsage());
+    },
+  }));
+  const cleanup = await plugin.setup(context);
+
+  try {
+    await sessionHooks.get('context')({ sessionID: 'ses_u', system: [] });
+    assert.deepEqual(reads, [{
+      messageId: 'msg_new',
+      tokens: { input: 70, output: 2, reasoning: 3, cache: { read: 4, write: 1 } },
+    }]);
+    assert.deepEqual(contextCalls, [{ sessionID: 'ses_u' }]);
+  } finally {
+    await cleanup();
+  }
+});
+
+test('readLatestUsage gives null when only a completed compaction follows the last usage, and never reads uncalled', async () => {
+  const { definePlugin } = await import('../lib/v2-bridge.js');
+  const { context, sessionHooks, contextCalls } = storedUsageContext([
+    { id: 'msg_old', type: 'assistant', tokens: { input: 50 } },
+    { id: 'msg_compact', type: 'compaction', status: 'completed', reason: 'auto', summary: 'summary' },
+    { id: 'msg_user', type: 'user', text: 'next' },
+  ]);
+  const reads = [];
+  let callRead = true;
+  const plugin = definePlugin('latest-usage-compaction-test', async () => ({
+    'experimental.chat.system.transform': async (input) => {
+      if (callRead) reads.push(await input.readLatestUsage());
+    },
+  }));
+  const cleanup = await plugin.setup(context);
+
+  try {
+    await sessionHooks.get('context')({ sessionID: 'ses_c', system: [] });
+    assert.deepEqual(reads, [null]);
+    callRead = false;
+    await sessionHooks.get('context')({ sessionID: 'ses_c', system: [] });
+    assert.equal(contextCalls.length, 1);
+  } finally {
+    await cleanup();
+  }
+});
+
+test('a failing stored-message read gives null and the transform output still reaches the request', async () => {
+  const { definePlugin } = await import('../lib/v2-bridge.js');
+  const { context, sessionHooks } = storedUsageContext(new Error('context unavailable'));
+  const reads = [];
+  const plugin = definePlugin('latest-usage-failure-test', async () => ({
+    'experimental.chat.system.transform': async (input, output) => {
+      reads.push(await input.readLatestUsage());
+      output.system.push('still delivered');
+    },
+  }));
+  const cleanup = await plugin.setup(context);
+  const event = { sessionID: 'ses_f', system: [] };
+
+  try {
+    await sessionHooks.get('context')(event);
+    assert.deepEqual(reads, [null]);
+    assert.deepEqual(event.system, [{ type: 'text', text: 'still delivered' }]);
+  } finally {
+    await cleanup();
+  }
+});
+
+test('readLatestUsage gives null when the session has no context reader or its result is not a message list', async () => {
+  const { definePlugin } = await import('../lib/v2-bridge.js');
+  const reads = [];
+  const createPlugin = (name) => definePlugin(name, async () => ({
+    'experimental.chat.system.transform': async (input) => {
+      reads.push(await input.readLatestUsage());
+    },
+  }));
+
+  const missing = createV2Context();
+  const missingCleanup = await createPlugin('latest-usage-no-context-test').setup(missing.context);
+  try {
+    await missing.sessionHooks.get('context')({ sessionID: 'ses_none', system: [] });
+  } finally {
+    await missingCleanup();
+  }
+
+  const nonList = createV2Context();
+  nonList.context.session.context = async () => ({ messages: [] });
+  const nonListCleanup = await createPlugin('latest-usage-non-list-test').setup(nonList.context);
+  try {
+    await nonList.sessionHooks.get('context')({ sessionID: 'ses_object', system: [] });
+  } finally {
+    await nonListCleanup();
+  }
+
+  assert.deepEqual(reads, [null, null]);
+});
+
+test('the host idle hook reaches the plugin idle hook, and its continuation queues a resuming synthetic message', async () => {
+  const { definePlugin } = await import('../lib/v2-bridge.js');
+  const { context, sessionHooks } = createV2Context();
+  const syntheticCalls = [];
+  context.session.synthetic = async (input) => {
+    syntheticCalls.push(input);
+    return { id: 'msg_synthetic', delivery: 'queue' };
+  };
+  const seen = [];
+  const plugin = definePlugin('idle-map-test', async () => ({
+    'experimental.session.idle': async (input) => {
+      seen.push(input);
+      await input.continueSession({ text: 'carry on', description: 'test continuation' });
+    },
+  }));
+  const cleanup = await plugin.setup(context);
+
+  try {
+    await sessionHooks.get('experimental.idle')({ sessionID: 'ses_idle', background: [] });
+    assert.equal(seen.length, 1);
+    assert.equal(seen[0].sessionID, 'ses_idle');
+    assert.deepEqual(seen[0].background, []);
+    assert.equal(typeof seen[0].readLatestUsage, 'function');
+    assert.deepEqual(syntheticCalls, [{
+      sessionID: 'ses_idle',
+      text: 'carry on',
+      description: 'test continuation',
+      delivery: 'queue',
+      resume: true,
+    }]);
+  } finally {
+    await cleanup();
+  }
+});
+
+test('a plugin without an idle hook registers no host idle hook', async () => {
+  const { definePlugin } = await import('../lib/v2-bridge.js');
+  const { context, sessionHooks } = createV2Context();
+  const plugin = definePlugin('idle-absent-test', async () => ({
+    'experimental.chat.system.transform': async () => {},
+  }));
+  const cleanup = await plugin.setup(context);
+
+  try {
+    assert.equal(sessionHooks.has('experimental.idle'), false);
+    assert.equal(sessionHooks.has('context'), true);
+  } finally {
+    await cleanup();
+  }
+});
+
+test('a host that refuses the idle hook still registers the plugin\'s other hooks', async () => {
+  const { definePlugin } = await import('../lib/v2-bridge.js');
+  const { context, sessionHooks } = createV2Context();
+  const registerSessionHook = context.session.hook;
+  context.session.hook = (name, handler) => (
+    name === 'experimental.idle'
+      ? Promise.reject(new Error('unknown session hook'))
+      : registerSessionHook(name, handler)
+  );
+  const plugin = definePlugin('idle-refused-test', async () => ({
+    'experimental.chat.system.transform': async (input, output) => {
+      output.system.push('still delivered');
+    },
+    'experimental.session.idle': async () => {},
+  }));
+  const cleanup = await plugin.setup(context);
+  const event = { sessionID: 'ses_refused', system: [] };
+
+  try {
+    assert.equal(sessionHooks.has('experimental.idle'), false);
+    await sessionHooks.get('context')(event);
+    assert.deepEqual(event.system, [{ type: 'text', text: 'still delivered' }]);
+  } finally {
+    await cleanup();
+  }
 });

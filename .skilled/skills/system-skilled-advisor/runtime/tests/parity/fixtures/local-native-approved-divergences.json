@@ -666,17 +666,6 @@
       "approvedAt": "2026-09-22"
     },
     {
-      "id": "rr-iter2-006",
-      "corpus": "labeled",
-      "prompt": "Write a Vitest covering `classifyPrompt()` for the `resume deep review` phrase.",
-      "gold": "sk-code",
-      "promptHash": "sha256:8c0213cef060c3879ba3e46e43e5aed41d7ca11caa7dafcf4e5bfc4a50349c8e",
-      "localTop": "system-deep-loop",
-      "nativeTop": "sk-code",
-      "reason": "reviewed 2026-10-11: native now reads a request to write a test about a deep-review phrase as code work and reaches the sk-code gold; local still fires system-deep-loop on the phrase",
-      "approvedAt": "2026-10-11"
-    },
-    {
       "id": "harder:c2182871dbf3",
       "corpus": "harder",
       "prompt": "help me with markdown notes in this repo",

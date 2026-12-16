@@ -113,7 +113,7 @@ For a Codex TOML config, Python `tomllib` validates when available. If unavailab
 
 ## Debug
 
-Show one Code Mode diagnostic row:
+Show one Code Mode diagnostic row and the optional Peekaboo row:
 
 ```text
 CODE MODE DEBUG FINDINGS
@@ -121,7 +121,10 @@ CODE MODE DEBUG FINDINGS
 | Component | Status | Findings |
 |-----------|--------|----------|
 | Code Mode | [PASS|WARN|FAIL] | [summary] |
+| Peekaboo (optional) | [PASS|WARN|SKIP] | [detail] |
 ```
+
+Peekaboo is optional macOS screen automation. A SKIP means it is not registered or the machine is not a Mac, and it is never a finding. A WARN means the manual is registered but cannot launch, and the fix is the Peekaboo section of `.skilled/skills/mcp-code-mode/INSTALL-GUIDE.md`. A PASS carries the permission check to run.
 
 For each finding, show its check name, detail, and proposed repair. The health script runs as `bash .skilled/commands/doctor/scripts/mcp-doctor.sh --json`; never pass `--fix` to the script. Its report contains `status`, `exitCode`, `summary`, and `checks`.
 

@@ -156,6 +156,30 @@ function stateFor(sessionStates, sessionID) {
   return state;
 }
 
+// A step's usage reaches the plugin from its event or from the stored messages, so both go
+// through one dedup: whichever path sees a step first records it, and the other drops it.
+// Returns the session's state, or null when there is neither state nor usage to start one.
+function applyStoredUsage(sessionStates, sessionID, latestUsage) {
+  const hasLatestUsage = Boolean(
+    latestUsage
+    && typeof latestUsage.messageId === 'string'
+    && latestUsage.tokens
+    && typeof latestUsage.tokens === 'object',
+  );
+  let state = sessionStates.get(sessionID);
+  if (!state && !hasLatestUsage) return null;
+  if (!state) state = stateFor(sessionStates, sessionID);
+  if (hasLatestUsage && state.lastAssistantMessageId !== latestUsage.messageId) {
+    state.lastAssistantMessageId = latestUsage.messageId;
+    if (!state.pendingNudge) {
+      state.pendingUsage = {
+        fillTokens: contextUsage.fillFromOpenCodeTokens(latestUsage.tokens),
+      };
+    }
+  }
+  return state;
+}
+
 function trackChildSession(sessionStates, childSessions, sessionID, parentID) {
   if (!childSessions.has(sessionID) && childSessions.size >= MAX_SESSIONS) {
     childSessions.delete(childSessions.keys().next().value);
@@ -566,7 +590,13 @@ function sessionHandoverPlugin(ctx = {}) {
 
         const sessionID = sessionIdOf(input);
         if (!sessionID || childSessions.has(sessionID)) return;
-        const state = sessionStates.get(sessionID);
+        // A step's usage event can arrive after this request is built, so the stored usage is
+        // read here. State is read after the await, since the event may have landed while the
+        // read was in flight.
+        const latestUsage = typeof input?.readLatestUsage === 'function'
+          ? await input.readLatestUsage()
+          : null;
+        const state = applyStoredUsage(sessionStates, sessionID, latestUsage);
         if (!state) return;
 
         const windowTokens = resolveWindow(input?.model?.limit?.context);
@@ -625,6 +655,51 @@ function sessionHandoverPlugin(ctx = {}) {
         if (shouldPushNudge) output.system.push(activeNudge.text);
 
         state.latestUserMessageId = null;
+      } catch {
+        return undefined;
+      }
+    },
+
+    // A turn whose last step crossed the threshold ends with no request left to carry the
+    // nudge, so the session would sit idle holding it until the operator types. One queued
+    // continuation per nudge gives the model a request that carries it. The host ends the
+    // execution, and sends the idle other plugins act on, only after that continuation.
+    async 'experimental.session.idle'(input) {
+      try {
+        if (!isEnabled()) return;
+        const sessionID = sessionIdOf(input);
+        if (!sessionID || childSessions.has(sessionID)) return;
+        if (typeof input?.continueSession !== 'function') return;
+        // Running background work wakes the session again, and the idle after it continues.
+        if (Array.isArray(input.background) && input.background.length > 0) return;
+        // This hook runs before the final step's usage event reaches the plugin.
+        const latestUsage = typeof input.readLatestUsage === 'function'
+          ? await input.readLatestUsage()
+          : null;
+        const state = applyStoredUsage(sessionStates, sessionID, latestUsage);
+        if (!state) return;
+        const windowTokens = resolveWindow(state.contextWindow);
+        if (state.pendingUsage && windowTokens !== null && !state.pendingNudge) {
+          queueNudge(
+            state,
+            sessionID,
+            state.pendingUsage.fillTokens,
+            windowTokens,
+            ctx.directory,
+          );
+        }
+        // A queued nudge is also the active one, so the push rule decides for both: a nudge the
+        // transform would not push is not worth a turn either.
+        const owed = state.activeNudge;
+        if (!owed || state.continuedNudge === owed) return;
+        if (!shouldPushActiveNudge(owed, sessionID)) return;
+        state.continuedNudge = owed;
+        await input.continueSession({
+          text: `[${CONCERN}] The context window is near its limit and the turn ended before the `
+            + 'handover instructions were followed. Follow the handover instructions in the system '
+            + 'prompt now.',
+          description: 'session handover continuation',
+        });
       } catch {
         return undefined;
       }

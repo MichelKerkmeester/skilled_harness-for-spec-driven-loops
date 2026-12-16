@@ -152,6 +152,7 @@ Twelve Level 2 children build 51 recommendations, and many of them edit the same
 | Q008 | Should calibration run on the DeepSeek Flash routes? "Calibration on three DeepSeek Flash legs." | Not stated. | None | `013-deepseek-calibration-legs` |
 | Q009 | Should cost tracking stay? "Remove all cost tracking." | Not stated. | None | `014-remove-cost-tracking` |
 | Q010 | Which branch should this follow-up work happen on? "Work on the current branch." | Not stated. | None | `spec.md` |
+| Q011 | Calibrate on Vibe, OpenCode Go and Pi with DeepSeek Flash high or max, drop every cost cap mention, fix all open ends, then run the local alignment loop with DeepSeek Flash max until no findings remain. | Not stated. Evidence: numbered_list, option not_applicable, overlap 5, imperative false, shift false. | None | 013-deepseek-calibration-legs |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -230,6 +231,31 @@ Answer:
 ```text
 Work on the current branch.
 ```
+
+### Q011
+<!-- source: claude:fe505444-3422-47a2-8ca9-49214234941c:chat:d1e9b71e-eaba-4f39-9836-f2985a0a82fb:793c877c-870d-40c0-ad37-a7527d976b5e:p07559a7d80b6 -->
+
+Question:
+```text
+1. Should 010 run on `claude-cli`, on an allowed leg, or be waived?
+2. Should the ledger follow-up open now or wait?
+3. Should I fix the report index under the dynamic loop packet?
+4. Should I record the merge decision?
+```
+
+Options: none
+
+Answer:
+```text
+1 run on cli vibe AND cli opencode AND CLI PI using opencode go for opencode, openscale for pi and mistral vibe all with deepseek flash high or max
+
+2: no dollar cap is needed at all delete all mentions
+
+3: fix all open ends
+
+When done run /local skilled alignment loop with deepsek flash max on work done untill nonfindings surface
+```
+
 <!-- /ANCHOR:operator-answers-verbatim -->
 
 ---

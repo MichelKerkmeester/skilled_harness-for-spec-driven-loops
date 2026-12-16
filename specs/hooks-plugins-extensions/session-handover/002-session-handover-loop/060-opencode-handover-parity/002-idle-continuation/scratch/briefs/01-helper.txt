@@ -1,0 +1,36 @@
+TASK: make ONE literal insertion in ONE file: .opencode/plugins/session-handover.js
+Do not read any other file. Do not change anything else.
+
+Find this exact line (it starts the function that follows `stateFor`):
+
+function trackChildSession(sessionStates, childSessions, sessionID, parentID) {
+
+Insert the following text IMMEDIATELY BEFORE that line, followed by one blank line:
+
+// A step's usage reaches the plugin from its event or from the stored messages, so both go
+// through one dedup: whichever path sees a step first records it, and the other drops it.
+// Returns the session's state, or null when there is neither state nor usage to start one.
+function applyStoredUsage(sessionStates, sessionID, latestUsage) {
+  const hasLatestUsage = Boolean(
+    latestUsage
+    && typeof latestUsage.messageId === 'string'
+    && latestUsage.tokens
+    && typeof latestUsage.tokens === 'object',
+  );
+  let state = sessionStates.get(sessionID);
+  if (!state && !hasLatestUsage) return null;
+  if (!state) state = stateFor(sessionStates, sessionID);
+  if (hasLatestUsage && state.lastAssistantMessageId !== latestUsage.messageId) {
+    state.lastAssistantMessageId = latestUsage.messageId;
+    if (!state.pendingNudge) {
+      state.pendingUsage = {
+        fillTokens: contextUsage.fillFromOpenCodeTokens(latestUsage.tokens),
+      };
+    }
+  }
+  return state;
+}
+
+VERIFY: run from the repository root and report the last lines and exit status:
+  node --check .opencode/plugins/session-handover.js
+Expected: exit 0.

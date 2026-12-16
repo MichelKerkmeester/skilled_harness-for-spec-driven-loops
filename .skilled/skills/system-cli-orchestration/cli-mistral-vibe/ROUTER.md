@@ -6,7 +6,7 @@ trigger_phrases:
   - "cli-mistral-vibe routing"
 importance_tier: normal
 contextType: general
-version: 1.0.2.0
+version: 1.0.3.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -46,7 +46,7 @@ selection. A matched intent then adds its mapped resources.
 ## 2. INTENT MODEL
 
 - **`DISPATCH`** fires on `mistral vibe`, `vibe -p`, `vibe print mode`, `print mode`, `export.json` and `exit code` at weight 4, and loads `references/cli-reference.md`.
-- **`ROSTER`** fires on `deepseek-flash`, `deepseek-flash-1214`, `model roster`, `allowed_models`, `thinking = max` and `mistral provider` at weight 4, and loads `references/providers-and-models.md` and `references/cli-reference.md`.
+- **`ROSTER`** fires on `deepseek-flash`, `model roster`, `allowed_models`, `thinking = max` and `mistral provider` at weight 4, and loads `references/providers-and-models.md` and `references/cli-reference.md`.
 - **`RUNTIME_FOLDER`** fires on `vibe_home` (`VIBE_HOME`), `.vibe/`, `runtime folder`, `trusted_folders`, `config.toml` and `sync` at weight 4, and loads `references/runtime-folder-and-sync.md`.
 - **`GUARDS`** fires on `hooks.toml`, `hook`, `guard`, `pre_tool`, `post_tool` and `strict` at weight 4, and loads `references/guards-and-hooks.md`.
 - **`PROMPT`** fires on `prompt quality`, `prompt composition`, `persona injection`, `prompt file` and `compose the prompt` at weight 3, and loads `assets/prompt-quality-card.md`.
@@ -74,7 +74,7 @@ vibe --version </dev/null
 test -n "${MISTRAL_API_KEY:-}" || echo "MISTRAL_API_KEY is not exported; the mistral provider would fall back to browser sign-in."
 ~~~
 
-The version must equal the pin recorded in [cli-reference.md](./references/cli-reference.md) section 1, and a fresh home must carry the two roster rows before `--model` can resolve.
+The version must equal the pin recorded in [cli-reference.md](./references/cli-reference.md) section 1, and a fresh home must carry the roster row before `--model` can resolve.
 
 ### Resource Loading Levels
 
@@ -93,7 +93,7 @@ DEFAULT_RESOURCE = "references/cli-reference.md"
 
 INTENT_SIGNALS = {
     "DISPATCH": {"weight": 4, "keywords": ["mistral vibe", "vibe -p", "vibe print mode", "print mode", "export.json", "exit code"]},
-    "ROSTER": {"weight": 4, "keywords": ["deepseek-flash", "deepseek-flash-1214", "model roster", "allowed_models", "thinking = max", "mistral provider"]},
+    "ROSTER": {"weight": 4, "keywords": ["deepseek-flash", "model roster", "allowed_models", "thinking = max", "mistral provider"]},
     "RUNTIME_FOLDER": {"weight": 4, "keywords": ["vibe_home", ".vibe/", "runtime folder", "trusted_folders", "config.toml", "sync"]},
     "GUARDS": {"weight": 4, "keywords": ["hooks.toml", "hook", "guard", "pre_tool", "post_tool", "strict"]},
     "PROMPT": {"weight": 3, "keywords": ["prompt quality", "prompt composition", "persona injection", "prompt file", "compose the prompt"]},
@@ -115,7 +115,7 @@ LOADING_LEVELS = {
 
 UNKNOWN_FALLBACK_CHECKLIST = [
     "Confirm that the user wants Mistral Vibe rather than another cli-X mode",
-    "Confirm which roster alias the task needs, deepseek-flash or deepseek-flash-1214",
+    "Confirm that the task needs the roster alias deepseek-flash",
     "Confirm whether the task is read-only or writes files",
     "Confirm the required verification command before dispatch",
 ]

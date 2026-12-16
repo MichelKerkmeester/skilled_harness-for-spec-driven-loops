@@ -1,0 +1,10 @@
+Edit /Users/michelkerkmeester/worktrees/public/752-opencode-handover-parity/.skilled/hooks/session-handover/tests/adapter-conformance.test.cjs. Change nothing else in any file.
+
+Old text (exactly once):
+      assert.ok(text.includes(` keep --handoff `), text);
+
+New text:
+      assert.ok(text.includes(` keep --handoff `), text);
+      assert.ok(text.includes('Then run this exact command, unchanged:'), text);
+
+Then run: node --test .skilled/hooks/session-handover/tests/adapter-conformance.test.cjs and report pass and fail counts. Reply DONE.
