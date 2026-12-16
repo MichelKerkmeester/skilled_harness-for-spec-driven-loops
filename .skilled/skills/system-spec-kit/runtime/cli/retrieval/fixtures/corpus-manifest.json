@@ -1,5 +1,5 @@
 {
-  "corpusHash": "370d13eb625b524ddd05ce8ce06cc7f2217635b869b93e6de7b22f8274e7f59c",
+  "corpusHash": "268b46eea85083bbf1e63eae3feedf78a18adf6c057805038712212e609e52d7",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31182,
+  "includedPathCount": 31183,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -665,6 +665,7 @@
     ".skilled/skills/mcp-tooling/mcp-click-up/changelog/v1.2.23.0.md",
     ".skilled/skills/mcp-tooling/mcp-click-up/changelog/v1.2.24.0.md",
     ".skilled/skills/mcp-tooling/mcp-click-up/changelog/v1.2.25.0.md",
+    ".skilled/skills/mcp-tooling/mcp-click-up/changelog/v1.2.26.0.md",
     ".skilled/skills/mcp-tooling/mcp-click-up/changelog/v1.2.3.0.md",
     ".skilled/skills/mcp-tooling/mcp-click-up/changelog/v1.2.4.0.md",
     ".skilled/skills/mcp-tooling/mcp-click-up/changelog/v1.2.5.0.md",
@@ -31206,7 +31207,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "6a120ec403344679f773985156d22a031c2b4ea7a8a6770926d4ad939761c8b0",
+  "manifestHash": "d6d7cd99e7ec4497b00e9a427a5b946693e7f8a75a30c290fca5f68918883502",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
