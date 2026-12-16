@@ -9,22 +9,30 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/012-team-roles"
-    last_updated_at: "2026-12-16T21:50:00Z"
-    last_updated_by: "build-022-012"
-    recent_action: "Built and verified the team roles phase"
-    next_safe_action: "Coordinator review and merge"
+    last_updated_at: "2026-12-16T20:48:50Z"
+    last_updated_by: "generate-context"
+    recent_action: "Built and verified 022/012 (486128704a5)"
+    next_safe_action: "Run whole suite, then dispatch review"
+    packet_purpose: "Purpose: Once a second approver exists, each bot has an owner, each action kind its approvers, every definition approval names its actor, and each owner's runs use that owner's own keys."
     blockers: []
     key_files:
-      - ".skilled/skills/system-skilled-bots/runtime/lib/channel-link.ts"
+      - ".skilled/skills/system-skilled-bots/runtime/tests/team-roles.vitest.ts"
       - ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts"
       - ".skilled/skills/system-skilled-bots/runtime/lib/approval.ts"
+      - ".skilled/skills/system-skilled-bots/runtime/lib/channel-link.ts"
       - ".skilled/skills/system-skilled-bots/runtime/lib/secrets.ts"
-      - ".skilled/skills/system-skilled-bots/runtime/tests/team-roles.vitest.ts"
     session_dedup:
-      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      fingerprint: "sha256:b5d91a92da57023154fe52d8397c52808a762ac574b05b96fc15c83fbb62f05e"
       session_id: "build-022-012"
       parent_session_id: null
-    completion_pct: 100
+    session_ref:
+      runtime: "claude"
+      sessionId: "7d58c14b-26b1-46df-9d9a-cd6ab20ec7c6"
+      workspace: "/Users/michelkerkmeester/worktrees/public/758-r022-012"
+      savedAt: "2026-12-16T20:48:50Z"
+      locatorKind: "transcript_path"
+      version: 1
+    completion_pct: 70
     open_questions: []
     answered_questions: []
 ---

@@ -206,8 +206,8 @@
     ],
     "causal_summary": "The roster is one owner plus members who are all equal approvers, and a definition approval records only the act (`install`, `enable` or `manual-run`), not who did it, though the install record does name the installing operator",
     "created_at": "2026-12-12T19:16:38Z",
-    "last_save_at": "2026-12-16T20:47:44.012Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-16T20:48:50.812Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
@@ -217,13 +217,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:8eaec98603e9c3f249537801191cb2bd66195d221979075c14991c1cd5fe9cfb",
+    "source_fingerprint": "sha256:abd2a074c9dd28583a87700c9dd9e3f43983df7fa72e13d2d4cb6c6e044553a8",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "639a9064e8f61411956437e94e9fec9f2dd1dd8dda2540a18f93f92e88bbfbdf",
       "plan.md": "dc620c535ecf5184024c2cb947d4f85ae1391113879c78fb8c84c68e1404b47b",
       "tasks.md": "21e4d8de4b7fc0ebf5a82074bfcf20b1e5355c4a37bccf85aaccc90d4e10ba6b",
-      "implementation-summary.md": "c231aa0011f88145c83aed25da77df21d0495735a4b8b1990ae749391a8baada"
+      "implementation-summary.md": "7984b7d4666783ce473453c0b62aba3e5f2cce1c8b8a1b0ee0b01dc6ecff311e"
     },
     "last_active_at": null
   }
