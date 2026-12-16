@@ -100,6 +100,15 @@ test('stdin-redirect-required covers every headless CLI shape, not just opencode
   assert.equal(CHECKS['stdin-redirect-required']('npm test'), true); // not a dispatch → n/a
 });
 
+test('stdin-redirect-required keeps the redirect when an output target is a variable', () => {
+  const check = CHECKS['stdin-redirect-required'];
+  // A `$` target sends the resolver down its redirect-stripping retry, which once dropped
+  // the `</dev/null` with the rest and refused a correctly redirected dispatch.
+  assert.equal(check('codex exec -m x "go" </dev/null > $D/run.log 2>&1'), true);
+  assert.equal(check('timeout 90 codex exec -m x "go" </dev/null > "${OUT}/r.log"'), true);
+  assert.equal(check('codex exec -m x "go" > $D/run.log 2>&1'), false);
+});
+
 test('stdin-redirect-required reads a dispatch split with backslash line continuations', () => {
   const check = CHECKS['stdin-redirect-required'];
   assert.equal(check('claude -p \\\n  "say hi" </dev/null'), true);

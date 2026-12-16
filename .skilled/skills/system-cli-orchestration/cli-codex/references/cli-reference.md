@@ -10,7 +10,7 @@ trigger_phrases:
   - "codex session resume fork"
 importance_tier: important
 contextType: implementation
-version: 1.9.3.0
+version: 1.9.4.0
 ---
 
 # Codex CLI - Complete Command Reference
@@ -550,6 +550,8 @@ codex exec resume "$FORK_ID" "Attempt the migration" \
 | Web search not working | `--search` flag not specified | Add the top-level `--search` flag before `exec` (`codex --search exec …`) to enable live browsing |
 | Windows compatibility | WSL not configured | Use WSL 2; native Windows support is experimental |
 | Image not accepted | Unsupported format | Use PNG or JPEG only; convert other formats first |
+| `MCP tool call requires approval, but approval policy is never` | `codex exec` runs with approval policy `never`, so it refuses any MCP call that needs approval | Set `default_tools_approval_mode = "approve"` on that server in `.codex/config.toml`; this repo sets it for `code_mode` |
+| One short prompt costs hundreds of thousands of input tokens | ChatGPT app connectors send every linked app's full tool schemas with each request | Set `apps = false` under `[features]`; this repo's `.codex/config.toml` already does, and `codex debug prompt-input` shows what the model receives |
 
 ---
 

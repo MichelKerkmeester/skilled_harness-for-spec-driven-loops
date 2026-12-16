@@ -870,7 +870,13 @@ function resolveSegment(segment, redirectionsStripped = false) {
     // visible to the stdin rule.
     if (redirectionsStripped) return null;
     const stripped = current.replace(REDIRECTION, ' ').trim();
-    return stripped === current ? null : resolveSegment(stripped, true);
+    if (stripped === current) return null;
+    const resolved = resolveSegment(stripped, true);
+    if (!resolved) return null;
+    // Stripping only helps find the executor. The redirections still apply to the run, and
+    // the stdin rule reads this text, so a `</dev/null` dropped here must come back.
+    const redirections = current.match(REDIRECTION) || [];
+    return { ...resolved, text: `${resolved.text}${redirections.join('')}` };
   }
   return null;
 }
