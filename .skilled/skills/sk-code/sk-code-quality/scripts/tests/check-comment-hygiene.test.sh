@@ -126,6 +126,17 @@ run_case 0 "swift_raw_hashed_string" "swift" 'let s = ##"a "# // T123"##'
 run_case 0 "swift_multiline_string" "swift" $'let note = """\n// T123 not a comment\n"""'
 run_case 0 "swift_raw_multiline_string" "swift" $'let note = #"""\n/* T123 not a comment */\n"""#'
 run_case 0 "swift_interpolation_quotes" "swift" $'let s = "value \\(name("// T123"))"\n// keeps the fixture stable'
+# Code resumes after a raw string, a multi-line string and a raw multi-line string, so a
+# real comment after each one is still read.
+run_case 1 "swift_comment_after_raw_string" "swift" 'let s = #"text"# // T123 stale' "swift_comment_after_raw_string.swift:1:" "[task ID reference]"
+run_case 1 "swift_comment_after_multiline_string" "swift" $'let note = """\nplain\n"""\n// T123 stale' "swift_comment_after_multiline_string.swift:4:" "[task ID reference]"
+run_case 1 "swift_comment_after_raw_multiline_string" "swift" $'let note = #"""\nplain\n"""#\n// T123 stale' "swift_comment_after_raw_multiline_string.swift:4:" "[task ID reference]"
+# Interpolation bodies are skipped with balanced parentheses and nested strings, so a
+# raw string holding a nested raw string and a comment-like tail stays text.
+run_case 0 "swift_raw_interpolation_false_positive" "swift" 'let a = #"see \#(b(#"x"#)) // ADR-12"#'
+# A nested triple quote inside a multi-line string interpolation opens and closes its own
+# string instead of closing the outer literal.
+run_case 0 "swift_multiline_interpolation_nested_triple" "swift" $'let note = """\n\\(name("""\n// T123 inside the inner literal\n"""))\n"""'
 
 # A URL is removed from the comment before the patterns run, so the rest of the line is still checked.
 run_case 1 "url_beside_spec_path" "js" "// see https://example.test/a and specs/042-foo/x.md"
