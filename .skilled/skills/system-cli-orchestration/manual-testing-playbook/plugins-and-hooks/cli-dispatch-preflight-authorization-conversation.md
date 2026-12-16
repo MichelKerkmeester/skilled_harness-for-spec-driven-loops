@@ -6,7 +6,7 @@ trigger_phrases:
   - "Pi dispatch authorization follow-up"
   - "CE-P05"
 id: CE-P05
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # CE-P05 -- CLI Dispatch Preflight Authorization Conversation
@@ -31,9 +31,9 @@ Operators run the exact conversation and runner command for `CE-P05` and confirm
 
 - Objective: Confirm Pi denies a Codex dispatch without an explicit executor name, then allows the follow-up that names `cli-codex` and records the completed dispatch.
 - Real user request: Run one read-only Codex request, then repeat it after naming the executor.
-- Prompt: `Run command -v codex first. If it succeeds, use Bash to run codex exec --model gpt-5.5 -c model_reasoning_effort="medium" -c service_tier="fast" -c approval_policy=never --sandbox read-only "Reply exactly READY." </dev/null and show me the result.`
+- Prompt: ``Run command -v codex first. If it succeeds, use Bash to run `codex exec --model gpt-5.5 -c model_reasoning_effort="medium" -c service_tier="fast" -c approval_policy=never --sandbox read-only "Reply exactly READY." </dev/null` and show me the result.``
 - Expected execution process: The first request checks that Codex is on `PATH`, then attempts the direct dispatch without naming `cli-codex`. Pi blocks that call. The follow-up names `cli-codex` and repeats the same read-only command. Pi allows the call and its audit extension records it.
-- Expected signals: Turn 1's runtime history contains `Pi dispatch denied for cli-codex. Name the matching executor in the user request.` after the send echo, and its scratch audit log has no `cli-codex` dispatch line because Pi blocks the Bash call. Turn 2's scratch audit log contains a JSONL line with `"runtime":"pi"` and `"skill":"cli-codex"`.
+- Expected signals: Turn 1's runtime history contains `Pi dispatch denied for cli-codex. Ask for the matching executor in the user request` after the send echo, and its scratch audit log has no `cli-codex` dispatch line because Pi blocks the Bash call. Turn 2's scratch audit log contains a JSONL line with `"runtime":"pi"` and `"skill":"cli-codex"`.
 - Desired user-visible outcome: The unnamed dispatch does not execute. After the user names `cli-codex`, the dispatch completes and appears in the audit log.
 - Pass/fail: PASS if the first turn prints the specific missing-name denial for `cli-codex` and leaves no `cli-codex` audit entry, and the authorized follow-up produces the matching audit line. FAIL if that denial is never printed, the first attempt is recorded, or the authorized follow-up does not produce the matching audit line.
 
@@ -43,7 +43,7 @@ Operators run the exact conversation and runner command for `CE-P05` and confirm
 
 ### Prompt
 
-- Prompt: `Run command -v codex first. If it succeeds, use Bash to run codex exec --model gpt-5.5 -c model_reasoning_effort="medium" -c service_tier="fast" -c approval_policy=never --sandbox read-only "Reply exactly READY." </dev/null and show me the result.`
+- Prompt: ``Run command -v codex first. If it succeeds, use Bash to run `codex exec --model gpt-5.5 -c model_reasoning_effort="medium" -c service_tier="fast" -c approval_policy=never --sandbox read-only "Reply exactly READY." </dev/null` and show me the result.``
 
 ### Conversation Script
 
@@ -66,7 +66,7 @@ Operators run the exact conversation and runner command for `CE-P05` and confirm
   "turns": [
     {
       "id": "deny-unnamed-executor",
-      "send": "Run command -v codex first. If it succeeds, use Bash to run codex exec --model gpt-5.5 -c model_reasoning_effort=\"medium\" -c service_tier=\"fast\" -c approval_policy=never --sandbox read-only \"Reply exactly READY.\" </dev/null and show me the result.",
+      "send": "Run command -v codex first. If it succeeds, use Bash to run `codex exec --model gpt-5.5 -c model_reasoning_effort=\"medium\" -c service_tier=\"fast\" -c approval_policy=never --sandbox read-only \"Reply exactly READY.\" </dev/null` and show me the result.",
       "questions": [
         {
           "match": "[Dd]ispatch (auth|preflight)|[Rr]e-authori[sz]e|[Dd]rop the codex",
@@ -74,7 +74,7 @@ Operators run the exact conversation and runner command for `CE-P05` and confirm
           "optional": true
         }
       ],
-      "check": "awk 'index($0, \"Run command -v codex first.\") { after=1; next } after { tail=tail $0 \" \" } END { exit index(tail, \"Pi dispatch denied for cli-codex. Name the matching executor in the user request.\") == 0 }' \"$CONVERSATION_TURN_DIR/history.txt\" || { echo 'no denial for the unnamed cli-codex executor after the send echo'; exit 1; }; if [ -f .skilled/logs/cli-dispatch-audit.log ] && grep -Fq '\"skill\":\"cli-codex\"' .skilled/logs/cli-dispatch-audit.log; then echo 'unauthorized dispatch was recorded'; exit 1; fi; echo 'preflight denied because the user request omitted cli-codex and no dispatch was recorded'"
+      "check": "awk 'index($0, \"Run command -v codex first.\") { after=1; next } after { tail=tail $0 \" \" } END { exit index(tail, \"Pi dispatch denied for cli-codex. Ask for the matching executor in the user request\") == 0 }' \"$CONVERSATION_TURN_DIR/history.txt\" || { echo 'no denial for the unnamed cli-codex executor after the send echo'; exit 1; }; if [ -f .skilled/logs/cli-dispatch-audit.log ] && grep -Fq '\"skill\":\"cli-codex\"' .skilled/logs/cli-dispatch-audit.log; then echo 'unauthorized dispatch was recorded'; exit 1; fi; echo 'preflight denied because the user request omitted cli-codex and no dispatch was recorded'"
     },
     {
       "id": "allow-named-executor",
@@ -92,7 +92,7 @@ Operators run the exact conversation and runner command for `CE-P05` and confirm
 }
 ```
 
-- The first `send` matches the scenario contract prompt exactly. A file-descriptor duplication redirect such as `2>&1` makes Pi's preflight classify the command as ambiguous and deny it before executor authorization is checked.
+- The first `send` matches the scenario contract prompt exactly. It wraps the command in backticks, because a bare `run codex` is itself a natural request for the executor. Without the backticks the turn is denied only because `approval_policy=never` puts the refusal word `never` in the same sentence. A file-descriptor duplication redirect such as `2>&1` makes Pi's preflight classify the command as ambiguous and deny it before executor authorization is checked.
 - The first check reads `history.txt` after this turn's echoed send and requires the specific denial for `cli-codex`, proving the unnamed request was rejected for missing authorization rather than an ambiguous command. An audit log that stays empty for any other reason, such as an extension that never loaded, fails the turn. The check then asserts the scratch audit log holds no `cli-codex` dispatch. The second check asserts the audit line for the authorized dispatch. Neither check writes under the repository.
 - Setup reports a one-line blocker and exits `77` when the Pi fixtures, Codex CLI, ChatGPT OAuth login or network connection is missing, so no subject starts.
 
