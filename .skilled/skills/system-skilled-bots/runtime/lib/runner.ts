@@ -54,6 +54,7 @@ import { resolveApps, restoreTreeUtcpConfig, UTCP_CONFIG_NAME, writeRunUtcpConfi
 import { CHAT_SOURCE } from './conversation.js';
 import { definitionPath, delegateOf, parseDefinition, readAgentsFile } from './definition.js';
 import { deliverRecord, resolveDeliveryEntries } from './delivery.js';
+import { EGRESS_REFUSALS_FILE, buildEgressAllowlist, egressPaths, mintEgressToken, readEgressRefusals, revokeEgressToken, withEgressCredentials } from './egress.js';
 import {
   buildBotPrompt,
   checkoutLine,
@@ -88,6 +89,7 @@ import {
   WORKING_PLACE_PREFIX,
   workingPlaceLine,
 } from './dispatch.js';
+import { gatewayProxyUrl } from './gateway.js';
 import { isRunTokenListener, sweepRunTokens } from './github-app.js';
 import { resolveIdentity } from './identity.js';
 import { scanInboundText } from './injection-scan.js';
@@ -139,7 +141,8 @@ import { readSwitch, setSwitch } from './switches.js';
 import type { ExecutorKind } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
 import type { AgentsFile, BotDefinition, Delivery } from './definition.js';
 import type { DeliverySenders } from './delivery.js';
-import type { CommandBuilder, DispatchOutcome, KnownSecrets, SessionPhase, WorkingPlace } from './dispatch.js';
+import type { CommandBuilder, DispatchEgress, DispatchOutcome, KnownSecrets, SessionPhase, WorkingPlace } from './dispatch.js';
+import type { EgressPaths } from './egress.js';
 import type { InjectionWarning } from './injection-scan.js';
 import type { RunChild } from './run-control.js';
 import type { BotWorktree } from './isolation.js';
@@ -524,6 +527,8 @@ function buildRecord(
   exit: RunRecord['exit'],
   extra: { leaseNonce: string | null; resultEventId: string | null; iterations: number | null; elapsedMs: number | null; until?: UntilObservation | null; postRunCauses?: PostRunCause[]; cost?: RunCost | null },
 ): RunRecord {
+  const egressRefusals = readEgressRefusals(join(seed.evidence.runFolder, EGRESS_REFUSALS_FILE));
+  const evidence: EvidenceLocations = egressRefusals.length > 0 ? { ...seed.evidence, egressRefusals } : seed.evidence;
   return {
     schemaVersion: 1,
     identity: {
@@ -566,7 +571,7 @@ function buildRecord(
     },
     posture: seed.posture,
     exit,
-    evidence: seed.evidence,
+    evidence,
     delivery: resolveDeliveryEntries(seed.delivery ?? null, exit, seed.replyTarget ?? null, seed.failureStreak ?? null, seed.noUpdate === true, seed.requestId !== null && seed.requestId !== undefined),
     actor: seed.actor ?? null,
     answeredBy: seed.answeredBy ?? null,
@@ -2413,6 +2418,25 @@ async function runSeeded(
     let outcome: DispatchOutcome;
     let runChild: RunChild | null = null;
     let postcheckChild: RunChild | null = null;
+    let egress: DispatchEgress | undefined;
+    let egressToken: { paths: EgressPaths; token: string } | null = null;
+    if (ended === null && context.config.egress?.enforce === true) {
+      const proxyBase = gatewayProxyUrl(context.stateRoot, context.identity);
+      if (proxyBase === null) {
+        egress = { enforce: true };
+      } else {
+        const allow = buildEgressAllowlist({ config: context.config.egress, bot: definition.egress });
+        const paths = egressPaths(identityStatePaths(context.stateRoot, context.identity).base);
+        const token = mintEgressToken(paths, {
+          runId,
+          allow: allow.entries,
+          refusalsFile: join(runFolderPath, EGRESS_REFUSALS_FILE),
+          expiresAt: new Date(Date.now() + boundSeconds * 1000 + DISPATCH_KILL_GRACE_MS).toISOString(),
+        });
+        egressToken = { paths, token };
+        egress = { enforce: true, proxyUrl: withEgressCredentials(proxyBase, runId, token) };
+      }
+    }
     try {
       // A stop that landed before the child started ends the run here, with no child.
       outcome = ended !== null ? { clean: false, reason: null, detail: null, class: null, runnerExit: 0, stdout: '', stderr: '', elapsedMs: 0, dispatched: false } : await dispatchHeadless({
@@ -2437,6 +2461,8 @@ async function runSeeded(
               },
             }
           : {}),
+        // Enforced egress routes the child through the gateway service's loopback proxy.
+        ...(egress !== undefined ? { egress } : {}),
         // The posture already decided the boundary, so dispatch only wraps what it was handed.
         ...(posture.value.posture.confinement !== undefined ? { confinement: posture.value.posture.confinement } : {}),
         ...(delegateKind !== null
@@ -2486,6 +2512,7 @@ async function runSeeded(
       clearInterval(controlTimer);
       watch.ending.removeEventListener('abort', onSignalled);
       watch.child(null);
+      if (egressToken !== null) revokeEgressToken(egressToken.paths, egressToken.token);
       if (tree !== null && treeOriginal !== undefined) restoreTreeUtcpConfig(tree.path, treeOriginal);
     }
     const why = ended as { reason: string; class: FailureClass; detail: string } | null;

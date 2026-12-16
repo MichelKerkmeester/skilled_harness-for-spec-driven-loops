@@ -35,12 +35,12 @@ The gateway service also listens as a CONNECT proxy. Dispatch sets proxy variabl
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] 010 is merged
-- [ ] The baseline vitest count is recorded in `goal.md`
+- [x] 010 is merged (gateway runtime present in this worktree and its suite passes)
+- [x] The baseline vitest count is recorded in `goal.md` (named required files: 98 passed)
 
 ### Definition of Done
-- [ ] Every row of `acceptance-criteria.md` is Met
-- [ ] `(cd $R && npx vitest run --no-coverage)` reports 0 failed and typecheck exits 0
+- [x] Every row of `acceptance-criteria.md` is Met
+- [x] Worker-scoped gate: the four required suites report 117 passed, 0 failed, and typecheck exits 0; whole-suite run deferred to the coordinator merge gate per worker ban
 <!-- /ANCHOR:quality-gates -->
 
 ---

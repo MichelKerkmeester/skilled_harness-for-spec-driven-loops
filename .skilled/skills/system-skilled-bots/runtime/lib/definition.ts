@@ -15,6 +15,7 @@ import { parse as parseYaml } from 'yaml';
 
 import { EXECUTOR_KINDS, executorConfigSchema } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
 
+import { isValidEgressEntry } from './egress.js';
 import { GATEWAY_KINDS } from './gateway.js';
 import { ISOLATION_VALUES } from './repo-config.js';
 import { EVENT_FIELD_PATH_PATTERN } from './request-record.js';
@@ -90,6 +91,11 @@ export const ESCALATE_AFTER_MINUTES_MAX = 24 * 60;
 /** An escalation time: a whole number of minutes or hours, such as `10m` or `2h`. */
 const ESCALATE_AFTER_PATTERN = /^([1-9][0-9]*)(m|h)$/;
 
+/** A bot's own egress additions, approved with the definition: hosts it may reach beside the repo list. */
+export interface BotEgress {
+  allow: string[];
+}
+
 /** What the author declares the run may do; null means not declared. */
 export interface Posture {
   isolation: Isolation | null;
@@ -150,6 +156,8 @@ export interface BotDefinition {
   delegate?: DelegateKind;
   /** The normalized executor block when a definition declared one. Present only with a delegate. */
   executor?: { delegate: DelegateKind };
+  /** The bot's own egress allowlist additions. Absent when the file declares no egress block. */
+  egress?: BotEgress;
   /**
    * Present only when the file declares no runtime block. The parse still fills the default kind so a
    * reader can show the bot, and posture names the omission instead of the kind the author never wrote.
@@ -292,6 +300,7 @@ const FRONTMATTER_KEYS = new Set([
   'base',
   'delegate',
   'executor',
+  'egress',
   // The document edition sk-doc stamps on every authored asset, the template
   // included. It describes the file, not the bot, so it is checked and dropped.
   'version',
@@ -509,6 +518,22 @@ function optionalString(raw: Record<string, unknown>, key: string): Result<strin
 }
 
 /**
+ * Parse a bot's own egress additions. Shape only here; the matcher compiles the entries the
+ * same way the proxy does, so a malformed host is refused when the file is read.
+ */
+function parseBotEgress(raw: unknown): Result<BotEgress | null> {
+  if (raw === undefined || raw === null) return { ok: true, value: null };
+  if (!isPlainObject(raw)) return { ok: false, reason: 'egress-invalid', detail: 'expected an object with allow' };
+  const unknown = Object.keys(raw).find((key) => key !== 'allow');
+  if (unknown !== undefined) return { ok: false, reason: 'unknown-key', detail: `egress.${unknown}` };
+  const allow = raw.allow ?? [];
+  if (!Array.isArray(allow) || allow.some((entry) => !isValidEgressEntry(entry))) {
+    return { ok: false, reason: 'egress-invalid', detail: 'egress.allow: expected a list of host names, optional :port and *. wildcard' };
+  }
+  return { ok: true, value: { allow: [...(allow as string[])] } };
+}
+
+/**
  * Parse the declared server list. A name is matched exactly later, so an entry is never
  * trimmed: a blank name passes here and fails the name check instead.
  */
@@ -714,6 +739,7 @@ export function collectDefinition(text: string): DefinitionCheck {
   }
 
   const apps = take(parseApps(raw.apps));
+  const egress = take(parseBotEgress(raw.egress));
 
   const stall = raw.stall_minutes;
   if (stall !== undefined && stall !== null && (typeof stall !== 'number' || !Number.isInteger(stall) || stall <= 0)) {
@@ -789,6 +815,7 @@ export function collectDefinition(text: string): DefinitionCheck {
       ...(pullRequest !== null ? { pullRequest } : {}),
       ...(delegate !== null ? { delegate } : {}),
       ...(delegate !== null && raw.executor !== undefined ? { executor: { delegate } } : {}),
+      ...(egress !== null ? { egress } : {}),
       ...(raw.runtime === undefined && delegate === null ? { runtimeUndeclared: true as const } : {}),
       body,
     },

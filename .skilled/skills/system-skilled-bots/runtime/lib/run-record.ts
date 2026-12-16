@@ -21,6 +21,7 @@ import { ensureIdentityState, isSafeSegment, recordFile, writeGenerationStamp } 
 
 import type { ActionKind } from './action-kind.js';
 import type { Budget } from './definition.js';
+import type { EgressRefusal } from './egress.js';
 import type { InjectionWarning } from './injection-scan.js';
 import type { Isolation, Result } from './repo-config.js';
 
@@ -281,6 +282,8 @@ export interface EvidenceLocations {
   vendorBranch?: string | null;
   /** The delegated vendor's last state (`finished`, `failed`, `timeout`, `started-unknown` or `unavailable`). */
   vendorState?: string | null;
+  /** Every CONNECT the egress proxy refused for this run, each with its host, port and time. Absent when none was refused. */
+  egressRefusals?: EgressRefusal[];
 }
 
 /** The ends a pull request step can reach. */
@@ -672,6 +675,25 @@ export function validateRunRecord(raw: unknown): Result<RunRecord> {
     const value = (record.evidence as unknown as Record<string, unknown>)[key];
     if (value !== undefined && !isNullableString(value)) {
       return { ok: false, reason: 'record-field-invalid', detail: `evidence.${key}` };
+    }
+  }
+
+  const egressRefusals = record.evidence.egressRefusals as unknown;
+  if (egressRefusals !== undefined) {
+    if (
+      !Array.isArray(egressRefusals)
+      || !egressRefusals.every((entry) => isPlainObject(entry)
+        && typeof entry.host === 'string'
+        && entry.host !== ''
+        && typeof entry.port === 'number'
+        && Number.isInteger(entry.port)
+        && entry.port >= 1
+        && entry.port <= 65535
+        && typeof entry.at === 'string'
+        && entry.at !== ''
+        && (entry.runId === undefined || typeof entry.runId === 'string'))
+    ) {
+      return { ok: false, reason: 'record-field-invalid', detail: 'evidence.egressRefusals' };
     }
   }
 
