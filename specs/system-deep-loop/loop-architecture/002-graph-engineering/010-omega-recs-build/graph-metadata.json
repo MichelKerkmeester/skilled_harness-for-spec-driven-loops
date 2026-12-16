@@ -219,19 +219,20 @@
     ],
     "causal_summary": "The omega study (`../009-omega-study/`) found 56 ways the system-deep-loop hub and its research, review and loop modes let a run look better than it is",
     "created_at": "2026-12-13T06:27:46Z",
-    "last_save_at": "2026-12-15T10:21:08.141Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-16T06:00:29.428Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:7109d6d0bda391fa7c3c90ae3a4cf4fb8ade876312d57f9cc6535ff35ca63b6f",
+    "source_fingerprint": "sha256:fa3cbfc81cd17c82ac8aea42397771a91d6aa6b6b133b07bc6d24fd10d5f6466",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "9fcbc0c822084b5f458b51b635c252940062eed8c347f198eabca6c5ec8a5e48",
-      "decision-record.md": "fe7e9fd71c545346af4e7532ae937ab9fdd9f6c359ba60dd338cd19a179f52d1"
+      "decision-record.md": "b3be5a448fb7d561c91dc8d2d8225dd70fe0f5683dc1ed849fea1ba18b68a194"
     },
-    "last_active_at": null
+    "last_active_at": "2026-12-16T06:00:29.428Z",
+    "last_active_child_id": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/016-calibration-isolation-rerun"
   }
 }
