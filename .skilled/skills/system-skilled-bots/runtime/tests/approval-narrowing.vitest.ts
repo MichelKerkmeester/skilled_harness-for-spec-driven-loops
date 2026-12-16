@@ -33,6 +33,7 @@ import {
   needsYouExpiry,
   prepareApprovalItem,
   readNeedsYouItem,
+  releaseApproval,
   useApproval,
   validateNeedsYouItem,
   writeNeedsYouItem,
@@ -457,6 +458,27 @@ describe('point of use', () => {
     const second = useApproval({ stateRoot: world.stateRoot, identity: IDENTITY, itemId: item.id, args, nonce: item.nonce as string });
     expect(second).toMatchObject({ ok: false, reason: 'approval-reused' });
     expect(stored(world, item).nonceSpentAt).toBe(spent.nonceSpentAt);
+  });
+
+  it('releases a spend only when the stored instant matches the one the run wrote', () => {
+    const world = botWorld();
+    const args = { to: 'ops@example.com', message: 'Weekly notes' };
+    const item = preparedAndApproved(world, args);
+    const first = useApproval({ stateRoot: world.stateRoot, identity: IDENTITY, itemId: item.id, args, nonce: item.nonce as string });
+    if (!first.ok) throw new Error(first.reason);
+    const spentAt = first.value.nonceSpentAt as string;
+    expect(typeof spentAt).toBe('string');
+
+    const mismatched = releaseApproval({ stateRoot: world.stateRoot, identity: IDENTITY, itemId: item.id, spentAt: '2000-01-01T00:00:00.000Z' });
+    expect(mismatched.ok).toBe(true);
+    expect(stored(world, item).nonceSpentAt).toBe(spentAt);
+
+    const released = releaseApproval({ stateRoot: world.stateRoot, identity: IDENTITY, itemId: item.id, spentAt });
+    expect(released.ok).toBe(true);
+    if (released.ok) expect(released.value.nonceSpentAt ?? null).toBeNull();
+    expect(stored(world, item).nonceSpentAt ?? null).toBeNull();
+    const reused = useApproval({ stateRoot: world.stateRoot, identity: IDENTITY, itemId: item.id, args, nonce: item.nonce as string });
+    expect(reused.ok).toBe(true);
   });
 
   it('refuses a different argument digest with approval-args-mismatch without spending the nonce', () => {

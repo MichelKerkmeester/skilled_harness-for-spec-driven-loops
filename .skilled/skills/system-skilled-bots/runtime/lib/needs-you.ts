@@ -907,6 +907,44 @@ export function useApproval(input: ApprovalUseInput): Result<NeedsYouItem> {
   }
 }
 
+/** The arguments one release presents to clear a spend that started no child. */
+export interface ApprovalReleaseInput {
+  stateRoot: string;
+  identity: string;
+  itemId: string;
+  /** The exact instant the calling run wrote into nonceSpentAt when it spent the approval. */
+  spentAt: string;
+}
+
+/**
+ * Release one approval spend whose dispatch started no child. Runs under the
+ * same item lock useApproval takes, reads the item, and clears nonceSpentAt
+ * only when the stored instant is still the exact one the calling run wrote;
+ * any other stored instant belongs to another use and is left unchanged, and
+ * a mismatch writes nothing.
+ *
+ * @returns The item after the release, or the lock, read or write refusal.
+ */
+export function releaseApproval(input: ApprovalReleaseInput): Result<NeedsYouItem> {
+  if (!isSafeSegment(input.itemId)) return { ok: false, reason: 'approval-unreadable', detail: 'item id' };
+  const lock = acquireItemLock(input.stateRoot, input.identity, input.itemId);
+  if (!lock.ok) {
+    return lock.reason === 'item-unknown' ? { ok: false, reason: 'approval-unreadable', detail: lock.detail ?? input.itemId } : lock;
+  }
+  try {
+    const read = readNeedsYouItem(input.stateRoot, input.identity, input.itemId);
+    if (!read.ok) return { ok: false, reason: 'approval-unreadable', detail: read.reason };
+    const item = read.value;
+    if (item.nonceSpentAt !== input.spentAt) return { ok: true, value: item };
+    const released: NeedsYouItem = { ...item, nonceSpentAt: null };
+    const written = writeNeedsYouItem(input.stateRoot, released);
+    if (!written.ok) return { ok: false, reason: 'approval-unreadable', detail: written.reason };
+    return { ok: true, value: released };
+  } finally {
+    releaseItemLock(lock.value);
+  }
+}
+
 /** Write the open item back after a refused resume and return that refusal, whatever the write-back did. */
 function reopened(stateRoot: string, open: NeedsYouItem, refusal: { ok: false; reason: string; detail?: string }): Result<NeedsYouItem> {
   writeNeedsYouItem(stateRoot, open);

@@ -94,7 +94,7 @@ import { scanInboundText } from './injection-scan.js';
 import { checkoutBranch, createBotWorktree, finishBotWorktree, inspectWorktree, reopenBotWorktree } from './isolation.js';
 import { MEMORY_PROPOSALS_BOT_ID } from './label.js';
 import { botMemoryFile, checkMemoryAppend, collapseText, MEMORY_LIMITS, MEMORY_TYPES, readMemoryFile, renderMemoryBlock, sharedMemoryFile } from './memory.js';
-import { answerByGrant, approvalKindOf, buildResumedPrompt, checkStandingGrant, holdForBot, itemAwaitingResume, listNeedsYouItems, needsYouExpiry, needsYouState, prepareApprovalItem, readNeedsYouItem, recordProposalSighting, useApproval, writeNeedsYouItem } from './needs-you.js';
+import { answerByGrant, approvalKindOf, buildResumedPrompt, checkStandingGrant, holdForBot, itemAwaitingResume, listNeedsYouItems, needsYouExpiry, needsYouState, prepareApprovalItem, readNeedsYouItem, recordProposalSighting, releaseApproval, useApproval, writeNeedsYouItem } from './needs-you.js';
 import { SCHEDULED_FIRE_ENV } from './plist-render.js';
 import { validatePosture } from './posture.js';
 import { CONFIG_CHANGED, CONFIG_CHANGED_NOTICE_SUFFIX, configBaseline, deliverPullRequest, readConfigBaseline, removeConfigBaseline, sharedConfigChanges, sweepConfigBaselines, writeConfigBaseline } from './pull-request.js';
@@ -309,6 +309,8 @@ export interface RunBotInput {
   pushUrl?: string;
   /** Awaited just before the result event is sent; only tests use it, to hold a run where a late signal lands. */
   beforeResultEvent?: () => Promise<void>;
+  /** Called just before a bound resume re-reads its stop request and spends its approval; only tests use it, to write a stop request in that window. */
+  beforeApprovalSpend?: () => void;
   /** Told the files a manual run approves anew because they changed since the last approval. Called only when some did. */
   onApprovalOverDrift?: (files: string[]) => void;
 }
@@ -2434,7 +2436,17 @@ async function runSeeded(
     let outcome: DispatchOutcome;
     let runChild: RunChild | null = null;
     let postcheckChild: RunChild | null = null;
+    let spentApproval: { itemId: string; spentAt: string } | null = null;
     try {
+      if (ended === null && resumeItem !== null && resumeUngated) {
+        // A stop written after the first read ends the run here, before the approval is spent or a child starts.
+        input.beforeApprovalSpend?.();
+        const stop = readStopRequest(lease, runId);
+        if (stop !== null) {
+          ended = { reason: STOPPED_BY_OPERATOR, class: 'operator', detail: `by ${stop.by}` };
+          control.abort();
+        }
+      }
       if (ended === null && resumeItem !== null && resumeUngated) {
         const used = useApproval({
           stateRoot: context.stateRoot,
@@ -2447,7 +2459,9 @@ async function runSeeded(
           settleUnusedTree(seed, tree, parkedTree !== null && parkedTree.value !== null, context.checkoutRoot, env);
           return refusalRecord(context.stateRoot, seed, used.reason as RefusalCause, used.detail ?? null, resumeItem.id, nonce);
         }
+        const spentAt = used.value.nonceSpentAt ?? null;
         resumeItem = used.value;
+        if (spentAt !== null) spentApproval = { itemId: used.value.id, spentAt };
       }
       // A stop that landed before the child started ends the run here, with no child.
       outcome = ended !== null ? { clean: false, reason: null, detail: null, class: null, runnerExit: 0, stdout: '', stderr: '', elapsedMs: 0, dispatched: false } : await dispatchHeadless({
@@ -2522,6 +2536,17 @@ async function runSeeded(
       watch.ending.removeEventListener('abort', onSignalled);
       watch.child(null);
       if (tree !== null && treeOriginal !== undefined) restoreTreeUtcpConfig(tree.path, treeOriginal);
+    }
+    // A dispatch that started no child gives the approval back before the run is recorded refused or
+    // failed, so the request's next attempt can spend it. A throw past the spend skips this and keeps
+    // the approval spent, which fails closed.
+    if (spentApproval !== null && !outcome.dispatched) {
+      releaseApproval({
+        stateRoot: context.stateRoot,
+        identity: context.identity,
+        itemId: spentApproval.itemId,
+        spentAt: spentApproval.spentAt,
+      });
     }
     const why = ended as { reason: string; class: FailureClass; detail: string } | null;
     // A provider outage the executor itself kept reporting is still the provider's, so it keeps the wait and retry

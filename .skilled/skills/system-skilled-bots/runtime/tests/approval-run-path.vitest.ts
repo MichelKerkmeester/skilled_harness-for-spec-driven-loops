@@ -14,9 +14,10 @@ import { acquireLoopLock, releaseLoopLock } from '../../../system-deep-loop/runt
 import { argsDigestOf, canonicalArguments } from '../lib/approval-ladder.js';
 import { answerItem } from '../lib/answer.js';
 import { readNeedsYouItem } from '../lib/needs-you.js';
+import { requestStop } from '../lib/run-control.js';
 import { leaseFile, leaseKey, runBot } from '../lib/runner.js';
 import { identityStatePaths, needsYouFile } from '../lib/state-root.js';
-import { botWorld, IDENTITY } from './runner-support.js';
+import { approveBots, botWorld, IDENTITY, writeBot } from './runner-support.js';
 import { cleanupTemp } from './support.js';
 
 import type { CommandBuilder } from '../lib/dispatch.js';
@@ -193,6 +194,113 @@ describe('approval binding on the runner resume path', () => {
     const spent = readNeedsYouItem(world.stateRoot, IDENTITY, item.id);
     if (!spent.ok) throw new Error(spent.reason);
     expect(typeof spent.value.nonceSpentAt).toBe('string');
+  }, 30_000);
+
+  it('releases the nonce when the bound resume builder throws ExecutorUnavailableError and the retry starts one child', async () => {
+    const world = botWorld();
+    const item = await park(world, `[NEEDS-DECISION] ${SEND_QUESTION}\n[ARGS] ${SEND_ARGS}\n`);
+    approve(world, item.id);
+    const unavailable: CommandBuilder = () => {
+      const error = new Error('no executor is installed');
+      error.name = 'ExecutorUnavailableError';
+      throw error;
+    };
+    const refused = await runBot(world.input('manual-ok', {
+      buildCommand: unavailable,
+      request: { kind: 'resume', requestId: 'rq-approval-builder-throws', itemId: item.id },
+    }));
+
+    expect(refused).toMatchObject({ kind: 'failed', reason: 'executor-unavailable' });
+    const unspent = readNeedsYouItem(world.stateRoot, IDENTITY, item.id);
+    if (!unspent.ok) throw new Error(unspent.reason);
+    expect(unspent.value.nonceSpentAt ?? null).toBeNull();
+
+    const prompts: string[] = [];
+    const retry = await runBot(world.input('manual-ok', {
+      buildCommand: speak('done\n', prompts),
+      request: { kind: 'resume', requestId: 'rq-approval-builder-throws', itemId: item.id },
+    }));
+    expect(retry.kind).toBe('completed');
+    expect(prompts).toHaveLength(1);
+    const spent = readNeedsYouItem(world.stateRoot, IDENTITY, item.id);
+    if (!spent.ok) throw new Error(spent.reason);
+    expect(typeof spent.value.nonceSpentAt).toBe('string');
+  }, 30_000);
+
+  it('releases the nonce when a bound resume is refused gateway-unavailable and the retry starts one child', async () => {
+    const world = botWorld();
+    const item = await park(world, `[NEEDS-DECISION] ${SEND_QUESTION}\n[ARGS] ${SEND_ARGS}\n`);
+    approve(world, item.id);
+    writeBot(world, 'manual-ok', [
+      '---',
+      'id: manual-ok',
+      'trigger: {kind: manual}',
+      'runtime: {kind: cli-codex}',
+      'isolation: shared',
+      'spec_folder: specs/demo/001-tidy',
+      'metered: true',
+      'gateway: true',
+      '---',
+      'Tidy the notes folder. FIXTURE-PROMPT-TEXT-7f3a',
+      '',
+    ].join('\n'));
+    approveBots(world);
+    const firstPrompts: string[] = [];
+    const refused = await runBot(world.input('manual-ok', {
+      buildCommand: speak('done\n', firstPrompts),
+      request: { kind: 'resume', requestId: 'rq-approval-gateway-down', itemId: item.id },
+    }));
+
+    expect(refused).toMatchObject({ kind: 'failed', reason: 'gateway-unavailable' });
+    expect(firstPrompts).toEqual([]);
+    const unspent = readNeedsYouItem(world.stateRoot, IDENTITY, item.id);
+    if (!unspent.ok) throw new Error(unspent.reason);
+    expect(unspent.value.nonceSpentAt ?? null).toBeNull();
+
+    writeBot(world, 'manual-ok', [
+      '---',
+      'id: manual-ok',
+      'trigger: {kind: manual}',
+      'runtime: {kind: cli-codex}',
+      'isolation: shared',
+      'spec_folder: specs/demo/001-tidy',
+      '---',
+      'Tidy the notes folder. FIXTURE-PROMPT-TEXT-7f3a',
+      '',
+    ].join('\n'));
+    approveBots(world);
+    const retryPrompts: string[] = [];
+    const retry = await runBot(world.input('manual-ok', {
+      buildCommand: speak('done\n', retryPrompts),
+      request: { kind: 'resume', requestId: 'rq-approval-gateway-down', itemId: item.id },
+    }));
+    expect(retry.kind).toBe('completed');
+    expect(retryPrompts).toHaveLength(1);
+    const spent = readNeedsYouItem(world.stateRoot, IDENTITY, item.id);
+    if (!spent.ok) throw new Error(spent.reason);
+    expect(typeof spent.value.nonceSpentAt).toBe('string');
+  }, 30_000);
+
+  it('re-reads a stop request written before the spend point and leaves the nonce unspent with no child', async () => {
+    const world = botWorld();
+    const item = await park(world, `[NEEDS-DECISION] ${SEND_QUESTION}\n[ARGS] ${SEND_ARGS}\n`);
+    approve(world, item.id);
+    let stopWritten = false;
+    const prompts: string[] = [];
+    const outcome = await runBot(world.input('manual-ok', {
+      buildCommand: speak('done\n', prompts),
+      beforeApprovalSpend: () => {
+        stopWritten = requestStop({ stateRoot: world.stateRoot, identity: IDENTITY, botId: 'manual-ok', by: 'ada' }).ok;
+      },
+      request: { kind: 'resume', requestId: 'rq-approval-stop-before-spend', itemId: item.id },
+    }));
+
+    expect(stopWritten).toBe(true);
+    expect(outcome).toMatchObject({ kind: 'failed', reason: 'stopped-by-operator' });
+    expect(prompts).toEqual([]);
+    const unspent = readNeedsYouItem(world.stateRoot, IDENTITY, item.id);
+    if (!unspent.ok) throw new Error(unspent.reason);
+    expect(unspent.value.nonceSpentAt ?? null).toBeNull();
   }, 30_000);
 
   it('parks a gated question with no binding and resumes it as before', async () => {
