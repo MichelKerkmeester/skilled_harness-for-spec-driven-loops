@@ -301,7 +301,7 @@ Not this package's: `.skilled/skills/system-spec-kit/shared/algorithms/rrf-fusio
 
 ---
 
-## SKILL ADVISOR
+## 7. SKILL ADVISOR
 
 Skill-advisor threshold and calibration overrides for tuning the lane fusion scorer and prompt-policy engine at runtime without code changes.
 
@@ -335,7 +335,7 @@ Skill-advisor threshold and calibration overrides for tuning the lane fusion sco
 
 ---
 
-## OPENCODE GOAL PLUGIN
+## 8. OPENCODE GOAL PLUGIN
 
 Environment variables consumed by the local `.opencode/plugins/opencode-goal.js` plugin. These are plugin-level controls, not runtime flags. The same plugin owns `/goal history`, `/goal doctor`, `/goal health`, and `/goal resume`. Status output includes `provider_retry_after_ms` and verifier provenance via `verifier_source` alongside the existing budget fields. No budget, turn count or elapsed time limits a goal.
 
@@ -357,7 +357,7 @@ Detailed operator guidance lives in `.skilled/hooks/goal/goal-plugin.md`.
 
 ---
 
-## CLI FRONT DOOR
+## 9. CLI FRONT DOOR
 
 The spec-memory CLI (`mcp-server/spec-memory-cli.ts`) and its `.skilled/bin/spec-memory.cjs` shim were removed with the memory engine, taking `SPECKIT_SPEC_MEMORY_CLI_WARM_ONLY`, `SPECKIT_SPEC_MEMORY_CLI_PROMPT_TIME`, `SPECKIT_SPEC_MEMORY_CLI_DEV_ALLOW_STALE` and the `--session-id` flag with them. What is left is the skill-advisor CLI, which is not this package's.
 
@@ -377,7 +377,7 @@ The pre-rename forms (SYSTEM_SKILL_ADVISOR_* variables, /tmp/system-skill-adviso
 
 ---
 
-## DEEP-LOOP RUNTIME
+## 10. DEEP-LOOP RUNTIME
 
 Runtime overrides for the shared deep-loop fan-out merge and the executor recursion guard, read by the deep-loop runtime and never by this package.
 
@@ -388,7 +388,7 @@ Runtime overrides for the shared deep-loop fan-out merge and the executor recurs
 
 ---
 
-## DEEP-LOOP GUARD PLUGIN
+## 11. DEEP-LOOP GUARD PLUGIN
 
 Detection and enforcement for Task-tool dispatches to deep-loop sub-agents (Deep Route mode mismatch, loop-like repeated orchestrate hand-offs), plus its own state-directory cleanup.
 
@@ -402,7 +402,7 @@ Detection and enforcement for Task-tool dispatches to deep-loop sub-agents (Deep
 
 ---
 
-## MISTRAL VIBE RUN SURFACE
+## 12. MISTRAL VIBE RUN SURFACE
 
 Mistral Vibe configuration names are listed here without values. The dispatch runs print mode from a scratch working directory with a disposable `VIBE_HOME`, and it does not read a repository-root `.env`.
 
@@ -425,7 +425,7 @@ A Vibe lineage also receives `SPECKIT_DIST_AUTO_REBUILD=0`. Every lineage runs t
 
 ---
 
-## MANUAL TESTING PLAYBOOK RUN SURFACE
+## 13. MANUAL TESTING PLAYBOOK RUN SURFACE
 
 The plugin-utilization runner starts one live OpenCode session through the capture proxy and records the event stream, the model requests and the files the run wrote. Both overrides are optional and the runner supplies its own defaults.
 
@@ -436,7 +436,7 @@ The plugin-utilization runner starts one live OpenCode session through the captu
 
 ---
 
-## ENV SECRET GUARD
+## 14. ENV SECRET GUARD
 
 The dotenv guard compares two values by an HMAC fingerprint instead of showing either one. The key comes from the process environment only. Set it in your shell profile, never in a file inside a repository, because a key the agent can read lets it test guesses against a fingerprint.
 
@@ -448,7 +448,7 @@ The dotenv guard compares two values by an HMAC fingerprint instead of showing e
 
 ---
 
-## 9. QUICK START EXAMPLES
+## 15. QUICK START EXAMPLES
 
 Every example below drives a variable with a live reader. The retrieval registry in Section 1 is deliberately absent: setting one of those changes nothing.
 
