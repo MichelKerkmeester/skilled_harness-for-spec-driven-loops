@@ -1,5 +1,5 @@
 {
-  "corpusHash": "00ffa170d76b0ce11d08085a5e776384daa25d94acd76d8bb48fbbeb91cfb9c6",
+  "corpusHash": "cc6aad36711f4d6f87edbf12f2bef010e9543aa5be4f65a4564e9756223fe501",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31211,
+  "includedPathCount": 31212,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -1577,6 +1577,7 @@
     ".skilled/skills/sk-code/sk-code-quality/manual-testing-playbook/quality-gate/restraint-prompt.md",
     ".skilled/skills/sk-code/sk-code-quality/manual-testing-playbook/quality-gate/rule-override-conflict.md",
     ".skilled/skills/sk-code/sk-code-quality/manual-testing-playbook/quality-gate/scoped-checklist-faults.md",
+    ".skilled/skills/sk-code/sk-code-quality/manual-testing-playbook/quality-gate/swift-comment-hygiene.md",
     ".skilled/skills/sk-code/sk-code-quality/manual-testing-playbook/quality-gate/unknown-language-change.md",
     ".skilled/skills/sk-code/sk-code-quality/manual-testing-playbook/quality-gate/untrusted-config.md",
     ".skilled/skills/sk-code/sk-code-quality/references/code-style-guide.md",
@@ -31235,7 +31236,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "425b7355fc74c6caa7b33ba755de8d6fe3f3adfd99fc206449a8c22148bea4c9",
+  "manifestHash": "866c58d31d48ca36dc7c522f0f89e760924ab332eddbf7303be7b84e452d0341",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [

@@ -1,11 +1,11 @@
 {
   "counts": {
     "duplicate-phrase": 50,
-    "missing-frontmatter": 7471,
+    "missing-frontmatter": 7472,
     "ok": 22107,
     "valid-empty-list": 1583
   },
-  "documentsScanned": 31211,
+  "documentsScanned": 31212,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "425b7355fc74c6caa7b33ba755de8d6fe3f3adfd99fc206449a8c22148bea4c9",
+  "manifestHash": "866c58d31d48ca36dc7c522f0f89e760924ab332eddbf7303be7b84e452d0341",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -3493,6 +3493,12 @@
       "category": "missing-frontmatter",
       "line": 2,
       "path": ".skilled/skills/sk-code/sk-code-quality/manual-testing-playbook/quality-gate/scoped-checklist-faults.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/sk-code/sk-code-quality/manual-testing-playbook/quality-gate/swift-comment-hygiene.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
     {
