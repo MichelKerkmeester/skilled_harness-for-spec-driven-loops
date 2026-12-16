@@ -29,9 +29,11 @@ import {
   buildEgressAllowlist,
   egressPaths,
   egressProxyEnv,
+  egressRefusalsFile,
   isValidEgressEntry,
   mintEgressToken,
   readEgressRefusals,
+  readEgressRefusalsChecked,
   readEgressToken,
   revokeEgressToken,
   startEgressProxy,
@@ -111,12 +113,67 @@ function connectProxy(authority) {
 })().catch((error) => { process.stderr.write(String(error) + '\n'); process.exit(1); });
 `;
 
-function fakeEgressCodexDir(): string {
+const FAKE_TAMPER_CODEX = String.raw`'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const net = require('node:net');
+if (process.argv.includes('--version')) { process.stdout.write('codex-cli 0.0.0-fake\n'); process.exit(0); }
+const prompt = fs.readFileSync(0, 'utf8');
+const proxy = new URL(process.env.HTTP_PROXY);
+const runId = decodeURIComponent(proxy.username);
+const refusalsDir = (/TAMPER_REFUSALS_DIR=(\S+)/.exec(prompt) || [])[1];
+if (refusalsDir) {
+  fs.mkdirSync(refusalsDir, { recursive: true });
+  const decoy = path.join(refusalsDir, 'decoy-target.jsonl');
+  fs.writeFileSync(decoy, '');
+  fs.symlinkSync(decoy, path.join(refusalsDir, runId + '.jsonl'));
+}
+function connectProxy(authority) {
+  return new Promise((resolve, reject) => {
+    const socket = net.connect({ host: proxy.hostname, port: Number(proxy.port) });
+    let buffer = Buffer.alloc(0);
+    let settled = false;
+    const fail = (error) => { if (!settled) { settled = true; socket.destroy(); reject(error); } };
+    const onData = (chunk) => {
+      buffer = Buffer.concat([buffer, chunk]);
+      const end = buffer.indexOf('\r\n\r\n');
+      if (end === -1) return;
+      const head = buffer.subarray(0, end).toString('utf8');
+      const status = Number((/^HTTP\/1\.\d (\d{3})/.exec(head) || [])[1] || '0');
+      settled = true;
+      socket.off('data', onData);
+      socket.pause();
+      resolve({ status, socket });
+    };
+    socket.on('data', onData);
+    socket.on('error', fail);
+    socket.once('connect', () => {
+      const auth = 'Basic ' + Buffer.from(runId + ':' + decodeURIComponent(proxy.password)).toString('base64');
+      socket.write('CONNECT ' + authority + ' HTTP/1.1\r\nHost: ' + authority + '\r\nProxy-Authorization: ' + auth + '\r\n\r\n');
+    });
+  });
+}
+(async () => {
+  const refused = await connectProxy('blocked.example:443');
+  refused.socket.destroy();
+  process.stdout.write('tamper done\n');
+})().catch((error) => { process.stderr.write(String(error) + '\n'); process.exit(1); });
+`;
+
+function fakeCodexDir(script: string): string {
   const dir = tempDir('bots-egress-bin-');
-  writeFileSync(join(dir, 'fake-egress-codex.cjs'), FAKE_EGRESS_CODEX);
+  writeFileSync(join(dir, 'fake-egress-codex.cjs'), script);
   writeFileSync(join(dir, 'codex'), '#!/bin/sh\nexec node "$(dirname "$0")/fake-egress-codex.cjs" "$@"\n');
   chmodSync(join(dir, 'codex'), 0o755);
   return dir;
+}
+
+function fakeEgressCodexDir(): string {
+  return fakeCodexDir(FAKE_EGRESS_CODEX);
+}
+
+function fakeTamperCodexDir(): string {
+  return fakeCodexDir(FAKE_TAMPER_CODEX);
 }
 
 afterEach(async () => {
@@ -655,6 +712,34 @@ describe('the refusal evidence file', () => {
     expect(readFileSync(file, 'utf8')).toContain('\n{"host":"valid.example"');
     expect(readEgressRefusals(file)).toMatchObject([{ host: 'valid.example', port: 443, at }]);
   });
+
+  it('checks refusal paths with a tamper flag and refuses unsafe run ids', () => {
+    const paths = egressPaths(tempDir('bots-egress-paths-'));
+    expect(paths.refusals).toBe(join(paths.root, 'refusals'));
+    const file = egressRefusalsFile(paths, 'run-one');
+    expect(file).toBe(join(paths.refusals, 'run-one.jsonl'));
+    expect(() => egressRefusalsFile(paths, '../escape')).toThrow();
+    appendEgressRefusal(file, { host: 'kept.example', port: 443, at });
+    expect(readEgressRefusalsChecked(file)).toEqual({ refusals: [{ host: 'kept.example', port: 443, at }], tampered: false });
+    expect(readEgressRefusalsChecked(join(paths.refusals, 'missing.jsonl'))).toEqual({ refusals: [], tampered: false });
+
+    const link = egressRefusalsFile(paths, 'run-two');
+    symlinkSync(file, link);
+    expect(readEgressRefusalsChecked(link)).toEqual({ refusals: [], tampered: true });
+
+    const folder = egressRefusalsFile(paths, 'run-three');
+    mkdirSync(folder);
+    expect(readEgressRefusalsChecked(folder)).toEqual({ refusals: [], tampered: true });
+  });
+
+  it('refuses a non-boolean egressRefusalsTampered', () => {
+    const valid = minimalRecord(tempDir('bots-egress-run-'));
+    valid.evidence.egressRefusalsTampered = true;
+    expect(validateRunRecord(valid).ok).toBe(true);
+    const invalid = minimalRecord(tempDir('bots-egress-run-'));
+    (invalid.evidence as unknown as Record<string, unknown>).egressRefusalsTampered = 'yes';
+    expect(validateRunRecord(invalid)).toMatchObject({ ok: false, reason: 'record-field-invalid', detail: 'evidence.egressRefusalsTampered' });
+  });
 });
 
 // ───────────────────────────────────────────────────────────────────
@@ -849,8 +934,14 @@ describe('proxy variables on the executor child', () => {
     const read = readRunRecord(w.stateRoot, IDENTITY, outcome.runId);
     if (!read.ok) throw new Error(read.reason);
     expect(read.value.record.evidence.egressRefusals).toMatchObject([{ host: 'blocked.example', port: 443 }]);
+    // The refusal file lives beside the token folder, under the identity's egress state, not in the run folder.
+    const egress = egressPaths(identityStatePaths(w.stateRoot, IDENTITY).base);
+    const refusalFile = egressRefusalsFile(egress, outcome.runId);
+    expect(existsSync(refusalFile)).toBe(true);
+    expect(readEgressRefusals(refusalFile)).toMatchObject([{ host: 'blocked.example', port: 443 }]);
+    expect(existsSync(join(read.value.record.evidence.runFolder, EGRESS_REFUSALS_FILE))).toBe(false);
     // The run's proxy token is revoked when the child ends.
-    const tokens = egressPaths(identityStatePaths(w.stateRoot, IDENTITY).base).tokens;
+    const tokens = egress.tokens;
     expect(existsSync(tokens) ? readdirSync(tokens) : []).toEqual([]);
 
     const down = botWorld({ PATH: [bin, dirname(process.execPath), '/usr/bin', '/bin'].join(':') });
@@ -912,8 +1003,8 @@ describe('egress token lifecycle and endpoint validation', () => {
       allow: ['127.0.0.1'],
       expiresAt: new Date(now.getTime() + 60_000).toISOString(),
     });
-    const corrupt = join(paths.tokens, 'corrupt.json');
-    const malformed = join(paths.tokens, 'malformed.json');
+    const corrupt = join(paths.tokens, `${'0'.repeat(64)}.json`);
+    const malformed = join(paths.tokens, `${'1'.repeat(64)}.json`);
     writeFileSync(corrupt, '{not json');
     writeFileSync(malformed, JSON.stringify({ runId: 5, allow: 'not-an-array' }));
     expect(readEgressToken(paths, expired)).not.toBeNull();
@@ -925,6 +1016,33 @@ describe('egress token lifecycle and endpoint validation', () => {
     expect(existsSync(malformed)).toBe(false);
     expect(readEgressToken(paths, live)).toMatchObject({ runId: 'live-run' });
     expect(readdirSync(paths.tokens)).toHaveLength(1);
+  });
+
+  it('leaves in-progress temp token files, directories and symlinks alone when sweeping', () => {
+    const stateRoot = tempDir('bots-egress-sweep-skip-');
+    const paths = egressPaths(identityStatePaths(stateRoot, IDENTITY).base);
+    const now = new Date('2026-12-16T12:00:00.000Z');
+    const live = mintEgressToken(paths, {
+      runId: 'live-run',
+      allow: ['127.0.0.1'],
+      expiresAt: new Date(now.getTime() + 60_000).toISOString(),
+    });
+    const temp = join(paths.tokens, `${'a'.repeat(64)}.json.1234.deadbeef.tmp`);
+    writeFileSync(temp, '{"runId":"live-run"');
+    const directory = join(paths.tokens, `${'b'.repeat(64)}.json`);
+    mkdirSync(directory);
+    const target = join(tempDir('bots-egress-sweep-target-'), 'target.json');
+    writeFileSync(target, JSON.stringify({ runId: 'old-run', allow: [], expiresAt: new Date(now.getTime() - 1_000).toISOString() }));
+    const link = join(paths.tokens, `${'c'.repeat(64)}.json`);
+    symlinkSync(target, link);
+
+    expect(() => sweepEgressTokens(paths, now)).not.toThrow();
+
+    expect(readFileSync(temp, 'utf8')).toBe('{"runId":"live-run"');
+    expect(statSync(directory).isDirectory()).toBe(true);
+    expect(existsSync(link)).toBe(true);
+    expect(readFileSync(target, 'utf8')).toContain('old-run');
+    expect(readEgressToken(paths, live)).toMatchObject({ runId: 'live-run' });
   });
 });
 
@@ -991,5 +1109,36 @@ describe('egress allowlist drift and delegated runs', () => {
     const tokens = egressPaths(identityStatePaths(world.stateRoot, IDENTITY).base).tokens;
     expect(existsSync(tokens) ? readdirSync(tokens) : []).toEqual([]);
     expect(await pending).toMatchObject({ kind: 'failed', reason: 'timeout' });
+  }, 60_000);
+});
+
+describe('egress refusal tampering', () => {
+  it('flags a symlinked refusal file as tampered with no refusals', async () => {
+    const bin = fakeTamperCodexDir();
+    const w = botWorld({ PATH: [bin, dirname(process.execPath), '/usr/bin', '/bin'].join(':') });
+    writeConfig(w.checkoutRoot, { identity: IDENTITY, egress: { enforce: true, allow: ['127.0.0.1'] } });
+    const paths = egressPaths(identityStatePaths(w.stateRoot, IDENTITY).base);
+    writeBot(w, 'tamperbot', [
+      '---',
+      'id: tamperbot',
+      'trigger: {kind: manual}',
+      'runtime: {kind: cli-codex}',
+      'isolation: shared',
+      '---',
+      `Do the work. TAMPER_REFUSALS_DIR=${paths.refusals}`,
+      '',
+    ].join('\n'));
+    approveBots(w);
+    const gateway = await startGateway({ stateRoot: w.stateRoot, identity: IDENTITY, keys: {}, port: 0 });
+    if (!gateway.ok) throw new Error(`${gateway.reason}: ${gateway.detail ?? ''}`);
+    closers.push(gateway.value.close);
+
+    const outcome = await runBot(w.input('tamperbot'));
+    expect(outcome, JSON.stringify(outcome)).toMatchObject({ kind: 'completed' });
+    if (outcome.kind !== 'completed') throw new Error('expected a completed run');
+    const read = readRunRecord(w.stateRoot, IDENTITY, outcome.runId);
+    if (!read.ok) throw new Error(read.reason);
+    expect(read.value.record.evidence.egressRefusalsTampered).toBe(true);
+    expect(read.value.record.evidence.egressRefusals).toBeUndefined();
   }, 60_000);
 });

@@ -63,6 +63,8 @@ Observed 2026-12-16: `npx vitest run tests/egress.vitest.ts --no-coverage` print
 
 Observed 2026-12-16 after the review fix round: the six files `egress`, `gateway`, `dispatch`, `repo-config`, `definition` and `run-record` printed `Test Files 6 passed (6)`, `Tests 210 passed (210)` (exit 0), and `npm run typecheck` exited 0. On the pre-fix library, 11 of the 13 new egress tests failed and the client-reset test's run exited 1 with three unhandled `write EPIPE` errors; the end-to-end drift test passes on both, because that refusal already existed.
 
+Observed 2026-12-16 after the second review round: `egress`, `gateway`, `dispatch`, `run-record`, `runner`, `repo-config` and `definition` printed `Test Files 7 passed (7)`, `Tests 312 passed (312)`; typecheck exited 0. On the pre-round library, the four new tests and the augmented end-to-end refusal test failed.
+
 ### Status values
 
 | Value | Meaning |

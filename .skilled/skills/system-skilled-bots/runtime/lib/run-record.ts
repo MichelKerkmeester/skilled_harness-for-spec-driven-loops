@@ -284,6 +284,8 @@ export interface EvidenceLocations {
   vendorState?: string | null;
   /** Every CONNECT the egress proxy refused for this run, each with its host, port and time. Absent when none was refused. */
   egressRefusals?: EgressRefusal[];
+  /** True when the run's refusal evidence path was a symlink or non-regular file instead of a readable file. */
+  egressRefusalsTampered?: boolean;
 }
 
 /** The ends a pull request step can reach. */
@@ -695,6 +697,10 @@ export function validateRunRecord(raw: unknown): Result<RunRecord> {
     ) {
       return { ok: false, reason: 'record-field-invalid', detail: 'evidence.egressRefusals' };
     }
+  }
+  const egressRefusalsTampered = (record.evidence as unknown as Record<string, unknown>).egressRefusalsTampered;
+  if (egressRefusalsTampered !== undefined && typeof egressRefusalsTampered !== 'boolean') {
+    return { ok: false, reason: 'record-field-invalid', detail: 'evidence.egressRefusalsTampered' };
   }
 
   for (const [index, entry] of record.delivery.entries()) {

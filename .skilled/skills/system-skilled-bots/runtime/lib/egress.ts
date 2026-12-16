@@ -40,6 +40,8 @@ import { createServer } from 'node:http';
 import { connect as netConnect, isIP } from 'node:net';
 import { dirname, join } from 'node:path';
 
+import { isSafeSegment } from './state-root.js';
+
 import type { IncomingHttpHeaders, Server } from 'node:http';
 import type { Duplex } from 'node:stream';
 
@@ -67,6 +69,12 @@ const MAX_REFUSALS_BYTES = 1024 * 1024;
 const MAX_REFUSAL_LINE_BYTES = 1024;
 const MAX_REFUSALS_READ = 1000;
 const MAX_REFUSAL_HOST_CHARS = 255;
+
+/** A final token record's name: the SHA-256 hex of the token plus `.json`, never a temp or other entry. */
+const TOKEN_FILE_NAME = /^[0-9a-f]{64}\.json$/;
+
+/** The most of a token file a sweep reads before judging it. */
+const MAX_TOKEN_SWEEP_BYTES = 64 * 1024;
 
 /** How often the proxy re-checks established tunnels against their token files. */
 const TUNNEL_SWEEP_MS = 1000;
@@ -114,10 +122,11 @@ export interface EgressProxyEnvironment {
   NO_PROXY: string;
 }
 
-/** Where one identity's egress proxy tokens live. */
+/** Where one identity's egress proxy tokens and refusal evidence live. */
 export interface EgressPaths {
   root: string;
   tokens: string;
+  refusals: string;
 }
 
 /** One run's proxy token record: which run, which list, and where its refusals are appended. */
@@ -367,7 +376,13 @@ export function withEgressCredentials(baseUrl: string, runId: string, token: str
 /** The egress folders for one identity, beside its other state. Creates nothing. */
 export function egressPaths(identityBase: string): EgressPaths {
   const root = join(identityBase, 'egress');
-  return { root, tokens: join(root, 'tokens') };
+  return { root, tokens: join(root, 'tokens'), refusals: join(root, 'refusals') };
+}
+
+/** The refusal evidence file of one run, under the identity's egress refusals folder. */
+export function egressRefusalsFile(paths: EgressPaths, runId: string): string {
+  if (!isSafeSegment(runId)) throw new Error('run-id-invalid');
+  return join(paths.refusals, `${runId}.jsonl`);
 }
 
 function digest(text: string): string {
@@ -410,8 +425,47 @@ export function revokeEgressToken(paths: EgressPaths, token: string): void {
 }
 
 /**
+ * Read a token file the sweeper is allowed to judge: only a regular file whose
+ * name is the final token grammar, at most the sweep bound. Null when the entry
+ * is not that (temp files, directories, symlinks, unreadable entries), so a
+ * sweeper never removes what it could not read as a token.
+ */
+function readTokenFileForSweep(file: string): string | null {
+  let fd: number | null = null;
+  try {
+    const info = lstatSync(file);
+    if (info.isSymbolicLink() || !info.isFile()) return null;
+    fd = openSync(file, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+    const stat = fstatSync(fd);
+    if (!stat.isFile()) return null;
+    const size = Math.min(stat.size, MAX_TOKEN_SWEEP_BYTES);
+    if (size <= 0) return '';
+    const buffer = Buffer.alloc(size);
+    let offset = 0;
+    while (offset < size) {
+      const read = readSync(fd, buffer, offset, size - offset, offset);
+      if (read <= 0) break;
+      offset += read;
+    }
+    return buffer.subarray(0, offset).toString('utf8');
+  } catch {
+    return null;
+  } finally {
+    if (fd !== null) {
+      try {
+        closeSync(fd);
+      } catch {
+        // A descriptor already gone changes no sweep result.
+      }
+    }
+  }
+}
+
+/**
  * Remove proxy token files that can no longer authorize anything: those whose
  * expiry has passed and those whose contents do not parse as a token record.
+ * Only final token files are considered, a read error removes nothing, and no
+ * entry can make the sweep throw into its caller.
  */
 export function sweepEgressTokens(paths: EgressPaths, now: Date | number = new Date()): void {
   let names: string[];
@@ -422,19 +476,34 @@ export function sweepEgressTokens(paths: EgressPaths, now: Date | number = new D
   }
   const nowMs = typeof now === 'number' ? now : now.getTime();
   for (const name of names) {
-    const file = join(paths.tokens, name);
+    if (!TOKEN_FILE_NAME.test(name)) continue;
     try {
-      const raw = JSON.parse(readFileSync(file, 'utf8')) as unknown;
-      if (!isTokenRecord(raw)) {
-        rmSync(file, { force: true });
-        continue;
+      const file = join(paths.tokens, name);
+      const raw = readTokenFileForSweep(file);
+      if (raw === null) continue;
+      let parsed: unknown;
+      let parsedOk = true;
+      try {
+        parsed = JSON.parse(raw) as unknown;
+      } catch {
+        parsedOk = false;
       }
-      if (raw.expiresAt !== undefined && raw.expiresAt !== null) {
-        const expires = Date.parse(raw.expiresAt);
-        if (!Number.isFinite(expires) || expires <= nowMs) rmSync(file, { force: true });
+      let remove = false;
+      if (!parsedOk || !isTokenRecord(parsed)) {
+        remove = true;
+      } else if (parsed.expiresAt !== undefined && parsed.expiresAt !== null) {
+        const expires = Date.parse(parsed.expiresAt);
+        if (!Number.isFinite(expires) || expires <= nowMs) remove = true;
+      }
+      if (remove) {
+        try {
+          rmSync(file, { force: true });
+        } catch {
+          // An entry that changed under the sweep is left alone, never aborting a run.
+        }
       }
     } catch {
-      rmSync(file, { force: true });
+      // One entry the sweeper meets must never abort the run that called it.
     }
   }
 }
@@ -511,7 +580,7 @@ function endsWithNewline(file: string, size: number): boolean {
 
 /** Append one refusal to a JSONL evidence file, creating its folder when needed. */
 export function appendEgressRefusal(file: string, refusal: EgressRefusal): void {
-  mkdirSync(dirname(file), { recursive: true });
+  mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
   const fd = openSync(
     file,
     constants.O_WRONLY | constants.O_APPEND | constants.O_CREAT | constants.O_NOFOLLOW | constants.O_NONBLOCK,
@@ -535,21 +604,36 @@ export function appendEgressRefusal(file: string, refusal: EgressRefusal): void 
   }
 }
 
-/** Read the refusals a run's proxy wrote; absent, damaged, oversized or non-regular files read as none. */
-export function readEgressRefusals(file: string): EgressRefusal[] {
+/** What a checked refusal read saw: the trusted entries, and whether the path was a symlink or non-regular file. */
+export interface EgressRefusalsRead {
+  refusals: EgressRefusal[];
+  tampered: boolean;
+}
+
+/**
+ * Read the refusals a run's proxy wrote and report a tampered path.
+ * Tampered is true when the path exists but is a symlink or non-regular file.
+ * Absent, damaged, oversized and unreadable files read as no refusals.
+ */
+export function readEgressRefusalsChecked(file: string): EgressRefusalsRead {
+  let info: ReturnType<typeof lstatSync>;
+  try {
+    info = lstatSync(file);
+  } catch {
+    return { refusals: [], tampered: false };
+  }
+  if (info.isSymbolicLink() || !info.isFile()) return { refusals: [], tampered: true };
   let fd: number;
   try {
-    const info = lstatSync(file);
-    if (info.isSymbolicLink() || !info.isFile()) return [];
     fd = openSync(file, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
   } catch {
-    return [];
+    return { refusals: [], tampered: false };
   }
   try {
     const stat = fstatSync(fd);
-    if (!stat.isFile()) return [];
+    if (!stat.isFile()) return { refusals: [], tampered: true };
     const size = Math.min(stat.size, MAX_REFUSALS_BYTES);
-    if (size <= 0) return [];
+    if (size <= 0) return { refusals: [], tampered: false };
     const buffer = Buffer.alloc(size);
     let offset = 0;
     while (offset < size) {
@@ -570,9 +654,9 @@ export function readEgressRefusals(file: string): EgressRefusal[] {
         // A torn line from a crash is not a refusal this reader can trust.
       }
     }
-    return out;
+    return { refusals: out, tampered: false };
   } catch {
-    return [];
+    return { refusals: [], tampered: false };
   } finally {
     try {
       closeSync(fd);
@@ -580,6 +664,11 @@ export function readEgressRefusals(file: string): EgressRefusal[] {
       // Closing a descriptor that is already gone changes no result.
     }
   }
+}
+
+/** Read the refusals a run's proxy wrote; absent, damaged, oversized or non-regular files read as none. */
+export function readEgressRefusals(file: string): EgressRefusal[] {
+  return readEgressRefusalsChecked(file).refusals;
 }
 
 // ───────────────────────────────────────────────────────────────────

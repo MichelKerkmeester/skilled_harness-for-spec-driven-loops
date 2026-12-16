@@ -204,7 +204,7 @@
     ],
     "causal_summary": "An executor child on the host can open a connection to any domain, so a run that reads hostile input can send repository content or a credential anywhere it is told to",
     "created_at": "2026-12-12T19:16:35Z",
-    "last_save_at": "2026-12-16T12:08:06.830Z",
+    "last_save_at": "2026-12-16T12:43:42.903Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -215,13 +215,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:14a87ab684a27141fb07afd3534f9753543bbd2055861d880ce1a65ebdc8871a",
+    "source_fingerprint": "sha256:ab7cb16d33f21cd6901f33d68c25ecc0dbc1ad4cc9c6268a3d5e39fb1053a3ba",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "b973a0e20fcc894935b24c9be4ad680b5e219b864adb1cd645660712e373c127",
       "plan.md": "a9a9127215c12e93885197ac2da49619bacd4c165266c2b0d0401209b9dc226e",
       "tasks.md": "257eeaafb533e05b75b7dd4d727d81330637420ab957cf881415c6931fbf7507",
-      "implementation-summary.md": "3b7115fbecc218bebbf57df2eb3cb946ce93e9fc40ca295316fb383ad4051336"
+      "implementation-summary.md": "57ccb1966740334da10b4bf555dc8856e2ad85a83e213b7a01c05e95d94c8a90"
     },
     "last_active_at": null
   }

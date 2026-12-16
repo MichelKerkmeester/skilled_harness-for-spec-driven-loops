@@ -54,7 +54,7 @@ import { resolveApps, restoreTreeUtcpConfig, UTCP_CONFIG_NAME, writeRunUtcpConfi
 import { CHAT_SOURCE } from './conversation.js';
 import { definitionPath, delegateOf, parseDefinition, readAgentsFile } from './definition.js';
 import { deliverRecord, resolveDeliveryEntries } from './delivery.js';
-import { EGRESS_REFUSALS_FILE, buildEgressAllowlist, egressPaths, mintEgressToken, readEgressRefusals, revokeEgressToken, sweepEgressTokens, withEgressCredentials } from './egress.js';
+import { buildEgressAllowlist, egressPaths, egressRefusalsFile, mintEgressToken, readEgressRefusalsChecked, revokeEgressToken, sweepEgressTokens, withEgressCredentials } from './egress.js';
 import {
   buildBotPrompt,
   checkoutLine,
@@ -523,12 +523,22 @@ function evidenceFor(runFolder: string, receiptDir: string): EvidenceLocations {
 }
 
 function buildRecord(
+  stateRoot: string,
   seed: RecordSeed,
   exit: RunRecord['exit'],
   extra: { leaseNonce: string | null; resultEventId: string | null; iterations: number | null; elapsedMs: number | null; until?: UntilObservation | null; postRunCauses?: PostRunCause[]; cost?: RunCost | null },
 ): RunRecord {
-  const egressRefusals = readEgressRefusals(join(seed.evidence.runFolder, EGRESS_REFUSALS_FILE));
-  const evidence: EvidenceLocations = egressRefusals.length > 0 ? { ...seed.evidence, egressRefusals } : seed.evidence;
+  const refusalRead = readEgressRefusalsChecked(
+    egressRefusalsFile(egressPaths(identityStatePaths(stateRoot, seed.identity).base), seed.runId),
+  );
+  let evidence: EvidenceLocations = seed.evidence;
+  if (refusalRead.refusals.length > 0 || refusalRead.tampered) {
+    evidence = {
+      ...seed.evidence,
+      ...(refusalRead.refusals.length > 0 ? { egressRefusals: refusalRead.refusals } : {}),
+      ...(refusalRead.tampered ? { egressRefusalsTampered: true } : {}),
+    };
+  }
   return {
     schemaVersion: 1,
     identity: {
@@ -662,6 +672,7 @@ function refusalRecord(
   const recordPath = writeTerminal(
     stateRoot,
     buildRecord(
+      stateRoot,
       seed,
       { reason, class: failureClass, needsYouItemId: null, refusal: { cause, itemId, detail } },
       { leaseNonce, resultEventId: null, iterations: 0, elapsedMs: null },
@@ -703,6 +714,7 @@ function closeKilledRun(stateRoot: string, lease: string, reclaimedPid: number, 
   writeTerminal(
     stateRoot,
     buildRecord(
+      stateRoot,
       side.seed,
       { reason: 'unknown', class: 'environment', needsYouItemId: null, refusal: null },
       { leaseNonce: side.acquireNonce, resultEventId: null, iterations: null, elapsedMs: null },
@@ -1398,6 +1410,7 @@ function closeThrownRun(stateRoot: string, seed: RecordSeed, leaseNonce: string 
   const recordPath = writeTerminal(
     stateRoot,
     buildRecord(
+      stateRoot,
       seed,
       { reason: 'runner-error', class: failureClass, needsYouItemId: null, refusal: null },
       { leaseNonce, resultEventId: null, iterations: null, elapsedMs: null },
@@ -1414,7 +1427,7 @@ function runnerKilledExit(signal: NodeJS.Signals): RunRecord['exit'] {
 /** Close a run that a signal ended before its child started, or before its flow could close it. */
 function closeSignalledRun(stateRoot: string, seed: RecordSeed, signal: NodeJS.Signals, leaseNonce: string | null): RunOutcome {
   observe(seed, 'terminal', 'stopped', { reason: RUNNER_KILLED, detail: signal });
-  const recordPath = writeTerminal(stateRoot, buildRecord(seed, runnerKilledExit(signal), { leaseNonce, resultEventId: null, iterations: 0, elapsedMs: null }));
+  const recordPath = writeTerminal(stateRoot, buildRecord(stateRoot, seed, runnerKilledExit(signal), { leaseNonce, resultEventId: null, iterations: 0, elapsedMs: null }));
   return { kind: 'failed', reason: RUNNER_KILLED, class: 'environment', runId: seed.runId, recordPath, recursionGuard: false };
 }
 
@@ -2432,7 +2445,7 @@ async function runSeeded(
           const token = mintEgressToken(paths, {
             runId,
             allow: allow.entries,
-            refusalsFile: join(runFolderPath, EGRESS_REFUSALS_FILE),
+            refusalsFile: egressRefusalsFile(paths, runId),
             expiresAt: new Date(Date.now() + boundSeconds * 1000 + DISPATCH_KILL_GRACE_MS).toISOString(),
           });
           egressToken = { paths, token };
@@ -3027,7 +3040,7 @@ async function runSeeded(
     });
     const recordPath = writeTerminal(
       context.stateRoot,
-      buildRecord(seed, exit, {
+      buildRecord(context.stateRoot, seed, exit, {
         leaseNonce: nonce,
         resultEventId,
         iterations: outcome.dispatched ? 1 : 0,
