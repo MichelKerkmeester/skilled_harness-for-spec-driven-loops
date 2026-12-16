@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 50,
     "missing-frontmatter": 7473,
-    "ok": 22158,
+    "ok": 22171,
     "valid-empty-list": 1583
   },
-  "documentsScanned": 31264,
+  "documentsScanned": 31277,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "c00ea03bd2c1866d981f2ffc4ec5490b44feebf2ab04cafd825b7deb1e534731",
+  "manifestHash": "4a23d7e3cd22c3787df36baa4207862f409227747a5bdd35efcac835f3f3a8ce",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 29,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 48538,
+      "ok": 48557,
       "prose-sentence": 23,
       "single-token": 154,
       "stop-word-only": 1,
@@ -59092,6 +59092,14 @@
     },
     {
       "path": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/059-handover-max-tokens/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/060-opencode-handover-parity/001-same-request-nudge/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/060-opencode-handover-parity/002-idle-continuation/scratch",
       "reason": "excluded directory"
     },
     {
