@@ -60,7 +60,7 @@ import { answerItem } from './answer.js';
 import { ANSWER_KEY_MIN, ANSWER_KEY_SUFFIX, actionIdFor, answerFromChat, issueAnswerToken, REPLY_TOPIC_SUFFIX, verifyAnswerToken } from './channel-approval.js';
 import { CHANNEL_OFFLINE, errorCodeOf, isPreConnectCode, SEND_TIMEOUT_MS } from './channel-errors.js';
 import { isApprover, linkKey, linksFile, readLinks } from './channel-link.js';
-import { CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, channelLockFile, checkDeclared, drawnButtonLabels, readChannelConfig, redactToken, withStateLock } from './channel.js';
+import { CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, channelLockFile, checkDeclared, createListenerHealthWriter, drawnButtonLabels, readChannelConfig, redactToken, withStateLock } from './channel.js';
 import { readNeedsYouItem } from './needs-you.js';
 import { resolveSecret, setSecret } from './secrets.js';
 import { channelFolder, writeStateFile } from './state-root.js';
@@ -479,6 +479,7 @@ export function createNtfyTransport(options: NtfyTransportOptions): NtfyTranspor
   const timeoutMs = options.sendTimeoutMs ?? SEND_TIMEOUT_MS;
   const log = options.log ?? ((line: string) => { process.stderr.write(`${line}\n`); });
   const idleMs = options.streamIdleMs ?? NTFY_STREAM_IDLE_MS;
+  const health = createListenerHealthWriter({ stateRoot: options.stateRoot, identity: options.identity, channel: 'ntfy', log, now });
 
   let running = false;
   let startedAt: string | null = null;
@@ -1062,13 +1063,18 @@ export function createNtfyTransport(options: NtfyTransportOptions): NtfyTranspor
           redirect: 'manual',
         });
       } catch (error: unknown) {
-        if (!stopRequested) log(redactToken(`bots: ntfy reply stream failed at ${server}: ${error instanceof Error ? error.message : String(error)}`, token));
+        if (!stopRequested) {
+          health.failed();
+          log(redactToken(`bots: ntfy reply stream failed at ${server}: ${error instanceof Error ? error.message : String(error)}`, token));
+        }
         return null;
       }
       if (response.status !== 200 || response.body === undefined || response.body === null) {
+        health.failed();
         log(`bots: ntfy reply stream answered HTTP ${response.status} at ${server}`);
         return null;
       }
+      health.ok();
       const openedAt = Date.now();
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
@@ -1100,7 +1106,10 @@ export function createNtfyTransport(options: NtfyTransportOptions): NtfyTranspor
           }
         }
       } catch (error: unknown) {
-        if (!stopRequested) log(redactToken(`bots: ntfy reply stream dropped at ${server}: ${error instanceof Error ? error.message : String(error)}`, token));
+        if (!stopRequested) {
+          health.failed();
+          log(redactToken(`bots: ntfy reply stream dropped at ${server}: ${error instanceof Error ? error.message : String(error)}`, token));
+        }
       }
       return Date.now() - openedAt;
     } finally {
@@ -1145,6 +1154,7 @@ export function createNtfyTransport(options: NtfyTransportOptions): NtfyTranspor
             : anonymous.status >= 200 && anonymous.status < 300
               ? 'anyone can read the reply topic; allow everyone write-only on it'
               : `HTTP ${anonymous.status} to an anonymous read`;
+          health.failed();
           log(`bots: ntfy reply topic not read: ${detail}`);
           await pause(delay);
           delay = Math.min(delay * 2, NTFY_RECONNECT_MAX_MS);
@@ -1166,6 +1176,8 @@ export function createNtfyTransport(options: NtfyTransportOptions): NtfyTranspor
     if (stopRequested) return;
     running = true;
     startedAt = now().toISOString();
+    // A listener that holds the lease and drains its queue is up even before a reply topic is linked.
+    health.ok();
     const held = new Promise<void>((resolve) => {
       release = resolve;
     });

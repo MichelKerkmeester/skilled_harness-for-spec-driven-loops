@@ -69,6 +69,7 @@ import { cleanupTemp, isolatedEnv, tempDir, tempRepo, tempSkilledTree, writeConf
 
 import type { SpawnSyncReturns } from 'node:child_process';
 
+import { CONFIGURED_CHANNELS } from '../lib/channel.js';
 import type { ChannelSetupOptions, SetupJobs } from '../lib/channel-setup.js';
 import type { ConfiguredChannel } from '../lib/channel.js';
 import type { CommandResult, InstallerSeams, InstallInput, TunnelSpec } from '../lib/installer.js';
@@ -1973,15 +1974,24 @@ describe('IO-13 a channel listener installs as a kept-alive job', () => {
     expect(readInstallRecord(world.stateRoot, IDENTITY, 'listen:slack')).not.toBeNull();
   });
 
-  it('installs the matrix listener job from the one channel list, running channel listen matrix', () => {
-    const world = installWorld();
-    const label = buildListenLabel(IDENTITY, 'matrix');
-    if (!label.ok) throw new Error(label.reason);
-    const report = mustInstall(world, 'listen:matrix');
-    expect(report.labels).toEqual([label.value]);
-    const args = plistJson(report.plistPaths[0] as string).ProgramArguments as string[];
-    expect(args.slice(2, 5)).toEqual(['channel', 'listen', 'matrix']);
-    expect(readInstallRecord(world.stateRoot, IDENTITY, 'listen:matrix')).toMatchObject({ agent: 'listen', botId: 'listen:matrix' });
+  it('installs a kept-alive listener job for every configured network channel, from one list', () => {
+    for (const channel of CONFIGURED_CHANNELS) {
+      const world = installWorld();
+      const label = buildListenLabel(IDENTITY, channel);
+      if (!label.ok) throw new Error(`${channel}: ${label.reason}`);
+      const report = mustInstall(world, `listen:${channel}`);
+      expect(report.labels, channel).toEqual([label.value]);
+      const job = plistJson(report.plistPaths[0] as string);
+      expect((job.ProgramArguments as string[]).slice(2, 5), channel).toEqual(['channel', 'listen', channel]);
+      expect(job.KeepAlive, channel).toEqual({ SuccessfulExit: false });
+      expect(readInstallRecord(world.stateRoot, IDENTITY, `listen:${channel}`), channel).toMatchObject({ agent: 'listen', botId: `listen:${channel}` });
+      const parsed = parsePlistXml(readFileSync(report.plistPaths[0] as string, 'utf8'));
+      if (!parsed.ok) throw new Error(`${channel}: ${parsed.reason}`);
+      const units = renderSystemdUnits(parsed.value);
+      if (!units.ok) throw new Error(`${channel}: ${units.reason}`);
+      expect(units.value.service, channel).toContain('Restart=on-failure');
+      expect(units.value.service, channel).toMatch(new RegExp(`^ExecStart=.* "channel" "listen" "${channel}" `, 'm'));
+    }
   });
 
   it('refuses a channel no listener job runs and writes no job file', () => {

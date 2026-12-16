@@ -48,7 +48,7 @@ By the end you have a `bots` command that runs a bot, one bot that has run and a
 | The runtime | Required | The `bots` CLI, which runs a bot by hand, queues and drains runs and reads status, activity and routines. `bots setup` installs the two dependency roots, creates the state root, writes `bots/config.json`, writes a first bot from a recipe and installs the drain job, each host change after a typed yes | Two `npm ci` installs, one in `.skilled/skills/system-deep-loop/runtime` and one in `.skilled/skills/system-skilled-bots/runtime`, in that order, plus one executor CLI on your `PATH`. `bots setup` runs both after one typed yes |
 | The terminal screen | Optional | `bots ui`, a live screen over the same reads that can also answer a needs-you item, a question a run parked for you | Rust 1.92 or newer and one `cargo build --release` of `.skilled/skills/system-skilled-bots/runtime/bots-tui` |
 | Schedules | Optional | A launchd job that fires a cron bot without you, held disabled until you run `bots enable`. The installer writes six more kinds of job: `drain`, `listen:<channel>`, `intake:<provider>`, `daemon:signal`, `tunnel:whatsapp` and `tunnel:intake`. `bots schedule install <id>` installs each of them. `daemon:signal` needs `signal-cli` on `PATH` and both tunnel jobs need `cloudflared`. A first `tunnel:whatsapp` install is refused `tunnel-kind-invalid` until `bots channel setup whatsapp` has recorded a tunnel, and `tunnel:intake` runs the named `skilled-bots-intake` tunnel to the intake's port | macOS or Linux: the installer writes a launchd agent on macOS and systemd user units on Linux |
-| Messaging clients | Optional | `bots channel`, which links a chat on Telegram, Slack, Signal, WhatsApp or Discord so a needs-you item is answered from the chat where it was asked. `bots channel setup <channel>` takes a channel from nothing to a linked chat | A bot account or app on the provider plus the vault secrets the channel reads. Signal also needs a local `signal-cli` daemon, and WhatsApp needs an HTTPS tunnel, which the `tunnel:whatsapp` job runs: the named `skilled-bots` tunnel by default, or a quick tunnel on request |
+| Messaging clients | Optional | `bots channel`, which links a chat on any configured network channel (every `CHANNEL_NAMES` entry except `terminal`; see [messaging channels](./skilled-bot-execution/references/messaging-channels.md)) so a needs-you item is answered from the chat where it was asked. `bots channel setup <channel>` takes a channel from nothing to a linked chat | A bot account or app on the provider plus the vault secrets the channel reads. Signal also needs a local `signal-cli` daemon, WhatsApp needs an HTTPS tunnel which the `tunnel:whatsapp` job runs, and Teams, webpush and SMS each bind a loopback listener behind your own ingress |
 
 ---
 
@@ -62,7 +62,7 @@ By the end you have a `bots` command that runs a bot, one bot that has run and a
 | Rust | 1.92 or newer, the crate's `rust-version` | The terminal screen only |
 | Homebrew | Optional. `bots setup` and `bots channel setup` install a host tool only through `brew install <formula>`, and only after a typed yes. The three formulas are `signal-cli`, `cloudflared` and `rust`. With no brew the step prints `install <tool> from <page>, then run this again` | The Signal and WhatsApp channels and the screen build |
 | macOS, or Linux with a systemd user manager | On macOS a schedule is a launchd job. On Linux the same install writes systemd user units: a service and a timer for a cron bot (with `Persistent=true`, so a fire missed while the machine was off runs once at the next boot), a path unit on the inbox for the drain job and a restarting service for a kept-alive job, all under `~/.config/systemd/user`, through `systemctl --user` and never root. The job document stays a property list under `~/.config/skilled-bots/jobs`. Off macOS a `desktop` delivery target goes to the first linked chat, or is recorded local-only when none is linked. Section 3.12 runs bots on one always-on Linux VM | Schedules only |
-| `signal-cli`, `cloudflared` and an HTTPS tunnel | Only for Signal and WhatsApp. Signal reads a local `signal-cli` daemon on loopback. WhatsApp binds `127.0.0.1:8787` and the `tunnel:whatsapp` job runs `cloudflared` as the public side: the named `skilled-bots` tunnel by default, or a quick tunnel on request. The intake binds `127.0.0.1:47800` by default, and `bots schedule install intake:<provider>` keeps it running | The Signal and WhatsApp channels and the intake |
+| `signal-cli`, `cloudflared` and an HTTPS tunnel or ingress | Needed by Signal, WhatsApp, Teams, webpush and SMS. Signal reads a local `signal-cli` daemon on loopback. WhatsApp binds `127.0.0.1:8787` and the `tunnel:whatsapp` job runs `cloudflared` as the public side: the named `skilled-bots` tunnel by default, or a quick tunnel on request. Teams binds `127.0.0.1:8790`, webpush binds `127.0.0.1:8789` and SMS binds `127.0.0.1:8788`; each faces the internet through the operator's own tunnel or TLS proxy, and setup builds no tunnel for them. The intake binds `127.0.0.1:47800` by default, and `bots schedule install intake:<provider>` keeps it running | The Signal, WhatsApp, Teams, webpush and SMS channels and the intake |
 
 Check the two tools every install needs:
 
@@ -397,8 +397,14 @@ The steps each channel walks, in order:
 | slack | `secret:<base>`, `secret:<base>-bot`, `config`, `probe`, `roster`, `job:listen:slack`, `link` |
 | signal | `tool:signal-cli`, `secret:<base>`, `config`, `job:daemon:signal`, `probe`, `roster`, `job:listen:signal`, `link` |
 | whatsapp | `tool:cloudflared`, `secret:<base>`, `secret:<base>-app-secret`, `secret:<base>-verify-token`, `secret:<base>-phone-number-id`, `config`, `probe`, `roster`, `job:listen:whatsapp`, `job:tunnel:whatsapp`, `handshake`, `link` |
+| ntfy | `secret:<base>`, `secret:<base>-server`, `secret:<base>-link`, `probe`, `config`, `job:listen:ntfy` |
+| discord | `secret:<base>`, `config`, `probe`, `roster`, `job:listen:discord`, `link` |
 | teams | `secret:<base>`, `secret:<base>-app-id`, `secret:<base>-tenant-id`, `config`, `probe`, `roster`, `job:listen:teams`, `link` |
+| webpush | `secret:<base>`, `secret:<base>-vapid`, `secret:<base>-origin`, `config`, `probe`, `roster`, `job:listen:webpush`, `link` |
+| imessage | `platform`, `terms`, `config`, `probe`, `roster`, `job:listen:imessage`, `link` |
+| sms | `secret:<base>`, `secret:<base>-account-sid`, `secret:<base>-from`, `secret:<base>-webhook-url`, `config`, `probe`, `roster`, `job:listen:sms`, `link` |
 | email | `secret:<base>`, `secret:<base>-address`, `secret:<base>-authserv-id`, `secret:<base>-imap`, `secret:<base>-smtp`, `secret:<base>-reference-key`, `config`, `probe`, `roster`, `job:listen:email`, `link` |
+| matrix | `secret:<base>`, `secret:<base>-homeserver`, `config`, `probe`, `roster`, `job:listen:matrix`, `link` |
 
 `<base>` is `--secret` when you pass it, else the channel's own config entry, else the channel name. With `--tunnel own` the whatsapp walk leaves out `tool:cloudflared`, because an own tunnel runs no cloudflared command.
 
@@ -874,7 +880,22 @@ Each line says one thing:
 
 A removal that finds work to reverse asks one yes before it changes anything. A declined yes prints `bots: nothing changed`, then prints `bots: setup-waiting: remove: setup-waiting` on stderr and exits 5. Without a tty both verbs print `bots: setup-needs-tty: nothing changed` and exit 4, because nobody can answer the yes.
 
-When the record held the channel, `bots channel setup <channel> --remove` also prints one provider line, because no command here can finish that half: `bots: remove the linked device skilled-bots in Signal under Settings, Linked devices`, `bots: delete the bot with /deletebot in BotFather if you no longer need it`, `bots: delete the app at https://api.slack.com/apps if you no longer need it`, `bots: delete the application at https://discord.com/developers/applications if you no longer need it` or `bots: remove the app in the Meta developer dashboard if you no longer need it`. A tool setup installed asks its own yes, and a declined one prints `bots: kept <tool>`.
+When the record held the channel, `bots channel setup <channel> --remove` also prints one provider line, because no command here can finish that half. One line per channel:
+
+- Signal: `bots: remove the linked device skilled-bots in Signal under Settings, Linked devices`
+- Telegram: `bots: delete the bot with /deletebot in BotFather if you no longer need it`
+- Slack: `bots: delete the app at https://api.slack.com/apps if you no longer need it`
+- WhatsApp: `bots: remove the app in the Meta developer dashboard if you no longer need it`
+- ntfy: `bots: remove the user, its access token and the topic on the ntfy server if you no longer need them`
+- Discord: `bots: delete the application at https://discord.com/developers/applications if you no longer need it`
+- Teams: `bots: delete the Azure Bot resource and its app registration in the Azure portal, and remove the app from Teams, if you no longer need them`
+- webpush: `bots: remove the page from the phone home screen and its hostname from the HTTPS ingress if you no longer need them`
+- iMessage: `bots: remove Full Disk Access from the node binary in System Settings, Privacy & Security, if nothing else needs it`
+- SMS: `bots: release the Twilio number and clear its webhook in the Twilio console if you no longer need them, and remove the ingress route to the SMS listener`
+- email: `bots: revoke the app password at your mail provider, and delete the mailbox if you no longer need it`
+- Matrix: `bots: log the bot account out on its homeserver, or deactivate it, if you no longer need it`
+
+A tool setup installed asks its own yes, and a declined one prints `bots: kept <tool>`.
 
 `bots setup --remove` keeps a file you edited after setup wrote it and prints `bots: kept <path>: it changed since setup wrote it`. It keeps a path that is a link and prints `bots: kept <path>: it is not a file setup writes inside this checkout`. It prints `bots: <channel> stays set up; bots channel setup <channel> --remove undoes it` for each channel the setup run itself finished, and `bots: kept rust` when you decline the brew uninstall. A channel you set up with `bots channel setup` gets no line and stays too. It never touches the state root, and it ends with `bots: the state root stays at <stateRoot>; remove it by hand if you no longer need it`.
 

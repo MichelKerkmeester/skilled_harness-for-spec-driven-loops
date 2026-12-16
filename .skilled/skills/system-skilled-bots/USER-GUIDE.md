@@ -455,7 +455,7 @@ bots: digest refused before dispatch (secret-unknown): github-token is not store
 
 ### 3.5 Choose who hears about it
 
-`delivery` takes `local-only`, which sends nothing, or an object with `targets` and `onFailure`. A target is `<channel>` or `<channel>:<address>`, and the channels are `desktop`, `telegram`, `slack`, `signal` and `whatsapp`. A failed run goes to `onFailure` when you declare one. A refusal that is not a failure, such as a disabled bot or a skipped precheck, tells nobody.
+`delivery` takes `local-only`, which sends nothing, or an object with `targets` and `onFailure`. A target is `<channel>` or `<channel>:<address>`, and the channels are `desktop` plus every network channel named in `CHANNEL_NAMES` (every entry except `terminal`; [Messaging Channels](skilled-bot-execution/references/messaging-channels.md) names them all). A failed run goes to `onFailure` when you declare one. A refusal that is not a failure, such as a disabled bot or a skipped precheck, tells nobody.
 
 `escalateAfter` is optional and sits beside `targets`: a whole number of minutes or hours from `1m` to `24h`, such as `escalateAfter: 10m`. With it, a question the bot parks goes first to the first chat target that can answer it, and each later target is reached one at a time once the question has gone that long unanswered since the last one. Any other value is refused `delivery.escalateAfter-invalid`. Without it every chat target gets the question at once, as before. [Messaging Channels](skilled-bot-execution/references/messaging-channels.md#escalation-to-more-chats) covers the holders and the answered note.
 
@@ -470,7 +470,7 @@ FAIL: definition.delivery-invalid: bots/digest/BOT.md: delivery-invalid (expecte
 A target on a channel the runtime does not know is refused, and the line lists the channels it does know:
 
 ```text
-FAIL: delivery-channel-unknown: bots/digest/BOT.md: email names no channel; known: desktop, telegram, slack, signal, whatsapp
+FAIL: delivery-channel-unknown: bots/digest/BOT.md: pigeon names no channel; known: desktop, telegram, slack, signal, whatsapp, ntfy, discord, teams, webpush, imessage, sms, email, matrix
 ```
 
 ### 3.6 Skip a run when there is nothing to do
@@ -850,7 +850,7 @@ The rest of the verb:
 - `--conversation <name>` keeps the messages in a conversation of that name instead of one named after the bot. A name that is not a safe segment is refused `bots: --conversation takes a safe name` and exits 2.
 - `--list` names the conversations that hold one of the bot's messages, newest first, one `<conversationId>  <channel>  <at>  <title>` line each, where the channel is `telegram`, `slack`, `signal`, `whatsapp`, `terminal` or `cli`, and `--list --json` prints `{version, botId, alias, conversations: [{conversationId, lastMessageAt, title, titleSource}]}`. The title is the one you gave with `--rename`, `titleSource` `operator`, or else the first message of the conversation, `titleSource` `auto`: its leading address dropped, bidi and zero-width characters removed, its lines joined and cut at a word to 60 characters and at most 240 code units with `…`, never inside an emoji or a surrogate pair. The message is scanned for stored values both as typed and with invisible characters dropped, so a value split by a zero-width space never shows. A first message that holds a stored secret value or a token gives no title, and the line then ends after the time. The same check runs for the chat loop's opening line. When the secret vault cannot be read, `--list` and `--search` still answer with every title left out, and print `bots: titles withheld: the secret vault could not be read (<reason>)` on stderr, because a title that could not be checked is never shown. It is a read, so it stays open inside a bot run, and it refuses `--message`, `--transcript` and `--conversation`. The verb's usage lines are `chat <id> [--message <text> | --transcript [--json] | --list [--json]] [--conversation <name>]`, `chat <id> --rename <title> [--conversation <name>]`, `chat <id> --search <text> [--json]`, `chat <id> (--reset | --delete) [--conversation <name>]` and `chat <id> --prune --older-than <days>`.
 - `--search <text>` prints every stored message that holds the text in any of the bot's conversations, that is every conversation holding one of its messages, newest first. A shared chat's lines from other people and other bots match too, one `<conversationId> [<title>]  <at>  <role>  <text>` line each, the bracket left out for a conversation with no title. The match is literal and ignores case, so `.*` finds only the two characters. `--search <text> --json` prints `{version: 1, botId, query, hits: [{conversationId, title, message}]}`. It is a read, so it stays open inside a bot run, and it takes no `--conversation`.
-- `--rename <title>` gives the bot's own conversation, or the one `--conversation` names, the title its list and search show, and prints `renamed <id>: <title>`. The title is joined to one line, may start with `-` (`--rename "-draft notes"` sets it as typed, while a `--rename` followed by another of this CLI's flags or by nothing exits 2), and may hold 80 characters and 320 UTF-16 code units, so a character carrying a long run of combining marks cannot stretch it. An empty title exits 2, and a title over either limit, one that holds a stored secret value or a token (checked before and after invisible characters are dropped), or a conversation that does not exist is refused `title-too-long`, `title-secret` or `conversation-missing` with exit 4. The title lives in `<id>.title.json` beside the conversation file, which is never changed. It is checked again each time it is shown, and a title that holds a value stored since the rename is shown as none. A rename is a write, so it is refused inside a bot run like a reset. A Telegram, Slack, Signal or WhatsApp conversation is named by its first message the same way and renamed from here with `--conversation <id from --list>`.
+- `--rename <title>` gives the bot's own conversation, or the one `--conversation` names, the title its list and search show, and prints `renamed <id>: <title>`. The title is joined to one line, may start with `-` (`--rename "-draft notes"` sets it as typed, while a `--rename` followed by another of this CLI's flags or by nothing exits 2), and may hold 80 characters and 320 UTF-16 code units, so a character carrying a long run of combining marks cannot stretch it. An empty title exits 2, and a title over either limit, one that holds a stored secret value or a token (checked before and after invisible characters are dropped), or a conversation that does not exist is refused `title-too-long`, `title-secret` or `conversation-missing` with exit 4. The title lives in `<id>.title.json` beside the conversation file, which is never changed. It is checked again each time it is shown, and a title that holds a value stored since the rename is shown as none. A rename is a write, so it is refused inside a bot run like a reset. A network chat conversation is named by its first message the same way and renamed from here with `--conversation <id from --list>`.
 - `--reset` removes one conversation, the bot's own or the one `--conversation` names, and prints `removed <id>`. A title you gave goes with it, so the next first message names the conversation again. The bot's memory is a different file and stays as it was. The block each finished or quarantined request of that conversation kept is cleared too. Run records, a request still waiting or running, and the chat platform's own copy of the messages stay. `--delete --conversation <name>` does the same for a named conversation. A conversation that is not there prints `bots: no conversation <id>, nothing removed` and still exits 0.
 - `--prune --older-than <days>` removes every conversation of the bot whose newest message is older than that many days, one `removed <id>` line each. The count is a whole number from 1; a missing or bad count is refused with exit 2 before anything is removed. A running channel listener, at most every 5 minutes, and `bots status --rebuild` also remove every conversation whose newest message is older than `channels.conversationDays` in `bots/config.json`, 30 days unless the file says otherwise, and `0` keeps every one. That covers every conversation of the repository, your `bots chat` shell conversations as well as channel chats. Run a prune by hand or from your own cron entry, never from a bot: reset, delete and prune are each refused inside a bot run with `bots: child-write-refused: chat runs no write inside a bot run` and exit 2.
 
@@ -1096,7 +1096,7 @@ Two more lines can appear. A schedule this repository left behind is swept in th
 
 `--scheduled` turns on a back-off after a setup fault. A drain that stops on one waits 300 seconds, doubling per fault up to 3,600 seconds. A pass that starts inside the window prints `bots: drain backing off until <time> after: <reason>` and exits 0. A pass that fails opens the window and prints `bots: drain backs off until <time>` before its refusal line.
 
-You need it because a queued run waits for a drain. `bots chat` drains the run it queues. A message that arrives on telegram, slack, signal or whatsapp stops at the queue, and so does a request from `bots enqueue`. Each one waits for `bots drain` or for this job.
+You need it because a queued run waits for a drain. `bots chat` drains the run it queues. A message that arrives on any chat channel stops at the queue, and so does a request from `bots enqueue`. Each one waits for `bots drain` or for this job.
 
 Setup installs the job and enables it after one typed yes that names both commands. A drain job you installed yourself reads as found, so `bots setup --remove` leaves it. To run the two steps by hand:
 
@@ -1136,7 +1136,7 @@ Four other job ids install a job of their own. Each is held disabled on a first 
 | `daemon:signal` | `signal-cli daemon --http 127.0.0.1:8080` |
 | `tunnel:whatsapp` | `cloudflared tunnel --url http://127.0.0.1:8787`, or `cloudflared tunnel run <name>` for a named tunnel |
 
-The channel is `telegram`, `slack`, `signal` or `whatsapp`, and the provider is `clickup`, `github` or `linear`. `bots channel setup signal` installs the daemon job and `bots channel setup whatsapp` installs the tunnel job, because each needs its host tool and the channel's own settings first.
+The channel is any network channel the runtime names: every `CHANNEL_NAMES` entry except `terminal`, with `listen:imessage` installing only under launchd on a Mac, and any other name is refused `listen-channel-invalid` with the accepted names listed. The provider is `clickup`, `github` or `linear`. `bots channel setup signal` installs the daemon job and `bots channel setup whatsapp` installs the tunnel job, because each needs its host tool and the channel's own settings first.
 
 One pass runs one request at a time by default, so a long run holds every other bot's request. `"drainLanes": <n>` in `bots/config.json`, from 1 to 8, lets a pass run up to that many bots at once. A bot that works in its own worktree or under a read-only sandbox gets a lane of its own, and every bot that writes the shared checkout shares one lane, so two such bots never edit the checkout at once. A bot worktree still links the shared paths into the checkout: the `worktreeSharedPaths` list when set, else `SPECKIT_WORKTREE_SHARED_PATHS`, else the launcher's six system-spec-kit `node_modules` and `dist` folders, so two worktree bots in different lanes can write those at once. Leave `drainLanes` unset when your bots build or install into them. One bot's requests always run one after another.
 
@@ -1592,7 +1592,7 @@ Two of the three name the CLI reads that show the same data, `ui-unavailable` an
 
 ## 7. MESSAGING CLIENTS
 
-A linked chat lets the people on your roster answer a waiting bot and send a bot a message, over Telegram, Slack, Signal, WhatsApp or the terminal. This section sets up the roster, links a chat, walks each transport and shows what to do when a send fails.
+A linked chat lets the people on your roster answer a waiting bot and send a bot a message, over any configured network channel or the terminal ([Messaging Channels](skilled-bot-execution/references/messaging-channels.md) names every channel and walks each one). This section sets up the roster, links a chat, walks each transport and shows what to do when a send fails.
 
 ### 7.1 Who may answer
 
@@ -1632,7 +1632,7 @@ That line exits 4. A chat answer meets more refusals than the two roster lines. 
 - `Item <item-id> is being answered elsewhere right now. Send your answer again in a few seconds.`
 - `Reply with a number from 1 to <n>, or NO.`
 
-A chat line that tries to start a run from an actor the roster does not name reads `<actor> is not an owner or member of this host's roster, so no run was started.` With no roster a run start gets the same no-roster line as an answer. The run-start gate runs before the address check, so a line from a non-roster actor gets that line whether or not it names a bot. Telegram, Slack, Signal and WhatsApp all read the gate the same way.
+A chat line that tries to start a run from an actor the roster does not name reads `<actor> is not an owner or member of this host's roster, so no run was started.` With no roster a run start gets the same no-roster line as an answer. The run-start gate runs before the address check, so a line from a non-roster actor gets that line whether or not it names a bot. Every transport that accepts inbound text (Telegram, Slack, Signal, WhatsApp, Discord, Teams, iMessage, SMS, Email and Matrix) reads the gate the same way; ntfy and webpush have no inbound chat.
 
 The terminal is the exception. A line typed there runs as your operating system user and reads no roster, so the roster never refuses it. Its answer path is gated, and a user the roster does not name reads the answer refusal above.
 
@@ -1814,7 +1814,7 @@ Documented, not run here.
 
 ### 7.7 WhatsApp
 
-**What you create** A Meta business account with the number added, a Cloud API token, the app secret, a verify token and the sending number's phone number id. `bots channel setup whatsapp` generates the verify token itself and prints it once, so only the by-hand path leaves it to you. The webhook listener binds `127.0.0.1:8787`, so you also need an HTTPS tunnel that forwards a public URL to it. This is the one transport that needs a public URL.
+**What you create** A Meta business account with the number added, a Cloud API token, the app secret, a verify token and the sending number's phone number id. `bots channel setup whatsapp` generates the verify token itself and prints it once, so only the by-hand path leaves it to you. The webhook listener binds `127.0.0.1:8787`, so you also need an HTTPS tunnel that forwards a public URL to it. Teams, webpush and SMS each bind a loopback listener behind an operator-supplied ingress too; WhatsApp is the one whose tunnel job setup installs.
 
 **Secrets to set** Four. `whatsapp` holds the Cloud API token, `whatsapp-app-secret` the Meta app secret, `whatsapp-verify-token` the verify token and `whatsapp-phone-number-id` the phone number id. Each further name is the channel's secret name plus a fixed suffix, and the longest suffix adds 16 characters, so a `whatsapp` secret name is at most 48 characters. A longer one is refused `bots: secret-name-invalid: a whatsapp secret name is at most 48 characters` and exits 4.
 
@@ -1839,17 +1839,65 @@ bots channel listen whatsapp
 
 Documented, not run here.
 
+### 7.8 ntfy
+
+**What you create** A user, access token and notice topic on a deny-all ntfy server. `bots channel setup ntfy` stores the token, the server address and the deep link a notice opens. [assets/channels/ntfy.md](../assets/channels/ntfy.md) has the manual steps, and [Messaging Channels section 8](skilled-bot-execution/references/messaging-channels.md#8-ntfy) covers the server check, the reply topic and answering from the phone.
+
+**Start and check** `bots channel listen ntfy` checks the server and its token, logs `bots: ntfy ready as <user> at <host>`, and holds the reply stream once a reply topic is linked.
+
+### 7.9 Discord
+
+**What you create** A Discord application with a bot token, added to a server with the scopes the bot needs. [assets/channels/discord.md](../assets/channels/discord.md) holds the manual steps, and [Messaging Channels section 9](skilled-bot-execution/references/messaging-channels.md#9-discord) covers the Gateway connection, the daily identify limit and the health records.
+
+**Start and check** `bots channel link discord` prints a code to send to the bot in a direct message, and `bots channel listen discord` calls `/users/@me` once and logs `bots: discord ready as <bot username>`.
+
+### 7.10 Microsoft Teams
+
+**What you create** A single-tenant Azure Bot resource, its app registration and client secret, and an HTTPS ingress that forwards your bot's messaging endpoint to the listener. [assets/channels/teams.md](../assets/channels/teams.md) holds the manual steps, and [Messaging Channels section 10](skilled-bot-execution/references/messaging-channels.md#10-microsoft-teams) covers the token check and the Adaptive Card.
+
+**Start and check** `bots channel listen teams` binds `127.0.0.1:8790` at `/api/messages` and logs `bots: teams listening on 127.0.0.1:8790/api/messages`. Setup builds no tunnel for Teams; your own ingress forwards to it.
+
+### 7.11 Web push
+
+**What you create** A page origin and a browser that opens the page's link. Setup makes the token key and the VAPID key on the host. [assets/channels/webpush.md](../assets/channels/webpush.md) holds the manual steps, and [Messaging Channels section 11](skilled-bot-execution/references/messaging-channels.md#11-web-push) covers the encrypted push, the single-use answer tokens and the page's bounds.
+
+**Start and check** `bots channel listen webpush` binds the page server on `127.0.0.1:8789` and logs `bots: webpush page listening on 127.0.0.1:8789`. Your own HTTPS ingress must forward the stored origin to it.
+
+### 7.12 iMessage
+
+**What you create** A Mac signed in to Messages with `termsReviewed: true` in the `imessage` channel config, and Full Disk Access for the node binary the listener runs. `bots channel setup imessage` prints its terms caveat before recording the review; there is no separate assets sheet. [Messaging Channels section 12](skilled-bot-execution/references/messaging-channels.md#12-imessage) covers the gate, the database poll and the numbered answer rule.
+
+**Start and check** `bots channel listen imessage` polls `~/Library/Messages/chat.db` read-only and logs `bots: imessage ready`; off macOS or without the terms review the probe refuses and leaves a halted health record.
+
+### 7.13 SMS
+
+**What you create** A Twilio account and number, its account SID and auth token, and an HTTPS ingress forwarding the provider's address to the listener. [assets/channels/sms.md](../assets/channels/sms.md) holds the manual steps, and [Messaging Channels section 13](skilled-bot-execution/references/messaging-channels.md#13-sms) covers the signature check, the keyword rule and the paced send.
+
+**Start and check** `bots channel listen sms` binds `127.0.0.1:8788` and logs `bots: sms listening on 127.0.0.1:8788`. Setup installs no tunnel for SMS; your own ingress forwards to it.
+
+### 7.14 Email
+
+**What you create** A mailbox with IMAP and SMTP access, an app password, the mail server's authserv-id and the two server names. [assets/channels/email.md](../assets/channels/email.md) holds the manual steps, and [Messaging Channels section 14](skilled-bot-execution/references/messaging-channels.md#14-email) covers the trust rule and the reply reference. No mail library is approved for the runtime yet, so setup stops at the probe with `email-client-missing` and the listener writes a halted health record.
+
+**Start and check** `bots channel listen email` reads the inbox over IMAP IDLE and logs `bots: email ready` once a mail client is bound.
+
+### 7.15 Matrix
+
+**What you create** A bot account on a homeserver you trust, its access token and its homeserver address, and a direct room with encryption off. [assets/channels/matrix.md](../assets/channels/matrix.md) holds the manual steps, and [Messaging Channels section 15](skilled-bot-execution/references/messaging-channels.md#15-matrix) covers the sync loop, the transaction ids and the gap read.
+
+**Start and check** `bots channel link matrix` prints a code for a direct room, and `bots channel listen matrix` calls `/account/whoami` once and logs `bots: matrix ready as <user id>`.
+
 **What every channel shares**
 
 An approval in a group chat is refused with `Approvals are not taken in a group chat. Answer in a direct chat with the bot.` A recorded answer reads `Answer <choice> recorded for item <id> by <actor>. The run resumes.` A message `@<bot-id> <text>` from a linked direct chat queues one run, and a message that names no bot gets the reply that starts `This message names no bot this host runs`. A second `listen` on one channel is refused `channel-listening`, because two pollers on one channel draw a conflict and two sockets double every event.
 
-A run queued from Telegram, Slack, Signal or WhatsApp waits for `bots drain` or for the drain job, so a listener that is up still leaves the run in the queue. A listener sends only its own channel's queued messages: one pass after each inbound turn and one every 60 seconds. Each chat message is one run, and the chat hears `Received, run started.` at once, ahead of the run's own reply. Telegram and Slack rewrite an answered prompt in place, so the chat shows who answered and how. Signal and WhatsApp leave their prompts as sent. Every drain also rewrites a prompt answered on the host, so an item answered elsewhere does not stay as it was. A different answer sent later from a chat gets the reply `Item <id> was already answered at <instant> from another surface. Your answer was not recorded.`
+A run queued from any chat channel waits for `bots drain` or for the drain job, so a listener that is up still leaves the run in the queue. A listener sends only its own channel's queued messages: one pass after each inbound turn and one every 60 seconds. Each chat message is one run, and the chat hears `Received, run started.` at once, ahead of the run's own reply. A channel whose matrix declares edit (Telegram, Slack, Discord, Teams and Matrix) rewrites an answered prompt in place, so the chat shows who answered and how; every other channel leaves its prompts as sent. Every drain also rewrites a prompt answered on the host, so an item answered elsewhere does not stay as it was. A different answer sent later from a chat gets the reply `Item <id> was already answered at <instant> from another surface. Your answer was not recorded.`
 
-**Chat history.** Each chat keeps its own conversation, so a follow-up is answered with the earlier lines in view. The bot sees the last 40 messages of that chat, up to 8,000 characters, and when older lines fall off it is told how many it can no longer see. The block is built when the run starts, not when the message arrived, so a second message sent while the first is still running is answered with the first reply in view, and a line never overtakes an earlier line of its chat: lines sent while the bot is busy, or in one burst, are answered in the order they were sent. A Slack thread and a Telegram topic are conversations of their own, and their replies go back into that thread or topic. When more than one person writes in a chat, each line carries its sender's name. A Slack reply typed under a message the bot posted in the chat, such as its receipt or its answer, continues the chat's own conversation and is answered in that thread. A run started from a Telegram, Slack, Signal or WhatsApp chat sends its reply and any question it parks on to that chat alone, also after the question is answered and the run resumes, never to the targets the bot declares for its own runs. A failed chat run also alerts the bot's failure targets, because a failure notice carries no chat text. A run started from the terminal or from `bots chat --message` has no chat to send to: its reply is printed and stored, and a notice goes to the bot's declared targets as for any run. Send `/reset` from the chat to clear its history: an approver gets `History cleared. Memory kept.`, the bot's memory stays as it was, and no run starts. In a Telegram group, `/reset@<bot username>` clears only when the name is this host's bot account; a reset naming another bot clears nothing and gets no answer. A reset that lands while a run is working also keeps that run's late reply out of the cleared conversation. On Slack, type it as a plain message, because a leading `/` opens Slack's own command menu; send ` /reset` with a space in front. A line that holds a stored secret value is not stored or sent, and the chat hears why. `bots chat <id> --list` names each chat's conversation with its channel, and section 4.4 covers search, reset, delete and prune from the shell.
+**Chat history.** Each chat keeps its own conversation, so a follow-up is answered with the earlier lines in view. The bot sees the last 40 messages of that chat, up to 8,000 characters, and when older lines fall off it is told how many it can no longer see. The block is built when the run starts, not when the message arrived, so a second message sent while the first is still running is answered with the first reply in view, and a line never overtakes an earlier line of its chat: lines sent while the bot is busy, or in one burst, are answered in the order they were sent. A Slack thread and a Telegram topic are conversations of their own, and their replies go back into that thread or topic. When more than one person writes in a chat, each line carries its sender's name. A Slack reply typed under a message the bot posted in the chat, such as its receipt or its answer, continues the chat's own conversation and is answered in that thread. A run started from a chat channel sends its reply and any question it parks on to that chat alone, also after the question is answered and the run resumes, never to the targets the bot declares for its own runs. A failed chat run also alerts the bot's failure targets, because a failure notice carries no chat text. A run started from the terminal or from `bots chat --message` has no chat to send to: its reply is printed and stored, and a notice goes to the bot's declared targets as for any run. Send `/reset` from the chat to clear its history: an approver gets `History cleared. Memory kept.`, the bot's memory stays as it was, and no run starts. In a Telegram group, `/reset@<bot username>` clears only when the name is this host's bot account; a reset naming another bot clears nothing and gets no answer. A reset that lands while a run is working also keeps that run's late reply out of the cleared conversation. On Slack, type it as a plain message, because a leading `/` opens Slack's own command menu; send ` /reset` with a space in front. A line that holds a stored secret value is not stored or sent, and the chat hears why. `bots chat <id> --list` names each chat's conversation with its channel, and section 4.4 covers search, reset, delete and prune from the shell.
 
 A prompt a chat is holding shows in `bots channel list` as one `held <channel> <conversation> <count>` line per chat, sorted by channel then conversation.
 
-### 7.8 The terminal transport
+### 7.16 The terminal transport
 
 The terminal transport needs no account and no link, and an answer still needs a roster that names you. It prints the open items, takes `1`, `YES` or `NO` for the newest one and sends any other line to a bot as a chat message.
 
@@ -1874,9 +1922,9 @@ A bare number or a bare yes or no answers the newest prompt the session has prin
 
 A chat line goes to a bot. With one bot in the checkout an unaddressed line goes to that bot. With several, the line must start with `@<bot-id>`, and a line that names no bot reads `This message names no bot this host runs. Start it with @ and the bot id, for example @digest Which channel?` The reply lands as `<bot-id> › <reply>`, with any further line indented by four spaces.
 
-The terminal drains its own chat runs, so a message you type here is one run and its reply arrives in the same session. It sends no receipt, because the reply arrives in the same session. It does not rewrite a prompt, so a prompt stays as it printed. It is not a `listen:<channel>` job, so `bots schedule install listen:terminal` is refused `bots: listen-channel-invalid: expected telegram, slack, signal, whatsapp` and exits 4.
+The terminal drains its own chat runs, so a message you type here is one run and its reply arrives in the same session. It sends no receipt, because the reply arrives in the same session. It does not rewrite a prompt, so a prompt stays as it printed. It is not a `listen:<channel>` job, so `bots schedule install listen:terminal` is refused `bots: listen-channel-invalid: expected telegram, slack, signal, whatsapp, ntfy, discord, teams, webpush, imessage, sms, email, matrix` and exits 4.
 
-### 7.9 When a send fails
+### 7.17 When a send fails
 
 `bots channel send <channel> <conversation> <text>` queues one message to a linked chat and sends it now. It prints `bots: channel <name>: <key> <state>` and exits 1 unless the state is `delivered`.
 
@@ -1905,11 +1953,11 @@ The same read prints one `held <channel> <conversation> <count>` line per chat h
 
 Two more refusals on this path. A send to a chat that is not linked is refused `bots: channel-unlinked: <channel>:<conversation>; link it with bots channel link <channel>` and exits 4. A text that holds a stored secret is refused `bots: channel-send-secret: the text holds a literal of <kind> <name>` and exits 4. A second send of the same text to the same chat within the same UTC clock minute is the same key, so it enqueues nothing and sends nothing again.
 
-### 7.10 Keep a listener running
+### 7.18 Keep a listener running
 
 A listener that runs in a terminal stops when the terminal closes. A kept-alive job runs it for you and restarts it after any exit, with at least 60 seconds between starts.
 
-`bots schedule install listen:<channel>` installs the job for one channel. The four channels are `telegram`, `slack`, `signal` and `whatsapp`, and the terminal is not one of them. The job runs `bots channel listen <channel>`. It is held disabled on the first install, so it prints `bots: held disabled (first-install); nothing fires until: bots enable listen:<channel>` and nothing runs until you enable it. `bots enable listen:<channel>` prints `bots: listen:<channel> enabled`, and `bots disable listen:<channel>` prints `bots: listen:<channel> disabled`. `bots schedule uninstall listen:<channel>` removes the job and prints `bots: removed <label>`, where the label reads `com.skilled.bots.<identity key>.listen-<channel>`.
+`bots schedule install listen:<channel>` installs the job for one channel. The channel is any network channel the runtime names: every `CHANNEL_NAMES` entry except `terminal`, with `listen:imessage` installing only under launchd on a Mac, and any other name is refused `listen-channel-invalid` with the accepted names listed. The job runs `bots channel listen <channel>`. It is held disabled on the first install, so it prints `bots: held disabled (first-install); nothing fires until: bots enable listen:<channel>` and nothing runs until you enable it. `bots enable listen:<channel>` prints `bots: listen:<channel> enabled`, and `bots disable listen:<channel>` prints `bots: listen:<channel> disabled`. `bots schedule uninstall listen:<channel>` removes the job and prints `bots: removed <label>`, where the label reads `com.skilled.bots.<identity key>.listen-<channel>`.
 
 Two channels need a second job beside the listener.
 
@@ -2061,7 +2109,7 @@ Three answers, each on one line: a signed post, a bad signature and a health che
 
 A duplicate, a filtered event, an event no bot takes and a paused or disabled bot all answer 200, so a provider never retries them. A bad signature answers 401 so it may.
 
-**Keep it running** `bots schedule install intake:clickup` installs the listener as a kept-alive job. The job runs `bots intake listen clickup --port <n> --repo <checkout> --skilled-tree <tree>`, and `--port` there is a whole number from 1024 to 65535. Without `--port` the job keeps the port its last install recorded, else 47800. A port another installed intake holds is refused `intake-port-taken: port <n> is held by <holder>; pick another with --port; nothing changed`. The Signal daemon's 8080, the WhatsApp listener's 8787 and the SMS listener's 8788 are reserved. A first install is held disabled and prints `bots: held disabled (first-install); nothing fires until: bots enable intake:clickup`.
+**Keep it running** `bots schedule install intake:clickup` installs the listener as a kept-alive job. The job runs `bots intake listen clickup --port <n> --repo <checkout> --skilled-tree <tree>`, and `--port` there is a whole number from 1024 to 65535. Without `--port` the job keeps the port its last install recorded, else 47800. A port another installed intake holds is refused `intake-port-taken: port <n> is held by <holder>; pick another with --port; nothing changed`. The credential gateway's 47810, the Signal daemon's 8080, the WhatsApp listener's 8787, the SMS listener's 8788, the webpush page server's 8789 and the Teams listener's 8790 are reserved. A first install is held disabled and prints `bots: held disabled (first-install); nothing fires until: bots enable intake:clickup`.
 
 **The poll leg** `--team` adds a status poll beside the webhook, and only `intake:clickup` takes it. The job runs `bots intake listen clickup --port <n> --team <id>`, and the poll reads the ClickUp API with the `clickup-api` token from the vault. It runs one pass on each slot of the cron starts a bot holds beside its ClickUp event start, so a bot opts in by declaring both. A bot whose cron starts break the 15-minute floor is left out, and the listener names it once: `bots: intake clickup poll leaves out <bot-id>: <reason>`. A pass logs `bots: intake clickup poll found <n> and queued <n>`. `bots schedule install intake:clickup` refuses without `--team` when a bot holds a poll start: `bots: intake-poll-team-invalid: a bot holds a cron start beside its clickup event start, so the intake needs --team <id> to poll; nothing changed`. Documented, not run here.
 
@@ -3036,7 +3084,7 @@ It also writes `bots/<bot-id>/BOT.md`, from a gallery recipe or from `assets/bot
 
 Outside the checkout it makes the state root at `0700`, at `~/.local/state/system-skilled-bots` or `$XDG_STATE_HOME/system-skilled-bots`. One folder per identity holds `requests`, `leases`, `switches`, `needs-you`, `records`, `installs`, `receipts`, `routines`, `memory`, `secrets`, `proposals`, `conversations`, `approvals`, `grants`, `channels`, `deliveries` and `cursors`. Setup makes only the ones every run needs, and the rest appear the first time something writes there. The setup record is `setup.json` in that identity folder, written at `0600` under `setup.lock` beside it, and it holds secret names and never a value.
 
-The steps run in this order: `state`, `config`, `bot`, `commit-trigger`, `checker`, `job:drain`, `tool:cargo`, `screen`, then one question per channel, `Set up <channel> now? yes, no or later [later]: ` for `telegram`, `slack`, `signal` and `whatsapp`. The drain job is installed with `bots schedule install drain` and enabled with `bots enable drain`. Cargo comes through brew when the screen build needs it and the host has none, and the screen binary comes from `cargo build --release --locked --manifest-path <manifest>`.
+The steps run in this order: `state`, `config`, `bot`, `commit-trigger`, `checker`, `job:drain`, `tool:cargo`, `screen`, then one question per channel except `imessage`, in `CONFIGURED_CHANNELS` order, `Set up <channel> now? yes, no or later [later]: ` (INSTALL-GUIDE.md lists each prompt). The drain job is installed with `bots schedule install drain` and enabled with `bots enable drain`. Cargo comes through brew when the screen build needs it and the host has none, and the screen binary comes from `cargo build --release --locked --manifest-path <manifest>`.
 
 `bots setup --check` prints one row per step as `<id> <state>[: <detail>]` and exits 0 when every step settled, else 1. Its `--json` document is `{version: 1, scope: "first-run", steps: [{id, state, by, detail}], next: "bots setup"}`, and `next` is `null` once every row settled. With no terminal, `bots setup` and `bots setup --remove` print `bots: setup-needs-tty: nothing changed` and exit 4, so a piped or scheduled run never half sets a repository up.
 

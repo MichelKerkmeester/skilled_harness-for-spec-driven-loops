@@ -35,7 +35,7 @@ import { answerFromChat, notApproverReply, removePromptEntry } from './channel-a
 import { CHANNEL_OFFLINE, errorCodeOf, isPreConnectCode, SEND_TIMEOUT_MS } from './channel-errors.js';
 import { mayStartFromChat, pairChat, resolveLink } from './channel-link.js';
 import { chatTarget, enqueueChannel, failDeliveredEntry, listQueueEntries, replyKey, writeSentRecord } from './channel-queue.js';
-import { ATTACHMENTS_REPLY, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, claimAttachmentNotice, cursorParts, landedUnrecorded, readSeenRecord, recordLastInbound, redactToken, REPLIES, RUN_RECEIPT_REPLY, verbRefusedReply, whatsappWindow, writeSeenRecord } from './channel.js';
+import { ATTACHMENTS_REPLY, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, claimAttachmentNotice, createListenerHealthWriter, cursorParts, landedUnrecorded, readSeenRecord, recordLastInbound, redactToken, REPLIES, RUN_RECEIPT_REPLY, verbRefusedReply, whatsappWindow, writeSeenRecord } from './channel.js';
 import { addressedBot, channelConversationId, CHAT_SOURCE, cleanMessageText, removeConversation, RESET_REPLY, resetCommand, storeChannelMessage } from './conversation.js';
 import { WHATSAPP_LISTEN_PORT } from './plist-render.js';
 import { enqueueFromCheckout } from './request-queue.js';
@@ -318,6 +318,7 @@ export function createWhatsAppTransport(options: WhatsAppTransportOptions): What
   const secretOptions = options.secretOptions ?? {};
   const parseJson = options.parseJson ?? ((text: string) => JSON.parse(text));
   const sendTimeoutMs = options.sendTimeoutMs ?? SEND_TIMEOUT_MS;
+  const health = createListenerHealthWriter({ stateRoot: options.stateRoot, identity: options.identity, channel: CHANNEL, log, now });
 
   let running = false;
   let startedAt: string | null = null;
@@ -897,6 +898,7 @@ export function createWhatsAppTransport(options: WhatsAppTransportOptions): What
         created.listen(listenPort, WHATSAPP_LISTEN_HOST);
       });
     } catch (error: unknown) {
+      health.failed();
       running = false;
       server = null;
       throw error;
@@ -905,6 +907,8 @@ export function createWhatsAppTransport(options: WhatsAppTransportOptions): What
     const bound = created.address();
     const port = typeof bound === 'object' && bound !== null ? bound.port : listenPort;
     log(`bots: whatsapp listening on ${WHATSAPP_LISTEN_HOST}:${port}`);
+    // A webhook listener has no poll to fail: an open port is its one success, so status reads it up rather than without a health file.
+    health.ok();
 
     // A stop during the bind already resolved this, so the wait ends as soon as the port is open.
     await stoppedPromise;

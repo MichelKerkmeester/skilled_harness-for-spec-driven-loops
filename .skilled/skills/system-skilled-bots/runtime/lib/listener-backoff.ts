@@ -2,9 +2,9 @@
 // MODULE: Listener Backoff
 // ───────────────────────────────────────────────────────────────────
 //
-// The wait a channel listener takes after a transient fault, shared by the
-// Telegram, Slack and Signal listeners so all three grow the same way. The
-// first fault of a row waits the listener's base delay and each further fault
+// The wait a channel listener takes after a transient fault, shared by every
+// polling or socket listener that reconnects, so all of them grow the same way.
+// The first fault of a row waits the listener's base delay and each further fault
 // doubles it up to one cap, so an outage is neither a busy loop nor an
 // unbounded wait. Only the fault that opens a row and the success that closes
 // it are worth a log line, so a day-long outage writes two lines, not one per

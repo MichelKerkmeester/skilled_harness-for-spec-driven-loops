@@ -182,8 +182,9 @@ verbs:
   channel link <channel> [--secret <name>] [--as <name>]
                  print a one-time code that a chat sends back to link itself to
                  you, or with --as to a roster member, which needs a tty unless
-                 it is you; the channel is telegram, slack, signal, whatsapp, discord,
-                 sms, email or matrix and --secret names the vault secret it reads, the channel name by default
+                 it is you; the channel is telegram, slack, signal, whatsapp, ntfy, discord, teams,
+                 webpush, imessage, sms, email or matrix and --secret names the vault secret it
+                 reads, the channel name by default
   channel unlink <channel>
                  switch a channel off and remove its linked chats
   channel roster add <name> [--role owner|member]

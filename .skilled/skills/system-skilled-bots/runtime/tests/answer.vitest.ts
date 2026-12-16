@@ -17,6 +17,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { classifyAction, clipAction } from '../lib/action-kind.js';
 import { answerItem } from '../lib/answer.js';
 import { decideApproval } from '../lib/approval-ladder.js';
+import { CHANNEL_NAMES } from '../lib/channel.js';
 import { rosterAdd } from '../lib/channel-link.js';
 import { createTerminalTransport } from '../lib/channel-terminal.js';
 import { appendMemoryEntry, botMemoryFile, forgetMemoryEntry, MEMORY_LIMITS, readMemoryFile } from '../lib/memory.js';
@@ -1295,7 +1296,15 @@ describe('IO-29 a confirmed skill proposal lands as a skill', () => {
 
   it('passes the resolved tree to the answer call of every chat transport', () => {
     // Each transport answers a proposal itself, so each forwards the tree bots channel listen resolved.
-    for (const name of ['terminal', 'telegram', 'slack', 'signal', 'whatsapp']) {
+    const transports = CHANNEL_NAMES.filter((name) => {
+      const source = readFileSync(resolve(import.meta.dirname, '..', 'lib', `channel-${name}.ts`), 'utf8');
+      return source.includes('answerItem({');
+    });
+    expect(transports).toContain('email');
+    expect(transports).toContain('matrix');
+    expect(transports).toContain('discord');
+    expect(transports).toContain('teams');
+    for (const name of transports) {
       const source = readFileSync(resolve(import.meta.dirname, '..', 'lib', `channel-${name}.ts`), 'utf8');
       const call = source.slice(source.indexOf('answerItem({'));
       expect(call.slice(0, call.indexOf('});')), name).toContain('skilledTree: options.skilledTree,');

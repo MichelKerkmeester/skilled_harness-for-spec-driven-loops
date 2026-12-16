@@ -38,7 +38,7 @@ import { answerFromChat, notApproverReply } from './channel-approval.js';
 import { CHANNEL_OFFLINE, errorCodeOf, isPreConnectCode, SEND_TIMEOUT_MS } from './channel-errors.js';
 import { mayStartFromChat, pairChat, resolveLink } from './channel-link.js';
 import { enqueueChannel, listQueueEntries, replyKey } from './channel-queue.js';
-import { CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, createChatPacer, cursorParts, landedUnrecorded, readSeenRecord, redactToken, REPLIES, verbRefusedReply, writeSeenRecord } from './channel.js';
+import { CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, createChatPacer, createListenerHealthWriter, cursorParts, landedUnrecorded, readSeenRecord, redactToken, REPLIES, verbRefusedReply, writeSeenRecord } from './channel.js';
 import { SMS_LISTEN_PORT } from './plist-render.js';
 import { resolveSecret } from './secrets.js';
 import { channelFolder, ensureChannelState, writeStateFile } from './state-root.js';
@@ -368,6 +368,7 @@ export function createSmsTransport(options: SmsTransportOptions): SmsTransport {
   const sendTimeoutMs = options.sendTimeoutMs ?? SEND_TIMEOUT_MS;
   // One pacer per transport, so the parts of one text and the next text to the same number share one spacing.
   const pacer = createChatPacer(CHANNEL_DESCRIPTORS.sms, { sleep, now });
+  const health = createListenerHealthWriter({ stateRoot: options.stateRoot, identity: options.identity, channel: CHANNEL, log, now });
 
   let running = false;
   let startedAt: string | null = null;
@@ -702,6 +703,7 @@ export function createSmsTransport(options: SmsTransportOptions): SmsTransport {
         created.listen(listenPort, SMS_LISTEN_HOST);
       });
     } catch (error: unknown) {
+      health.failed();
       running = false;
       server = null;
       throw error;
@@ -710,6 +712,8 @@ export function createSmsTransport(options: SmsTransportOptions): SmsTransport {
     const bound = created.address();
     const port = typeof bound === 'object' && bound !== null ? bound.port : listenPort;
     log(`bots: sms listening on ${SMS_LISTEN_HOST}:${port}`);
+    // A webhook listener has no poll to fail: an open port is its one success, so status reads it up rather than without a health file.
+    health.ok();
 
     // A stop during the bind already resolved this, so the wait ends as soon as the port is open.
     await stoppedPromise;

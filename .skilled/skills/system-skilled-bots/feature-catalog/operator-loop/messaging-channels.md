@@ -1,6 +1,6 @@
 ---
 title: "Messaging channels"
-description: "Lets a roster member answer a bot's needs-you question from Telegram, Slack, Signal, WhatsApp or the terminal, with every prompt indexed, every send queued before it goes out and each channel's listener kept alive and shown as up or down."
+description: "Lets a roster member answer a bot's needs-you question from any configured network channel or the terminal, with every prompt indexed, every send queued before it goes out and each channel's listener kept alive and shown as up or down."
 trigger_phrases:
   - "messaging channels"
   - "bots channel"
@@ -13,7 +13,7 @@ version: 1.0.16.0
 
 ## 1. OVERVIEW
 
-Lets a roster member answer a bot's needs-you question from Telegram, Slack, Signal, WhatsApp or the terminal, with every prompt indexed, every send queued before it goes out and each channel's listener kept alive and shown as up or down.
+Lets a roster member answer a bot's needs-you question from any configured network channel or the terminal, with every prompt indexed, every send queued before it goes out and each channel's listener kept alive and shown as up or down.
 
 A team that works in a chat client answers where the question was asked instead of walking to the host. What a chat may do is checked against its channel's trust tier first, then the roster: only a person the roster names may answer or start a run, and only on a channel whose tier grants that verb.
 
@@ -23,7 +23,7 @@ A team that works in a chat client answers where the question was asked instead 
 
 `bots channel link <channel>` prints a one-time code on the host that lasts five minutes. Sending it from the chat links that chat to the actor who ran the verb, and `bots channel roster` names the owner and the members. A message whose sender is not the person the chat linked is dropped in silence, and a line from a linked actor the roster does not name queues nothing, and it is answered `M24` when it tries to start a run or `M14` when it answers. An answer from a chat records its surface on the item as `channel:<name>`, `channel:terminal` included, while `bots answer` and the screen record `terminal`.
 
-A link completed from a group can carry one warning line beside the link reply, so the chat hears at link time that a prompt sent to a group cannot be answered there. Each of the four chat transports passes whether its chat is a group and sends the line after the link reply. A group message is still dropped before pairing, so today no reply carries it: the path is wired and latent.
+A link completed from a group can carry one warning line beside the link reply, so the chat hears at link time that a prompt sent to a group cannot be answered there. Each chat transport passes whether its chat is a group and sends the line after the link reply. A group message is still dropped before pairing, so today no reply carries it: the path is wired and latent.
 
 `bots schedule install listen:<channel>` installs a kept-alive launchd job that runs `bots channel listen <channel>` for telegram, slack, signal, whatsapp, ntfy, discord, teams, webpush, imessage, sms, email or matrix, with `RunAtLoad` and `KeepAlive` true and a 60-second restart throttle. The label is `com.skilled.bots.<identity key>.listen-<channel>` and the install record is `installs/listen.<channel>.json`. As with a bot schedule, the first install is held disabled until `bots enable listen:<channel>`, and `bots disable listen:<channel>` and `bots schedule uninstall listen:<channel>` act on the job as they do on the drain job. A channel no listener job runs is refused `listen-channel-invalid`, and `listen:imessage` on a Linux host is refused `listen-platform-refused`, because Messages runs only on a Mac.
 
@@ -35,9 +35,9 @@ A listener's state comes from that channel's listen lease, which is up only whil
 
 A message that starts a run is answered once with `Received, run started.` before the run's own reply, so the person knows it arrived. Telegram also shows its typing action once and Signal sends one typing notice in a direct chat. Slack has no bot typing method and WhatsApp's would mark the message read, so those two send none.
 
-Every prompt gets an approval index entry before it is sent, so a restart cannot lose the question a chat holds. Telegram and Slack show buttons and Signal, WhatsApp and the terminal take a numbered or YES or NO reply. A prompt holding a stored secret literal is withheld and never sent.
+Every prompt held by a chat takes an approval index entry before it is sent, so a restart cannot lose the question a chat holds. Channels whose `CAPABILITY_MATRIX` row declares buttons (Telegram, Slack, Discord, Teams, ntfy once linked, webpush and email) show buttons; a numbered or YES or NO reply answers on Signal, WhatsApp, Teams, iMessage, SMS, email, Matrix and the terminal. A prompt holding a stored secret literal is withheld and never sent.
 
-Slack and Telegram rewrite an answered prompt in place, so its last message ends with `Answered <answer> by <actor> from <where>.` and loses its buttons, whether the answer came from the chat or from the host. Every drain queues the rewrite of a prompt answered on the host before its pass. On Slack a run's later messages post in the thread of its first message. A WhatsApp send to a chat that has not written in 24 hours ends `failed` with `whatsapp-window-closed` before any call, and a chat with no recorded inbound is sent as before.
+Channels whose `CAPABILITY_MATRIX` row declares edit (Telegram, Slack, Discord, Teams and Matrix) rewrite an answered prompt in place, so its last message ends with `Answered <answer> by <actor> from <where>.` and loses its buttons, whether the answer came from the chat or from the host. Every drain queues the rewrite of a prompt answered on the host before its pass. On Slack a run's later messages post in the thread of its first message. A WhatsApp send to a chat that has not written in 24 hours ends `failed` with `whatsapp-window-closed` before any call, and a chat with no recorded inbound is sent as before.
 
 Every outbound message is a file in the send queue before it is sent, and `bots channel drain` sends due entries. A send whose result is uncertain is `unknown` and never retried. An operation a transport does not declare returns the explicit unsupported result and reaches no provider, which the conformance suite checks on every transport.
 

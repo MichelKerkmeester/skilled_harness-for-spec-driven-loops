@@ -44,7 +44,7 @@ The terminal transport answers with the OS user as its actor, because a stdin li
 
 > **Executor stand-in.** `pbots` puts the shipped test executor first on PATH, so `runtime: {kind: cli-codex}` resolves to a stub that never calls a model. `STUB:decide=` makes it print the decision marker, and each `STUB:option=` adds one choice.
 
-> **No real account.** The terminal transport needs no account, so this scenario runs on the fake transport. A scenario that names a real Telegram, Slack, Signal or WhatsApp account records `SKIP` with the missing account as its blocker.
+> **No real account.** The terminal transport needs no account, so this scenario runs on the fake transport. A scenario that names a real provider account on any network channel (Telegram, Slack, Signal, WhatsApp, Discord, Teams, ntfy, webpush, iMessage, SMS, email or Matrix) records `SKIP` with the missing account as its blocker.
 
 ### Commands
 
