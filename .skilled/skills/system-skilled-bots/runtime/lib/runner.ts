@@ -39,6 +39,7 @@ import { createRequire } from 'node:module';
 import { join, relative } from 'node:path';
 
 import { writeStateAtomic } from '../../../system-deep-loop/runtime/lib/deep-loop/atomic-state.js';
+import { EXECUTOR_ADAPTER_CAPABILITIES } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
 import {
   acquireLoopLock,
   ownerAlive,
@@ -137,6 +138,7 @@ import {
   writeGenerationStamp,
 } from './state-root.js';
 import { readSwitch, setSwitch } from './switches.js';
+import { contentScanSkipReason, scanToolResults } from './tool-result-scan.js';
 
 import type { ExecutorKind } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
 import type { AgentsFile, BotDefinition, Delivery } from './definition.js';
@@ -151,7 +153,7 @@ import type { NeedsYouItem } from './needs-you.js';
 import type { RepoConfig, Result } from './repo-config.js';
 import type { BotContext, RefusalCause } from './run-context.js';
 import type { RunCost } from './run-cost.js';
-import type { EvidenceLocations, FailureClass, HarnessSession, HeldSlot, HonoredPosture, PostRunCause, PullRequestEvidence, RequestGrant, RunRecord, SkippedSlotSummary, UntilObservation, WorktreeEvidence } from './run-record.js';
+import type { ContentScan, EvidenceLocations, FailureClass, HarnessSession, HeldSlot, HonoredPosture, PostRunCause, PullRequestEvidence, RequestGrant, RunRecord, SkippedSlotSummary, UntilObservation, WorktreeEvidence } from './run-record.js';
 import type { LoadedSkill, ResolvedSkillReference } from './skills.js';
 
 // ───────────────────────────────────────────────────────────────────
@@ -409,6 +411,8 @@ export interface RecordSeed {
   eventKey?: string | null;
   /** The injection rules the queued request tripped. Absent when it tripped none. */
   injectionWarnings?: InjectionWarning[];
+  /** How the scan of a dispatched run's tool results ended. Absent on a run that dispatched no child. */
+  contentScan?: ContentScan;
   source: string;
   dispatchedAt: string;
   declared: BotDefinition['budget'];
@@ -591,6 +595,7 @@ function buildRecord(
     answeredBy: seed.answeredBy ?? null,
     until: extra.until ?? null,
     postRunCauses: extra.postRunCauses ?? [],
+    ...(seed.contentScan !== undefined ? { contentScan: seed.contentScan } : {}),
     // No workflow starts a run yet, so every record writes it as null.
     workflow: null,
     ...(seed.noUpdate === true ? { noUpdate: true } : {}),
@@ -1865,6 +1870,7 @@ async function runSeeded(
   let resumeItem: NeedsYouItem | null = null;
   let resumeUngated = false;
   let resumeApprovalArgs: unknown = undefined;
+  let carriedToolResultReason: ReturnType<typeof contentScanSkipReason> = null;
   if (request.kind === 'resume') {
     const item = loadResumeItem(context, input.botId, request.itemId);
     if (!item.ok) {
@@ -1897,12 +1903,14 @@ async function runSeeded(
       : null;
     // A resumed run continues the parked run's request, so it carries the warnings that run recorded,
     // and a chain of resumes stays flagged. The parked prompt is not scanned again: it holds the bot's
-    // own body, and its outside text was already scanned when the parked run was given it.
+    // own body, and its outside text was already scanned when the parked run was given it. A high
+    // tool-result scan warning the parked run recorded also stops a standing grant on the resume.
+    const parked = readRunRecord(context.stateRoot, context.identity, resumeItem.runId);
     if (seed.injectionWarnings === undefined) {
-      const parked = readRunRecord(context.stateRoot, context.identity, resumeItem.runId);
       const carried = parked.ok ? parked.value.record.request.injectionWarnings : undefined;
       if (carried !== undefined && carried.length > 0) seed.injectionWarnings = carried;
     }
+    if (parked.ok) carriedToolResultReason = contentScanSkipReason(parked.value.record.contentScan);
   }
   // The warnings stored at enqueue cover the request's own text, but a queued run is given more: a chat
   // run gets every earlier message of its conversation. So the text a queued run is actually given is
@@ -2648,6 +2656,20 @@ async function runSeeded(
     outcome = { ...outcome, stdout: scanned.stdout, stderr: scanned.stderr };
     if (scanned.stderr !== '') process.stderr.write(scanned.stderr);
     if (scanned.cause !== null) postRunCauses.push(scanned.cause);
+    // The tool-result scan reads the redacted copy only, and a scan that cannot read its
+    // kind's stream fails closed so the grant guard treats an unreadable stream like a hit.
+    let toolResultReason = carriedToolResultReason;
+    if (outcome.dispatched) {
+      let contentScan: ContentScan;
+      try {
+        contentScan = scanToolResults(EXECUTOR_ADAPTER_CAPABILITIES[kind].logFormat, outcome.stdout);
+      } catch {
+        contentScan = { status: 'unavailable', reason: 'scan-error' };
+      }
+      seed.contentScan = contentScan;
+      const freshReason = contentScanSkipReason(contentScan);
+      if (freshReason !== null) toolResultReason = freshReason;
+    }
 
     // A timeout or budget stop keeps its class even when the child asked a question first,
     // and so does a Vibe run whose own record says it did not finish.
@@ -2713,9 +2735,13 @@ async function runSeeded(
           : { decision: decideApproval({ kind: classified.value }), grant: null };
         // Outside text the run was given that tripped a high injection rule may be what steered it to this
         // action, so no standing grant answers for it and the operator is asked. The scan still refuses nothing.
-        const unflagged = givenTextFlagged && looked.grant !== null ? { decision: decideApproval({ kind: classified.value }), grant: null } : looked;
-        if (givenTextFlagged && looked.grant !== null) {
-          observe(seed, 'standing-grant', 'skipped', { reason: 'injection-warning-high', detail: looked.grant.grantId });
+        const injectionFlagged = givenTextFlagged || toolResultReason !== null;
+        const unflagged = injectionFlagged && looked.grant !== null ? { decision: decideApproval({ kind: classified.value }), grant: null } : looked;
+        if (injectionFlagged && looked.grant !== null) {
+          observe(seed, 'standing-grant', 'skipped', {
+            reason: givenTextFlagged ? 'injection-warning-high' : toolResultReason ?? 'tool-result-injection-high',
+            detail: looked.grant.grantId,
+          });
         }
         // A grant narrowed to one target answers only a question whose every named place that target covers, and a
         // question that names no place it can read goes to the operator, so the narrowing fails closed.
