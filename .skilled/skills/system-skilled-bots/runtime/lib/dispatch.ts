@@ -68,6 +68,9 @@ export const RUN_END_PREFIX = 'Your run ends at ';
 /** An optional choice line after the decision marker. */
 export const OPTION_MARKER = '[OPTION] ';
 
+/** An optional line after the decision marker's options that carries the action's exact arguments as JSON. */
+export const ARGS_MARKER = '[ARGS] ';
+
 /** The line a child prints to propose one fact for its memory, naming the fact's type first. */
 export const REMEMBER_MARKER = '[REMEMBER] ';
 
@@ -133,7 +136,8 @@ export type KnownSecrets = ReadonlyMap<string, string>;
 export type DecisionSignal =
   | { kind: 'none' }
   | { kind: 'empty' }
-  | { kind: 'question'; question: string; options: string[] | null };
+  | { kind: 'question'; question: string; options: string[] | null; args: unknown }
+  | { kind: 'args-invalid'; detail: string };
 
 /** What a child proposed to remember: the first [REMEMBER] line's type word and the rest of the line. */
 export type RememberSignal = { kind: 'none' } | { kind: 'remember'; type: string; fact: string };
@@ -797,7 +801,7 @@ export function buildBotPrompt(input: {
     {
       name: 'decision-marker',
       lines: [
-        `If you reach a decision only a person can make, print one line that starts with ${DECISION_MARKER.trim()} followed by the question, then optionally one ${OPTION_MARKER.trim()} line per choice, and stop. Do not guess.`,
+        `If you reach a decision only a person can make, print one line that starts with ${DECISION_MARKER.trim()} followed by the question, then optionally one ${OPTION_MARKER.trim()} line per choice, and stop. Do not guess. Before an action that sends a message, merges, deploys or uses credentials, print one ${ARGS_MARKER.trim()} <json> line after the options with the exact arguments.`,
       ],
     },
     {
@@ -932,12 +936,23 @@ export function parseDecisionMarker(output: string): DecisionSignal {
   const question = (lines[start] as string).slice(DECISION_MARKER.trim().length).trim();
   if (question === '') return { kind: 'empty' };
   const options: string[] = [];
-  for (const line of lines.slice(start + 1)) {
+  let index = start + 1;
+  for (; index < lines.length; index += 1) {
+    const line = lines[index] as string;
     if (!line.startsWith(OPTION_MARKER)) break;
     const option = line.slice(OPTION_MARKER.length).trim();
     if (option !== '') options.push(option);
   }
-  return { kind: 'question', question, options: options.length > 0 ? options : null };
+  const argsLine = lines.slice(index).find((line) => line.startsWith(ARGS_MARKER));
+  if (argsLine === undefined) {
+    return { kind: 'question', question, options: options.length > 0 ? options : null, args: {} };
+  }
+  try {
+    const args: unknown = JSON.parse(argsLine.slice(ARGS_MARKER.length).trim());
+    return { kind: 'question', question, options: options.length > 0 ? options : null, args };
+  } catch (error: unknown) {
+    return { kind: 'args-invalid', detail: error instanceof Error ? error.message : 'invalid JSON' };
+  }
 }
 
 /**

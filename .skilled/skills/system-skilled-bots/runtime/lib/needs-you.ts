@@ -765,6 +765,9 @@ export function buildResumedPrompt(item: NeedsYouItem): Result<string> {
   ];
   if (item.options !== null && item.options.length > 0) lines.push(`Options offered: ${item.options.join(' | ')}`);
   lines.push(`Answer: ${item.answer.text}`);
+  if (item.argsDigest !== undefined && item.argsDigest !== null && typeof item.approvedArgs === 'string') {
+    lines.push(`Approved arguments (use exactly these): ${item.approvedArgs}`);
+  }
   const grant = item.grants ?? null;
   if (grant !== null && grant.scope !== null) lines.push(`Granted scope: ${grant.scope}`);
   if (grant !== null && grant.scope === 'deny') {

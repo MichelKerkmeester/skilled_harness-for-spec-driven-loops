@@ -42,7 +42,7 @@ _memory:
 | **Spec Folder** | 009-approval-narrowing |
 | **Completed** | 2026-12-16 |
 | **Level** | 2 |
-| **Status** | Complete |
+| **Status** | In Progress |
 
 <!-- /ANCHOR:metadata -->
 ---
@@ -69,6 +69,15 @@ An approval for an action kind with no later gate is now bound to the exact argu
 | `.skilled/skills/system-skilled-bots/runtime/lib/answer.ts` | Modified | Terminal-only `always` for ungated kinds from channels |
 | `.skilled/skills/system-skilled-bots/runtime/tests/approval-narrowing.vitest.ts` | Created | The 12 approval-narrowing cases |
 
+### Review fix rounds
+
+An adversarial review found the binding unwired (P0) plus argument collisions, a reclassification bypass, post-answer binding and missing tests. Two fix rounds closed them:
+
+- **Arguments.** `canonicalArguments` accepts only plain finite JSON: it refuses undefined, non-finite numbers, non-plain objects, `toJSON`, accessors, symbols, bigint and cycles, and keeps an own `__proto__` key, so two different argument sets cannot share a digest. The preview and digest come from one canonical text.
+- **Kind and state.** A bound item stores `approvalKind` (captured before the question is rendered) and `approvedArgs` (the full canonical text, validated against the digest). Every kind lookup reads `approvalKind` first. `prepareApprovalItem` returns a Result and binds only an open, unanswered, unspent, unbound item, and a NO answer is never usable.
+- **Run path.** `parseDecisionMarker` reads one `[ARGS] <json>` line after the options (`{}` when absent, `args-invalid` when malformed), and the bot prompt teaches it for send, merge, deploy and credentials. The runner binds the item before writing it and before a standing grant answers it, and fails the run on a refused binding. A resume of a bound item calls `useApproval` with the stored nonce and arguments before any child starts, refuses with the reason and no child, and the resumed prompt carries the approved arguments verbatim. `run-context.ts` registers the approval refusal causes.
+- **Tests.** `tests/approval-run-path.vitest.ts` drives parked and resumed runs through a fake executor; `tests/approval-narrowing.vitest.ts` grew to 29 cases; `tests/dispatch.vitest.ts` covers the `[ARGS]` line.
+
 <!-- /ANCHOR:what-built -->
 ---
 
@@ -92,7 +101,7 @@ I recorded the named-file baseline before any edit: `answer`, `needs-you`, `appr
 | Put the pure check in `approval-ladder.ts` and the locked I/O wrapper in `needs-you.ts` | Avoids an import cycle with the item store and reuses the existing item lock and atomic writer; the lock covers concurrent answers and uses |
 | Show arguments in the question with a 2 KB preview note | The chat renders `item.question`; the digest still covers every byte, including arguments over 64 KB |
 | Refuse ungated `always` from channels as `grant-terminal-only` before any write | The item stays open and no grant is written; the terminal keeps the existing grant path |
-| Leave `tests/answer.vitest.ts` and `runner.ts` untouched | The spec's success criteria require existing answer tests unchanged; `runner.ts` is outside the phase's Files to Change |
+| Leave `tests/answer.vitest.ts` untouched; wire `runner.ts` after the review | The spec's success criteria require existing answer tests unchanged; the operator widened the phase to the run path after the review's P0 |
 
 <!-- /ANCHOR:decisions -->
 ---
@@ -109,6 +118,7 @@ I recorded the named-file baseline before any edit: `answer`, `needs-you`, `appr
 | Typecheck | Pass | `npm run typecheck` exit 0 from the final state |
 | Whole suite and channel approval | Not run | Reserved for the coordinator's gate under the builder brief, which restricts this run to the named files |
 | Diff hygiene | Pass | Lib/tests diff and new-test scan print nothing for labels, bypass flags and hardcoded secret patterns |
+| After fix rounds | Pass | Eleven files 382 passed (382), typecheck exit 0; the pre-fix library failed 17 of 59 in `approval-run-path` and `dispatch` |
 | Spec validator | Pass | `validate.sh ... --strict` prints `RESULT: PASSED` from the final state |
 
 <!-- /ANCHOR:verification -->
@@ -119,6 +129,8 @@ I recorded the named-file baseline before any edit: `answer`, `needs-you`, `appr
 
 - The whole vitest suite and `tests/channel-approval.vitest.ts` were not run because the builder brief limits tests to the named files; their green state is left to the coordinator's merge gate.
 - `USER-GUIDE.md` was edited outside the phase's Files to Change to close `CHK-041`: it now names the four ungated kinds and their refusals, and its section 4.3 example no longer says `deploy` is in no word list, which this phase made false.
-- `runner.ts` does not yet call `prepareApprovalItem` or `useApproval`; the phase's Files to Change omit it, so the library seam is ready for the runner integration that follows.
+- `run-context.ts` was edited outside the Files to Change to register the approval refusal causes the resume path returns.
+- The binding covers the arguments the approval shows; what the resumed child then does with them is not policed, as the amended spec's Out of Scope says.
+- `tests/runner.vitest.ts` changed one expectation: a parked merge question now shows `Arguments: {}`, because merge is an ungated kind.
 
 <!-- /ANCHOR:deviations -->

@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.116.0
+version: 1.2.117.0
 ---
 
 # Skilled Bots User Guide
@@ -784,7 +784,7 @@ Each refusal below prints one line and exits 4:
 
 `--scope conversation` is refused at the command line instead: `bots: grant-scope-unsupported: a conversation scope is not supported, answer with --scope once, deny or always` and the usage text, then exit 2. `--expires` beside any other scope is refused `bots: --expires needs --scope always`, and any other scope `bots: --scope takes once, deny or always`, each with the usage text and exit 2.
 
-Four kinds have no gate after the approval: `send`, `merge`, `deploy` and `credentials`. A question of one of these shows the arguments the action will run with, the first 2 KB when they are longer, and the approval holds for exactly those arguments and one use, bound by a one-time nonce. A second use is refused `approval-reused`, and a use with different arguments is refused `approval-args-mismatch` and spends nothing. A standing grant for one of these kinds comes only from the terminal: `--scope always` from a chat is refused `grant-terminal-only`.
+Four kinds have no gate after the approval: `send`, `merge`, `deploy` and `credentials`. A question of one of these shows the arguments the action will run with, the first 2 KB when they are longer, and the approval holds for exactly those arguments and one use, bound by a one-time nonce. A second use is refused `approval-reused`, and a use with different arguments is refused `approval-args-mismatch` and spends nothing. A standing grant for one of these kinds comes only from the terminal: `--scope always` from a chat is refused `grant-terminal-only`. The bot declares the arguments with one `[ARGS] <json>` line after its options. The binding covers the arguments the approval shows, not what the child later does with them.
 
 `bots inbox --json` names where each answer came from. The `answer` object carries `surface`, which reads `terminal` for an answer typed at the CLI and `channel:<name>` for one given in a chat, such as `channel:telegram`. The terminal transport's own answers read `channel:terminal`. The field is absent on an answer stored before answers named a surface, and the text row never shows it.
 

@@ -94,7 +94,7 @@ import { scanInboundText } from './injection-scan.js';
 import { checkoutBranch, createBotWorktree, finishBotWorktree, inspectWorktree, reopenBotWorktree } from './isolation.js';
 import { MEMORY_PROPOSALS_BOT_ID } from './label.js';
 import { botMemoryFile, checkMemoryAppend, collapseText, MEMORY_LIMITS, MEMORY_TYPES, readMemoryFile, renderMemoryBlock, sharedMemoryFile } from './memory.js';
-import { answerByGrant, buildResumedPrompt, checkStandingGrant, holdForBot, itemAwaitingResume, listNeedsYouItems, needsYouExpiry, needsYouState, readNeedsYouItem, recordProposalSighting, writeNeedsYouItem } from './needs-you.js';
+import { answerByGrant, buildResumedPrompt, checkStandingGrant, holdForBot, itemAwaitingResume, listNeedsYouItems, needsYouExpiry, needsYouState, prepareApprovalItem, readNeedsYouItem, recordProposalSighting, useApproval, writeNeedsYouItem } from './needs-you.js';
 import { SCHEDULED_FIRE_ENV } from './plist-render.js';
 import { validatePosture } from './posture.js';
 import { CONFIG_CHANGED, CONFIG_CHANGED_NOTICE_SUFFIX, configBaseline, deliverPullRequest, readConfigBaseline, removeConfigBaseline, sharedConfigChanges, sweepConfigBaselines, writeConfigBaseline } from './pull-request.js';
@@ -1833,8 +1833,32 @@ async function runSeeded(
   let resumeItem: NeedsYouItem | null = null;
   if (request.kind === 'resume') {
     const item = loadResumeItem(context, input.botId, request.itemId);
-    if (!item.ok) return refusalRecord(context.stateRoot, seed, 'resume-item-invalid', item.reason, request.itemId, null);
+    if (!item.ok) {
+      // A stored approved argument that fails validation no longer matches the digest the approval was bound to.
+      if (item.reason === 'item-field-invalid' && item.detail === 'approvedArgs') {
+        return refusalRecord(context.stateRoot, seed, 'approval-args-mismatch', 'the stored approved arguments do not match their digest', request.itemId, null);
+      }
+      return refusalRecord(context.stateRoot, seed, 'resume-item-invalid', item.reason, request.itemId, null);
+    }
     resumeItem = item.value;
+    // An answered ungated item spends its one-time nonce before any child starts; an unbound item resumes as before.
+    if (resumeItem.argsDigest !== undefined && resumeItem.argsDigest !== null) {
+      let args: unknown;
+      try {
+        args = JSON.parse(resumeItem.approvedArgs ?? '');
+      } catch {
+        return refusalRecord(context.stateRoot, seed, 'approval-unreadable', 'the stored approved arguments do not parse', resumeItem.id, null);
+      }
+      const used = useApproval({
+        stateRoot: context.stateRoot,
+        identity: context.identity,
+        itemId: resumeItem.id,
+        args,
+        nonce: resumeItem.nonce ?? '',
+      });
+      if (!used.ok) return refusalRecord(context.stateRoot, seed, used.reason as RefusalCause, used.detail ?? null, resumeItem.id, null);
+      resumeItem = used.value;
+    }
     seed.answeredBy = resumeItem.answer?.by ?? null;
     // A grant can be read back from the run after its item is gone.
     const granted = resumeItem.grants ?? null;
@@ -2640,36 +2664,55 @@ async function runSeeded(
           ...(replyTarget !== null ? { replyTarget } : {}),
           ...(askedMessageId !== null ? { askedMessageId } : {}),
         };
-        const written = writeNeedsYouItem(context.stateRoot, item);
-        if (written.ok) {
-          writeGenerationStamp(context.stateRoot, context.identity);
-          if (checked.grant !== null) {
-            const granted = answerByGrant({
-              stateRoot: context.stateRoot,
-              item,
-              grant: checked.grant,
-              checkoutRoot: context.checkoutRoot,
-              enqueue: enqueueRequest,
-              now: created,
-            });
-            if (granted.ok) {
-              // The grant answered for the operator, so no notice asks them to decide, on a chat or anywhere else.
-              seed.delivery = null;
-              seed.replyTarget = null;
-              // The record names who answered, as it does after an operator's answer: the operator who gave the grant.
-              seed.answeredBy = checked.grant.grantedBy;
-            }
-            observe(seed, 'standing-grant', granted.ok ? 'applied' : 'refused', granted.ok ? { grantId: checked.grant.grantId } : { grantId: checked.grant.grantId, reason: granted.reason });
-          }
-          exit = { reason: AWAITING_DECISION, class: 'operator', needsYouItemId: runId, refusal: null };
-          result = { kind: 'awaiting-decision', runId, recordPath: null, itemId: runId };
+        const prepared = prepareApprovalItem(item, signal.args);
+        if (!prepared.ok) {
+          // Unbindable arguments or a refused binding fail the run rather than parking an unguarded item.
+          exit = {
+            reason: prepared.reason,
+            class: 'author',
+            needsYouItemId: null,
+            refusal: null,
+            ...(prepared.detail !== undefined ? { detail: prepared.detail } : {}),
+          };
+          result = { kind: 'failed', reason: prepared.reason, class: 'author', runId, recordPath: null, recursionGuard: false };
+          observe(seed, 'approval-binding', 'refused', { reason: prepared.reason, ...(prepared.detail !== undefined ? { detail: prepared.detail } : {}) });
         } else {
-          // A parked run must point at an item that exists; without one it is the runner's failure.
-          const reason = `needs-you-item-refused:${written.reason}`;
-          exit = { reason, class: 'hub', needsYouItemId: null, refusal: null };
-          result = { kind: 'failed', reason, class: 'hub', runId, recordPath: null, recursionGuard: false };
+          const boundItem = prepared.value;
+          const written = writeNeedsYouItem(context.stateRoot, boundItem);
+          if (written.ok) {
+            writeGenerationStamp(context.stateRoot, context.identity);
+            if (checked.grant !== null) {
+              const granted = answerByGrant({
+                stateRoot: context.stateRoot,
+                item: boundItem,
+                grant: checked.grant,
+                checkoutRoot: context.checkoutRoot,
+                enqueue: enqueueRequest,
+                now: created,
+              });
+              if (granted.ok) {
+                // The grant answered for the operator, so no notice asks them to decide, on a chat or anywhere else.
+                seed.delivery = null;
+                seed.replyTarget = null;
+                // The record names who answered, as it does after an operator's answer: the operator who gave the grant.
+                seed.answeredBy = checked.grant.grantedBy;
+              }
+              observe(seed, 'standing-grant', granted.ok ? 'applied' : 'refused', granted.ok ? { grantId: checked.grant.grantId } : { grantId: checked.grant.grantId, reason: granted.reason });
+            }
+            exit = { reason: AWAITING_DECISION, class: 'operator', needsYouItemId: runId, refusal: null };
+            result = { kind: 'awaiting-decision', runId, recordPath: null, itemId: runId };
+          } else {
+            // A parked run must point at an item that exists; without one it is the runner's failure.
+            const reason = `needs-you-item-refused:${written.reason}`;
+            exit = { reason, class: 'hub', needsYouItemId: null, refusal: null };
+            result = { kind: 'failed', reason, class: 'hub', runId, recordPath: null, recursionGuard: false };
+          }
         }
       }
+    } else if (signal.kind === 'args-invalid') {
+      exit = { reason: 'args-invalid', class: 'author', needsYouItemId: null, refusal: null, detail: signal.detail };
+      result = { kind: 'failed', reason: 'args-invalid', class: 'author', runId, recordPath: null, recursionGuard: false };
+      observe(seed, 'decision-marker', 'refused', { reason: 'args-invalid', detail: signal.detail });
     } else if (signal.kind === 'empty') {
       exit = { reason: 'decision-marker-empty', class: 'author', needsYouItemId: null, refusal: null };
       result = { kind: 'failed', reason: exit.reason, class: 'author', runId, recordPath: null, recursionGuard: false };
