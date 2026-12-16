@@ -1,7 +1,7 @@
 ---
 title: "Skilled Bots Install Guide"
 description: "Install the skilled bots runtime, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
-version: 1.1.35.0
+version: 1.1.36.0
 ---
 
 # Skilled Bots Install Guide
@@ -640,8 +640,21 @@ The success line is the first one, which means the run finished without asking y
 | `drainLanes` | How many bots one drain pass runs side by side, a whole number from 1 to 8 | absent, one serial lane |
 | `worktreeSharedPaths` | Checkout-relative paths a bot worktree links from the main checkout, replacing the launcher's default list | absent, so `SPECKIT_WORKTREE_SHARED_PATHS` applies when set, else the launcher's own list |
 | `skilledTree` | The primary Skilled checkout a verb uses when no `--skilled-tree` flag is passed. A relative value resolves against the checkout | absent, so the tree the CLI lives in |
+| `seatbelt` | Wraps a gate-only kind's write run in a macOS seatbelt profile that allows writes only under the run's roots. `off`, or absent, leaves every run exactly as it was; `required` admits that write posture on macOS and refuses it `seatbelt-unavailable` on any other host | absent, which reads as `off` |
 
 A key the file does not name keeps its default. A key the reader does not know is refused `unknown-key` with the key's name, and a value of the wrong shape is refused `<key>-invalid` with what was expected, such as `stateRoot-invalid: expected an absolute path`. A key inside `needsYou`, `retention` or `channels` is named with its block: an unknown one is refused `unknown-key` with `retention.<key>`, and a bad value is refused `retention.seenMarkerDays-invalid: expected a positive integer`.
+
+### 5.1 The `seatbelt` key: writing on macOS under a kernel boundary
+
+A bot on cli-claude-code, cli-opencode, cli-devin or cli-pi is admitted for a read-only posture alone, because those kinds confine nothing at the OS level: once the tool gate approves a call, the child may write wherever you may. With `"seatbelt": "required"` on macOS, a `workspace-write` posture for one of those four kinds is admitted, and the dispatch seam puts the child under `/usr/bin/sandbox-exec` with a profile built from the run's roots.
+
+What it confines: every write outside the run's working folder, its lineage folder, the resolved `TMPDIR`, and the git folders a commit needs. A linked worktree's shared object, ref and log folders stay writable while the hook folder and `config` are denied, so a run can commit and cannot plant a hook or a config that outlives it. The device files `/dev/null`, `/dev/tty` and `/dev/fd/*` stay writable, because a shell writes them.
+
+What it leaves open: reads, the Keychain and the network, because the profile starts from `(allow default)` and denies writes only. A kind that applies an OS sandbox of its own (cli-codex, cli-cursor, cli-deepseek-harness) is never wrapped, and cli-mistral-vibe accepts no write mode at all.
+
+Set `required` only for a kind you have probed. A kind that writes under its own home at start-up fails until the narrowest folder it needs is added to the wrapper's per-kind table, and no home path is writable by default. The probe that answers it per kind, and the decision record it fills, live with the seatbelt spike.
+
+Off macOS, or on a host with no `sandbox-exec`, `required` refuses that posture `seatbelt-unavailable` with no child started. It never falls back to an unconfined run. A child that applies a seatbelt of its own fails inside the wrapper with exit 71, and the run ends `seatbelt-nested` in the environment class rather than being recorded as an unexplained crash.
 
 The config step of `bots setup` writes up to three keys, and the `commit-trigger` step sets `gitHookTrigger` after its own yes. The config step proposes `defaultIsolation: "worktree"` always. It adds `skilledTree` when `.skilled` is a link or the checkout is a linked worktree. It adds `identity` only when neither the file, `GITHUB_REPOSITORY` nor the origin remote supplies one. A key the file already holds is kept and printed as `bots: kept <key> as <json>`, so the config step never overwrites a value you set. Every other key is yours to add.
 

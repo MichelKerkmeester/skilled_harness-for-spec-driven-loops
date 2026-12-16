@@ -31,6 +31,7 @@ import {
 import { ANSWER_SOURCE } from './request-record.js';
 import { VIBE_EXPORT_FILE } from './run-cost.js';
 import { PROVIDER_UNAVAILABLE } from './run-record.js';
+import { SEATBELT_NESTED, SEATBELT_UNAVAILABLE, SANDBOX_EXEC, buildSeatbeltProfile, gitConfinement, isNestedSandboxFailure, kindWritablePaths, wrapCommand } from './seatbelt.js';
 import { createSecretMatcher, encodedSecretForms, unwrapEncodedRuns } from './secret-matcher.js';
 import { knownSecretValues, resolveSecret, VAULT_KEY_PREFIX } from './secrets.js';
 
@@ -203,6 +204,10 @@ export interface DispatchInput {
   onSpawn?: (pid: number) => void;
   /** Whether the bot opted into metered billing, so a plain provider key may stand in for a sign-in. */
   metered?: boolean;
+  /** The OS boundary the honored posture asks for, absent for a run that needs none. */
+  confinement?: 'seatbelt';
+  /** The seatbelt launcher, injectable so a test can name a path that is absent. */
+  sandboxExecPath?: string;
   /** The host platform the metered-key guard reads, defaulting to the running one. */
   platform?: NodeJS.Platform;
 }
@@ -1152,6 +1157,36 @@ async function dispatchInLineage(input: DispatchInput, lineageDir: string | null
 
   if (input.session !== undefined) built = withSessionArgs(input.executor.kind, built, input.session);
 
+  // A gate-only kind's write run is wrapped after the session args, so the launcher
+  // sees the finished command line and execs it in its own pid.
+  if (input.confinement === 'seatbelt') {
+    const sandboxExecPath = input.sandboxExecPath ?? SANDBOX_EXEC;
+    const refuse = (reason: string, detail: string | null) => ({
+      clean: false,
+      reason,
+      detail,
+      class: 'environment' as const,
+      runnerExit: 0,
+      stdout: '',
+      stderr: '',
+      elapsedMs: Date.now() - started,
+      dispatched: false,
+    });
+    // A refused confinement never falls back to an unconfined run.
+    if (!existsSync(sandboxExecPath)) {
+      return refuse(SEATBELT_UNAVAILABLE, `${sandboxExecPath} is missing, so this run cannot be confined`);
+    }
+    const checkout = built.cwd ?? input.cwd;
+    const git = gitConfinement(checkout);
+    const profile = buildSeatbeltProfile({
+      roots: [checkout, lineageDir, input.parentEnv.TMPDIR ?? tmpdir(), ...git.roots, ...kindWritablePaths(input.executor.kind)],
+      protectedPaths: git.protectedPaths,
+    });
+    if (!profile.ok) return refuse(profile.reason, profile.detail ?? null);
+    const wrapped = wrapCommand(built, profile.value, sandboxExecPath);
+    built = { ...built, command: wrapped.command, args: wrapped.args };
+  }
+
   // The caller's keys travel with the kind's own, and the gate is told which ones the caller named.
   const dispatchEnv = { ...(built.env ?? {}), ...(input.extraEnv ?? {}) };
   const callerKeys = Object.keys(input.extraEnv ?? {});
@@ -1207,6 +1242,14 @@ async function dispatchInLineage(input: DispatchInput, lineageDir: string | null
       }
     }
     return { clean: true, reason: null, detail: null, class: null, runnerExit, stdout, stderr, elapsedMs, model, dispatched: true };
+  }
+  // A child that applied a seatbelt of its own and then failed exited under a boundary it
+  // could not start, which its stderr states and no failure row can: the run ends under the
+  // wrapper's own reason. A child that finished cleanly already returned above, so a refused
+  // tool call inside a completed run keeps its answer instead of being recorded as a nesting
+  // failure of its own.
+  if (input.confinement === 'seatbelt' && isNestedSandboxFailure(stderr)) {
+    return { clean: false, reason: SEATBELT_NESTED, detail: null, class: 'environment', runnerExit, stdout, stderr, elapsedMs, model, dispatched: true };
   }
   // A provider outage, a rate limit or an empty quota is the provider's fault, not the bot's, so it
   // keeps its own reason and the marker the runner matched. A timeout keeps its own class first.
