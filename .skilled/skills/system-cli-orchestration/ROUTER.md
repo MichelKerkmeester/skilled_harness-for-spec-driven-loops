@@ -8,7 +8,7 @@ trigger_phrases:
   - "cli dispatch resource map"
 importance_tier: important
 contextType: general
-version: 1.7.22.0
+version: 1.7.23.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -72,8 +72,8 @@ per-mode references, it is not part of the first slice.
   budgets) and the packet's prompt-quality card a request to dispatch a one-task
   `vibe -p` run loads. The packet carries no integration-pattern guide, and it
   loads this card on every run, so the card takes that slot. The mode remains
-  experimental: the roster is closed at `deepseek-flash` and `deepseek-flash-1214`, ACP
-  (`vibe-acp`) is deferred, and behavior outside the saved captures stays UNKNOWN.
+  experimental: the roster is closed at `deepseek-flash`, ACP (`vibe-acp`) is deferred,
+  and behavior outside the saved captures stays UNKNOWN.
 
 A DeepSeek model named on another runtime is a request for that runtime. "Use
 cli-opencode with deepseek-v4.1-flash" routes to `cli-opencode`.
@@ -109,7 +109,7 @@ INTENT_SIGNALS = {
     "CLAUDE_CODE": {"weight": 4, "keywords": ["claude code", "claude cli", "cli-claude-code", "anthropic cli", "anthropic cli second opinion", "delegate to claude", "extended thinking", "deep reasoning handoff", "deeply-reasoned opinion", "structured claude code output", "claude code review", "claude-code", "claude-cli"]},
     "CODEX":       {"weight": 4, "keywords": ["codex", "codex cli", "codex exec", "cli-codex", "openai cli second opinion", "delegate to codex", "openai coding agent", "codex web search", "codex diff review", "codex sandbox", "gpt codex dispatch", "cli codex"]},
     "PI":          {"weight": 4, "keywords": ["pi cli", "cli-pi", "pi dispatch", "pi headless", "delegate to pi", "pi thinking", "pi passthrough", "pi print mode", "pi multi-provider", "pi agent", "pi.dev cli", "pi coding agent", "cli pi", "pi json event stream", "pi rpc integration", "pi community package", "pi headless dispatch"]},
-    "MISTRAL_VIBE": {"weight": 4, "keywords": ["mistral vibe", "vibe -p", "delegate to vibe", "vibe print mode", "cli-mistral-vibe", "mistral vibe print mode", "vibe one-task run", "vibe export.json", "vibe roster", "vibe headless", "vibe cli", "mistral vibe cli", "vibe second opinion", "vibe run finished", "delegating to vibe", "dispatch vibe", "vibe_home", "vibe is installed", "deepseek-flash-1214 roster"]},
+    "MISTRAL_VIBE": {"weight": 4, "keywords": ["mistral vibe", "vibe -p", "delegate to vibe", "vibe print mode", "cli-mistral-vibe", "mistral vibe print mode", "vibe one-task run", "vibe export.json", "vibe roster", "vibe headless", "vibe cli", "mistral vibe cli", "vibe second opinion", "vibe run finished", "delegating to vibe", "dispatch vibe", "vibe_home", "vibe is installed"]},
 }
 
 RESOURCE_MAP = {

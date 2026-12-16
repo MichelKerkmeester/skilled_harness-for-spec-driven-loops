@@ -352,8 +352,8 @@ function renderHomeArguments(words) {
 
 const VIBE_SKILL = 'cli-mistral-vibe';
 const VIBE_BINARIES = new Set(['vibe', 'vibe-rs', 'vibe-acp']);
-// Mirrors the alias rows in the cli-mistral-vibe providers reference.
-export const VIBE_ROSTER_ALIASES = new Set(['deepseek-flash', 'deepseek-flash-1214']);
+// Mirrors the alias row in the cli-mistral-vibe providers reference.
+export const VIBE_ROSTER_ALIASES = new Set(['deepseek-flash']);
 
 /** Read one flag's value in either `--flag value` or `--flag=value` form. */
 function vibeFlagValue(args, index, inlineValue) {
@@ -723,7 +723,7 @@ export const CHECKS = {
     });
   },
   // Vibe resolves `--model` against a model row, and its built-in catalog keeps
-  // rows selectable beside the two hand-written rows, so a value outside the
+  // rows selectable beside the one hand-written row, so a value outside the
   // roster runs a model the dispatch never approved. An unexpanded variable is refused for the
   // same reason: command text cannot prove which row it names. The roster is closed at max
   // thinking, and `--thinking` overrides the row's level, so a level other than `max` runs a

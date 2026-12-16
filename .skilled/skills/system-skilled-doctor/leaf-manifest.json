@@ -32,6 +32,7 @@
         "manual-testing-playbook/doctor-commands/doctor-mcp-debug-fix.md",
         "manual-testing-playbook/doctor-commands/doctor-mcp-debug.md",
         "manual-testing-playbook/doctor-commands/doctor-mcp-install.md",
+        "manual-testing-playbook/doctor-commands/doctor-mcp-peekaboo.md",
         "manual-testing-playbook/doctor-commands/doctor-mcp-target-menu.md",
         "manual-testing-playbook/doctor-commands/doctor-mcp-unknown-flag.md",
         "manual-testing-playbook/doctor-commands/doctor-routing-change-setting-prompt.md",

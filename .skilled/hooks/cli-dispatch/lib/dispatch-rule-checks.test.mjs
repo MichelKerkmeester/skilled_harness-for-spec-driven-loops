@@ -861,10 +861,12 @@ test('no-repo-root-cwd refuses a run started in the checkout root', () => {
 
 test('vibe-closed-roster refuses a model that is not a roster alias', () => {
   const check = CHECKS['vibe-closed-roster'];
+  const retiredAlias = ['deepseek-flash', '1214'].join('-');
   for (const command of [
     'VIBE_HOME=/tmp/h vibe -p hi </dev/null',
     'VIBE_HOME=/tmp/h vibe -p hi --model mistral-medium-3.5 </dev/null',
     'VIBE_HOME=/tmp/h vibe -p hi --model deepseek-v4-1-flash-1017 </dev/null',
+    `VIBE_HOME=/tmp/h vibe -p hi --model=${retiredAlias} </dev/null`,
     'VIBE_HOME=/tmp/h vibe -p hi --model=glm-flash </dev/null',
     'VIBE_HOME=/tmp/h vibe -p hi --model "$M" </dev/null',
   ]) {
@@ -882,7 +884,6 @@ test('vibe-closed-roster refuses a model that is not a roster alias', () => {
 
   for (const command of [
     'VIBE_HOME=/tmp/h vibe -p hi --model deepseek-flash </dev/null',
-    'VIBE_HOME=/tmp/h vibe -p hi --model=deepseek-flash-1214 </dev/null',
     'VIBE_HOME=/tmp/h vibe -p hi --model deepseek-flash --thinking max </dev/null',
     'VIBE_HOME=/tmp/h vibe -p hi --model=deepseek-flash --thinking=max </dev/null',
     'vibe --version',

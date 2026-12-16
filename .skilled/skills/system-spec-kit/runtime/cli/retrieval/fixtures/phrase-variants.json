@@ -1,5 +1,5 @@
 {
-  "manifestHash": "0d825664aa06d059b1b339f7ffc7c6acc27423913d241ea7fe8fe8187cb9aac1",
+  "manifestHash": "eb1b5e5ae878dbcdd556ebc775ddc45a41a16bdce819f8e3d6bec84225731d1f",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -1290,6 +1290,9 @@
     ],
     "004 memory save rewrite": [
       "004-memory-save-rewrite"
+    ],
+    "004 natural executor mentions operator decisions": [
+      "004-natural-executor-mentions operator decisions"
     ],
     "004 node security patch update operator decisions": [
       "004-node-security-patch-update operator decisions"
@@ -4268,6 +4271,9 @@
     ],
     "016 013 ollama and bge promotion": [
       "016/013 ollama and bge promotion"
+    ],
+    "016 calibration isolation rerun operator decisions": [
+      "016-calibration-isolation-rerun operator decisions"
     ],
     "016 ci red check repairs operator decisions": [
       "016-ci-red-check-repairs operator decisions"
@@ -11899,6 +11905,21 @@
     "agents md verification tasks": [
       "agents md verification tasks"
     ],
+    "agents md wording": [
+      "agents md wording"
+    ],
+    "agents md wording acceptance criteria": [
+      "agents md wording acceptance criteria"
+    ],
+    "agents md wording implementation summary": [
+      "agents md wording implementation summary"
+    ],
+    "agents md wording plan": [
+      "agents md wording plan"
+    ],
+    "agents md wording tasks": [
+      "agents md wording tasks"
+    ],
     "aggregate suite double registration": [
       "aggregate suite double registration"
     ],
@@ -12435,6 +12456,9 @@
     ],
     "alignment fixes for private skill guards": [
       "alignment fixes for private skill guards"
+    ],
+    "alignment fixes goal": [
+      "alignment fixes goal"
     ],
     "alignment fixes implementation summary": [
       "alignment fixes implementation summary"
@@ -14104,6 +14128,9 @@
     "ascii flowchart worked example": [
       "ascii flowchart worked example"
     ],
+    "asd 031": [
+      "asd-031"
+    ],
     "aside": [
       "aside"
     ],
@@ -14274,6 +14301,12 @@
     ],
     "aside har": [
       "aside har"
+    ],
+    "aside headless": [
+      "aside headless"
+    ],
+    "aside headless catalog": [
+      "aside headless catalog"
     ],
     "aside history search": [
       "aside history search"
@@ -14541,6 +14574,9 @@
     ],
     "aside web vitals": [
       "aside web vitals"
+    ],
+    "aside without a window": [
+      "aside without a window"
     ],
     "aside workflow scripts": [
       "aside workflow scripts"
@@ -16192,8 +16228,14 @@
     "bayesian scorer ts": [
       "bayesian-scorer.ts"
     ],
+    "bb 016": [
+      "bb-016"
+    ],
     "bdg": [
       "bdg"
+    ],
+    "bdg 023": [
+      "bdg-023"
     ],
     "bdg cdp command": [
       "bdg cdp command"
@@ -17032,6 +17074,9 @@
     "bladebro named sessions": [
       "bladebro named sessions"
     ],
+    "bladebro no window catalog": [
+      "bladebro no-window catalog"
+    ],
     "bladebro npm package": [
       "bladebro npm package"
     ],
@@ -17092,6 +17137,9 @@
     "bladebro rb use": [
       "bladebro rb use"
     ],
+    "bladebro rb visible off": [
+      "bladebro rb visible off"
+    ],
     "bladebro real browser": [
       "bladebro real browser"
     ],
@@ -17145,6 +17193,9 @@
     ],
     "bladebro version": [
       "bladebro version"
+    ],
+    "bladebro visible off": [
+      "bladebro visible off"
     ],
     "bladebro vision": [
       "bladebro vision"
@@ -18749,6 +18800,9 @@
     ],
     "bridge hop crossings": [
       "bridge hop crossings"
+    ],
+    "bridge latest usage": [
+      "bridge latest usage"
     ],
     "bridge liveness plan f3": [
       "bridge liveness plan F3"
@@ -23038,6 +23092,18 @@
     "chrome devtools frontmatter complete": [
       "chrome devtools frontmatter complete"
     ],
+    "chrome devtools headless": [
+      "chrome_devtools_headless"
+    ],
+    "chrome devtools headless aside": [
+      "chrome_devtools_headless aside"
+    ],
+    "chrome devtools headless catalog": [
+      "chrome devtools headless catalog"
+    ],
+    "chrome devtools headless manual": [
+      "chrome_devtools_headless manual"
+    ],
     "chrome devtools live": [
       "chrome_devtools_live"
     ],
@@ -25928,6 +25994,9 @@
     "cli mistral vibe 1 0 1 0": [
       "cli-mistral-vibe 1.0.1.0"
     ],
+    "cli mistral vibe 1 0 2 0": [
+      "cli-mistral-vibe 1.0.2.0"
+    ],
     "cli mistral vibe creation phase parent spec": [
       "cli mistral vibe creation phase parent spec"
     ],
@@ -25972,6 +26041,9 @@
     ],
     "cli mistral vibe v1 0 1 0": [
       "cli-mistral-vibe v1.0.1.0"
+    ],
+    "cli mistral vibe v1 0 2 0": [
+      "cli-mistral-vibe v1.0.2.0"
     ],
     "cli opencode": [
       "cli opencode"
@@ -26137,6 +26209,9 @@
     ],
     "cli opencode 2 0 5 0": [
       "cli-opencode 2.0.5.0"
+    ],
+    "cli opencode 2 0 6 0": [
+      "cli-opencode 2.0.6.0"
     ],
     "cli opencode authoring complete": [
       "cli-opencode authoring complete"
@@ -26423,6 +26498,9 @@
     "cli opencode v2 0 5 0": [
       "cli-opencode v2.0.5.0"
     ],
+    "cli opencode v2 0 6 0": [
+      "cli-opencode v2.0.6.0"
+    ],
     "cli opencode version detection": [
       "cli-opencode version detection"
     ],
@@ -26548,6 +26626,9 @@
     ],
     "cli pi 1 5 24 0": [
       "cli-pi 1.5.24.0"
+    ],
+    "cli pi 1 5 25 0": [
+      "cli-pi 1.5.25.0"
     ],
     "cli pi 1 5 3 0": [
       "cli-pi 1.5.3.0"
@@ -26774,6 +26855,9 @@
     ],
     "cli pi v1 5 24 0": [
       "cli-pi v1.5.24.0"
+    ],
+    "cli pi v1 5 25 0": [
+      "cli-pi v1.5.25.0"
     ],
     "cli pi v1 5 3 0": [
       "cli-pi v1.5.3.0"
@@ -27337,6 +27421,9 @@
     "clickup task": [
       "clickup task"
     ],
+    "clickup task checkbox spelling": [
+      "clickup task checkbox spelling"
+    ],
     "clickup timezone": [
       "clickup timezone"
     ],
@@ -27720,6 +27807,12 @@
     ],
     "cluster validate formatters tests": [
       "cluster validate formatters tests"
+    ],
+    "cm 028": [
+      "cm-028"
+    ],
+    "cm 029": [
+      "cm-029"
     ],
     "coaching marker waiver adr": [
       "coaching marker waiver adr"
@@ -30724,8 +30817,20 @@
     "command offer fit guards tasks": [
       "command offer fit guards tasks"
     ],
+    "command only alignment fixes": [
+      "command-only alignment fixes"
+    ],
     "command only mentioned": [
       "command only mentioned"
+    ],
+    "command only mode": [
+      "command-only mode"
+    ],
+    "command only spec gate": [
+      "command-only spec gate"
+    ],
+    "command only spec gate phase parent spec": [
+      "command only spec gate phase parent spec"
     ],
     "command parity chart diagram": [
       "command parity chart diagram"
@@ -30912,6 +31017,21 @@
     ],
     "command vs skill vs agent": [
       "command vs skill vs agent"
+    ],
+    "command wording": [
+      "command wording"
+    ],
+    "command wording acceptance criteria": [
+      "command wording acceptance criteria"
+    ],
+    "command wording implementation summary": [
+      "command wording implementation summary"
+    ],
+    "command wording plan": [
+      "command wording plan"
+    ],
+    "command wording tasks": [
+      "command wording tasks"
     ],
     "command yaml alignment": [
       "command yaml alignment"
@@ -44830,6 +44950,9 @@
     "doc 331 finished run clause": [
       "doc-331 finished run clause"
     ],
+    "doc 413": [
+      "doc-413"
+    ],
     "doc alignment check": [
       "doc alignment check"
     ],
@@ -55407,6 +55530,21 @@
     "flag read root cause": [
       "flag read root cause"
     ],
+    "flag registry and docs": [
+      "flag registry and docs"
+    ],
+    "flag registry and docs acceptance criteria": [
+      "flag registry and docs acceptance criteria"
+    ],
+    "flag registry and docs implementation summary": [
+      "flag registry and docs implementation summary"
+    ],
+    "flag registry and docs plan": [
+      "flag registry and docs plan"
+    ],
+    "flag registry and docs tasks": [
+      "flag registry and docs tasks"
+    ],
     "flag sunset and audit": [
       "flag sunset and audit"
     ],
@@ -57551,6 +57689,9 @@
     ],
     "gate 3 delivery residue tasks": [
       "gate 3 delivery residue tasks"
+    ],
+    "gate 3 hook": [
+      "gate 3 hook"
     ],
     "gate 3 hook coverage": [
       "gate 3 hook coverage"
@@ -61557,6 +61698,9 @@
     "handover max tokens tasks": [
       "handover max tokens tasks"
     ],
+    "handover nudge after final answer": [
+      "handover nudge after final answer"
+    ],
     "handover outranking continuity fixed": [
       "handover outranking continuity fixed"
     ],
@@ -61867,6 +62011,9 @@
     "heading validation rules": [
       "heading validation rules"
     ],
+    "headless aside profile": [
+      "headless aside profile"
+    ],
     "headless bots": [
       "headless bots"
     ],
@@ -61878,6 +62025,9 @@
     ],
     "headless bots first build phase parent spec": [
       "headless bots first build phase parent spec"
+    ],
+    "headless browser alignment fixes": [
+      "headless browser alignment fixes"
     ],
     "headless colour scheme": [
       "headless colour scheme"
@@ -61905,6 +62055,30 @@
     ],
     "headless obsidian cli": [
       "headless obsidian cli"
+    ],
+    "headless profile script": [
+      "headless profile script"
+    ],
+    "headless profile test": [
+      "headless profile test"
+    ],
+    "headless profile test acceptance criteria": [
+      "headless profile test acceptance criteria"
+    ],
+    "headless profile test implementation summary": [
+      "headless profile test implementation summary"
+    ],
+    "headless profile test plan": [
+      "headless profile test plan"
+    ],
+    "headless profile test tasks": [
+      "headless profile test tasks"
+    ],
+    "headless script hardening": [
+      "headless script hardening"
+    ],
+    "headless signed in chrome": [
+      "headless signed-in chrome"
     ],
     "heal cli and compat yaml simplification": [
       "heal cli and compat yaml simplification"
@@ -62870,6 +63044,21 @@
     "hook contract remediation": [
       "hook contract remediation"
     ],
+    "hook core flag": [
+      "hook core flag"
+    ],
+    "hook core flag acceptance criteria": [
+      "hook core flag acceptance criteria"
+    ],
+    "hook core flag implementation summary": [
+      "hook core flag implementation summary"
+    ],
+    "hook core flag plan": [
+      "hook core flag plan"
+    ],
+    "hook core flag tasks": [
+      "hook core flag tasks"
+    ],
     "hook coverage rationale": [
       "hook coverage rationale"
     ],
@@ -63685,6 +63874,21 @@
     ],
     "hub and mode routing": [
       "Hub and mode routing"
+    ],
+    "hub and mode rules": [
+      "hub and mode rules"
+    ],
+    "hub and mode rules acceptance criteria": [
+      "hub and mode rules acceptance criteria"
+    ],
+    "hub and mode rules implementation summary": [
+      "hub and mode rules implementation summary"
+    ],
+    "hub and mode rules plan": [
+      "hub and mode rules plan"
+    ],
+    "hub and mode rules tasks": [
+      "hub and mode rules tasks"
     ],
     "hub and shared": [
       "hub and shared"
@@ -64627,6 +64831,24 @@
     ],
     "idf debounced": [
       "idf debounced"
+    ],
+    "idle continuation": [
+      "idle continuation"
+    ],
+    "idle continuation acceptance criteria": [
+      "idle continuation acceptance criteria"
+    ],
+    "idle continuation goal": [
+      "idle continuation goal"
+    ],
+    "idle continuation implementation summary": [
+      "idle continuation implementation summary"
+    ],
+    "idle continuation plan": [
+      "idle continuation plan"
+    ],
+    "idle continuation tasks": [
+      "idle continuation tasks"
     ],
     "idle worktree daemon sweep": [
       "idle worktree daemon sweep"
@@ -71658,6 +71880,12 @@
     "mcp aside devtools 2 0 1 0": [
       "mcp-aside-devtools 2.0.1.0"
     ],
+    "mcp aside devtools 2 0 2 0": [
+      "mcp-aside-devtools 2.0.2.0"
+    ],
+    "mcp aside devtools 2 0 3 0": [
+      "mcp-aside-devtools 2.0.3.0"
+    ],
     "mcp aside devtools benchmark reports": [
       "mcp-aside-devtools benchmark reports"
     ],
@@ -71730,6 +71958,12 @@
     "mcp aside devtools v2 0 1 0": [
       "mcp-aside-devtools v2.0.1.0"
     ],
+    "mcp aside devtools v2 0 2 0": [
+      "mcp-aside-devtools v2.0.2.0"
+    ],
+    "mcp aside devtools v2 0 3 0": [
+      "mcp-aside-devtools v2.0.3.0"
+    ],
     "mcp aside devtools workflow mode": [
       "mcp-aside-devtools workflow mode"
     ],
@@ -71760,6 +71994,12 @@
     "mcp bladebro 1 2 2 0": [
       "mcp-bladebro 1.2.2.0"
     ],
+    "mcp bladebro 1 2 3 0": [
+      "mcp-bladebro 1.2.3.0"
+    ],
+    "mcp bladebro 1 2 4 0": [
+      "mcp-bladebro 1.2.4.0"
+    ],
     "mcp bladebro benchmark reports": [
       "mcp-bladebro benchmark reports"
     ],
@@ -71783,6 +72023,12 @@
     ],
     "mcp bladebro v1 2 2 0": [
       "mcp-bladebro v1.2.2.0"
+    ],
+    "mcp bladebro v1 2 3 0": [
+      "mcp-bladebro v1.2.3.0"
+    ],
+    "mcp bladebro v1 2 4 0": [
+      "mcp-bladebro v1.2.4.0"
     ],
     "mcp browser use": [
       "mcp-browser-use"
@@ -71813,6 +72059,12 @@
     ],
     "mcp browser use 1 2 1 0": [
       "mcp-browser-use 1.2.1.0"
+    ],
+    "mcp browser use 1 2 2 0": [
+      "mcp-browser-use 1.2.2.0"
+    ],
+    "mcp browser use 1 2 3 0": [
+      "mcp-browser-use 1.2.3.0"
     ],
     "mcp browser use advisor routing": [
       "mcp-browser-use advisor routing"
@@ -71876,6 +72128,12 @@
     ],
     "mcp browser use v1 2 1 0": [
       "mcp-browser-use v1.2.1.0"
+    ],
+    "mcp browser use v1 2 2 0": [
+      "mcp-browser-use v1.2.2.0"
+    ],
+    "mcp browser use v1 2 3 0": [
+      "mcp-browser-use v1.2.3.0"
     ],
     "mcp child restart needed": [
       "mcp child restart needed"
@@ -71960,6 +72218,12 @@
     ],
     "mcp chrome devtools 1 0 29 0": [
       "mcp-chrome-devtools 1.0.29.0"
+    ],
+    "mcp chrome devtools 1 0 30 0": [
+      "mcp-chrome-devtools 1.0.30.0"
+    ],
+    "mcp chrome devtools 1 0 31 0": [
+      "mcp-chrome-devtools 1.0.31.0"
     ],
     "mcp chrome devtools 1 0 7 0": [
       "mcp-chrome-devtools 1.0.7.0"
@@ -72072,6 +72336,12 @@
     "mcp chrome devtools v1 0 29 0": [
       "mcp-chrome-devtools v1.0.29.0"
     ],
+    "mcp chrome devtools v1 0 30 0": [
+      "mcp-chrome-devtools v1.0.30.0"
+    ],
+    "mcp chrome devtools v1 0 31 0": [
+      "mcp-chrome-devtools v1.0.31.0"
+    ],
     "mcp chrome devtools v1 0 7 0": [
       "mcp-chrome-devtools v1.0.7.0"
     ],
@@ -72173,6 +72443,9 @@
     ],
     "mcp click up 1 2 25 0": [
       "mcp-click-up 1.2.25.0"
+    ],
+    "mcp click up 1 2 26 0": [
+      "mcp-click-up 1.2.26.0"
     ],
     "mcp click up 1 2 3 0": [
       "mcp-click-up 1.2.3.0"
@@ -72297,6 +72570,9 @@
     "mcp click up v1 2 25 0": [
       "mcp-click-up v1.2.25.0"
     ],
+    "mcp click up v1 2 26 0": [
+      "mcp-click-up v1.2.26.0"
+    ],
     "mcp click up v1 2 3 0": [
       "mcp-click-up v1.2.3.0"
     ],
@@ -72410,6 +72686,12 @@
     ],
     "mcp code mode 1 0 20 0": [
       "mcp-code-mode 1.0.20.0"
+    ],
+    "mcp code mode 1 0 21 0": [
+      "mcp-code-mode 1.0.21.0"
+    ],
+    "mcp code mode 1 0 22 0": [
+      "mcp-code-mode 1.0.22.0"
     ],
     "mcp code mode 1 0 3 0": [
       "mcp-code-mode 1.0.3.0"
@@ -72533,6 +72815,12 @@
     ],
     "mcp code mode v1 0 20 0": [
       "mcp-code-mode v1.0.20.0"
+    ],
+    "mcp code mode v1 0 21 0": [
+      "mcp-code-mode v1.0.21.0"
+    ],
+    "mcp code mode v1 0 22 0": [
+      "mcp-code-mode v1.0.22.0"
     ],
     "mcp code mode v1 0 3 0": [
       "mcp-code-mode v1.0.3.0"
@@ -79479,6 +79767,21 @@
     "natural checkpoint": [
       "natural checkpoint"
     ],
+    "natural executor mentions": [
+      "natural executor mentions"
+    ],
+    "natural executor mentions goal": [
+      "natural executor mentions goal"
+    ],
+    "natural executor mentions implementation summary": [
+      "natural executor mentions implementation summary"
+    ],
+    "natural executor mentions plan": [
+      "natural executor mentions plan"
+    ],
+    "natural executor mentions tasks": [
+      "natural executor mentions tasks"
+    ],
     "natural human vs rcaf": [
       "natural human vs rcaf"
     ],
@@ -82646,6 +82949,9 @@
     "opencode effort suffix": [
       "opencode effort suffix"
     ],
+    "opencode experimental idle": [
+      "opencode experimental idle"
+    ],
     "opencode full runtime dispatch": [
       "opencode full runtime dispatch"
     ],
@@ -82739,6 +83045,9 @@
     ],
     "opencode goal wall clock cap": [
       "opencode goal wall clock cap"
+    ],
+    "opencode handover parity phase parent spec": [
+      "opencode handover parity phase parent spec"
     ],
     "opencode head drops the command": [
       "opencode head drops the command"
@@ -82847,6 +83156,9 @@
     ],
     "opencode nested run waiver": [
       "opencode nested run waiver"
+    ],
+    "opencode nudge one request late": [
+      "opencode nudge one request late"
     ],
     "opencode openscale default": [
       "opencode openscale default"
@@ -86340,6 +86652,33 @@
     "peck verification discipline": [
       "peck verification discipline"
     ],
+    "peekaboo code mode": [
+      "peekaboo code mode"
+    ],
+    "peekaboo code mode acceptance criteria": [
+      "peekaboo code mode acceptance criteria"
+    ],
+    "peekaboo code mode implementation summary": [
+      "peekaboo code mode implementation summary"
+    ],
+    "peekaboo code mode manual": [
+      "peekaboo code mode manual"
+    ],
+    "peekaboo code mode plan": [
+      "peekaboo code mode plan"
+    ],
+    "peekaboo code mode tasks": [
+      "peekaboo code mode tasks"
+    ],
+    "peekaboo doctor check": [
+      "peekaboo doctor check"
+    ],
+    "peekaboo scenario": [
+      "peekaboo scenario"
+    ],
+    "peekaboo warn": [
+      "peekaboo warn"
+    ],
     "peer adapter benchmark": [
       "peer adapter benchmark"
     ],
@@ -87473,8 +87812,14 @@
     "phase 1 frontend surface mode": [
       "phase 1 frontend surface mode"
     ],
+    "phase 1 headless profile test": [
+      "phase 1 headless profile test"
+    ],
     "phase 1 honest checker": [
       "phase 1 honest checker"
+    ],
+    "phase 1 hook core flag": [
+      "phase 1 hook core flag"
     ],
     "phase 1 hook stdin deadlines": [
       "phase 1 hook stdin deadlines"
@@ -87559,6 +87904,9 @@
     ],
     "phase 1 runtime reads": [
       "phase 1 runtime reads"
+    ],
+    "phase 1 same request nudge": [
+      "phase 1 same request nudge"
     ],
     "phase 1 scaffold surface placement": [
       "phase 1 scaffold surface placement"
@@ -88763,6 +89111,9 @@
     "phase 2 exempt and rewrite guard": [
       "phase 2 exempt and rewrite guard"
     ],
+    "phase 2 flag registry and docs": [
+      "phase 2 flag registry and docs"
+    ],
     "phase 2 fresh clone onboarding": [
       "phase 2 fresh clone onboarding"
     ],
@@ -88787,6 +89138,9 @@
     "phase 2 hooks readme voice": [
       "phase 2 hooks readme voice"
     ],
+    "phase 2 hub and mode rules": [
+      "phase 2 hub and mode rules"
+    ],
     "phase 2 hub and track rename": [
       "phase 2 hub and track rename"
     ],
@@ -88798,6 +89152,9 @@
     ],
     "phase 2 hub two mode wiring": [
       "phase 2 hub two mode wiring"
+    ],
+    "phase 2 idle continuation": [
+      "phase 2 idle continuation"
     ],
     "phase 2 install guide router": [
       "phase 2 install guide router"
@@ -89381,6 +89738,9 @@
     "phase 3 agent mirror checker relocation": [
       "phase 3 agent mirror checker relocation"
     ],
+    "phase 3 agents md wording": [
+      "phase 3 agents md wording"
+    ],
     "phase 3 alignment fixes": [
       "phase 3 alignment fixes"
     ],
@@ -89599,6 +89959,9 @@
     ],
     "phase 3 packets folders and docs tasks": [
       "phase 3 packets folders and docs tasks"
+    ],
+    "phase 3 peekaboo code mode": [
+      "phase 3 peekaboo code mode"
     ],
     "phase 3 plain chat command reach": [
       "phase 3 plain chat command reach"
@@ -89885,6 +90248,9 @@
     "phase 4 command meaning matching": [
       "phase 4 command meaning matching"
     ],
+    "phase 4 command wording": [
+      "phase 4 command wording"
+    ],
     "phase 4 commands and runtime mirrors": [
       "phase 4 commands and runtime mirrors"
     ],
@@ -90037,6 +90403,9 @@
     ],
     "phase 4 private local skills": [
       "phase 4 private local skills"
+    ],
+    "phase 4 publish and repin": [
+      "phase 4 publish and repin"
     ],
     "phase 4 push gate git timeout": [
       "phase 4 push gate git timeout"
@@ -90193,6 +90562,9 @@
     ],
     "phase 5 advisor negation and routing": [
       "phase 5 advisor negation and routing"
+    ],
+    "phase 5 alignment fixes": [
+      "phase 5 alignment fixes"
     ],
     "phase 5 alignment report fixes": [
       "phase 5 alignment report fixes"
@@ -90409,6 +90781,9 @@
     ],
     "phase 5 runtime plugin readmes": [
       "phase 5 runtime plugin readmes"
+    ],
+    "phase 5 runtime tests": [
+      "phase 5 runtime tests"
     ],
     "phase 5 seatbelt nesting spike": [
       "phase 5 seatbelt nesting spike"
@@ -90743,6 +91118,9 @@
     "phase 6 runtime libraries and tests": [
       "phase 6 runtime libraries and tests"
     ],
+    "phase 6 sandbox and barter rollout": [
+      "phase 6 sandbox and barter rollout"
+    ],
     "phase 6 save search handoff contracts": [
       "phase 6 save search handoff contracts"
     ],
@@ -90862,6 +91240,9 @@
     ],
     "phase 7 agents md link target": [
       "phase 7 agents md link target"
+    ],
+    "phase 7 alignment fixes": [
+      "phase 7 alignment fixes"
     ],
     "phase 7 barter review fixes": [
       "phase 7 barter review fixes"
@@ -92458,6 +92839,9 @@
     "pi dispatch directive tasks": [
       "pi dispatch directive tasks"
     ],
+    "pi dispatch gate natural names": [
+      "pi dispatch gate natural names"
+    ],
     "pi dispatch hardening plan": [
       "Pi dispatch hardening plan"
     ],
@@ -92806,6 +93190,9 @@
     ],
     "pi opencode go deepseek route": [
       "pi opencode-go deepseek route"
+    ],
+    "pi opencode go default": [
+      "pi opencode-go default"
     ],
     "pi opencode history lookup": [
       "pi opencode history lookup"
@@ -96871,6 +97258,21 @@
     "publication quality gate": [
       "publication quality gate"
     ],
+    "publish and repin": [
+      "publish and repin"
+    ],
+    "publish and repin acceptance criteria": [
+      "publish and repin acceptance criteria"
+    ],
+    "publish and repin implementation summary": [
+      "publish and repin implementation summary"
+    ],
+    "publish and repin plan": [
+      "publish and repin plan"
+    ],
+    "publish and repin tasks": [
+      "publish and repin tasks"
+    ],
     "publish manifest provenance": [
       "publish manifest provenance"
     ],
@@ -98304,6 +98706,9 @@
     ],
     "read only figma inspect": [
       "read-only figma inspect"
+    ],
+    "read only gate phrase match": [
+      "read-only gate phrase match"
     ],
     "read only goal corpus scan": [
       "read-only goal corpus scan"
@@ -106075,6 +106480,9 @@
     "retired magicpath and vision": [
       "retired magicpath and vision"
     ],
+    "retired model ids": [
+      "retired model ids"
+    ],
     "retired prefix criterion restated": [
       "retired prefix criterion restated"
     ],
@@ -110914,6 +111322,21 @@
     "runtime test suites": [
       "runtime test suites"
     ],
+    "runtime tests": [
+      "runtime tests"
+    ],
+    "runtime tests acceptance criteria": [
+      "runtime tests acceptance criteria"
+    ],
+    "runtime tests implementation summary": [
+      "runtime tests implementation summary"
+    ],
+    "runtime tests plan": [
+      "runtime tests plan"
+    ],
+    "runtime tests tasks": [
+      "runtime tests tasks"
+    ],
     "runtime trio goal binding": [
       "runtime trio goal binding"
     ],
@@ -111220,6 +111643,24 @@
     "same path duplicate row": [
       "same-path duplicate row"
     ],
+    "same request nudge": [
+      "same request nudge"
+    ],
+    "same request nudge acceptance criteria": [
+      "same request nudge acceptance criteria"
+    ],
+    "same request nudge goal": [
+      "same request nudge goal"
+    ],
+    "same request nudge implementation summary": [
+      "same request nudge implementation summary"
+    ],
+    "same request nudge plan": [
+      "same request nudge plan"
+    ],
+    "same request nudge tasks": [
+      "same request nudge tasks"
+    ],
     "same user boundary": [
       "same-user boundary"
     ],
@@ -111228,6 +111669,21 @@
     ],
     "sample cli opencode model": [
       "sample cli-opencode model"
+    ],
+    "sandbox and barter rollout": [
+      "sandbox and barter rollout"
+    ],
+    "sandbox and barter rollout acceptance criteria": [
+      "sandbox and barter rollout acceptance criteria"
+    ],
+    "sandbox and barter rollout implementation summary": [
+      "sandbox and barter rollout implementation summary"
+    ],
+    "sandbox and barter rollout plan": [
+      "sandbox and barter rollout plan"
+    ],
+    "sandbox and barter rollout tasks": [
+      "sandbox and barter rollout tasks"
     ],
     "sandbox clean flag": [
       "sandbox clean flag"
@@ -115750,11 +116206,21 @@
     "signal wire notes": [
       "signal wire notes"
     ],
+    "signed in headless browser": [
+      "signed in headless browser",
+      "signed-in headless browser"
+    ],
+    "signed in headless browser phase parent spec": [
+      "signed in headless browser phase parent spec"
+    ],
     "sigterm daemon": [
       "sigterm daemon"
     ],
     "sigterm shutdown": [
       "sigterm shutdown"
+    ],
+    "silence gate 3 outside commands": [
+      "silence gate 3 outside commands"
     ],
     "silent catch now logs": [
       "silent catch now logs"
@@ -116202,6 +116668,9 @@
     ],
     "sk code 3 12 11 0": [
       "sk-code 3.12.11.0"
+    ],
+    "sk code 3 12 12 0": [
+      "sk-code 3.12.12.0"
     ],
     "sk code 3 12 2 0": [
       "sk-code 3.12.2.0"
@@ -117334,6 +117803,9 @@
     "sk code quality 1 13 21 0": [
       "sk-code-quality 1.13.21.0"
     ],
+    "sk code quality 1 13 22 0": [
+      "sk-code-quality 1.13.22.0"
+    ],
     "sk code quality 1 13 3 0": [
       "sk-code-quality 1.13.3.0"
     ],
@@ -117492,6 +117964,9 @@
     ],
     "sk code quality v1 13 21 0": [
       "sk-code-quality v1.13.21.0"
+    ],
+    "sk code quality v1 13 22 0": [
+      "sk-code-quality v1.13.22.0"
     ],
     "sk code quality v1 13 3 0": [
       "sk-code-quality v1.13.3.0"
@@ -118506,6 +118981,9 @@
     ],
     "sk code v3 12 11 0": [
       "sk-code v3.12.11.0"
+    ],
+    "sk code v3 12 12 0": [
+      "sk-code v3.12.12.0"
     ],
     "sk code v3 12 2 0": [
       "sk-code v3.12.2.0"
@@ -122711,6 +123189,9 @@
     "sk prompt 4 0 6 0": [
       "sk-prompt 4.0.6.0"
     ],
+    "sk prompt 4 0 7 0": [
+      "sk-prompt 4.0.7.0"
+    ],
     "sk prompt architecture decision summary": [
       "sk-prompt architecture decision summary"
     ],
@@ -123052,6 +123533,9 @@
     ],
     "sk prompt v4 0 6 0": [
       "sk-prompt v4.0.6.0"
+    ],
+    "sk prompt v4 0 7 0": [
+      "sk-prompt v4.0.7.0"
     ],
     "sk skill command name": [
       "sk-skill command name"
@@ -127309,6 +127793,12 @@
     ],
     "spec gate codex hook": [
       "spec gate codex hook"
+    ],
+    "spec gate command only docs": [
+      "spec gate command only docs"
+    ],
+    "spec gate core command only": [
+      "spec gate core command only"
     ],
     "spec gate core port": [
       "spec gate core port"
@@ -132199,6 +132689,12 @@
     "sweet search verdict criteria": [
       "sweet search verdict criteria"
     ],
+    "swift comment hygiene": [
+      "swift comment hygiene"
+    ],
+    "swift comment routing": [
+      "swift comment routing"
+    ],
     "swimlane architecture diagram": [
       "swimlane architecture diagram"
     ],
@@ -132581,6 +133077,9 @@
     "system cli orchestration 2 1 4 0": [
       "system-cli-orchestration 2.1.4.0"
     ],
+    "system cli orchestration 2 1 5 0": [
+      "system-cli-orchestration 2.1.5.0"
+    ],
     "system cli orchestration benchmark": [
       "system-cli-orchestration benchmark"
     ],
@@ -132751,6 +133250,9 @@
     ],
     "system cli orchestration v2 1 4 0": [
       "system-cli-orchestration v2.1.4.0"
+    ],
+    "system cli orchestration v2 1 5 0": [
+      "system-cli-orchestration v2.1.5.0"
     ],
     "system code graph adr 001": [
       "system-code-graph ADR-001"
@@ -133952,6 +134454,9 @@
     "system skilled advisor 2 1 4 0": [
       "system-skilled-advisor 2.1.4.0"
     ],
+    "system skilled advisor 2 1 5 0": [
+      "system-skilled-advisor 2.1.5.0"
+    ],
     "system skilled advisor cli trusted": [
       "SYSTEM_SKILLED_ADVISOR_CLI_TRUSTED"
     ],
@@ -133999,6 +134504,9 @@
     ],
     "system skilled advisor v2 1 4 0": [
       "system-skilled-advisor v2.1.4.0"
+    ],
+    "system skilled advisor v2 1 5 0": [
+      "system-skilled-advisor v2.1.5.0"
     ],
     "system skilled bots": [
       "system-skilled-bots"
@@ -134102,6 +134610,12 @@
     "system skilled doctor 2 0 1 0": [
       "system-skilled-doctor 2.0.1.0"
     ],
+    "system skilled doctor 2 0 2 0": [
+      "system-skilled-doctor 2.0.2.0"
+    ],
+    "system skilled doctor 2 0 3 0": [
+      "system-skilled-doctor 2.0.3.0"
+    ],
     "system skilled doctor benchmark": [
       "system-skilled-doctor benchmark"
     ],
@@ -134192,8 +134706,17 @@
     "system skilled doctor v2 0 1 0": [
       "system-skilled-doctor v2.0.1.0"
     ],
+    "system skilled doctor v2 0 2 0": [
+      "system-skilled-doctor v2.0.2.0"
+    ],
+    "system skilled doctor v2 0 3 0": [
+      "system-skilled-doctor v2.0.3.0"
+    ],
     "system spec gate": [
       "system-spec-gate"
+    ],
+    "system spec gate command only flag": [
+      "system spec gate command only flag"
     ],
     "system spec gate enforce": [
       "SYSTEM_SPEC_GATE_ENFORCE"
@@ -137529,6 +138052,9 @@
     "three way isolation finalize": [
       "three-way isolation finalize"
     ],
+    "three word intent signal routing": [
+      "three-word intent signal routing"
+    ],
     "three write boundary checks one": [
       "three write boundary checks one"
     ],
@@ -140533,6 +141059,9 @@
     "upstream rebase spike summary": [
       "upstream rebase spike summary"
     ],
+    "use claude code dispatch denied": [
+      "use claude code dispatch denied"
+    ],
     "use strict checklist": [
       "use strict checklist"
     ],
@@ -143082,9 +143611,6 @@
     "vibe decision capture tasks": [
       "vibe decision capture tasks"
     ],
-    "vibe deepseek flash 1214 alias": [
-      "vibe deepseek-flash-1214 alias"
-    ],
     "vibe deepseek flash alias": [
       "vibe deepseek-flash alias"
     ],
@@ -143508,6 +144034,9 @@
     ],
     "vibe single executor loop tasks": [
       "vibe single executor loop tasks"
+    ],
+    "vibe single roster alias": [
+      "vibe single roster alias"
     ],
     "vibe sk code audit findings": [
       "vibe sk-code audit findings"

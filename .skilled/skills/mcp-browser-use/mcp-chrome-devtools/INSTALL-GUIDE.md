@@ -1,7 +1,7 @@
 ---
 title: "Chrome DevTools Installation Guide"
 description: "Installation and configuration for Chrome DevTools browser debugging through the bdg CLI and the MCP fallback."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # Chrome DevTools Installation Guide
@@ -385,6 +385,8 @@ Add the following to `.utcp_config.json`. Use `--isolated=true` to give each ins
 Register multiple instances for parallel testing. Each needs `--isolated=true`.
 
 **Optional: a live instance for signed-in work.** An isolated instance starts logged out every run. For a task that needs the user's logins, add a third entry named `chrome_devtools_live` with `"args": ["chrome-devtools-mcp@latest", "--autoConnect"]`. It attaches to the user's running Chrome after they turn on remote debugging once at `chrome://inspect/#remote-debugging`, and `SKILL.md` section 3 says how to use it without touching their tabs.
+
+**Optional: a headless instance for signed-in work with no window.** Add an entry named `chrome_devtools_headless` with `"args": ["chrome-devtools-mcp@0.26.0", "--browserUrl", "http://127.0.0.1:9333"]`. It drives the browser that `.skilled/skills/mcp-browser-use/shared/scripts/headless-profile.sh start` launches, either a copy of the Aside profile or a Chrome agent profile. Start that browser before the first call. `SKILL.md` section 3 has the details.
 
 ### Step 3: Verify MCP tools
 

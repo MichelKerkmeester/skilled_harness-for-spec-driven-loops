@@ -2206,3 +2206,268 @@ test('the stale-note text ends once the session has updated the withdrawn note',
 
   assert.deepEqual(await transform(hooks, sessionID), []);
 });
+
+// The bridge hands the transform a reader for the newest stored step usage, since the step's
+// usage event can reach the plugin after the next request is already being built.
+function transformWithUsage(hooks, sessionID, messageId, input) {
+  const output = { system: [] };
+  const hookInput = {
+    sessionID,
+    model: { limit: { context: 200000 } },
+    readLatestUsage: async () => (messageId === null ? null : { messageId, tokens: { input } }),
+  };
+  return Promise.resolve(
+    hooks['experimental.chat.system.transform'](hookInput, output),
+  ).then(() => output.system);
+}
+
+async function startStoredUsagePlugin(t, windowTokens) {
+  setupEnv(t);
+  process.env.SKILLED_LOOP_ID = 'opencode-nudge-loop-0001';
+  stubSpawn(t);
+  process.env.SESSION_HANDOVER_WINDOW_TOKENS = windowTokens;
+  return loadPlugin({ directory: '/workspace/opencode' });
+}
+
+test('stored usage read at transform time nudges the request before the step usage event arrives', async (t) => {
+  const hooks = await startStoredUsagePlugin(t, '100');
+  const sessionID = 'ses-same-request-0001';
+
+  const output = await transformWithUsage(hooks, sessionID, 'assistant-step-1', 90);
+
+  assert.equal(output.length, 1);
+  assert.match(output[0], /90% full/);
+  assert.equal(nudge.readState(sessionID, process.env), 1);
+});
+
+test('the usage event for a step the transform already read adds no second nudge', async (t) => {
+  const hooks = await startStoredUsagePlugin(t, '100');
+  const sessionID = 'ses-same-request-0002';
+
+  const first = await transformWithUsage(hooks, sessionID, 'assistant-step-1', 90);
+  await hooks.event(assistantEvent(sessionID, 'assistant-step-1', 95));
+  const second = await transform(hooks, sessionID);
+
+  assert.equal(first.length, 1);
+  assert.deepEqual(second, first);
+  assert.equal(nudge.readState(sessionID, process.env), 1);
+});
+
+test('stored usage for a step the usage event already recorded adds no second nudge', async (t) => {
+  const hooks = await startStoredUsagePlugin(t, '100');
+  const sessionID = 'ses-same-request-0003';
+
+  await hooks.event(assistantEvent(sessionID, 'assistant-step-1', 90));
+  const first = await transformWithUsage(hooks, sessionID, 'assistant-step-1', 95);
+  const second = await transform(hooks, sessionID);
+
+  assert.equal(first.length, 1);
+  assert.match(first[0], /90% full/);
+  assert.deepEqual(second, first);
+  assert.equal(nudge.readState(sessionID, process.env), 1);
+});
+
+test('a restarted plugin with no session state repeats its persisted nudge from stored usage', async (t) => {
+  setupEnv(t);
+  process.env.SKILLED_LOOP_ID = 'opencode-nudge-loop-0001';
+  stubSpawn(t);
+  process.env.SESSION_HANDOVER_WINDOW_TOKENS = '100';
+  const sessionID = 'ses-same-request-0004';
+  nudge.writeState(sessionID, 1, process.env);
+  const hooks = await loadPlugin({ directory: '/workspace/opencode' });
+
+  const output = await transformWithUsage(hooks, sessionID, 'assistant-after-restart', 80);
+
+  assert.equal(output.length, 1);
+  assert.match(output[0], /80% full/);
+  assert.equal(nudge.readState(sessionID, process.env), 1);
+});
+
+test('after compaction stored usage brings the first-level nudge back', async (t) => {
+  const hooks = await startStoredUsagePlugin(t, '200');
+  const sessionID = 'ses-same-request-0005';
+
+  const active = await transformWithUsage(hooks, sessionID, 'assistant-before-compaction', 170);
+  assert.match(active[0], /85% full/);
+
+  await hooks.event({ event: {
+    type: 'session.compacted',
+    properties: { sessionID },
+  } });
+  const output = await transformWithUsage(hooks, sessionID, 'assistant-after-compaction', 162);
+
+  assert.equal(output.length, 1);
+  assert.match(output[0], /81% full/);
+});
+
+test('a stored usage read that finds nothing adds nothing for an unseen session', async (t) => {
+  const hooks = await startStoredUsagePlugin(t, '100');
+  const sessionID = 'ses-same-request-0006';
+
+  const output = await transformWithUsage(hooks, sessionID, null, 0);
+
+  assert.deepEqual(output, []);
+  assert.equal(nudge.readState(sessionID, process.env), 0);
+});
+
+// The bridge maps the host's idle hook to this one and hands it a reader for the stored step
+// usage and a way to queue a continuation. The result lists the continuations it queued.
+function idleWithUsage(hooks, sessionID, messageId, input, overrides = {}) {
+  const continuations = [];
+  return Promise.resolve(hooks['experimental.session.idle']({
+    sessionID,
+    background: [],
+    readLatestUsage: async () => (messageId === null ? null : { messageId, tokens: { input } }),
+    continueSession: async (request) => {
+      continuations.push(request);
+    },
+    ...overrides,
+  })).then(() => continuations);
+}
+
+test('an idle after the last step crossed the threshold queues one continuation that carries the nudge', async (t) => {
+  const hooks = await startStoredUsagePlugin(t, '100');
+  const sessionID = 'ses-idle-continue-0001';
+
+  const continuations = await idleWithUsage(hooks, sessionID, 'assistant-last-step', 90);
+  const output = await transform(hooks, sessionID);
+
+  assert.equal(continuations.length, 1);
+  assert.match(continuations[0].text, /handover instructions/);
+  assert.equal(output.length, 1);
+  assert.match(output[0], /90% full/);
+});
+
+test('later idles for the same nudge queue no second continuation', async (t) => {
+  const hooks = await startStoredUsagePlugin(t, '100');
+  const sessionID = 'ses-idle-continue-0002';
+
+  const first = await idleWithUsage(hooks, sessionID, 'assistant-last-step', 80);
+  const beforeDelivery = await idleWithUsage(hooks, sessionID, 'assistant-last-step', 80);
+  await transform(hooks, sessionID);
+  const afterDelivery = await idleWithUsage(hooks, sessionID, 'assistant-continued-step', 81);
+
+  assert.equal(first.length, 1);
+  assert.equal(beforeDelivery.length, 0);
+  assert.equal(afterDelivery.length, 0);
+});
+
+test('a turn that ends on a delivered nudge gets one continuation', async (t) => {
+  const hooks = await startStoredUsagePlugin(t, '100');
+  const sessionID = 'ses-idle-continue-0003';
+
+  const delivered = await transformWithUsage(hooks, sessionID, 'assistant-step-1', 80);
+  const first = await idleWithUsage(hooks, sessionID, 'assistant-step-2', 81);
+  const second = await idleWithUsage(hooks, sessionID, 'assistant-step-3', 82);
+
+  assert.equal(delivered.length, 1);
+  assert.equal(first.length, 1);
+  assert.equal(second.length, 0);
+});
+
+test('an idle below the threshold queues nothing', async (t) => {
+  const hooks = await startStoredUsagePlugin(t, '100');
+  const sessionID = 'ses-idle-continue-0004';
+
+  const continuations = await idleWithUsage(hooks, sessionID, 'assistant-last-step', 50);
+
+  assert.equal(continuations.length, 0);
+  assert.equal(nudge.readState(sessionID, process.env), 0);
+});
+
+test('an idle with background work running waits for the idle after it', async (t) => {
+  const hooks = await startStoredUsagePlugin(t, '100');
+  const sessionID = 'ses-idle-continue-0005';
+
+  const busy = await idleWithUsage(hooks, sessionID, 'assistant-last-step', 90, {
+    background: [{ id: 'bg-task-1' }],
+  });
+  const quiet = await idleWithUsage(hooks, sessionID, 'assistant-last-step', 90);
+
+  assert.equal(busy.length, 0);
+  assert.equal(quiet.length, 1);
+});
+
+test('a child session or a disabled plugin queues no continuation', async (t) => {
+  const hooks = await startStoredUsagePlugin(t, '100');
+  const parentID = 'ses-idle-continue-parent';
+  const childID = 'ses-idle-continue-child';
+  await hooks.event(bridgedChildCreatedEvent(childID, parentID));
+
+  const child = await idleWithUsage(hooks, childID, 'assistant-child-step', 90);
+  process.env.SYSTEM_SESSION_HANDOVER_DISABLED = '1';
+  const disabled = await idleWithUsage(hooks, 'ses-idle-continue-0006', 'assistant-last-step', 90);
+
+  assert.equal(child.length, 0);
+  assert.equal(disabled.length, 0);
+});
+
+test('a session whose hand-over is already prepared gets no continuation', async (t) => {
+  const hooks = await startStoredUsagePlugin(t, '100');
+  const sessionID = 'ses-idle-continue-0007';
+
+  const delivered = await transformWithUsage(hooks, sessionID, 'assistant-step-1', 85);
+  core.preparePending({
+    loopId: process.env.SKILLED_LOOP_ID,
+    handoffPath: '/workspace/opencode/handoff.md',
+    sessionId: sessionID,
+    runtime: 'opencode',
+    cwd: '/workspace/opencode',
+    env: process.env,
+  });
+  const continuations = await idleWithUsage(hooks, sessionID, 'assistant-step-2', 86);
+
+  assert.equal(delivered.length, 1);
+  assert.equal(continuations.length, 0);
+});
+
+test('a failing continuation or usage read leaves the idle resolved and the nudge held', async (t) => {
+  const hooks = await startStoredUsagePlugin(t, '100');
+  const sessionID = 'ses-idle-continue-0008';
+
+  await assert.doesNotReject(idleWithUsage(hooks, sessionID, 'assistant-last-step', 90, {
+    continueSession: async () => {
+      throw new Error('synthetic refused');
+    },
+  }));
+  const output = await transform(hooks, sessionID);
+  const unread = await idleWithUsage(hooks, 'ses-idle-continue-0009', null, 0, {
+    readLatestUsage: async () => {
+      throw new Error('context unavailable');
+    },
+  });
+
+  assert.equal(output.length, 1);
+  assert.match(output[0], /90% full/);
+  assert.equal(unread.length, 0);
+});
+
+test('crossing the next nudge level after a continued nudge queues one more continuation', async (t) => {
+  const hooks = await startStoredUsagePlugin(t, '100');
+  const sessionID = 'ses-idle-continue-0010';
+
+  const first = await idleWithUsage(hooks, sessionID, 'assistant-step-1', 85);
+  await transform(hooks, sessionID);
+  const nextLevel = await idleWithUsage(hooks, sessionID, 'assistant-step-2', 91);
+  const output = await transform(hooks, sessionID);
+
+  assert.equal(first.length, 1);
+  assert.equal(nextLevel.length, 1);
+  assert.match(output[0], /91% full/);
+});
+
+test('an idle resolves the model context window when no window override is set', async (t) => {
+  setupEnv(t);
+  process.env.SKILLED_LOOP_ID = 'opencode-nudge-loop-0001';
+  stubSpawn(t);
+  const hooks = await loadPlugin({ directory: '/workspace/opencode' });
+  const sessionID = 'ses-idle-continue-0011';
+
+  await hooks.event(assistantEvent(sessionID, 'assistant-step-1', 50));
+  await transform(hooks, sessionID, { limit: { context: 1000 } });
+  const continuations = await idleWithUsage(hooks, sessionID, 'assistant-last-step', 900);
+  const output = await transform(hooks, sessionID, { limit: { context: 1000 } });
+
+  assert.equal(continuations.length, 1);
+  assert.match(output[0], /90% full/);
+});

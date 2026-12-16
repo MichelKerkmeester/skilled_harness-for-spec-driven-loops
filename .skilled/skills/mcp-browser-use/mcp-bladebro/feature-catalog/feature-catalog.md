@@ -7,7 +7,7 @@ trigger_phrases:
   - "bladebro capabilities"
   - "feature catalog"
 last_updated: "2026-11-22"
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # mcp-bladebro: Feature Catalog
@@ -184,7 +184,7 @@ See [`real-browser/lane-selection-and-status.md`](real-browser/lane-selection-an
 
 #### Current Reality
 
-`rb on` imported the copy and reported the lane `ON`, then `ACTIVE`. Reads on that lane failed in both recorded runs with the Aside binary, once on example.com and once on a signed-in site. Each read exited 1 with `Chrome launch failed: no page target available`. Clone mode with a stock Chromium-family binary has no recorded run.
+`rb on` imported the copy and reported the lane `ON`, then `ACTIVE`. Reads on that lane failed in both recorded runs with the Aside binary, once on example.com and once on a signed-in site. Each read exited 1 with `Chrome launch failed: no page target available`. A 2026-12-16 run with a Chrome profile and `rb visible off` launched the clone as `--headless=new`, opened no window on any screen and kept the profile's cookies. No read on a stock Chromium binary is recorded yet.
 
 #### Source Files
 

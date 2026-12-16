@@ -1,0 +1,223 @@
+{
+  "schema_version": 1,
+  "packet_id": "mcp/mcp-browser-use/003-signed-in-headless-browser/002-hub-and-mode-rules",
+  "spec_folder": "mcp/mcp-browser-use/003-signed-in-headless-browser/002-hub-and-mode-rules",
+  "parent_id": "mcp/mcp-browser-use/003-signed-in-headless-browser",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "hub and mode rules",
+      "phase 2 hub and mode rules",
+      "hub and mode rules plan",
+      "hub and mode rules tasks",
+      "hub and mode rules acceptance criteria",
+      "hub and mode rules implementation summary"
+    ],
+    "key_topics": [
+      "hub",
+      "mode",
+      "rules",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "implementation",
+      "summary",
+      "signed-in",
+      "routes"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      ".skilled/skills/mcp-browser-use/SKILL.md",
+      ".skilled/skills/mcp-browser-use/mode-registry.json",
+      ".skilled/skills/mcp-browser-use/shared/README.md",
+      ".skilled/skills/mcp-browser-use/mcp-aside-devtools/SKILL.md",
+      ".skilled/skills/mcp-browser-use/mcp-bladebro/SKILL.md",
+      ".skilled/skills/mcp-browser-use/mcp-chrome-devtools/SKILL.md",
+      ".skilled/bin/lib/compiled-routing/013-live-activation/activation/mcp-browser-use/manifest.json",
+      "shared/README.md",
+      ".skilled/skills/mcp-browser-use/leaf-manifest.json",
+      ".skilled/skills/mcp-browser-use/hub-router.json",
+      ".skilled/skills/mcp-browser-use/changelog/v1.2.2.0.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "SKILL.md",
+        "kind": "doc",
+        "path": ".skilled/skills/mcp-browser-use/SKILL.md",
+        "source": "derived"
+      },
+      {
+        "name": "mode-registry.json",
+        "kind": "config",
+        "path": ".skilled/skills/mcp-browser-use/mode-registry.json",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": ".skilled/skills/mcp-browser-use/shared/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "manifest.json",
+        "kind": "config",
+        "path": ".skilled/bin/lib/compiled-routing/013-live-activation/activation/mcp-browser-use/manifest.json",
+        "source": "derived"
+      },
+      {
+        "name": "leaf-manifest.json",
+        "kind": "config",
+        "path": ".skilled/skills/mcp-browser-use/leaf-manifest.json",
+        "source": "derived"
+      },
+      {
+        "name": "hub-router.json",
+        "kind": "config",
+        "path": ".skilled/skills/mcp-browser-use/hub-router.json",
+        "source": "derived"
+      },
+      {
+        "name": "v1.2.2.0.md",
+        "kind": "doc",
+        "path": ".skilled/skills/mcp-browser-use/changelog/v1.2.2.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Status Draft",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Write",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Hub",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Data Flow An",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The hub's signed-in routes all use a visible window: the Aside app, `chromedevtoolslive --autoConnect` and Bladebro's real-browser lanes",
+    "created_at": "2026-12-16T11:29:58Z",
+    "last_save_at": "2026-12-16T15:30:53.682Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:9fc05d515c0afbea7627763bdd9c0674677758a53c497ccfd558eaf8c3152cb6",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "1632ea3c07892016ae3e09cf6e1f1fec3b780f9208369c8cc5ed753492c48738",
+      "plan.md": "1a16f4b5def4b8d52a087f9edf8ce72c542dd872107a3927e70014a72f162f34",
+      "tasks.md": "dbf575ed4bd1c2aa18789559a857fdb9d0d9f5e7c05e6a86bf85bd01cf954de7",
+      "implementation-summary.md": "2fa5627937812a655a4ae21f46173bea3843848cef72efac5250d1b2ed656d8f"
+    },
+    "last_active_at": null
+  }
+}

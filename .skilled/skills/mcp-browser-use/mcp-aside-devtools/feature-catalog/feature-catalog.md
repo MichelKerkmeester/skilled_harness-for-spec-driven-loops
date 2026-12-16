@@ -1,13 +1,13 @@
 ---
 title: "mcp-aside-devtools: Feature Catalog"
-description: "Unified capability inventory for the mcp-aside-devtools orchestrator on Aside 2.x: the task, repl, mcp, memory, install and troubleshoot domains plus the DevTools-parity family, mapped over the agent-task CLI, the deterministic REPL and the registered Aside MCP manual, with the mutation class and the evidence status of each capability."
+description: "Unified capability inventory for the mcp-aside-devtools orchestrator on Aside 2.x: the task, repl, mcp, memory, install, troubleshoot and headless domains plus the DevTools-parity family, mapped over the agent-task CLI, the deterministic REPL and the registered Aside MCP manual, with the mutation class and the evidence status of each capability."
 trigger_phrases:
   - "aside"
   - "aside feature catalog"
   - "aside capabilities"
   - "aside chrome devtools parity"
 last_updated: "2026-12-06"
-version: 1.1.1.0
+version: 1.1.2.0
 ---
 
 # mcp-aside-devtools: Feature Catalog
@@ -42,6 +42,7 @@ Browser lanes act on live pages under the signed-in Aside account. Agent tasks a
 | Memory | Read-only memory and history | Returned personal data stays out of the repository and out of reports |
 | Install | Operator-invoked install, verification and diagnostics | Never install or update implicitly |
 | Troubleshoot | Failure classification and recovery | PROFILE_UNBOUND is a binding state and never an auth failure |
+| Headless | Signed-in runs in a headless copy of the Aside profile, with no window | Driven through `chrome_devtools_headless`, never through Aside's agent |
 
 ---
 
@@ -173,7 +174,19 @@ See [`memory/memory-and-history.md`](memory/memory-and-history.md) for the comma
 
 ---
 
-## 9. CAPABILITY COUNT SUMMARY
+## 9. HEADLESS
+
+The no-window lane. Aside's agent, REPL and MCP work in the visible app. A task that must leave the user's screens alone runs a headless copy of the Aside profile, started by the hub script and driven through the `chrome_devtools_headless` Code Mode manual.
+
+| Feature | One-line description | Class | Canonical invocation |
+|---|---|---|---|
+| Headless signed-in run | A copy of the Aside profile with every login, run with no window on port 9333 | MUTATING (browser-side), READ-ONLY on the real profile | `bash .skilled/skills/mcp-browser-use/shared/scripts/headless-profile.sh start --browser aside --json` |
+
+See [`headless/headless-signed-in-runs.md`](headless/headless-signed-in-runs.md) for the clone model, the refresh, stop and wipe rules and what the copy lacks.
+
+---
+
+## 10. CAPABILITY COUNT SUMMARY
 
 Each area maps to its per-feature files. The DevTools-parity family holds six leaves that mirror the Chrome DevTools surface through the repl.
 
@@ -186,6 +199,7 @@ Each area maps to its per-feature files. The DevTools-parity family holds six le
 | 6 | Troubleshoot | 2 | [`troubleshoot/troubleshooting-recipes.md`](troubleshoot/troubleshooting-recipes.md) |
 | 7 | DevTools Parity | 6 | `devtools-parity/` (6 leaves) |
 | 8 | Memory | 3 | [`memory/memory-and-history.md`](memory/memory-and-history.md) |
-| **Total** | **6 areas + parity** | **28 capabilities** | **17 per-feature files** |
+| 9 | Headless | 1 | [`headless/headless-signed-in-runs.md`](headless/headless-signed-in-runs.md) |
+| **Total** | **7 areas + parity** | **29 capabilities** | **18 per-feature files** |
 
 > The command surface is the one `aside --help` prints on the installed build, and [`../references/aside-cli-reference.md`](../references/aside-cli-reference.md) records it for `2.26.1206.512`. Nothing else may be invented. Two items are not yet run on that build: whether a fresh `aside mcp` process binds a profile without an explicit `profile_id`, and which permission mode the server inherits. The capability gaps (no native HAR export, no Lighthouse audit, no parallel isolation, no raw CDP, no context cookies) are documented in the DevTools-parity family.

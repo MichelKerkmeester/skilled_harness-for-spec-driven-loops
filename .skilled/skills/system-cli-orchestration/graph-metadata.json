@@ -123,8 +123,7 @@
     "dispatch vibe",
     "vibe_home",
     "vibe is installed",
-    "deepseek-flash roster",
-    "deepseek-flash-1214 roster"
+    "deepseek-flash roster"
   ],
   "derived": {
     "trigger_phrases": [
@@ -345,7 +344,7 @@
         "source": "derived"
       }
     ],
-    "causal_summary": "system-cli-orchestration is the single public advisor identity for five CLI dispatch orchestrators, folded into one parent hub. cli-opencode enables external AI runtimes and in-OpenCode operators to invoke opencode run for full plugin, skill, and MCP runtime dispatch, plus parallel detached sessions for ablation, worker farms, and cross-AI handback, defaulting to the direct deepseek provider. cli-claude-code enables external AI assistants to invoke Anthropic's Claude Code CLI for deep reasoning, surgical code editing, structured JSON-schema output, code review, and agent delegation. cli-codex enables OpenAI-backed coding, repo analysis, PR review, web research, and cross-model validation through the Codex CLI, and fails closed when codex is absent. cli-pi enables Pi CLI (pi.dev, open-source multi-provider agent) dispatch for headless coding sessions; it fails closed when pi is absent, and several of its behaviors (skill-discovery flattening, prompt-template discovery, model roster) remain documented-but-unconfirmed pending live verification with a working provider. cli-mistral-vibe provides bounded one-task print-mode dispatch through Mistral Vibe over a closed two-alias DeepSeek roster, counting a run complete only when export.json records exit code 0 and outcome finished. It matters because it gives all five dispatch paths one coherent advisor identity while each mode keeps its own dispatch contract, hard rules, and recursion bounds (cli-pi being the one mode a session of its own runtime may dispatch); the executor-delegation scorer sources its executor alias table from this hub's mode-registry.json rather than a top-level family filter, so delegation prompts keep resolving to the correct executor-kind string.",
+    "causal_summary": "system-cli-orchestration is the single public advisor identity for five CLI dispatch orchestrators, folded into one parent hub. cli-opencode enables external AI runtimes and in-OpenCode operators to invoke opencode run for full plugin, skill, and MCP runtime dispatch, plus parallel detached sessions for ablation, worker farms, and cross-AI handback, defaulting to the direct deepseek provider. cli-claude-code enables external AI assistants to invoke Anthropic's Claude Code CLI for deep reasoning, surgical code editing, structured JSON-schema output, code review, and agent delegation. cli-codex enables OpenAI-backed coding, repo analysis, PR review, web research, and cross-model validation through the Codex CLI, and fails closed when codex is absent. cli-pi enables Pi CLI (pi.dev, open-source multi-provider agent) dispatch for headless coding sessions; it fails closed when pi is absent, and several of its behaviors (skill-discovery flattening, prompt-template discovery, model roster) remain documented-but-unconfirmed pending live verification with a working provider. cli-mistral-vibe provides bounded one-task print-mode dispatch through Mistral Vibe over a closed single-alias DeepSeek roster, counting a run complete only when export.json records exit code 0 and outcome finished. It matters because it gives all five dispatch paths one coherent advisor identity while each mode keeps its own dispatch contract, hard rules, and recursion bounds (cli-pi being the one mode a session of its own runtime may dispatch); the executor-delegation scorer sources its executor alias table from this hub's mode-registry.json rather than a top-level family filter, so delegation prompts keep resolving to the correct executor-kind string.",
     "source_docs": [
       "SKILL.md",
       "README.md",
@@ -427,7 +426,6 @@
     "vibe headless",
     "vibe cli",
     "mistral vibe cli",
-    "vibe second opinion",
-    "deepseek-flash-1214 roster"
+    "vibe second opinion"
   ]
 }

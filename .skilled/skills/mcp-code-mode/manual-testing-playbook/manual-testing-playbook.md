@@ -1,7 +1,7 @@
 ---
 title: "MCP Code Mode: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory, integrated review/orchestration guidance, execution expectations, and per-feature validation files for the mcp-code-mode skill."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # MCP Code Mode: Manual Testing Playbook
@@ -34,7 +34,7 @@ A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and r
 
 ## 1. OVERVIEW
 
-This playbook provides 28 deterministic scenarios across 8 categories validating the `mcp-code-mode` skill surface. Each scenario maps to a dedicated feature file with the canonical objective, prompt summary, expected signals, and feature-file reference.
+This playbook provides 30 deterministic scenarios across 8 categories validating the `mcp-code-mode` skill surface. Each scenario maps to a dedicated feature file with the canonical objective, prompt summary, expected signals, and feature-file reference.
 
 ### Realistic Test Model
 
@@ -91,7 +91,7 @@ This playbook provides 28 deterministic scenarios across 8 categories validating
 ## 6. SUB-AGENT ORCHESTRATION AND WAVE PLANNING
 
 - **Wave 1 (parallel-safe)**: Core tools (CM-001..CM-004), Manual namespace (CM-005..CM-007), Env-var prefixing (CM-008..CM-010), Multi-tool workflows non-destructive (CM-011..CM-013).
-- **Wave 2 (read-only external MCPs)**: ClickUp/Chrome/third-party via CM read paths (CM-014, CM-015, CM-017, CM-018, CM-019, CM-020) — require credentials but don't mutate state.
+- **Wave 2 (read-only external MCPs)**: ClickUp/Chrome/third-party via CM read paths (CM-014, CM-015, CM-017, CM-018, CM-019, CM-020, CM-028, CM-029) — require credentials or a local manual but don't mutate state. CM-028 calls only Peekaboo's permissions check, and CM-029 needs the headless browser started by `headless-profile.sh`.
 - **Wave 3 (writes external state)**: Sibling-pair handover (CM-016) — coordinates ClickUp + Chrome together; isolate from Wave 2.
 - **Wave 4 (destructive / config mutation)**: CM-021 (invalid config), CM-022 (disabled server), CM-024 (deregister/re-register), CM-025 (partial-chain rollback). Run last; restore after each.
 - After each wave, save evidence and rotate orchestrator context before the next wave.
@@ -294,7 +294,7 @@ Expected signals: Step 1: chain returns object with `error` and `fallback` keys;
 
 ## 11. CLICKUP AND CHROME VIA CM
 
-This category covers 3 scenario summaries while the linked feature files remain the canonical execution contract.
+This category covers 4 scenario summaries while the linked feature files remain the canonical execution contract.
 
 ### CM-014 | ClickUp via CM — create-then-read round trip
 
@@ -335,11 +335,24 @@ Expected signals: Step 1: chain returns object with both `screenshot_id` and `ta
 #### Test Execution
 > **Feature File:** [CM-016](../manual-testing-playbook/clickup-and-chrome-via-cm/sibling-pair-handover.md)
 
+### CM-029 | Chrome DevTools headless manual via CM — list pages
+
+#### Description
+Verify `chrome_devtools_headless` is listed and `chrome_devtools_headless.chrome_devtools_headless_list_pages({})` returns the pages of the headless browser on port 9333.
+
+#### Scenario Contract
+Prompt summary: As a manual-testing orchestrator, start the headless browser with headless-profile.sh, confirm chrome_devtools_headless is listed in Code Mode, list its pages through call_tool_chain, then stop the browser. Return a concise user-facing pass/fail verdict with the main reason.
+
+Expected signals: Step 1: the start JSON carries `"state":"running"`; Step 2: `list_tools()` includes `chrome_devtools_headless.chrome_devtools_headless.list_pages`; Step 3: the chain returns a page list; Step 4: `stop` exits 0.
+
+#### Test Execution
+> **Feature File:** [CM-029](../manual-testing-playbook/clickup-and-chrome-via-cm/chrome-headless-manual.md)
+
 ---
 
 ## 12. THIRD-PARTY VIA CM
 
-This category covers 4 scenario summaries while the linked feature files remain the canonical execution contract.
+This category covers 5 scenario summaries while the linked feature files remain the canonical execution contract.
 
 ### CM-017 | Figma via CM — file metadata fetch
 
@@ -392,6 +405,19 @@ Expected signals: Step 1: response has `results` array; Step 2: each result has 
 
 #### Test Execution
 > **Feature File:** [CM-020](../manual-testing-playbook/third-party-via-cm/notion-search-workspace.md)
+
+### CM-028 | Peekaboo via CM — permissions check
+
+#### Description
+Verify `list_tools()` names the `peekaboo.peekaboo.*` tools and `peekaboo.peekaboo_permissions({})` reports the Screen Recording and Accessibility state, without touching any screen.
+
+#### Scenario Contract
+Prompt summary: As a manual-testing orchestrator, list the Code Mode tools, confirm the peekaboo manual is present, then call its permissions check through Code Mode. Report which permissions are granted. Return a concise user-facing pass/fail verdict with the main reason.
+
+Expected signals: Step 1: `peekaboo.peekaboo.permissions` is listed; Step 2: the chain returns with no error log line; Step 3: both permissions are named with their state.
+
+#### Test Execution
+> **Feature File:** [CM-028](../manual-testing-playbook/third-party-via-cm/peekaboo-permissions-check.md)
 
 ---
 
@@ -562,6 +588,7 @@ The `/doctor:mcp` scenarios now live in the [system-skilled-doctor playbook](../
 - CM-014: [ClickUp create-read-delete](../manual-testing-playbook/clickup-and-chrome-via-cm/clickup-create-read-delete.md)
 - CM-015: [Chrome navigate + screenshot](../manual-testing-playbook/clickup-and-chrome-via-cm/chrome-navigate-screenshot.md)
 - CM-016: [Sibling-pair handover](../manual-testing-playbook/clickup-and-chrome-via-cm/sibling-pair-handover.md)
+- CM-029: [Chrome DevTools headless manual](../manual-testing-playbook/clickup-and-chrome-via-cm/chrome-headless-manual.md)
 
 ### THIRD-PARTY VIA CM
 
@@ -569,6 +596,7 @@ The `/doctor:mcp` scenarios now live in the [system-skilled-doctor playbook](../
 - CM-018: [MyService list sites](../manual-testing-playbook/third-party-via-cm/myservice-list-sites.md)
 - CM-019: [GitHub list user repos](../manual-testing-playbook/third-party-via-cm/github-list-user-repos.md)
 - CM-020: [Notion search workspace](../manual-testing-playbook/third-party-via-cm/notion-search-workspace.md)
+- CM-028: [Peekaboo permissions check](../manual-testing-playbook/third-party-via-cm/peekaboo-permissions-check.md)
 
 ### RECOVERY AND CONFIG
 

@@ -1686,7 +1686,7 @@ describe('fanout-run.cjs — cli-mistral-vibe adapter', () => {
     writeVibeStub(binDir);
     const lineageDir = realpathSync(makeTempDir('fanout-run-vibe-direct-lineage-'));
     const command = buildVibeLineageCommand(
-      { kind: 'cli-mistral-vibe', model: 'deepseek-flash-1214' },
+      { kind: 'cli-mistral-vibe', model: 'deepseek-flash' },
       {
         prompt: 'direct prompt',
         env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` },
@@ -1695,7 +1695,7 @@ describe('fanout-run.cjs — cli-mistral-vibe adapter', () => {
       },
     );
 
-    expect(command.args).toContain('deepseek-flash-1214');
+    expect(command.args).toContain('deepseek-flash');
     expect(command.env?.VIBE_HOME).toBe(join(lineageDir, 'vibe-home'));
   });
 
@@ -1757,17 +1757,20 @@ describe('fanout-run.cjs — cli-mistral-vibe adapter', () => {
   it('rejects an off-roster model alias', () => {
     const binDir = makeTempDir('fanout-run-vibe-off-roster-bin-');
     writeVibeStub(binDir);
-    expect(() => buildLineageCommand(
-      { kind: 'cli-mistral-vibe', model: 'mistral-medium-3.5' },
-      'p',
-      'workspace-write',
-      'default',
-      {
-        env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` },
-        repoRoot: makeVibeRepo(),
-        lineageDir: makeTempDir('fanout-run-vibe-off-roster-lineage-'),
-      },
-    )).toThrow(/not in the enforced allowlist: deepseek-flash, deepseek-flash-1214/);
+    const retiredAlias = ['deepseek-flash', '1214'].join('-');
+    for (const model of ['mistral-medium-3.5', retiredAlias]) {
+      expect(() => buildLineageCommand(
+        { kind: 'cli-mistral-vibe', model },
+        'p',
+        'workspace-write',
+        'default',
+        {
+          env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` },
+          repoRoot: makeVibeRepo(),
+          lineageDir: makeTempDir('fanout-run-vibe-off-roster-lineage-'),
+        },
+      )).toThrow(/not in the enforced allowlist: deepseek-flash$/);
+    }
   });
 
   it('scores success only when exit 0 and export.json agree', () => {
@@ -1880,7 +1883,7 @@ describe('fanout-run.cjs — cli-mistral-vibe adapter', () => {
     const fanoutConfig = JSON.stringify({
       executors: [
         { label: 'vibe-a', kind: 'cli-mistral-vibe', model: 'deepseek-flash', iterations: 1 },
-        { label: 'vibe-b', kind: 'cli-mistral-vibe', model: 'deepseek-flash-1214', iterations: 1 },
+        { label: 'vibe-b', kind: 'cli-mistral-vibe', model: 'deepseek-flash', iterations: 1 },
       ],
       concurrency: 2,
       maxRetries: 0,

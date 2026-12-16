@@ -1,7 +1,7 @@
 ---
 title: "MCP Code Mode Installation Guide"
 description: "Installation and configuration for the Code Mode MCP server, which orchestrates external MCP tools through TypeScript."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # MCP Code Mode Installation Guide
@@ -592,6 +592,40 @@ Add servers to `.utcp_config.json` in the `manual_call_templates` array:
   }
 }
 ```
+
+#### Peekaboo (macOS Screen Capture and UI Automation)
+
+Peekaboo gives an agent screenshots, window and app control and keyboard and pointer input on macOS. It needs no API key. Skilled ships this entry in `.utcp_config.json`:
+
+```json
+{
+  "name": "peekaboo",
+  "call_template_type": "mcp",
+  "config": {
+    "mcpServers": {
+      "peekaboo": {
+        "transport": "stdio",
+        "command": "npx",
+        "args": ["-y", "--package=@steipete/peekaboo@4.9.10", "peekaboo-mcp"],
+        "env": {}
+      }
+    }
+  }
+}
+```
+
+1. **Grant two permissions** in System Settings > Privacy & Security to the app that runs your agent, such as your terminal: **Screen Recording** and **Accessibility**. macOS asks again after the app updates.
+2. **Check them** from that app:
+
+   ```bash
+   npx -y --package=@steipete/peekaboo@4.9.10 peekaboo permissions --no-remote
+   ```
+
+   Both lines should read `Granted`.
+3. **Use `--no-remote` on the CLI.** Without it, a CLI call can report that the host is remote and stop.
+4. **Confirm the manual** with `/doctor:mcp`. Its Peekaboo block reports whether the manual is registered.
+
+Peekaboo can switch Desktops, move the pointer and focus windows, so an agent uses it only when the user asked for that. It is never a way to place an agent browser. Signed-in browsing without a window is the headless route in `mcp-browser-use`.
 
 ### Complete .utcp_config.json Example
 

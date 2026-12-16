@@ -378,7 +378,10 @@
     "actions concurrency group",
     "actions cache key",
     "clap crate",
-    "clap derive"
+    "clap derive",
+    "swift comment hygiene",
+    "swift comment check",
+    "check comments in swift files"
   ],
   "derived": {
     "trigger_phrases": [
@@ -688,6 +691,9 @@
     "actions concurrency group",
     "actions cache key",
     "clap crate",
-    "clap derive"
+    "clap derive",
+    "swift comment hygiene",
+    "swift comment check",
+    "check comments in swift files"
   ]
 }

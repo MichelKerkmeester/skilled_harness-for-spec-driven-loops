@@ -1,0 +1,22 @@
+{
+  "level": "2",
+  "specFolder": "hooks-plugins-extensions/session-handover/002-session-handover-loop/060-opencode-handover-parity/002-idle-continuation",
+  "description": "Phase 2: idle-continuation",
+  "keywords": [
+    "phase",
+    "idle-continuation"
+  ],
+  "lastUpdated": "2026-12-16T11:23:47.412Z",
+  "specId": "002",
+  "folderSlug": "idle-continuation",
+  "parentChain": [
+    "hooks-plugins-extensions",
+    "session-handover",
+    "002-session-handover-loop",
+    "060-opencode-handover-parity"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "16-12-26_12-23__built-the-opencode-2-5-1-idle-continuation-bridge.md"
+  ]
+}

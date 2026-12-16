@@ -8,8 +8,8 @@ trigger_phrases:
   - "sk-code compiled routing"
   - "sk-code quality gate"
   - "sk-code doctor commands"
-last_updated: "2026-10-28"
-version: 1.0.15.0
+last_updated: "2026-12-16"
+version: 1.0.16.0
 ---
 
 # sk-code: Feature Catalog
@@ -70,7 +70,7 @@ One runner prints one machine verdict for a change in any repository, from built
 
 #### Current Reality
 
-`quality-gate.cjs` checks the worktree change, a base range or named files, writes no file and never reports a pass. Its exit code is the verdict: `NO_BLOCKER_FOUND`, `BLOCKED`, `NOTHING_CHECKED`, `ERROR` or `UNVERIFIED`.
+`quality-gate.cjs` checks the worktree change, a base range or named files, writes no file and never reports a pass. Its exit code is the verdict: `NO_BLOCKER_FOUND`, `BLOCKED`, `NOTHING_CHECKED`, `ERROR` or `UNVERIFIED`. The comment-hygiene call reads `assets/comment-syntax.json`, whose families include Swift with nested block comments, raw strings, multi-line strings and interpolation.
 
 #### Source Files
 

@@ -6,7 +6,7 @@ trigger_phrases:
   - "quality gate runner"
   - "quality-gate.cjs"
   - "run the quality gate"
-version: 1.0.3.0
+version: 1.0.5.0
 ---
 
 # Codebase-Agnostic Quality Gate (quality-gate.cjs)
@@ -29,6 +29,12 @@ The runner checks one scope per run. `--worktree`, the default, reads the uncomm
 
 Built-in sensors, one comment-hygiene call and a parse floor run on every scope. The runner probes which hooks and workflows enforce hygiene and resolves the checklists that the hub and the repository declare. The universal floor applies to every file, and this repository's house style loads only for files its SKILLED surface covers. The run also reads the `## Rule overrides` section of every checklist it loads: a refused section or a row whose rule id no declaring document carries ends the run `ERROR` with `CONFIG_INVALID`, each accepted row is recorded in `rule_overrides` and in the envelope's `p0_p1_p2_decisions`, and two checklists that disagree at one precedence level keep the default and join `summary.unverified`. The only commands a repository can make it start are the ones its committed config names, each run as an argv array under a deadline and inside the workspace guard. A command a manifest only implies is reported under `suggested_checks` and never started. `--no-run` lists the spawned and configured checks as `LISTED` and starts none, and `--only` and `--skip` narrow the check ids.
 
+### Comment Hygiene And Swift
+
+The comment-hygiene call reads `.skilled/skills/sk-code/sk-code-quality/assets/comment-syntax.json`, which maps a file's extension or shebang to a comment family. The table now includes the `swift` family for `.swift` files. It carries `//` line comments, nested `/* */` block comments, triple-quoted multi-line strings, hash-delimited raw strings such as `#"text"#` and `##"text"##`, and interpolation inside both ordinary and raw strings.
+
+The scanner in `scanner.py` carries open constructs across lines while `constructs.py` finds where each construct opens and ends within a line. A string or comment is skipped so a label inside it never reaches the rule patterns. Nested block comments keep depth past an inner `*/`, and a raw string closes only at its own quote and hash count. An interpolation body (`\(` in a normal or multi-line string and `\` followed by the delimiter's hashes and `(` in a raw string) is skipped with balanced parentheses and nested strings before the scanner compares closers, so a nested raw string or triple-quoted string inside an interpolation never ends the outer string early. Recursion depth is bounded so pathological nesting cannot exhaust the Python stack. After a raw string, a multi-line string or a raw multi-line string closes, scanning returns to code and a real comment on the same or next line is still checked.
+
 ### Verdict And Exit Codes
 
 `--format json|text|envelope` picks the output form, and JSON is the default. The exit code carries the verdict: 0 `NO_BLOCKER_FOUND`, 1 `BLOCKED` for a blocking P0 finding or a failed required P0 configured check, 2 `NOTHING_CHECKED` when no check applied to any file, 3 `ERROR` for a usage or config error or a check that changed the workspace, and 4 `UNVERIFIED` when nothing blocks but a required check produced no evidence or two checklists disagree on a rule. The run verdict has three readers: the verify workflow, the `Quality Gate` field of the @code return and `sk-code-review`, which reads it as input evidence only.
@@ -45,6 +51,10 @@ Built-in sensors, one comment-hygiene call and a parse floor run on every scope.
 | `.skilled/skills/sk-code/sk-code-quality/scripts/lib/run-check.cjs` | Shared | Argv spawns, process-group kills and the workspace guard |
 | `.skilled/skills/sk-code/sk-code-quality/scripts/lib/parallel-node-check.cjs` | Shared | The bounded `node --check` pool behind the parse floor |
 | `.skilled/skills/sk-code/sk-code-quality/scripts/check-comment-hygiene.sh` | Script | The comment-hygiene checker the runner calls once |
+| `.skilled/skills/sk-code/sk-code-quality/assets/comment-syntax.json` | Shared | The comment-family table: tokens, flags and the extension and shebang map including Swift |
+| `.skilled/skills/sk-code/sk-code-quality/scripts/lib/comment_hygiene/constructs.py` | Shared | String, raw-string, multi-line and interpolation skippers with nested-string and depth guards |
+| `.skilled/skills/sk-code/sk-code-quality/scripts/lib/comment_hygiene/families.py` | Shared | The comment-family table loader that validates the Swift nested-comment, raw-string and interpolation flags |
+| `.skilled/skills/sk-code/sk-code-quality/scripts/lib/comment_hygiene/scanner.py` | Shared | The line scanner and its multi-line state, including Swift interpolation frames |
 | `.skilled/skills/sk-code/sk-code-quality/references/runner-contract.md` | Shared | The CLI, exit codes, states, verdict schema and envelope grammar |
 
 ### Validation And Tests
@@ -55,7 +65,8 @@ Built-in sensors, one comment-hygiene call and a parse floor run on every scope.
 | `.skilled/skills/sk-code/sk-code-quality/scripts/tests/quality-gate-surfaces.test.cjs` | Node test | Scope resolution: the surfaces, the shebang dispatch and the no-git fallback |
 | `.skilled/skills/sk-code/sk-code-quality/scripts/tests/quality-gate-explain-and-overrides.test.cjs` | Node test | The multi-file explain output |
 | `.skilled/skills/sk-code/sk-code-quality/scripts/tests/parallel-node-check.test.cjs` | Node test | The parse-floor pool |
-| `.skilled/skills/sk-code/sk-code-quality/scripts/tests/check-comment-hygiene.test.sh` | Automated test | The comment-hygiene checker |
+| `.skilled/skills/sk-code/sk-code-quality/scripts/tests/check-comment-hygiene.test.sh` | Automated test | The comment-hygiene checker, including the Swift comment, string and interpolation fixtures |
+| `.skilled/skills/sk-code/sk-code-quality/manual-testing-playbook/quality-gate/swift-comment-hygiene.md` | Manual playbook | CQ-024, the Swift comment-hygiene scenario |
 
 ---
 

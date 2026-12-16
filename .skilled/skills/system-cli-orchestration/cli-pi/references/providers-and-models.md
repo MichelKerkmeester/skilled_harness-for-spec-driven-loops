@@ -12,7 +12,7 @@ trigger_phrases:
   - "pi opencode-go deepseek route"
 importance_tier: normal
 contextType: implementation
-version: 1.5.19.0
+version: 1.5.20.0
 ---
 
 # cli-pi Providers, Models & Invocation
@@ -84,18 +84,17 @@ OpenCode Go gateway passthrough. It carries exactly one model, the default for a
 
 ### mistral
 
-The operator's Mistral subscription, through Pi's **builtin** `mistral` provider (base `https://api.mistral.ai`). No `.pi/models.json` block is needed: `pi --list-models mistral` on Pi 1.5.2 lists both ids below, and `.pi/settings.json` carries both in `enabledModels`. The credential lives in `~/.pi/agent/auth.json` under `mistral`, saved with `pi auth login mistral --api-key`. Mistral hosts both models as third-party open-weight models it serves without modification.
+The operator's Mistral subscription, through Pi's **builtin** `mistral` provider (base `https://api.mistral.ai`). No `.pi/models.json` block is needed: `pi --list-models mistral` on Pi 1.5.2 lists the id below, and `.pi/settings.json` carries it in `enabledModels`. The credential lives in `~/.pi/agent/auth.json` under `mistral`, saved with `pi auth login mistral --api-key`. Mistral hosts the model as a third-party open-weight model it serves without modification.
 
-**Direct dispatch only.** Neither id is in `PI_SUPPORTED_MODELS`, so the deep-loop fan-out refuses them. The Mistral ids are distinct literals with dashes rather than dots, so a later fan-out wiring could map them to `mistral`.
+**Direct dispatch only.** The id is not in `PI_SUPPORTED_MODELS`, so the deep-loop fan-out refuses it. The Mistral id is a distinct literal with dashes rather than dots, so a later fan-out wiring could map it to `mistral`.
 
-Model-id gotcha: Mistral ids use **dashes, not dots**. `mistral/deepseek-v4.1-flash-1017` does not resolve. Write `mistral/deepseek-v4-1-flash-1017` and `mistral/deepseek-v4-1-flash-1214`.
+Model-id gotcha: Mistral ids use **dashes, not dots**. `mistral/deepseek-v4.1-flash-1017` does not resolve. Write `mistral/deepseek-v4-1-flash-1017`. Mistral serves only the 1017 build, so the roster has one row.
 
 Billing: Mistral's API list rate for the DeepSeek route is $0.30 in, $1.20 out and $0.007 cached per million tokens. Mistral bills two separate budgets: the key from the Vibe browser sign-in (macOS keychain item `ai.mistral.vibe`) bills the plan's Vibe budget, and any other Mistral key bills the API budget. Save the sign-in key as Pi's `mistral` credential so Pi turns bill the Vibe budget. On 2026-11-15 a `mistral/deepseek-v4-1-flash-1017` turn with that key replied `ok`, moved the Vibe budget and left the API budget unchanged. An exhausted budget fails with `402 API budget exhausted`.
 
 | Model id | Notes |
 |----------|-------|
 | `mistral/deepseek-v4-1-flash-1017` | DeepSeek V4.1 Flash, the 2026-10-17 release, hosted by Mistral. Reasoning and images, context 1M, output 128K (`pi --list-models mistral`). Dispatch-verified 2026-11-14: `pi -p --offline --model mistral/deepseek-v4-1-flash-1017` replied `OK` at both `--thinking max` and `--thinking off`. Pass `--thinking max` to match the DeepSeek Flash policy elsewhere in this file |
-| `mistral/deepseek-v4-1-flash-1214` | The 2026-12-14 release, enabled in `.pi/settings.json` before Mistral serves it. Pi prints `No models match pattern` for it until its built-in Mistral catalog carries the id, and the Mistral API answers `400 Invalid model` for now. Use the 1017 row above until then |
 
 Pi's `pi --help` also lists provider env vars beyond this roster (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `GROQ_API_KEY`, `XAI_API_KEY`, `MINIMAX_API_KEY`, `KIMI_API_KEY`, `QWEN_TOKEN_PLAN_API_KEY`, AWS). Documentation-only provider breadth is not a license to guess an unconfirmed model id — only the four authenticated providers above have a confirmed installed catalog.
 

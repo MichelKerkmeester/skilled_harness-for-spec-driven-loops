@@ -1,0 +1,222 @@
+{
+  "schema_version": 1,
+  "packet_id": "hooks-plugins-extensions/session-handover/002-session-handover-loop/060-opencode-handover-parity/001-same-request-nudge",
+  "spec_folder": "hooks-plugins-extensions/session-handover/002-session-handover-loop/060-opencode-handover-parity/001-same-request-nudge",
+  "parent_id": "hooks-plugins-extensions/session-handover/002-session-handover-loop/060-opencode-handover-parity",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "same request nudge",
+      "phase 1 same request nudge",
+      "opencode nudge one request late",
+      "bridge latest usage",
+      "same request nudge plan",
+      "same request nudge tasks",
+      "same request nudge acceptance criteria",
+      "same request nudge goal",
+      "same request nudge implementation summary"
+    ],
+    "key_topics": [
+      "same",
+      "request",
+      "nudge",
+      "phase",
+      "opencode",
+      "one",
+      "late",
+      "bridge",
+      "latest",
+      "usage",
+      "plan",
+      "tasks"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".opencode/plugins/lib/v2-bridge.js",
+      ".opencode/plugins/session-handover.js",
+      ".opencode/plugins/tests/v2-bridge.test.cjs",
+      ".opencode/plugins/tests/session-handover.test.cjs",
+      "scratch/probe-request-order.mjs"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "v2-bridge.js",
+        "kind": "code",
+        "path": ".opencode/plugins/lib/v2-bridge.js",
+        "source": "derived"
+      },
+      {
+        "name": "session-handover.js",
+        "kind": "code",
+        "path": ".opencode/plugins/session-handover.js",
+        "source": "derived"
+      },
+      {
+        "name": "v2-bridge.test.cjs",
+        "kind": "file",
+        "path": ".opencode/plugins/tests/v2-bridge.test.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "session-handover.test.cjs",
+        "kind": "file",
+        "path": ".opencode/plugins/tests/session-handover.test.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "probe-request-order.mjs",
+        "kind": "file",
+        "path": "scratch/probe-request-order.mjs",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Adapter",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Data Flow",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The plugin learns a step's token usage only from the `message.updated` event the bridge maps from `session.step.ended` (`.opencode/plugins/session-handover.js` usage block in the `message.updated` handler)",
+    "created_at": "2026-12-16T09:59:42Z",
+    "last_save_at": "2026-12-16T11:23:03.024Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:5072ab399e70f504d2666ab9dab211b6559d2f072e35ffd30d534d520e9b06d2",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "1b82589989325056bc6a930777a60f1e56145e8a52efc0972a1a40e038f09d8b",
+      "plan.md": "790d6af90a48e93be8d15ccfd8f268dbc86f2e3c4733e2fcff4f8803bc8c80fa",
+      "tasks.md": "433f57bac0440813ec770b9c2b7a94b2eebdbb7e0058fb6ed93ccd6845f7e9ab",
+      "implementation-summary.md": "04799ef9d7e6bb38eebcec3d71a4ecda841a3637943b773ba837195180bee9e6"
+    },
+    "last_active_at": null
+  }
+}

@@ -104,9 +104,11 @@ export const EXECUTOR_KIND_FLAG_SUPPORT: Record<ExecutorKind, readonly (keyof Ex
   // of the model id, so reasoningEffort is forwarded. It has no OS sandbox, but read-only
   // narrows its tools to a read allowlist, so sandboxMode is accepted. No service-tier surface.
   'cli-pi': ['model', 'reasoningEffort', 'sandboxMode', 'timeoutSeconds', 'liveTools'],
-  // Vibe has no reasoning flag — thinking is pinned per roster row in `.vibe/config.toml` —
-  // and no OS sandbox or persona surface. Read-only narrows its tools to a read allowlist,
-  // so sandboxMode is accepted, and parseExecutorConfig accepts no other sandbox value.
+  // Vibe 3.2.1 has `--thinking LEVEL`, but a dispatch omits it and the closed-roster rule
+  // refuses any level except max; parseExecutorConfig rejects reasoningEffort so a lineage
+  // cannot pass another level. It has no OS sandbox or persona surface. Read-only narrows
+  // its tools to a read allowlist, so sandboxMode is accepted, and parseExecutorConfig
+  // accepts no other sandbox value.
   'cli-mistral-vibe': ['model', 'sandboxMode', 'timeoutSeconds', 'liveTools'],
 };
 
@@ -337,12 +339,12 @@ export function isPiModelAllowed(model: string): model is PiSupportedModel {
 
 /**
  * Vibe selects a model by the alias on its roster row, not by the provider's own model
- * name: the roster maps `deepseek-flash` onto the 2026-10-17 row and `deepseek-flash-1214`
- * onto the 2026-12-14 row, which waits on Mistral serving it. A row without a max thinking
- * pin is off-roster. Vibe has no reasoning flag, so the pin lives on the row and the config
- * never carries a reasoningEffort.
+ * name: the roster maps `deepseek-flash` onto the `deepseek-v4-1-flash-1017` row. A row
+ * without a max thinking pin is off-roster. Vibe 3.2.1 has `--thinking LEVEL`, but
+ * dispatches omit it and the closed-roster rule refuses any level except max, so
+ * parseExecutorConfig rejects reasoningEffort and a lineage cannot pass another level.
  */
-export const VIBE_SUPPORTED_MODELS = ['deepseek-flash', 'deepseek-flash-1214'] as const;
+export const VIBE_SUPPORTED_MODELS = ['deepseek-flash'] as const;
 export type VibeSupportedModel = typeof VIBE_SUPPORTED_MODELS[number];
 
 /** True when `model` is in the enforced cli-mistral-vibe allowlist. */

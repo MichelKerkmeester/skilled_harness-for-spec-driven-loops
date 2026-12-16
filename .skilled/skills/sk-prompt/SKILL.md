@@ -2,7 +2,7 @@
 name: sk-prompt
 description: "Prompt engineering: turns a request into a structured, checked AI prompt, with a component skeleton and CLEAR screening."
 allowed-tools: [Read, Write, Edit, Bash, Glob, Grep]
-version: 4.0.6.0
+version: 4.0.7.0
 ---
 
 <!-- Keywords: prompt-engineering, prompt-improvement, improve prompt, improve this prompt, improve the prompt, enhance prompt, prompt improvement, improvement-checklist, early-exit, CLEAR-scoring, framework-selection, RCAF, COSTAR, CRAFT, TIDD-EC, CRISPE -->
@@ -241,7 +241,7 @@ Dispatch `@prompt-improver`, or run this skill inline, only on an eligible (mode
 | `cli-codex` | GPT Luna | Yes | — |
 | `cli-pi` | any model except Luna | Yes | — |
 | `cli-opencode` | any model except Luna | Yes | — |
-| `cli-mistral-vibe` | DeepSeek V4.1 Flash through the `mistral` provider roster | No | Experimental mode: no pair is admitted yet. Print mode is pinned on `vibe 3.2.1`, the roster is closed at `deepseek-flash` and `deepseek-flash-1214`, and neither is Luna, Opus or Fable |
+| `cli-mistral-vibe` | DeepSeek V4.1 Flash through the `mistral` provider roster | No | Experimental mode: no pair is admitted yet. Print mode is pinned on `vibe 3.2.1`, the roster is closed at `deepseek-flash`, and it is not Luna, Opus or Fable |
 | `cli-pi` or `cli-opencode` | Luna | No | Intentional asymmetry: Luna is eligible through `cli-codex` only |
 
 The denied list outranks the allowance list: Opus and Fable stay denied even where an allowance clause would otherwise admit them, such as Opus reached through `cli-opencode`.

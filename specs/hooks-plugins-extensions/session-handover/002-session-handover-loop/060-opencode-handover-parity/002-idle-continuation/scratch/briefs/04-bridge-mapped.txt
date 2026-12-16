@@ -1,0 +1,21 @@
+TASK: make ONE literal edit in ONE file: .opencode/plugins/lib/v2-bridge.js
+Do not read any other file. Do not change anything else.
+
+Find this exact text:
+
+  'experimental.chat.system.transform',
+  'tool',
+  'dispose',
+]);
+
+Replace it with:
+
+  'experimental.chat.system.transform',
+  'experimental.session.idle',
+  'tool',
+  'dispose',
+]);
+
+VERIFY: run from the repository root and report the last lines and exit status:
+  node --check .opencode/plugins/lib/v2-bridge.js
+Expected: exit 0.

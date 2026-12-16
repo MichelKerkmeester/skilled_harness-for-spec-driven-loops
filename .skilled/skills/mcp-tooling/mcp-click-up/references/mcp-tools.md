@@ -13,7 +13,7 @@ trigger_phrases:
   - "clickup doc divider gap"
 importance_tier: "normal"
 contextType: "implementation"
-version: 1.1.22.0
+version: 1.1.23.0
 ---
 
 # Official ClickUp MCP Tools Reference
@@ -288,7 +288,7 @@ ClickUp shows plain text literally, so markdown sent through a plain-text path a
 - Document pages: set `content_format: "text/md"` on `clickup_create_document_page`, `clickup_update_document_page` and `clickup_get_document_pages`. The only other value is `"text/plain"`.
 - Comments and chat: `clickup_create_comment` and `clickup_send_chat_message` accept markdown in their text.
 
-Push shape for a markdown artifact: the document's H1 becomes the task or page `name`, so drop it from the body. Strip internal HTML comments and processing metadata. Everything else travels verbatim. Two spellings change on the way to a document page, both seen on 2026-11-10. An empty checkbox `- []` imports as literal `\[\]` text, while `- [ ]` imports as a checklist item. A numbered bold title such as `2.  **Header**` imports as a one-item numbered list, and the divider after it ends the list, so every title on the page reads `1.`. Send it as `2\. **Header**`, which imports as a plain paragraph and reads back exactly as sent.
+Push shape for a markdown artifact: the document's H1 becomes the task or page `name`, so drop it from the body. Strip internal HTML comments and processing metadata. Everything else travels verbatim. Two spellings change on the way to a task `markdown_description` or a document page. Both were seen on a page on 2026-11-10, and the checkbox one on a task on 2026-12-16. An empty checkbox `- []` imports as literal `\[\]` text, while `- [ ]` imports as a checklist item. A numbered bold title such as `2.  **Header**` imports as a one-item numbered list, and the divider after it ends the list, so every title on the page reads `1.`. Send it as `2\. **Header**`, which imports as a plain paragraph and reads back exactly as sent.
 
 ClickUp's markdown import has three traps, all observed on 2026-10-08:
 - A file name ending in `.md` in running text becomes a link, and the link can start mid-name at a space. Wrap every file path in backticks.

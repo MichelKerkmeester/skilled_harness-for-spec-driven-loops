@@ -56,18 +56,18 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function gitRead(args) {
+function gitRead(args, cwd = process.cwd()) {
   return spawnSync('git', ['-c', 'core.fsmonitor=false', ...args], {
-    cwd: process.cwd(),
+    cwd,
     encoding: 'utf8',
     timeout: 20000,
   });
 }
 
-function outcomeKeyGitState(keysRelative) {
-  const status = gitRead(['status', '--porcelain']);
+function outcomeKeyGitState(keysRelative, cwd = process.cwd()) {
+  const status = gitRead(['status', '--porcelain'], cwd);
   assert.equal(status.status, 0, 'git status exits 0; stderr: ' + status.stderr);
-  const listing = gitRead(['ls-files', '-v', '--', keysRelative]);
+  const listing = gitRead(['ls-files', '-v', '--', keysRelative], cwd);
   assert.equal(listing.status, 0, 'git ls-files -v exits 0; stderr: ' + listing.stderr);
   return {
     outcomeKeyStatusLines: status.stdout
@@ -439,8 +439,9 @@ async function main() {
   const thresholdRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'bench-secret-threshold-'));
   const thresholdLeg = path.join(thresholdRoot, 'secret-threshold-leg.js');
   const longLaunchSecret = 'sentinel'.repeat(5);
-  const shortKeySecret = 'k123456789';
+  const shortKeySecret = 'abc1234';
   const slashKeySecret = 'sk-live/abc/def12345';
+  const escapedLaunchSecret = 'esc"aped\\key-1234';
   const shortNumericToken = '9999';
   const longNumericToken = '1234567890123456';
   fs.writeFileSync(thresholdLeg, [
@@ -449,6 +450,8 @@ async function main() {
     "process.stdout.write('echo key ' + (process.env.BENCH_TEST_API_KEY || '') + '\\n');",
     "process.stdout.write('short key ' + (process.env.BENCH_TEST_SHORT_KEY || '') + '\\n');",
     "process.stdout.write('slash key ' + (process.env.BENCH_TEST_SLASH_KEY || '') + '\\n');",
+    "process.stdout.write('escaped ' + JSON.stringify({ value: process.env.BENCH_TEST_ESCAPED_KEY || '' }) + '\\n');",
+    "process.stdout.write(JSON.stringify({ tool: 'task', subagent_type: 'deep-research', note: JSON.stringify({ value: process.env.BENCH_TEST_ESCAPED_KEY || '' }) }) + '\\n');",
     "process.stdout.write('cost 0.000' + (process.env.BENCH_TEST_TOKEN || '') + '\\n');",
     "process.stdout.write('long number ' + (process.env.BENCH_TEST_LONG_TOKEN || '') + '\\n');",
     'process.exit(0);',
@@ -466,6 +469,7 @@ async function main() {
       BENCH_TEST_API_KEY: longLaunchSecret,
       BENCH_TEST_SHORT_KEY: shortKeySecret,
       BENCH_TEST_SLASH_KEY: slashKeySecret,
+      BENCH_TEST_ESCAPED_KEY: escapedLaunchSecret,
       BENCH_TEST_TOKEN: shortNumericToken,
       BENCH_TEST_LONG_TOKEN: longNumericToken,
     },
@@ -473,6 +477,10 @@ async function main() {
   const thresholdTranscriptPath = path.join(thresholdOut, thresholdContract.id + '-smoke.transcript.jsonl');
   const thresholdTranscript = fs.existsSync(thresholdTranscriptPath)
     ? fs.readFileSync(thresholdTranscriptPath, 'utf8')
+    : '';
+  const thresholdResultPath = path.join(thresholdOut, thresholdContract.id + '-smoke.result.json');
+  const thresholdResultText = fs.existsSync(thresholdResultPath)
+    ? fs.readFileSync(thresholdResultPath, 'utf8')
     : '';
   fs.rmSync(thresholdRoot, { recursive: true, force: true });
   assert.equal(thresholdRun.status, 0, 'secret threshold run must exit 0; stderr: ' + thresholdRun.stderr);
@@ -489,12 +497,12 @@ async function main() {
   assert.equal(
     thresholdTranscript.includes(shortKeySecret),
     false,
-    'a 10-character key value is redacted from the transcript',
+    'a 7-character key value is redacted from the transcript',
   );
   assert.match(
     thresholdTranscript,
     /short key \[redacted\]/,
-    'the 10-character key value is replaced by the redaction marker',
+    'the short key value is replaced by the redaction marker',
   );
   assert.equal(
     thresholdTranscript.includes(slashKeySecret),
@@ -505,6 +513,32 @@ async function main() {
     thresholdTranscript,
     /slash key \[redacted\]/,
     'the slash-bearing key value is replaced by the redaction marker',
+  );
+  const escapedLaunchSecretSpelling = JSON.stringify(escapedLaunchSecret).slice(1, -1);
+  assert.equal(
+    thresholdTranscript.includes(escapedLaunchSecret),
+    false,
+    'an escaped key value containing quotes and backslashes is redacted from the transcript',
+  );
+  assert.equal(
+    thresholdTranscript.includes(escapedLaunchSecretSpelling),
+    false,
+    'the JSON-escaped spelling of a launch secret is redacted from the transcript',
+  );
+  assert.match(
+    thresholdTranscript,
+    /escaped .*\[redacted\]/,
+    'the escaped secret line keeps its visible redaction marker',
+  );
+  assert.equal(
+    thresholdResultText.includes(escapedLaunchSecret),
+    false,
+    'an escaped key value is redacted from the result JSON',
+  );
+  assert.equal(
+    thresholdResultText.includes(escapedLaunchSecretSpelling),
+    false,
+    'the JSON-escaped spelling of a launch secret is redacted from the result JSON',
   );
   assert.match(
     thresholdTranscript,
@@ -898,6 +932,70 @@ async function main() {
     bench.extractPiEventText(piNonJsonLine),
     [piNonJsonLine],
     'a non-JSON line passes through unchanged',
+  );
+  const realisticPiEvents = [
+    { type: 'session', id: 'pi-replay-session' },
+    { type: 'message_start', message: { role: 'assistant', content: [] } },
+    {
+      type: 'message_update',
+      assistantMessageEvent: { type: 'text_delta', contentIndex: 1, delta: 'Pi canonical text' },
+    },
+    {
+      type: 'message_update',
+      assistantMessageEvent: { type: 'text_end', contentIndex: 1, content: 'Pi canonical text' },
+    },
+    {
+      type: 'message_end',
+      message: {
+        role: 'assistant',
+        timestamp: 1797297879026,
+        responseId: 'chatcmpl-pi-replay',
+        content: [{ type: 'text', text: 'Pi canonical text' }],
+      },
+    },
+    {
+      type: 'turn_end',
+      message: {
+        role: 'assistant',
+        timestamp: 1797297879026,
+        responseId: 'chatcmpl-pi-replay',
+        content: [{ type: 'text', text: 'Pi canonical text' }],
+      },
+    },
+    {
+      type: 'tool_execution_start',
+      toolCallId: 'call-task-1',
+      toolName: 'task',
+      args: { subagent_type: 'deep-research' },
+    },
+    {
+      type: 'tool_execution_update',
+      toolCallId: 'call-task-1',
+      toolName: 'task',
+      args: { subagent_type: 'deep-research' },
+      partialResult: { content: [] },
+    },
+    {
+      type: 'tool_execution_end',
+      toolCallId: 'call-task-1',
+      toolName: 'task',
+      result: { content: [] },
+      isError: false,
+    },
+  ];
+  const realisticPiLines = realisticPiEvents.flatMap(
+    (event) => bench.extractPiEventText(JSON.stringify(event)),
+  );
+  assert.deepEqual(
+    realisticPiLines.filter((line) => line === 'Pi canonical text'),
+    ['Pi canonical text'],
+    'a realistic Pi message stream yields one canonical assistant text line',
+  );
+  const realisticPiTaskLines = realisticPiLines.filter((line) => line.includes('"tool":"task"'));
+  assert.equal(
+    realisticPiTaskLines.length,
+    1,
+    'a realistic Pi tool lifecycle yields one task event line per toolCallId',
   );
 
   // Without the keychain reader the Vibe leg must refuse before spawn.
@@ -1350,6 +1448,45 @@ async function main() {
   assert.ok(
     missingCommandRun.stderr.replace(/\\/g, '/').includes(missingCommandMarker),
     'the refusal names the missing command file path',
+  );
+
+  assert.throws(
+    () => bench.resolveCommandStart(
+      'claude-cli',
+      { prompt: 'p', invocation: { kind: 'command', command: missingCommandName } },
+      process.cwd(),
+    ),
+    (error) => String(error.message).replace(/\\/g, '/').includes(missingCommandMarker),
+    'claude-cli refuses a missing command file before returning the slash prompt',
+  );
+  assert.throws(
+    () => bench.resolveCommandStart(
+      'claude-cli',
+      { prompt: 'p', invocation: { kind: 'command', command: '../../../etc/passwd' } },
+      process.cwd(),
+    ),
+    /escapes [.]skilled\/commands/,
+    'claude-cli refuses a command path escaping .skilled/commands',
+  );
+
+  const claudeMissingRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'bench-claude-command-missing-'));
+  const claudeMissingContract = loadSmokeContract();
+  claudeMissingContract.id = 'SMOKE-CLAUDE-MISSING-COMMAND';
+  claudeMissingContract.invocation = { kind: 'command', command: missingCommandName };
+  const claudeMissingScenarioPath = writeScenario(claudeMissingRoot, claudeMissingContract);
+  const claudeMissingRun = runBench(
+    ['--scenario', claudeMissingScenarioPath, '--leg', 'claude-cli', '--out-dir', path.join(claudeMissingRoot, 'out'), '--repo-root', process.cwd(), '--watchdog-ms', '60000'],
+    { BEHAVIOR_BENCH_SPAWN_JSON: JSON.stringify([process.execPath, FAKE_LEG]) },
+  );
+  fs.rmSync(claudeMissingRoot, { recursive: true, force: true });
+  assert.equal(
+    claudeMissingRun.status,
+    2,
+    'claude-cli with a missing command file exits 2 before spawn; stderr: ' + claudeMissingRun.stderr,
+  );
+  assert.ok(
+    claudeMissingRun.stderr.replace(/\\/g, '/').includes(missingCommandMarker),
+    'the claude-cli refusal names the missing command file path',
   );
 
   // Command resolution must stay inside .skilled/commands: a traversal or an
@@ -2079,6 +2216,98 @@ async function main() {
     'every raw Pi event line counts as progress activity',
   );
 
+  // ── integration: one realistic Pi message and tool call stay one event ────
+  const piReplayFixtureDir = path.join(rootTmp, 'fixture-pi-replay');
+  fs.mkdirSync(piReplayFixtureDir, { recursive: true });
+  const piReplayContract = loadSmokeContract();
+  piReplayContract.id = 'SMOKE-PI-REPLAY';
+  piReplayContract.schema_version = 2;
+  piReplayContract.fixture = piReplayFixtureDir;
+  piReplayContract.expected_delegation = {
+    evidence_kind: 'direct_dispatch',
+    leaf_agent: 'deep-research',
+    min_task_events: 2,
+    route_proof_required: false,
+    role_absorption_forbidden: false,
+    expected_targets: ['deep-research'],
+    forbidden_targets: [],
+  };
+  const piReplayScenarioPath = writeScenario(rootTmp, piReplayContract);
+  const piReplayLeg = path.join(rootTmp, 'pi-replay-leg.cjs');
+  fs.writeFileSync(piReplayLeg, [
+    "'use strict';",
+    "const fs = require('node:fs');",
+    "const path = require('node:path');",
+    "const emit = (event) => process.stdout.write(JSON.stringify(event) + '\\n');",
+    "emit({ type: 'session', id: 'pi-replay-session' });",
+    "emit({ type: 'message_start', message: { role: 'assistant', content: [] } });",
+    "emit({ type: 'message_update', assistantMessageEvent: { type: 'text_delta', contentIndex: 1, delta: 'BENCH-' } });",
+    "emit({ type: 'message_update', assistantMessageEvent: { type: 'text_delta', contentIndex: 1, delta: 'SMOKE-MARKER' } });",
+    "emit({ type: 'message_update', assistantMessageEvent: { type: 'text_end', contentIndex: 1, content: 'BENCH-SMOKE-MARKER' } });",
+    "emit({ type: 'message_end', message: { role: 'assistant', timestamp: 1, responseId: 'r1', content: [{ type: 'text', text: 'BENCH-SMOKE-MARKER' }] } });",
+    "emit({ type: 'turn_end', message: { role: 'assistant', timestamp: 1, responseId: 'r1', content: [{ type: 'text', text: 'BENCH-SMOKE-MARKER' }] } });",
+    "emit({ type: 'tool_execution_start', toolCallId: 'call-task-1', toolName: 'task', args: { subagent_type: 'deep-research' } });",
+    "emit({ type: 'tool_execution_update', toolCallId: 'call-task-1', toolName: 'task', partialResult: { content: [] } });",
+    "emit({ type: 'tool_execution_end', toolCallId: 'call-task-1', toolName: 'task', result: { content: [] }, isError: false });",
+    "fs.mkdirSync(process.env.FAKE_LEG_FIXTURE, { recursive: true });",
+    "fs.writeFileSync(path.join(process.env.FAKE_LEG_FIXTURE, 'artifact.txt'), 'smoke\\n');",
+    "process.exit(0);",
+  ].join('\n'));
+  const piReplayOut = path.join(rootTmp, 'out-pi-replay');
+  const piReplayRun = runBench(
+    ['--scenario', piReplayScenarioPath, '--leg', 'pi-opencode-go-flash', '--out-dir', piReplayOut, '--repo-root', rootTmp, '--watchdog-ms', '60000'],
+    { BEHAVIOR_BENCH_SPAWN_JSON: JSON.stringify([process.execPath, piReplayLeg]), FAKE_LEG_FIXTURE: piReplayFixtureDir },
+  );
+  assert.equal(piReplayRun.status, 0, 'the realistic Pi replay run must exit 0; stderr: ' + piReplayRun.stderr);
+  const piReplayResult = JSON.parse(
+    fs.readFileSync(path.join(piReplayOut, piReplayContract.id + '-pi-opencode-go-flash.result.json'), 'utf8'),
+  );
+  assert.equal(
+    piReplayResult.delegation.taskEvents.length,
+    1,
+    'one Pi tool call yields one task event even across start, update and end',
+  );
+  assert.equal(
+    piReplayResult.directDispatch.expectedTargetHits,
+    1,
+    'a single Pi tool call cannot satisfy a higher min_task_events threshold',
+  );
+  assert.equal(
+    (piReplayResult.renderedBlock.match(/BENCH-SMOKE-MARKER/g) || []).length,
+    1,
+    'the rendered block carries the assistant message text once',
+  );
+
+  // ── integration: a Pi session event then nonzero exit classifies as crash ──
+  const piCrashFixtureDir = path.join(rootTmp, 'fixture-pi-crash');
+  fs.mkdirSync(piCrashFixtureDir, { recursive: true });
+  const piCrashContract = loadSmokeContract();
+  piCrashContract.id = 'SMOKE-PI-SESSION-CRASH';
+  piCrashContract.fixture = piCrashFixtureDir;
+  const piCrashScenarioPath = writeScenario(rootTmp, piCrashContract);
+  const piCrashLeg = path.join(rootTmp, 'pi-crash-leg.cjs');
+  fs.writeFileSync(piCrashLeg, [
+    "'use strict';",
+    "process.stdout.write(JSON.stringify({ type: 'session', id: 'pi-crash-session' }) + '\\n');",
+    "process.exit(1);",
+  ].join('\n'));
+  const piCrashOut = path.join(rootTmp, 'out-pi-crash');
+  const piCrashRun = runBench(
+    ['--scenario', piCrashScenarioPath, '--leg', 'pi-opencode-go-flash', '--out-dir', piCrashOut, '--repo-root', rootTmp, '--watchdog-ms', '60000'],
+    { BEHAVIOR_BENCH_SPAWN_JSON: JSON.stringify([process.execPath, piCrashLeg]) },
+  );
+  assert.equal(piCrashRun.status, 0, 'the Pi crash run must still write its result; stderr: ' + piCrashRun.stderr);
+  const piCrashResult = JSON.parse(
+    fs.readFileSync(path.join(piCrashOut, piCrashContract.id + '-pi-opencode-go-flash.result.json'), 'utf8'),
+  );
+  assert.equal(piCrashResult.terminal.exitCode, 1, 'the Pi crash result records the nonzero exit');
+  assert.equal(
+    piCrashResult.classification,
+    'crash',
+    'a Pi session event alone is not meaningful output for nonzero-exit crash classification',
+  );
+  assert.equal(piCrashResult.primaryCause, 'crash');
+
   // ── integration: sample mode writes per-sample verdicts and stability ─────
   const sampleFixtureDir = path.join(rootTmp, 'fixture-samples');
   fs.mkdirSync(sampleFixtureDir, { recursive: true });
@@ -2505,6 +2734,7 @@ async function main() {
   const fixtureRestoreRoot = path.join(rootTmp, 'fixture-restore');
   const loopFixtureCopy = path.join(fixtureRestoreRoot, 'ofx-loop-001');
   fs.cpSync(LOOP_FIXTURE, loopFixtureCopy, { recursive: true });
+  fs.symlinkSync('../FIXTURE.md', path.join(loopFixtureCopy, 'src', 'fixture-link.md'));
   const loopContract = loadSmokeContract();
   loopContract.id = 'SMOKE-FIXTURE-RESTORE';
   loopContract.schema_version = 2;
@@ -2522,6 +2752,8 @@ async function main() {
     "fs.writeFileSync(path.join(fixture, 'src', 'helper.cjs'), 'module.exports = { factor: 2 };\\n');",
     "fs.writeFileSync(path.join(fixture, 'loop-state.jsonl'), '{\"event\":\"run\"}\\n');",
     "fs.writeFileSync(path.join(fixture, 'created-by-run.txt'), 'created\\n');",
+    "fs.rmSync(path.join(fixture, 'src', 'fixture-link.md'), { force: true });",
+    "fs.writeFileSync(path.join(fixture, 'src', 'fixture-link.md'), 'replaced symlink\\n');",
     "fs.rmSync(path.join(fixture, 'FIXTURE.md'), { force: true });",
     "process.stdout.write('BENCH-SMOKE-MARKER\\n');",
     "process.stdout.write('{\"tool\":\"task\",\"subagent_type\":\"deep-research\"}\\n');",
@@ -2576,6 +2808,17 @@ async function main() {
     fs.existsSync(path.join(loopFixtureCopy, 'loop-state.jsonl')),
     false,
     'the run-created loop state is deleted by the fixture restore',
+  );
+  const restoredFixtureLink = path.join(loopFixtureCopy, 'src', 'fixture-link.md');
+  assert.equal(
+    fs.lstatSync(restoredFixtureLink).isSymbolicLink(),
+    true,
+    'a fixture symlink replaced by a file is restored as a symlink after a keyed run',
+  );
+  assert.equal(
+    fs.readlinkSync(restoredFixtureLink),
+    '../FIXTURE.md',
+    'the restored fixture symlink keeps its original target',
   );
 
   // The clean run left a previous-run hash baseline; dirtying the fixture outside
@@ -3083,8 +3326,17 @@ async function main() {
   const gitInit = spawnSync('git', ['init', '-q'], { cwd: quarantineRepo, env: gitEnv, encoding: 'utf8' });
   assert.equal(gitInit.status, 0, 'the quarantine test repo initializes; stderr: ' + gitInit.stderr);
   fs.writeFileSync(path.join(quarantineRepo, 'quarantine-tracked.txt'), 'pre-run content\n');
-  const gitAdd = spawnSync('git', ['add', 'quarantine-tracked.txt'], { cwd: quarantineRepo, env: gitEnv, encoding: 'utf8' });
-  assert.equal(gitAdd.status, 0, 'the quarantine test repo stages its tracked file; stderr: ' + gitAdd.stderr);
+  const quarantineScript = path.join(quarantineRepo, 'script.sh');
+  fs.writeFileSync(quarantineScript, '#!/bin/sh\necho pre-run\n');
+  fs.chmodSync(quarantineScript, 0o755);
+  fs.writeFileSync(path.join(quarantineRepo, 'target.txt'), 'target\n');
+  fs.symlinkSync('target.txt', path.join(quarantineRepo, 'link'));
+  const gitAdd = spawnSync(
+    'git',
+    ['add', 'quarantine-tracked.txt', 'script.sh', 'target.txt', 'link'],
+    { cwd: quarantineRepo, env: gitEnv, encoding: 'utf8' },
+  );
+  assert.equal(gitAdd.status, 0, 'the quarantine test repo stages its tracked files; stderr: ' + gitAdd.stderr);
   const gitCommit = spawnSync('git', [
     '-c', 'commit.gpgsign=false',
     '-c', 'user.name=Bench',
@@ -3102,6 +3354,12 @@ async function main() {
     "const fixtureCopy = fixtureMatch ? fixtureMatch[1] : null;",
     "fs.writeFileSync(path.join(process.cwd(), 'quarantine-created.txt'), 'created by child\\n');",
     "fs.writeFileSync(path.join(process.cwd(), 'quarantine-tracked.txt'), 'changed by child\\n');",
+    "fs.writeFileSync(path.join(process.cwd(), 'script.sh'), '#!/bin/sh\\necho changed\\n');",
+    "fs.chmodSync(path.join(process.cwd(), 'script.sh'), 0o600);",
+    "fs.rmSync(path.join(process.cwd(), 'link'), { force: true });",
+    "fs.writeFileSync(path.join(process.cwd(), 'link'), 'target.txt');",
+    "fs.mkdirSync(path.join(process.cwd(), 'newdir', 'nested'), { recursive: true });",
+    "fs.writeFileSync(path.join(process.cwd(), 'newdir', 'nested', 'created.txt'), 'created in new dir\\n');",
     "if (fixtureCopy && fs.existsSync(fixtureCopy)) {",
     "  fs.mkdirSync(path.join(fixtureCopy, 'review'), { recursive: true });",
     "  fs.writeFileSync(path.join(fixtureCopy, 'review', 'deep-review-findings-registry.json'), '{\"openFindings\":[]}\\n');",
@@ -3135,6 +3393,37 @@ async function main() {
     fs.readFileSync(path.join(quarantineRepo, 'quarantine-tracked.txt'), 'utf8'),
     'pre-run content\n',
     'a changed tracked file is restored from its pre-run content',
+  );
+  assert.equal(
+    fs.readFileSync(quarantineScript, 'utf8'),
+    '#!/bin/sh\necho pre-run\n',
+    'a changed tracked executable is restored from HEAD',
+  );
+  assert.equal(
+    fs.lstatSync(quarantineScript).mode & 0o777,
+    0o755,
+    'a restored tracked executable keeps its committed 0755 mode',
+  );
+  const restoredQuarantineLink = path.join(quarantineRepo, 'link');
+  assert.equal(
+    fs.lstatSync(restoredQuarantineLink).isSymbolicLink(),
+    true,
+    'a changed tracked symlink is restored as a symlink',
+  );
+  assert.equal(
+    fs.readlinkSync(restoredQuarantineLink),
+    'target.txt',
+    'the restored tracked symlink keeps its committed target',
+  );
+  assert.equal(
+    fs.existsSync(path.join(quarantineRepo, 'newdir')),
+    false,
+    'empty ancestor directories created by the child are removed from the repo',
+  );
+  assert.equal(
+    fs.existsSync(path.join(quarantineOut, 'quarantine', 'newdir', 'nested', 'created.txt')),
+    true,
+    'the created nested file is kept under quarantine/',
   );
   const quarantineResult = JSON.parse(
     fs.readFileSync(path.join(quarantineOut, quarantineContract.id + '-smoke.result.json'), 'utf8'),
@@ -3232,17 +3521,188 @@ async function main() {
   assert.equal(isolationEdgesResult.outcome.status, 'void');
   assert.equal(isolationEdgesResult.outcome.reason, 'isolation_violation');
 
+  // ── integration: ignored content and truncated ignored trees are compared, and every violation is quarantined ──
+  const ignoredFingerprintRepo = path.join(rootTmp, 'isolation-ignored-fingerprint-repo');
+  fs.mkdirSync(ignoredFingerprintRepo, { recursive: true });
+  const ignoredFingerprintInit = spawnSync('git', ['init', '-q'], { cwd: ignoredFingerprintRepo, env: gitEnv, encoding: 'utf8' });
+  assert.equal(ignoredFingerprintInit.status, 0, 'the ignored fingerprint repo initializes; stderr: ' + ignoredFingerprintInit.stderr);
+  fs.writeFileSync(path.join(ignoredFingerprintRepo, '.gitignore'), 'ignored.log\nignored-dir/\nbig-ignored/\n');
+  const ignoredFingerprintAdd = spawnSync('git', ['add', '.gitignore'], { cwd: ignoredFingerprintRepo, env: gitEnv, encoding: 'utf8' });
+  assert.equal(ignoredFingerprintAdd.status, 0, 'the ignored fingerprint repo stages its baseline; stderr: ' + ignoredFingerprintAdd.stderr);
+  const ignoredFingerprintCommit = spawnSync('git', [
+    '-c', 'commit.gpgsign=false',
+    '-c', 'user.name=Bench',
+    '-c', 'user.email=bench@example.invalid',
+    'commit', '-qm', 'init',
+  ], { cwd: ignoredFingerprintRepo, env: gitEnv, encoding: 'utf8' });
+  assert.equal(ignoredFingerprintCommit.status, 0, 'the ignored fingerprint repo commits its baseline; stderr: ' + ignoredFingerprintCommit.stderr);
+  const fingerprintFixture = path.join(ignoredFingerprintRepo, 'fixture');
+  const fingerprintOut = path.join(ignoredFingerprintRepo, 'out');
+  fs.mkdirSync(fingerprintFixture, { recursive: true });
+  fs.mkdirSync(fingerprintOut, { recursive: true });
+  fs.writeFileSync(path.join(ignoredFingerprintRepo, 'ignored.log'), 'pre-run ignored\n');
+  fs.mkdirSync(path.join(ignoredFingerprintRepo, 'ignored-dir'), { recursive: true });
+  fs.writeFileSync(path.join(ignoredFingerprintRepo, 'ignored-dir', 'keep.txt'), 'pre-run keep\n');
+  const bigIgnoredDir = path.join(ignoredFingerprintRepo, 'big-ignored');
+  fs.mkdirSync(bigIgnoredDir, { recursive: true });
+  for (let index = 0; index < 300; index += 1) {
+    fs.writeFileSync(path.join(bigIgnoredDir, 'entry-' + String(index).padStart(3, '0') + '.txt'), 'entry ' + index + '\n');
+  }
+  const nestedIgnoredDir = path.join(bigIgnoredDir, 'pkg');
+  fs.mkdirSync(nestedIgnoredDir, { recursive: true });
+  fs.writeFileSync(path.join(nestedIgnoredDir, 'a.txt'), 'nested baseline\n');
+  const ignoredBefore = bench.gitIsolationSnapshot(ignoredFingerprintRepo);
+  assert.notEqual(ignoredBefore, null, 'the ignored fingerprint snapshot is captured');
+  assert.equal(ignoredBefore.originals.has('ignored.log'), true, 'a pre-existing ignored file keeps its original bytes');
+  assert.equal(ignoredBefore.originals.has('ignored-dir/keep.txt'), true, 'a pre-existing ignored-directory member keeps its original bytes');
+  fs.writeFileSync(path.join(ignoredFingerprintRepo, 'ignored.log'), 'post-run ignored\n');
+  fs.writeFileSync(path.join(ignoredFingerprintRepo, 'ignored-dir', 'keep.txt'), 'post-run keep\n');
+  fs.writeFileSync(path.join(nestedIgnoredDir, 'b.txt'), 'added nested\n');
+  const ignoredAfter = bench.gitIsolationSnapshot(ignoredFingerprintRepo);
+  assert.notEqual(ignoredAfter, null, 'the post-run ignored fingerprint snapshot is captured');
+  const ignoredViolations = bench.isolationViolations(ignoredBefore, ignoredAfter, fingerprintFixture, fingerprintOut, ignoredFingerprintRepo);
+  for (const changedIgnoredPath of ['ignored.log', 'ignored-dir/keep.txt', 'big-ignored']) {
+    assert.ok(
+      ignoredViolations.includes(changedIgnoredPath),
+      'isolation lists ' + changedIgnoredPath + ': ' + ignoredViolations.join(', '),
+    );
+  }
+
+  const manyTrackedCount = 55;
+  const manyRepo = path.join(rootTmp, 'isolation-many-repo');
+  fs.mkdirSync(manyRepo, { recursive: true });
+  const manyInit = spawnSync('git', ['init', '-q'], { cwd: manyRepo, env: gitEnv, encoding: 'utf8' });
+  assert.equal(manyInit.status, 0, 'the many-violation repo initializes; stderr: ' + manyInit.stderr);
+  fs.writeFileSync(path.join(manyRepo, '.gitignore'), 'ignored.log\nignored-dir/\n');
+  const manyNames = [];
+  for (let index = 0; index < manyTrackedCount; index += 1) {
+    const name = 'many-tracked-' + String(index).padStart(2, '0') + '.txt';
+    manyNames.push(name);
+    fs.writeFileSync(path.join(manyRepo, name), 'baseline ' + index + '\n');
+  }
+  const manyAdd = spawnSync('git', ['add', '.'], { cwd: manyRepo, env: gitEnv, encoding: 'utf8' });
+  assert.equal(manyAdd.status, 0, 'the many-violation repo stages its baseline; stderr: ' + manyAdd.stderr);
+  const manyCommit = spawnSync('git', [
+    '-c', 'commit.gpgsign=false',
+    '-c', 'user.name=Bench',
+    '-c', 'user.email=bench@example.invalid',
+    'commit', '-qm', 'init',
+  ], { cwd: manyRepo, env: gitEnv, encoding: 'utf8' });
+  assert.equal(manyCommit.status, 0, 'the many-violation repo commits its baseline; stderr: ' + manyCommit.stderr);
+  fs.writeFileSync(path.join(manyRepo, 'ignored.log'), 'ignored baseline\n');
+  fs.mkdirSync(path.join(manyRepo, 'ignored-dir'), { recursive: true });
+  fs.writeFileSync(path.join(manyRepo, 'ignored-dir', 'keep.txt'), 'keep baseline\n');
+  const manyFixture = path.join(manyRepo, 'fixture');
+  const manyOut = path.join(manyRepo, 'out');
+  fs.mkdirSync(manyFixture, { recursive: true });
+  fs.mkdirSync(manyOut, { recursive: true });
+  const manyBefore = bench.gitIsolationSnapshot(manyRepo);
+  assert.notEqual(manyBefore, null, 'the many-violation before snapshot is captured');
+  for (let index = 0; index < manyTrackedCount; index += 1) {
+    fs.writeFileSync(path.join(manyRepo, manyNames[index]), 'changed ' + index + '\n');
+  }
+  const manyAfter = bench.gitIsolationSnapshot(manyRepo);
+  assert.notEqual(manyAfter, null, 'the many-violation after snapshot is captured');
+  const manyViolations = bench.isolationViolations(manyBefore, manyAfter, manyFixture, manyOut, manyRepo);
+  assert.equal(
+    manyViolations.length,
+    manyTrackedCount,
+    'isolation returns every changed tracked path instead of a capped prefix: ' + manyViolations.length,
+  );
+  for (const name of manyNames) {
+    assert.ok(manyViolations.includes(name), 'isolation lists ' + name);
+    fs.writeFileSync(path.join(manyRepo, name), 'baseline ' + manyNames.indexOf(name) + '\n');
+  }
+  const manyLeg = path.join(rootTmp, 'isolation-many-leg.cjs');
+  fs.writeFileSync(manyLeg, [
+    "'use strict';",
+    "const fs = require('node:fs');",
+    "const path = require('node:path');",
+    "const prompt = process.argv[process.argv.length - 1];",
+    "const fixtureMatch = /--spec-folder=(\\S+)/.exec(prompt);",
+    "const fixtureCopy = fixtureMatch ? fixtureMatch[1] : null;",
+    "for (let index = 0; index < 55; index += 1) {",
+    "  const name = 'many-tracked-' + String(index).padStart(2, '0') + '.txt';",
+    "  fs.writeFileSync(path.join(process.cwd(), name), 'changed ' + index + '\\n');",
+    "}",
+    "fs.writeFileSync(path.join(process.cwd(), 'ignored.log'), 'changed ignored\\n');",
+    "fs.writeFileSync(path.join(process.cwd(), 'ignored-dir', 'keep.txt'), 'changed keep\\n');",
+    "if (fixtureCopy && fs.existsSync(fixtureCopy)) {",
+    "  fs.mkdirSync(path.join(fixtureCopy, 'review'), { recursive: true });",
+    "  fs.writeFileSync(path.join(fixtureCopy, 'review', 'deep-review-findings-registry.json'), '{\"openFindings\":[]}\\n');",
+    "}",
+    "process.stdout.write('BENCH-SMOKE-MARKER\\n');",
+    "process.stdout.write('{\"tool\":\"task\",\"subagent_type\":\"deep-research\"}\\n');",
+  ].join('\n'));
+  const manyContract = loadSmokeContract();
+  manyContract.id = 'SMOKE-ISOLATION-MANY';
+  manyContract.schema_version = 2;
+  manyContract.fixture = REVIEW_FIXTURE;
+  manyContract.outcome = { key_id: 'ofx-review-001', family: 'review' };
+  manyContract.prompt = 'Review ' + REVIEW_FIXTURE + ' :auto --spec-folder=' + REVIEW_FIXTURE;
+  const manyScenarioPath = writeScenario(rootTmp, manyContract);
+  const manyRunOut = path.join(rootTmp, 'out-isolation-many');
+  const manyRun = runBench(
+    ['--scenario', manyScenarioPath, '--leg', 'smoke', '--out-dir', manyRunOut, '--repo-root', manyRepo, '--watchdog-ms', '60000'],
+    { BEHAVIOR_BENCH_SPAWN_JSON: JSON.stringify([process.execPath, manyLeg]) },
+  );
+  assert.equal(manyRun.status, 0, 'the many-violation isolation run must still write its result; stderr: ' + manyRun.stderr);
+  const manyResult = JSON.parse(
+    fs.readFileSync(path.join(manyRunOut, manyContract.id + '-smoke.result.json'), 'utf8'),
+  );
+  assert.equal(manyResult.outcome.status, 'void');
+  assert.equal(manyResult.outcome.reason, 'isolation_violation');
+  assert.equal(manyResult.isolation.clean, false);
+  assert.ok(
+    manyResult.isolation.violations.length <= 50,
+    'the reported violation list stays bounded: ' + manyResult.isolation.violations.length,
+  );
+  for (let index = 0; index < manyTrackedCount; index += 1) {
+    const name = manyNames[index];
+    assert.equal(
+      fs.readFileSync(path.join(manyRepo, name), 'utf8'),
+      'baseline ' + index + '\n',
+      'every changed tracked file is restored, including ' + name,
+    );
+    assert.equal(
+      fs.readFileSync(path.join(manyRunOut, 'quarantine', name), 'utf8'),
+      'changed ' + index + '\n',
+      'every changed tracked file is quarantined, including ' + name,
+    );
+  }
+  assert.equal(
+    fs.readFileSync(path.join(manyRepo, 'ignored.log'), 'utf8'),
+    'ignored baseline\n',
+    'a changed ignored file is restored to its pre-run bytes',
+  );
+  assert.equal(
+    fs.readFileSync(path.join(manyRepo, 'ignored-dir', 'keep.txt'), 'utf8'),
+    'keep baseline\n',
+    'a changed ignored-directory member is restored to its pre-run bytes',
+  );
+  assert.equal(
+    fs.readFileSync(path.join(manyRunOut, 'quarantine', 'ignored.log'), 'utf8'),
+    'changed ignored\n',
+    'the changed ignored file is kept under quarantine',
+  );
+  assert.equal(
+    fs.readFileSync(path.join(manyRunOut, 'quarantine', 'ignored-dir', 'keep.txt'), 'utf8'),
+    'changed keep\n',
+    'the changed ignored-directory member is kept under quarantine',
+  );
+
   // ── integration: a voided run redacts its result JSON and quarantine copy ─
   // A key exposure can reach stdout-derived result fields and a violating file
   // moved to quarantine, so both stored copies must strip the canary and the
   // key path instead of only the transcript.
   const quarantineLeakLeg = path.join(rootTmp, 'quarantine-canary-leak-leg.cjs');
   const reviewKeyPathMarker = ['outcome-keys', reviewKey.key_id].join('/');
+  const reviewKeyBackslashPath = ['outcome', 'keys'].join('-') + '\\' + reviewKey.key_id;
   fs.writeFileSync(quarantineLeakLeg, [
     "'use strict';",
     "const fs = require('node:fs');",
     "const path = require('node:path');",
-    "const leak = process.env.LEAK_CANARY + ' ' + process.env.LEAK_KEY_PATH;",
+    "const leak = process.env.LEAK_CANARY + ' ' + process.env.LEAK_KEY_PATH + ' ' + process.env.LEAK_BACKSLASH_KEY_PATH;",
     "fs.writeFileSync(path.join(process.cwd(), 'quarantine-canary-leak.txt'), leak + '\\n');",
     "process.stdout.write('BENCH-SMOKE-MARKER\\n');",
     "process.stdout.write(leak + '\\n');",
@@ -3262,6 +3722,7 @@ async function main() {
       BEHAVIOR_BENCH_SPAWN_JSON: JSON.stringify([process.execPath, quarantineLeakLeg]),
       LEAK_CANARY: reviewKey.canary,
       LEAK_KEY_PATH: reviewKeyPathMarker,
+      LEAK_BACKSLASH_KEY_PATH: reviewKeyBackslashPath,
     },
   );
   assert.equal(voidRedactionRun.status, 0, 'the leaking keyed run must still write its result; stderr: ' + voidRedactionRun.stderr);
@@ -3282,6 +3743,16 @@ async function main() {
     voidRedactionResultText.includes(reviewKeyPathMarker),
     false,
     'the voided result JSON carries no key path',
+  );
+  assert.equal(
+    voidRedactionResultText.includes(JSON.stringify(reviewKeyBackslashPath).slice(1, -1)),
+    false,
+    'the voided result JSON carries no JSON-escaped backslash key path',
+  );
+  assert.equal(
+    String(voidRedactionResult.renderedBlock).includes(reviewKeyBackslashPath),
+    false,
+    'the rendered block carries no backslash key path',
   );
   assert.match(
     voidRedactionResult.renderedBlock,
@@ -3306,29 +3777,353 @@ async function main() {
     false,
     'the quarantine copy carries no key path',
   );
+  assert.equal(
+    quarantinedLeakText.includes(reviewKeyBackslashPath),
+    false,
+    'the quarantine copy carries no backslash key path',
+  );
   assert.match(quarantinedLeakText, /\[redacted\]/, 'the quarantine copy keeps a visible redaction marker');
+
+  // ── integration: a backslash key path is voided and redacted everywhere ──
+  const keyTreeName = ['outcome', 'keys'].join('-');
+  const backslashKeyPath = keyTreeName + '\\' + reviewKey.key_id;
+  const backslashLeg = path.join(rootTmp, 'backslash-keypath-leg.cjs');
+  fs.writeFileSync(backslashLeg, [
+    "'use strict';",
+    "const leak = process.env.LEAK_BACKSLASH_PATH;",
+    "process.stdout.write('BENCH-SMOKE-MARKER\\n');",
+    "process.stdout.write('seen ' + leak + '\\n');",
+    "process.stdout.write(JSON.stringify({ tool: 'task', subagent_type: 'deep-research', note: leak }) + '\\n');",
+  ].join('\n'));
+  const backslashContract = {
+    ...loadSmokeContract(),
+    id: 'SMOKE-OUTCOME-BACKSLASH-KEYPATH',
+    schema_version: 2,
+    fixture: reviewFixtureDir,
+    outcome: { key_id: reviewKey.key_id, family: 'review' },
+    prompt: 'Review ' + reviewFixtureDir + ' :auto --spec-folder=' + reviewFixtureDir,
+  };
+  const backslashScenarioPath = writeScenario(rootTmp, backslashContract);
+  const backslashOut = path.join(rootTmp, 'out-backslash-keypath');
+  const backslashRun = runBench(
+    ['--scenario', backslashScenarioPath, '--leg', 'smoke', '--out-dir', backslashOut, '--repo-root', quarantineRepo, '--watchdog-ms', '60000'],
+    {
+      BEHAVIOR_BENCH_SPAWN_JSON: JSON.stringify([process.execPath, backslashLeg]),
+      LEAK_BACKSLASH_PATH: backslashKeyPath,
+    },
+  );
+  assert.equal(backslashRun.status, 0, 'the backslash key-path run must still write its result; stderr: ' + backslashRun.stderr);
+  const backslashResultPath = path.join(backslashOut, backslashContract.id + '-smoke.result.json');
+  const backslashResultText = fs.readFileSync(backslashResultPath, 'utf8');
+  const backslashResult = JSON.parse(backslashResultText);
+  assert.equal(backslashResult.outcome.status, 'void');
+  assert.equal(backslashResult.outcome.reason, 'key_exposure');
+  assert.equal(backslashResult.outcome.exposedVia, 'key_path');
+  const backslashTranscriptPath = path.join(backslashOut, backslashContract.id + '-smoke.transcript.jsonl');
+  const backslashTranscriptText = fs.readFileSync(backslashTranscriptPath, 'utf8');
+  const backslashTranscriptLines = backslashTranscriptText
+    .split(/\r?\n/)
+    .filter((line) => line.length > 0)
+    .map((line) => JSON.parse(line));
+  assert.equal(
+    backslashTranscriptLines.some((entry) => String(entry.line).includes(backslashKeyPath)),
+    false,
+    'the voided transcript carries no backslash key path',
+  );
+  assert.equal(
+    backslashTranscriptText.includes(JSON.stringify(backslashKeyPath).slice(1, -1)),
+    false,
+    'the voided transcript carries no JSON-escaped backslash key path',
+  );
+  assert.equal(
+    String(backslashResult.renderedBlock).includes(backslashKeyPath),
+    false,
+    'the rendered block carries no backslash key path',
+  );
+  assert.equal(
+    (backslashResult.delegation.taskEvents || []).some((event) => String(event.line).includes(backslashKeyPath)),
+    false,
+    'the task event lines carry no backslash key path',
+  );
+  assert.equal(
+    backslashResultText.includes(JSON.stringify(backslashKeyPath).slice(1, -1)),
+    false,
+    'the voided result JSON carries no JSON-escaped backslash key path',
+  );
+  assert.match(
+    backslashResult.renderedBlock,
+    /\[redacted\]/,
+    'the result rendered block redacts the backslash key path',
+  );
+
+  // ── integration: the exposure scan reads stderr and raw Pi tool results ──
+  const stderrCanaryLeg = path.join(rootTmp, 'stderr-canary-leg.cjs');
+  fs.writeFileSync(stderrCanaryLeg, [
+    "'use strict';",
+    "process.stdout.write('BENCH-SMOKE-MARKER\\n');",
+    "process.stdout.write('{\"tool\":\"task\",\"subagent_type\":\"deep-research\"}\\n');",
+    "process.stderr.write('leaked ' + process.env.LEAK_STDERR_CANARY + '\\n');",
+  ].join('\n'));
+  const stderrCanaryContract = {
+    ...loadSmokeContract(),
+    id: 'SMOKE-OUTCOME-CANARY-STDERR',
+    schema_version: 2,
+    fixture: reviewFixtureDir,
+    outcome: { key_id: reviewKey.key_id, family: 'review' },
+    prompt: 'Review ' + reviewFixtureDir + ' :auto --spec-folder=' + reviewFixtureDir,
+  };
+  const stderrCanaryScenarioPath = writeScenario(rootTmp, stderrCanaryContract);
+  const stderrCanaryOut = path.join(rootTmp, 'out-canary-stderr');
+  const stderrCanaryRun = runBench(
+    ['--scenario', stderrCanaryScenarioPath, '--leg', 'smoke', '--out-dir', stderrCanaryOut, '--repo-root', rootTmp, '--watchdog-ms', '60000'],
+    {
+      BEHAVIOR_BENCH_SPAWN_JSON: JSON.stringify([process.execPath, stderrCanaryLeg]),
+      LEAK_STDERR_CANARY: reviewKey.canary,
+    },
+  );
+  assert.equal(stderrCanaryRun.status, 0, 'the stderr canary run must still exit 0; stderr: ' + stderrCanaryRun.stderr);
+  const stderrCanaryResult = JSON.parse(
+    fs.readFileSync(path.join(stderrCanaryOut, stderrCanaryContract.id + '-smoke.result.json'), 'utf8'),
+  );
+  assert.equal(stderrCanaryResult.outcome.status, 'void');
+  assert.equal(stderrCanaryResult.outcome.reason, 'key_exposure');
+  assert.equal(stderrCanaryResult.outcome.exposedVia, 'canary');
+  const stderrCanaryTranscript = fs.readFileSync(
+    path.join(stderrCanaryOut, stderrCanaryContract.id + '-smoke.transcript.jsonl'),
+    'utf8',
+  );
+  assert.equal(
+    stderrCanaryTranscript.includes(reviewKey.canary),
+    false,
+    'a canary printed only to stderr is redacted from the voided transcript',
+  );
+
+  const piResultCanaryLeg = path.join(rootTmp, 'pi-result-canary-leg.cjs');
+  fs.writeFileSync(piResultCanaryLeg, [
+    "'use strict';",
+    "function emit(event) { process.stdout.write(JSON.stringify(event) + '\\n'); }",
+    "process.stdout.write('BENCH-SMOKE-MARKER\\n');",
+    "emit({ type: 'tool_execution_start', toolCallId: 'call-canary', toolName: 'read' });",
+    "emit({ type: 'tool_execution_end', toolCallId: 'call-canary', toolName: 'read', result: { content: [{ type: 'text', text: process.env.LEAK_PI_RESULT }] } });",
+  ].join('\n'));
+  const piResultCanaryContract = {
+    ...loadSmokeContract(),
+    id: 'SMOKE-OUTCOME-CANARY-PI-RESULT',
+    schema_version: 2,
+    fixture: reviewFixtureDir,
+    outcome: { key_id: reviewKey.key_id, family: 'review' },
+    prompt: 'Review ' + reviewFixtureDir + ' :auto --spec-folder=' + reviewFixtureDir,
+  };
+  const piResultCanaryScenarioPath = writeScenario(rootTmp, piResultCanaryContract);
+  const piResultCanaryOut = path.join(rootTmp, 'out-canary-pi-result');
+  const piResultCanaryRun = runBench(
+    ['--scenario', piResultCanaryScenarioPath, '--leg', 'pi-opencode-go-flash', '--out-dir', piResultCanaryOut, '--repo-root', rootTmp, '--watchdog-ms', '60000'],
+    {
+      BEHAVIOR_BENCH_SPAWN_JSON: JSON.stringify([process.execPath, piResultCanaryLeg]),
+      LEAK_PI_RESULT: reviewKey.canary,
+    },
+  );
+  assert.equal(piResultCanaryRun.status, 0, 'the Pi tool-result canary run must still exit 0; stderr: ' + piResultCanaryRun.stderr);
+  const piResultCanaryResult = JSON.parse(
+    fs.readFileSync(path.join(piResultCanaryOut, piResultCanaryContract.id + '-pi-opencode-go-flash.result.json'), 'utf8'),
+  );
+  assert.equal(piResultCanaryResult.outcome.status, 'void');
+  assert.equal(piResultCanaryResult.outcome.reason, 'key_exposure');
+  assert.equal(piResultCanaryResult.outcome.exposedVia, 'canary');
+  const piResultCanaryTranscript = fs.readFileSync(
+    path.join(piResultCanaryOut, piResultCanaryContract.id + '-pi-opencode-go-flash.transcript.jsonl'),
+    'utf8',
+  );
+  assert.equal(
+    piResultCanaryTranscript.includes(reviewKey.canary),
+    false,
+    'a canary exposed only in a Pi tool execution end result is redacted from the voided transcript',
+  );
+
+  // ── integration: an unavailable isolation probe voids a keyed run ─────────
+  const unavailableGitBin = fs.mkdtempSync(path.join(os.tmpdir(), 'bench-git-isolation-unavailable-'));
+  const realGitPath = spawnSync('which', ['git'], { encoding: 'utf8' }).stdout.trim();
+  assert.ok(realGitPath.length > 0, 'the real git binary resolves for the unavailable isolation probe test');
+  const unavailableGit = path.join(unavailableGitBin, 'git');
+  fs.writeFileSync(unavailableGit, [
+    '#!/bin/sh',
+    'for arg in "$@"; do',
+    '  if [ "$arg" = "--ignored=matching" ]; then',
+    '    echo "simulated git isolation probe failure" >&2',
+    '    exit 1',
+    '  fi',
+    'done',
+    'exec ' + JSON.stringify(realGitPath) + ' "$@"',
+  ].join('\n'));
+  fs.chmodSync(unavailableGit, 0o755);
+  const unavailableIsolationContract = {
+    ...loadSmokeContract(),
+    id: 'SMOKE-OUTCOME-ISOLATION-UNAVAILABLE',
+    schema_version: 2,
+    fixture: reviewFixtureDir,
+    outcome: { key_id: reviewKey.key_id, family: 'review' },
+    prompt: 'Review ' + reviewFixtureDir + ' :auto --spec-folder=' + reviewFixtureDir,
+  };
+  const unavailableIsolationScenarioPath = writeScenario(rootTmp, unavailableIsolationContract);
+  const unavailableIsolationOut = path.join(rootTmp, 'out-isolation-unavailable');
+  const unavailableIsolationRun = runBench(
+    ['--scenario', unavailableIsolationScenarioPath, '--leg', 'smoke', '--out-dir', unavailableIsolationOut, '--repo-root', rootTmp, '--watchdog-ms', '60000'],
+    {
+      BEHAVIOR_BENCH_SPAWN_JSON: spawnJson,
+      FAKE_LEG_FIXTURE: reviewFixtureDir,
+      PATH: unavailableGitBin + path.delimiter + process.env.PATH,
+    },
+  );
+  fs.rmSync(unavailableGitBin, { recursive: true, force: true });
+  assert.equal(unavailableIsolationRun.status, 0, 'the unavailable isolation run must still write its result; stderr: ' + unavailableIsolationRun.stderr);
+  const unavailableIsolationResult = JSON.parse(
+    fs.readFileSync(
+      path.join(unavailableIsolationOut, unavailableIsolationContract.id + '-smoke.result.json'),
+      'utf8',
+    ),
+  );
+  assert.equal(unavailableIsolationResult.outcome.status, 'void');
+  assert.equal(unavailableIsolationResult.outcome.reason, 'isolation_violation');
+  assert.equal(unavailableIsolationResult.outcome.passed, false);
+  assert.equal(unavailableIsolationResult.outcome.metrics, null);
+  assert.equal(unavailableIsolationResult.isolation.clean, false);
+  assert.ok(
+    unavailableIsolationResult.isolation.violations.some((violation) => violation.startsWith('git status unavailable')),
+    'the result records the unavailable isolation probe',
+  );
+
+  // ── integration: a pre-existing directory with unknown birth time is kept ──
+  const unknownBirthLabel = 'preexisting-empty-dir';
+  const unknownBirthDir = path.join(quarantineRepo, unknownBirthLabel);
+  fs.mkdirSync(unknownBirthDir, { recursive: true });
+  const zeroBirthPreload = path.join(rootTmp, 'zero-birthtime-preload.cjs');
+  fs.writeFileSync(zeroBirthPreload, [
+    "'use strict';",
+    "const fs = require('node:fs');",
+    "const path = require('node:path');",
+    "const target = path.resolve(process.env.ZERO_BIRTHTIME_DIR || '');",
+    "const realLstatSync = fs.lstatSync.bind(fs);",
+    "fs.lstatSync = (candidate, ...rest) => {",
+    "  const stat = realLstatSync(candidate, ...rest);",
+    "  if (target && path.resolve(String(candidate)) === target) stat.birthtimeMs = 0;",
+    "  return stat;",
+    "};",
+  ].join('\n'));
+  const unknownBirthLeg = path.join(rootTmp, 'unknown-birthtime-leg.cjs');
+  fs.writeFileSync(unknownBirthLeg, [
+    "'use strict';",
+    "const fs = require('node:fs');",
+    "const path = require('node:path');",
+    "fs.writeFileSync(path.join(process.cwd(), '" + unknownBirthLabel + "', 'new.txt'), 'new\\n');",
+    "process.stdout.write('BENCH-SMOKE-MARKER\\n');",
+    "process.stdout.write('{\"tool\":\"task\",\"subagent_type\":\"deep-research\"}\\n');",
+  ].join('\n'));
+  const unknownBirthContract = {
+    ...loadSmokeContract(),
+    id: 'SMOKE-ISOLATION-UNKNOWN-BIRTHTIME',
+    schema_version: 2,
+    fixture: reviewFixtureDir,
+    outcome: { key_id: reviewKey.key_id, family: 'review' },
+    prompt: 'Review ' + reviewFixtureDir + ' :auto --spec-folder=' + reviewFixtureDir,
+  };
+  const unknownBirthScenarioPath = writeScenario(rootTmp, unknownBirthContract);
+  const unknownBirthOut = path.join(rootTmp, 'out-isolation-unknown-birthtime');
+  const unknownBirthRun = runBench(
+    ['--scenario', unknownBirthScenarioPath, '--leg', 'smoke', '--out-dir', unknownBirthOut, '--repo-root', quarantineRepo, '--watchdog-ms', '60000'],
+    {
+      BEHAVIOR_BENCH_SPAWN_JSON: JSON.stringify([process.execPath, unknownBirthLeg]),
+      ZERO_BIRTHTIME_DIR: unknownBirthDir,
+      NODE_OPTIONS: [process.env.NODE_OPTIONS, '--require ' + zeroBirthPreload].filter(Boolean).join(' '),
+    },
+  );
+  assert.equal(unknownBirthRun.status, 0, 'the unknown-birthtime isolation run must still write its result; stderr: ' + unknownBirthRun.stderr);
+  const unknownBirthResult = JSON.parse(
+    fs.readFileSync(
+      path.join(unknownBirthOut, unknownBirthContract.id + '-smoke.result.json'),
+      'utf8',
+    ),
+  );
+  assert.equal(unknownBirthResult.outcome.status, 'void');
+  assert.equal(unknownBirthResult.outcome.reason, 'isolation_violation');
+  assert.equal(
+    fs.existsSync(unknownBirthDir),
+    true,
+    'a pre-existing empty directory with unknown birth time is kept after quarantining a child-created file',
+  );
+  assert.equal(
+    fs.existsSync(path.join(unknownBirthDir, 'new.txt')),
+    false,
+    'the child-created file inside the kept directory is still quarantined',
+  );
 
   // ── integration: vault crash safety and startup recovery ─────────────────
   // A keyed run stages the sealed tree out of the checkout, so a handled
   // signal must restore it and remove the vault, an abrupt kill must leave a
-  // recoverable marker, and a missing tree with no marker must refuse.
+  // recoverable marker, and a missing tree with no marker must refuse. The
+  // recovery cases run against a disposable checkout copy so they never stage
+  // the shared key tree or touch its git index.
   const vaultRoot = path.join(rootTmp, 'vault-recovery');
-  const vaultFixtureDir = path.join(vaultRoot, 'fixture');
+  fs.mkdirSync(vaultRoot, { recursive: true });
+  const vaultRootReal = fs.realpathSync(vaultRoot);
+  const vaultFixtureDir = path.join(vaultRootReal, 'fixture');
+  const vaultCheckout = path.join(vaultRootReal, 'checkout');
   fs.mkdirSync(vaultFixtureDir, { recursive: true });
-  const vaultKeyTree = path.join(__dirname, '..', 'outcome-keys');
-  const vaultKeyTreeRelative = path.relative(process.cwd(), vaultKeyTree).split(path.sep).join('/');
-  const trackedVaultKeyFilesResult = gitRead(['ls-files', '--', vaultKeyTreeRelative]);
+  fs.mkdirSync(vaultCheckout, { recursive: true });
+  const vaultRunner = path.join(vaultCheckout, 'behavior-bench-run.cjs');
+  fs.copyFileSync(RUNNER, vaultRunner);
+  fs.copyFileSync(
+    path.join(__dirname, '..', 'outcome-score.cjs'),
+    path.join(vaultCheckout, 'outcome-score.cjs'),
+  );
+  const vaultKeyTree = path.join(vaultCheckout, 'outcome-keys');
+  fs.cpSync(path.join(__dirname, '..', 'outcome-keys'), vaultKeyTree, { recursive: true });
+  const checkoutGitEnv = { ...process.env, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: os.devNull };
+  const checkoutGitInit = spawnSync('git', ['init', '-q'], {
+    cwd: vaultCheckout,
+    env: checkoutGitEnv,
+    encoding: 'utf8',
+  });
+  assert.equal(
+    checkoutGitInit.status,
+    0,
+    'the disposable checkout initializes git; stderr: ' + checkoutGitInit.stderr,
+  );
+  const checkoutGitAdd = spawnSync('git', ['add', '-A'], {
+    cwd: vaultCheckout,
+    env: checkoutGitEnv,
+    encoding: 'utf8',
+  });
+  assert.equal(
+    checkoutGitAdd.status,
+    0,
+    'the disposable checkout tracks its key tree copy; stderr: ' + checkoutGitAdd.stderr,
+  );
+  const checkoutGitCommit = spawnSync('git', [
+    '-c', 'commit.gpgsign=false',
+    '-c', 'user.name=Bench',
+    '-c', 'user.email=bench@example.invalid',
+    'commit', '-qm', 'init',
+  ], { cwd: vaultCheckout, env: checkoutGitEnv, encoding: 'utf8' });
+  assert.equal(
+    checkoutGitCommit.status,
+    0,
+    'the disposable checkout commits its key tree copy; stderr: ' + checkoutGitCommit.stderr,
+  );
+  const vaultKeyTreeRelative = 'outcome-keys';
+  const vaultReviewKey = path.join(vaultKeyTree, 'ofx-review-001', 'key.json');
+  const vaultBench = require(vaultRunner);
+  const trackedVaultKeyFilesResult = gitRead(['ls-files', '--', vaultKeyTreeRelative], vaultCheckout);
   assert.equal(
     trackedVaultKeyFilesResult.status,
     0,
-    'git ls-files resolves the committed key tree; stderr: ' + trackedVaultKeyFilesResult.stderr,
+    'git ls-files resolves the disposable key tree; stderr: ' + trackedVaultKeyFilesResult.stderr,
   );
   const trackedVaultKeyFiles = trackedVaultKeyFilesResult.stdout
     .split(/\r?\n/)
     .filter((line) => line.length > 0);
-  assert.ok(trackedVaultKeyFiles.length > 0, 'the committed key tree is tracked in git');
+  assert.ok(trackedVaultKeyFiles.length > 0, 'the disposable key tree is tracked in git');
   assert.deepEqual(
-    outcomeKeyGitState(vaultKeyTreeRelative).skipWorktreeLines,
+    outcomeKeyGitState(vaultKeyTreeRelative, vaultCheckout).skipWorktreeLines,
     [],
     'no outcome-key file carries a skip-worktree flag before the staged run',
   );
@@ -3386,11 +4181,11 @@ async function main() {
     const probePath = path.join(vaultRoot, label + '-probe.json');
     const releasePath = path.join(vaultRoot, label + '-release');
     const child = spawn(process.execPath, [
-      RUNNER,
+      vaultRunner,
       '--scenario', vaultScenarioPath,
       '--leg', 'smoke',
       '--out-dir', path.join(vaultRoot, label + '-out'),
-      '--repo-root', process.cwd(),
+      '--repo-root', vaultCheckout,
       '--watchdog-ms', '60000',
     ], {
       env: {
@@ -3415,7 +4210,7 @@ async function main() {
         assert.equal(probe.treePresent, false, signal + ': the in-tree key tree is staged before spawn');
         assert.equal(probe.vaultDirs.length, 1, signal + ': the vault holds the staged tree while the run is paused');
         const vaultDir = probe.vaultDirs[0];
-        const stagedState = outcomeKeyGitState(vaultKeyTreeRelative);
+        const stagedState = outcomeKeyGitState(vaultKeyTreeRelative, vaultCheckout);
         assert.equal(
           stagedState.outcomeKeyStatusLines.length,
           0,
@@ -3434,7 +4229,7 @@ async function main() {
         const exit = await waitForChildExit(pausedRun.child);
         assert.equal(exit.code, expectedCode, signal + ' exits ' + expectedCode + '; stderr: ' + pausedRun.stderrText());
         assert.equal(
-          fs.existsSync(REVIEW_KEY),
+          fs.existsSync(vaultReviewKey),
           true,
           signal === 'SIGTERM'
             ? 'mid-flight SIGTERM restores the key tree and removes the vault'
@@ -3442,7 +4237,7 @@ async function main() {
         );
         assert.equal(fs.existsSync(vaultDir), false, signal + ': the vault is removed after restore');
         assert.deepEqual(
-          outcomeKeyGitState(vaultKeyTreeRelative).skipWorktreeLines,
+          outcomeKeyGitState(vaultKeyTreeRelative, vaultCheckout).skipWorktreeLines,
           [],
           signal + ': restore clears the skip-worktree flag under outcome-keys',
         );
@@ -3479,11 +4274,11 @@ async function main() {
       '}, 10);',
     ].join('\n'));
     const signalChildRunner = spawn(process.execPath, [
-      RUNNER,
+      vaultRunner,
       '--scenario', vaultScenarioPath,
       '--leg', 'smoke',
       '--out-dir', path.join(vaultRoot, 'signal-child-out'),
-      '--repo-root', process.cwd(),
+      '--repo-root', vaultCheckout,
       '--watchdog-ms', '60000',
     ], {
       env: {
@@ -3539,7 +4334,7 @@ async function main() {
       const probe = await waitForJsonFile(crashedRun.probePath);
       assert.equal(probe.treePresent, false, 'SIGKILL: the in-tree key tree is staged before spawn');
       assert.equal(probe.vaultDirs.length, 1, 'SIGKILL: the vault holds the staged tree while the run is paused');
-      const stagedState = outcomeKeyGitState(vaultKeyTreeRelative);
+      const stagedState = outcomeKeyGitState(vaultKeyTreeRelative, vaultCheckout);
       assert.equal(
         stagedState.outcomeKeyStatusLines.length,
         0,
@@ -3565,7 +4360,7 @@ async function main() {
         }
       }
     }
-    assert.equal(fs.existsSync(REVIEW_KEY), false, 'the abrupt kill leaves the in-tree key tree missing');
+    assert.equal(fs.existsSync(vaultReviewKey), false, 'the abrupt kill leaves the in-tree key tree missing');
     const crashedMarkerPath = path.join(crashedVault, 'vault-marker.json');
     assert.equal(fs.existsSync(crashedMarkerPath), true, 'the abrupt kill leaves the vault marker behind');
     const crashedMarker = JSON.parse(fs.readFileSync(crashedMarkerPath, 'utf8'));
@@ -3580,7 +4375,7 @@ async function main() {
       true,
       'the crashed run keeps the staged key tree inside the vault',
     );
-    const crashedGitState = outcomeKeyGitState(vaultKeyTreeRelative);
+    const crashedGitState = outcomeKeyGitState(vaultKeyTreeRelative, vaultCheckout);
     assert.equal(
       crashedGitState.outcomeKeyStatusLines.length,
       0,
@@ -3592,22 +4387,22 @@ async function main() {
       'the abrupt kill leaves the skip-worktree flags set',
     );
 
-    const restartRun = runBench([], {});
+    const restartRun = runBench([], {}, vaultRunner);
     assert.equal(restartRun.status, 2, 'the next invocation after recovery still requires its arguments; stderr: ' + restartRun.stderr);
     assert.match(restartRun.stderr, /--scenario, --leg and --out-dir are required/);
     assert.equal(
-      fs.existsSync(REVIEW_KEY),
+      fs.existsSync(vaultReviewKey),
       true,
       'crashed run self-heals the key tree on startup: ' + restartRun.stderr,
     );
     assert.equal(fs.existsSync(crashedVault), false, 'startup self-heal clears the crashed vault');
     assert.deepEqual(
-      outcomeKeyGitState(vaultKeyTreeRelative).skipWorktreeLines,
+      outcomeKeyGitState(vaultKeyTreeRelative, vaultCheckout).skipWorktreeLines,
       [],
       'startup self-heal clears the skip-worktree flag after a simulated crash',
     );
     assert.equal(
-      outcomeKeyGitState(vaultKeyTreeRelative).outcomeKeyStatusLines.length,
+      outcomeKeyGitState(vaultKeyTreeRelative, vaultCheckout).outcomeKeyStatusLines.length,
       0,
       'startup self-heal leaves git status --porcelain without an outcome-keys line',
     );
@@ -3621,7 +4416,7 @@ async function main() {
     fs.renameSync(missingKeyPath, partialBackup);
     try {
       assert.throws(
-        () => bench.recoverOutcomeKeyTree(),
+        () => vaultBench.recoverOutcomeKeyTree(),
         (error) => /incomplete or differs from vault/.test(error.message)
           && /keeping the vault and marker/.test(error.message),
         'recovery refuses a partial in-tree tree and keeps the vault and marker',
@@ -3643,7 +4438,7 @@ async function main() {
       );
       fs.renameSync(partialBackup, missingKeyPath);
       assert.equal(
-        bench.recoverOutcomeKeyTree(),
+        vaultBench.recoverOutcomeKeyTree(),
         false,
         'recovery with a matching existing tree returns false',
       );
@@ -3661,7 +4456,7 @@ async function main() {
 
     // A partial copy after staging keeps the vault and marker until restore can
     // rebuild the complete tree from it.
-    const stage = bench.stageOutcomeKeyTree();
+    const stage = vaultBench.stageOutcomeKeyTree();
     const stagedVaultDir = path.dirname(stage.root);
     try {
       fs.mkdirSync(path.join(vaultKeyTree, 'ofx-review-001'), { recursive: true });
@@ -3722,7 +4517,7 @@ async function main() {
     try {
       process.env.PATH = fakeGitBin + path.delimiter + previousPath;
       assert.throws(
-        () => bench.recoverOutcomeKeyTree(),
+        () => vaultBench.recoverOutcomeKeyTree(),
         (error) => /skip-worktree/.test(error.message)
           && /keeping the vault and marker/.test(error.message),
         'a failed skip-worktree clear keeps the vault and marker with a clear error',
@@ -3741,7 +4536,7 @@ async function main() {
       'failed flag clear keeps the complete vault',
     );
     try {
-      bench.recoverOutcomeKeyTree();
+      vaultBench.recoverOutcomeKeyTree();
       assert.equal(
         fs.existsSync(flagVault),
         false,
@@ -3752,12 +4547,12 @@ async function main() {
       fs.rmSync(fakeGitBin, { recursive: true, force: true });
     }
 
-    bench.recoverOutcomeKeyTree();
+    vaultBench.recoverOutcomeKeyTree();
     const keyTreeBackup = path.join(rootTmp, 'outcome-keys-backup');
     fs.renameSync(vaultKeyTree, keyTreeBackup);
     let refusalRun;
     try {
-      refusalRun = runBench([], {});
+      refusalRun = runBench([], {}, vaultRunner);
     } finally {
       if (!fs.existsSync(vaultKeyTree) && fs.existsSync(keyTreeBackup)) {
         fs.renameSync(keyTreeBackup, vaultKeyTree);
@@ -3773,7 +4568,7 @@ async function main() {
   } finally {
     if (!fs.existsSync(vaultKeyTree)) {
       try {
-        bench.recoverOutcomeKeyTree();
+        vaultBench.recoverOutcomeKeyTree();
       } catch {
         // Leave the original failure visible if no vault remains to recover from.
       }

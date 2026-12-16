@@ -1,0 +1,111 @@
+TASK: append six tests to the END of ONE file: .opencode/plugins/tests/session-handover.test.cjs
+Do not read any other file. Do not change any existing line. Append the text below exactly, after the last line of the file, with one blank line before it. The helpers it uses (setupEnv, stubSpawn, loadPlugin, transform, assistantEvent, nudge, assert, test) already exist in the file.
+
+TEXT TO APPEND:
+
+// The bridge hands the transform a reader for the newest stored step usage, since the step's
+// usage event can reach the plugin after the next request is already being built.
+function transformWithUsage(hooks, sessionID, messageId, input) {
+  const output = { system: [] };
+  const hookInput = {
+    sessionID,
+    model: { limit: { context: 200000 } },
+    readLatestUsage: async () => (messageId === null ? null : { messageId, tokens: { input } }),
+  };
+  return Promise.resolve(
+    hooks['experimental.chat.system.transform'](hookInput, output),
+  ).then(() => output.system);
+}
+
+async function startStoredUsagePlugin(t, windowTokens) {
+  setupEnv(t);
+  process.env.SKILLED_LOOP_ID = 'opencode-nudge-loop-0001';
+  stubSpawn(t);
+  process.env.SESSION_HANDOVER_WINDOW_TOKENS = windowTokens;
+  return loadPlugin({ directory: '/workspace/opencode' });
+}
+
+test('stored usage read at transform time nudges the request before the step usage event arrives', async (t) => {
+  const hooks = await startStoredUsagePlugin(t, '100');
+  const sessionID = 'ses-same-request-0001';
+
+  const output = await transformWithUsage(hooks, sessionID, 'assistant-step-1', 90);
+
+  assert.equal(output.length, 1);
+  assert.match(output[0], /90% full/);
+  assert.equal(nudge.readState(sessionID, process.env), 1);
+});
+
+test('the usage event for a step the transform already read adds no second nudge', async (t) => {
+  const hooks = await startStoredUsagePlugin(t, '100');
+  const sessionID = 'ses-same-request-0002';
+
+  const first = await transformWithUsage(hooks, sessionID, 'assistant-step-1', 90);
+  await hooks.event(assistantEvent(sessionID, 'assistant-step-1', 95));
+  const second = await transform(hooks, sessionID);
+
+  assert.equal(first.length, 1);
+  assert.deepEqual(second, first);
+  assert.equal(nudge.readState(sessionID, process.env), 1);
+});
+
+test('stored usage for a step the usage event already recorded adds no second nudge', async (t) => {
+  const hooks = await startStoredUsagePlugin(t, '100');
+  const sessionID = 'ses-same-request-0003';
+
+  await hooks.event(assistantEvent(sessionID, 'assistant-step-1', 90));
+  const first = await transformWithUsage(hooks, sessionID, 'assistant-step-1', 95);
+  const second = await transform(hooks, sessionID);
+
+  assert.equal(first.length, 1);
+  assert.match(first[0], /90% full/);
+  assert.deepEqual(second, first);
+  assert.equal(nudge.readState(sessionID, process.env), 1);
+});
+
+test('a restarted plugin with no session state repeats its persisted nudge from stored usage', async (t) => {
+  setupEnv(t);
+  process.env.SKILLED_LOOP_ID = 'opencode-nudge-loop-0001';
+  stubSpawn(t);
+  process.env.SESSION_HANDOVER_WINDOW_TOKENS = '100';
+  const sessionID = 'ses-same-request-0004';
+  nudge.writeState(sessionID, 1, process.env);
+  const hooks = await loadPlugin({ directory: '/workspace/opencode' });
+
+  const output = await transformWithUsage(hooks, sessionID, 'assistant-after-restart', 80);
+
+  assert.equal(output.length, 1);
+  assert.match(output[0], /80% full/);
+  assert.equal(nudge.readState(sessionID, process.env), 1);
+});
+
+test('after compaction stored usage brings the first-level nudge back', async (t) => {
+  const hooks = await startStoredUsagePlugin(t, '200');
+  const sessionID = 'ses-same-request-0005';
+
+  const active = await transformWithUsage(hooks, sessionID, 'assistant-before-compaction', 170);
+  assert.match(active[0], /85% full/);
+
+  await hooks.event({ event: {
+    type: 'session.compacted',
+    properties: { sessionID },
+  } });
+  const output = await transformWithUsage(hooks, sessionID, 'assistant-after-compaction', 162);
+
+  assert.equal(output.length, 1);
+  assert.match(output[0], /81% full/);
+});
+
+test('a stored usage read that finds nothing adds nothing for an unseen session', async (t) => {
+  const hooks = await startStoredUsagePlugin(t, '100');
+  const sessionID = 'ses-same-request-0006';
+
+  const output = await transformWithUsage(hooks, sessionID, null, 0);
+
+  assert.deepEqual(output, []);
+  assert.equal(nudge.readState(sessionID, process.env), 0);
+});
+
+VERIFY: run this from the repository root and report its last lines and exit status:
+  node --test .opencode/plugins/tests/session-handover.test.cjs 2>&1 | tail -8
+Expected: "pass 82" and "fail 0". If a new test fails, report its error text verbatim and do NOT edit .opencode/plugins/session-handover.js.

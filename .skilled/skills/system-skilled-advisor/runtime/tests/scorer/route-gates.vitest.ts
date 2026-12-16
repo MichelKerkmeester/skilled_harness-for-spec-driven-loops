@@ -265,6 +265,19 @@ describe('read-only prompt that carries a skill intent signal', () => {
       true,
     )).toBe(false);
   });
+
+  it('lets any skill answer a list or show prompt on its own three-word signal without an id-noun match', () => {
+    const generic: SkillProjection = {
+      ...skill('fixture-widget-hub'),
+      intentSignals: ['golden replay transcript', 'task list'],
+    };
+    expect(readOnlyRouteAllowed('show the golden replay transcript for the latest run', generic)).toBe(true);
+    expect(readOnlyRouteAllowed('list the golden replay transcript', generic)).toBe(true);
+    expect(readOnlyRouteAllowed('show the golden replay transcripts', generic)).toBe(false);
+    expect(readOnlyRouteAllowed('explain the golden replay transcript', generic)).toBe(false);
+    expect(readOnlyRouteAllowed('show the task list for this sprint', generic)).toBe(false);
+    expect(readOnlyRouteAllowed('list the golden replay transcript', generic, true)).toBe(false);
+  });
 });
 
 describe('declared phrase written around a name', () => {

@@ -376,6 +376,7 @@ const NUDGE_CASES = [
     setup: ({ env }) => { delete env.SKILLED_LOOP_ID; },
     check: (text, runtime) => {
       assert.ok(text.includes(` keep --handoff `), text);
+      assert.ok(text.includes('Then run this exact command, unchanged:'), text);
       assert.ok(text.includes(`--runtime '${runtime}'`), text);
       assert.equal(text.includes(' prepare --handoff'), false, text);
     },
