@@ -8,9 +8,9 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/009-bot-readiness-report"
-    last_updated_at: "2026-12-16T15:45:00Z"
+    last_updated_at: "2026-12-16T16:15:00Z"
     last_updated_by: "deepseek-v4.1-flash"
-    recent_action: "Built and verified the phase; every acceptance criterion is Met"
+    recent_action: "Fixed review round 1 findings F-001 through F-009 and re-verified the phase"
     next_safe_action: "Commit the phase; the coordinator runs the merge gate"
     blockers: []
     key_files:
@@ -51,7 +51,13 @@ _memory:
 
 ### Phase 9: bot-readiness-report
 
-The new runtime module `lib/readiness.ts` exposes `botReadiness` and `formatReadiness`. For every `bots/<id>/BOT.md` it reports `definition` when the file does not parse, `secret` when a declared secret is absent from the vault index or lives in an unreadable keychain row, `approval` when `checkApproval` refuses an unattended definition, `executor-login` when the recorded `bots setup` proof does not name the bot's executor kind, `channel` when a delivery target has no channel config, an unlinked SMS number or an unready reply path, `schedule` when an enabled cron bot has no install, needs a reinstall or is held, and `host` once when a host check row is unsettled. Each adapter calls the existing check rather than repeating its rule.
+The new runtime module `lib/readiness.ts` exposes `botReadiness` and `formatReadiness`. For every `bots/<id>/BOT.md` it reports `definition` when the file does not parse, its `id` disagrees with its folder, or its folder or the `bots/` root cannot be read, `secret` when a declared secret is absent from the vault index or lives in an unreadable keychain row, `approval` when `checkApproval` refuses the definition (every bot is checked, including manual-trigger bots a queued request can target), `executor-login` when the recorded `bots setup` proof does not name the bot's executor kind, `channel` when a delivery target has no channel config, an unlinked SMS number, an empty conversation address, an unreadable links file or an unready reply path, `schedule` when an enabled cron bot has no install, needs a reinstall, is held or its install check cannot read, and `host` once when a host check row is unsettled. Each adapter calls the existing check rather than repeating its rule.
+
+The reply-path check is metadata-only: it reads the links file, channel config and whether the reply topic and answer-key names appear in the vault index, and never resolves a secret value or runs a keychain program. The install check runs lazily for enabled cron bots only and is guarded so an unreadable installs or agents folder becomes a typed `schedule-check-unreadable` gap instead of throwing. Plain output branches on each bot's `ready` field, so an open host gap prints `host-blocked` rather than `ready`.
+
+### Review Round 1 Fixes
+
+Round 1 review findings F-001 through F-009 were fixed with failing-then-passing regression tests. F-001 checks approval for manual-trigger bots; F-002 reports a folder/id mismatch as a `definition` gap; F-003 replaces value resolution in the ntfy reply-path check with vault-index name presence; F-004 names `channel-links-invalid` for unreadable links; F-005 turns an unreadable `bots/` root or bot folder into a typed `definition` gap and non-zero exit; F-006 guards the lazy install check and emits `schedule-check-unreadable`; F-007 reports `channel-conversation-missing` for an empty address; F-008 prints `host-blocked` in plain output; F-009 updates the doctor assets to label bots from their `ready` field and documents the host-blocked state.
 
 `bots status --ready` prints one line per ready bot or gap, `--json` prints `{version: 1, host, bots}` and `--bot <id>` limits the report. The exit is 0 when every reported bot is ready and no host gap is open, else 1; unknown bots and incompatible options are usage refusals at exit 2. The `/doctor:bots` workflows gained a fourth read-only readiness leg and the presentation contract shows its block without changing STATUS. The guide documents the option with one example per gap kind.
 
@@ -66,6 +72,7 @@ The new runtime module `lib/readiness.ts` exposes `botReadiness` and `formatRead
 | `.skilled/skills/system-skilled-bots/runtime/tests/readiness.vitest.ts` | Created | Gap cases, edge cases, CLI cases, no-leak and no-write snapshot cases |
 | `.skilled/skills/system-skilled-bots/runtime/tests/setup-steps.vitest.ts` | Modified | Round-trip case for `provenKinds` |
 | `.skilled/skills/system-skilled-bots/runtime/tests/fixtures/golden/cli-plain-output.txt` | Modified | The `--help all` status usage line gains `--ready` and `--bot` |
+| `.skilled/skills/system-skilled-bots/runtime/tests/command-assets.vitest.ts` | Modified | Readiness asset regression case checks bots are labelled from their `ready` field |
 | `.skilled/commands/doctor/assets/doctor-bots-auto.yaml` | Modified | Adds the readiness command leg and its output summary |
 | `.skilled/commands/doctor/assets/doctor-bots-confirm.yaml` | Modified | Adds the same readiness leg after the listener leg |
 | `.skilled/commands/doctor/assets/doctor-bots-presentation.txt` | Modified | Readiness Check block and wording |
@@ -82,6 +89,8 @@ The new runtime module `lib/readiness.ts` exposes `botReadiness` and `formatRead
 The four targeted baseline files were run before any edit with a throwaway `HOME` and `SKILLED_BOTS_STATE_ROOT` under `$TMPDIR`: `Tests 110 passed (110)`, 0 failed, exit 0. The new `tests/readiness.vitest.ts` was written next; its first run failed with `Cannot find module '../lib/readiness.js'`, then the `provenKinds` case failed with `provenKinds is not a function` before that export was added.
 
 The implementation followed in small steps: the delivery export, `provenKinds`, `readiness.ts` (definition and secret adapters, then approval and executor login, then channel and schedule, then host and formatter), the CLI option and branch, the golden update, then the doctor assets and guide. Tests were kept on fakes only: a file-backed fake vault, temp checkouts and state roots, fake host probes, a spy prober and a launchctl intercept. The final verification ran the five targeted suites at `Tests 124 passed (124)`, 0 failed, exit 0, and `npm run typecheck` exited 0.
+
+For review round 1, the regression tests for F-001 through F-009 were written first and the combined readiness and command-assets run failed with `Tests 9 failed | 21 passed (30)`, exit 1, one failure per finding. After the fixes, the eight named files printed `Test Files 8 passed (8)`, `Tests 166 passed (166)`, 0 failed, exit 0, with `HOME` and `SKILLED_BOTS_STATE_ROOT` pointed at a throwaway folder under `$TMPDIR` that was removed afterward, and `npm run typecheck` exited 0.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -93,6 +102,10 @@ The implementation followed in small steps: the delivery export, `provenKinds`, 
 |----------|-----|
 | Reuse the existing checks and never copy their rules | A readiness report that repeats a rule would drift from what a run actually refuses; every gap adapter calls the same function the runtime already uses |
 | Read the vault index only | A readiness report must never read or print a secret value, so the secret leg checks only the stored name, backend and keychain program |
+| Check reply-path secret references by index row presence | Resolving the ntfy reply topic or answer key would read a value and could call the keychain, so readiness checks only whether both names exist in the vault index |
+| Check approval for every bot | A queued request can target a manual-trigger bot, so omitting its approval check would report ready while a queued run refuses it |
+| Turn unreadable sources into typed gaps | An unreadable bots root, bot folder, links file, installs folder or agents folder must appear as a named gap with exit 1, never vanish or throw out of the report |
+| Display bots from their `ready` field | A host gap makes every bot unready, so plain output and the doctor assets must never label a bot with no own gap as ready while the host has an open gap |
 | Treat host gaps as a report-level list | A host problem breaks every unattended run on that host, so one unsettled row makes every bot unready without repeating the gap per bot |
 | Keep `--ready` in a separate JSON document | The terminal screen reads the existing `status --json` payload, so the new report does not change that contract |
 | Read only and report the fix | The report names the command that closes each gap and never runs setup, enable, link, install or any probe |
@@ -105,14 +118,12 @@ The implementation followed in small steps: the delivery export, `provenKinds`, 
 
 | Check | Result |
 |-------|--------|
-| `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run --no-coverage tests/readiness.vitest.ts tests/cli-golden-output.vitest.ts tests/delivery.vitest.ts tests/setup-steps.vitest.ts tests/status.vitest.ts)` | `Test Files 5 passed (5)`, `Tests 124 passed (124)`, 0 failed, exit 0 (baseline 110 passed) |
-| Readiness cases, one filter per requirement | `secret gap`, `approval gap`, `executor-login gap`, `channel gap`, `schedule gap`, `host leg`, `no leak and no write`, `definition gap` each printed 1 passed and 12 skipped (13), exit 0; `cli` printed 4 passed and 9 skipped (13), exit 0 |
-| `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/status.vitest.ts tests/cli-golden-output.vitest.ts tests/readiness.vitest.ts -t "status unchanged")` | 1 passed and 67 skipped (68), 0 failed, exit 0 |
-| `npm --prefix .skilled/skills/system-skilled-bots/runtime run typecheck` (run from the runtime folder as `npm run typecheck`) | exit 0, no diagnostic |
-| `BOTS_GOLDEN_UPDATE=1 npx vitest run --no-coverage tests/cli-golden-output.vitest.ts` and `git diff` on the golden | 1 passed, exit 0; diff shows only the `status` usage line changed |
-| `rg -n 'status --ready' .skilled/commands/doctor/assets/doctor-bots-auto.yaml .skilled/commands/doctor/assets/doctor-bots-confirm.yaml` | one line per file (`:45` and `:56`), exit 0 |
-| Coordinator check, wider set | Eight files (the five above plus `command-assets`, `cli-setup`, `hub-routing`) first failed 1: `command-assets` found `status --ready` and `--bot` declared by no `/bots:status` step. The readiness report is routed by `/doctor:bots`, so two waivers in `tests/command-assets.vitest.ts` record that, outside the listed files; `command-assets` then 10 passed (10). Typecheck exit 0 |
-| No-leak and no-write snapshot | The stored fake value appears in no direct, plain or JSON output; state-root file list, sizes and mtimes are equal before and after |
+| `(cd .skilled/skills/system-skilled-bots/runtime && HOME=$TMP/home SKILLED_BOTS_STATE_ROOT=$TMP/state npx vitest run --no-coverage tests/readiness.vitest.ts tests/cli-golden-output.vitest.ts tests/delivery.vitest.ts tests/setup-steps.vitest.ts tests/status.vitest.ts tests/command-assets.vitest.ts tests/cli-setup.vitest.ts tests/hub-routing.vitest.ts)` | Round 1 final: `Test Files 8 passed (8)`, `Tests 166 passed (166)`, 0 failed, exit 0 |
+| `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run --no-coverage tests/readiness.vitest.ts tests/command-assets.vitest.ts)` before fixes | `Test Files 2 failed (2)`, `Tests 9 failed | 21 passed (30)`, exit 1, one failure per F-001 through F-009 |
+| Readiness filter cases | `secret gap`, `approval gap`, `executor-login gap`, `host leg`, `no leak and no write` each 1 passed and 18 skipped (19); `channel gap` 4 passed and 15 skipped (19); `schedule gap` 2 passed and 17 skipped (19); `definition gap` 3 passed and 16 skipped (19); `cli` 4 passed and 15 skipped (19); review-specific filters `id disagrees`, `reads no value`, `unreadable links file`, `empty channel address`, `unreadable bots root`, `unreadable installs or agents` each 1 passed and 18 skipped (19), all exit 0 |
+| `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run --no-coverage tests/command-assets.vitest.ts -t "labels bots from their ready field")` | 1 passed and 10 skipped (11), 0 failed, exit 0 |
+| `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/status.vitest.ts tests/cli-golden-output.vitest.ts tests/readiness.vitest.ts -t "status unchanged")` | 1 passed and 73 skipped (74), 0 failed, exit 0 |
+| `(cd .skilled/skills/system-skilled-bots/runtime && npm run typecheck)` | exit 0, no diagnostic |
 | `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/009-bot-readiness-report --strict` | Exit 0; `Summary: Errors: 0  Warnings: 0`, `RESULT: PASSED` |
 <!-- /ANCHOR:verification -->
 
@@ -124,6 +135,7 @@ The implementation followed in small steps: the delivery export, `provenKinds`, 
 1. **The executor login leg reads recorded proof only.** It does not send a live model round trip, because that would spend an executor call; until `bots setup` records a proof naming the kind, a non-native bot reads `login-unproven`.
 2. **The GitHub App and `postcheck` probes are out of scope.** The report leaves those to the existing checker and a later child, as the specification scopes them out.
 3. **The host leg applies the host group as merged at this branch.** On hosts without that group the report's host list is empty; the group's own probe failures surface on Linux where the setup walk enables it.
+4. **The reply-path check is metadata-only.** It verifies that the reply topic and answer-key names exist in the vault index and that a link exists, but it does not read the values, so a short answer key or a topic value that does not match the link key is not detected by readiness.
 <!-- /ANCHOR:limitations -->
 
 ---

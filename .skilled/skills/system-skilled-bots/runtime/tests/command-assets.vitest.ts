@@ -348,6 +348,26 @@ describe('command assets', () => {
   });
 });
 
+describe('the /doctor:bots readiness leg', () => {
+  const DOCTOR = join(ROOT, '.skilled', 'commands', 'doctor', 'assets');
+  const DOCTOR_WORKFLOWS = ['doctor-bots-auto.yaml', 'doctor-bots-confirm.yaml'];
+
+  it('labels bots from their ready field, so an open host gap never shows a bot as ready', () => {
+    for (const name of DOCTOR_WORKFLOWS) {
+      const text = readFileSync(join(DOCTOR, name), 'utf8');
+      expect(text, name).not.toContain('show each bot with no gap as ready');
+      expect(text, name).toContain('ready: true');
+      expect(text, name).toContain('ready: false');
+    }
+    const presentation = readFileSync(join(DOCTOR, 'doctor-bots-presentation.txt'), 'utf8');
+    expect(presentation).not.toContain('show each bot with no gap as ready');
+    expect(presentation).toContain('host-blocked');
+    const router = readFileSync(join(ROOT, '.skilled', 'commands', 'doctor', 'bots.md'), 'utf8');
+    expect(router).not.toContain('showing each bot with no gap as ready');
+    expect(router).toContain('ready: false');
+  });
+});
+
 describe('the /doctor:bots listener leg', () => {
   const DOCTOR = join(ROOT, '.skilled', 'commands', 'doctor', 'assets');
   const DOCTOR_WORKFLOWS = ['doctor-bots-auto.yaml', 'doctor-bots-confirm.yaml'];

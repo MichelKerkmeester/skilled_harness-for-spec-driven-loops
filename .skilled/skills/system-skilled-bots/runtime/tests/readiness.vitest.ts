@@ -8,7 +8,7 @@
 // message, host or schedule.
 
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -258,7 +258,7 @@ describe('botReadiness', () => {
     expect(readinessExit(unreadableReport)).toBe(1);
   });
 
-  it('approval gap: reports unapproved then drifted against BOT.md and skips manual bots', async () => {
+  it('approval gap: reports unapproved then drifted against BOT.md, including manual bots', async () => {
     const unapproved = makeWorld();
     putBot(unapproved, 'cronbot', { trigger: 'trigger: {kind: cron, expression: "0 9 * * *"}' });
     const unapprovedReport = await readiness(unapproved);
@@ -280,7 +280,16 @@ describe('botReadiness', () => {
     const manual = makeWorld();
     putBot(manual, 'byhand');
     const manualReport = await readiness(manual);
-    expect(manualReport.bots[0]?.gaps.filter((gap) => gap.kind === 'approval')).toEqual([]);
+    expect(manualReport.bots[0]?.gaps).toContainEqual(expect.objectContaining({
+      kind: 'approval',
+      reason: 'definition-unapproved',
+      fix: 'bots enable byhand',
+    }));
+    expect(manualReport.bots[0]?.ready).toBe(false);
+    approve(manual, 'byhand');
+    const approvedReport = await readiness(manual);
+    expect(approvedReport.bots[0]?.gaps.filter((gap) => gap.kind === 'approval')).toEqual([]);
+    expect(approvedReport.bots[0]?.ready).toBe(true);
   });
 
   it('executor-login gap: proves only recorded kinds, leaves native alone and calls no prober', async () => {
@@ -288,6 +297,7 @@ describe('botReadiness', () => {
     putBot(world, 'codex', { runtime: 'runtime: {kind: cli-codex}' });
     putBot(world, 'claude', { runtime: 'runtime: {kind: cli-claude-code}' });
     putBot(world, 'native', { runtime: 'runtime: {kind: native}' });
+    for (const id of ['codex', 'claude', 'native']) approve(world, id);
     setLoginProof(world, provenDetail(['cli-claude-code']));
     const prober = vi.fn();
     const report = await readiness(world, { loginProbe: prober });
@@ -401,9 +411,11 @@ describe('botReadiness', () => {
   it('host leg: fakes one unsettled host row into a host gap and makes every bot unready, clean rows leave host empty', async () => {
     const world = makeWorld();
     putHostBot(world);
+    approve(world, 'host-bot');
     const clean = await readiness(world, { host: { platform: 'linux', probes: hostProbes() } });
     expect(clean.host).toEqual([]);
     expect(clean.bots[0]).toMatchObject({ botId: 'host-bot', ready: true, gaps: [] });
+    expect(formatReadiness(clean)).toEqual(['host-bot\tready']);
 
     const failed = await readiness(world, {
       host: {
@@ -418,6 +430,9 @@ describe('botReadiness', () => {
     expect(failed.bots[0]?.gaps).toEqual([]);
     expect(failed.bots[0]?.ready).toBe(false);
     expect(readinessExit(failed)).toBe(1);
+    const lines = formatReadiness(failed);
+    expect(lines).toContain("host-bot\thost-blocked\tblocked by host gap host:linger");
+    expect(lines.join('\n')).not.toContain('host-bot\tready');
   });
 
   it('definition gap: one unreadable definition names the doctor and the valid bot still appears', async () => {
@@ -425,6 +440,7 @@ describe('botReadiness', () => {
     mkdirSync(join(world.checkout, 'bots', 'broken'), { recursive: true });
     writeFileSync(join(world.checkout, 'bots', 'broken', 'BOT.md'), 'not a bot definition\n');
     putBot(world, 'good');
+    approve(world, 'good');
     const report = await readiness(world);
     const broken = report.bots.find((bot) => bot.botId === 'broken');
     const good = report.bots.find((bot) => bot.botId === 'good');
@@ -438,6 +454,7 @@ describe('botReadiness', () => {
   it('no leak and no write: a stored fake value appears nowhere and the state root is unchanged', async () => {
     const world = makeWorld();
     putBot(world, 'vaulted', { secrets: 'deploy-key', delivery: 'delivery: {targets: ["telegram:123"]}' });
+    approve(world, 'vaulted');
     storeSecret(world, 'deploy-key', SECRET_VALUE);
     const before = snapshotFolder(world.stateRoot);
 
@@ -495,6 +512,198 @@ describe('botReadiness', () => {
     expect(lines.some((line) => line.startsWith('bot-48\t'))).toBe(true);
     expect(readinessExit(report)).toBe(1);
   });
+
+  it('definition gap: a BOT.md whose id disagrees with its folder reports definition-unreadable only', async () => {
+    const world = makeWorld();
+    const folder = join(world.checkout, 'bots', 'foo');
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(join(folder, 'BOT.md'), '---\nid: bar\ntrigger: {kind: manual}\nruntime: {kind: native}\nisolation: shared\ndelivery: local-only\n---\nReport on the notes folder.\n');
+    putBot(world, 'good');
+    approve(world, 'good');
+    const report = await readiness(world);
+    const mismatch = report.bots.find((bot) => bot.botId === 'foo');
+    const good = report.bots.find((bot) => bot.botId === 'good');
+    expect(mismatch?.ready).toBe(false);
+    expect(mismatch?.gaps).toHaveLength(1);
+    expect(mismatch?.gaps[0]).toMatchObject({ kind: 'definition', reason: 'definition-unreadable', fix: '/doctor:bots' });
+    expect(mismatch?.gaps[0]?.detail).toContain('id-mismatch');
+    expect(mismatch?.gaps[0]?.detail).toContain('bots/foo/BOT.md');
+    expect(good).toMatchObject({ botId: 'good', ready: true, gaps: [] });
+    expect(readinessExit(report)).toBe(1);
+  });
+
+  it('channel gap: a linked ntfy reply path decides from secret index rows and reads no value', async () => {
+    for (const backend of ['file', 'keychain'] as const) {
+      const world = makeWorld();
+      putBot(world, 'phone', { delivery: 'delivery: {targets: ["ntfy:skilled-alerts"]}' });
+      approve(world, 'phone');
+      writeChannelConfig(world.stateRoot, world.identity, { schemaVersion: 1, channels: { ntfy: { secret: 'ntfy', enabled: true } } });
+      const secretsFolder = identityStatePaths(world.stateRoot, world.identity).secrets;
+      const at = '2026-12-01T00:00:00.000Z';
+      // Index rows exist without value files, so any attempt to resolve the values fails.
+      writeFileSync(join(secretsFolder, 'index.json'), JSON.stringify({
+        schemaVersion: 1,
+        entries: {
+          'ntfy-reply': { backend, createdAt: at, updatedAt: at, setBy: null },
+          'ntfy-answer-key': { backend, createdAt: at, updatedAt: at, setBy: null },
+        },
+      }));
+      writeStateFile(linksFile(world.stateRoot, world.identity), {
+        schemaVersion: 1,
+        links: {
+          'ntfy:skilled-alerts': {
+            channel: 'ntfy',
+            chatId: 'skilled-alerts',
+            senderId: 'skilled-alerts',
+            actor: 'ada',
+            linkedAt: at,
+          },
+        },
+        codes: {},
+        lockouts: {},
+      });
+      const report = await readiness(world, { secretOptions: { env: { PATH: '' }, platform: 'darwin' } });
+      expect(report.bots[0]?.gaps.filter((gap) => gap.kind === 'channel'), backend).toEqual([]);
+      expect(report.bots[0]?.ready, backend).toBe(true);
+    }
+  });
+
+  it('channel gap: an unreadable links file reports channel-links-invalid for link-dependent targets', async () => {
+    const world = makeWorld();
+    putBot(world, 'phone', { delivery: 'delivery: {targets: ["ntfy:skilled-alerts"]}' });
+    putBot(world, 'textme', { delivery: 'delivery: {targets: ["sms:+15550123"]}' });
+    putBot(world, 'chat', { delivery: 'delivery: {targets: ["telegram:123"]}' });
+    for (const id of ['phone', 'textme', 'chat']) approve(world, id);
+    writeChannelConfig(world.stateRoot, world.identity, {
+      schemaVersion: 1,
+      channels: {
+        ntfy: { secret: 'ntfy', enabled: true },
+        sms: { secret: 'sms', enabled: true },
+        telegram: { secret: 'telegram', enabled: true },
+      },
+    });
+    writeStateFile(linksFile(world.stateRoot, world.identity), { schemaVersion: 1, links: 'broken' });
+    const report = await readiness(world);
+    const phone = report.bots.find((bot) => bot.botId === 'phone');
+    const textme = report.bots.find((bot) => bot.botId === 'textme');
+    const chat = report.bots.find((bot) => bot.botId === 'chat');
+    for (const bot of [phone, textme]) {
+      expect(bot?.gaps).toContainEqual(expect.objectContaining({ kind: 'channel', reason: 'channel-links-invalid' }));
+      expect(bot?.ready).toBe(false);
+    }
+    expect(phone?.gaps.find((gap) => gap.kind === 'channel')?.detail).toContain('links');
+    expect(textme?.gaps.find((gap) => gap.kind === 'channel')?.detail).toContain('links');
+    expect(chat?.gaps.filter((gap) => gap.kind === 'channel')).toEqual([]);
+    expect(chat?.ready).toBe(true);
+    expect(readinessExit(report)).toBe(1);
+  });
+
+  it('channel gap: an empty channel address reports channel-conversation-missing', async () => {
+    const world = makeWorld();
+    putBot(world, 'empty', { delivery: 'delivery: {targets: ["telegram:"]}' });
+    approve(world, 'empty');
+    writeChannelConfig(world.stateRoot, world.identity, { schemaVersion: 1, channels: { telegram: { secret: 'telegram', enabled: true } } });
+    const report = await readiness(world);
+    expect(report.bots[0]?.gaps).toContainEqual(expect.objectContaining({
+      kind: 'channel',
+      reason: 'channel-conversation-missing',
+      fix: 'edit bots/empty/BOT.md',
+    }));
+    expect(report.bots[0]?.ready).toBe(false);
+    expect(readinessExit(report)).toBe(1);
+  });
+
+  it('definition gap: unreadable bots root or bot folder reports a typed gap, never an empty checkout', async () => {
+    const rootWorld = makeWorld();
+    putBot(rootWorld, 'hidden');
+    approve(rootWorld, 'hidden');
+    const botsDir = join(rootWorld.checkout, 'bots');
+    chmodSync(botsDir, 0o111);
+    try {
+      const report = await readiness(rootWorld);
+      expect(readinessExit(report)).toBe(1);
+      const lines = formatReadiness(report);
+      expect(lines.join('\n')).not.toContain('bots: no bots defined');
+      expect(report.bots).toContainEqual(expect.objectContaining({
+        ready: false,
+        gaps: expect.arrayContaining([expect.objectContaining({ kind: 'definition', reason: 'definition-unreadable', fix: '/doctor:bots' })]),
+      }));
+      const plain = cli(rootWorld, ['status', '--ready']);
+      expect(plain.status).toBe(1);
+      expect(plain.stdout).not.toContain('bots: no bots defined');
+      expect(plain.stdout).toContain('definition');
+    } finally {
+      chmodSync(botsDir, 0o700);
+    }
+
+    const folderWorld = makeWorld();
+    putBot(folderWorld, 'good');
+    approve(folderWorld, 'good');
+    putBot(folderWorld, 'locked');
+    approve(folderWorld, 'locked');
+    const lockedFolder = join(folderWorld.checkout, 'bots', 'locked');
+    chmodSync(lockedFolder, 0o000);
+    try {
+      const report = await readiness(folderWorld);
+      const locked = report.bots.find((bot) => bot.botId === 'locked');
+      const good = report.bots.find((bot) => bot.botId === 'good');
+      expect(locked?.ready).toBe(false);
+      expect(locked?.gaps).toContainEqual(expect.objectContaining({ kind: 'definition', reason: 'definition-unreadable', fix: '/doctor:bots' }));
+      expect(good).toMatchObject({ botId: 'good', ready: true, gaps: [] });
+      expect(readinessExit(report)).toBe(1);
+    } finally {
+      chmodSync(lockedFolder, 0o700);
+    }
+  });
+
+  it('schedule gap: unreadable installs or agents folder becomes schedule-check-unreadable and never throws', async () => {
+    const installsWorld = makeWorld();
+    putBot(installsWorld, 'nightly', { trigger: 'trigger: {kind: cron, expression: "0 9 * * *"}' });
+    approve(installsWorld, 'nightly');
+    installBot(installsWorld, 'nightly');
+    putBot(installsWorld, 'good');
+    approve(installsWorld, 'good');
+    const installsFolder = identityStatePaths(installsWorld.stateRoot, installsWorld.identity).installs;
+    chmodSync(installsFolder, 0o000);
+    try {
+      const report = await readiness(installsWorld);
+      const nightly = report.bots.find((bot) => bot.botId === 'nightly');
+      const good = report.bots.find((bot) => bot.botId === 'good');
+      expect(nightly?.gaps).toContainEqual(expect.objectContaining({ kind: 'schedule', reason: 'schedule-check-unreadable' }));
+      expect(nightly?.ready).toBe(false);
+      expect(good).toMatchObject({ botId: 'good', ready: true, gaps: [] });
+      expect(readinessExit(report)).toBe(1);
+    } finally {
+      chmodSync(installsFolder, 0o700);
+    }
+
+    const agentsWorld = makeWorld();
+    putBot(agentsWorld, 'nightly', { trigger: 'trigger: {kind: cron, expression: "0 9 * * *"}' });
+    approve(agentsWorld, 'nightly');
+    installBot(agentsWorld, 'nightly');
+    const agentsDir = agentsWorld.status.agentsDir;
+    chmodSync(agentsDir, 0o000);
+    try {
+      const report = await readiness(agentsWorld);
+      expect(report.bots[0]?.gaps).toContainEqual(expect.objectContaining({ kind: 'schedule', reason: 'schedule-check-unreadable' }));
+      expect(report.bots[0]?.ready).toBe(false);
+      expect(readinessExit(report)).toBe(1);
+    } finally {
+      chmodSync(agentsDir, 0o700);
+    }
+
+    const idleWorld = makeWorld();
+    putBot(idleWorld, 'byhand');
+    approve(idleWorld, 'byhand');
+    chmodSync(idleWorld.status.agentsDir, 0o000);
+    try {
+      const report = await readiness(idleWorld);
+      expect(report.bots[0]).toMatchObject({ botId: 'byhand', ready: true, gaps: [] });
+      expect(readinessExit(report)).toBe(0);
+    } finally {
+      chmodSync(idleWorld.status.agentsDir, 0o700);
+    }
+  });
 });
 
 describe('bots status --ready cli', () => {
@@ -502,6 +711,8 @@ describe('bots status --ready cli', () => {
     const world = makeWorld();
     putBot(world, 'ready-bot');
     putBot(world, 'gapped-bot', { secrets: 'deploy-key' });
+    approve(world, 'ready-bot');
+    approve(world, 'gapped-bot');
 
     const plain = cli(world, ['status', '--ready']);
     expect(plain.status).toBe(1);
@@ -558,6 +769,7 @@ describe('bots status --ready cli', () => {
   it('cli exits 0 when every bot is ready and prints the empty message when no bots are defined', () => {
     const ready = makeWorld();
     putBot(ready, 'ready-bot');
+    approve(ready, 'ready-bot');
     const plain = cli(ready, ['status', '--ready']);
     expect(plain.status).toBe(0);
     expect(plain.stdout).toBe('ready-bot\tready\n');

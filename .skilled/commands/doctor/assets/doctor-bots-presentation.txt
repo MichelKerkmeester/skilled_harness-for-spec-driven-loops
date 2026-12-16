@@ -99,12 +99,13 @@ A disabled channel with no listener is not named. When every listener is up, sho
 
 ### Readiness Check
 
-After the listener check, show what `node .skilled/bin/bots.cjs status --ready --json --repo {root}` printed as one document. It reads local state only and changes nothing. Show one line for every host gap and every bot gap, naming the bot, the kind, the reason, the detail and the fix, and show each bot with no gap as ready.
+After the listener check, show what `node .skilled/bin/bots.cjs status --ready --json --repo {root}` printed as one document. It reads local state only and changes nothing. Show one line for every host gap and every bot gap, naming the bot, the kind, the reason, the detail and the fix. Show each bot whose `ready` field is true as ready, and show each bot whose `ready` field is false as not ready; a bot with no gap of its own under an open host gap is blocked by that host gap.
 
 ```text
 Readiness check
 - host [reason]: [detail]. Fix: [fix]
 - [bot id]: ready
+- [bot id]: host-blocked by the host gap above
 - [bot id]: [kind] [reason]: [detail]. Fix: [fix]
 ```
 

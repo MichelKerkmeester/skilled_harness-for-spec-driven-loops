@@ -62,9 +62,27 @@ contextType: "general"
 
 - [x] T014 Run the no-leak and no-write cases (`$T/readiness.vitest.ts`). Verify: the REQ-008 cases print 0 failed. Evidence: `-t "no leak and no write"` printed 1 passed and 12 skipped (13), exit 0, including the state-root snapshot compare.
 - [x] T015 Run the unchanged-status guard (`$T/status.vitest.ts`, `$T/cli-golden-output.vitest.ts`). Verify: the REQ-011 command in `acceptance-criteria.md` prints 0 failed. Evidence: `tests/status.vitest.ts tests/cli-golden-output.vitest.ts tests/readiness.vitest.ts -t "status unchanged"` printed 1 passed and 67 skipped (68), exit 0; both existing suites passed in the targeted five-file run.
-- [x] T016 Run the targeted gates (`$R`). Verify: `(cd $R && npx vitest run --no-coverage tests/readiness.vitest.ts tests/status.vitest.ts tests/setup-steps.vitest.ts tests/delivery.vitest.ts tests/cli-golden-output.vitest.ts)` prints 0 failed, and `npm --prefix $R run typecheck` exits 0. Evidence: the targeted run printed `Test Files 5 passed (5)`, `Tests 124 passed (124)`, exit 0; `npm run typecheck` exited 0 with no diagnostic.
+- [x] T016 Run the targeted gates (`$R`). Verify: `(cd $R && npx vitest run --no-coverage tests/readiness.vitest.ts tests/status.vitest.ts tests/setup-steps.vitest.ts tests/delivery.vitest.ts tests/cli-golden-output.vitest.ts)` prints 0 failed, and `npm --prefix $R run typecheck` exits 0. Evidence: initial implementation ran the five-file set at `Test Files 5 passed (5)`, `Tests 124 passed (124)`, exit 0; round 1 re-ran the eight named files at `Test Files 8 passed (8)`, `Tests 166 passed (166)`, exit 0, and `npm run typecheck` exited 0 with no diagnostic.
 - [x] T017 Check the whole diff for ephemeral labels, bypass flags and stray files (all changed files). Verify: the CHK-011, CHK-013 and CHK-050 commands in this file print nothing outside the named paths. Evidence: CHK-011 and CHK-013 `git diff` scans printed nothing (exit 1); the new files scanned with the same patterns printed nothing; `git status --short` listed only allowed paths and this phase folder; scratch holds only `.gitkeep`.
 <!-- /ANCHOR:phase-3 -->
+
+---
+
+<!-- ANCHOR:phase-4 -->
+## Phase 4: Review Round 1 Fixes
+
+Each fix wrote its failing regression test first. The combined first run of `tests/readiness.vitest.ts` and `tests/command-assets.vitest.ts` printed `2 failed (2)`, `Tests 9 failed | 21 passed (30)`, exit 1, one failure per finding F-001 through F-009, before any production edit.
+
+- [x] T018 Fix F-001: check approval for every bot, including manual-trigger bots a queued request can target (`$L/readiness.ts`). Verify: `(cd $R && npx vitest run --no-coverage tests/readiness.vitest.ts -t "approval gap")` prints 0 failed. Evidence: the manual-bot case failed first with `[]` gaps where `definition-unapproved` was expected; after removing the manual skip it printed 1 passed and 18 skipped (19), exit 0.
+- [x] T019 Fix F-002: report `definition-unreadable` with `id-mismatch` and stop other adapters when BOT.md `id` disagrees with its folder (`$L/readiness.ts`). Verify: `(cd $R && npx vitest run --no-coverage tests/readiness.vitest.ts -t "id disagrees")` prints 0 failed. Evidence: failed first with `ready: true`; after the id check it printed 1 passed and 18 skipped (19), exit 0.
+- [x] T020 Fix F-003: make the ntfy reply-path check metadata-only over vault index rows plus links and channel config, with no value resolution or keychain call (`$L/readiness.ts`). Verify: `(cd $R && npx vitest run --no-coverage tests/readiness.vitest.ts -t "reads no value")` prints 0 failed. Evidence: failed first with `ntfy-reply-unset`; after switching to index-name presence for file and keychain rows it printed 1 passed and 18 skipped (19), exit 0.
+- [x] T021 Fix F-004: inspect `readLinks` directly and report `channel-links-invalid` for SMS and reply-path targets when the links file cannot be read (`$L/readiness.ts`). Verify: `(cd $R && npx vitest run --no-coverage tests/readiness.vitest.ts -t "unreadable links file")` prints 0 failed. Evidence: failed first with no ntfy gap and `channel-not-linked` for SMS; after the direct links check it printed 1 passed and 18 skipped (19), exit 0.
+- [x] T022 Fix F-005: scan `bots/` and each bot folder for read errors so an unreadable root or folder becomes a typed `definition` gap and exit 1 (`$L/readiness.ts`). Verify: `(cd $R && npx vitest run --no-coverage tests/readiness.vitest.ts -t "unreadable bots root")` prints 0 failed. Evidence: failed first with exit 0 and `bots: no bots defined`; after the scan it printed 1 passed and 18 skipped (19), exit 0, and the CLI printed a definition gap with exit 1.
+- [x] T023 Fix F-006: call the install check only for enabled cron bots, wrap it in try/catch and turn an unreadable installs or agents folder into `schedule-check-unreadable` without throwing (`$L/readiness.ts`). Verify: `(cd $R && npx vitest run --no-coverage tests/readiness.vitest.ts -t "unreadable installs or agents")` prints 0 failed. Evidence: failed first with an uncaught `EACCES` from `checkInstallsFor`; after the lazy guarded check it printed 1 passed and 18 skipped (19), exit 0.
+- [x] T024 Fix F-007: report `channel-conversation-missing` with `edit bots/<id>/BOT.md` when a chat target has an empty conversation (`$L/readiness.ts`). Verify: `(cd $R && npx vitest run --no-coverage tests/readiness.vitest.ts -t "empty channel address")` prints 0 failed. Evidence: failed first with no channel gap; after the empty-conversation check it printed 1 passed and 18 skipped (19), exit 0.
+- [x] T025 Fix F-008: format unready bots with no own gaps as `host-blocked` instead of `ready` (`$L/readiness.ts`). Verify: `(cd $R && npx vitest run --no-coverage tests/readiness.vitest.ts -t "host leg")` prints 0 failed. Evidence: failed first because plain output printed `host-bot\tready`; after branching on `bot.ready` it printed 1 passed and 18 skipped (19), exit 0.
+- [x] T026 Fix F-009: update the doctor workflows, presentation contract and router to label bots from their `ready` field and added an asset regression case (`$C/assets/doctor-bots-auto.yaml`, `$C/assets/doctor-bots-confirm.yaml`, `$C/assets/doctor-bots-presentation.txt`, `$C/bots.md`, `$T/command-assets.vitest.ts`). Verify: `(cd $R && npx vitest run --no-coverage tests/command-assets.vitest.ts -t "labels bots from their ready field")` prints 0 failed. Evidence: failed first on the old "show each bot with no gap as ready" wording; after the asset edits it printed 1 passed and 10 skipped (11), exit 0.
+<!-- /ANCHOR:phase-4 -->
 
 ---
 
@@ -75,6 +93,7 @@ contextType: "general"
 - [x] No `[B]` blocked tasks remaining
 - [x] Every row of `acceptance-criteria.md` reads `Met`
 - [x] `bots status --ready --json` on the fake world lists each gap kind once with its fix
+- [x] Review findings F-001 through F-009 fixed with failing-then-passing regression tests
 <!-- /ANCHOR:completion -->
 
 ---
@@ -121,7 +140,7 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 
 - [x] CHK-010 [P0] Types pass. Verify: `npm --prefix $R run typecheck` exits 0. Evidence: `npm run typecheck` exited 0 with no diagnostic on the final code.
 - [x] CHK-011 [P0] No comment carries a spec path, phase number or task id. Verify: `git diff -U0 | rg -n '^\+.*(024-|022-|[Pp]hase [0-9]|T0[0-9]{2}|REQ-0)'` prints nothing. Evidence: the command printed nothing (exit 1); the two new untracked files scanned with the same pattern also printed nothing.
-- [x] CHK-012 [P1] No readiness rule is copied. Each adapter calls an existing check. Verify: code review of `$L/readiness.ts` names the called function for every gap reason. Evidence: `secretGaps` calls `listSecrets` and `hostKeychainProgram`; `approvalGaps` calls `checkApproval` and `digestOf`; `executorLoginGaps` calls `readSetupRecord` and `provenKinds`; `channelGapsForTarget` calls `parseTarget`, `linkedChatTarget`, `readChannelConfig`, `targetLinkedWhereRequired` and `replyPathState`; `scheduleGaps` calls `readInstallRecord` and `checkInstallsFor`; `hostRows` calls `hostCheckSteps` and `firstRunSettled`; `definitionGap` wraps `readDefinition`.
+- [x] CHK-012 [P1] No readiness rule is copied. Each adapter calls an existing check, except the direct links read and metadata reply-path helper that avoid resolving a value. Verify: code review of `$L/readiness.ts` names the called function for every gap reason. Evidence: `secretGaps` calls `listSecrets` and `hostKeychainProgram`; `approvalGaps` calls `checkApproval` and `digestOf`; `executorLoginGaps` calls `readSetupRecord` and `provenKinds`; `channelGapsForTarget` calls `parseTarget`, `splitChatThread`, `linkedChatTarget`, `readChannelConfig`, `readLinks`, `targetLinkedWhereRequired` and `replyPathGaps` over `listSecrets` index names only; `scheduleGaps` calls `readInstallRecord` and the lazy guarded `checkInstallsFor`; `hostRows` calls `hostCheckSteps` and `firstRunSettled`; `definitionGap` wraps `readDefinition`, `scanBotFolders` and the id-mismatch check.
 - [x] CHK-013 [P0] No executor command line gains a bypass or skip-permission mode. Verify: `git diff -U0 | rg -n -i '^\+.*(dangerously|bypassPermissions|skip-permissions|yolo)'` prints nothing. Evidence: printed nothing (exit 1); new files scanned the same way printed nothing.
 <!-- /ANCHOR:code-quality -->
 
@@ -130,9 +149,9 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [x] CHK-020 [P0] All acceptance criteria met. Verify: every row of `acceptance-criteria.md` reads `Met`. Evidence: AC-001 through AC-011 each read `Met` with observed results and `Closeable: Yes`.
-- [x] CHK-021 [P0] The targeted suites pass. Verify: the T016 command prints 0 failed. Evidence: printed `Test Files 5 passed (5)`, `Tests 124 passed (124)`, exit 0.
-- [x] CHK-022 [P1] The four edge cases in spec.md each have a test. Verify: `tests/readiness.vitest.ts` holds one case per edge case and prints 0 failed. Evidence: the no-bots CLI case prints `bots: no bots defined`; the 50-bot case prints one line per gap and exits 1; the `secret-store-unreadable` case keeps other bots unaffected; the desktop-off-macOS case carries `desktop unavailable on linux`; the readiness suite printed 13 passed.
+- [x] CHK-020 [P0] All acceptance criteria met. Verify: every row of `acceptance-criteria.md` reads `Met`. Evidence: AC-001 through AC-020 each read `Met` with observed results and `Closeable: Yes`.
+- [x] CHK-021 [P0] The targeted suites pass. Verify: the T016 command prints 0 failed. Evidence: round 1 final run of the eight named files printed `Test Files 8 passed (8)`, `Tests 166 passed (166)`, exit 0; typecheck exit 0.
+- [x] CHK-022 [P1] The four edge cases in spec.md each have a test, plus the round 1 regression cases. Verify: `tests/readiness.vitest.ts` holds one case per edge case and prints 0 failed. Evidence: the no-bots CLI case prints `bots: no bots defined`; the 50-bot case prints one line per gap and exits 1; the `secret-store-unreadable` case keeps other bots unaffected; the desktop-off-macOS case carries `desktop unavailable on linux`; the readiness suite printed 19 passed, and the review regression cases for F-001 through F-009 passed in the same run.
 - [x] CHK-023 [P1] No test touches a real account, network service or host. Verify: `rg -n -e 'https://' -e 'api\.' $T/readiness.vitest.ts` prints nothing a test calls. Evidence: the search printed nothing (exit 1).
 <!-- /ANCHOR:testing -->
 
@@ -141,7 +160,19 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 <!-- ANCHOR:fix-completeness -->
 ## FIX ADDENDUM: FIX COMPLETENESS
 
-N/A: this phase fixes no reported finding, so no finding class applies.
+Review round 1 findings F-001 through F-009 are all fixed, each with a regression test that failed before the production edit and passed after it.
+
+| Finding | Class | Status | Evidence |
+|---------|-------|--------|----------|
+| F-001 | P1 | Fixed | Manual-trigger bots call `checkApproval`; `approval gap` case 1 passed, 18 skipped (19), exit 0 |
+| F-002 | P1 | Fixed | Folder/id disagreement reports one `definition` gap with `id-mismatch`; `id disagrees` case 1 passed, 18 skipped (19), exit 0 |
+| F-003 | P1 | Fixed | ntfy reply path reads index row presence only for file and keychain backends, never values or keychain; `reads no value` case 1 passed, 18 skipped (19), exit 0 |
+| F-004 | P2 | Fixed | Direct `readLinks` failure reports `channel-links-invalid` for ntfy and SMS targets; `unreadable links file` case 1 passed, 18 skipped (19), exit 0 |
+| F-005 | P1 | Fixed | Unreadable `bots/` root or bot folder reports a `definition` gap and exit 1; `unreadable bots root` case 1 passed, 18 skipped (19), exit 0 |
+| F-006 | P1 | Fixed | Lazy guarded install check turns unreadable installs or agents folder into `schedule-check-unreadable`, never throws, and is skipped when no cron bot exists; `unreadable installs or agents` case 1 passed, 18 skipped (19), exit 0 |
+| F-007 | P2 | Fixed | Empty chat address reports `channel-conversation-missing` with `edit bots/<id>/BOT.md`; `empty channel address` case 1 passed, 18 skipped (19), exit 0 |
+| F-008 | P1 | Fixed | `formatReadiness` branches on `bot.ready` and prints `host-blocked` under an open host gap; `host leg` case 1 passed, 18 skipped (19), exit 0 |
+| F-009 | P2 | Fixed | Doctor YAML, presentation and router label bots from `ready: true`/`ready: false` and document host-blocked; command-assets readiness case 1 passed, 10 skipped (11), exit 0 |
 <!-- /ANCHOR:fix-completeness -->
 
 ---
@@ -150,7 +181,7 @@ N/A: this phase fixes no reported finding, so no finding class applies.
 ## Security
 
 - [x] CHK-030 [P0] No hardcoded secrets. Verify: `git diff | rg -n -i '^\+.*(token|secret|password|api_key)\s*[:=]\s*["\x27][A-Za-z0-9_-]{12,}'` prints nothing outside test fakes. Evidence: the command printed nothing (exit 1); the fake value in the new test is assigned to a helper parameter, not a secret literal on a changed line.
-- [x] CHK-031 [P0] No secret value is read or shown. Verify: the REQ-008 leak case prints 0 failed, and `rg -n 'resolveSecret|knownSecretValues' $L/readiness.ts` prints nothing. Evidence: the leak case passed; the search printed nothing (exit 1).
+- [x] CHK-031 [P0] No secret value is read or shown. Verify: the REQ-008 leak case prints 0 failed, `(cd $R && npx vitest run --no-coverage tests/readiness.vitest.ts -t "reads no value")` prints 0 failed, and `rg -n 'resolveSecret|knownSecretValues' $L/readiness.ts` prints nothing. Evidence: the leak case passed; the metadata-only reply-path case passed for file and keychain index rows with no value files; the search printed nothing (exit 1).
 - [x] CHK-032 [P0] The report writes nothing. Verify: the REQ-008 snapshot case prints 0 failed. Evidence: the file list, sizes and mtimes before and after the direct and CLI reads compared equal in the passing `no leak and no write` case.
 <!-- /ANCHOR:security -->
 
@@ -160,7 +191,7 @@ N/A: this phase fixes no reported finding, so no finding class applies.
 ## Documentation
 
 - [x] CHK-040 [P1] Spec, plan and tasks name the same files. Verify: each path in spec.md's Files to Change appears in plan.md or this file. Evidence: all eleven paths in spec.md's Files to Change are named in plan.md and this file; `tests/setup-steps.vitest.ts` is added by T005 inside the allowed tests folder.
-- [x] CHK-041 [P1] The user guide and the doctor route describe the option. Verify: `rg -n 'status --ready' $S/USER-GUIDE.md $C/bots.md` prints a line in each file. Evidence: printed `USER-GUIDE.md:3074` and `bots.md:36`, exit 0.
+- [x] CHK-041 [P1] The user guide and the doctor route describe the option. Verify: `rg -n 'status --ready' $S/USER-GUIDE.md $C/bots.md` prints a line in each file. Evidence: printed `USER-GUIDE.md:3074` and `bots.md:36`, exit 0; the guide and doctor assets also document the host-blocked line, metadata-only reply path, approval for manual bots, empty-address and unreadable-source gaps.
 - [x] CHK-042 [P2] The doctor mirror stays in step. Verify: `/doctor:runtime-mirrors` reports no drift for `doctor/bots.md`. Evidence: `.opencode/commands/doctor` is a symlink to `.skilled/commands/doctor`; `stat -f '%i'` on both `doctor/bots.md` paths returned the same inode `1892940206`, so there is no separate mirrored copy to drift.
 <!-- /ANCHOR:docs -->
 

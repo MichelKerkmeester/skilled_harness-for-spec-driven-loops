@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.117.0
+version: 1.2.118.0
 ---
 
 # Skilled Bots User Guide
@@ -3079,12 +3079,13 @@ bots status --ready --json
 bots status --ready --bot nightly
 ```
 
-Each plain line names one bot that is ready, or one gap of a bot with its fix. Host gaps print first on their own lines. The `--bot <id>` option limits the report to one bot, and an unknown id is refused with exit 2. The exit is 0 when every reported bot is ready and no host gap is open, and 1 when any gap is open. `--json` prints one document `{version: 1, host: [...], bots: [{botId, ready, gaps: [{kind, reason, detail, fix}]}]}`. It takes no `--rebuild` or `--unregister`.
+Each plain line names one bot that is ready, one bot blocked by an open host gap, or one gap of a bot with its fix. Host gaps print first on their own lines. The `--bot <id>` option limits the report to one bot, and an unknown id is refused with exit 2. The exit is 0 when every reported bot is ready and no host gap is open, and 1 when any gap is open. `--json` prints one document `{version: 1, host: [...], bots: [{botId, ready, gaps: [{kind, reason, detail, fix}]}]}`. It takes no `--rebuild` or `--unregister`.
 
 An empty checkout prints `bots: no bots defined` and exits 0. A ready bot prints one line, and a gapped bot prints one line per gap:
 
 ```text
 digest	ready
+blocked-bot	host-blocked	blocked by host gap host:linger
 deploy	secret	secret-missing	deploy-key is not in the vault index	fix bots secret set deploy-key
 nightly	approval	definition-unapproved	no approval is recorded for nightly; run bots enable nightly, reinstall its schedule, or run it by hand once	fix bots enable nightly
 nightly	executor-login	login-unproven	executor login for cli-codex is not proven	fix bots setup
@@ -3094,4 +3095,4 @@ host	host:linger	Linger=no; fix: sudo loginctl enable-linger 'ada'	fix sudo logi
 broken	definition	definition-unreadable	missing-frontmatter; run /doctor:bots (scripts/bot-check.cjs)	fix /doctor:bots
 ```
 
-The gap kinds are `secret` (missing from the vault index or keychain-unreadable), `approval` (the unattended definition has no approval or drifted), `executor-login` (the recorded `bots setup` proof does not name the bot's executor), `channel` (a delivery target has no channel setup, an SMS number is unlinked, or an ntfy reply path is not ready), `schedule` (an enabled cron bot has no install, needs a reinstall or holds its job), `host` (a host check item is unsettled, which makes every bot unready) and `definition` (BOT.md does not parse, so the report names `/doctor:bots` and stops there for that bot).
+The gap kinds are `secret` (missing from the vault index or keychain-unreadable), `approval` (the definition has no approval or drifted; a manual bot needs one too because a queued request can target it), `executor-login` (the recorded `bots setup` proof does not name the bot's executor), `channel` (a delivery target has no channel setup, an SMS number is unlinked, an empty address has no conversation, an unreadable links file is invalid, or an ntfy reply path is not ready; the reply path checks only whether its secret names are in the vault index and never reads a value), `schedule` (an enabled cron bot has no install, needs a reinstall, holds its job or its install check cannot read), `host` (a host check item is unsettled, which makes every bot unready) and `definition` (BOT.md does not parse, its id disagrees with its folder, or its folder cannot be read, so the report names `/doctor:bots` and stops there for that bot).

@@ -13,13 +13,14 @@
 // every bot at once, because a host problem breaks every scheduled run on it.
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, realpathSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { userInfo } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 
 import { checkApproval, digestOf } from './approval.js';
 import { readChannelConfig } from './channel.js';
-import { replyPathState, REPLY_PATH_CHANNELS } from './channel-approval.js';
+import { ANSWER_KEY_SUFFIX, REPLY_PATH_CHANNELS, REPLY_TOPIC_SUFFIX } from './channel-approval.js';
+import { linksFile, readLinks } from './channel-link.js';
 import { splitChatThread } from './channel-queue.js';
 import { CHAT_CHANNELS, desktopUnavailableEvidence, linkedChatTarget, parseTarget, targetLinkedWhereRequired } from './delivery.js';
 import { BOT_ID_PATTERN, definitionPath, readDefinition } from './definition.js';
@@ -96,7 +97,7 @@ interface ReportContext {
   secrets: Result<SecretListing[]>;
   setup: Result<SetupRecord>;
   channelConfig: Result<ChannelConfig>;
-  installCheck: Result<InstallCheck[]>;
+  installCheck: Result<InstallCheck[]> | null;
 }
 
 const HOST_FIX_MARKER = '; fix: ';
@@ -250,7 +251,6 @@ function secretGaps(context: ReportContext, definition: BotDefinition): Gap[] {
 }
 
 function approvalGaps(context: ReportContext, botId: string, definition: BotDefinition, bytes: Buffer): Gap[] {
-  if (definition.trigger.kind === 'manual') return [];
   const refusal = checkApproval({
     stateRoot: context.input.stateRoot,
     identity: context.input.identity,
@@ -278,6 +278,38 @@ function executorLoginGaps(context: ReportContext, definition: BotDefinition): G
   }];
 }
 
+function linksInvalidGap(context: ReportContext, channel: string, links: { reason: string; detail?: string }): Gap {
+  return {
+    kind: 'channel',
+    reason: 'channel-links-invalid',
+    detail: `the links file did not read for ${channel}: ${links.reason}${links.detail === undefined ? '' : `: ${links.detail}`}`,
+    fix: `edit ${linksFile(context.input.stateRoot, context.input.identity)}`,
+  };
+}
+
+function replyPathGaps(context: ReportContext, channel: ChannelName, secretName: string): Gap[] {
+  const links = readLinks(context.input.stateRoot, context.input.identity);
+  if (!links.ok) return [linksInvalidGap(context, channel, links)];
+  const linked = Object.values(links.value.links).some((record) => record.channel === channel);
+  if (!linked) return [];
+  const notReady = (reason: string, detail: string): Gap[] => [{
+    kind: 'channel',
+    reason,
+    detail: `reply path ${channel} is not ready: ${detail}`,
+    fix: `bots channel link ${channel}`,
+  }];
+  if (!context.secrets.ok) {
+    const cause = context.secrets.detail === undefined ? context.secrets.reason : `${context.secrets.reason}: ${context.secrets.detail}`;
+    return notReady(`${channel}-reply-unset`, `the vault index did not read (${cause})`);
+  }
+  const names = new Set(context.secrets.value.map((listing) => listing.name));
+  const topicName = `${secretName}${REPLY_TOPIC_SUFFIX}`;
+  if (!names.has(topicName)) return notReady(`${channel}-reply-unset`, `${topicName} is not in the vault index`);
+  const keyName = `${secretName}${ANSWER_KEY_SUFFIX}`;
+  if (!names.has(keyName)) return notReady(`${channel}-answer-key-unset`, `${keyName} is not in the vault index`);
+  return [];
+}
+
 function channelGapsForTarget(context: ReportContext, botId: string, target: string): Gap[] {
   const parsed = parseTarget(target);
   if (!parsed.known) {
@@ -296,8 +328,8 @@ function channelGapsForTarget(context: ReportContext, botId: string, target: str
     if (!chat.ok) {
       return [{
         kind: 'channel',
-        reason: 'channel-not-linked',
-        detail: `${desktopUnavailableEvidence(platform)}: ${chat.reason}`,
+        reason: chat.reason === 'channel-links-invalid' ? 'channel-links-invalid' : 'channel-not-linked',
+        detail: `${desktopUnavailableEvidence(platform)}: ${chat.reason}${chat.detail === undefined ? '' : `: ${chat.detail}`}`,
         fix: 'bots channel link <channel>',
       }];
     }
@@ -317,6 +349,14 @@ function channelGapsForTarget(context: ReportContext, botId: string, target: str
   const colon = resolvedTarget.indexOf(':');
   const address = colon === -1 ? '' : resolvedTarget.slice(colon + 1).trim();
   const { chatId: conversation } = splitChatThread(channel, address);
+  if (conversation === '') {
+    return [{
+      kind: 'channel',
+      reason: 'channel-conversation-missing',
+      detail: `target ${resolvedTarget} names ${channel} with no conversation`,
+      fix: `edit bots/${botId}/BOT.md`,
+    }];
+  }
 
   if (!context.channelConfig.ok) {
     return [{
@@ -337,24 +377,21 @@ function channelGapsForTarget(context: ReportContext, botId: string, target: str
       fix: `bots setup channel ${channel}`,
     }];
   }
-  if (!targetLinkedWhereRequired(context.input.stateRoot, context.input.identity, channel as ChatChannel, conversation)) {
-    return [{
-      kind: 'channel',
-      reason: 'channel-not-linked',
-      detail: `target ${resolvedTarget} is not linked to this host`,
-      fix: `bots channel link ${channel}`,
-    }];
-  }
-  if (REPLY_PATH_CHANNELS.includes(channel as ChannelName)) {
-    const state = replyPathState(context.input.stateRoot, context.input.identity, channel as ChannelName);
-    if (state.linked && !state.ready && state.reason !== null) {
+  if (channel === 'sms') {
+    const links = readLinks(context.input.stateRoot, context.input.identity);
+    if (!links.ok) return [linksInvalidGap(context, channel, links)];
+    if (!targetLinkedWhereRequired(context.input.stateRoot, context.input.identity, channel as ChatChannel, conversation)) {
       return [{
         kind: 'channel',
-        reason: state.reason,
-        detail: `reply path ${channel} is not ready: ${state.reason}`,
+        reason: 'channel-not-linked',
+        detail: `target ${resolvedTarget} is not linked to this host`,
         fix: `bots channel link ${channel}`,
       }];
     }
+  }
+  if (REPLY_PATH_CHANNELS.includes(channel as ChannelName)) {
+    const gaps = replyPathGaps(context, channel as ChannelName, entry.secret);
+    if (gaps.length > 0) return gaps;
   }
   return [];
 }
@@ -372,9 +409,45 @@ function channelGaps(context: ReportContext, botId: string, definition: BotDefin
   return targets.flatMap((target) => channelGapsForTarget(context, botId, target));
 }
 
+function installCheckFor(context: ReportContext): Result<InstallCheck[]> {
+  if (context.installCheck !== null) return context.installCheck;
+  try {
+    context.installCheck = checkInstallsFor({
+      checkoutRoot: context.input.checkoutRoot,
+      env: context.input.env ?? process.env,
+      ...(context.input.seams === undefined ? {} : { seams: context.input.seams }),
+    });
+  } catch (error: unknown) {
+    context.installCheck = {
+      ok: false,
+      reason: 'schedule-check-unreadable',
+      detail: errorCode(error),
+    };
+  }
+  return context.installCheck;
+}
+
 function scheduleGaps(context: ReportContext, botId: string, definition: BotDefinition): Gap[] {
   if (!definition.enabled || definition.trigger.kind !== 'cron') return [];
   const record = readInstallRecord(context.input.stateRoot, context.input.identity, botId);
+  const installCheck = installCheckFor(context);
+  if (!installCheck.ok) {
+    const gaps: Gap[] = [{
+      kind: 'schedule',
+      reason: 'schedule-check-unreadable',
+      detail: `the install check did not read: ${installCheck.reason}${installCheck.detail === undefined ? '' : `: ${installCheck.detail}`}`,
+      fix: `bots schedule install ${botId}`,
+    }];
+    if (record?.hold != null) {
+      gaps.push({
+        kind: 'schedule',
+        reason: 'schedule-held',
+        detail: `install record holds the job until enabled (${record.hold})`,
+        fix: `bots enable ${botId}`,
+      });
+    }
+    return gaps;
+  }
   if (record === null) {
     return [{
       kind: 'schedule',
@@ -384,23 +457,14 @@ function scheduleGaps(context: ReportContext, botId: string, definition: BotDefi
     }];
   }
   const gaps: Gap[] = [];
-  if (!context.installCheck.ok) {
+  const row = installCheck.value.find((candidate) => candidate.botId === botId);
+  if (row?.status === 'needs-reinstall') {
     gaps.push({
       kind: 'schedule',
-      reason: 'schedule-check-unreadable',
-      detail: `the install check did not read: ${context.installCheck.reason}`,
+      reason: 'schedule-needs-reinstall',
+      detail: `install needs-reinstall: ${row.reasons.join(', ')}`,
       fix: `bots schedule install ${botId}`,
     });
-  } else {
-    const row = context.installCheck.value.find((candidate) => candidate.botId === botId);
-    if (row?.status === 'needs-reinstall') {
-      gaps.push({
-        kind: 'schedule',
-        reason: 'schedule-needs-reinstall',
-        detail: `install needs-reinstall: ${row.reasons.join(', ')}`,
-        fix: `bots schedule install ${botId}`,
-      });
-    }
   }
   if (record.hold !== null) {
     gaps.push({
@@ -417,14 +481,56 @@ function scheduleGaps(context: ReportContext, botId: string, definition: BotDefi
 // 4. REPORT AND LINES
 // ───────────────────────────────────────────────────────────────────
 
+/** A filesystem error's code, or its message when it carries no code. */
+function errorCode(error: unknown): string {
+  const code = (error as NodeJS.ErrnoException | null)?.code;
+  if (typeof code === 'string' && code !== '') return code;
+  return error instanceof Error ? error.message : String(error);
+}
+
+interface BotFolderScan {
+  ids: string[];
+  unreadable: Array<{ botId: string; detail: string }>;
+  rootError: string | null;
+}
+
+/**
+ * The bot folders of one checkout with unreadable folders kept as typed
+ * entries. A missing bots/ folder is an empty checkout; any other read
+ * failure is a gap, because a permission error must never hide defined bots.
+ */
+function scanBotFolders(checkoutRoot: string): BotFolderScan {
+  const botsDir = join(checkoutRoot, 'bots');
+  let names: string[];
+  try {
+    names = readdirSync(botsDir);
+  } catch (error: unknown) {
+    const code = (error as NodeJS.ErrnoException | null)?.code;
+    if (code === 'ENOENT' || code === 'ENOTDIR') return { ids: [], unreadable: [], rootError: null };
+    return { ids: [], unreadable: [], rootError: errorCode(error) };
+  }
+  const ids: string[] = [];
+  const unreadable: Array<{ botId: string; detail: string }> = [];
+  for (const name of names.sort()) {
+    try {
+      if (statSync(join(botsDir, name, 'BOT.md')).isFile()) ids.push(name);
+    } catch (error: unknown) {
+      const code = (error as NodeJS.ErrnoException | null)?.code;
+      if (code === 'ENOENT' || code === 'ENOTDIR') continue;
+      ids.push(name);
+      unreadable.push({ botId: name, detail: `bots/${name} could not be read (${errorCode(error)})` });
+    }
+  }
+  return { ids: ids.sort(), unreadable, rootError: null };
+}
+
 /**
  * Read every bot of one checkout and join its readiness checks into one
  * report. It reads only and runs no probe, sender or fix.
  */
 export async function botReadiness(input: ReadinessInput): Promise<ReadinessReport> {
-  const env = input.env ?? process.env;
-  const allIds = listBotIds(input.checkoutRoot);
-  const botIds = input.botId === undefined ? allIds : allIds.filter((id) => id === input.botId);
+  const scan = scanBotFolders(input.checkoutRoot);
+  const botIds = input.botId === undefined ? scan.ids : scan.ids.filter((id) => id === input.botId);
   const host = (await hostRows(input)).filter((row) => !firstRunSettled(row.state)).map(hostGap);
 
   const context: ReportContext = {
@@ -432,17 +538,25 @@ export async function botReadiness(input: ReadinessInput): Promise<ReadinessRepo
     secrets: listSecrets(input.stateRoot, input.identity),
     setup: readSetupRecord(input.stateRoot, input.identity),
     channelConfig: readChannelConfig(input.stateRoot, input.identity),
-    installCheck: checkInstallsFor({
-      checkoutRoot: input.checkoutRoot,
-      env,
-      ...(input.seams === undefined ? {} : { seams: input.seams }),
-    }),
+    installCheck: null,
   };
 
   const bots: BotReadiness[] = [];
+  if (scan.rootError !== null) {
+    bots.push({
+      botId: 'bots',
+      ready: false,
+      gaps: [definitionGap({ reason: 'bots-unreadable', detail: `the bots/ folder could not be read (${scan.rootError})` })],
+    });
+  }
   for (const botId of botIds) {
     if (!BOT_ID_PATTERN.test(botId)) {
       bots.push({ botId, ready: false, gaps: [definitionGap({ reason: 'bot-id-invalid', detail: botId })] });
+      continue;
+    }
+    const unreadable = scan.unreadable.find((row) => row.botId === botId);
+    if (unreadable !== undefined) {
+      bots.push({ botId, ready: false, gaps: [definitionGap({ reason: 'definition-unreadable', detail: unreadable.detail })] });
       continue;
     }
     const path = definitionPath(input.checkoutRoot, botId);
@@ -459,6 +573,14 @@ export async function botReadiness(input: ReadinessInput): Promise<ReadinessRepo
       continue;
     }
     const definition = parsed.value;
+    if (definition.id !== botId) {
+      bots.push({
+        botId,
+        ready: false,
+        gaps: [definitionGap({ reason: 'id-mismatch', detail: `bots/${botId}/BOT.md` })],
+      });
+      continue;
+    }
     const gaps: Gap[] = [
       ...secretGaps(context, definition),
       ...approvalGaps(context, botId, definition, bytes),
@@ -482,8 +604,13 @@ export function formatReadiness(report: ReadinessReport): string[] {
     lines.push(`host\t${gap.reason}\t${cleanLine(gap.detail)}\tfix ${cleanLine(gap.fix)}`);
   }
   for (const bot of report.bots) {
-    if (bot.gaps.length === 0) {
+    if (bot.ready) {
       lines.push(`${bot.botId}\tready`);
+      continue;
+    }
+    if (bot.gaps.length === 0) {
+      const reasons = report.host.map((gap) => gap.reason).join(', ');
+      lines.push(`${bot.botId}\thost-blocked\t${reasons === '' ? 'not ready' : `blocked by host gap ${reasons}`}`);
       continue;
     }
     for (const gap of bot.gaps) {

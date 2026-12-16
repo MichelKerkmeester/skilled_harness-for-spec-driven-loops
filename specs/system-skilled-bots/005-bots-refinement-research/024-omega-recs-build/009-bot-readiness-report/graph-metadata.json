@@ -51,6 +51,7 @@
       ".skilled/skills/system-skilled-bots/runtime/tests/readiness.vitest.ts",
       ".skilled/skills/system-skilled-bots/runtime/tests/setup-steps.vitest.ts",
       ".skilled/skills/system-skilled-bots/runtime/tests/fixtures/golden/cli-plain-output.txt",
+      ".skilled/skills/system-skilled-bots/runtime/tests/command-assets.vitest.ts",
       ".skilled/commands/doctor/assets/doctor-bots-auto.yaml",
       ".skilled/commands/doctor/assets/doctor-bots-confirm.yaml",
       ".skilled/commands/doctor/assets/doctor-bots-presentation.txt",
@@ -138,6 +139,12 @@
         "source": "derived"
       },
       {
+        "name": "command-assets.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/command-assets.vitest.ts",
+        "source": "derived"
+      },
+      {
         "name": "doctor-bots-auto.yaml",
         "kind": "config",
         "path": ".skilled/commands/doctor/assets/doctor-bots-auto.yaml",
@@ -196,17 +203,11 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "Each readiness fact has its own check, and no report joins them per bot",
     "created_at": "2026-12-13T08:27:40Z",
-    "last_save_at": "2026-12-16T14:44:13.092Z",
+    "last_save_at": "2026-12-16T15:18:18.171Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -217,13 +218,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:4777a7fcd09c95dc462599a124f3ef3a515ed21321e217204355d808b439846d",
+    "source_fingerprint": "sha256:369f2395ae1b647a0e402a33027e0cddf5e045f539075ef94ca097326d7845d4",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "ffb0457f93c14107937d69bbf14680e85c4781729b335c614620f918ea00314d",
+      "spec.md": "dfed5167236b226a3000884a60959c570587886307ab19cb0a4d354696af8490",
       "plan.md": "334b164291560337a08821b5c43e82e4c650deda00fe999c7ca0742d7e5d8bfb",
-      "tasks.md": "d2c944a02155d1ccf8729ab1df48b03b5611095ba2b8dde683b85d036afd755f",
-      "implementation-summary.md": "61371a356b0b145ca1359d3d3428c62119738a2ca715483ef6e34c54e33dc02e"
+      "tasks.md": "ab4039cc6b35b1cc208e293cdafc92788315a8098b8099ad0d0e610c191b8da0",
+      "implementation-summary.md": "9240cc84446e509e522dc63866a2f3499fc79a636699e73aa38c7b0f91388b9f"
     },
     "last_active_at": null
   }
