@@ -43,6 +43,7 @@ D002 carries the operator's instruction. D001, D003 and D004 are planning decisi
 | Q001 | Amend the executor columns of the 020, 021, 022 and 024 loops and D002 to DeepSeek V4.1 Flash at high or max through cli-opencode with OpenCode Go, and rebind each loop. | Not stated. | D002's earlier executor mix (cli-mistral-vibe, SWE-2.1 via cli-devin, Opus medium for UI) | D002, loop.md executor columns in 020, 021, 022 and 024 |
 | Q002 | Add baseline skips for merge-002 to merge-005 in the 024 loop and rebind, because those merges landed before a baseline was recorded. | Not stated. | none | loop.md baseline lines |
 | Q003 | LOOP_VERIFY_TIMEOUT_MS may raise the loop verify timeout up to a fixed 30-minute ceiling, so whole-suite merge and test-all verifies can record. | Not stated. | None | loop.md merge-003..005 and test-all, loop.cjs verifyTimeoutMs |
+| Q004 | Add a baseline skip for merge-005 in the 022 loop and rebind, because the host deploy merge was committed before its baseline was captured, so the baseline ran on the merged tree. | Not stated. | Leaving merge-005 at baseline; reverting and redoing the merge | 022 loop.md baseline line |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -121,6 +122,26 @@ Leave blocked for now
 Answer:
 ```text
 Engine: env may raise cap (Recommended)
+```
+
+### Q004
+<!-- source: claude:1b24f7c7-9f0a-440a-a66c-a341a8ccd2d2:toolu_01H8rYyrQCitpbjb11N2VqwT:0 -->
+
+Question:
+```text
+The 022 loop won't record merge-005 as verified. I committed the 749 merge on 679 (acbe54dc5d4) before recording it, so the loop's first baseline ran on the already-merged tree and passed, and loop.cjs refuses 'verified' when the baseline passed. The merge itself is real: the full suite passed apart from a load-only flake, and typecheck is clean. merge-005 blocks build-009 and test-all. How should I clear it?
+```
+
+Options:
+```text
+Baseline skip (Recommended)
+Leave it at baseline
+Revert and redo
+```
+
+Answer:
+```text
+Baseline skip (Recommended)
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->
