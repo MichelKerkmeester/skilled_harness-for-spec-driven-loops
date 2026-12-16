@@ -15,7 +15,7 @@ trigger_phrases:
 
 ## 1. OVERVIEW
 
-Codex reads the root `AGENTS.md` as its project instructions. It reads `.codex/hooks.json` once the checkout is trusted, and each command in that file changes to `${CODEX_PROJECT_DIR:-$PWD}` before it runs a real file under `.skilled/`. `config.toml` turns hooks on and registers the Code Mode MCP server, whose command is `.skilled/bin/mcp-code-mode-launcher.cjs`.
+Codex reads the root `AGENTS.md` as its project instructions. It reads `.codex/hooks.json` once the checkout is trusted, and each command in that file changes to `${CODEX_PROJECT_DIR:-$PWD}` before it runs a real file under `.skilled/`. `config.toml` turns hooks on and registers the Code Mode MCP server, whose command is `.skilled/bin/mcp-code-mode-launcher.cjs`. It pre-approves that server's tools so headless `codex exec` can call them, and it turns off ChatGPT app connectors, whose tool schemas would otherwise ride along with every request.
 
 Codex also reads the user-global `~/.codex/hooks.json`. A copy of these entries in that file registers every hook a second time. The installer removes those copies and any repo entry whose adapter is gone, and it leaves third-party entries alone.
 

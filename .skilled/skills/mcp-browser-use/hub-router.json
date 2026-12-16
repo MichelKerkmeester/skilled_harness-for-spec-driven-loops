@@ -1,6 +1,6 @@
 {
   "skill": "mcp-browser-use",
-  "version": "1.2.2.0",
+  "version": "1.2.3.0",
   "routerPolicy": {
     "defaultMode": null,
     "ambiguityDelta": 1,
@@ -32,6 +32,7 @@
         "aside-devtools-aliases",
         "aside-v2-surface",
         "aside-repl-evidence",
+        "headless-signed-in",
         "generic-browser-work"
       ],
       "resources": [
@@ -109,7 +110,12 @@
         "chrome autoconnect",
         "my own chrome",
         "signed-in chrome",
-        "logged in chrome"
+        "logged in chrome",
+        "chrome_devtools_headless",
+        "chrome devtools headless",
+        "headless chrome",
+        "headless chrome profile",
+        "chrome agent profile"
       ]
     },
     "browser-debug": {
@@ -196,6 +202,21 @@
         "fill in the form in my signed-in"
       ]
     },
+    "headless-signed-in": {
+      "note": "Signed-in browsing with no window. It scores the Aside mode, because the headless script clones the Aside profile by default and Aside is the first choice for browser work. Every phrase pairs headless with signed-in, a window or Aside, because a bare \"headless\" also names headless CMS and headless test runs. Chrome-only headless phrases sit in the Chrome DevTools aliases, and the Bladebro no-window clone lane sits in the Bladebro workflow.",
+      "keywords": [
+        "headless signed-in",
+        "signed-in headless",
+        "headless signed in",
+        "signed in headless",
+        "browser with no window",
+        "no-window browser",
+        "without a browser window",
+        "headless aside",
+        "aside headless",
+        "headless-profile.sh"
+      ]
+    },
     "bladebro-aliases": {
       "keywords": [
         "bladebro",
@@ -221,7 +242,11 @@
         "without getting flagged as a bot",
         "attach to the browser i have open",
         "without bot detection",
-        "avoid bot detection"
+        "avoid bot detection",
+        "rb visible off",
+        "bladebro headless",
+        "bladebro no window",
+        "bladebro without a window"
       ]
     }
   }

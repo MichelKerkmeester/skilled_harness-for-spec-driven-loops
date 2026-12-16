@@ -1,0 +1,3 @@
+# recorded by record-playbook-run.cjs from outside the repository and not kept (cm.csv)
+scenario_id,runtime,verdict,reason,evidence
+CM-001,,FAIL,"Three configured manuals, figma, obsidian and webflow, registered no tools, so not every configured manual appears in list_tools.","list_tools in the AI Systems Code Mode session returned 662 tools across 13 prefixes. The workspace .utcp_config.json names 16 manuals with none disabled. Every returned name has a dot. Missing prefixes: figma, obsidian, webflow. Cause not confirmed; their credentials are the likely gap."

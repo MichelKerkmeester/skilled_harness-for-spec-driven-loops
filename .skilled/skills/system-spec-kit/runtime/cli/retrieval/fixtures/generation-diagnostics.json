@@ -1,11 +1,11 @@
 {
   "counts": {
-    "duplicate-phrase": 50,
-    "missing-frontmatter": 7473,
-    "ok": 22175,
+    "duplicate-phrase": 51,
+    "missing-frontmatter": 7486,
+    "ok": 22203,
     "valid-empty-list": 1583
   },
-  "documentsScanned": 31281,
+  "documentsScanned": 31323,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "5cb40e1f6d5a4c109f5b67c6dc21922420de98c00e561e788b248f85939efa27",
+  "manifestHash": "783632839e57421928ae8e4d38ac392b0dee9d16ef10c164659799cd015a2f4d",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 29,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 48570,
+      "ok": 48636,
       "prose-sentence": 23,
       "single-token": 154,
       "stop-word-only": 1,
@@ -472,6 +472,12 @@
     {
       "category": "missing-frontmatter",
       "line": 2,
+      "path": ".skilled/skills/mcp-browser-use/mcp-aside-devtools/manual-testing-playbook/mcp-transport/headless-signed-in-run.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
       "path": ".skilled/skills/mcp-browser-use/mcp-aside-devtools/manual-testing-playbook/mcp-transport/mcp-handshake.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
@@ -664,6 +670,12 @@
     {
       "category": "missing-frontmatter",
       "line": 2,
+      "path": ".skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/real-browser/no-window-clone-run.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
       "path": ".skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/real-browser/real-mode-reads.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
@@ -732,6 +744,13 @@
       "line": 2,
       "path": ".skilled/skills/mcp-browser-use/mcp-chrome-devtools/feature-catalog/feature-catalog.md",
       "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "duplicate-phrase",
+      "line": 6,
+      "path": ".skilled/skills/mcp-browser-use/mcp-chrome-devtools/feature-catalog/mcp-parallel-instances/headless-instance.md",
+      "rawKey": "trigger_phrases",
+      "reason": "duplicate normalized phrase \"chrome devtools headless\""
     },
     {
       "category": "duplicate-phrase",
@@ -875,6 +894,12 @@
     {
       "category": "missing-frontmatter",
       "line": 2,
+      "path": ".skilled/skills/mcp-browser-use/mcp-chrome-devtools/manual-testing-playbook/mcp-parallel-instances/headless-instance.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
       "path": ".skilled/skills/mcp-browser-use/mcp-chrome-devtools/manual-testing-playbook/mcp-parallel-instances/multi-tab-same-instance.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
@@ -942,6 +967,36 @@
       "category": "missing-frontmatter",
       "line": 2,
       "path": ".skilled/skills/mcp-code-mode/SKILL.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": ".skilled/skills/mcp-code-mode/benchmark/reports/2026-12-16--manual-testing-playbook--manual-inventory-rerun/README.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": ".skilled/skills/mcp-code-mode/benchmark/reports/2026-12-16--manual-testing-playbook--manual-inventory-rerun/source.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": ".skilled/skills/mcp-code-mode/benchmark/reports/2026-12-16--manual-testing-playbook--manual-inventory/README.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": ".skilled/skills/mcp-code-mode/benchmark/reports/2026-12-16--manual-testing-playbook--manual-inventory/source.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/mcp-code-mode/manual-testing-playbook/clickup-and-chrome-via-cm/chrome-headless-manual.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
     {
@@ -1110,13 +1165,19 @@
     {
       "category": "missing-frontmatter",
       "line": 2,
-      "path": ".skilled/skills/mcp-code-mode/manual-testing-playbook/third-party-via-cm/myservice-list-sites.md",
+      "path": ".skilled/skills/mcp-code-mode/manual-testing-playbook/third-party-via-cm/notion-search-workspace.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
     {
       "category": "missing-frontmatter",
       "line": 2,
-      "path": ".skilled/skills/mcp-code-mode/manual-testing-playbook/third-party-via-cm/notion-search-workspace.md",
+      "path": ".skilled/skills/mcp-code-mode/manual-testing-playbook/third-party-via-cm/peekaboo-permissions-check.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/mcp-code-mode/manual-testing-playbook/third-party-via-cm/webflow-list-sites.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
     {
@@ -32780,6 +32841,18 @@
     },
     {
       "category": "missing-frontmatter",
+      "line": 1,
+      "path": ".skilled/skills/system-skilled-doctor/benchmark/reports/2026-12-16--manual-testing-playbook--mcp-doctor-routing/README.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": ".skilled/skills/system-skilled-doctor/benchmark/reports/2026-12-16--manual-testing-playbook--mcp-doctor-routing/source.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
       "line": 2,
       "path": ".skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/README.md",
       "reason": "no trigger_phrases key in frontmatter"
@@ -32956,6 +33029,12 @@
       "category": "missing-frontmatter",
       "line": 2,
       "path": ".skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-mcp-install.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-mcp-peekaboo.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
     {
@@ -33262,6 +33341,12 @@
       "category": "missing-frontmatter",
       "line": 2,
       "path": ".skilled/skills/system-skilled-doctor/manual-testing-playbook/routing/integration-request-routing.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-skilled-doctor/manual-testing-playbook/routing/mcp-doctor-prompt-routing.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
     {
@@ -59363,6 +59448,10 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/mcp/mcp-browser-use/003-signed-in-headless-browser/005-alignment-fixes/scratch",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/mcp/mcp-browser-use/z_archive",
       "reason": "excluded directory"
     },
@@ -62532,6 +62621,10 @@
     },
     {
       "path": "specs/system-cli-orchestration/dispatch-surface-maintenance/006-classifier-removal-and-hub-rename/004-rebuild-and-verify/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-cli-orchestration/dispatch-surface-maintenance/007-codex-connectors-and-mcp-approval/scratch",
       "reason": "excluded directory"
     },
     {

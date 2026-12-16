@@ -7,7 +7,8 @@
     "mcp/mcp-browser-use/003-signed-in-headless-browser/001-headless-profile-test",
     "mcp/mcp-browser-use/003-signed-in-headless-browser/002-hub-and-mode-rules",
     "mcp/mcp-browser-use/003-signed-in-headless-browser/003-peekaboo-code-mode",
-    "mcp/mcp-browser-use/003-signed-in-headless-browser/004-publish-and-repin"
+    "mcp/mcp-browser-use/003-signed-in-headless-browser/004-publish-and-repin",
+    "mcp/mcp-browser-use/003-signed-in-headless-browser/005-alignment-fixes"
   ],
   "manual": {
     "depends_on": [],
@@ -111,17 +112,18 @@
     ],
     "causal_summary": "Every signed-in route in the browser hub uses a visible window: the Aside app, Chrome's live instance and Bladebro's real-browser lanes",
     "created_at": "2026-12-16T11:29:57Z",
-    "last_save_at": "2026-12-16T12:05:45.345Z",
+    "last_save_at": "2026-12-16T18:08:46.794Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md"
     ],
-    "source_fingerprint": "sha256:9699f0ddc82ff1e8ed6d11bc58109da5615bc90ea8177c06b0aac6108966c408",
+    "source_fingerprint": "sha256:35d2f47ff6bc0b12c9e30531c919c87766b0500b4d221752a14e6aa7966f568d",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "dafc3947be82ca1a585417cbc5986eb27cb3182255adf23e4f8ad5a82c0d3a8d"
+      "spec.md": "0b23ac773b77eb1a5b464fbbf691ac861daa8306f94c0c93c8c44f89049fbe93"
     },
-    "last_active_at": null
+    "last_active_child_id": "mcp/mcp-browser-use/003-signed-in-headless-browser/005-alignment-fixes",
+    "last_active_at": "2026-12-16T18:08:46.794Z"
   }
 }

@@ -48,7 +48,13 @@
     "tool not found",
     "manual name prefix",
     "prefixed env variable",
-    "register an mcp server"
+    "register an mcp server",
+    "peekaboo",
+    "peekaboo manual",
+    "peekaboo mcp",
+    "register the peekaboo manual",
+    "set up peekaboo",
+    "install peekaboo"
   ],
   "derived": {
     "trigger_phrases": [
@@ -63,7 +69,9 @@
       "mcp code mode",
       "typescript-execution",
       "multi-tool-workflow",
-      "tool-orchestration"
+      "tool-orchestration",
+      "set up peekaboo",
+      "install peekaboo"
     ],
     "key_topics": [
       "mcp",

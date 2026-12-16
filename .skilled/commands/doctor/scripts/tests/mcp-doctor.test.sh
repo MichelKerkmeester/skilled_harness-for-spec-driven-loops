@@ -185,7 +185,39 @@ run_doctor demo_API_KEY="$SENTINEL_ENV" -- --root "$ROOT"
 check "human output never contains a credential value" '[[ "$OUT$ERR" != *"$SENTINEL_ENV"* && "$OUT$ERR" != *"$SENTINEL_FILE"* ]]'
 
 # ───────────────────────────────────────────────────────────────
-# 5. ARGUMENT ERRORS
+# 5. PEEKABOO
+# ───────────────────────────────────────────────────────────────
+
+# Status of the optional Peekaboo manual check
+peekaboo_status() {
+  json_eval "(r.checks.find((c) => c.server === 'peekaboo' && c.check === 'manual') || {}).status"
+}
+
+PEEKABOO_ENTRY='{"name":"peekaboo","call_template_type":"mcp","config":{"mcpServers":{"peekaboo":{"transport":"stdio","command":"npx","args":["-y","--package=@steipete/peekaboo@4.9.10","peekaboo-mcp"]}}}}'
+
+if [[ "$(uname -s)" == "Darwin" ]]; then
+  ROOT="$(new_root)"
+  run_doctor -- --root "$ROOT" --json
+  check "an unregistered peekaboo manual is a SKIP that adds no warning" '[[ "$(peekaboo_status)" == SKIP && "$(json_eval r.summary.warn)" == "$([[ "$HAS_TOMLLIB" == true ]] && echo 0 || echo 1)" ]]'
+
+  ROOT="$(new_root)"
+  printf '{"manual_call_templates":[{"name":"demo","call_template_type":"mcp"},%s]}\n' "$PEEKABOO_ENTRY" > "$ROOT/.utcp_config.json"
+  run_doctor -- --root "$ROOT" --json
+  check "a valid peekaboo manual is a PASS" '[[ "$(peekaboo_status)" == PASS ]]'
+  check "the peekaboo PASS names the permission check" '[[ "$OUT" == *"peekaboo permissions --no-remote"* ]]'
+
+  ROOT="$(new_root)"
+  printf '{"manual_call_templates":[{"name":"demo","call_template_type":"mcp"},{"name":"peekaboo","call_template_type":"mcp","config":{}}]}\n' > "$ROOT/.utcp_config.json"
+  run_doctor -- --root "$ROOT" --json
+  check "a peekaboo entry with no launcher is a WARN, never a PASS" '[[ "$(peekaboo_status)" == WARN && "$OUT" == *"no config.mcpServers entry with a command"* ]]'
+else
+  ROOT="$(new_root)"
+  run_doctor -- --root "$ROOT" --json
+  check "peekaboo is a SKIP off macOS" '[[ "$(peekaboo_status)" == SKIP && "$OUT" == *"macOS only"* ]]'
+fi
+
+# ───────────────────────────────────────────────────────────────
+# 6. ARGUMENT ERRORS
 # ───────────────────────────────────────────────────────────────
 
 ROOT="$(new_root)"
@@ -209,7 +241,7 @@ run_doctor -- --help
 check "--help exits 0 and documents exit 3" '[[ "$RC" -eq 0 && "$OUT" == *"3  Bad arguments"* && "$OUT" != *"--fix"* ]]'
 
 # ───────────────────────────────────────────────────────────────
-# 6. SUMMARY
+# 7. SUMMARY
 # ───────────────────────────────────────────────────────────────
 
 printf 'Results: %d passed, %d failed\n' "$PASS" "$FAIL"

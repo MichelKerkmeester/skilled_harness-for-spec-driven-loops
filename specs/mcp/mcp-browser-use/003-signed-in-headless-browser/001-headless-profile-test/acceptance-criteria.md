@@ -54,12 +54,12 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver |
 |-------|-----|---------------------|--------------|--------|--------|
-| AC-001 | REQ-001 | Given no headless Aside runs, When `start --browser aside --json` runs, Then it prints `"state":"running"` and `status` exits 0 | Measured-behavior block in `spec.md`: start exit 0 in 6 s, status exit 0 | Met | - |
-| AC-002 | REQ-002 | Given a headless Aside copy, When it opens ClickUp DEV-4976, Then the title reads signed in and no window reaches a screen | `tasks.md` T002: title read over CDP and MCP, window probe `activeSpace=false` | Met | - |
-| AC-003 | REQ-003 | Given a browser on port 9333, When a second `start` runs, Then it exits 1 and the first keeps running | Measured-behavior block: `second-start EXIT=1`, then `stop` still found the first | Met | - |
-| AC-004 | REQ-004 | Given a stopped browser, When `wipe` runs, Then the folder is gone, and the state root is mode 700 | `wipe` printed `"state":"wiped"`, `stat` printed `700` | Met | - |
-| AC-005 | REQ-005 | Given the script, When shellcheck, `--help` and `bogus` run, Then they exit 0, 0 and 2 | `tasks.md` T006, T007 and T010 | Met | - |
-| AC-006 | REQ-006 | Given the Desktop route, When it was tested, Then the result is recorded | `tasks.md` T001: `suspected_noop`, switch ignored, shortcut visible | Met | - |
+| AC-001 | REQ-001 | Given no headless Aside runs, When `start --browser aside --json` runs, Then it prints `"state":"running"` and `status` exits 0 | Measured-behavior block in `spec.md`: start exit 0 in 6 s, status exit 0. Recorded at spec.md:73 | Met | - |
+| AC-002 | REQ-002 | Given a headless Aside copy, When it opens ClickUp DEV-4976, Then the title reads signed in and no window reaches a screen | `tasks.md` T002: title read over CDP and MCP, window probe `activeSpace=false`. Recorded at tasks.md:39 | Met | - |
+| AC-003 | REQ-003 | Given a browser on port 9333, When a second `start` runs, Then it exits 1 and the first keeps running | Measured-behavior block: `second-start EXIT=1`, then `stop` still found the first. Recorded at spec.md:78 | Met | - |
+| AC-004 | REQ-004 | Given a stopped browser, When `wipe` runs, Then the folder is gone, and the state root is mode 700 | `wipe` printed `"state":"wiped"`, `stat` printed `700`. Recorded at spec.md:82 and spec.md:84 | Met | - |
+| AC-005 | REQ-005 | Given the script, When shellcheck, `--help` and `bogus` run, Then they exit 0, 0 and 2 | `tasks.md` T006, T007 and T010. Recorded at tasks.md:51, tasks.md:60 and tasks.md:63 | Met | - |
+| AC-006 | REQ-006 | Given the Desktop route, When it was tested, Then the result is recorded | `tasks.md` T001: `suspected_noop`, switch ignored, shortcut visible. Recorded at tasks.md:38 | Met | - |
 <!-- /ANCHOR:criteria -->
 
 ---

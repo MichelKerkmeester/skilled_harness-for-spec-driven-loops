@@ -45,7 +45,7 @@ This is **Phase 4** of the Signed-in headless browser for the browser-use hub an
 - The operator's go-ahead for each push.
 
 **Deliverables**:
-- One Skilled commit on main, two re-pinned vendor packages and passing Product Owner gates.
+- The feature commit on Skilled main plus the follow-up commits the pre-push gates ask for, two re-pinned vendor packages and passing Product Owner gates.
 <!-- /ANCHOR:phase-context -->
 
 ---
@@ -99,7 +99,7 @@ peekaboo
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| Scratch clone, every file from phases 1 to 3 | Commit | One Skilled commit |
+| Scratch clone, every file from phases 1 to 3 | Commit | The feature commit, plus any gate follow-up commits |
 | `.utcp_config.json` (AI Systems root) | Modify | `chrome_devtools_headless` entry |
 | `AI Systems/Product Owner/vendor.json` | Modify | Two new base commits and file hashes |
 | `AI Systems/Product Owner/mcp-browser-use/`, `AI Systems/Product Owner/mcp-code-mode/` | Modify | Vendored copies at the new pin |
@@ -118,7 +118,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | ID | Requirement |
 |----|-------------|
 | REQ-001 | `git ls-remote` for Skilled main prints the commit hash made in the scratch clone. |
-| REQ-002 | `vendor-sync.py status --local` reports both packages matching `vendor.json`, with base commits equal to that hash. |
+| REQ-002 | `vendor-sync.py status --local` reports both packages matching `vendor.json`, with base commits equal to the feature commit, which Skilled main holds. A later gate follow-up that touches no vendored file does not move the pin. |
 | REQ-003 | `bash benchmark/gates/run_gates.sh` in Product Owner passes. |
 
 ### P1 - Required (complete OR user-approved deferral)

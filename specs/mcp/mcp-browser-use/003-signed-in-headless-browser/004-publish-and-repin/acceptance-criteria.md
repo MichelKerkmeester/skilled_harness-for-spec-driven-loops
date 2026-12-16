@@ -54,12 +54,12 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver |
 |-------|-----|---------------------|--------------|--------|--------|
-| AC-001 | REQ-001 | Given the scratch commit, When it is pushed, Then `git ls-remote` for Skilled main prints its hash | `tasks.md` T004: `9309ef07a68`, which holds `a20b18f895f` | Met | - |
-| AC-002 | REQ-002 | Given the pushed commit, When both packages are re-pinned, Then vendor status reports both matching at that hash | `tasks.md` T006: both pinned at `a20b18f895f` | Met | - |
-| AC-003 | REQ-003 | Given the re-pinned packages, When the gates run, Then they pass | `tasks.md` T007: `all 18 gates pass` | Met | - |
-| AC-004 | REQ-004 | Given the AI Systems config, When it is listed, Then it names `chrome_devtools_headless` | `tasks.md` T005 | Met | - |
-| AC-005 | REQ-005 | Given each commit, When its message is read, Then it has a body and a `Spec:` trailer | `tasks.md` CHK-012, with Barter naming the packet in its body | Met | - |
-| AC-006 | REQ-006 | Given each push, When it ran, Then the operator had said yes for it | `tasks.md` CHK-031 | Met | - |
+| AC-001 | REQ-001 | Given the scratch commit, When it is pushed, Then `git ls-remote` for Skilled main prints its hash | `tasks.md` T004: `9309ef07a68`, which holds `a20b18f895f`. Recorded at tasks.md:49 | Met | - |
+| AC-002 | REQ-002 | Given the pushed commit, When both packages are re-pinned, Then vendor status reports both matching at that hash | `tasks.md` T006: both pinned at `a20b18f895f`. Recorded at tasks.md:51 | Met | - |
+| AC-003 | REQ-003 | Given the re-pinned packages, When the gates run, Then they pass | `tasks.md` T007: `all 18 gates pass`. Recorded at tasks.md:60 | Met | - |
+| AC-004 | REQ-004 | Given the AI Systems config, When it is listed, Then it names `chrome_devtools_headless` | `tasks.md` T005. Recorded at tasks.md:50 | Met | - |
+| AC-005 | REQ-005 | Given each commit, When its message is read, Then it has a body and a `Spec:` trailer | `tasks.md` CHK-012, with Barter naming the packet in its body. Recorded at tasks.md:123 | Met | - |
+| AC-006 | REQ-006 | Given each push, When it ran, Then the operator had said yes for it | `tasks.md` CHK-031. Recorded at tasks.md:155 | Met | - |
 <!-- /ANCHOR:criteria -->
 
 ---

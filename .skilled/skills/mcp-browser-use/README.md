@@ -5,7 +5,7 @@ trigger_phrases:
   - "mcp-browser-use"
   - "browser use hub"
   - "aside bladebro chrome devtools"
-version: 1.2.0.0
+version: 1.2.1.0
 ---
 
 # mcp-browser-use
@@ -31,6 +31,8 @@ The hub is the single public skill identity for three browser modes. `hub-router
 
 Generic browser work goes to Aside first. The Aside mode runs `command -v aside` before anything else. When Aside is not installed, unreachable or signed out, the request goes to Bladebro, and to Chrome DevTools when Bladebro is unavailable too. Raw CDP, Lighthouse, performance traces, HAR export and the user's own Chrome always go to Chrome DevTools.
 
+Signed-in work that must leave the user's screens alone takes the headless route. [`shared/scripts/headless-profile.sh`](./shared/scripts/headless-profile.sh) starts a signed-in browser with no window on `127.0.0.1:9333`, from a copy of the Aside profile or from a Chrome agent profile the user signs in to once. The `chrome_devtools_headless` Code Mode manual drives it. Bladebro's own no-window route is its `rb` clone lane with `rb visible off`.
+
 ---
 
 ## 2. MODES AND PACKETS
@@ -39,9 +41,9 @@ Each mode is one packet folder with its own `SKILL.md`, `ROUTER.md` and changelo
 
 | Packet | Kind | Use it for | Pointer |
 |---|---|---|---|
-| `mcp-aside-devtools/` | workflow | General browser work first: agent tasks on signed-in sites, deterministic REPL runs with captured evidence, session control and read-only memory and history | [`README.md`](./mcp-aside-devtools/README.md) |
-| `mcp-bladebro/` | workflow | Stealth browsing, agentic branching and attachment to a caller-owned or already-open browser that names no Chrome | [`README.md`](./mcp-bladebro/README.md) |
-| `mcp-chrome-devtools/` | workflow | Raw CDP, Lighthouse audits, performance traces, HAR export and attaching to the user's own Chrome | [`README.md`](./mcp-chrome-devtools/README.md) |
+| `mcp-aside-devtools/` | workflow | General browser work first: agent tasks on signed-in sites, deterministic REPL runs with captured evidence, session control, read-only memory and history and headless runs from a copy of the Aside profile | [`README.md`](./mcp-aside-devtools/README.md) |
+| `mcp-bladebro/` | workflow | Stealth browsing, agentic branching, attachment to a caller-owned or already-open browser that names no Chrome and no-window clone runs with `rb visible off` | [`README.md`](./mcp-bladebro/README.md) |
+| `mcp-chrome-devtools/` | workflow | Raw CDP, Lighthouse audits, performance traces, HAR export, attaching to the user's own Chrome and the `chrome_devtools_headless` manual for the headless browser | [`README.md`](./mcp-chrome-devtools/README.md) |
 
 The tie-break order is Aside, then Bladebro, then Chrome DevTools. It settles which mode leads when a request scores more than one. It is also the fallback order when a mode is unavailable.
 
@@ -56,6 +58,7 @@ The tie-break order is Aside, then Bladebro, then Chrome DevTools. It settles wh
 | [`ROUTER.md`](./ROUTER.md) | Stage-two intent and resource maps | See which leaves a selected mode loads |
 | [`leaf-manifest.json`](./leaf-manifest.json) | The generated inventory of routed leaves | Find the reference and asset files a mode loads |
 | [`leaf-scopes.json`](./leaf-scopes.json) | Extra folders and files a mode may route to beyond its defaults. Only Chrome DevTools has an entry | See why the Lighthouse catalog leaf is routable for Chrome DevTools |
+| [`shared/README.md`](./shared/README.md) | The scripts the modes share, among them `headless-profile.sh` and its test | Start, check or stop the signed-in headless browser |
 
 The manifest regenerates when packets change, so read it as a snapshot.
 
@@ -67,6 +70,9 @@ Releases live in `changelog/` with one file per release, named `v[version].md`. 
 
 | Release | Entry |
 |---|---|
+| 1.2.3.0 | [`changelog/v1.2.3.0.md`](./changelog/v1.2.3.0.md) |
+| 1.2.2.0 | [`changelog/v1.2.2.0.md`](./changelog/v1.2.2.0.md) |
+| 1.2.1.0 | [`changelog/v1.2.1.0.md`](./changelog/v1.2.1.0.md) |
 | 1.2.0.0 | [`changelog/v1.2.0.0.md`](./changelog/v1.2.0.0.md) |
 | 1.1.5.0 | [`changelog/v1.1.5.0.md`](./changelog/v1.1.5.0.md) |
 | 1.1.4.0 | [`changelog/v1.1.4.0.md`](./changelog/v1.1.4.0.md) |

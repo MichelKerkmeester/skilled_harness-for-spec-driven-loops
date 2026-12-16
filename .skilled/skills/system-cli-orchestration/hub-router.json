@@ -1,6 +1,6 @@
 {
   "skill": "system-cli-orchestration",
-  "version": "2.1.5.0",
+  "version": "2.1.6.0",
   "routerPolicy": {
     "defaultMode": null,
     "ambiguityDelta": 1,

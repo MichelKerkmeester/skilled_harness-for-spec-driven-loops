@@ -696,6 +696,14 @@ export function readOnlyRouteAllowed(
   if (skillId === 'system-spec-kit' && /\b(packet|spec folder|save memory|phase|continuation prompts|resume handling)\b/.test(promptLower)) {
     return true;
   }
+  // The spec gate and its command-only switch are spec-kit's own hook, so a question about why
+  // the gate asked, stayed silent or allowed a write is answered there. Only a read-only question
+  // is lifted, and only the spaced form counts: a runtime's hyphenated "spec-gate" guard test is
+  // the dispatch hub's.
+  if (skillId === 'system-spec-kit' && isReadOnlyExplainer(promptLower)
+    && /\b(spec gate|command-only (?:switch|spec gate|mode))\b/.test(promptLower)) {
+    return true;
+  }
   // Captured operator answers wait in a queue that spec-kit's save step owns, so a show or list
   // question about that queue, its chat candidates or the decision record is answered there.
   // Only a read-only question is lifted: a lift applies to any prompt, and a request to research,

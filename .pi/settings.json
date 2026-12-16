@@ -12,7 +12,6 @@
   "enabledModels": [
     "mistral/deepseek-v4-1-flash-1017",
     "opencode-go/deepseek-v4.1-flash",
-    "opencode/hy4-flash-free",
     "openai/gpt-6-luna"
   ],
   "packages": [

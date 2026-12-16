@@ -106,7 +106,7 @@ function writeStubBinary(binDir: string, name: string): string {
   const script = name === 'opencode'
     ? '#!/bin/sh\nif [ "$1" = "--version" ]; then echo 2.3.2; exit 0; fi\nexit 0\n'
     : name === 'vibe'
-        ? '#!/bin/sh\nif [ "$1" = "--version" ]; then echo 3.2.1; exit 0; fi\nexit 0\n'
+        ? '#!/bin/sh\nif [ "$1" = "--version" ]; then echo 3.2.4; exit 0; fi\nexit 0\n'
         : '#!/bin/sh\nexit 0\n';
   writeFileSync(stubPath, script, { mode: 0o755 });
   return stubPath;

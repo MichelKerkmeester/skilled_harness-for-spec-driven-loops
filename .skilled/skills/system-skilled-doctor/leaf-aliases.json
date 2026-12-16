@@ -151,6 +151,11 @@
   },
   {
     "workflowMode": "system-skilled-doctor",
+    "leafResourceId": "manual-testing-playbook/doctor-commands/doctor-mcp-peekaboo.md",
+    "diskPath": "manual-testing-playbook/doctor-commands/doctor-mcp-peekaboo.md"
+  },
+  {
+    "workflowMode": "system-skilled-doctor",
     "leafResourceId": "manual-testing-playbook/doctor-commands/doctor-mcp-target-menu.md",
     "diskPath": "manual-testing-playbook/doctor-commands/doctor-mcp-target-menu.md"
   },
@@ -403,6 +408,11 @@
     "workflowMode": "system-skilled-doctor",
     "leafResourceId": "manual-testing-playbook/routing/integration-request-routing.md",
     "diskPath": "manual-testing-playbook/routing/integration-request-routing.md"
+  },
+  {
+    "workflowMode": "system-skilled-doctor",
+    "leafResourceId": "manual-testing-playbook/routing/mcp-doctor-prompt-routing.md",
+    "diskPath": "manual-testing-playbook/routing/mcp-doctor-prompt-routing.md"
   },
   {
     "workflowMode": "system-skilled-doctor",

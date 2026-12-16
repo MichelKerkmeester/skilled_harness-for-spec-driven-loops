@@ -1,5 +1,5 @@
 {
-  "manifestHash": "5cb40e1f6d5a4c109f5b67c6dc21922420de98c00e561e788b248f85939efa27",
+  "manifestHash": "783632839e57421928ae8e4d38ac392b0dee9d16ef10c164659799cd015a2f4d",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -1492,6 +1492,9 @@
     "005 aggregator tasks": [
       "005 aggregator tasks"
     ],
+    "005 alignment fixes operator decisions": [
+      "005-alignment-fixes operator decisions"
+    ],
     "005 alignment report fixes operator decisions": [
       "005-alignment-report-fixes operator decisions"
     ],
@@ -1891,6 +1894,9 @@
     "006 narrow layout review": [
       "006-narrow-layout review"
     ],
+    "006 open gaps fixes operator decisions": [
+      "006-open-gaps-fixes operator decisions"
+    ],
     "006 operator tooling changelog index": [
       "006-operator-tooling changelog index"
     ],
@@ -2076,6 +2082,9 @@
     ],
     "007 cli commands review": [
       "007-cli-commands review"
+    ],
+    "007 codex connectors and mcp approval operator decisions": [
+      "007-codex-connectors-and-mcp-approval operator decisions"
     ],
     "007 copilot writer wiring": [
       "007-copilot-writer-wiring"
@@ -14128,6 +14137,9 @@
     "ascii flowchart worked example": [
       "ascii flowchart worked example"
     ],
+    "asd 031": [
+      "asd-031"
+    ],
     "aside": [
       "aside"
     ],
@@ -14298,6 +14310,12 @@
     ],
     "aside har": [
       "aside har"
+    ],
+    "aside headless": [
+      "aside headless"
+    ],
+    "aside headless catalog": [
+      "aside headless catalog"
     ],
     "aside history search": [
       "aside history search"
@@ -14565,6 +14583,9 @@
     ],
     "aside web vitals": [
       "aside web vitals"
+    ],
+    "aside without a window": [
+      "aside without a window"
     ],
     "aside workflow scripts": [
       "aside workflow scripts"
@@ -16216,8 +16237,14 @@
     "bayesian scorer ts": [
       "bayesian-scorer.ts"
     ],
+    "bb 016": [
+      "bb-016"
+    ],
     "bdg": [
       "bdg"
+    ],
+    "bdg 023": [
+      "bdg-023"
     ],
     "bdg cdp command": [
       "bdg cdp command"
@@ -17056,6 +17083,9 @@
     "bladebro named sessions": [
       "bladebro named sessions"
     ],
+    "bladebro no window catalog": [
+      "bladebro no-window catalog"
+    ],
     "bladebro npm package": [
       "bladebro npm package"
     ],
@@ -17115,6 +17145,9 @@
     ],
     "bladebro rb use": [
       "bladebro rb use"
+    ],
+    "bladebro rb visible off": [
+      "bladebro rb visible off"
     ],
     "bladebro real browser": [
       "bladebro real browser"
@@ -23068,6 +23101,15 @@
     "chrome devtools frontmatter complete": [
       "chrome devtools frontmatter complete"
     ],
+    "chrome devtools headless": [
+      "chrome_devtools_headless"
+    ],
+    "chrome devtools headless aside": [
+      "chrome_devtools_headless aside"
+    ],
+    "chrome devtools headless catalog": [
+      "chrome devtools headless catalog"
+    ],
     "chrome devtools headless manual": [
       "chrome_devtools_headless manual"
     ],
@@ -27775,6 +27817,15 @@
     "cluster validate formatters tests": [
       "cluster validate formatters tests"
     ],
+    "cm 018 webflow list sites": [
+      "CM-018 webflow list sites"
+    ],
+    "cm 028": [
+      "cm-028"
+    ],
+    "cm 029": [
+      "cm-029"
+    ],
     "coaching marker waiver adr": [
       "coaching marker waiver adr"
     ],
@@ -29810,6 +29861,9 @@
     "codex apply patch quality": [
       "codex apply patch quality"
     ],
+    "codex apps false project config": [
+      "codex apps false project config"
+    ],
     "codex availability probe": [
       "codex availability probe"
     ],
@@ -29882,6 +29936,24 @@
     "codex config toml": [
       "codex config toml"
     ],
+    "codex connectors and mcp approval": [
+      "codex connectors and mcp approval"
+    ],
+    "codex connectors and mcp approval goal": [
+      "codex connectors and mcp approval goal"
+    ],
+    "codex connectors and mcp approval implementation summary": [
+      "codex connectors and mcp approval implementation summary"
+    ],
+    "codex connectors and mcp approval plan": [
+      "codex connectors and mcp approval plan"
+    ],
+    "codex connectors and mcp approval tasks": [
+      "codex connectors and mcp approval tasks"
+    ],
+    "codex connectors off and code mode approval": [
+      "codex connectors off and code_mode approval"
+    ],
     "codex conversation scenario": [
       "Codex conversation scenario"
     ],
@@ -29938,6 +30010,9 @@
     ],
     "codex exec command reference": [
       "codex exec command reference"
+    ],
+    "codex exec mcp approval policy never": [
+      "codex exec mcp approval policy never"
     ],
     "codex exec model reasoning effort": [
       "codex exec model reasoning effort"
@@ -44910,6 +44985,9 @@
     ],
     "doc 331 finished run clause": [
       "doc-331 finished run clause"
+    ],
+    "doc 413": [
+      "doc-413"
     ],
     "doc alignment check": [
       "doc alignment check"
@@ -61984,6 +62062,9 @@
     "headless bots first build phase parent spec": [
       "headless bots first build phase parent spec"
     ],
+    "headless browser alignment fixes": [
+      "headless browser alignment fixes"
+    ],
     "headless colour scheme": [
       "headless colour scheme"
     ],
@@ -62028,6 +62109,12 @@
     ],
     "headless profile test tasks": [
       "headless profile test tasks"
+    ],
+    "headless script hardening": [
+      "headless script hardening"
+    ],
+    "headless signed in chrome": [
+      "headless signed-in chrome"
     ],
     "heal cli and compat yaml simplification": [
       "heal cli and compat yaml simplification"
@@ -65758,6 +65845,9 @@
     ],
     "install guide live check": [
       "install guide live check"
+    ],
+    "install guide manual table": [
+      "install guide manual table"
     ],
     "install guide review": [
       "install guide review"
@@ -71832,6 +71922,9 @@
     "mcp aside devtools 2 0 2 0": [
       "mcp-aside-devtools 2.0.2.0"
     ],
+    "mcp aside devtools 2 0 3 0": [
+      "mcp-aside-devtools 2.0.3.0"
+    ],
     "mcp aside devtools benchmark reports": [
       "mcp-aside-devtools benchmark reports"
     ],
@@ -71907,6 +72000,9 @@
     "mcp aside devtools v2 0 2 0": [
       "mcp-aside-devtools v2.0.2.0"
     ],
+    "mcp aside devtools v2 0 3 0": [
+      "mcp-aside-devtools v2.0.3.0"
+    ],
     "mcp aside devtools workflow mode": [
       "mcp-aside-devtools workflow mode"
     ],
@@ -71940,6 +72036,9 @@
     "mcp bladebro 1 2 3 0": [
       "mcp-bladebro 1.2.3.0"
     ],
+    "mcp bladebro 1 2 4 0": [
+      "mcp-bladebro 1.2.4.0"
+    ],
     "mcp bladebro benchmark reports": [
       "mcp-bladebro benchmark reports"
     ],
@@ -71966,6 +72065,9 @@
     ],
     "mcp bladebro v1 2 3 0": [
       "mcp-bladebro v1.2.3.0"
+    ],
+    "mcp bladebro v1 2 4 0": [
+      "mcp-bladebro v1.2.4.0"
     ],
     "mcp browser use": [
       "mcp-browser-use"
@@ -71999,6 +72101,9 @@
     ],
     "mcp browser use 1 2 2 0": [
       "mcp-browser-use 1.2.2.0"
+    ],
+    "mcp browser use 1 2 3 0": [
+      "mcp-browser-use 1.2.3.0"
     ],
     "mcp browser use advisor routing": [
       "mcp-browser-use advisor routing"
@@ -72065,6 +72170,9 @@
     ],
     "mcp browser use v1 2 2 0": [
       "mcp-browser-use v1.2.2.0"
+    ],
+    "mcp browser use v1 2 3 0": [
+      "mcp-browser-use v1.2.3.0"
     ],
     "mcp child restart needed": [
       "mcp child restart needed"
@@ -72152,6 +72260,9 @@
     ],
     "mcp chrome devtools 1 0 30 0": [
       "mcp-chrome-devtools 1.0.30.0"
+    ],
+    "mcp chrome devtools 1 0 31 0": [
+      "mcp-chrome-devtools 1.0.31.0"
     ],
     "mcp chrome devtools 1 0 7 0": [
       "mcp-chrome-devtools 1.0.7.0"
@@ -72266,6 +72377,9 @@
     ],
     "mcp chrome devtools v1 0 30 0": [
       "mcp-chrome-devtools v1.0.30.0"
+    ],
+    "mcp chrome devtools v1 0 31 0": [
+      "mcp-chrome-devtools v1.0.31.0"
     ],
     "mcp chrome devtools v1 0 7 0": [
       "mcp-chrome-devtools v1.0.7.0"
@@ -72615,6 +72729,15 @@
     "mcp code mode 1 0 21 0": [
       "mcp-code-mode 1.0.21.0"
     ],
+    "mcp code mode 1 0 22 0": [
+      "mcp-code-mode 1.0.22.0"
+    ],
+    "mcp code mode 1 0 23 0": [
+      "mcp-code-mode 1.0.23.0"
+    ],
+    "mcp code mode 1 0 24 0": [
+      "mcp-code-mode 1.0.24.0"
+    ],
     "mcp code mode 1 0 3 0": [
       "mcp-code-mode 1.0.3.0"
     ],
@@ -72632,6 +72755,9 @@
     ],
     "mcp code mode 1 0 9 0": [
       "mcp-code-mode 1.0.9.0"
+    ],
+    "mcp code mode benchmark reports": [
+      "mcp-code-mode benchmark reports"
     ],
     "mcp code mode changelog retrofit": [
       "mcp-code-mode changelog retrofit"
@@ -72740,6 +72866,15 @@
     ],
     "mcp code mode v1 0 21 0": [
       "mcp-code-mode v1.0.21.0"
+    ],
+    "mcp code mode v1 0 22 0": [
+      "mcp-code-mode v1.0.22.0"
+    ],
+    "mcp code mode v1 0 23 0": [
+      "mcp-code-mode v1.0.23.0"
+    ],
+    "mcp code mode v1 0 24 0": [
+      "mcp-code-mode v1.0.24.0"
     ],
     "mcp code mode v1 0 3 0": [
       "mcp-code-mode v1.0.3.0"
@@ -72976,6 +73111,9 @@
     ],
     "mcp doctor removal plan": [
       "mcp doctor removal plan"
+    ],
+    "mcp doctor routing": [
+      "mcp doctor routing"
     ],
     "mcp doctor stale server": [
       "mcp doctor stale server"
@@ -73907,6 +74045,9 @@
     ],
     "mcp shared dependency startup fix": [
       "mcp shared dependency startup fix"
+    ],
+    "mcp signal narrowed": [
+      "mcp signal narrowed"
     ],
     "mcp smoke test": [
       "mcp smoke test"
@@ -79700,6 +79841,9 @@
     ],
     "natural executor mentions tasks": [
       "natural executor mentions tasks"
+    ],
+    "natural executor names": [
+      "natural executor names"
     ],
     "natural human vs rcaf": [
       "natural human vs rcaf"
@@ -86592,6 +86736,12 @@
     "peekaboo doctor check": [
       "peekaboo doctor check"
     ],
+    "peekaboo scenario": [
+      "peekaboo scenario"
+    ],
+    "peekaboo warn": [
+      "peekaboo warn"
+    ],
     "peer adapter benchmark": [
       "peer adapter benchmark"
     ],
@@ -90476,6 +90626,9 @@
     "phase 5 advisor negation and routing": [
       "phase 5 advisor negation and routing"
     ],
+    "phase 5 alignment fixes": [
+      "phase 5 alignment fixes"
+    ],
     "phase 5 alignment report fixes": [
       "phase 5 alignment report fixes"
     ],
@@ -92748,6 +92901,9 @@
     ],
     "pi dispatch directive tasks": [
       "pi dispatch directive tasks"
+    ],
+    "pi dispatch gate": [
+      "pi dispatch gate"
     ],
     "pi dispatch gate natural names": [
       "pi dispatch gate natural names"
@@ -116117,7 +116273,8 @@
       "signal wire notes"
     ],
     "signed in headless browser": [
-      "signed in headless browser"
+      "signed in headless browser",
+      "signed-in headless browser"
     ],
     "signed in headless browser phase parent spec": [
       "signed in headless browser phase parent spec"
@@ -116580,6 +116737,9 @@
     ],
     "sk code 3 12 12 0": [
       "sk-code 3.12.12.0"
+    ],
+    "sk code 3 12 13 0": [
+      "sk-code 3.12.13.0"
     ],
     "sk code 3 12 2 0": [
       "sk-code 3.12.2.0"
@@ -118893,6 +119053,9 @@
     ],
     "sk code v3 12 12 0": [
       "sk-code v3.12.12.0"
+    ],
+    "sk code v3 12 13 0": [
+      "sk-code v3.12.13.0"
     ],
     "sk code v3 12 2 0": [
       "sk-code v3.12.2.0"
@@ -123532,6 +123695,9 @@
     ],
     "skcode qualityconfig": [
       "skcode.qualityConfig"
+    ],
+    "skd 016": [
+      "skd-016"
     ],
     "skd036 019 implementation summary": [
       "skd036-019 implementation summary"
@@ -130957,6 +131123,9 @@
     "stdin late write coverage tasks": [
       "stdin late write coverage tasks"
     ],
+    "stdin redirect hook variable target": [
+      "stdin redirect hook variable target"
+    ],
     "stdio lifecycle plan": [
       "stdio lifecycle plan"
     ],
@@ -132989,6 +133158,9 @@
     "system cli orchestration 2 1 5 0": [
       "system-cli-orchestration 2.1.5.0"
     ],
+    "system cli orchestration 2 1 6 0": [
+      "system-cli-orchestration 2.1.6.0"
+    ],
     "system cli orchestration benchmark": [
       "system-cli-orchestration benchmark"
     ],
@@ -133162,6 +133334,9 @@
     ],
     "system cli orchestration v2 1 5 0": [
       "system-cli-orchestration v2.1.5.0"
+    ],
+    "system cli orchestration v2 1 6 0": [
+      "system-cli-orchestration v2.1.6.0"
     ],
     "system code graph adr 001": [
       "system-code-graph ADR-001"
@@ -134522,6 +134697,15 @@
     "system skilled doctor 2 0 2 0": [
       "system-skilled-doctor 2.0.2.0"
     ],
+    "system skilled doctor 2 0 3 0": [
+      "system-skilled-doctor 2.0.3.0"
+    ],
+    "system skilled doctor 2 0 4 0": [
+      "system-skilled-doctor 2.0.4.0"
+    ],
+    "system skilled doctor 2 0 5 0": [
+      "system-skilled-doctor 2.0.5.0"
+    ],
     "system skilled doctor benchmark": [
       "system-skilled-doctor benchmark"
     ],
@@ -134614,6 +134798,15 @@
     ],
     "system skilled doctor v2 0 2 0": [
       "system-skilled-doctor v2.0.2.0"
+    ],
+    "system skilled doctor v2 0 3 0": [
+      "system-skilled-doctor v2.0.3.0"
+    ],
+    "system skilled doctor v2 0 4 0": [
+      "system-skilled-doctor v2.0.4.0"
+    ],
+    "system skilled doctor v2 0 5 0": [
+      "system-skilled-doctor v2.0.5.0"
     ],
     "system spec gate": [
       "system-spec-gate"
@@ -135061,6 +135254,9 @@
     ],
     "system spec kit 2 18 1 0": [
       "system-spec-kit 2.18.1.0"
+    ],
+    "system spec kit 2 19 0 0": [
+      "system-spec-kit 2.19.0.0"
     ],
     "system spec kit 2 6 1 0": [
       "system-spec-kit 2.6.1.0"
@@ -135751,6 +135947,9 @@
     ],
     "system spec kit v2 18 1 0": [
       "system-spec-kit v2.18.1.0"
+    ],
+    "system spec kit v2 19 0 0": [
+      "system-spec-kit v2.19.0.0"
     ],
     "system spec kit v2 2 0 0": [
       "system-spec-kit v2.2.0.0"

@@ -56,12 +56,12 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver |
 |-------|-----|---------------------|--------------|--------|--------|
-| AC-001 | REQ-001 | Given the shipped config, When `jq` counts the manuals, Then it prints 16 with both new names and no removed line | `tasks.md` T003 | Met | - |
-| AC-002 | REQ-002 | Given the doctor script, When both suites run, Then they print `21 passed, 0 failed` and `fail 0` | `tasks.md` T009 | Met | - |
-| AC-003 | REQ-003 | Given a registered or missing manual, When the doctor runs, Then the row prints PASS or SKIP and never WARN | `tasks.md` T010 and CHK-012 | Met | - |
-| AC-004 | REQ-004 | Given the doctor script, When `shellcheck -x` runs, Then it exits 0 | `tasks.md` T008 | Met | - |
-| AC-005 | REQ-005 | Given the INSTALL-GUIDE, When it is searched, Then the entry, both permissions and the check command are present | `tasks.md` T004 | Met | - |
-| AC-006 | REQ-006 | Given the two changelogs and SKILL.md files, When the shape and doc checks run, Then each passes | `tasks.md` T007 and T011 | Met | - |
+| AC-001 | REQ-001 | Given the shipped config, When `jq` counts the manuals, Then it prints 16 with both new names and no removed line | `tasks.md` T003. Recorded at tasks.md:48 | Met | - |
+| AC-002 | REQ-002 | Given the doctor script, When both suites run, Then they print `21 passed, 0 failed` and `fail 0` | `tasks.md` T009. Recorded at tasks.md:62 | Met | - |
+| AC-003 | REQ-003 | Given a registered or missing manual, When the doctor runs, Then the row prints PASS or SKIP and never WARN | `tasks.md` T010 and CHK-012. Recorded at tasks.md:63 and tasks.md:126 | Met | - |
+| AC-004 | REQ-004 | Given the doctor script, When `shellcheck -x` runs, Then it exits 0 | `tasks.md` T008. Recorded at tasks.md:61 | Met | - |
+| AC-005 | REQ-005 | Given the INSTALL-GUIDE, When it is searched, Then the entry, both permissions and the check command are present | `tasks.md` T004. Recorded at tasks.md:49 | Met | - |
+| AC-006 | REQ-006 | Given the two changelogs and SKILL.md files, When the shape and doc checks run, Then each passes | `tasks.md` T007 and T011. Recorded at tasks.md:52 and tasks.md:64 | Met | - |
 <!-- /ANCHOR:criteria -->
 
 ---

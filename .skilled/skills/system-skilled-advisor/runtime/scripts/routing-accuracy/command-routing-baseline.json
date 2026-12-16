@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "capturedAt": "2026-10-11",
-  "capturedAtSha": "d3de9437a4e",
+  "capturedAtSha": "0b650df1f82",
   "corpusSha256": "sha256:114c5a8512e5dc121d011eb899a45aac4fe78c226e271caa7e4e64de810a5e1a",
   "bridgeCounts": {
     "commandMetadata": 32,
@@ -2064,7 +2064,7 @@
     },
     "nm-system-deep-loop-05": {
       "expected_command": null,
-      "top": "sk-doc",
+      "top": "system-deep-loop",
       "top1": false,
       "top3": false,
       "offered": false
@@ -2367,7 +2367,7 @@
       }
     },
     "false_offer_attached": {
-      "count": 1,
+      "count": 0,
       "total": 57
     },
     "typed": {
@@ -2763,8 +2763,7 @@
       "cmd-design-extract-plain-tune-01": "/design:extract",
       "sv-07": "/create:sk-skill",
       "sv-10": "/design:chart",
-      "cmd-doctor-deep-loop-plain-tune-02": "/doctor:deep-loop",
-      "nm-system-deep-loop-05": "/create:manual-testing-playbook"
+      "cmd-doctor-deep-loop-plain-tune-02": "/doctor:deep-loop"
     },
     "needs_mode_floor": {
       "count": 1,

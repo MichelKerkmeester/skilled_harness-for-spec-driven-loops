@@ -19,7 +19,8 @@
   },
   "derived": {
     "trigger_phrases": [
-      "open gaps fixes phase parent spec"
+      "open gaps fixes phase parent spec",
+      "006-open-gaps-fixes operator decisions"
     ],
     "key_topics": [
       "open",
@@ -27,18 +28,19 @@
       "phase",
       "parent",
       "spec",
+      "006-open-gaps-fixes",
+      "operator",
+      "decisions",
       "gate",
       "bind",
       "session",
-      "packet",
-      "operator",
-      "never",
-      "chose"
+      "packet"
     ],
-    "importance_tier": "important",
+    "importance_tier": "normal",
     "status": "complete",
     "key_files": [
       "spec.md",
+      "decision-record.md",
       ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs",
       ".skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts",
       ".skilled/hooks/decision-capture/claude/decision-capture-posttooluse.mjs",
@@ -50,6 +52,12 @@
         "name": "spec.md",
         "kind": "doc",
         "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
         "source": "derived"
       },
       {
@@ -111,20 +119,58 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Decision Record",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "Operator Decisions",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verbatim Operator Answers Each",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "text",
+        "kind": "technology",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "them",
+        "kind": "key_phrase",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "Appendix: Verbatim Operator Answers",
+        "kind": "heading",
+        "path": "decision-record.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The spec gate can bind a session to a packet the operator never chose: a first prompt that only quotes one packet path, or a menu answer to a question that was not about placement",
     "created_at": "2026-12-13T14:00:15Z",
-    "last_save_at": "2026-12-13T16:36:39.220Z",
+    "last_save_at": "2026-12-16T16:38:02.239Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
-      "spec.md"
+      "spec.md",
+      "decision-record.md"
     ],
-    "source_fingerprint": "sha256:4bc34cce115ddf046dbfd27f136fa51f2ee532f9dd0b7feed094a2d935e7afb8",
+    "source_fingerprint": "sha256:199433b3db12d8e4686d4e55e1fec42b495218bb23720a2c7b32adb429f02772",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "71f5527a8aa8ef91461c16bc744ca683c8ca3389175fb1bca04e66e5acbfe62d"
+      "spec.md": "71f5527a8aa8ef91461c16bc744ca683c8ca3389175fb1bca04e66e5acbfe62d",
+      "decision-record.md": "03de9f0341d0c3e01922fee82d10a6bee690f3808c9b055f175d44a13116fb6c"
     },
     "last_active_child_id": "hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/007-stale-limitation-records",
     "last_active_at": "2026-12-13T16:35:12.909Z"

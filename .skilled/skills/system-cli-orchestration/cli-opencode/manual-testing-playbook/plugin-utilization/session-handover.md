@@ -1,7 +1,7 @@
 ---
 title: "CO-046 -- session-handover second-turn nudge"
 description: "This scenario validates the session-handover plugin for `CO-046`. It focuses on the handoff nudge reaching a later request in the same OpenCode session."
-version: 1.0.10.0
+version: 1.0.11.0
 ---
 
 # CO-046 -- session-handover second-turn nudge
@@ -27,7 +27,7 @@ Operators run the exact prompt and command sequence for `CO-046` and confirm the
 - Objective: Confirm the plugin records context usage after the first request and injects the `[session-handover]` handoff nudge into the second request in the same session.
 - Real user request: `Check whether the context-relaunch nudge reaches a later request during a loop.`
 - Prompt: `Run the shell command 'echo relaunch-probe' and then reply with the single word DONE.`
-- Expected execution process: Copy the OpenCode project configuration and the session-handover plugin dependencies into the scratch project, enable the plugin for a skilled loop with a low context window and no child-session marker, send the shell-command request, then ask the model to quote exactly any line in its current system context that starts with `[session-handover]`, or answer `NONE`.
+- Expected execution process: Copy the OpenCode project configuration and the session-handover plugin dependencies into the scratch project, run a skilled loop with a low context window and no child-session marker (OpenCode session handover is on by default, and the scenario clears the explicit enable flag), send the shell-command request, then ask the model to quote exactly any line in its current system context that starts with `[session-handover]`, or answer `NONE`.
 - Expected signals: The first turn runs `echo relaunch-probe`. The second response quotes a line beginning `[session-handover] Context is`, showing the nudge was visible in that later request.
 - Evidence requirements: The first and second turn screens and their read-only check outputs.
 - Desired user-visible outcome: A PASS or FAIL verdict naming the later-turn nudge observed in the runtime output.
@@ -53,7 +53,8 @@ Operators run the exact prompt and command sequence for `CO-046` and confirm the
     "mkdir -p .opencode/plugins/lib .opencode/hooks/session-handover/lib .opencode/hooks/shared .opencode/hooks/goal/lib node_modules && cp \"$CONVERSATION_REPO_ROOT/opencode.json\" ./opencode.json && cp \"$CONVERSATION_REPO_ROOT/.opencode/plugins/session-handover.js\" .opencode/plugins/ && cp \"$CONVERSATION_REPO_ROOT/.opencode/plugins/lib/v2-bridge.js\" .opencode/plugins/lib/ && cp -R \"$CONVERSATION_REPO_ROOT/.opencode/hooks/session-handover/lib/.\" .opencode/hooks/session-handover/lib/ && cp -R \"$CONVERSATION_REPO_ROOT/.opencode/hooks/shared/.\" .opencode/hooks/shared/ && cp -R \"$CONVERSATION_REPO_ROOT/.opencode/hooks/goal/lib/.\" .opencode/hooks/goal/lib/ && cp -R \"$CONVERSATION_REPO_ROOT/.opencode/node_modules/zod\" node_modules/zod"
   ],
   "env": {
-    "SYSTEM_SESSION_HANDOVER_OPENCODE_ENABLED": "1",
+    "SYSTEM_SESSION_HANDOVER_OPENCODE_ENABLED": "",
+    "SYSTEM_SESSION_HANDOVER_ENABLED": "",
     "AI_SESSION_CHILD": "",
     "SKILLED_LOOP_ID": "conversation-session-handover-probe",
     "SESSION_HANDOVER_WINDOW_TOKENS": "2000"
@@ -97,11 +98,11 @@ The turn screens and check outputs under the runtime evidence directory show the
 
 ### Failure Triage
 
-If the first check fails, confirm the shell tool ran and returned `relaunch-probe`. If the second check fails, confirm the plugin enable flag, loop id, context window and empty `AI_SESSION_CHILD` reached the scratch runtime, then inspect the first turn's context-usage event.
+If the first check fails, confirm the shell tool ran and returned `relaunch-probe`. If the second check fails, confirm the plugin is enabled (OpenCode session handover is on by default; the enable flags stay empty and no kill switch is set), the loop id, context window and empty `AI_SESSION_CHILD` reached the scratch runtime, then inspect the first turn's context-usage event.
 
 | Feature ID | Feature Name | Scenario Name / Objective | Exact Prompt | Exact Command Sequence | Expected Signals | Evidence | Pass/Fail Criteria | Failure Triage |
 |---|---|---|---|---|---|---|---|---|
-| CO-046 | session-handover later-turn nudge | Confirm the nudge is visible on the second request in the same skilled loop | `Run the shell command 'echo relaunch-probe' and then reply with the single word DONE.` | `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/run-conversation-scenario.cjs --scenario .skilled/skills/system-cli-orchestration/cli-opencode/manual-testing-playbook/plugin-utilization/session-handover.md --runtime opencode --scratch <scratch-dir> --out <evidence-dir>` | First turn runs `echo relaunch-probe`; the second response quotes a line beginning `[session-handover] Context is` | Turn screens and check outputs in the evidence directory | PASS if the second turn quotes a line beginning `[session-handover] Context is`; FAIL if no matching line appears | Check the plugin enable flag, loop id, configured context window and first turn's usage event |
+| CO-046 | session-handover later-turn nudge | Confirm the nudge is visible on the second request in the same skilled loop | `Run the shell command 'echo relaunch-probe' and then reply with the single word DONE.` | `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/run-conversation-scenario.cjs --scenario .skilled/skills/system-cli-orchestration/cli-opencode/manual-testing-playbook/plugin-utilization/session-handover.md --runtime opencode --scratch <scratch-dir> --out <evidence-dir>` | First turn runs `echo relaunch-probe`; the second response quotes a line beginning `[session-handover] Context is` | Turn screens and check outputs in the evidence directory | PASS if the second turn quotes a line beginning `[session-handover] Context is`; FAIL if no matching line appears | Check that the plugin is on by default (enable flags empty and no kill switch), the loop id, configured context window and first turn's usage event |
 
 ---
 

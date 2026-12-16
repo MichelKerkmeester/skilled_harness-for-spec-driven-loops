@@ -186,7 +186,9 @@
       "vibe one-task run",
       "vibe export.json",
       "vibe roster",
-      "vibe headless"
+      "vibe headless",
+      "vibe spec-gate suite",
+      "vibe manual test"
     ],
     "key_topics": [
       "cli",

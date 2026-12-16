@@ -19,6 +19,13 @@ scope:
     - .claude/mcp.json
     - .codex/config.toml
     - .pi/mcp.json
+  optional_checks:
+    peekaboo:
+      what: "The optional Peekaboo manual for macOS screen automation, reported under server peekaboo, check manual."
+      pass: "The manual is registered with a call_template_type and a launcher command. The detail names the permission check to run."
+      warn: "The manual is registered but cannot launch. The detail names what is missing."
+      skip: "The manual is not registered, or the machine is not macOS, or Node.js or .utcp_config.json is unavailable. A SKIP is not a problem and changes no exit code."
+      guide: ".skilled/skills/mcp-code-mode/INSTALL-GUIDE.md, Peekaboo section"
 
 inputs:
   fix:
@@ -66,6 +73,7 @@ workflow:
     activities:
       - "Display one Code Mode row with PASS, WARN, or FAIL and a concise summary."
       - "List each failed or warning check with its detail."
+      - "Show the optional Peekaboo row from scope.optional_checks.peekaboo next to Code Mode. Present a SKIP as optional and never as a finding to repair."
       - "Explain that stale build status is determined by source timestamps and that a present dist/index.js is syntax-checked."
       - "When --fix is absent, offer to explain repair steps without making changes."
       - "When --fix is present, offer repair actions one at a time and wait for approval for each."
@@ -83,6 +91,7 @@ workflow:
       - "For missing or stale build output, propose repair_actions.rebuild."
       - "For invalid runtime wiring, propose a minimal edit to only the affected supported runtime file."
       - "Do not change .utcp_config.json or .env during debug repairs; explain missing credential keys by name and presence only."
+      - "For a Peekaboo WARN, point to the Peekaboo section of the Code Mode install guide instead of editing the manual entry."
       - "Use node to validate JSON edits. Use Python tomllib to validate Codex TOML when available; otherwise report unvalidated and never claim PASS."
       - "Record the approved action and its command result."
     approval_prompt: |

@@ -65,7 +65,7 @@ function makeTempDir(prefix: string): string {
 
 function stubEnv(): NodeJS.ProcessEnv {
   const binDir = makeTempDir('adapter-cap-bin-');
-  const versions: Record<string, string> = { opencode: '2.3.2', vibe: 'vibe 3.2.1' };
+  const versions: Record<string, string> = { opencode: '2.3.2', vibe: 'vibe 3.2.4' };
   for (const name of ['codex', 'claude', 'opencode', 'pi', 'vibe']) {
     const probe = versions[name]
       ? `if [ "$1" = "--version" ]; then echo '${versions[name]}'; exit 0; fi\n`

@@ -1,6 +1,10 @@
 [features]
 default_mode_request_user_input = true
 hooks = true
+# ChatGPT app connectors send every linked app's full tool schemas with each request,
+# well over a megabyte per turn. External tools reach this repo through code mode, so
+# the connectors only cost tokens here.
+apps = false
 
 # This server cannot run on just any Node: it bundles
 # isolated-vm, which has no Node 25+ build and segfaults at isolate creation
@@ -12,6 +16,10 @@ hooks = true
 [mcp_servers.code_mode]
 command = "node"
 args = [".skilled/bin/mcp-code-mode-launcher.cjs"]
+# Headless `codex exec` runs with approval policy never, which refuses every MCP
+# call that needs approval. Pre-approving keeps code mode usable there, matching
+# the allow-all posture the other runtimes give this server.
+default_tools_approval_mode = "approve"
 
 [mcp_servers.code_mode.env]
 UTCP_CONFIG_FILE = ".utcp_config.json"

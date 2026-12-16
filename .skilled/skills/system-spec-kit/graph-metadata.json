@@ -144,7 +144,10 @@
       "history lookup",
       "session history",
       "compacted session",
-      "history entry"
+      "history entry",
+      "command-only spec gate",
+      "command-only switch",
+      "spec gate"
     ],
     "key_topics": [
       "spec",

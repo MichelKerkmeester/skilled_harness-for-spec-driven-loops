@@ -91,7 +91,15 @@
     "move my overlay folder out of the tree",
     "adopt an unowned vendored file into an overlay",
     "overlay folders missing a readme",
-    "base from a pinned framework commit"
+    "base from a pinned framework commit",
+    "doctor peekaboo check",
+    "check the peekaboo manual",
+    "peekaboo permissions check",
+    "peekaboo registration",
+    "mcp doctor",
+    "run the mcp doctor",
+    "doctor mcp",
+    "doctor:mcp"
   ],
   "derived": {
     "trigger_phrases": [
@@ -124,7 +132,8 @@
       "agents overlay stale",
       "overlay re-pin",
       "staged overlay re-pin",
-      "overlay lock whose owner has ended"
+      "overlay lock whose owner has ended",
+      "peekaboo registration"
     ],
     "key_topics": [
       "skilled-project-integration",
