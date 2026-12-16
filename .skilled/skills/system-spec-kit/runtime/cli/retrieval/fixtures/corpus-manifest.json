@@ -1,5 +1,5 @@
 {
-  "corpusHash": "3bd31514828ccf8876e7c6ce2686b4672cc8f0d68f4916609aecebe0bbd7b529",
+  "corpusHash": "ace5024bf83a50a2303c96cda3a991fbfb47d3efeac1fd1b25ad5029de74f8d7",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31267,
+  "includedPathCount": 31281,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -1330,6 +1330,7 @@
     ".skilled/skills/sk-code/changelog/v3.12.1.0.md",
     ".skilled/skills/sk-code/changelog/v3.12.10.0.md",
     ".skilled/skills/sk-code/changelog/v3.12.11.0.md",
+    ".skilled/skills/sk-code/changelog/v3.12.12.0.md",
     ".skilled/skills/sk-code/changelog/v3.12.2.0.md",
     ".skilled/skills/sk-code/changelog/v3.12.3.0.md",
     ".skilled/skills/sk-code/changelog/v3.12.4.0.md",
@@ -11937,6 +11938,19 @@
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/059-handover-max-tokens/plan.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/059-handover-max-tokens/spec.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/059-handover-max-tokens/tasks.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/060-opencode-handover-parity/001-same-request-nudge/acceptance-criteria.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/060-opencode-handover-parity/001-same-request-nudge/goal.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/060-opencode-handover-parity/001-same-request-nudge/implementation-summary.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/060-opencode-handover-parity/001-same-request-nudge/plan.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/060-opencode-handover-parity/001-same-request-nudge/spec.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/060-opencode-handover-parity/001-same-request-nudge/tasks.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/060-opencode-handover-parity/002-idle-continuation/acceptance-criteria.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/060-opencode-handover-parity/002-idle-continuation/goal.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/060-opencode-handover-parity/002-idle-continuation/implementation-summary.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/060-opencode-handover-parity/002-idle-continuation/plan.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/060-opencode-handover-parity/002-idle-continuation/spec.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/060-opencode-handover-parity/002-idle-continuation/tasks.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/060-opencode-handover-parity/spec.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/decision-record.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/goal.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/research/research.md",
@@ -31291,7 +31305,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "9512ffd4680a36bd09c46aab630e07a62183ee751406b3fd850c87c41e00716d",
+  "manifestHash": "5cb40e1f6d5a4c109f5b67c6dc21922420de98c00e561e788b248f85939efa27",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -34079,6 +34093,14 @@
     },
     {
       "path": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/059-handover-max-tokens/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/060-opencode-handover-parity/001-same-request-nudge/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/060-opencode-handover-parity/002-idle-continuation/scratch",
       "reason": "excluded directory"
     },
     {

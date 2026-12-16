@@ -1,0 +1,58 @@
+TASK: make ONE literal insertion in ONE file: .opencode/plugins/session-handover.js
+Do not read any other file. Do not change anything else.
+
+Find this exact line (a comment above the async 'tool.execute.before' handler, indented four spaces):
+
+    // Only the idle event arms a prepared hand-over, and a question dialog holds the session
+
+Insert the following text IMMEDIATELY BEFORE that line, followed by one blank line. Keep the four-space indentation exactly as shown:
+
+    // A turn whose last step crossed the threshold ends with no request left to carry the
+    // nudge, so the session would sit idle holding it until the operator types. One queued
+    // continuation per nudge gives the model a request that carries it. The host ends the
+    // execution, and sends the idle other plugins act on, only after that continuation.
+    async 'experimental.session.idle'(input) {
+      try {
+        if (!isEnabled()) return;
+        const sessionID = sessionIdOf(input);
+        if (!sessionID || childSessions.has(sessionID)) return;
+        if (typeof input?.continueSession !== 'function') return;
+        // Running background work wakes the session again, and the idle after it continues.
+        if (Array.isArray(input.background) && input.background.length > 0) return;
+        // This hook runs before the final step's usage event reaches the plugin.
+        const latestUsage = typeof input.readLatestUsage === 'function'
+          ? await input.readLatestUsage()
+          : null;
+        const state = applyStoredUsage(sessionStates, sessionID, latestUsage);
+        if (!state) return;
+        const windowTokens = resolveWindow(state.contextWindow);
+        if (state.pendingUsage && windowTokens !== null && !state.pendingNudge) {
+          queueNudge(
+            state,
+            sessionID,
+            state.pendingUsage.fillTokens,
+            windowTokens,
+            ctx.directory,
+          );
+        }
+        // A queued nudge is also the active one, so the push rule decides for both: a nudge the
+        // transform would not push is not worth a turn either.
+        const owed = state.activeNudge;
+        if (!owed || state.continuedNudge === owed) return;
+        if (!shouldPushActiveNudge(owed, sessionID)) return;
+        state.continuedNudge = owed;
+        await input.continueSession({
+          text: `[${CONCERN}] The context window is near its limit and the turn ended before the `
+            + 'handover instructions were followed. Follow the handover instructions in the system '
+            + 'prompt now.',
+          description: 'session handover continuation',
+        });
+      } catch {
+        return undefined;
+      }
+    },
+
+VERIFY: run both commands from the repository root and report their last lines and exit status:
+  node --check .opencode/plugins/session-handover.js
+  node specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/060-opencode-handover-parity/002-idle-continuation/scratch/probe-idle-continuation.mjs
+Expected: the check exits 0, and the probe prints "idle hook: present" and "1 continuations" on both idle lines.

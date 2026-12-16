@@ -8,7 +8,7 @@ trigger_phrases:
   - "sk-code compiled routing"
   - "sk-code quality gate"
   - "sk-code doctor commands"
-last_updated: "2026-10-28"
+last_updated: "2026-12-16"
 version: 1.0.16.0
 ---
 

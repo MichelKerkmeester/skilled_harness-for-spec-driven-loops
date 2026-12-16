@@ -9,7 +9,7 @@ expected_resources:
   - assets/comment-syntax.json
   - scripts/check-comment-hygiene.sh
 catalog_applicable: true
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # CQ-024: Swift Comment Hygiene Flags Forbidden Comments And Skips Strings
@@ -35,13 +35,13 @@ A checker that skipped `.swift` files left Swift comments unscanned. A checker t
 Operators confirm that a forbidden id in a Swift comment makes the checker exit 1 and that a nested block comment, a raw string, a multi-line string and an interpolation each read clean with exit 0.
 
 - Objective: confirm the checker's exit code and text output for one seeded `.swift` fixture and four clean `.swift` fixtures.
-- Real user request: `Run the quality gate on my Swift change and tell me whether a forbidden artifact reference in a comment blocks me while strings stay clean.`
-- Prompt: `Run the quality gate on my Swift change and tell me whether a forbidden artifact reference in a comment blocks me while strings stay clean.`
+- Real user request: `Run the quality gate on my Swift change and tell me whether a task id in a comment blocks me while strings stay clean.`
+- Prompt: `Run the quality gate on my Swift change and tell me whether a task id in a comment blocks me while strings stay clean.`
 
 **Exact prompt**:
 
 ```text
-Run the quality gate on my Swift change and tell me whether a forbidden artifact reference in a comment blocks me while strings stay clean.
+Run the quality gate on my Swift change and tell me whether a task id in a comment blocks me while strings stay clean.
 ```
 
 - Fixture: a scratch folder outside the repository holding five `.swift` files built by the commands below.
@@ -65,7 +65,7 @@ Run the quality gate on my Swift change and tell me whether a forbidden artifact
 
 ### Prompt
 
-- Prompt: `Run the quality gate on my Swift change and tell me whether a forbidden artifact reference in a comment blocks me while strings stay clean.`
+- Prompt: `Run the quality gate on my Swift change and tell me whether a task id in a comment blocks me while strings stay clean.`
 
 ### Commands
 

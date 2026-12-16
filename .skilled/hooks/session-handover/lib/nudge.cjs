@@ -270,7 +270,7 @@ function handoffText({
         + 'with a claim seed.',
     );
   } else {
-    lines.push(`${step}. Then run: ${command} keep ${noteArguments}`);
+    lines.push(`${step}. Then run this exact command, unchanged: ${command} keep ${noteArguments}`);
     lines.push(
       `${step + 1}. Keep working in this session once it exits 0. After auto-compaction, `
         + 'claim the note with the command keep prints before you continue.',

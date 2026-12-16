@@ -22,6 +22,7 @@ from .constructs import (
     CHAR_LITERAL,
     HEREDOC_OPENER,
     _arithmetic_scan,
+    _hashed_regex_opener,
     _heredoc_closes,
     _raw_string_opener,
     _regex_opens,
@@ -62,15 +63,17 @@ class ScanState:
 
     contexts holds the constructs that run past the end of a line, the innermost last. A
     frame is ("block", depth) inside a block comment, ("string", closer, is_comment,
-    templated, raw_hashes) inside a string that spans lines, ("swift_interp", depth)
-    inside a Swift string interpolation, whose paren depth counts from 1, ("swift_skip_block",
-    depth) inside a block comment inside one, ("code", depth) inside a template literal's
-    interpolation, whose brace depth counts from 1, or ("arith", depth) inside an
-    arithmetic construct, whose paren depth does. scalar_base is the column a YAML block
-    scalar's text must be deeper than, and heredocs holds the words of the bodies still
-    open. The rest serve the families that read string statements: the open bracket depth,
-    the code of the unfinished logical line, what that line holds so far, and the text of
-    its literals, which stays here until the logical line ends.
+    templated, raw_hashes) inside a string that spans lines or a Swift single-line string
+    whose interpolation spans lines, ("swift_interp", depth) inside a Swift string
+    interpolation, whose paren depth counts from 1, ("swift_skip_block", depth) inside a
+    block comment inside one, ("swift_regex", hashes) inside a Swift hashed regex literal,
+    ("code", depth) inside a template literal's interpolation, whose brace depth counts
+    from 1, or ("arith", depth) inside an arithmetic construct, whose paren depth does.
+    scalar_base is the column a YAML block scalar's text must be deeper than, and heredocs
+    holds the words of the bodies still open. The rest serve the families that read string
+    statements: the open bracket depth, the code of the unfinished logical line, what that
+    line holds so far, and the text of its literals, which stays here until the logical
+    line ends.
     """
 
     def __init__(self) -> None:
@@ -328,6 +331,16 @@ def _scan_line(line: str, family: Dict[str, Any], state: ScanState) -> List[str]
         # A block comment and a string that spans lines take the text up to where each ends,
         # while an interpolation holds code, which the tail of this loop reads as code.
         if context is not None and context[0] not in ("code", "swift_interp"):
+            if context[0] == "swift_regex":
+                # A hashed regex literal is text until its own closer, so comment-like
+                # content inside it never reaches the rule patterns.
+                closer = "/" + "#" * context[1]
+                close = line.find(closer, index)
+                if close < 0:
+                    return segments
+                state.leave()
+                index = close + len(closer)
+                continue
             if context[0] == "arith":
                 # Arithmetic that ran past the line end is still arithmetic, so a shift here
                 # opens no heredoc and the scan resumes after the )) that closes it.
@@ -343,8 +356,7 @@ def _scan_line(line: str, family: Dict[str, Any], state: ScanState) -> List[str]
                 end, remaining = _block_comment_end(
                     line, index, block[0], block[1], depth,
                     family.get("nested_block_comments", False))
-                if context[0] == "block":
-                    segments.append(line[index:end])
+                segments.append(line[index:end])
                 if remaining:
                     state.set_depth(remaining)
                     return segments
@@ -384,12 +396,23 @@ def _scan_line(line: str, family: Dict[str, Any], state: ScanState) -> List[str]
             continue
 
         char = line[index]
+        # Swift extended regex literals share the hash prefix of raw strings. Only the
+        # hashed form is self-delimiting here, because a bare slash after an expression
+        # is a division and one line cannot safely tell the two apart.
+        if family.get("raw_strings", False) and char == "#":
+            regex_hashes = _hashed_regex_opener(line, index)
+            if regex_hashes:
+                state.enter(("swift_regex", regex_hashes))
+                index += regex_hashes + 1
+                continue
         # A raw string opener carries its hashes before the quote, so it is read before the
-        # plain quote tokens. Only a matching hash run after the quote closes it.
+        # plain quote tokens. Only a matching hash run after the quote closes it. A family
+        # whose interpolation is code keeps the literal in a frame until its interpolation
+        # closes, so a nested literal can span lines.
         raw = _raw_string_opener(line, index) if family.get("raw_strings", False) else None
         if raw is not None:
             hashes, delimiter = raw
-            if delimiter == '"""':
+            if delimiter == '"""' or family.get("string_interpolation", False):
                 state.enter(("string", delimiter, False, False, hashes))
                 index += hashes + len(delimiter)
             else:
@@ -411,6 +434,12 @@ def _scan_line(line: str, family: Dict[str, Any], state: ScanState) -> List[str]
             index = literal.end() if literal else index + 1
             continue
         if char in family["quotes"]:
+            if family.get("string_interpolation", False):
+                # The interpolation body is code, so the literal stays open in a frame
+                # and its interpolation can carry a nested literal across lines.
+                state.enter(("string", char, False, False, 0))
+                index += 1
+                continue
             end = _skip_string(line, index, char, family)
             if tracks_statements:
                 text = line[index + 1:end]
@@ -438,27 +467,23 @@ def _scan_line(line: str, family: Dict[str, Any], state: ScanState) -> List[str]
                     continue
         # An opener counts only at the start of a line, after whitespace or after
         # punctuation that can end code, so a glob such as src/** in prose or an
-        # escaped slash in a regex literal never opens a block comment.
+        # escaped slash in a regex literal never opens a block comment. Swift code
+        # reads a block comment after any token, because its regex forms are skipped
+        # before this point.
         if block and line.startswith(block[0], index) and (
-                index == 0 or line[index - 1].isspace() or line[index - 1] in BLOCK_OPENER_AFTER):
+                index == 0 or line[index - 1].isspace() or line[index - 1] in BLOCK_OPENER_AFTER
+                or family.get("string_interpolation", False)):
             end, remaining = _block_comment_end(
                 line, index + len(block[0]), block[0], block[1], 1,
                 family.get("nested_block_comments", False))
-            if context is not None and context[0] == "swift_interp":
-                if remaining:
-                    state.enter(("swift_skip_block", remaining))
-                    return segments
-                index = end
-                continue
             segments.append(line[index:end])
             if remaining:
-                state.enter(("block", remaining))
+                frame = "swift_skip_block" if context is not None and context[0] == "swift_interp" else "block"
+                state.enter((frame, remaining))
                 return segments
             index = end
             continue
         if _line_comment_at(line, index, family):
-            if context is not None and context[0] == "swift_interp":
-                return segments
             segments.append(line[index:])
             return segments
         # A slash that opens a regex literal is skipped as one, so the quotes and the

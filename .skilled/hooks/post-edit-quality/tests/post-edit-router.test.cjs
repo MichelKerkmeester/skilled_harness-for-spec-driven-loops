@@ -92,7 +92,7 @@ test('resolves the checker from the router folder', (t) => {
 });
 
 test('dispatches the languages the family table adds', () => {
-  for (const file of ['svc/main.go', 'lib/a.rs', 'ci/build.yml', 'web/site.css', 'db/schema.sql', 'pkg/a.mts']) {
+  for (const file of ['svc/main.go', 'lib/a.rs', 'ci/build.yml', 'web/site.css', 'db/schema.sql', 'pkg/a.mts', 'Sources/App.swift']) {
     const entries = router.resolveDispatch(file, '/tmp/proj');
     assert.equal(entries.length, 1, `${file} must reach comment hygiene`);
     assert.equal(entries[0].label, 'comment-hygiene');
@@ -110,6 +110,7 @@ test('falls back to the built-in extension set', (t) => {
   const isolated = isolatedRouter(t);
   assert.deepEqual(isolated.SOURCE_EXTENSIONS, builtin, 'a router with no table beside it uses the built-in set');
   assert.ok(router.SOURCE_EXTENSIONS.has('.go'), 'the shipped router reads the table, which covers Go');
+  assert.ok(router.SOURCE_EXTENSIONS.has('.swift'), 'the shipped router reads the table, which covers Swift');
 });
 
 test('falls back to the project checker when the hub copy is missing', (t) => {

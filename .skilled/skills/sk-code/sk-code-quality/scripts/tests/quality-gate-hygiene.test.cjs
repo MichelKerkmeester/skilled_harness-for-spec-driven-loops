@@ -24,7 +24,7 @@ const { assertSnapshotUnchanged } = require('./fixtures.cjs');
 // 2. CASES
 // ─────────────────────────────────────────────────────────────────────────────
 
-test('F01 foreign polyglot: seven seeded labels block and only the stylesheet detects a surface', () => withRepo({
+test('F01 foreign polyglot: eight seeded labels block and only the stylesheet detects a surface', () => withRepo({
   base: { 'README.txt': 'fixture\n' },
   change: {
     'a.go': 'package a\n\n// see ' + ADR_LABEL + '\nfunc A() {}\n',
@@ -34,6 +34,7 @@ test('F01 foreign polyglot: seven seeded labels block and only the stylesheet de
     'e.py': 'def f():\n    """Implements ' + REQ_LONG + '."""\n    return 1\n',
     'f.ts': 'const u = 1; // see specs/demo/001-alpha/spec.md and https://example.com/docs\n',
     'g.mts': 'export const a = 1; // ' + TASK_LABEL + '\n',
+    'h.swift': 'let value = 1 // ' + TASK_LABEL + '\n',
   },
 }, (repo) => {
   const { status, verdict } = assertSnapshotUnchanged(repo, () => repo.run([]));
@@ -41,8 +42,8 @@ test('F01 foreign polyglot: seven seeded labels block and only the stylesheet de
   assert.equal(verdict.gate, 'BLOCKED');
   assert.deepEqual(verdict.resolved_surface, ['FRONTEND']);
   const blocking = hygieneFindings(verdict).filter((entry) => entry.blocking && entry.confidence === 'exact');
-  assert.equal(blocking.length, 7);
-  assert.deepEqual(blocking.map((entry) => entry.file).sort(), ['a.go', 'b.rs', 'c.yaml', 'd.css', 'e.py', 'f.ts', 'g.mts']);
+  assert.equal(blocking.length, 8);
+  assert.deepEqual(blocking.map((entry) => entry.file).sort(), ['a.go', 'b.rs', 'c.yaml', 'd.css', 'e.py', 'f.ts', 'g.mts', 'h.swift']);
   assert.ok(blocking.every((entry) => entry.severity === 'P0' && entry.origin === 'changed-line'));
 }));
 

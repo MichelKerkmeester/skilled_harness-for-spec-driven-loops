@@ -1,0 +1,60 @@
+TASK: make two literal edits in ONE file: .opencode/plugins/lib/v2-bridge.js
+Do not read any other file. Do not change anything else.
+
+EDIT 1. Find this exact text (it is the end of the function toV1Tokens and the start of requireV2SessionMethod):
+
+  return usage;
+}
+
+function requireV2SessionMethod(ctx, method) {
+
+Replace it with:
+
+  return usage;
+}
+
+// The newest stored step usage the current window still holds. A completed compaction
+// replaces everything before it, so usage from before one no longer describes the window.
+async function readLatestUsage(ctx, sessionID) {
+  try {
+    if (typeof ctx.session?.context !== 'function') return null;
+    const messages = await ctx.session.context({ sessionID });
+    if (!Array.isArray(messages)) return null;
+    for (let index = messages.length - 1; index >= 0; index -= 1) {
+      const message = messages[index];
+      if (message?.type === 'compaction' && message.status === 'completed') return null;
+      if (
+        message?.type === 'assistant'
+        && typeof message.id === 'string'
+        && message.tokens
+        && typeof message.tokens === 'object'
+      ) {
+        return { messageId: message.id, tokens: toV1Tokens(message.tokens) };
+      }
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function requireV2SessionMethod(ctx, method) {
+
+EDIT 2. Find this exact text (inside the session 'context' hook):
+
+          const hookInput = { sessionID: event.sessionID };
+          if (event.model !== undefined) hookInput.model = event.model;
+
+Replace it with:
+
+          const hookInput = { sessionID: event.sessionID };
+          if (event.model !== undefined) hookInput.model = event.model;
+          // A step's usage event can reach the plugin after this request is built, so a plugin
+          // that needs the usage now reads it from the stored messages. The read runs only when
+          // called, because every bridged plugin with a transform gets its own context hook.
+          hookInput.readLatestUsage = () => readLatestUsage(ctx, event.sessionID);
+
+VERIFY: run both commands from the repository root and report their last lines and exit status:
+  node --check .opencode/plugins/lib/v2-bridge.js
+  node --test .opencode/plugins/tests/v2-bridge.test.cjs 2>&1 | tail -8
+Expected: the check exits 0, and the test run prints "pass 53" and "fail 0".

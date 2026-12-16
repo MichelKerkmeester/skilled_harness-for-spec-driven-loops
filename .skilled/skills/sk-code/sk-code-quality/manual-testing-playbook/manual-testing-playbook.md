@@ -1,7 +1,7 @@
 ---
 title: "sk-code-quality: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory, review protocol, execution expectations and per-feature validation files for the sk-code-quality skill."
-version: 1.1.13.0
+version: 1.1.14.0
 ---
 
 # sk-code-quality: Manual Testing Playbook
@@ -151,7 +151,7 @@ This section records wave planning for the manual testing package. It is not a r
 
 ---
 
-## 7. QUALITY GATE (`CQ-001..CQ-023`)
+## 7. QUALITY GATE (`CQ-001..CQ-024`)
 
 ### CQ-001 | Quality gate routes to the sk-code-quality checklist
 
@@ -586,7 +586,7 @@ Verify that `scripts/check-comment-hygiene.sh` flags a forbidden id in a seeded 
 
 #### Scenario Contract
 
-Prompt: `Run the quality gate on my Swift change and tell me whether a forbidden artifact reference in a comment blocks me while strings stay clean.`
+Prompt: `Run the quality gate on my Swift change and tell me whether a task id in a comment blocks me while strings stay clean.`
 
 Every scenario assumes the hub has already routed the request to `sk-code-quality`. The scenario then runs the checker over the seeded fixture and each clean fixture and reads every exit code.
 

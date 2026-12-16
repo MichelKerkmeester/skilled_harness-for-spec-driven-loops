@@ -1,0 +1,45 @@
+TASK: make ONE literal edit in ONE file: .opencode/plugins/session-handover.js
+Do not read any other file. Do not change anything else.
+
+Find this exact text (inside the async 'experimental.chat.system.transform' handler):
+
+        // A step's usage event can arrive after this request is built, so the stored usage is
+        // read here and goes through the same dedup the event uses: whichever path sees a step
+        // first records it, and the other drops it. State is read after the await, since the
+        // event may have landed while the read was in flight.
+        const latestUsage = typeof input?.readLatestUsage === 'function'
+          ? await input.readLatestUsage()
+          : null;
+        const hasLatestUsage = Boolean(
+          latestUsage
+          && typeof latestUsage.messageId === 'string'
+          && latestUsage.tokens
+          && typeof latestUsage.tokens === 'object',
+        );
+        let state = sessionStates.get(sessionID);
+        if (!state && !hasLatestUsage) return;
+        if (!state) state = stateFor(sessionStates, sessionID);
+        if (hasLatestUsage && state.lastAssistantMessageId !== latestUsage.messageId) {
+          state.lastAssistantMessageId = latestUsage.messageId;
+          if (!state.pendingNudge) {
+            state.pendingUsage = {
+              fillTokens: contextUsage.fillFromOpenCodeTokens(latestUsage.tokens),
+            };
+          }
+        }
+
+Replace it with:
+
+        // A step's usage event can arrive after this request is built, so the stored usage is
+        // read here. State is read after the await, since the event may have landed while the
+        // read was in flight.
+        const latestUsage = typeof input?.readLatestUsage === 'function'
+          ? await input.readLatestUsage()
+          : null;
+        const state = applyStoredUsage(sessionStates, sessionID, latestUsage);
+        if (!state) return;
+
+VERIFY: run both commands from the repository root and report their last lines and exit status:
+  node --check .opencode/plugins/session-handover.js
+  node --test .opencode/plugins/tests/session-handover.test.cjs 2>&1 | tail -8
+Expected: the check exits 0, and the test run prints "pass 82" and "fail 0".

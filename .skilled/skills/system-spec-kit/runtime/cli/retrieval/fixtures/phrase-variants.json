@@ -1,5 +1,5 @@
 {
-  "manifestHash": "9512ffd4680a36bd09c46aab630e07a62183ee751406b3fd850c87c41e00716d",
+  "manifestHash": "5cb40e1f6d5a4c109f5b67c6dc21922420de98c00e561e788b248f85939efa27",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -18776,6 +18776,9 @@
     ],
     "bridge hop crossings": [
       "bridge hop crossings"
+    ],
+    "bridge latest usage": [
+      "bridge latest usage"
     ],
     "bridge liveness plan f3": [
       "bridge liveness plan F3"
@@ -61653,6 +61656,9 @@
     "handover max tokens tasks": [
       "handover max tokens tasks"
     ],
+    "handover nudge after final answer": [
+      "handover nudge after final answer"
+    ],
     "handover outranking continuity fixed": [
       "handover outranking continuity fixed"
     ],
@@ -64774,6 +64780,24 @@
     ],
     "idf debounced": [
       "idf debounced"
+    ],
+    "idle continuation": [
+      "idle continuation"
+    ],
+    "idle continuation acceptance criteria": [
+      "idle continuation acceptance criteria"
+    ],
+    "idle continuation goal": [
+      "idle continuation goal"
+    ],
+    "idle continuation implementation summary": [
+      "idle continuation implementation summary"
+    ],
+    "idle continuation plan": [
+      "idle continuation plan"
+    ],
+    "idle continuation tasks": [
+      "idle continuation tasks"
     ],
     "idle worktree daemon sweep": [
       "idle worktree daemon sweep"
@@ -82844,6 +82868,9 @@
     "opencode effort suffix": [
       "opencode effort suffix"
     ],
+    "opencode experimental idle": [
+      "opencode experimental idle"
+    ],
     "opencode full runtime dispatch": [
       "opencode full runtime dispatch"
     ],
@@ -82937,6 +82964,9 @@
     ],
     "opencode goal wall clock cap": [
       "opencode goal wall clock cap"
+    ],
+    "opencode handover parity phase parent spec": [
+      "opencode handover parity phase parent spec"
     ],
     "opencode head drops the command": [
       "opencode head drops the command"
@@ -83045,6 +83075,9 @@
     ],
     "opencode nested run waiver": [
       "opencode nested run waiver"
+    ],
+    "opencode nudge one request late": [
+      "opencode nudge one request late"
     ],
     "opencode openscale default": [
       "opencode openscale default"
@@ -87785,6 +87818,9 @@
     "phase 1 runtime reads": [
       "phase 1 runtime reads"
     ],
+    "phase 1 same request nudge": [
+      "phase 1 same request nudge"
+    ],
     "phase 1 scaffold surface placement": [
       "phase 1 scaffold surface placement"
     ],
@@ -89029,6 +89065,9 @@
     ],
     "phase 2 hub two mode wiring": [
       "phase 2 hub two mode wiring"
+    ],
+    "phase 2 idle continuation": [
+      "phase 2 idle continuation"
     ],
     "phase 2 install guide router": [
       "phase 2 install guide router"
@@ -111514,6 +111553,24 @@
     "same path duplicate row": [
       "same-path duplicate row"
     ],
+    "same request nudge": [
+      "same request nudge"
+    ],
+    "same request nudge acceptance criteria": [
+      "same request nudge acceptance criteria"
+    ],
+    "same request nudge goal": [
+      "same request nudge goal"
+    ],
+    "same request nudge implementation summary": [
+      "same request nudge implementation summary"
+    ],
+    "same request nudge plan": [
+      "same request nudge plan"
+    ],
+    "same request nudge tasks": [
+      "same request nudge tasks"
+    ],
     "same user boundary": [
       "same-user boundary"
     ],
@@ -116521,6 +116578,9 @@
     "sk code 3 12 11 0": [
       "sk-code 3.12.11.0"
     ],
+    "sk code 3 12 12 0": [
+      "sk-code 3.12.12.0"
+    ],
     "sk code 3 12 2 0": [
       "sk-code 3.12.2.0"
     ],
@@ -118830,6 +118890,9 @@
     ],
     "sk code v3 12 11 0": [
       "sk-code v3.12.11.0"
+    ],
+    "sk code v3 12 12 0": [
+      "sk-code v3.12.12.0"
     ],
     "sk code v3 12 2 0": [
       "sk-code v3.12.2.0"
@@ -132537,6 +132600,9 @@
     ],
     "swift comment hygiene": [
       "swift comment hygiene"
+    ],
+    "swift comment routing": [
+      "swift comment routing"
     ],
     "swimlane architecture diagram": [
       "swimlane architecture diagram"
