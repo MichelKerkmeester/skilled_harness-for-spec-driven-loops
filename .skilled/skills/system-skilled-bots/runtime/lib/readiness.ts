@@ -251,15 +251,25 @@ function secretGaps(context: ReportContext, definition: BotDefinition): Gap[] {
 }
 
 function approvalGaps(context: ReportContext, botId: string, definition: BotDefinition, bytes: Buffer): Gap[] {
-  const refusal = checkApproval({
-    stateRoot: context.input.stateRoot,
-    identity: context.input.identity,
-    checkoutRoot: context.input.checkoutRoot,
-    botId,
-    ...(context.input.skilledTree === undefined ? {} : { skilledTree: context.input.skilledTree }),
-    definitionDigest: digestOf(bytes),
-    listedReferences: definition.skillReferences,
-  });
+  let refusal: ReturnType<typeof checkApproval>;
+  try {
+    refusal = checkApproval({
+      stateRoot: context.input.stateRoot,
+      identity: context.input.identity,
+      checkoutRoot: context.input.checkoutRoot,
+      botId,
+      ...(context.input.skilledTree === undefined ? {} : { skilledTree: context.input.skilledTree }),
+      definitionDigest: digestOf(bytes),
+      listedReferences: definition.skillReferences,
+    });
+  } catch (error: unknown) {
+    return [{
+      kind: 'approval',
+      reason: 'approval-check-unreadable',
+      detail: `the approval check could not read bots/config.json (${errorCode(error)})`,
+      fix: `bots enable ${botId}`,
+    }];
+  }
   if (refusal === null) return [];
   return [{ kind: 'approval', reason: refusal.cause, detail: refusal.detail, fix: `bots enable ${botId}` }];
 }
@@ -544,7 +554,7 @@ export async function botReadiness(input: ReadinessInput): Promise<ReadinessRepo
   const bots: BotReadiness[] = [];
   if (scan.rootError !== null) {
     bots.push({
-      botId: 'bots',
+      botId: input.botId ?? 'bots',
       ready: false,
       gaps: [definitionGap({ reason: 'bots-unreadable', detail: `the bots/ folder could not be read (${scan.rootError})` })],
     });

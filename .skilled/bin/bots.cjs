@@ -4284,7 +4284,7 @@ async function statusVerb(rt, parsed, checkoutRoot, resolveEnv, io = { stdout: p
       platform: process.platform,
       ...(options.bot === undefined ? {} : { botId: options.bot }),
     });
-    if (options.bot !== undefined && report.bots.length === 0) {
+    if (options.bot !== undefined && !report.bots.some((bot) => bot.botId === options.bot)) {
       return usageExit(`no bot named ${options.bot}`, io.stderr);
     }
     if (options.json === true) {

@@ -8,9 +8,9 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/009-bot-readiness-report"
-    last_updated_at: "2026-12-16T16:15:00Z"
+    last_updated_at: "2026-12-16T17:00:00Z"
     last_updated_by: "deepseek-v4.1-flash"
-    recent_action: "Fixed review round 1 findings F-001 to F-009 and re-verified every criterion"
+    recent_action: "Fixed round 2 findings F-010 and F-011 and updated the guide"
     next_safe_action: "Commit the phase and let the coordinator run the merge gate"
     blockers: []
     key_files: []
@@ -71,6 +71,9 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 | AC-018 | F-007 | REQ-004 | Given `delivery: {targets: ["telegram:"]}` with a Telegram config entry, When the report is read, Then it shows `channel-conversation-missing` with fix `edit bots/<id>/BOT.md` and is not ready | `(cd $R && npx vitest run tests/readiness.vitest.ts -t "empty channel address")` prints 0 failed. Observed 2026-12-16: exit 0, 1 passed and 18 skipped (19), 0 failed. | Met | - |
 | AC-019 | F-008 | REQ-006 | Given an open host gap and a bot with no own gap, When `formatReadiness` formats the report, Then it prints the bot as `host-blocked` and never as `ready` | `(cd $R && npx vitest run tests/readiness.vitest.ts -t "host leg")` prints 0 failed. Observed 2026-12-16: exit 0, 1 passed and 18 skipped (19), 0 failed. | Met | - |
 | AC-020 | F-009 | REQ-010 | Given the doctor auto, confirm, presentation and router assets, When a host gap leaves a bot `ready: false` with no gap of its own, Then the assets show it as not ready or host-blocked from its `ready` field and no longer say to show every bot with no gap as ready | `(cd $R && npx vitest run tests/command-assets.vitest.ts -t "labels bots from their ready field")` prints 0 failed. Observed 2026-12-16: exit 0, 1 passed and 10 skipped (11), 0 failed. | Met | - |
+| AC-021 | F-010 | REQ-002 | Given an approved bot beside an unapproved bot, When `bots/config.json` is unreadable, Then the approved bot carries one `approval-check-unreadable` approval gap with the error code `EACCES`, the unapproved bot still reports `definition-unapproved`, nothing throws and the exit is 1 | `(cd $R && npx vitest run tests/readiness.vitest.ts -t "approval-check-unreadable")` prints 0 failed. Observed 2026-12-16: exit 0, 1 passed and 20 skipped (21), 0 failed; the full readiness suite printed 21 passed (21), 0 failed. | Met | - |
+| AC-022 | F-011 | REQ-007 | Given an unreadable `bots/` folder, When `bots status --ready --bot wanted` and `--json --bot wanted` run and the direct report is read with `botId: "wanted"`, Then the report names only `wanted` with the `definition-unreadable` `bots-unreadable` gap and exits 1, and with a readable root `bots status --ready --bot nosuch` still refuses with exit 2 and `no bot named nosuch` | `(cd $R && npx vitest run tests/readiness.vitest.ts -t "requested id")` prints 0 failed. Observed 2026-12-16: exit 0, 1 passed and 20 skipped (21), 0 failed; the full readiness suite printed 21 passed (21), 0 failed. | Met | - |
+| AC-023 | O-3 / O-1 / O-2 | REQ-004 | Given the USER-GUIDE readiness section and `implementation-summary.md`, When they are read, Then the empty-checkout wording says an open host gap prints only the host lines and exits 1, and the reply-path limitation says the check decides from vault index names only so a stored topic or answer key that is missing, unreadable or wrong is not caught | `rg -n 'prints only the host lines|Known limitation|O-1 and O-2' .skilled/skills/system-skilled-bots/USER-GUIDE.md specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/009-bot-readiness-report/implementation-summary.md` prints lines from both files. Observed 2026-12-16: exit 0, matching lines from both files. | Met | - |
 
 ### Status values
 
@@ -98,5 +101,5 @@ waiver is treated as an unmet criterion rather than as a pass.
 
 **Closeable:** Yes
 
-Every row is `Met`; each row's Verification cell carries the observed command result from the final tree, including AC-012 through AC-020 for review findings F-001 through F-009, and each readiness case ran with a throwaway `HOME` and `SKILLED_BOTS_STATE_ROOT` under `$TMPDIR`. The targeted eight-file run printed `Test Files 8 passed (8)`, `Tests 166 passed (166)`, 0 failed, exit 0, typecheck exited 0, and `validate.sh --strict` printed `RESULT: PASSED`.
+Every row is `Met`; each row's Verification cell carries the observed command result from the final tree, including AC-012 through AC-023 for review findings F-001 through F-011 and observations O-1/O-2/O-3, and each readiness case ran with a throwaway `HOME` and `SKILLED_BOTS_STATE_ROOT` under `$TMPDIR`. The targeted eight named files each passed in the final round 2 run (readiness 21, cli-golden-output 1, delivery 36, setup-steps 20, status 54, command-assets 11, cli-setup 21, hub-routing 4; 168 tests total, 0 failed, exit 0), typecheck exited 0, and `validate.sh --strict` printed `RESULT: PASSED`.
 <!-- /ANCHOR:closure -->

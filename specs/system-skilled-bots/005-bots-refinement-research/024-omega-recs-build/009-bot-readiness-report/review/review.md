@@ -1,107 +1,70 @@
-# Adversarial Review: 009-bot-readiness-report
+# Adversarial Review: 009-bot-readiness-report (Fix Round 1)
 
-**Diff reviewed:** `git diff 9768e2dcfb85ddebe5a2d72c0c809e4ee8a1a22c..5f0092443e76e66f6c7b0be0ce0bad0fcad9c290`
+**Round reviewed:** `git show HEAD` (`616dadec7f7a97cedf6edae736270dfbb99ee5be`, parent `9768e2dcfb85ddebe5a2d72c0c809e4ee8a1a22c`)
+**Whole build:** `git diff 9768e2dcfb85ddebe5a2d72c0c809e4ee8a1a22c..HEAD`
 **Spec:** `specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/009-bot-readiness-report/spec.md`
 **Acceptance criteria:** `specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/009-bot-readiness-report/acceptance-criteria.md`
 
-## 1. Acceptance Criteria Check
+## 1. Verification
 
-All eleven rows meet the test/verification cells as written, but several cells do not cover the defects below (notably AC-002's manual-bot clause and AC-008's "never reads a secret value" contract).
-
-| AC | Evidence against code | Result |
-|----|-----------------------|--------|
-| AC-001 | `readiness.ts:216-250` (`secretGaps`), test `readiness.vitest.ts:215-259` | Met |
-| AC-002 | `readiness.ts:252-265` (`approvalGaps`), test `readiness.vitest.ts:261-284`; the manual skip is defective, see F-001 | Met as written; F-001 |
-| AC-003 | `readiness.ts:267-279`, `setup-steps.ts:562-570`, test `readiness.vitest.ts:286-306` | Met |
-| AC-004 | `readiness.ts:281-360`, test `readiness.vitest.ts:308-359` | Met |
-| AC-005 | `readiness.ts:375-414`, test `readiness.vitest.ts:361-399` | Met |
-| AC-006 | `readiness.ts:126-199,428`, test `readiness.vitest.ts:401-421` | Met |
-| AC-007 | `bots.cjs:4246-4296`, `readiness.ts:479-500`, test `readiness.vitest.ts:500-579` | Met |
-| AC-008 | `readiness.ts:216-250` uses `listSecrets` only; test `readiness.vitest.ts:438-460`; reply path still reads values, see F-003 | Met for test case; NFR-S01 fails for ntfy linked path |
-| AC-009 | `readiness.ts:206-214,444-460`, test `readiness.vitest.ts:423-436` | Met |
-| AC-010 | `doctor-bots-auto.yaml:45`, `doctor-bots-confirm.yaml:56`, `doctor-bots-presentation.txt:102`, `doctor/bots.md:36,76` | Met for leg placement; presentation wording issue F-009 |
-| AC-011 | `bots.cjs:4297-4335` unchanged path; golden `cli-plain-output.txt:248`; `status.vitest.ts` 54 passed, `cli-golden-output.vitest.ts` 1 passed | Met |
-
-## 2. Findings
-
-### F-001 [P1] Manual-trigger bots skip approval even though queued runs refuse them
-
-- **File:line:** `.skilled/skills/system-skilled-bots/runtime/lib/readiness.ts:253` (`if (definition.trigger.kind === 'manual') return [];`), with `runner.ts:1770-1772`, `approval.vitest.ts:35-43`, `request-drain.ts:771-782`.
-- **Failure scenario:** A bot whose `BOT.md` has `trigger: {kind: manual}`, `runtime: {kind: native}`, `delivery: local-only`, and no approval file parses and passes every remaining adapter, so `botReadiness` returns `{ready: true, gaps: []}` and `bots status --ready` exits 0. A queued run is still possible: `bots enqueue` accepts any bot id (`bots.cjs:1339-1348`), the drain calls `runBot` with `request.kind = 'queued'` (`request-drain.ts:771-781`), and `runner.ts:1770-1772` calls `checkApproval` for every non-manual request. The existing test `approval.vitest.ts:35-43` proves the `manual-ok` fixture (whose `BOT.md` has `trigger: {kind: manual}`) is refused `definition-unapproved` on a queued run before approval. Readiness says ready while the queued run refuses.
-- **Fix:** Do not exempt by `definition.trigger.kind`; call `checkApproval` for every bot (or only skip where no non-manual request can target the bot, which is not the case while enqueue accepts any id). If manual-trigger bots should truly be excluded, refuse enqueue for them as part of the same contract. Add a regression test with a manual-trigger bot and no approval file.
-
-### F-002 [P1] Definition whose folder and `id` disagree reports ready
-
-- **File:line:** `.skilled/skills/system-skilled-bots/runtime/lib/readiness.ts:455-460` (checks only `!parsed.ok || bytes === null`), with `runner.ts:1775-1778`, `installer.ts:896-897`, `scripts/bot-check.cjs:356`.
-- **Failure scenario:** `bots/foo/BOT.md` contains `id: bar` with `trigger: {kind: manual}`, `runtime: {kind: native}`, `delivery: local-only`. `parseDefinition` succeeds (`definition.ts:575-580`, `785-791`), but readiness never compares `parsed.value.id` to the directory `botId` (`foo`). The bot gets no gaps, `ready: true`, exit 0. A manual run of `foo` is refused by `runner.ts:1775-1778` with `definition-malformed` / `id-mismatch`, and both installer preflight and the checker (`folder-id-mismatch`) refuse it.
-- **Fix:** After a successful parse, if `parsed.value.id !== botId`, push a `definition` gap (e.g. reason `definition-unreadable`, detail `id-mismatch; bots/<botId>/BOT.md; run /doctor:bots (scripts/bot-check.cjs)`, fix `/doctor:bots`) and `continue` before any other adapter. Add a test.
-
-### F-003 [P1] Linked ntfy reply-path check reads stored secret values and can invoke the keychain
-
-- **File:line:** `.skilled/skills/system-skilled-bots/runtime/lib/readiness.ts:349` calls `replyPathState`; `channel-approval.ts:606,609` call `resolveSecret` for `${secret}-reply` and `${secret}-answer-key`; `secrets.ts:639` reads file values and `secrets.ts:756-763,780-786` spawn `security find-generic-password ... -w` / `secret-tool lookup`.
-- **Failure scenario:** For any bot with a linked ntfy delivery target, `bots status --ready` resolves two stored secrets (reply topic and answer key). With a file-backed vault the value files are read; with a keychain-backed row the status command executes the keychain program and reads the value. This violates spec.md:42 ("never reads a secret value") and NFR-S01 (spec.md:188, "No secret value is read, logged, printed or written... The secret leg reads the vault index and the keychain program path only"), and contradicts `USER-GUIDE.md:3074` and `doctor-bots-presentation.txt:102` ("never reads a secret value" / "reads local state only"). Current code does not print the value (the returned reason is a fixed string), so this is a read/access violation rather than a leak finding.
-- **Fix:** Add a metadata-only reply-path check over `listSecrets` index rows plus channel config/links (no `resolveSecret`), or otherwise avoid resolving the topic/key values. Update the docs if any value read remains intentional. Add a test with keychain markers / value-read spy proving no secret value is read.
-
-### F-004 [P2] Unreadable links file produces no channel gap for a linked ntfy reply path
-
-- **File:line:** `.skilled/skills/system-skilled-bots/runtime/lib/readiness.ts:349-357` (only reports when `state.linked && !state.ready && state.reason !== null`); `channel-approval.ts:599-601` returns `{ linked: false, ready: false, reason: null }` when `readLinks` fails.
-- **Failure scenario:** A bot delivering to `ntfy:<topic>` whose `links.json` is corrupted/unreadable gets `replyPathState` = `{linked:false, reason:null}`; readiness emits no channel gap, and the bot can report `ready:true` with exit 0. NFR-R01 (spec.md:192) requires an unreadable source such as the links file to give a gap with a named reason for the bots it concerns. For SMS targets the same links failure is masked as `channel-not-linked` (`readiness.ts:340-346`, `delivery.ts:87-89`) rather than naming `channel-links-invalid`.
-- **Fix:** Inspect `readLinks` directly in the channel adapter (or extend `ReplyPathState` with a read-failure field) and emit a `channel` gap with reason `channel-links-invalid` and detail naming the failure for every bot whose target depends on links, including unlinked/unknown reply paths. Add an unreadable-links test.
-
-### F-005 [P1] Unreadable `bots/` directory or bot folder silently hides bots and can exit 0
-
-- **File:line:** `.skilled/skills/system-skilled-bots/runtime/lib/readiness.ts:426` uses `listBotIds`; `first-run-setup.ts:470-474` catches `readdirSync` failure and returns `[]`, and `first-run-setup.ts:478-482` catches per-entry `statSync` failure and skips the bot; `readiness.ts:493` then prints `bots: no bots defined`.
-- **Failure scenario:** If `bots/` exists but is unreadable (permission error), `listBotIds` returns `[]`; with no host gap the report prints `bots: no bots defined`, `readinessExit` returns 0, and the operator is told there are no bots although valid bots exist. If one bot folder is unreadable, its `statSync(BOT.md)` throws and the bot is silently omitted rather than reported as `definition-unreadable`; all other bots still report, but the bad bot disappears with no gap.
-- **Fix:** Give readiness its own directory read error result (distinguish ENOENT/empty from EACCES), report a report-level refusal/gap or a `definition` gap for each unreadable folder, and never treat an unreadable `bots/` as an empty checkout. Add tests for unreadable root and bot folder.
-
-### F-006 [P1] Unreadable installs or agents folder throws out of `botReadiness`, crashing the CLI with no report
-
-- **File:line:** `.skilled/skills/system-skilled-bots/runtime/lib/readiness.ts:435-439` calls `checkInstallsFor` eagerly with no try/catch; `installer.ts:2103` (`readdirSync(folder)`) and `installer.ts:1937` (`readdirSync(agentsDir)`, reached via `checkInstalls` at 2112 and `checkoutJobs` at 1114) have no guard.
-- **Failure scenario:** If the identity's `installs/` folder or the scheduler agents folder exists but is unreadable, `readdirSync` throws `EACCES`; the promise from `botReadiness` rejects, and the CLI's rejection handler (`bots.cjs:5554-5557`) prints one crash line and exits 70. No JSON/plain report and no bot gaps are produced, hiding every bot. This happens even when no bot uses a cron schedule because `checkInstallsFor` is called unconditionally at report level, violating NFR-R01 ("never stops the report for the others") and the crash requirement.
-- **Fix:** Wrap the install check in try/catch (or make `checkInstalls`/`hubJobLabels` return a Result/row on `readdir` failure) and convert failure into a `schedule` gap with a named reason (`schedule-check-unreadable`) for affected bots; call it only when needed. Add tests for unreadable installs and agents folders.
-
-### F-007 [P2] Empty channel address reports no gap while delivery withholds every send
-
-- **File:line:** `.skilled/skills/system-skilled-bots/runtime/lib/readiness.ts:315-347` computes `conversation` at line 319 but never rejects `conversation === ''`; `delivery.ts:511-517` marks such entries `not-attempted` with `channel-conversation-missing`; `definition.ts:333-335` accepts `telegram:` as a non-empty string target.
-- **Failure scenario:** A bot with `delivery: {targets: ["telegram:"]}` and a telegram channel config entry passes the config and link checks (`targetLinkedWhereRequired` returns true for non-sms) and reports ready with exit 0, while `deliverRecord` withholds the send with `channel-conversation-missing`.
-- **Fix:** After `splitChatThread`, if `conversation === ''`, emit a `channel` gap with reason `channel-conversation-missing` and fix `edit bots/<botId>/BOT.md`; cover with a test.
-
-### F-008 [P1] Plain `formatReadiness` prints bots as `ready` when a host gap makes them unready
-
-- **File:line:** `.skilled/skills/system-skilled-bots/runtime/lib/readiness.ts:484-487` checks only `bot.gaps.length === 0` before printing `ready`, while `readiness.ts:469` sets `bot.ready = gaps.length === 0 && host.length === 0` and `readiness.ts:498-500` exits 1.
-- **Failure scenario:** With one open host row and one clean bot (no bot gaps), the JSON reports `host` non-empty and `bots: [{ready:false,gaps:[]}]` and exits 1, but plain `bots status --ready` prints the host line followed by `<botId>\tready`. The default human output contradicts the JSON, the exit code, REQ-006 ("every bot reads ready: false"), and the guide's statement that a host gap makes every bot unready. The existing host test checks `failed.bots[0].ready` but not `formatReadiness(failed)`.
-- **Fix:** Branch on `bot.ready`, not just `bot.gaps.length`: print a bot with no own gaps but an open host gap as not ready (for example a `host`-blocked line or explicit not-ready marker) and add a formatReadiness/CLI assertion for the host-gap case.
-
-### F-009 [P2] Doctor assets instruct showing bots with no gap as ready despite an open host gap
-
-- **File:line:** `.skilled/commands/doctor/assets/doctor-bots-auto.yaml:45`, `.skilled/commands/doctor/assets/doctor-bots-confirm.yaml:56`, `.skilled/commands/doctor/assets/doctor-bots-presentation.txt:102`, `.skilled/commands/doctor/bots.md:76` ("show each bot with no gap as ready"); `readiness.ts:469`.
-- **Failure scenario:** With an open host gap, the JSON document has `host` non-empty and each bot `ready:false, gaps:[]`. Following the workflow/presentation text, the doctor output shows a readiness block with the host gap and then labels every bot as ready, contradicting its own exit-1 status and the host-gap line.
-- **Fix:** Base the display on each bot's `ready` field (show host-blocked bots as not ready / blocked by the host gap), and update the YAML, presentation contract, router line, and any asset test expectations.
-
-## 3. Observations
-
-- **O-1 (runner parity outside the six gap kinds):** Readiness does not inspect runner switches or host role: `runner.ts:1744-1756` refuses non-manual runs on a standby/invalid `host.json`, `runner.ts:1842` refuses a disabled switch, and `runner.ts:2030` refuses a paused switch. None of these appear in the report's seven gap kinds, so a paused/disabled bot or a standby host can still report `ready: true`. The spec limits gap kinds to secret/approval/executor-login/channel/schedule/host/definition; this should be a recorded scope decision or a follow-up gap kind.
-- **O-2 (file-backed value corruption):** Because the secret leg intentionally reads the index only (`readiness.ts:228-249`, NFR-S01), a file-backed row whose `.value` file is missing or unreadable reports no secret gap, while `resolveSecret` (`secrets.ts:637-643,995-1020`) would refuse `secret-unknown`/`secret-store-unreadable`. This is consistent with the stated index-only contract but is a residual false-ready case.
-- **O-3 (no state write / vault value print found):** The readiness path writes nothing in the reviewed code; the state-root snapshot test (`readiness.vitest.ts:438-460`) passed for direct and CLI paths. No vault-derived secret value is printed by the current reason/detail strings (the reply-path issue is F-003, a read not a print). Output does echo raw `BOT.md` fields (targets, runtime kind) without secret-literal redaction, so a stored value copied into a definition field would appear; this is not a vault-value leak path.
-- **O-4 (exit codes):** `readinessExit` (`readiness.ts:498-500`) returns 0 only when no host gap and every bot `ready`; `--bot` unknown and `--ready` with `--rebuild`/`--unregister` return usage exit 2; config/identity refusals return 4; crashes return 70. The spec's 0/1 contract is met for a valid readiness read.
-- **O-5 (tests without new code):** By inspection of the parent commit `9768e2d`, `tests/readiness.vitest.ts` imports missing `../lib/readiness.js`; `tests/setup-steps.vitest.ts:367-369` imports missing `provenKinds`; the new CLI/direct readiness cases use `--ready`/`--bot` options absent from the parent `bots.cjs`/`STATUS_OPTIONS`; the added `command-assets.vitest.ts` waivers fail `reverseProblems` when `status` lacks those options; the golden line expects the new usage form. The single `status unchanged` regression guard in `readiness.vitest.ts:581-605` is intentionally expected to pass on the old code per AC-011.
-- **O-6 (docs minor):** `USER-GUIDE.md:3084` says an empty checkout prints `bots: no bots defined` and exits 0 without noting that `--json` prints the empty document and that an open host gap changes the exit/output.
-
-## 4. Verification
-
-All commands ran in `.skilled/skills/system-skilled-bots/runtime` with `HOME` and `SKILLED_BOTS_STATE_ROOT` set to throwaway folders under `$TMPDIR` (removed afterward). No whole-suite run, no network, no real keychain access.
+All commands ran in `.skilled/skills/system-skilled-bots/runtime` with `HOME` and `SKILLED_BOTS_STATE_ROOT` pointing at new throwaway folders under `$TMPDIR` (removed after each command). No whole-suite run, no network, no real keychain, no real host or message.
 
 | Command | Result |
 |---------|--------|
-| `npx vitest run --no-coverage tests/readiness.vitest.ts` | 1 file, 13 passed, 0 failed, exit 0 |
+| `npx vitest run --no-coverage tests/readiness.vitest.ts` | 1 file, 19 passed, 0 failed, exit 0 |
 | `npx vitest run --no-coverage tests/status.vitest.ts` | 1 file, 54 passed, 0 failed, exit 0 |
-| `npx vitest run --no-coverage tests/setup-steps.vitest.ts` | 1 file, 20 passed, 0 failed, exit 0 |
-| `npx vitest run --no-coverage tests/delivery.vitest.ts` | 1 file, 36 passed, 0 failed, exit 0 |
 | `npx vitest run --no-coverage tests/cli-golden-output.vitest.ts` | 1 file, 1 passed, 0 failed, exit 0 |
-| `npx vitest run --no-coverage tests/command-assets.vitest.ts` | 1 file, 10 passed, 0 failed, exit 0 |
-| `npm run typecheck` | exit 0, no diagnostics |
+| `npx vitest run --no-coverage tests/command-assets.vitest.ts` | 1 file, 11 passed, 0 failed, exit 0 |
+| `npm run typecheck` | no diagnostics, exit 0 |
 
-`git diff --check` printed nothing and `git status --short` listed only the reviewed build paths before this review file was written.
+Two read-only probes in throwaway folders confirmed the new findings below: direct `botReadiness` with an approved bot and an unreadable `bots/config.json` threw `EACCES`; `bots status --ready --bot nope` with an unreadable `bots/` folder printed the `bots` pseudo-row and exited 1 instead of a usage refusal at exit 2.
+
+## 2. Carried Findings (F-001 to F-009)
+
+All nine findings from the first review are fixed in the current tree.
+
+| Finding | Status | File:line evidence |
+|---------|--------|--------------------|
+| F-001 [P1] manual bots skipped approval | Fixed | `.skilled/skills/system-skilled-bots/runtime/lib/readiness.ts:253-264` calls `checkApproval` for every bot (manual skip removed). Regression covers manual unapproved then approved: `runtime/tests/readiness.vitest.ts:280-292`. Matches `runner.ts:1770-1772`. |
+| F-002 [P1] folder/id disagreement reported ready | Fixed | `readiness.ts:576-583` compares `definition.id !== botId`, emits one `definition` gap with `id-mismatch: bots/<id>/BOT.md`, and continues before other adapters. Test: `readiness.vitest.ts:516-533`. Matches `runner.ts:1775-1778`. |
+| F-003 [P1] ntfy reply path read stored secret values / keychain | Fixed | `readiness.ts:290-311` decides only from `readLinks`, `readChannelConfig` and the `listSecrets` names (row construction at `readiness.ts:538`, `secrets.ts:928-937` reads the index only). `readiness.ts` imports no `resolveSecret`/`knownSecretValues`; `hostKeychainProgram` is called only in `secretGaps` and only stats/accesses PATH programs (`secrets.ts:255-272,291-304`). Test: `readiness.vitest.ts:535-569` for file and keychain index rows with no value files. |
+| F-004 [P2] unreadable links file produced no channel gap | Fixed | `readiness.ts:281-288` builds `channel-links-invalid`; applied to ntfy at `:291-292`, SMS at `:380-382`, and desktop at `:327-334`. Test: `readiness.vitest.ts:571-599` (ntfy and SMS gap, Telegram unaffected). |
+| F-005 [P1] unreadable `bots/` root or bot folder hid bots | Fixed | `readiness.ts:502-525` scans with typed unreadable entries; root failure becomes the `bots-unreadable` definition gap at `:545-551`; unreadable bot folder becomes a per-bot definition gap at `:557-561`. Test: `readiness.vitest.ts:616-657`, including CLI exit 1 and no `bots: no bots defined`. |
+| F-006 [P1] unreadable installs/agents folder threw out of report | Fixed | `readiness.ts:412-428` makes `checkInstallsFor` lazy and catches throws into `schedule-check-unreadable`; `scheduleGaps` calls it only for an enabled cron bot (`:430-450`). Test: `readiness.vitest.ts:659-707` (installs, agents, and no-cron skip). |
+| F-007 [P2] empty channel address reported no gap | Fixed | `readiness.ts:349-359` emits `channel-conversation-missing` after `splitChatThread` with fix `edit bots/<id>/BOT.md`. Test: `readiness.vitest.ts:601-614`. Matches `delivery.ts:511-517`. |
+| F-008 [P1] plain formatter printed host-blocked bots as ready | Fixed | `readiness.ts:601-619` branches on `bot.ready` and prints `host-blocked` when the bot has no own gaps. Test: `readiness.vitest.ts:411-435`, including `formatReadiness(failed)`. |
+| F-009 [P2] doctor assets said show bots with no gap as ready | Fixed | `.skilled/commands/doctor/assets/doctor-bots-auto.yaml:45,54`, `doctor-bots-confirm.yaml:56,66`, `doctor-bots-presentation.txt:102-108`, `.skilled/commands/doctor/bots.md:76` all label from `ready` and document `host-blocked`. Test: `runtime/tests/command-assets.vitest.ts:355-369`. |
+
+## 3. New Findings
+
+### F-010 [P1] Unreadable `bots/config.json` still rejects `botReadiness` and stops the whole report
+
+- **File:line:** `.skilled/skills/system-skilled-bots/runtime/lib/readiness.ts:253-264` calls `checkApproval` without a guard; `runtime/lib/approval.ts:242-248` calls `configDigest` (`:133-136`) inside `changedSince`; `runtime/lib/approval.ts:84-90` rethrows every non-`ENOENT` read error. The CLI pre-read at `.skilled/bin/bots.cjs:4263-4267` also exits 4 with `config-unreadable` before readiness runs, so no per-bot report is produced there either.
+- **Failure scenario:** An already-approved bot (any trigger, now including manual bots) sits in a checkout whose `bots/config.json` exists but is unreadable (`chmod 000`). `checkApproval` calls `changedSince` → `configDigest` → `fileDigest`, which throws `EACCES`. `approvalGaps` has no catch, so the `botReadiness` promise rejects instead of returning a report; every other bot is hidden and the CLI caller receives an unhandled rejection (exit 70) if the file changes after the earlier repo-config read. A direct `botReadiness` probe reproduced `THREW EACCES`; via the CLI, an already-unreadable config exits 4 from `readRepoConfig` with no typed per-bot gap. This violates NFR-R01 (`spec.md:192`) and the round's own goal that an unreadable source becomes a typed gap instead of stopping the report.
+- **Fix:** Wrap the `checkApproval` call in `approvalGaps` in a `try/catch` (or make an unreadable config digest return a typed unreadable marker rather than throw in `approval.ts`) and emit one typed gap for that bot with a named reason such as `approval-check-unreadable` and the error code, leaving the other bots reported. Add a regression test with an approved bot and an unreadable `bots/config.json`.
+
+### F-011 [P2] Unreadable `bots/` root ignores `--bot`, bypasses unknown-id refusal, and invents a `bots` pseudo-bot
+
+- **File:line:** `.skilled/skills/system-skilled-bots/runtime/lib/readiness.ts:533` filters `scan.ids` by `input.botId`, but `readiness.ts:545-551` prepends `{botId: 'bots', ready: false, ...}` whenever `scan.rootError` is non-null regardless of `input.botId`; `.skilled/bin/bots.cjs:4287-4289` only refuses an unknown `--bot` when `report.bots.length === 0`.
+- **Failure scenario:** A checkout with a valid identity config and an unreadable `bots/` folder (`chmod 0111`) is queried with `bots status --ready --bot nope`. The pseudo-row makes `report.bots.length === 1`, so the unknown-id refusal is skipped; the command prints `bots definition definition-unreadable bots-unreadable: ...` and exits 1. It neither limits the report to the requested bot nor refuses the unknown id with exit 2 as REQ-007, AC-007, and `USER-GUIDE.md:3082` promise. The same happens for any `--bot <id>`, which never sees its requested id in the output.
+- **Fix:** When `input.botId` is set and `scan.rootError` is non-null, either attach the `bots-unreadable` definition gap to the requested bot id or suppress the pseudo-row so `--bot` output contains only the requested bot; make the CLI unknown-id check match the requested id (for example `report.bots.some(bot => bot.botId === options.bot)` or an explicit root-unreadable path) so `--bot <unknown>` still exits 2. Add a test for `--bot` against an unreadable `bots/` root.
+
+## 4. Observations
+
+- **O-1 (deliberate trade, dropped reply-unlinked check):** `readiness.ts:293,305-310` only requires a link record for the channel and the two index names, whereas `channel-approval.ts:606-608` also requires the link key `${channel}:${resolved topic}`. A linked ntfy path whose stored topic differs from the linked chat id can report ready while `replyPathState` returns `ntfy-reply-unlinked`. This is the trade the round recorded; not counted as a finding.
+- **O-2 (residual metadata-only false-ready on reply path):** Because the reply path checks index names only (`readiness.ts:305-310`), index rows whose value files are missing/unreadable, whose keychain backend is unavailable on the host, or whose answer-key value is shorter than `ANSWER_KEY_MIN` report no channel gap, while `channel-approval.ts:606-611` resolves them and reports `ntfy-reply-unset`, `ntfy-answer-key-unset`, or `ntfy-answer-key-invalid`. `acceptance-criteria.md` AC-014 deliberately asserts no gap with no value files; this residual is the same metadata-only trade as O-1 and should stay documented as a limitation.
+- **O-3 (USER-GUIDE pre-existing empty-checkout wording):** `USER-GUIDE.md:3084` still says an empty checkout prints `bots: no bots defined` and exits 0; with an open host gap it prints only the host line and exits 1. The new host-blocked/approval/channel/schedule/definition wording at `USER-GUIDE.md:3082,3088,3098` otherwise matches the code and assets. The `--bot` exit-2 promise is qualified by F-011.
+- **O-4 (schedule reason precedence):** `readiness.ts:432-451` runs `installCheckFor` before the `record === null` branch, so an enabled cron bot with no install record and an unreadable installs/agents folder reports `schedule-check-unreadable` instead of `schedule-not-installed`. It is still a gap and non-ready, only the reason priority changes.
+- **O-5 (new tests without round code):** By inspection against the pre-round tree (`HEAD^`, where `approvalGaps` skipped manual bots, `channelGapsForTarget` used `replyPathState`/`targetLinkedWhereRequired`, `botReadiness` used `listBotIds` with eager `checkInstallsFor`, `formatReadiness` checked only `gaps.length`, and the assets said "show each bot with no gap as ready"), every new regression assertion would fail: manual approval, id-mismatch, ntfy index-only reply path, unreadable links, empty address, unreadable bots root/folder, unreadable installs/agents, host-blocked format, and asset wording. The added `approve()` calls in existing tests are setup adjustments for F-001, not new assertions. The reply-path test proves no value resolution indirectly by omitting value files rather than by spying directly on file reads or keychain execution.
+
+## 5. Round Checklist Answers
+
+- **Reply-path secret/keychain safety:** clean on every path. `replyPathGaps` (`readiness.ts:290-311`) reads only `readLinks`, the channel config entry secret name, and `listSecrets` index names; `listSecrets` returns names/backend/timestamps only (`secrets.ts:928-937`), and no `resolveSecret`, `knownSecretValues`, or keychain spawn is reachable from it.
+- **Gap parity with runner/approval/channel-approval/delivery:** approval now matches `runner.ts:1770-1772`; id mismatch matches `runner.ts:1775-1778`; empty conversation and SMS link failures match `delivery.ts:511-517`; links-invalid and index-only reply status are as designed (with O-1/O-2 residual). No other mismatch that would make a gap kind report ready or report a non-existent gap was found beyond F-010/F-011.
+- **Unreadable sources:** unreadable bots root/bot folder, installs/agents folder, links file, vault index, channel config and setup record now yield gaps; unreadable `bots/config.json` still crashes `botReadiness` (F-010).
+- **Exit code 1 for any open gap:** `readinessExit` (`readiness.ts:625-627`) and the CLI return (`bots.cjs:4295`) return 1 whenever `host` is non-empty or any bot is not ready; the `bots-unreadable` pseudo-row is `ready: false` (`readiness.ts:548-549`), so it exits 1. No exit-0 path with an open gap was found; F-011 concerns usage exit 2 being bypassed, not a 0 exit.
+- **Doctor assets and USER-GUIDE:** the four doctor assets match the JSON contract and `command-assets.vitest.ts` passes; USER-GUIDE wording matches the code apart from the pre-existing line 3084 caveat (O-3) and the `--bot` promise affected by F-011.
+- **New tests fail without the round's code:** yes, see O-5.
 
 Review status: changes-needed
-COUNTS p0=0 p1=6 p2=3
+COUNTS p0=0 p1=1 p2=1

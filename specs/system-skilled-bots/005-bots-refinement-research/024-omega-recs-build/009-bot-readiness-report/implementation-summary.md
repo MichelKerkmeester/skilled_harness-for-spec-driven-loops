@@ -8,9 +8,9 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/009-bot-readiness-report"
-    last_updated_at: "2026-12-16T16:15:00Z"
+    last_updated_at: "2026-12-16T17:00:00Z"
     last_updated_by: "deepseek-v4.1-flash"
-    recent_action: "Fixed review round 1 findings F-001 through F-009 and re-verified the phase"
+    recent_action: "Fixed round 2 findings F-010 and F-011 and updated the guide"
     next_safe_action: "Commit the phase; the coordinator runs the merge gate"
     blockers: []
     key_files:
@@ -59,17 +59,21 @@ The reply-path check is metadata-only: it reads the links file, channel config a
 
 Round 1 review findings F-001 through F-009 were fixed with failing-then-passing regression tests. F-001 checks approval for manual-trigger bots; F-002 reports a folder/id mismatch as a `definition` gap; F-003 replaces value resolution in the ntfy reply-path check with vault-index name presence; F-004 names `channel-links-invalid` for unreadable links; F-005 turns an unreadable `bots/` root or bot folder into a typed `definition` gap and non-zero exit; F-006 guards the lazy install check and emits `schedule-check-unreadable`; F-007 reports `channel-conversation-missing` for an empty address; F-008 prints `host-blocked` in plain output; F-009 updates the doctor assets to label bots from their `ready` field and documents the host-blocked state.
 
+### Review Round 2 Fixes
+
+Round 2 review findings F-010 and F-011 were fixed with failing-then-passing regression tests, and the guide wording and known limitation were updated. F-010 wraps the approval check so an unreadable `bots/config.json` becomes one `approval-check-unreadable` approval gap carrying the error code (for example `EACCES`), never a thrown error, and the other bots stay reported. F-011 makes `--bot` with an unreadable `bots/` root report only the requested id with the `bots-unreadable` definition gap, and the CLI unknown-id refusal now matches the requested id, so an unknown id on a readable root still exits 2. The USER-GUIDE now says an empty checkout with an open host gap prints only the host lines and exits 1, documents the unreadable-root `--bot` behavior and `approval-check-unreadable`, and records the O-1/O-2 reply-path limitation: the reply path decides from the vault index names only, so a stored topic or answer key that is missing, unreadable or wrong is not caught by the report.
+
 `bots status --ready` prints one line per ready bot or gap, `--json` prints `{version: 1, host, bots}` and `--bot <id>` limits the report. The exit is 0 when every reported bot is ready and no host gap is open, else 1; unknown bots and incompatible options are usage refusals at exit 2. The `/doctor:bots` workflows gained a fourth read-only readiness leg and the presentation contract shows its block without changing STATUS. The guide documents the option with one example per gap kind.
 
 ### Files Changed
 
 | File | Action | Purpose |
 |------|--------|---------|
-| `.skilled/skills/system-skilled-bots/runtime/lib/readiness.ts` | Created | `Gap` types, the per-bot adapters, host leg, `botReadiness`, `formatReadiness` and `readinessExit` |
+| `.skilled/skills/system-skilled-bots/runtime/lib/readiness.ts` | Created | `Gap` types, the per-bot adapters, host leg, `botReadiness`, `formatReadiness` and `readinessExit`; round 2 guards the approval check and attaches an unreadable root gap to a requested id |
 | `.skilled/skills/system-skilled-bots/runtime/lib/delivery.ts` | Modified | Exports `targetLinkedWhereRequired` with its body unchanged |
 | `.skilled/skills/system-skilled-bots/runtime/lib/setup-steps.ts` | Modified | Adds `provenKinds`, the inverse of `provenDetail` |
-| `.skilled/bin/bots.cjs` | Modified | Adds `--ready` and `--bot` to `status`, the flag tables and the status usage line |
-| `.skilled/skills/system-skilled-bots/runtime/tests/readiness.vitest.ts` | Created | Gap cases, edge cases, CLI cases, no-leak and no-write snapshot cases |
+| `.skilled/bin/bots.cjs` | Modified | Adds `--ready` and `--bot` to `status`, the flag tables and the status usage line; round 2 matches the unknown-id refusal to the requested id |
+| `.skilled/skills/system-skilled-bots/runtime/tests/readiness.vitest.ts` | Created | Gap cases, edge cases, CLI cases, no-leak and no-write snapshot cases, plus round 1 and round 2 regression cases |
 | `.skilled/skills/system-skilled-bots/runtime/tests/setup-steps.vitest.ts` | Modified | Round-trip case for `provenKinds` |
 | `.skilled/skills/system-skilled-bots/runtime/tests/fixtures/golden/cli-plain-output.txt` | Modified | The `--help all` status usage line gains `--ready` and `--bot` |
 | `.skilled/skills/system-skilled-bots/runtime/tests/command-assets.vitest.ts` | Modified | Readiness asset regression case checks bots are labelled from their `ready` field |
@@ -77,7 +81,7 @@ Round 1 review findings F-001 through F-009 were fixed with failing-then-passing
 | `.skilled/commands/doctor/assets/doctor-bots-confirm.yaml` | Modified | Adds the same readiness leg after the listener leg |
 | `.skilled/commands/doctor/assets/doctor-bots-presentation.txt` | Modified | Readiness Check block and wording |
 | `.skilled/commands/doctor/bots.md` | Modified | Owned-assets row and workflow summary line |
-| `.skilled/skills/system-skilled-bots/USER-GUIDE.md` | Modified | Section 13 documents `bots status --ready` with examples of each gap kind |
+| `.skilled/skills/system-skilled-bots/USER-GUIDE.md` | Modified | Section 13 documents `bots status --ready` with examples of each gap kind, the round 2 wording and the reply-path known limitation |
 | `spec.md`, `plan.md`, `tasks.md`, `goal.md`, `acceptance-criteria.md`, `implementation-summary.md` | Modified | Phase state, evidence and closure |
 <!-- /ANCHOR:what-built -->
 
@@ -91,6 +95,8 @@ The four targeted baseline files were run before any edit with a throwaway `HOME
 The implementation followed in small steps: the delivery export, `provenKinds`, `readiness.ts` (definition and secret adapters, then approval and executor login, then channel and schedule, then host and formatter), the CLI option and branch, the golden update, then the doctor assets and guide. Tests were kept on fakes only: a file-backed fake vault, temp checkouts and state roots, fake host probes, a spy prober and a launchctl intercept. The final verification ran the five targeted suites at `Tests 124 passed (124)`, 0 failed, exit 0, and `npm run typecheck` exited 0.
 
 For review round 1, the regression tests for F-001 through F-009 were written first and the combined readiness and command-assets run failed with `Tests 9 failed | 21 passed (30)`, exit 1, one failure per finding. After the fixes, the eight named files printed `Test Files 8 passed (8)`, `Tests 166 passed (166)`, 0 failed, exit 0, with `HOME` and `SKILLED_BOTS_STATE_ROOT` pointed at a throwaway folder under `$TMPDIR` that was removed afterward, and `npm run typecheck` exited 0.
+
+For review round 2, the regression tests for F-010 and F-011 were written first and the filtered readiness run printed `Test Files 1 failed (1)`, `Tests 2 failed | 19 skipped (21)`, exit 1: the unreadable-config case threw `EACCES` from `fileDigest` through `configDigest`, `changedSince` and `checkApproval`, and the unreadable-root `--bot` case failed with `expected [ 'bots' ] to deeply equal [ 'wanted' ]`. After the fixes the same filter printed `Test Files 1 passed (1)`, `Tests 2 passed | 19 skipped (21)`, exit 0, and the exact filters `approval-check-unreadable` and `requested id` each printed `Tests 1 passed | 20 skipped (21)`, exit 0. The final round 2 runs of the eight named files each passed with throwaway folders under `$TMPDIR` (readiness 21, cli-golden-output 1, delivery 36, setup-steps 20, status 54, command-assets 11, cli-setup 21, hub-routing 4; 168 total), `npm run typecheck` exited 0 with no diagnostic, and `validate.sh --strict` printed `RESULT: PASSED`.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -104,7 +110,9 @@ For review round 1, the regression tests for F-001 through F-009 were written fi
 | Read the vault index only | A readiness report must never read or print a secret value, so the secret leg checks only the stored name, backend and keychain program |
 | Check reply-path secret references by index row presence | Resolving the ntfy reply topic or answer key would read a value and could call the keychain, so readiness checks only whether both names exist in the vault index |
 | Check approval for every bot | A queued request can target a manual-trigger bot, so omitting its approval check would report ready while a queued run refuses it |
-| Turn unreadable sources into typed gaps | An unreadable bots root, bot folder, links file, installs folder or agents folder must appear as a named gap with exit 1, never vanish or throw out of the report |
+| Turn unreadable sources into typed gaps | An unreadable bots root, bot folder, links file, installs folder, agents folder or `bots/config.json` must appear as a named gap with exit 1, never vanish or throw out of the report |
+| Emit `approval-check-unreadable` from the guarded approval check | An unreadable `bots/config.json` is another unreadable source that must become a typed gap for the approved bots it concerns, never abort the report and hide the other bots |
+| Attach the unreadable-root gap to the requested id | With `--bot` the report must name only that id even when `bots/` cannot be read, while a readable root still refuses an unknown id at exit 2 |
 | Display bots from their `ready` field | A host gap makes every bot unready, so plain output and the doctor assets must never label a bot with no own gap as ready while the host has an open gap |
 | Treat host gaps as a report-level list | A host problem breaks every unattended run on that host, so one unsettled row makes every bot unready without repeating the gap per bot |
 | Keep `--ready` in a separate JSON document | The terminal screen reads the existing `status --json` payload, so the new report does not change that contract |
@@ -119,7 +127,11 @@ For review round 1, the regression tests for F-001 through F-009 were written fi
 | Check | Result |
 |-------|--------|
 | `(cd .skilled/skills/system-skilled-bots/runtime && HOME=$TMP/home SKILLED_BOTS_STATE_ROOT=$TMP/state npx vitest run --no-coverage tests/readiness.vitest.ts tests/cli-golden-output.vitest.ts tests/delivery.vitest.ts tests/setup-steps.vitest.ts tests/status.vitest.ts tests/command-assets.vitest.ts tests/cli-setup.vitest.ts tests/hub-routing.vitest.ts)` | Round 1 final: `Test Files 8 passed (8)`, `Tests 166 passed (166)`, 0 failed, exit 0 |
-| `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run --no-coverage tests/readiness.vitest.ts tests/command-assets.vitest.ts)` before fixes | `Test Files 2 failed (2)`, `Tests 9 failed | 21 passed (30)`, exit 1, one failure per F-001 through F-009 |
+| `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run --no-coverage tests/readiness.vitest.ts tests/command-assets.vitest.ts)` before round 1 fixes | `Test Files 2 failed (2)`, `Tests 9 failed | 21 passed (30)`, exit 1, one failure per F-001 through F-009 |
+| `(cd .skilled/skills/system-skilled-bots/runtime && HOME=$TMP/home SKILLED_BOTS_STATE_ROOT=$TMP/state npx vitest run --no-coverage tests/readiness.vitest.ts -t "approval-check-unreadable|--bot on an unreadable")` before round 2 fixes | `Test Files 1 failed (1)`, `Tests 2 failed | 19 skipped (21)`, exit 1, one failure per F-010 and F-011 |
+| Same round 2 filter after fixes | `Test Files 1 passed (1)`, `Tests 2 passed | 19 skipped (21)`, 0 failed, exit 0 |
+| Round 2 exact filters `-t "approval-check-unreadable"` and `-t "requested id"` | Each `Test Files 1 passed (1)`, `Tests 1 passed | 20 skipped (21)`, 0 failed, exit 0 |
+| Round 2 final named files, each with a throwaway `HOME` and `SKILLED_BOTS_STATE_ROOT` under `$TMPDIR` | readiness 21 passed, cli-golden-output 1 passed, delivery 36 passed, setup-steps 20 passed, status 54 passed, command-assets 11 passed, cli-setup 21 passed, hub-routing 4 passed; 0 failed in each, all exit 0 (168 tests total) |
 | Readiness filter cases | `secret gap`, `approval gap`, `executor-login gap`, `host leg`, `no leak and no write` each 1 passed and 18 skipped (19); `channel gap` 4 passed and 15 skipped (19); `schedule gap` 2 passed and 17 skipped (19); `definition gap` 3 passed and 16 skipped (19); `cli` 4 passed and 15 skipped (19); review-specific filters `id disagrees`, `reads no value`, `unreadable links file`, `empty channel address`, `unreadable bots root`, `unreadable installs or agents` each 1 passed and 18 skipped (19), all exit 0 |
 | `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run --no-coverage tests/command-assets.vitest.ts -t "labels bots from their ready field")` | 1 passed and 10 skipped (11), 0 failed, exit 0 |
 | `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/status.vitest.ts tests/cli-golden-output.vitest.ts tests/readiness.vitest.ts -t "status unchanged")` | 1 passed and 73 skipped (74), 0 failed, exit 0 |
@@ -135,7 +147,7 @@ For review round 1, the regression tests for F-001 through F-009 were written fi
 1. **The executor login leg reads recorded proof only.** It does not send a live model round trip, because that would spend an executor call; until `bots setup` records a proof naming the kind, a non-native bot reads `login-unproven`.
 2. **The GitHub App and `postcheck` probes are out of scope.** The report leaves those to the existing checker and a later child, as the specification scopes them out.
 3. **The host leg applies the host group as merged at this branch.** On hosts without that group the report's host list is empty; the group's own probe failures surface on Linux where the setup walk enables it.
-4. **The reply-path check is metadata-only.** It verifies that the reply topic and answer-key names exist in the vault index and that a link exists, but it does not read the values, so a short answer key or a topic value that does not match the link key is not detected by readiness.
+4. **The reply-path check is metadata-only (O-1 and O-2 known limitation).** The reply path decides only from the vault index names, so a stored topic or answer key that is missing, unreadable or wrong is not caught by the report: it checks that a link exists and that rows named `<secret>-reply` and `<secret>-answer-key` exist, and never resolves their values or runs the keychain program. So a stored reply topic that is missing, unreadable, wrong or different from the linked chat id, a keychain-backed row on a host without the keychain program, and an answer key that is missing, unreadable, wrong or shorter than `ANSWER_KEY_MIN` are not caught, even though a real reply refuses them.
 <!-- /ANCHOR:limitations -->
 
 ---

@@ -704,6 +704,71 @@ describe('botReadiness', () => {
       chmodSync(idleWorld.status.agentsDir, 0o700);
     }
   });
+
+  it('approval gap: unreadable bots/config.json becomes approval-check-unreadable and the other bots still report', async () => {
+    const world = makeWorld();
+    putBot(world, 'approved-bot');
+    approve(world, 'approved-bot');
+    putBot(world, 'unapproved-bot');
+    const configPath = join(world.checkout, 'bots', 'config.json');
+    writeFileSync(configPath, '{}\n');
+    chmodSync(configPath, 0o000);
+    try {
+      const report = await readiness(world);
+      const approved = report.bots.find((bot) => bot.botId === 'approved-bot');
+      const unapproved = report.bots.find((bot) => bot.botId === 'unapproved-bot');
+      expect(approved?.ready).toBe(false);
+      expect(approved?.gaps.filter((gap) => gap.kind === 'approval')).toHaveLength(1);
+      expect(approved?.gaps).toContainEqual(expect.objectContaining({
+        kind: 'approval',
+        reason: 'approval-check-unreadable',
+      }));
+      expect(approved?.gaps[0]?.detail).toContain('EACCES');
+      expect(unapproved?.gaps).toContainEqual(expect.objectContaining({
+        kind: 'approval',
+        reason: 'definition-unapproved',
+      }));
+      expect(readinessExit(report)).toBe(1);
+    } finally {
+      chmodSync(configPath, 0o600);
+    }
+  });
+
+  it('definition gap: --bot on an unreadable bots root names only the requested id and refuses an unknown id on a readable root', async () => {
+    const world = makeWorld();
+    putBot(world, 'hidden');
+    approve(world, 'hidden');
+    const botsDir = join(world.checkout, 'bots');
+    chmodSync(botsDir, 0o111);
+    try {
+      const report = await readiness(world, { botId: 'wanted' });
+      expect(report.bots.map((bot) => bot.botId)).toEqual(['wanted']);
+      expect(report.bots[0]).toMatchObject({ botId: 'wanted', ready: false });
+      expect(report.bots[0]?.gaps).toHaveLength(1);
+      expect(report.bots[0]?.gaps[0]).toMatchObject({ kind: 'definition', reason: 'definition-unreadable', fix: '/doctor:bots' });
+      expect(report.bots[0]?.gaps[0]?.detail).toContain('bots-unreadable');
+      expect(report.bots[0]?.gaps[0]?.detail).toContain('EACCES');
+      expect(readinessExit(report)).toBe(1);
+
+      const plain = cli(world, ['status', '--ready', '--bot', 'wanted']);
+      expect(plain.status).toBe(1);
+      expect(plain.stdout).toContain('wanted\tdefinition\tdefinition-unreadable');
+      expect(plain.stdout).not.toContain('bots\tdefinition');
+      const json = cli(world, ['status', '--ready', '--json', '--bot', 'wanted']);
+      expect(json.status).toBe(1);
+      const document = JSON.parse(json.stdout) as { bots: Array<{ botId: string }> };
+      expect(document.bots.map((bot) => bot.botId)).toEqual(['wanted']);
+    } finally {
+      chmodSync(botsDir, 0o700);
+    }
+
+    const readable = makeWorld();
+    putBot(readable, 'known');
+    approve(readable, 'known');
+    const unknown = cli(readable, ['status', '--ready', '--bot', 'nosuch']);
+    expect(unknown.status).toBe(2);
+    expect(unknown.stderr).toContain('no bot named nosuch');
+  });
 });
 
 describe('bots status --ready cli', () => {
