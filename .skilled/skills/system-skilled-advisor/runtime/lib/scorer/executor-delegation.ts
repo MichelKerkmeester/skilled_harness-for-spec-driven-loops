@@ -453,6 +453,13 @@ export function resolveExecutorDelegation(
   // Highest precedence: the code hub's opencode surface is not a handoff.
   if (table.negativeGuard.test(promptLower)) return null;
 
+  // A request that opens by asking to improve a prompt is prompt-engineering
+  // work even when that prompt targets a CLI executor. Requests that open by
+  // naming the executor ("ask codex to improve the prompt") stay handoffs.
+  if (/^\s*(?:please\s+)?(?:improve|enhance|rewrite|refine|optimi[sz]e|structure)\b(?:\s+[\w-]+){0,3}\s+prompt\b/.test(promptLower)) {
+    return null;
+  }
+
   const scoped = maskRuntimeSurfaces(promptLower, surfacePhrases(table));
 
   // A retired executor named explicitly must abstain, never fall back.

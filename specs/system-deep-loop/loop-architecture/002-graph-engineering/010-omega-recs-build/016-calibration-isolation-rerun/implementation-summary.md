@@ -8,22 +8,27 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/016-calibration-isolation-rerun"
-    last_updated_at: "2026-12-15T07:15:00Z"
-    last_updated_by: "code-closeout"
-    recent_action: "Closed the packet; all twenty criteria are Met and strict validation passed"
-    next_safe_action: "Phases 010 and 016 hand off through their closed acceptance criteria"
+    last_updated_at: "2026-12-16T06:00:29Z"
+    last_updated_by: "generate-context"
+    recent_action: "Alignment round 2 and Vibe 1214 row removal pushed"
+    next_safe_action: "Run alignment pass 3 and fix in-scope findings"
+    packet_purpose: "Purpose: Put the sealed keys out of subject reach for the duration of a run without losing the leak guard, give the Vibe and Pi legs the headless flags their contracts require, rerun all nine calibration cells strictly one at a time into a result-backed evidence index under this packet, and amend phase 01..."
     blockers: []
     key_files:
-      - "spec.md"
-      - "plan.md"
-      - "tasks.md"
-      - "acceptance-criteria.md"
-      - "evidence/README.md"
+      - "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/016-calibration-isolation-rerun/implementation-summary.md"
+      - ".skilled/skills/system-deep-loop/shared/behavior-benchmark/behavior-bench-run.cjs"
     session_dedup:
-      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      fingerprint: "sha256:dbf7facca211dd7908ca7b5fe02bea2b49b07203a805852feb41f26db69520d4"
       session_id: "closeout-016-calibration-isolation-rerun"
       parent_session_id: null
-    completion_pct: 100
+    session_ref:
+      runtime: "claude"
+      sessionId: "fe505444-3422-47a2-8ca9-49214234941c"
+      workspace: "/Users/michelkerkmeester/worktrees/public/726-omega-recs-build"
+      savedAt: "2026-12-16T06:00:29Z"
+      locatorKind: "transcript_path"
+      version: 1
+    completion_pct: 95
     open_questions: []
     answered_questions: []
 ---

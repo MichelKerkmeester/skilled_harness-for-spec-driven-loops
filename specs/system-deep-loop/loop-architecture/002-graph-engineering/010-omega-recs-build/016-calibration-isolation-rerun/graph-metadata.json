@@ -38,13 +38,14 @@
       "progress",
       "evidence"
     ],
-    "importance_tier": "important",
+    "importance_tier": "normal",
     "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "decision-record.md",
       "implementation-summary.md",
       ".skilled/skills/system-deep-loop/shared/behavior-benchmark/behavior-bench-run.cjs",
       ".skilled/skills/system-deep-loop/shared/behavior-benchmark/tests/behavior-bench-run.test.cjs",
@@ -83,6 +84,12 @@
         "name": "acceptance-criteria.md",
         "kind": "doc",
         "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
         "source": "derived"
       },
       {
@@ -198,33 +205,29 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "Phase 013 ran the calibration on the three legs `opencode-go-flash`, `vibe-flash` and `pi-openscale-flash` for `RVO-001` (review), `RSO-001` (research) and `LPO-001` (loop), with evidence under `specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs/evidence/`",
     "created_at": "2026-12-14T16:45:59Z",
-    "last_save_at": "2026-12-15T16:03:52.063Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-16T06:00:29.344Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:e3c23385653e02db9780da4a831f8a718f94a6442cfc5ea930d74c416d0a6a74",
+    "source_fingerprint": "sha256:648c7d19bca8ec6d162a36c9d045928bbbf4ca9fd7978cb5845be2d3b56bccf7",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "766bd67a38f7ed99c4d45500acb16ae1a56e8cbd88198fe1fd73c1c0126103c3",
       "plan.md": "251d580119593a3ff6e980663fd139f3115341aa61d05a6943c852f8649a0949",
       "tasks.md": "096ba5feee563f3c62d4d4dacbb438876eaadbc3746adcd2204659ed22eee0d9",
-      "implementation-summary.md": "e65aa479b81477e0a24174f25623578546efc1dce44df8966de23c9b1dc30e90"
+      "decision-record.md": "fa7bd3a627314baff7a259ef6e22e868caa014860c78da1ceb6658736a59b1ce",
+      "implementation-summary.md": "31f0294f28d732d9023dc9c2d0d6351ab80ba6dcc7e08108ed2b9eeea33bc505"
     },
     "last_active_at": null
   }

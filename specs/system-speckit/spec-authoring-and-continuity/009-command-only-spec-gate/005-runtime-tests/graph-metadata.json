@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/005-runtime-tests",
+  "spec_folder": "system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/005-runtime-tests",
+  "parent_id": "system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "runtime tests",
+      "phase 5 runtime tests",
+      "runtime tests plan",
+      "runtime tests tasks",
+      "runtime tests acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "runtime tests implementation summary"
+    ],
+    "key_topics": [
+      "runtime",
+      "tests",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet",
+      "goal",
+      "durable",
+      "directive",
+      "completion"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-claude.test.mjs",
+      ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-codex.test.mjs",
+      ".opencode/plugins/tests/system-spec-gate.test.cjs",
+      ".vibe/plugins/repo-guards/tests/spec-gate.test.mjs",
+      ".skilled/skills/system-spec-kit/runtime/tests/spec-gate-pi-extension.vitest.ts",
+      ".skilled/skills/system-cli-orchestration/cli-mistral-vibe/manual-testing-playbook/guards/spec-gate-suite.md",
+      ".skilled/hooks/hook-flags.env",
+      ".opencode/plugins/system-spec-gate.js",
+      ".skilled/hooks/spec-gate/opencode/system-spec-gate.js",
+      ".skilled/skills/system-spec-kit/runtime/hooks/opencode/system-spec-gate.js",
+      "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/005-runtime-tests/implementation-summary.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/005-runtime-tests/implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "spec-gate-claude.test.mjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-claude.test.mjs",
+        "source": "derived"
+      },
+      {
+        "name": "spec-gate-codex.test.mjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-codex.test.mjs",
+        "source": "derived"
+      },
+      {
+        "name": "system-spec-gate.test.cjs",
+        "kind": "file",
+        "path": ".opencode/plugins/tests/system-spec-gate.test.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "spec-gate.test.mjs",
+        "kind": "file",
+        "path": ".vibe/plugins/repo-guards/tests/spec-gate.test.mjs",
+        "source": "derived"
+      },
+      {
+        "name": "spec-gate-pi-extension.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-spec-kit/runtime/tests/spec-gate-pi-extension.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "spec-gate-suite.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-cli-orchestration/cli-mistral-vibe/manual-testing-playbook/guards/spec-gate-suite.md",
+        "source": "derived"
+      },
+      {
+        "name": "hook-flags.env",
+        "kind": "file",
+        "path": ".skilled/hooks/hook-flags.env",
+        "source": "derived"
+      },
+      {
+        "name": "system-spec-gate.js",
+        "kind": "code",
+        "path": ".opencode/plugins/system-spec-gate.js",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Claude Code",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Mistral Vibe",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pi Vitest",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Five",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The switch is proven only in the core suite",
+    "created_at": "2026-12-16T07:57:47Z",
+    "last_save_at": "2026-12-16T10:09:30.578Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:6a9ca6c3f8c45123f6521fa347d41e82f3640ce0f521b3e0600867de1f026708",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "f27e3170a1bd2db5c73e956cc28f6b49043ddf4c8fa8aac7c4144553ecd5436b",
+      "plan.md": "a3998b75add999c1ee6a1f7b762ae2b3ee2f897a95bd649141834083398fcf16",
+      "tasks.md": "986e2c14d41a6402d48b109db6c621bb5f88a7810fb0cb71956ca40165aec432",
+      "implementation-summary.md": "1082519b444fd3e88b82494f5d7b22644f52ff1025e3101fa81a9d83efd026fc"
+    },
+    "last_active_at": null
+  }
+}

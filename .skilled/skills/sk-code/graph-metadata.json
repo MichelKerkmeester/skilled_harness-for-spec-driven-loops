@@ -84,7 +84,8 @@
     "code surface detection",
     "opencode",
     "system code",
-    "mcp",
+    "mcp server",
+    "mcp tool handler",
     "typescript",
     "python",
     "shell",
@@ -378,7 +379,10 @@
     "actions concurrency group",
     "actions cache key",
     "clap crate",
-    "clap derive"
+    "clap derive",
+    "swift comment hygiene",
+    "swift comment check",
+    "check comments in swift files"
   ],
   "derived": {
     "trigger_phrases": [
@@ -688,6 +692,9 @@
     "actions concurrency group",
     "actions cache key",
     "clap crate",
-    "clap derive"
+    "clap derive",
+    "swift comment hygiene",
+    "swift comment check",
+    "check comments in swift files"
   ]
 }

@@ -1,0 +1,34 @@
+{
+  "level": "1",
+  "specFolder": "hooks-plugins-extensions/cli-dispatch/004-natural-executor-mentions",
+  "description": "Let the Pi dispatch gate accept natural executor mentions such as Claude Code or use codex, not only exact cli-* skill names",
+  "keywords": [
+    "let",
+    "dispatch",
+    "gate",
+    "accept",
+    "natural",
+    "executor",
+    "mentions",
+    "claude",
+    "code",
+    "codex",
+    "only",
+    "exact",
+    "cli",
+    "skill",
+    "names"
+  ],
+  "lastUpdated": "2026-12-16T09:21:45.025Z",
+  "specId": "004",
+  "folderSlug": "natural-executor-mentions",
+  "parentChain": [
+    "hooks-plugins-extensions",
+    "cli-dispatch"
+  ],
+  "memorySequence": 2,
+  "memoryNameHistory": [
+    "16-12-26_10-21__built-natural-executor-mentions-for-the-pi.md",
+    "16-12-26_10-21__built-natural-executor-mentions-for-the-pi.md"
+  ]
+}

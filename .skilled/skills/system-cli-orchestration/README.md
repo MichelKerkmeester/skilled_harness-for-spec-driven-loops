@@ -14,7 +14,7 @@ trigger_phrases:
   - "delegate to vibe"
   - "cli dispatch"
   - "cross-ai delegation"
-version: 1.8.15.0
+version: 1.8.16.0
 ---
 
 # system-cli-orchestration
@@ -52,7 +52,7 @@ Five packets sit under the hub. Each one is a `workflow` packet with `mutatesWor
 | [cli-claude-code](./cli-claude-code/SKILL.md) | `claude -p` runs for reasoning passes and structured JSON output |
 | [cli-codex](./cli-codex/SKILL.md) | `codex exec` runs for coding, repo analysis, review and web research |
 | [cli-pi](./cli-pi/SKILL.md) | `pi` headless runs, including print mode and JSON-event output |
-| [cli-mistral-vibe](./cli-mistral-vibe/SKILL.md) | `vibe -p` one-task runs over a closed two-alias roster. Experimental |
+| [cli-mistral-vibe](./cli-mistral-vibe/SKILL.md) | `vibe -p` one-task runs over a closed single-alias roster. Experimental |
 
 ### Guards Stay Inside The Packets
 

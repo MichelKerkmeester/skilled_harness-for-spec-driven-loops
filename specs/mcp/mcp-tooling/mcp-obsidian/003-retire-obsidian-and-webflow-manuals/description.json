@@ -1,0 +1,25 @@
+{
+  "specFolder": "mcp/mcp-tooling/mcp-obsidian/003-retire-obsidian-and-webflow-manuals",
+  "description": "Retire the mcp-obsidian mode and remove the obsidian and webflow Code Mode manuals",
+  "keywords": [
+    "retire",
+    "mcp-obsidian",
+    "mode",
+    "remove",
+    "obsidian",
+    "webflow",
+    "code",
+    "manuals"
+  ],
+  "lastUpdated": "2026-12-16T19:17:32.468Z",
+  "specId": "003",
+  "folderSlug": "retire-obsidian-and-webflow-manuals",
+  "parentChain": [
+    "mcp",
+    "mcp-tooling",
+    "mcp-obsidian"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

@@ -1,7 +1,7 @@
 ---
 title: "VIB-GRD-001 -- Repo-guards spec-gate suite"
 description: "This scenario validates that the Vibe repo-guards spec-gate suite passes: an interactive write is denied until the spec-folder question is answered, and a child dispatch is never denied."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # VIB-GRD-001 -- Repo-guards spec-gate suite
@@ -24,12 +24,12 @@ The spec gate is the guard that can stop a write, and its exemption is what keep
 
 - Objective: Prove the spec gate denies an interactive write until the question is answered and never denies a child dispatch.
 - Real user request: `Run the repo-guards spec-gate suite and tell me whether an interactive write is still denied until the spec-folder question is answered, and whether a child dispatch is exempt.`
-- Prompt: `Run the Vibe repo-guards spec-gate suite and report the pass and fail counts. Name the interactive case and the two child-exemption cases, and stop if any of them fails.`
-- Expected execution process: Run the suite from the repository root -> read the three test lines -> read the summary counts -> read the exit code.
-- Expected signals: The run exits `0`. The summary prints `tests 3`, `pass 3`, `fail 0`. The three cases are `an interactive session is denied a write until the spec-folder question is answered`, `a headless dispatch that inherits AI_SESSION_CHILD=1 is never denied` and `a session whose payload names a parent is never denied`.
-- Evidence: The command transcript with the three test lines, the summary counts and the exit code.
+- Prompt: `Run the Vibe repo-guards spec-gate suite and report the pass and fail counts. Name each of the nine cases, and stop if any of them fails.`
+- Expected execution process: Run the suite from the repository root -> read the nine test lines -> read the summary counts -> read the exit code.
+- Expected signals: The run exits `0`. The summary prints `tests 9`, `pass 9`, `fail 0`. The nine cases are `an interactive session is denied a write until the spec-folder question is answered`, `a headless dispatch that inherits AI_SESSION_CHILD=1 is never denied`, `a session whose payload names a parent is never denied`, `with SYSTEM_SPEC_GATE_COMMAND_ONLY=1 an ordinary turn is never asked or denied`, `with SYSTEM_SPEC_GATE_COMMAND_ONLY=0 the gate asks and denies as it does by default`, `with SYSTEM_SPEC_GATE_COMMAND_ONLY=1 a dispatched child stays silent`, `a background shell command is annotated like a foreground one while the gate is open`, `a one-line edit to an existing file passes an open gate as a trivial skip` and `an answered spec-folder question on post_tool binds the session, so the write passes`.
+- Evidence: The command transcript with the nine test lines, the summary counts and the exit code.
 - Desired user-visible outcome: A clear statement that the gate still denies an unanswered interactive write and still exempts a child dispatch.
-- Pass/fail: PASS if the suite exits `0` with `pass 3` and `fail 0`. FAIL if any case fails, if a case is missing, or if the suite exits non-zero.
+- Pass/fail: PASS if the suite exits `0` with `pass 9` and `fail 0`. FAIL if any case fails, if a case is missing, or if the suite exits non-zero.
 
 ---
 
@@ -38,7 +38,7 @@ The spec gate is the guard that can stop a write, and its exemption is what keep
 ### Recommended Orchestration Process
 
 1. Run the suite from the repository root.
-2. Read the three test lines before the summary.
+2. Read the nine test lines before the summary.
 3. Read the summary counts and the exit code.
 4. Treat a missing case as a failure even when the suite exits `0`.
 
@@ -50,14 +50,15 @@ node --test .vibe/plugins/repo-guards/tests/spec-gate.test.mjs
 
 | Feature ID | Feature Name | Scenario Name / Objective | Exact Prompt | Exact Command Sequence | Expected Signals | Evidence | Pass/Fail Criteria | Failure Triage |
 |---|---|---|---|---|---|---|---|---|
-| VIB-GRD-001 | Repo-guards spec-gate suite | Prove the gate denies an unanswered write and exempts a child | `Run the Vibe repo-guards spec-gate suite and report the pass and fail counts. Name the interactive case and the two child-exemption cases, and stop if any of them fails.` | 1. `node --test .vibe/plugins/repo-guards/tests/spec-gate.test.mjs` -> 2. read the three test lines -> 3. read the summary counts and the exit code | Step 1: exit `0`, `tests 3`, `pass 3`, `fail 0`. Step 2: the interactive case and the two child-exemption cases pass | The command transcript with the three test lines, the summary counts and the exit code | PASS if the suite exits `0` with `pass 3` and `fail 0`. FAIL if a case fails or is missing | 1. Read the failing case name. 2. Confirm the classifier still reads `AI_SESSION_CHILD` and the parent id. 3. Confirm the hook declaration in `hooks.toml` still points at the bundle script |
+| VIB-GRD-001 | Repo-guards spec-gate suite | Prove the gate denies an unanswered write and exempts a child | `Run the Vibe repo-guards spec-gate suite and report the pass and fail counts. Name each of the nine cases, and stop if any of them fails.` | 1. `node --test .vibe/plugins/repo-guards/tests/spec-gate.test.mjs` -> 2. read the nine test lines -> 3. read the summary counts and the exit code | Step 1: exit `0`, `tests 9`, `pass 9`, `fail 0`. Step 2: all nine cases pass, including the interactive case, the two child-exemption cases and the three command-only cases | The command transcript with the nine test lines, the summary counts and the exit code | PASS if the suite exits `0` with `pass 9` and `fail 0`. FAIL if a case fails or is missing | 1. Read the failing case name. 2. Confirm the classifier still reads `AI_SESSION_CHILD` and the parent id. 3. Confirm the hook declaration in `hooks.toml` still points at the bundle script |
 
 ### Failure Triage
 
 1. Read the failing case name; each one names the input shape it exercises.
 2. If the interactive case fails, confirm the classifier still denies a write while the gate is open.
 3. If a child case fails, confirm the classifier still reads `AI_SESSION_CHILD=1` and the payload's parent id.
-4. If all cases pass but a live run is still blocked, confirm `.vibe/hooks.toml` declares the guard and the run's folder is trusted.
+4. If a command-only case fails, confirm the classifier still reads `SYSTEM_SPEC_GATE_COMMAND_ONLY` and that an explicit `0` keeps the default gate.
+5. If all cases pass but a live run is still blocked, confirm `.vibe/hooks.toml` declares the guard and the run's folder is trusted.
 
 ---
 

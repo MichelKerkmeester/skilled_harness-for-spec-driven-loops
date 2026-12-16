@@ -129,6 +129,55 @@ export function executorSkill(name) {
   return EXECUTOR_SKILLS.get(value) ?? null;
 }
 
+// The names an operator writes for an executor in prose, keyed by a folded spelling: lower case,
+// with every run of spaces or hyphens read as one space. A multi-word name is specific enough to
+// authorize wherever a skill name does. A one-word name is also an ordinary word or a folder
+// name, so `bare` tells a caller to demand more context before reading it as a request.
+export const EXECUTOR_MENTION_ALIASES = Object.freeze([
+  { phrase: 'cli claude code', skill: 'cli-claude-code', bare: false },
+  { phrase: 'claude code cli', skill: 'cli-claude-code', bare: false },
+  { phrase: 'claude code', skill: 'cli-claude-code', bare: false },
+  { phrase: 'claude', skill: 'cli-claude-code', bare: true },
+  { phrase: 'cli codex', skill: 'cli-codex', bare: false },
+  { phrase: 'codex cli', skill: 'cli-codex', bare: false },
+  { phrase: 'codex', skill: 'cli-codex', bare: true },
+  { phrase: 'cli opencode', skill: 'cli-opencode', bare: false },
+  { phrase: 'opencode cli', skill: 'cli-opencode', bare: false },
+  { phrase: 'opencode', skill: 'cli-opencode', bare: true },
+  { phrase: 'cli pi', skill: 'cli-pi', bare: false },
+  { phrase: 'pi cli', skill: 'cli-pi', bare: false },
+  { phrase: 'pi', skill: 'cli-pi', bare: true },
+  { phrase: 'cli mistral vibe', skill: 'cli-mistral-vibe', bare: false },
+  { phrase: 'mistral vibe', skill: 'cli-mistral-vibe', bare: false },
+  { phrase: 'vibe cli', skill: 'cli-mistral-vibe', bare: false },
+  { phrase: 'vibe', skill: 'cli-mistral-vibe', bare: true },
+].map((entry) => Object.freeze(entry)));
+
+/**
+ * Fold an executor phrase to the spelling `EXECUTOR_MENTION_ALIASES` is keyed by.
+ * @param {string} phrase - the name as the operator wrote it.
+ * @returns {string} the lower-case phrase with each run of spaces or hyphens as one space.
+ */
+export function foldExecutorPhrase(phrase) {
+  return phrase.trim().toLowerCase().replace(/[\s-]+/g, ' ');
+}
+
+/**
+ * Resolve a natural executor name (`Claude Code`, `mistral-vibe`, `cli codex`) to its skill,
+ * falling back to `executorSkill` for a binary, skill or packet spelling, so every way of naming
+ * one CLI lands on one skill.
+ * @param {unknown} phrase - executor name as the operator wrote it.
+ * @returns {string | null} the owning skill name, or null when the phrase names no executor.
+ */
+export function executorMentionSkill(phrase) {
+  if (typeof phrase !== 'string') return null;
+  const folded = foldExecutorPhrase(phrase);
+  if (folded === '') return null;
+  const alias = EXECUTOR_MENTION_ALIASES.find((entry) => entry.phrase === folded);
+  if (alias) return alias.skill;
+  return executorSkill(folded.replace(/ /g, '-'));
+}
+
 function isAssignmentToken(token) {
   return !token.quoted && !token.expanded && ASSIGNMENT_TOKEN.test(token.value);
 }
@@ -821,7 +870,13 @@ function resolveSegment(segment, redirectionsStripped = false) {
     // visible to the stdin rule.
     if (redirectionsStripped) return null;
     const stripped = current.replace(REDIRECTION, ' ').trim();
-    return stripped === current ? null : resolveSegment(stripped, true);
+    if (stripped === current) return null;
+    const resolved = resolveSegment(stripped, true);
+    if (!resolved) return null;
+    // Stripping only helps find the executor. The redirections still apply to the run, and
+    // the stdin rule reads this text, so a `</dev/null` dropped here must come back.
+    const redirections = current.match(REDIRECTION) || [];
+    return { ...resolved, text: `${resolved.text}${redirections.join('')}` };
   }
   return null;
 }

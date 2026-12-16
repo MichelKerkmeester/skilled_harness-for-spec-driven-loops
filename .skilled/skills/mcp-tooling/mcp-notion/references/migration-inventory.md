@@ -16,7 +16,7 @@ version: 0.1.1.0
 
 # Notion Migration Inventory Reference
 
-The `mcp-notion` mode's read-side method for inventorying a Notion workspace before it migrates to Obsidian. This is the read half of the migration: it produces the ledger that the `mcp-obsidian` write-side method (`references/notion-migration.md` in the `mcp-obsidian` mode, sibling in this skill package) consumes at every step. Run this inventory before the Obsidian Importer, and re-run its verification-relevant steps after.
+The `mcp-notion` mode's read-side method for inventorying a Notion workspace before it migrates to Obsidian. This is the read half of the migration: it produces the ledger that the write-side reconstruction consumes at every step. Run this inventory before the Obsidian Importer, and re-run its verification-relevant steps after.
 
 ---
 
@@ -53,16 +53,16 @@ Run steps 2-3 per database before moving to the next; steps 4-7 can run in paral
 
 ### Recovery routing — inventoried feature → Obsidian plugin
 
-Each item this inventory surfaces maps to a specific reconstruction plugin on the Obsidian side. This is a routing summary so the inventory flags what every dropped or at-risk feature will need after the import; the recipes themselves live in the write-side method (`../../mcp-obsidian/references/notion-migration.md` §4), which since mcp-obsidian v0.24.0.0 defers plugin-specific detail to each plugin's own documentation. Route from this table — do not build from it.
+Each item this inventory surfaces maps to a specific reconstruction plugin on the Obsidian side. This is a routing summary so the inventory flags what every dropped or at-risk feature will need after the import; the recipes themselves live in each plugin's own documentation. Route from this table — do not build from it.
 
 | Inventoried feature | Obsidian recovery | Where the recipe lives |
 |---|---|---|
-| Relations & rollups (steps 2, 7) | Notion Bases plugin, with Dataview as a supplement for aggregations it can't express | `notion-migration.md` §4 |
-| Saved views (step 4) | Notion Bases view configs (board / gallery / timeline / chart), with a Core-Bases / Dataview fallback | `notion-migration.md` §4 view recovery |
-| Calendar view (step 4) | The Notion Bases calendar recipe (calendar view + Meta Bind date entry + optional Dataview agenda) | The Notion Bases plugin's own documentation; `mcp-obsidian` no longer carries the recipe |
-| Interactive elements (buttons, date widgets) | Meta Bind + JS Engine reconstruction | `notion-migration.md` §4 interactive-element recovery |
-| Formulas (step 2) | Notion Bases formulas, or a hand-translated static value where no Obsidian equivalent exists | `notion-migration.md` §4 |
-| Comments (step 6) | `[!comment]` callout reconstruction | `notion-migration.md` §5 |
+| Relations & rollups (steps 2, 7) | Notion Bases plugin, with Dataview as a supplement for aggregations it can't express | the plugin's own documentation |
+| Saved views (step 4) | Notion Bases view configs (board / gallery / timeline / chart), with a Core-Bases / Dataview fallback | the plugin's own documentation |
+| Calendar view (step 4) | The Notion Bases calendar recipe (calendar view + Meta Bind date entry + optional Dataview agenda) | The Notion Bases plugin's own documentation |
+| Interactive elements (buttons, date widgets) | Meta Bind + JS Engine reconstruction | the plugin's own documentation |
+| Formulas (step 2) | Notion Bases formulas, or a hand-translated static value where no Obsidian equivalent exists | the plugin's own documentation |
+| Comments (step 6) | `[!comment]` callout reconstruction | Obsidian's callout documentation |
 
 The importer drops secondary views and interactive elements entirely, so those two rows are always reconstruction, never verification. Relations, rollups, and formulas are partly auto-converted — verify first, then supplement.
 
@@ -95,7 +95,6 @@ These four constraints shape how the inventory must be sequenced and paced — d
 
 ## 5. RELATED RESOURCES
 
-- `../../mcp-obsidian/references/notion-migration.md` — the write-side counterpart: the 8-step reconstruction method this inventory feeds, the recovery matrix, comment reconstruction, and the verification protocol.
 - `references/api-gap-tools.md` — full request/response recipes for the 5 API-gap reads in section 3.
 - `references/mcp-tools.md` — the 24-tool MCP catalog steps 1-3 and 6 of this procedure use.
 - `references/database-model.md` — the data-source hierarchy and relation/rollup model that step 2's schema read depends on.

@@ -1,0 +1,42 @@
+TASK: make ONE literal insertion in ONE file: .opencode/plugins/lib/v2-bridge.js
+Do not read any other file. Do not change anything else.
+
+Find this exact line (indented six spaces, it follows the block that registers the 'context' session hook):
+
+      if (hooks.tool) {
+
+Insert the following text IMMEDIATELY BEFORE that line, followed by one blank line. Keep the six-space indentation exactly as shown:
+
+      if (typeof hooks['experimental.session.idle'] === 'function') {
+        // A host without the idle hook refuses the registration, and the plugin's other hooks
+        // must still work there, so the refusal is dropped.
+        try {
+          const registration = await ctx.session.hook('experimental.idle', async (event) => {
+            await hooks['experimental.session.idle']({
+              sessionID: event.sessionID,
+              background: Array.isArray(event.background) ? event.background : [],
+              readLatestUsage: () => readLatestUsage(ctx, event.sessionID),
+              // A queued message with resume runs in the same execution, so the host sends its
+              // end-of-execution event only after the continued step.
+              continueSession: ({ text, description } = {}) => {
+                const synthetic = requireV2SessionMethod(ctx, 'synthetic');
+                return synthetic.call(ctx.session, {
+                  sessionID: event.sessionID,
+                  text,
+                  description,
+                  delivery: 'queue',
+                  resume: true,
+                });
+              },
+            });
+          });
+          registrations.push(registration);
+        } catch (_) {
+          // Setup goes on without the idle hook.
+        }
+      }
+
+VERIFY: run both commands from the repository root and report their last lines and exit status:
+  node --check .opencode/plugins/lib/v2-bridge.js
+  node --test .opencode/plugins/tests/v2-bridge.test.cjs 2>&1 | tail -8
+Expected: the check exits 0, and the test run prints "pass 56" and "fail 0".

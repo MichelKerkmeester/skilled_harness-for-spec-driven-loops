@@ -1,7 +1,7 @@
 ---
 title: "MCP Code Mode Installation Guide"
 description: "Installation and configuration for the Code Mode MCP server, which orchestrates external MCP tools through TypeScript."
-version: 1.0.4.0
+version: 1.0.6.0
 ---
 
 # MCP Code Mode Installation Guide
@@ -49,7 +49,7 @@ Guide me through each step with the exact commands and configuration needed.
 
 ## 1. OVERVIEW
 
-Code Mode MCP is a TypeScript execution environment that provides unified access to 159 MCP tools across 6 manuals through progressive disclosure. Instead of exposing all tools to your AI context (causing token exhaustion), Code Mode provides a single execution environment where tools are accessed programmatically and loaded on-demand.
+Code Mode MCP is a TypeScript execution environment that provides unified access to 493 MCP tools across 14 manuals through progressive disclosure. Instead of exposing all tools to your AI context (causing token exhaustion), Code Mode provides a single execution environment where tools are accessed programmatically and loaded on-demand.
 
 ### Core Principle
 
@@ -69,15 +69,25 @@ Code Mode MCP is a TypeScript execution environment that provides unified access
 
 ### Current Configuration
 
-| Manual                | Tools   | Package                                 |
-| --------------------- | ------- | --------------------------------------- |
-| **github**            | 26      | `@modelcontextprotocol/server-github`   |
-| **figma**             | 155     | `figma-console-mcp@latest`              |
-| **chrome_devtools_1** | 26      | `chrome-devtools-mcp@latest`            |
-| **chrome_devtools_2** | 26      | `chrome-devtools-mcp@latest` (parallel) |
-| **clickup**           | 21      | `@taazkareem/clickup-mcp-server`        |
-| **myservice**           | 42      | `mcp-remote` (SSE)                      |
-| **Total**             | **296** | **6 manuals**                           |
+| Manual                       | Tools   | Package                                            |
+| ---------------------------- | ------- | -------------------------------------------------- |
+| **aside**                    | 4       | `aside mcp` (local CLI)                            |
+| **bladebro**                 | 5       | `bladebro mcp` (local CLI)                         |
+| **chrome_devtools_1**        | 29      | `chrome-devtools-mcp@0.26.0` (isolated)            |
+| **chrome_devtools_live**     | 29      | `chrome-devtools-mcp@0.26.0` (auto-connect)        |
+| **chrome_devtools_2**        | 29      | `chrome-devtools-mcp@0.26.0` (isolated, parallel)  |
+| **chrome_devtools_headless** | 29      | `chrome-devtools-mcp@0.26.0` (headless, port 9333) |
+| **clickup_official**         | 84      | `mcp-remote` to `mcp.clickup.com`                  |
+| **figma**                    | 155     | `figma-console-mcp@latest`                         |
+| **github**                   | 26      | `@modelcontextprotocol/server-github@latest`       |
+| **gitkraken**                | 35      | `@gitkraken/gk mcp`                                |
+| **mobbin**                   | 8       | `mcp-remote` to `api.mobbin.com`                   |
+| **notion**                   | 24      | `@notionhq/notion-mcp-server`                      |
+| **peekaboo**                 | 26      | `@steipete/peekaboo@4.9.10`                        |
+| **refero**                   | 10      | `mcp-remote` to `api.refero.design`                |
+| **Total**                    | **493** | **14 manuals**                                     |
+
+The counts come from each server's tool list on 2026-12-16. A server pinned to `@latest` or reached through `mcp-remote` can change its count.
 
 ### The "2-3 MCP Server Wall" Problem
 
@@ -124,8 +134,8 @@ Code Mode keeps your context flat at ~1.6k tokens regardless of how many servers
                            │ Tool Calls
                            ▼
 ┌─────────────────────────────────────────────────────────────┐
-│  MCP Servers: MyService, ClickUp, Figma, GitHub, Chrome, etc. │
-│  (159 tools accessible via Code Mode)                       │
+│  MCP Servers: ClickUp, Figma, GitHub, Chrome, Notion, etc.  │
+│  (493 tools accessible via Code Mode)                       │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -592,6 +602,40 @@ Add servers to `.utcp_config.json` in the `manual_call_templates` array:
   }
 }
 ```
+
+#### Peekaboo (macOS Screen Capture and UI Automation)
+
+Peekaboo gives an agent screenshots, window and app control and keyboard and pointer input on macOS. It needs no API key. Skilled ships this entry in `.utcp_config.json`:
+
+```json
+{
+  "name": "peekaboo",
+  "call_template_type": "mcp",
+  "config": {
+    "mcpServers": {
+      "peekaboo": {
+        "transport": "stdio",
+        "command": "npx",
+        "args": ["-y", "--package=@steipete/peekaboo@4.9.10", "peekaboo-mcp"],
+        "env": {}
+      }
+    }
+  }
+}
+```
+
+1. **Grant two permissions** in System Settings > Privacy & Security to the app that runs your agent, such as your terminal: **Screen Recording** and **Accessibility**. macOS asks again after the app updates.
+2. **Check them** from that app:
+
+   ```bash
+   npx -y --package=@steipete/peekaboo@4.9.10 peekaboo permissions --no-remote
+   ```
+
+   Both lines should read `Granted`.
+3. **Use `--no-remote` on the CLI.** Without it, a CLI call can report that the host is remote and stop.
+4. **Confirm the manual** with `/doctor:mcp`. Its Peekaboo block reports whether the manual is registered.
+
+Peekaboo can switch Desktops, move the pointer and focus windows, so an agent uses it only when the user asked for that. It is never a way to place an agent browser. Signed-in browsing without a window is the headless route in `mcp-browser-use`.
 
 ### Complete .utcp_config.json Example
 

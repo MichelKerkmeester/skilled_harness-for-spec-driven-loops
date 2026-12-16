@@ -235,6 +235,16 @@ describe('executor-delegation resolver (pure detector)', () => {
     const decision = resolveExecutorDelegation('ask claude code to review this module', table);
     expect(decision?.executorSkillId).toBe('cli-claude-code');
   });
+
+  it('reads a request that opens by improving a prompt as prompt work, not a handoff', () => {
+    const prompt = 'improve this prompt for a one-task mistral vibe print-mode dispatch';
+    expect(resolveExecutorDelegation(prompt, table)).toBeNull();
+  });
+
+  it('keeps a handoff that asks an executor to improve a prompt', () => {
+    const decision = resolveExecutorDelegation('ask codex to improve the prompt in the eval harness', table);
+    expect(decision?.executorSkillId).toBe('cli-codex');
+  });
 });
 
 describe('executor-delegation shared fixture (TS native + Python parity)', () => {

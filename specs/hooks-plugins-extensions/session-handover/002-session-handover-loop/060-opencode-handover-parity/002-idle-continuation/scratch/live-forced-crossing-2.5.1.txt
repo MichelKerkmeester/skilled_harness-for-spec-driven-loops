@@ -1,0 +1,13 @@
+# opencode run --standalone 2.5.1, SESSION_HANDOVER_WINDOW_TOKENS=20000, note and state roots in a scratch dir; exit 0
+1797420012354 step_start 
+1797420012360 text 'OK'
+1797420014393 step_finish stop
+1797420016875 step_start 
+1797420031249 tool write
+1797420032870 step_finish tool-calls
+1797420034435 step_start 
+1797420038302 tool shell
+1797420039457 step_finish tool-calls
+1797420043707 step_start 
+1797420045702 text 'OK'
+1797420047568 step_finish stop

@@ -198,6 +198,14 @@ export const PHRASE_BOOSTS: Readonly<Record<string, readonly [string, number][]>
   // bare runtime mention still reaches the code hub through its own author keyword
   // at reduced weight, and the provider route reaches the hub that dispatches it.
   'opencode go': [['system-cli-orchestration', 1]],
+  // The spec gate's own vocabulary belongs to the skill that owns the gate. Only the
+  // spaced form routes here: the hyphenated "spec-gate" names a runtime's guard test,
+  // which the dispatch hub owns through the Vibe phrases below.
+  'command-only spec gate': [['system-spec-kit', 1.2]],
+  'command-only switch': [['system-spec-kit', 1]],
+  'spec gate': [['system-spec-kit', 0.6]],
+  'vibe spec-gate': [['system-cli-orchestration', 1]],
+  'vibe manual test': [['system-cli-orchestration', 0.9]],
   // sk-code phrases: system-code surfaces.
   'opencode skill': [['sk-code', 0.95]],
   'opencode agent': [['sk-code', 0.85]],

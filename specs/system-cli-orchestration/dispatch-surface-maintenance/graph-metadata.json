@@ -9,7 +9,8 @@
     "system-cli-orchestration/dispatch-surface-maintenance/003-claude-code-native-dispatch",
     "system-cli-orchestration/dispatch-surface-maintenance/004-pi-extension-brace-expansion",
     "system-cli-orchestration/dispatch-surface-maintenance/005-block-env-dump-commands",
-    "system-cli-orchestration/dispatch-surface-maintenance/006-classifier-removal-and-hub-rename"
+    "system-cli-orchestration/dispatch-surface-maintenance/006-classifier-removal-and-hub-rename",
+    "system-cli-orchestration/dispatch-surface-maintenance/007-codex-connectors-and-mcp-approval"
   ],
   "manual": {
     "depends_on": [],

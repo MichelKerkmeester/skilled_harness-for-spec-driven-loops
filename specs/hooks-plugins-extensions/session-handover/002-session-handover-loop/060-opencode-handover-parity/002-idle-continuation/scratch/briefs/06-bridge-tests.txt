@@ -1,0 +1,86 @@
+TASK: append three tests to the end of ONE file: .opencode/plugins/tests/v2-bridge.test.cjs
+Do not read any other file. Do not change any existing line of this file.
+
+Append the following text at the very end of the file, after one blank line, exactly as shown:
+
+test('the host idle hook reaches the plugin idle hook, and its continuation queues a resuming synthetic message', async () => {
+  const { definePlugin } = await import('../lib/v2-bridge.js');
+  const { context, sessionHooks } = createV2Context();
+  const syntheticCalls = [];
+  context.session.synthetic = async (input) => {
+    syntheticCalls.push(input);
+    return { id: 'msg_synthetic', delivery: 'queue' };
+  };
+  const seen = [];
+  const plugin = definePlugin('idle-map-test', async () => ({
+    'experimental.session.idle': async (input) => {
+      seen.push(input);
+      await input.continueSession({ text: 'carry on', description: 'test continuation' });
+    },
+  }));
+  const cleanup = await plugin.setup(context);
+
+  try {
+    await sessionHooks.get('experimental.idle')({ sessionID: 'ses_idle', background: [] });
+    assert.equal(seen.length, 1);
+    assert.equal(seen[0].sessionID, 'ses_idle');
+    assert.deepEqual(seen[0].background, []);
+    assert.equal(typeof seen[0].readLatestUsage, 'function');
+    assert.deepEqual(syntheticCalls, [{
+      sessionID: 'ses_idle',
+      text: 'carry on',
+      description: 'test continuation',
+      delivery: 'queue',
+      resume: true,
+    }]);
+  } finally {
+    await cleanup();
+  }
+});
+
+test('a plugin without an idle hook registers no host idle hook', async () => {
+  const { definePlugin } = await import('../lib/v2-bridge.js');
+  const { context, sessionHooks } = createV2Context();
+  const plugin = definePlugin('idle-absent-test', async () => ({
+    'experimental.chat.system.transform': async () => {},
+  }));
+  const cleanup = await plugin.setup(context);
+
+  try {
+    assert.equal(sessionHooks.has('experimental.idle'), false);
+    assert.equal(sessionHooks.has('context'), true);
+  } finally {
+    await cleanup();
+  }
+});
+
+test('a host that refuses the idle hook still registers the plugin\'s other hooks', async () => {
+  const { definePlugin } = await import('../lib/v2-bridge.js');
+  const { context, sessionHooks } = createV2Context();
+  const registerSessionHook = context.session.hook;
+  context.session.hook = (name, handler) => (
+    name === 'experimental.idle'
+      ? Promise.reject(new Error('unknown session hook'))
+      : registerSessionHook(name, handler)
+  );
+  const plugin = definePlugin('idle-refused-test', async () => ({
+    'experimental.chat.system.transform': async (input, output) => {
+      output.system.push('still delivered');
+    },
+    'experimental.session.idle': async () => {},
+  }));
+  const cleanup = await plugin.setup(context);
+  const event = { sessionID: 'ses_refused', system: [] };
+
+  try {
+    assert.equal(sessionHooks.has('experimental.idle'), false);
+    await sessionHooks.get('context')(event);
+    assert.deepEqual(event.system, [{ type: 'text', text: 'still delivered' }]);
+  } finally {
+    await cleanup();
+  }
+});
+
+VERIFY: run from the repository root and report the last lines and exit status:
+  node --test .opencode/plugins/tests/v2-bridge.test.cjs 2>&1 | tail -8
+Expected: "pass 59" and "fail 0".

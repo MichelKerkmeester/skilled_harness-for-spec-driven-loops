@@ -7,7 +7,7 @@ trigger_phrases:
   - "session-handover-pi-opencode"
   - "skilled-loop pi"
   - "skilled-loop opencode"
-version: 1.0.34.0
+version: 1.0.35.0
 id: session-handover-pi-opencode
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -29,16 +29,16 @@ The adapters use different host events and seed argument forms while sharing han
 
 ## 2. SCENARIO CONTRACT
 
-Operators run five automatable checks and one live hop in each runtime. They verify adapter imports, regression suites, runtime-specific wrapper arguments and the live handoff lifecycle. Live results below record the observed Pi and OpenCode handoffs and the operator inputs each receiving session needed.
+Operators run the automatable checks and the live checks in each runtime. They verify adapter imports, regression suites, runtime-specific wrapper arguments, the built-in default enablement and token ceiling, and the live handoff lifecycle. Live results below record the observed Pi and OpenCode handoffs and the operator inputs each receiving session needed.
 
 - Objective: Verify Pi and OpenCode adapter loading, event handling, seed injection, matching record arming and wrapper relaunch behavior, plus the hop history and calling off a prepared hand-over with a new turn or `cancel`.
 - Real user request: Carry a short task through a context handoff in Pi or OpenCode, then finish it in the new session.
 - Prompt: `Carry this short task through a context handoff, then finish it in the new session. Tell me when you are ready.`
-- Precondition: the session-handover hooks ship on by default for Pi and OpenCode. Every check that expects a nudge, an arm or a hop runs with `SYSTEM_SESSION_HANDOVER_ENABLED=1` in its environment or in `.skilled/hooks/hook-flags.env`, and the commands below set it inline. A non-empty `SYSTEM_SESSION_HANDOVER_<RUNTIME>_ENABLED` for the runtime under test (`PI` or `OPENCODE`) overrides that flag, so a `0` there in the environment or in `hook-flags.env` keeps that runtime silent. Unset it before a run. Another runtime's flag does not reach these checks, so `SYSTEM_SESSION_HANDOVER_CLAUDE_ENABLED=0`, which keeps Claude Code off, leaves Pi and OpenCode on. The goal carry-over runs need it in the environment their scripts start from. The `node --test` suites set their own environment.
-- Expected execution process: Run the Pi extension smoke with -ne -e, the OpenCode import smoke, both adapter suites and the wrapper runtime suite. Start Pi with its provider, model and explicit extension selection. Start OpenCode with its model selection. Use separate tmux sessions with a low hop cap, follow each generated handoff and observe the wrapper relaunch.
-- Expected signals: Automatable commands exit 0. Pi loads the extension with `-ne -e`. OpenCode import prints `object`. Adapter suites pass. Wrapper tests record `SKILLED_LOOP_RUNTIME` and the Pi and OpenCode seed arguments. Each live handoff is prepared and armed for its matching runtime, then the wrapper starts a fresh runtime with the claim seed.
+- Precondition: the session-handover hooks ship on by default for Pi and OpenCode. The Pi CLI default-on nudge check deliberately leaves every enable flag unset, while the other checks that expect a nudge, an arm or a hop set `SYSTEM_SESSION_HANDOVER_ENABLED=1` in their environment or inline in the commands below. A non-empty `SYSTEM_SESSION_HANDOVER_<RUNTIME>_ENABLED` for the runtime under test (`PI` or `OPENCODE`) overrides that flag, so a `0` there in the environment or in `hook-flags.env` keeps that runtime silent. Unset it before a run. Another runtime's flag does not reach these checks, so `SYSTEM_SESSION_HANDOVER_CLAUDE_ENABLED=0`, which keeps Claude Code off, leaves Pi and OpenCode on. With no threshold or ceiling setting, the nudge threshold is `0.70` and the resolved window is capped at `500000` tokens, so a 1M-window model first nudges at `350000` tokens. The goal carry-over runs need it in the environment their scripts start from. The `node --test` suites set their own environment.
+- Expected execution process: Run the Pi extension smoke with -ne -e, the OpenCode import smoke, both adapter suites, the built-in defaults check and the Pi CLI default-on nudge, the wrapper runtime suite and the shell shim suite. Start Pi with its provider, model and explicit extension selection. Start OpenCode with its model selection. Use separate tmux sessions with a low hop cap, follow each generated handoff and observe the wrapper relaunch.
+- Expected signals: Automatable commands exit 0. Pi loads the extension with `-ne -e`. OpenCode import prints `object`. Adapter suites pass. The defaults check prints `default_pi={"enabled":true,"key":null,"reason":"default"}`, `threshold=0.7`, `cap_1m=500000` and `cap_200k=200000`. The Pi CLI nudge run leaves `[session-handover]` in its session file with no enable flag set. Wrapper tests record `SKILLED_LOOP_RUNTIME` and the Pi and OpenCode seed arguments. Each live handoff is prepared and armed for its matching runtime, then the wrapper starts a fresh runtime with the claim seed.
 - Desired user-visible outcome: The receiving session claims the same handoff and continues the unfinished task.
-- Pass/fail: PASS if all five automatable checks pass, both live runs show the matching runtime restart and claim seed and checks PO-1 to PO-6 meet their signals. FAIL if a smoke or suite exits non-zero, the wrapper uses the wrong runtime arguments, either live run does not reach the expected handoff or a new turn leaves an armed record in place.
+- Pass/fail: PASS if every automatable check passes, both live runs show the matching runtime restart and claim seed and checks PO-1 to PO-6 meet their signals. FAIL if a smoke, suite or defaults check exits non-zero, the wrapper uses the wrong runtime arguments, either live run does not reach the expected handoff or a new turn leaves an armed record in place.
 
 ---
 
@@ -48,7 +48,7 @@ Operators run five automatable checks and one live hop in each runtime. They ver
 
 | Feature ID | Feature Name | Scenario Objective | Exact Prompt | Exact Command Sequence | Expected Signals | Evidence | Pass/Fail Criteria | Failure Triage |
 |---|---|---|---|---|---|---|---|---|
-| session-handover-pi-opencode | Pi and OpenCode session handover adapters | Run five automatable checks and one live handoff in each runtime. | Carry this short task through a context handoff, then finish it in the new session. Tell me when you are ready. | Pi extension smoke -> OpenCode import smoke -> Pi adapter suite -> OpenCode adapter suite -> wrapper runtime suite -> live Pi tmux hop -> live OpenCode tmux hop | Automatable commands exit 0. The Pi smoke loads its extension with `-ne -e`. OpenCode import prints `object`. The wrapper tests show Pi name ordering and OpenCode `--prompt` without a name flag. Each live run arms the matching record and starts a fresh runtime with the claim seed. `history` shows `handed-over (hop 1)`, `claimed ... by <id>` and `done` (PO-1). A new turn over an armed record disarms it with `user-message`, logs `arm-cancelled` and leaves a `withdrawn` history line (PO-2). | Capture command output and exit codes. For each live run capture the tmux transcript, runtime log entries and handoff status from open through claimed. | PASS when every automated check exits 0 and both live sessions claim their prepared handoff after the matching wrapper relaunch. FAIL when an automated check fails, a runtime is mismatched or a live claim seed is not delivered. | 1. Confirm the adapter path and host smoke command. 2. Check adapter event logs and the matching runtime field in the pending record. 3. Check the killer result, hop limit and runtime-specific seed arguments. |
+| session-handover-pi-opencode | Pi and OpenCode session handover adapters | Run the automatable checks and one live handoff in each runtime. | Carry this short task through a context handoff, then finish it in the new session. Tell me when you are ready. | Pi extension smoke -> OpenCode import smoke -> Pi adapter suite -> OpenCode adapter suite -> built-in defaults and token ceiling -> Pi CLI default-on nudge -> wrapper runtime suite -> shell shim resolution -> live Pi tmux hop -> live OpenCode tmux hop | Automatable commands exit 0. The Pi smoke loads its extension with `-ne -e`. OpenCode import prints `object`. The defaults check prints the Pi default-on decision, `threshold=0.7` and `cap_1m=500000`. The Pi CLI run records `[session-handover]` in its session file with no enable flag set. The wrapper tests show Pi name ordering and OpenCode `--prompt` without a name flag. Each live run arms the matching record and starts a fresh runtime with the claim seed. `history` shows `handed-over (hop 1)`, `claimed ... by <id>` and `done` (PO-1). A new turn over an armed record disarms it with `user-message`, logs `arm-cancelled` and leaves a `withdrawn` history line (PO-2). | Capture command output and exit codes. For each live run capture the tmux transcript, runtime log entries and handoff status from open through claimed. | PASS when every automated check exits 0 and both live sessions claim their prepared handoff after the matching wrapper relaunch. FAIL when an automated check fails, a runtime is mismatched or a live claim seed is not delivered. | 1. Confirm the adapter path and host smoke command. 2. Check adapter event logs and the matching runtime field in the pending record. 3. Check the default resolver probe and the capped-window test case. 4. Check the killer result, hop limit and runtime-specific seed arguments. |
 
 ### Automatable Checks
 
@@ -79,7 +79,7 @@ Evidence: stdout is `object` and the command exits 0. The module's default expor
 env -u AI_SESSION_CHILD ./.skilled/node_modules/.bin/vitest run --config .skilled/hooks/vitest.config.ts .skilled/hooks/session-handover/pi/session-handover.test.ts
 ~~~
 
-Evidence: Vitest reports the Pi adapter suite passed. The cases cover threshold nudges, seed injection, `agent_settled` arming and `agent_settled respawns one killer for an armed record whose killer is gone`. The Plan or Build mode carry is `agent_settled arms with the plan-build mode from the session branch`.
+Evidence: Vitest reports the Pi adapter suite passed. The cases cover threshold nudges, seed injection, `agent_settled` arming and `agent_settled respawns one killer for an armed record whose killer is gone`. The token-ceiling case is `nudges at the threshold of the hard token ceiling, not of the model window`: with a 1M window, a 500000 ceiling and a 0.70 threshold, 349999 fill stays quiet and 350000 nudges. The Plan or Build mode carry is `agent_settled arms with the plan-build mode from the session branch`.
 
 #### OpenCode adapter suite (Automatable)
 
@@ -87,7 +87,54 @@ Evidence: Vitest reports the Pi adapter suite passed. The cases cover threshold 
 env -u AI_SESSION_CHILD node --test .opencode/plugins/tests/session-handover.test.cjs
 ~~~
 
-Evidence: Node reports the OpenCode adapter suite passed. The cases cover plugin import, events, transform injection, seed handling, idle arming and `session.idle respawns one killer for an armed record whose killer is gone`. The hold while a sub-agent is busy is `a parent session.idle does not arm while its sub-agent is busy` and `a deferred parent arm runs when its last busy sub-agent goes idle`. The title carry is `the claim seed sets the session title to SKILLED_LOOP_NAME`.
+Evidence: Node reports the OpenCode adapter suite passed. The cases cover plugin import, events, transform injection, seed handling, idle arming and `session.idle respawns one killer for an armed record whose killer is gone`. The token-ceiling case is `nudge measures the threshold against the hard token ceiling`: 349999 fill stays quiet and 350000 nudges on a 1M window capped at 500000. The hold while a sub-agent is busy is `a parent session.idle does not arm while its sub-agent is busy` and `a deferred parent arm runs when its last busy sub-agent goes idle`. The title carry is `the claim seed sets the session title to SKILLED_LOOP_NAME`.
+
+#### Built-in defaults and token ceiling (Automatable)
+
+Run from the repository root. The check reads the resolver and both helpers with empty config objects, so no flags file or environment value can satisfy it.
+
+~~~bash
+node - <<'NODE'
+const assert = require('node:assert/strict');
+const { hookFlagDecision } = require('./.skilled/hooks/shared/hook-flags.cjs');
+const { relaunchThreshold } = require('./.skilled/hooks/session-handover/lib/nudge.cjs');
+const { capWindow } = require('./.skilled/hooks/session-handover/lib/context-usage.cjs');
+const decision = hookFlagDecision('session-handover', {}, {}, { runtime: 'pi' });
+assert.deepEqual(decision, { enabled: true, key: null, reason: 'default' });
+assert.equal(relaunchThreshold({}, {}), 0.7);
+assert.equal(capWindow(1_000_000, {}, {}), 500_000);
+assert.equal(capWindow(200_000, {}, {}), 200_000);
+console.log('default_pi=' + JSON.stringify(decision));
+console.log('threshold=' + relaunchThreshold({}, {}));
+console.log('cap_1m=' + capWindow(1_000_000, {}, {}));
+console.log('cap_200k=' + capWindow(200_000, {}, {}));
+NODE
+~~~
+
+Evidence: exit 0 and stdout is `default_pi={"enabled":true,"key":null,"reason":"default"}`, `threshold=0.7`, `cap_1m=500000` and `cap_200k=200000`. PASS when all four lines match. FAIL when Pi resolves off by default, the threshold differs from 0.70, a 1M window is not capped to 500000 or a 200K window is raised. Triage: read `DEFAULT_ON_RUNTIMES`, `DEFAULT_THRESHOLD` and `DEFAULT_MAX_TOKENS` in the three files the check requires.
+
+#### Pi CLI default-on nudge (Automatable)
+
+Run from the repository root with Pi installed and a signed-in provider. The empty flags file, the unset enable flags and the unset loop variables make the run depend on the built-in defaults. The 100-token window override forces the first reply past the 0.70 threshold without spending a large prompt. Name a signed-in model from the roster; the command below uses `opencode-go/deepseek-v4.1-flash`. Run the same block with `pi-bolt` in place of `pi` to cover Pi-Bolt.
+
+~~~bash
+repo_root="$(git rev-parse --show-toplevel)"
+cd "$repo_root"
+sandbox="$(mktemp -d)"
+trap 'rm -rf "$sandbox"' EXIT
+: > "$sandbox/flags.txt"
+mkdir -p "$sandbox/run" "$sandbox/sessions" "$sandbox/repo/.skilled/skills/.state/session-handover/handoffs"
+env -u AI_SESSION_CHILD -u SKILLED_LOOP_ID -u SKILLED_LOOP_RUNTIME -u SKILLED_LOOP_HOPS \
+  -u SYSTEM_SESSION_HANDOVER_ENABLED -u SYSTEM_SESSION_HANDOVER_PI_ENABLED \
+  HOOK_FLAGS_CONFIG="$sandbox/flags.txt" XDG_RUNTIME_DIR="$sandbox/run" \
+  SESSION_HANDOVER_REPO_ROOT="$sandbox/repo" SESSION_HANDOVER_WINDOW_TOKENS=100 \
+  pi --offline --approve -ne -e .pi/extensions/session-handover.ts \
+  --model opencode-go/deepseek-v4.1-flash \
+  --session-dir "$sandbox/sessions" -p "Run the shell command 'echo probe' and then reply DONE." </dev/null
+grep -R -l -F '[session-handover]' "$sandbox/sessions" | grep -q .
+~~~
+
+Evidence: exit 0 and the session file under `$sandbox/sessions` contains `[session-handover]`, which proves the Pi extension nudged with no enable flag set and with the default 0.70 threshold. PASS when the grep finds the nudge. FAIL when the run exits 0 without a nudge text, when no session file is written or when the extension refuses the run. SKIP with `Pi login unavailable` when the provider rejects the run for missing credentials. Triage: confirm `hookFlagDecision('session-handover', {}, {}, { runtime: 'pi' })` returns `reason: "default"`, confirm the copied extension entry resolves through `.skilled`, and read the session JSONL for the extension error.
 
 #### Wrapper runtime arms (Automatable)
 

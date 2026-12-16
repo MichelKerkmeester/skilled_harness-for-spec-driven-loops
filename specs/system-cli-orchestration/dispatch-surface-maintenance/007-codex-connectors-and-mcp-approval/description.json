@@ -1,0 +1,34 @@
+{
+  "specFolder": "system-cli-orchestration/dispatch-surface-maintenance/007-codex-connectors-and-mcp-approval",
+  "description": "Make repo Codex runs use code mode only: drop ChatGPT connectors, pre-approve code_mode for headless exec, and stop the stdin hook refusing redirected",
+  "keywords": [
+    "repo",
+    "codex",
+    "runs",
+    "code",
+    "mode",
+    "only",
+    "drop",
+    "chatgpt",
+    "connectors",
+    "pre-approve",
+    "headless",
+    "exec",
+    "stop",
+    "stdin",
+    "hook",
+    "refusing",
+    "redirected",
+    "dispatches"
+  ],
+  "lastUpdated": "2026-12-16T15:48:29.768Z",
+  "specId": "007",
+  "folderSlug": "codex-connectors-and-mcp-approval",
+  "parentChain": [
+    "system-cli-orchestration",
+    "dispatch-surface-maintenance"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

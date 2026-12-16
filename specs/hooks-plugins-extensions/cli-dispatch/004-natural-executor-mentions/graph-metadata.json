@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "packet_id": "hooks-plugins-extensions/cli-dispatch/004-natural-executor-mentions",
+  "spec_folder": "hooks-plugins-extensions/cli-dispatch/004-natural-executor-mentions",
+  "parent_id": "hooks-plugins-extensions/cli-dispatch",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "natural executor mentions",
+      "pi dispatch gate natural names",
+      "use claude code dispatch denied",
+      "natural executor mentions plan",
+      "natural executor mentions tasks",
+      "natural executor mentions goal",
+      "004-natural-executor-mentions operator decisions",
+      "natural executor mentions implementation summary"
+    ],
+    "key_topics": [
+      "natural",
+      "executor",
+      "mentions",
+      "dispatch",
+      "gate",
+      "names",
+      "claude",
+      "code",
+      "denied",
+      "plan",
+      "tasks",
+      "goal"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      ".skilled/hooks/cli-dispatch/lib/dispatch-audit.mjs",
+      ".skilled/hooks/cli-dispatch/lib/dispatch-audit.test.mjs",
+      ".skilled/hooks/cli-dispatch/pi/dispatch-preflight-lint.ts",
+      ".skilled/hooks/cli-dispatch/pi/dispatch-preflight-lint.test.ts",
+      ".skilled/hooks/cli-dispatch/README.md",
+      ".skilled/hooks/cli-dispatch/pi/README.md",
+      ".skilled/skills/system-cli-orchestration/feature-catalog/cli-dispatch-authorization/cli-dispatch-authorization.md",
+      "feature-catalog/feature-catalog.md",
+      ".skilled/skills/system-cli-orchestration/manual-testing-playbook/plugins-and-hooks/cli-dispatch-preflight-authorization.md",
+      "scratch/ce-p05-probe.ts",
+      ".skilled/hooks/vitest.config.ts",
+      "scratch/probe.ts"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "dispatch-audit.mjs",
+        "kind": "file",
+        "path": ".skilled/hooks/cli-dispatch/lib/dispatch-audit.mjs",
+        "source": "derived"
+      },
+      {
+        "name": "dispatch-audit.test.mjs",
+        "kind": "file",
+        "path": ".skilled/hooks/cli-dispatch/lib/dispatch-audit.test.mjs",
+        "source": "derived"
+      },
+      {
+        "name": "dispatch-preflight-lint.ts",
+        "kind": "code",
+        "path": ".skilled/hooks/cli-dispatch/pi/dispatch-preflight-lint.ts",
+        "source": "derived"
+      },
+      {
+        "name": "dispatch-preflight-lint.test.ts",
+        "kind": "test",
+        "path": ".skilled/hooks/cli-dispatch/pi/dispatch-preflight-lint.test.ts",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": ".skilled/hooks/cli-dispatch/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "cli-dispatch-authorization.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-cli-orchestration/feature-catalog/cli-dispatch-authorization/cli-dispatch-authorization.md",
+        "source": "derived"
+      },
+      {
+        "name": "feature-catalog.md",
+        "kind": "doc",
+        "path": "feature-catalog/feature-catalog.md",
+        "source": "derived"
+      },
+      {
+        "name": "cli-dispatch-preflight-authorization.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-cli-orchestration/manual-testing-playbook/plugins-and-hooks/cli-dispatch-preflight-authorization.md",
+        "source": "derived"
+      },
+      {
+        "name": "ce-p05-probe.ts",
+        "kind": "code",
+        "path": "scratch/ce-p05-probe.ts",
+        "source": "derived"
+      },
+      {
+        "name": "vitest.config.ts",
+        "kind": "code",
+        "path": ".skilled/hooks/vitest.config.ts",
+        "source": "derived"
+      },
+      {
+        "name": "probe.ts",
+        "kind": "code",
+        "path": "scratch/probe.ts",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Pi",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Use Claude Code",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement Under Pi",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Claude Code",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Mistral Vibe",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "Under Pi, `shouldDenyPiDispatch` allows a direct dispatch only when the operator's request contains the exact skill token, such as `cli-claude-code`",
+    "created_at": "2026-12-16T09:05:17Z",
+    "last_save_at": "2026-12-16T09:22:45.588Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:c928e669172db103d6603848c897d78309db803af2fdade6a2c0b67641d71011",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "0fa994489409b9f619a9da29cdbb31b6debc8806b7385d05912eb80947b9a46d",
+      "plan.md": "30f7dc4fbd3bdd68c607edc1e97e15cb1e636b211ef2b2e083c205a95a252ec5",
+      "tasks.md": "58f4e631b2942b9f4361785baef9da9daf74892a4d68c0e7290ef8d971e2ab00",
+      "decision-record.md": "daa49fd75541a4e771bbcf56d43d00e052786290db0133c1e07c7948ba9e6efb",
+      "implementation-summary.md": "9134ad9056b5641ab0c1288774239ad856d06fc7504f9c59def6e4d9ec0b1f29"
+    },
+    "last_active_at": null
+  }
+}

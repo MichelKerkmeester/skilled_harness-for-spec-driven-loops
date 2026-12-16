@@ -44,6 +44,7 @@ function isolatedEnv(overrides = {}) {
   delete env[guardCore.DISABLED_ENV];
   delete env[guardCore.ENFORCE_ENV];
   delete env[guardCore.CHILD_SESSION_ENV];
+  delete env[guardCore.COMMAND_ONLY_ENV];
   delete env.CLAUDE_PROJECT_DIR;
   return { ...env, ...overrides };
 }
@@ -377,6 +378,52 @@ test('an answered AskUserQuestion binds or skips the session only for a spec-fol
       [specQuestion, folderRel],
     ]), { [guardCore.CHILD_SESSION_ENV]: '1' }));
     assert.equal(readState(child).status, 'open', 'a child session is never bound');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('command-only mode suppresses Gate 3: no state on classify and an open gate allows under enforce', () => {
+  const { root } = makeWorkspace();
+  try {
+    const commandOnly = { [guardCore.COMMAND_ONLY_ENV]: '1', [guardCore.ENFORCE_ENV]: '1' };
+    assertNoOutput(runHook(CLASSIFY_HOOK_PATH, root, classifyPayload(root, 'command-only'), commandOnly));
+    assert.equal(existsSync(statePath(root, 'command-only')), false);
+
+    // A gate opened before the switch was turned on must not keep denying writes.
+    const seeded = 'command-only-seeded';
+    openGate(root, seeded);
+    assert.equal(JSON.parse(readFileSync(statePath(root, seeded), 'utf8')).status, 'open');
+    assertNoOutput(runHook(ENFORCE_HOOK_PATH, root, enforcePayload(root, seeded), commandOnly));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('command-only mode set to 0 keeps the normal open-then-deny path', () => {
+  const { root } = makeWorkspace();
+  try {
+    const off = { [guardCore.COMMAND_ONLY_ENV]: '0', [guardCore.ENFORCE_ENV]: '1' };
+    const sessionID = 'command-only-off';
+    assertNoOutput(runHook(CLASSIFY_HOOK_PATH, root, classifyPayload(root, sessionID), off));
+    assert.equal(JSON.parse(readFileSync(statePath(root, sessionID), 'utf8')).status, 'open');
+    assertDeny(runHook(ENFORCE_HOOK_PATH, root, enforcePayload(root, sessionID), off));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('command-only mode in an autonomous child session stays a silent no-op', () => {
+  const { root } = makeWorkspace();
+  try {
+    const childOn = {
+      [guardCore.COMMAND_ONLY_ENV]: '1',
+      [guardCore.CHILD_SESSION_ENV]: '1',
+      [guardCore.ENFORCE_ENV]: '1',
+    };
+    assertNoOutput(runHook(CLASSIFY_HOOK_PATH, root, classifyPayload(root, 'command-only-child'), childOn));
+    assertNoOutput(runHook(ENFORCE_HOOK_PATH, root, enforcePayload(root, 'command-only-child'), childOn));
+    assert.equal(existsSync(statePath(root, 'command-only-child')), false);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

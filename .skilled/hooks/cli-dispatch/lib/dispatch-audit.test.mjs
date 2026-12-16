@@ -14,9 +14,11 @@ import { describe, it, expect, vi } from 'vitest';
 
 import {
   DISPATCH_SHAPES,
+  EXECUTOR_MENTION_ALIASES,
   KILL_SWITCH_ENV,
   appendAuditLog,
   buildAuditLine,
+  executorMentionSkill,
   executorSkill,
   extractDispatchMeta,
   inspectDispatch,
@@ -630,6 +632,42 @@ describe('executorSkill', () => {
     // "not this executor" rather than falling back to some default.
     expect(executorSkill('git')).toBeNull();
     expect(executorSkill('')).toBeNull();
+  });
+});
+
+describe('executorMentionSkill', () => {
+  it('maps natural names, in any case and with spaces or hyphens, to one skill', () => {
+    const cases = [
+      ['Claude Code', 'cli-claude-code'],
+      ['cli claude code', 'cli-claude-code'],
+      ['CLI-Claude  Code', 'cli-claude-code'],
+      ['claude', 'cli-claude-code'],
+      ['Codex', 'cli-codex'],
+      ['codex cli', 'cli-codex'],
+      ['OpenCode', 'cli-opencode'],
+      ['opencode9', 'cli-opencode'],
+      ['Pi', 'cli-pi'],
+      ['Mistral Vibe', 'cli-mistral-vibe'],
+      ['mistral-vibe', 'cli-mistral-vibe'],
+      ['cli-mistral-vibe', 'cli-mistral-vibe'],
+      ['vibe', 'cli-mistral-vibe'],
+    ];
+    for (const [phrase, skill] of cases) expect(executorMentionSkill(phrase), phrase).toBe(skill);
+  });
+
+  it('returns null for a phrase that names no executor', () => {
+    expect(executorMentionSkill('git')).toBeNull();
+    expect(executorMentionSkill('code')).toBeNull();
+    expect(executorMentionSkill('mistral')).toBeNull();
+    expect(executorMentionSkill('')).toBeNull();
+    expect(executorMentionSkill(undefined)).toBeNull();
+  });
+
+  it('names only skills the registry itself resolves', () => {
+    for (const entry of EXECUTOR_MENTION_ALIASES) {
+      expect(executorSkill(entry.skill), entry.phrase).toBe(entry.skill);
+      expect(entry.bare, entry.phrase).toBe(!entry.phrase.includes(' '));
+    }
   });
 });
 

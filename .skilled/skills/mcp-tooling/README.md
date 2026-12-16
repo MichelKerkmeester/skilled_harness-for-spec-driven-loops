@@ -1,9 +1,8 @@
 ---
 title: mcp-tooling
-description: "One advisor identity routes six MCP tool bridges: three workflow modes and three read-only design transports."
+description: "One advisor identity routes five MCP tool bridges: two workflow modes and three read-only design transports."
 trigger_phrases:
   - "clickup task"
-  - "obsidian vault"
   - "notion mcp"
   - "figma cli"
   - "mcp tool bridge"
@@ -22,9 +21,9 @@ version: 1.8.10.0
 
 | Aspect | What you get |
 |---|---|
-| **Use it for** | Task management, notes, workspace pages and design reference search across six tool surfaces |
+| **Use it for** | Task management, workspace pages and design reference search across five tool surfaces |
 | **Invoke with** | A plain-language request that names the tool, routed by the skill advisor to one hub identity |
-| **Works on** | ClickUp queues, Obsidian vaults, Notion workspaces and three design transports |
+| **Works on** | ClickUp queues, Notion workspaces and three design transports |
 | **Produces** | The selected packet's evidence or state change, under that packet's own safety contract |
 
 ### What It Does
@@ -42,7 +41,6 @@ Each packet owns one tool surface. The hub holds the routing decision and the pa
 | Packet | What it operates |
 |---|---|
 | `mcp-click-up` | ClickUp tasks through `cupt` or the official MCP: mark done, add notes, log time and create tasks and documents |
-| `mcp-obsidian` | Obsidian vaults and markdown notes through `notesmd-cli`, the `obsidian` CLI or MCP, plus Iconic icon rules |
 | `mcp-notion` | Notion pages, blocks, data sources, comments and search through MCP, with direct API gap fills |
 | `mcp-figma` | Figma Desktop through `figma-ds-cli`: component renders, token exports and explicit-path local exports |
 | `mcp-refero` | Read-only real-app web UI reference search through Refero MCP |

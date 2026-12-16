@@ -6,7 +6,7 @@ trigger_phrases:
   - "dispatch inspector classification"
   - "quote-safe executor normalization"
   - "shouldDenyPiDispatch pi authorization gate"
-version: 1.5.7.0
+version: 1.5.8.0
 ---
 
 # CLI Dispatch Authorization And Inspection (system-cli-orchestration)
@@ -37,7 +37,7 @@ The same classification feeds two consumers: the observational audit trail (`mat
 
 - `none` → no-op (not a dispatch, so the preflight returns early).
 - `ambiguous` → deny, because the command does not prove one direct executor.
-- `direct` → deny unless the user's own request names the matching executor (or a `/deep:* --executor=cli-X` override authorizes it).
+- `direct` → deny unless the user's own request asks for the matching executor (or a `/deep:* --executor=cli-X` override authorizes it). The request can use the skill name (`cli-codex`), a multi-word natural name anywhere (`Claude Code`, `Mistral Vibe`, `cli claude code`) or a one-word name right after an intent verb (`use codex`, `have claude review it`, `delegate it to pi`). A name inside a path, or followed by a surface noun such as `hooks`, `adapter` or `extension`, never counts. Quoting, negation, retraction and the reset form apply to natural names the same way they apply to skill names.
 
 The gate reads the user's original request text (captured before sibling transforms and stripped of injected directives) so that an explicit, un-negated executor mention is what authorizes a dispatch, not the injected advisor or spec-gate content.
 

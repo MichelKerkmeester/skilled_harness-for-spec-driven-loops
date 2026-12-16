@@ -96,6 +96,24 @@
             }
         },
         {
+            "name": "chrome_devtools_headless",
+            "call_template_type": "mcp",
+            "config": {
+                "mcpServers": {
+                    "chrome_devtools_headless": {
+                        "transport": "stdio",
+                        "command": "npx",
+                        "args": [
+                            "chrome-devtools-mcp@0.26.0",
+                            "--browserUrl",
+                            "http://127.0.0.1:9333"
+                        ],
+                        "env": {}
+                    }
+                }
+            }
+        },
+        {
             "name": "clickup_official",
             "call_template_type": "mcp",
             "config": {
@@ -209,22 +227,19 @@
             }
         },
         {
-            "name": "obsidian",
+            "name": "peekaboo",
             "call_template_type": "mcp",
             "config": {
                 "mcpServers": {
-                    "obsidian": {
+                    "peekaboo": {
                         "transport": "stdio",
                         "command": "npx",
                         "args": [
                             "-y",
-                            "obsidian-mcp-server@latest"
+                            "--package=@steipete/peekaboo@4.9.10",
+                            "peekaboo-mcp"
                         ],
-                        "env": {
-                            "OBSIDIAN_API_KEY": "${OBSIDIAN_API_KEY}",
-                            "OBSIDIAN_BASE_URL": "${OBSIDIAN_BASE_URL}",
-                            "OBSIDIAN_VERIFY_SSL": "${OBSIDIAN_VERIFY_SSL}"
-                        }
+                        "env": {}
                     }
                 }
             }
@@ -247,25 +262,6 @@
                 }
             },
             "disabled": true
-        },
-        {
-            "name": "webflow",
-            "call_template_type": "mcp",
-            "config": {
-                "mcpServers": {
-                    "webflow": {
-                        "transport": "stdio",
-                        "command": "npx",
-                        "args": [
-                            "-y",
-                            "webflow-mcp-server@latest"
-                        ],
-                        "env": {
-                            "WEBFLOW_TOKEN": "${WEBFLOW_TOKEN}"
-                        }
-                    }
-                }
-            }
         }
     ]
 }

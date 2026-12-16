@@ -829,7 +829,7 @@ function runMistralVibe(context) {
   // writes the home and the prompt into the artifact folder, because this path has no dispatch
   // finally to remove them.
   refuseWidenedSandbox(context, sandboxMode);
-  // The builder is the one the fan-out lineage path uses, so the version pin, the two-alias
+  // The builder is the one the fan-out lineage path uses, so the version pin, the single-alias
   // roster and the hook rendering stay one source of truth, and a missing binary, another
   // release or an alias off the roster fails closed before any child starts. No repoRoot is
   // passed: the home takes its config and guard hooks from the checkout this runtime lives in,

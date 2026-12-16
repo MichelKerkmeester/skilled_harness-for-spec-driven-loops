@@ -7,7 +7,7 @@ trigger_phrases:
   - "doctor commands manual testing playbook"
 importance_tier: "important"
 contextType: "general"
-version: 1.1.7.0
+version: 1.1.9.0
 ---
 
 # system-skilled-doctor Manual Testing Playbook
@@ -115,7 +115,7 @@ Save each verdict into the skill's `benchmark/reports/` with `record-playbook-ru
 
 | Wave | Category | Scenario IDs | Purpose |
 |---|---|---|---|
-| 1 | Routing | `SKD-001`, `SKD-002` | Confirm integration requests route here and the owned commands kept their behavior. |
+| 1 | Routing | `SKD-001`, `SKD-002`, `SKD-016` | Confirm integration and MCP doctor requests route here and the owned commands kept their behavior. |
 | 2 | Overlays | `SKD-003`, `SKD-004` | Confirm the overlay check names a missing manifest and writes nothing, and that a directory entry refuses an unprotected token-named file. |
 | 3 | Overlays | `SKD-005`, `SKD-006`, `SKD-007`, `SKD-008`, `SKD-009` | Confirm the guard refuses an unowned write and allows a generated or excluded path, that adopt and the commit check close the gap, that a stale lock is taken over, and that an off-layout source moves. |
 | 4 | Overlays | `SKD-010`, `SKD-011`, `SKD-012`, `SKD-013`, `SKD-014`, `SKD-015` | Confirm the audit lists the drift no overlay owns and fails while its README check stays advisory, that an owned root file upstream changed after the pin fails status, that a dropped appended item leaves the live file while a hand-edited one is refused, that a sibling overlay folder's old-layout sources stop at 20 layout lines, list whole in `offLayout` and move in one run, that a removed upstream item leaves the file in its own layout, and that a staged re-pin at a repository root copies none of the project's own folders. |
@@ -148,6 +148,14 @@ Verify the owned commands pass their contract tests and credit this skill.
 Prompt: `check that the doctor commands still work after the ownership move`
 
 > **Feature File:** [SKD-002](routing/moved-command-contract.md)
+
+### SKD-016 | An MCP doctor prompt routes to system-skilled-doctor
+
+Verify the advisor ranks this skill first for a request to run the MCP doctor, while MCP server code still ranks `sk-code` first.
+
+Prompt: `run the mcp doctor`
+
+> **Feature File:** [SKD-016](routing/mcp-doctor-prompt-routing.md)
 
 ---
 
@@ -401,7 +409,7 @@ Gets the ordered steps that put Skilled into a project repo. One row covers the 
 
 ### 10.8 `/doctor:mcp`
 
-Installs or debugs Code Mode, its UTCP configuration and runtime registration. Two rows stop before any workflow loads and run in any working copy; the other three need the shipped tree.
+Installs or debugs Code Mode, its UTCP configuration and runtime registration. Two rows stop before any workflow loads and run in any working copy; the other four need the shipped tree.
 
 | ID | Scenario | Scenario File |
 |---|---|---|
@@ -410,6 +418,7 @@ Installs or debugs Code Mode, its UTCP configuration and runtime registration. T
 | DOC-377 | Doctor mcp debug fix | [DOC-377](doctor-commands/doctor-mcp-debug-fix.md) |
 | DOC-378 | Doctor mcp target menu | [DOC-378](doctor-commands/doctor-mcp-target-menu.md) |
 | DOC-380 | Doctor mcp unknown flag | [DOC-380](doctor-commands/doctor-mcp-unknown-flag.md) |
+| DOC-413 | Doctor mcp Peekaboo check | [DOC-413](doctor-commands/doctor-mcp-peekaboo.md) |
 
 ### 10.9 `/doctor:overlay`
 
@@ -514,7 +523,7 @@ The script tests cover the engine contracts. A scenario covers what the operator
 
 | Coverage Area | Automated Or Structural Anchor | Scenario IDs |
 |---|---|---|
-| Advisor routing | [Skill graph metadata](../graph-metadata.json) | `SKD-001` |
+| Advisor routing | [Skill graph metadata](../graph-metadata.json) | `SKD-001`, `SKD-016` |
 | Doctor command routing | `.skilled/skills/system-skilled-advisor/runtime/tests/doctor-routing-slice.vitest.ts` | DOC-385 to DOC-390, DOC-406, DOC-411 |
 | Doctor command contracts | `.skilled/commands/doctor/scripts/tests/` | `SKD-002` |
 | Overlay engine | `.skilled/commands/doctor/scripts/tests/overlay-engine-*.test.cjs` | `SKD-003`, `SKD-004`, `SKD-005`, `SKD-006`, `SKD-007`, `SKD-008`, `SKD-009`, `SKD-010`, `SKD-011`, `SKD-012`, `SKD-013`, `SKD-014`, `SKD-015` |
@@ -553,7 +562,7 @@ Feature catalogs stay with the skill that owns the engine or capability a comman
 
 ### Numbering
 
-- DOC numbers run in one shared series across every doctor scenario. DOC-407 to DOC-410 and DOC-412 are conversation companions, DOC-411 is the setting-change routing probe, and the next free number is DOC-413.
+- DOC numbers run in one shared series across every doctor scenario. DOC-407 to DOC-410 and DOC-412 are conversation companions, DOC-411 is the setting-change routing probe, and the next free number is DOC-414.
 - The two `/doctor:helper` scenarios were renumbered: DOC-393 is now DOC-400 and DOC-394 is now DOC-401. `/doctor:ci scaffold` and `/doctor:ci toggle` already held those two numbers in the same series, and those rows keep them. No other ID moved.
 - `/doctor:ci scaffold` and `/doctor:ci toggle` were listed as unscripted in the older skill READMEs; they now have DOC-393 and DOC-394.
 

@@ -1,5 +1,5 @@
 {
-  "manifestHash": "0d825664aa06d059b1b339f7ffc7c6acc27423913d241ea7fe8fe8187cb9aac1",
+  "manifestHash": "5c24d83dee6ebb350f5852dc27de1035f2f5d9244688ebe33497fac812afcf3a",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -1291,6 +1291,9 @@
     "004 memory save rewrite": [
       "004-memory-save-rewrite"
     ],
+    "004 natural executor mentions operator decisions": [
+      "004-natural-executor-mentions operator decisions"
+    ],
     "004 node security patch update operator decisions": [
       "004-node-security-patch-update operator decisions"
     ],
@@ -1488,6 +1491,9 @@
     ],
     "005 aggregator tasks": [
       "005 aggregator tasks"
+    ],
+    "005 alignment fixes operator decisions": [
+      "005-alignment-fixes operator decisions"
     ],
     "005 alignment report fixes operator decisions": [
       "005-alignment-report-fixes operator decisions"
@@ -1888,6 +1894,9 @@
     "006 narrow layout review": [
       "006-narrow-layout review"
     ],
+    "006 open gaps fixes operator decisions": [
+      "006-open-gaps-fixes operator decisions"
+    ],
     "006 operator tooling changelog index": [
       "006-operator-tooling changelog index"
     ],
@@ -2073,6 +2082,9 @@
     ],
     "007 cli commands review": [
       "007-cli-commands review"
+    ],
+    "007 codex connectors and mcp approval operator decisions": [
+      "007-codex-connectors-and-mcp-approval operator decisions"
     ],
     "007 copilot writer wiring": [
       "007-copilot-writer-wiring"
@@ -4268,6 +4280,9 @@
     ],
     "016 013 ollama and bge promotion": [
       "016/013 ollama and bge promotion"
+    ],
+    "016 calibration isolation rerun operator decisions": [
+      "016-calibration-isolation-rerun operator decisions"
     ],
     "016 ci red check repairs operator decisions": [
       "016-ci-red-check-repairs operator decisions"
@@ -8633,9 +8648,6 @@
     "activate the doctor bridges": [
       "activate the doctor bridges"
     ],
-    "activate theme": [
-      "activate theme"
-    ],
     "activation matrix rollback plan": [
       "activation matrix rollback plan"
     ],
@@ -8921,12 +8933,6 @@
     "add a style reference": [
       "add a style reference"
     ],
-    "add a vault": [
-      "Add a vault"
-    ],
-    "add apple health data file": [
-      "add apple health data file"
-    ],
     "add comment": [
       "add comment"
     ],
@@ -8954,9 +8960,6 @@
     "add hy4 flash free to the cli opencode": [
       "add hy4 flash free to the cli opencode"
     ],
-    "add iconic rule": [
-      "add iconic rule"
-    ],
     "add manual testing scenarios checkpoint enrichment frontproxy worktree": [
       "add manual testing scenarios checkpoint enrichment frontproxy worktree"
     ],
@@ -8968,9 +8971,6 @@
     ],
     "add or change a column on a notion data source": [
       "add or change a column on a Notion data source"
-    ],
-    "add or remove an obsidian note tag": [
-      "add or remove an Obsidian note tag"
     ],
     "add page to document": [
       "add page to document"
@@ -9311,9 +9311,6 @@
     ],
     "adr utilization review": [
       "adr utilization review"
-    ],
-    "advanced canvas claudian project manager references": [
-      "advanced canvas claudian project manager references"
     ],
     "adversarial rejection": [
       "adversarial rejection"
@@ -11899,6 +11896,21 @@
     "agents md verification tasks": [
       "agents md verification tasks"
     ],
+    "agents md wording": [
+      "agents md wording"
+    ],
+    "agents md wording acceptance criteria": [
+      "agents md wording acceptance criteria"
+    ],
+    "agents md wording implementation summary": [
+      "agents md wording implementation summary"
+    ],
+    "agents md wording plan": [
+      "agents md wording plan"
+    ],
+    "agents md wording tasks": [
+      "agents md wording tasks"
+    ],
     "aggregate suite double registration": [
       "aggregate suite double registration"
     ],
@@ -12436,6 +12448,9 @@
     "alignment fixes for private skill guards": [
       "alignment fixes for private skill guards"
     ],
+    "alignment fixes goal": [
+      "alignment fixes goal"
+    ],
     "alignment fixes implementation summary": [
       "alignment fixes implementation summary"
     ],
@@ -12908,9 +12923,6 @@
     "and or filter stacking": [
       "and or filter stacking"
     ],
-    "android health data files": [
-      "android health data files"
-    ],
     "angle driven review": [
       "angle driven review"
     ],
@@ -13149,9 +13161,6 @@
     "app authored pull request": [
       "app authored pull request"
     ],
-    "app backed cli": [
-      "app-backed cli"
-    ],
     "app backed cli checklist": [
       "app-backed cli checklist"
     ],
@@ -13289,15 +13298,6 @@
     ],
     "appended phase numbering tasks": [
       "appended phase numbering tasks"
-    ],
-    "apple health chart vault": [
-      "apple health chart vault"
-    ],
-    "apple health data files": [
-      "apple health data files"
-    ],
-    "apple health export json": [
-      "apple health export json"
     ],
     "applicability decision digest boundary": [
       "applicability decision digest boundary"
@@ -14104,6 +14104,9 @@
     "ascii flowchart worked example": [
       "ascii flowchart worked example"
     ],
+    "asd 031": [
+      "asd-031"
+    ],
     "aside": [
       "aside"
     ],
@@ -14274,6 +14277,12 @@
     ],
     "aside har": [
       "aside har"
+    ],
+    "aside headless": [
+      "aside headless"
+    ],
+    "aside headless catalog": [
+      "aside headless catalog"
     ],
     "aside history search": [
       "aside history search"
@@ -14541,6 +14550,9 @@
     ],
     "aside web vitals": [
       "aside web vitals"
+    ],
+    "aside without a window": [
+      "aside without a window"
     ],
     "aside workflow scripts": [
       "aside workflow scripts"
@@ -16192,8 +16204,14 @@
     "bayesian scorer ts": [
       "bayesian-scorer.ts"
     ],
+    "bb 016": [
+      "bb-016"
+    ],
     "bdg": [
       "bdg"
+    ],
+    "bdg 023": [
+      "bdg-023"
     ],
     "bdg cdp command": [
       "bdg cdp command"
@@ -16320,9 +16338,6 @@
     ],
     "bdg version": [
       "bdg --version"
-    ],
-    "beancount removal": [
-      "beancount removal"
     ],
     "bearer token redaction": [
       "bearer token redaction"
@@ -17032,6 +17047,9 @@
     "bladebro named sessions": [
       "bladebro named sessions"
     ],
+    "bladebro no window catalog": [
+      "bladebro no-window catalog"
+    ],
     "bladebro npm package": [
       "bladebro npm package"
     ],
@@ -17092,6 +17110,9 @@
     "bladebro rb use": [
       "bladebro rb use"
     ],
+    "bladebro rb visible off": [
+      "bladebro rb visible off"
+    ],
     "bladebro real browser": [
       "bladebro real browser"
     ],
@@ -17145,6 +17166,9 @@
     ],
     "bladebro version": [
       "bladebro version"
+    ],
+    "bladebro visible off": [
+      "bladebro visible off"
     ],
     "bladebro vision": [
       "bladebro vision"
@@ -18750,6 +18774,9 @@
     "bridge hop crossings": [
       "bridge hop crossings"
     ],
+    "bridge latest usage": [
+      "bridge latest usage"
+    ],
     "bridge liveness plan f3": [
       "bridge liveness plan F3"
     ],
@@ -19034,9 +19061,6 @@
     ],
     "build freshness record tasks": [
       "build freshness record tasks"
-    ],
-    "build obsidian theme": [
-      "build obsidian theme"
     ],
     "build readiness review": [
       "build readiness review"
@@ -19781,9 +19805,6 @@
     ],
     "canonical frontmatter normalization": [
       "canonical frontmatter normalization"
-    ],
-    "canonical iconic ruleset": [
-      "canonical iconic ruleset"
     ],
     "canonical implementation summary": [
       "canonical implementation summary",
@@ -20779,9 +20800,6 @@
     ],
     "change commit rules": [
       "change commit rules"
-    ],
-    "change icon color": [
-      "change icon color"
     ],
     "change task list": [
       "change task list"
@@ -22167,9 +22185,6 @@
     "chart visual upgrade": [
       "chart visual upgrade"
     ],
-    "charts dataview excalidraw git outliner minimal": [
-      "charts dataview excalidraw git outliner minimal"
-    ],
     "chat and font build": [
       "chat and font build"
     ],
@@ -22996,9 +23011,6 @@
     "choose flowchart pattern": [
       "choose flowchart pattern"
     ],
-    "choose the active obsidian vault": [
-      "choose the active Obsidian vault"
-    ],
     "choosing an embedder section": [
       "Choosing an embedder section"
     ],
@@ -23037,6 +23049,18 @@
     ],
     "chrome devtools frontmatter complete": [
       "chrome devtools frontmatter complete"
+    ],
+    "chrome devtools headless": [
+      "chrome_devtools_headless"
+    ],
+    "chrome devtools headless aside": [
+      "chrome_devtools_headless aside"
+    ],
+    "chrome devtools headless catalog": [
+      "chrome devtools headless catalog"
+    ],
+    "chrome devtools headless manual": [
+      "chrome_devtools_headless manual"
     ],
     "chrome devtools live": [
       "chrome_devtools_live"
@@ -25928,6 +25952,9 @@
     "cli mistral vibe 1 0 1 0": [
       "cli-mistral-vibe 1.0.1.0"
     ],
+    "cli mistral vibe 1 0 2 0": [
+      "cli-mistral-vibe 1.0.2.0"
+    ],
     "cli mistral vibe creation phase parent spec": [
       "cli mistral vibe creation phase parent spec"
     ],
@@ -25972,6 +25999,9 @@
     ],
     "cli mistral vibe v1 0 1 0": [
       "cli-mistral-vibe v1.0.1.0"
+    ],
+    "cli mistral vibe v1 0 2 0": [
+      "cli-mistral-vibe v1.0.2.0"
     ],
     "cli opencode": [
       "cli opencode"
@@ -26137,6 +26167,9 @@
     ],
     "cli opencode 2 0 5 0": [
       "cli-opencode 2.0.5.0"
+    ],
+    "cli opencode 2 0 6 0": [
+      "cli-opencode 2.0.6.0"
     ],
     "cli opencode authoring complete": [
       "cli-opencode authoring complete"
@@ -26423,6 +26456,9 @@
     "cli opencode v2 0 5 0": [
       "cli-opencode v2.0.5.0"
     ],
+    "cli opencode v2 0 6 0": [
+      "cli-opencode v2.0.6.0"
+    ],
     "cli opencode version detection": [
       "cli-opencode version detection"
     ],
@@ -26548,6 +26584,9 @@
     ],
     "cli pi 1 5 24 0": [
       "cli-pi 1.5.24.0"
+    ],
+    "cli pi 1 5 25 0": [
+      "cli-pi 1.5.25.0"
     ],
     "cli pi 1 5 3 0": [
       "cli-pi 1.5.3.0"
@@ -26774,6 +26813,9 @@
     ],
     "cli pi v1 5 24 0": [
       "cli-pi v1.5.24.0"
+    ],
+    "cli pi v1 5 25 0": [
+      "cli-pi v1.5.25.0"
     ],
     "cli pi v1 5 3 0": [
       "cli-pi v1.5.3.0"
@@ -27337,6 +27379,9 @@
     "clickup task": [
       "clickup task"
     ],
+    "clickup task checkbox spelling": [
+      "clickup task checkbox spelling"
+    ],
     "clickup timezone": [
       "clickup timezone"
     ],
@@ -27720,6 +27765,21 @@
     ],
     "cluster validate formatters tests": [
       "cluster validate formatters tests"
+    ],
+    "cm 018 refero search sites": [
+      "CM-018 refero search sites"
+    ],
+    "cm 018 webflow list sites": [
+      "CM-018 webflow list sites"
+    ],
+    "cm 028": [
+      "cm-028"
+    ],
+    "cm 029": [
+      "cm-029"
+    ],
+    "cm 030 mobbin list collections": [
+      "CM-030 mobbin list collections"
     ],
     "coaching marker waiver adr": [
       "coaching marker waiver adr"
@@ -29756,6 +29816,9 @@
     "codex apply patch quality": [
       "codex apply patch quality"
     ],
+    "codex apps false project config": [
+      "codex apps false project config"
+    ],
     "codex availability probe": [
       "codex availability probe"
     ],
@@ -29828,6 +29891,24 @@
     "codex config toml": [
       "codex config toml"
     ],
+    "codex connectors and mcp approval": [
+      "codex connectors and mcp approval"
+    ],
+    "codex connectors and mcp approval goal": [
+      "codex connectors and mcp approval goal"
+    ],
+    "codex connectors and mcp approval implementation summary": [
+      "codex connectors and mcp approval implementation summary"
+    ],
+    "codex connectors and mcp approval plan": [
+      "codex connectors and mcp approval plan"
+    ],
+    "codex connectors and mcp approval tasks": [
+      "codex connectors and mcp approval tasks"
+    ],
+    "codex connectors off and code mode approval": [
+      "codex connectors off and code_mode approval"
+    ],
     "codex conversation scenario": [
       "Codex conversation scenario"
     ],
@@ -29884,6 +29965,9 @@
     ],
     "codex exec command reference": [
       "codex exec command reference"
+    ],
+    "codex exec mcp approval policy never": [
+      "codex exec mcp approval policy never"
     ],
     "codex exec model reasoning effort": [
       "codex exec model reasoning effort"
@@ -30724,8 +30808,20 @@
     "command offer fit guards tasks": [
       "command offer fit guards tasks"
     ],
+    "command only alignment fixes": [
+      "command-only alignment fixes"
+    ],
     "command only mentioned": [
       "command only mentioned"
+    ],
+    "command only mode": [
+      "command-only mode"
+    ],
+    "command only spec gate": [
+      "command-only spec gate"
+    ],
+    "command only spec gate phase parent spec": [
+      "command only spec gate phase parent spec"
     ],
     "command parity chart diagram": [
       "command parity chart diagram"
@@ -30913,6 +31009,21 @@
     "command vs skill vs agent": [
       "command vs skill vs agent"
     ],
+    "command wording": [
+      "command wording"
+    ],
+    "command wording acceptance criteria": [
+      "command wording acceptance criteria"
+    ],
+    "command wording implementation summary": [
+      "command wording implementation summary"
+    ],
+    "command wording plan": [
+      "command wording plan"
+    ],
+    "command wording tasks": [
+      "command wording tasks"
+    ],
     "command yaml alignment": [
       "command yaml alignment"
     ],
@@ -31047,9 +31158,6 @@
     ],
     "comment only diff filter": [
       "comment-only diff filter"
-    ],
-    "comment reconstruction": [
-      "comment reconstruction"
     ],
     "comment replies": [
       "comment replies"
@@ -31288,9 +31396,6 @@
     "communication split tasks": [
       "communication split tasks"
     ],
-    "community css themes json": [
-      "community-css-themes json"
-    ],
     "community fallback": [
       "community fallback"
     ],
@@ -31300,14 +31405,8 @@
     "community lifecycle rebuild cadence": [
       "community lifecycle rebuild cadence"
     ],
-    "community plugins json": [
-      "community-plugins json"
-    ],
     "community summary rrf lane": [
       "community summary rrf lane"
-    ],
-    "community theme": [
-      "community theme"
     ],
     "compact changelog format": [
       "compact changelog format"
@@ -34629,9 +34728,6 @@
     "create a new notion page": [
       "create a new Notion page"
     ],
-    "create a note": [
-      "Create a note"
-    ],
     "create a page": [
       "Create a page"
     ],
@@ -34943,9 +35039,6 @@
     ],
     "create goal script tests": [
       "create-goal script tests"
-    ],
-    "create health md chart": [
-      "create health md chart"
     ],
     "create lazy add ons": [
       "create lazy add-ons"
@@ -35785,9 +35878,6 @@
     "css selector specificity": [
       "css selector specificity"
     ],
-    "css snippet customization": [
-      "css snippet customization"
-    ],
     "css style checks": [
       "css style checks"
     ],
@@ -35796,12 +35886,6 @@
     ],
     "css variable naming": [
       "css variable naming"
-    ],
-    "csstheme": [
-      "csstheme"
-    ],
-    "csstheme appearance": [
-      "cssTheme appearance"
     ],
     "cupt": [
       "cupt"
@@ -36114,9 +36198,6 @@
     ],
     "customize diagram skin": [
       "customize diagram skin"
-    ],
-    "customize obsidian theme": [
-      "customize obsidian theme"
     ],
     "cut 2 retake acceptance": [
       "cut 2 retake acceptance"
@@ -37545,9 +37626,6 @@
     ],
     "decoy artifact negative test landed": [
       "decoy artifact negative test landed"
-    ],
-    "dedicated plugin support reduced": [
-      "dedicated plugin support reduced"
     ],
     "dedicated router file": [
       "dedicated router file"
@@ -42239,12 +42317,6 @@
     "delete a block": [
       "Delete a block"
     ],
-    "delete a note": [
-      "Delete a note"
-    ],
-    "delete a note via mcp": [
-      "Delete a note via MCP"
-    ],
     "delete after enforcement": [
       "delete_after enforcement"
     ],
@@ -44829,6 +44901,9 @@
     ],
     "doc 331 finished run clause": [
       "doc-331 finished run clause"
+    ],
+    "doc 413": [
+      "doc-413"
     ],
     "doc alignment check": [
       "doc alignment check"
@@ -48710,9 +48785,6 @@
     "edit lines trailing newline fixed": [
       "edit_lines trailing newline fixed"
     ],
-    "edit note yaml metadata": [
-      "edit note YAML metadata"
-    ],
     "edit the overlay not the live file": [
       "edit the overlay not the live file"
     ],
@@ -49652,9 +49724,6 @@
     "enable tasks": [
       "enable tasks"
     ],
-    "enable the obsidian cli": [
-      "enable the obsidian CLI"
-    ],
     "enable tool search": [
       "enable tool search"
     ],
@@ -49663,9 +49732,6 @@
     ],
     "enable write order": [
       "enable write order"
-    ],
-    "enabledcsssnippets": [
-      "enabledcsssnippets"
     ],
     "enablement closeout": [
       "enablement closeout"
@@ -50071,9 +50137,6 @@
     ],
     "enum constrain schemas": [
       "enum constrain schemas"
-    ],
-    "enumerate obsidian mcp tools": [
-      "enumerate Obsidian MCP tools"
     ],
     "enumeration follows failure": [
       "enumeration follows failure"
@@ -50976,9 +51039,6 @@
     ],
     "example tolerant drift guards tasks": [
       "example-tolerant drift guards tasks"
-    ],
-    "excalidraw project manager deprecation": [
-      "excalidraw project manager deprecation"
     ],
     "excerpt and grouped bars": [
       "excerpt and grouped bars"
@@ -53387,9 +53447,6 @@
     "feature catalog defects": [
       "feature catalog defects"
     ],
-    "feature catalog dividers": [
-      "feature catalog dividers"
-    ],
     "feature catalog doc fixes": [
       "feature catalog doc fixes"
     ],
@@ -54039,12 +54096,6 @@
     "file header checklist": [
       "file header checklist"
     ],
-    "file layer operating model": [
-      "file layer operating model"
-    ],
-    "file layer over ui principle": [
-      "file layer over ui principle"
-    ],
     "file lifecycle store hardening": [
       "file lifecycle store hardening"
     ],
@@ -54366,9 +54417,6 @@
     ],
     "find member": [
       "find member"
-    ],
-    "find notes by title": [
-      "find notes by title"
     ],
     "find source root function": [
       "find source root function"
@@ -55407,6 +55455,21 @@
     "flag read root cause": [
       "flag read root cause"
     ],
+    "flag registry and docs": [
+      "flag registry and docs"
+    ],
+    "flag registry and docs acceptance criteria": [
+      "flag registry and docs acceptance criteria"
+    ],
+    "flag registry and docs implementation summary": [
+      "flag registry and docs implementation summary"
+    ],
+    "flag registry and docs plan": [
+      "flag registry and docs plan"
+    ],
+    "flag registry and docs tasks": [
+      "flag registry and docs tasks"
+    ],
     "flag sunset and audit": [
       "flag sunset and audit"
     ],
@@ -55721,12 +55784,6 @@
     ],
     "folder discovery weak signal gate": [
       "folder discovery weak signal gate"
-    ],
-    "folder icon colors": [
-      "folder icon colors"
-    ],
-    "folder icons": [
-      "folder icons"
     ],
     "folder level search routing": [
       "folder-level search routing"
@@ -57285,9 +57342,6 @@
     "full first route only repeats tasks": [
       "full first route only repeats tasks"
     ],
-    "full icon ruleset": [
-      "full icon ruleset"
-    ],
     "full inventory 252": [
       "full inventory 252"
     ],
@@ -57551,6 +57605,9 @@
     ],
     "gate 3 delivery residue tasks": [
       "gate 3 delivery residue tasks"
+    ],
+    "gate 3 hook": [
+      "gate 3 hook"
     ],
     "gate 3 hook coverage": [
       "gate 3 hook coverage"
@@ -58281,9 +58338,6 @@
     ],
     "generic ui critique": [
       "generic UI critique"
-    ],
-    "get a note": [
-      "Get a note"
     ],
     "get browser cookies cli": [
       "get browser cookies cli"
@@ -61557,6 +61611,9 @@
     "handover max tokens tasks": [
       "handover max tokens tasks"
     ],
+    "handover nudge after final answer": [
+      "handover nudge after final answer"
+    ],
     "handover outranking continuity fixed": [
       "handover outranking continuity fixed"
     ],
@@ -61867,6 +61924,9 @@
     "heading validation rules": [
       "heading validation rules"
     ],
+    "headless aside profile": [
+      "headless aside profile"
+    ],
     "headless bots": [
       "headless bots"
     ],
@@ -61878,6 +61938,9 @@
     ],
     "headless bots first build phase parent spec": [
       "headless bots first build phase parent spec"
+    ],
+    "headless browser alignment fixes": [
+      "headless browser alignment fixes"
     ],
     "headless colour scheme": [
       "headless colour scheme"
@@ -61903,8 +61966,29 @@
     "headless fallback dedup": [
       "headless fallback dedup"
     ],
-    "headless obsidian cli": [
-      "headless obsidian cli"
+    "headless profile script": [
+      "headless profile script"
+    ],
+    "headless profile test": [
+      "headless profile test"
+    ],
+    "headless profile test acceptance criteria": [
+      "headless profile test acceptance criteria"
+    ],
+    "headless profile test implementation summary": [
+      "headless profile test implementation summary"
+    ],
+    "headless profile test plan": [
+      "headless profile test plan"
+    ],
+    "headless profile test tasks": [
+      "headless profile test tasks"
+    ],
+    "headless script hardening": [
+      "headless script hardening"
+    ],
+    "headless signed in chrome": [
+      "headless signed-in chrome"
     ],
     "heal cli and compat yaml simplification": [
       "heal cli and compat yaml simplification"
@@ -61957,23 +62041,11 @@
     "health and degeneration harness tasks": [
       "health and degeneration harness tasks"
     ],
-    "health chart block": [
-      "health chart block"
-    ],
     "health content text audit": [
       "health content_text audit"
     ],
     "health content text exclusion audit": [
       "health content_text exclusion audit"
-    ],
-    "health data folder": [
-      "health data folder"
-    ],
-    "health data folder settings": [
-      "health data folder settings"
-    ],
-    "health data folder setup": [
-      "health data folder setup"
     ],
     "health default and brief refinements": [
       "health default and brief refinements"
@@ -61996,80 +62068,11 @@
     "health diagnostics": [
       "health diagnostics"
     ],
-    "health md android": [
-      "health md android"
-    ],
-    "health md asset correction": [
-      "health-md asset correction"
-    ],
-    "health md chart empty": [
-      "health md chart empty"
-    ],
-    "health md data model": [
-      "health md data model"
-    ],
-    "health md file layer": [
-      "health md file layer"
-    ],
-    "health md mock data": [
-      "health md mock data"
-    ],
-    "health md no data found": [
-      "health md no data found"
-    ],
-    "health md obsidian plugin": [
-      "health-md obsidian plugin"
-    ],
-    "health md render block": [
-      "health md render block"
-    ],
-    "health md rollups": [
-      "health md rollups"
-    ],
-    "health md router intent": [
-      "health-md router intent"
-    ],
-    "health md schema version": [
-      "health md schema version"
-    ],
-    "health md settings json": [
-      "health md settings json"
-    ],
-    "health md step spiral block": [
-      "health-md step-spiral block"
-    ],
-    "health md support": [
-      "health-md support"
-    ],
-    "health md visualizations file layer": [
-      "health md visualizations file layer"
-    ],
-    "health md wrong file pattern": [
-      "health md wrong file pattern"
-    ],
     "health payload body cap": [
       "health payload body cap"
     ],
     "health signal replay evidence": [
       "health signal replay evidence"
-    ],
-    "health viz block": [
-      "health-viz block"
-    ],
-    "health viz render block": [
-      "health-viz render block"
-    ],
-    "health viz render blocks": [
-      "health-viz render blocks"
-    ],
-    "healthmd health data schema": [
-      "healthmd health_data schema"
-    ],
-    "healthmd health data v8": [
-      "healthmd health_data v8"
-    ],
-    "healthmd rollup summary": [
-      "healthmd rollup_summary"
     ],
     "healthy review closes as complete": [
       "healthy review closes as complete"
@@ -62869,6 +62872,21 @@
     ],
     "hook contract remediation": [
       "hook contract remediation"
+    ],
+    "hook core flag": [
+      "hook core flag"
+    ],
+    "hook core flag acceptance criteria": [
+      "hook core flag acceptance criteria"
+    ],
+    "hook core flag implementation summary": [
+      "hook core flag implementation summary"
+    ],
+    "hook core flag plan": [
+      "hook core flag plan"
+    ],
+    "hook core flag tasks": [
+      "hook core flag tasks"
     ],
     "hook coverage rationale": [
       "hook coverage rationale"
@@ -63686,6 +63704,21 @@
     "hub and mode routing": [
       "Hub and mode routing"
     ],
+    "hub and mode rules": [
+      "hub and mode rules"
+    ],
+    "hub and mode rules acceptance criteria": [
+      "hub and mode rules acceptance criteria"
+    ],
+    "hub and mode rules implementation summary": [
+      "hub and mode rules implementation summary"
+    ],
+    "hub and mode rules plan": [
+      "hub and mode rules plan"
+    ],
+    "hub and mode rules tasks": [
+      "hub and mode rules tasks"
+    ],
     "hub and shared": [
       "hub and shared"
     ],
@@ -64370,107 +64403,14 @@
     "ibm granite r2 triage": [
       "ibm granite r2 triage"
     ],
-    "icon color rules": [
-      "icon color rules"
-    ],
     "icon library": [
       "icon library"
-    ],
-    "icon rulebook": [
-      "icon rulebook"
-    ],
-    "icon rules file layer": [
-      "icon rules file layer"
     ],
     "icon specimen": [
       "icon specimen"
     ],
     "icon system detection": [
       "icon system detection"
-    ],
-    "iconic and health md only": [
-      "iconic and health-md only"
-    ],
-    "iconic backup": [
-      "iconic backup"
-    ],
-    "iconic backup merge": [
-      "iconic backup merge"
-    ],
-    "iconic data json": [
-      "iconic data json"
-    ],
-    "iconic data json corrupt": [
-      "iconic data.json corrupt"
-    ],
-    "iconic data json schema": [
-      "iconic data.json schema"
-    ],
-    "iconic data model": [
-      "iconic data model"
-    ],
-    "iconic file layer": [
-      "iconic file layer"
-    ],
-    "iconic file rule classes": [
-      "iconic file rule classes"
-    ],
-    "iconic filerules folderrules": [
-      "iconic fileRules folderRules"
-    ],
-    "iconic folder rule list": [
-      "iconic folder rule list"
-    ],
-    "iconic full rulebook companion": [
-      "iconic full rulebook companion"
-    ],
-    "iconic full rulebook guide": [
-      "iconic full rulebook guide"
-    ],
-    "iconic icons not showing": [
-      "iconic icons not showing"
-    ],
-    "iconic lost rules": [
-      "iconic lost rules"
-    ],
-    "iconic merge contract": [
-      "iconic merge contract"
-    ],
-    "iconic obsidian plugin": [
-      "iconic obsidian plugin"
-    ],
-    "iconic rulebook reference": [
-      "Iconic rulebook reference"
-    ],
-    "iconic rules companion markdown": [
-      "iconic rules companion markdown"
-    ],
-    "iconic rules full json": [
-      "iconic-rules.full.json"
-    ],
-    "iconic rules full md": [
-      "iconic-rules.full.md"
-    ],
-    "iconic ruleset": [
-      "iconic ruleset"
-    ],
-    "iconic ruleset coverage": [
-      "iconic ruleset coverage"
-    ],
-    "iconic support": [
-      "iconic support"
-    ],
-    "iconic version drift": [
-      "iconic version drift"
-    ],
-    "iconic visibility toggle": [
-      "iconic visibility toggle"
-    ],
-    "iconic visibility toggles": [
-      "iconic visibility toggles"
-    ],
-    "iconic wrong color": [
-      "iconic wrong color"
     ],
     "id filter expected three digits": [
       "id filter expected three digits"
@@ -64627,6 +64567,24 @@
     ],
     "idf debounced": [
       "idf debounced"
+    ],
+    "idle continuation": [
+      "idle continuation"
+    ],
+    "idle continuation acceptance criteria": [
+      "idle continuation acceptance criteria"
+    ],
+    "idle continuation goal": [
+      "idle continuation goal"
+    ],
+    "idle continuation implementation summary": [
+      "idle continuation implementation summary"
+    ],
+    "idle continuation plan": [
+      "idle continuation plan"
+    ],
+    "idle continuation tasks": [
+      "idle continuation tasks"
     ],
     "idle worktree daemon sweep": [
       "idle worktree daemon sweep"
@@ -65588,6 +65546,9 @@
     "install guide live check": [
       "install guide live check"
     ],
+    "install guide manual table": [
+      "install guide manual table"
+    ],
     "install guide review": [
       "install guide review"
     ],
@@ -65627,9 +65588,6 @@
     "install md template": [
       "install.md template"
     ],
-    "install obsidian theme": [
-      "install obsidian theme"
-    ],
     "install scripts doctor research": [
       "install scripts doctor research"
     ],
@@ -65653,15 +65611,6 @@
     ],
     "installation verification": [
       "installation verification"
-    ],
-    "installed plugins": [
-      "installed plugins"
-    ],
-    "installed plugins roster": [
-      "installed plugins roster"
-    ],
-    "installed plugins roster 24": [
-      "installed plugins roster 24"
     ],
     "installer helper copies match": [
       "installer helper copies match"
@@ -69274,9 +69223,6 @@
     "list users": [
       "list users"
     ],
-    "list vaults": [
-      "List vaults"
-    ],
     "listener credentials": [
       "listener credentials"
     ],
@@ -70003,18 +69949,6 @@
     ],
     "local private skill leak proof": [
       "local private skill leak proof"
-    ],
-    "local rest api": [
-      "local rest api"
-    ],
-    "local rest api docs removed": [
-      "local rest api docs removed"
-    ],
-    "local rest api not enabled": [
-      "local rest api not enabled"
-    ],
-    "local rest api reference folder": [
-      "local rest api reference folder"
     ],
     "local skill link": [
       "local skill link"
@@ -70854,12 +70788,6 @@
     "make llmgateway the opencode 1 cli opencode default": [
       "make llmgateway the opencode 1 cli opencode default"
     ],
-    "make md plugin reference": [
-      "make-md plugin reference"
-    ],
-    "make md support": [
-      "make.md support"
-    ],
     "make one allowed contexttype list govern spec docs": [
       "make one allowed contexttype list govern spec docs"
     ],
@@ -70907,9 +70835,6 @@
     ],
     "manage feature flags": [
       "manage feature flags"
-    ],
-    "manage note tags": [
-      "Manage note tags"
     ],
     "manage research config": [
       "manage research config"
@@ -71658,6 +71583,12 @@
     "mcp aside devtools 2 0 1 0": [
       "mcp-aside-devtools 2.0.1.0"
     ],
+    "mcp aside devtools 2 0 2 0": [
+      "mcp-aside-devtools 2.0.2.0"
+    ],
+    "mcp aside devtools 2 0 3 0": [
+      "mcp-aside-devtools 2.0.3.0"
+    ],
     "mcp aside devtools benchmark reports": [
       "mcp-aside-devtools benchmark reports"
     ],
@@ -71730,6 +71661,12 @@
     "mcp aside devtools v2 0 1 0": [
       "mcp-aside-devtools v2.0.1.0"
     ],
+    "mcp aside devtools v2 0 2 0": [
+      "mcp-aside-devtools v2.0.2.0"
+    ],
+    "mcp aside devtools v2 0 3 0": [
+      "mcp-aside-devtools v2.0.3.0"
+    ],
     "mcp aside devtools workflow mode": [
       "mcp-aside-devtools workflow mode"
     ],
@@ -71760,6 +71697,12 @@
     "mcp bladebro 1 2 2 0": [
       "mcp-bladebro 1.2.2.0"
     ],
+    "mcp bladebro 1 2 3 0": [
+      "mcp-bladebro 1.2.3.0"
+    ],
+    "mcp bladebro 1 2 4 0": [
+      "mcp-bladebro 1.2.4.0"
+    ],
     "mcp bladebro benchmark reports": [
       "mcp-bladebro benchmark reports"
     ],
@@ -71783,6 +71726,12 @@
     ],
     "mcp bladebro v1 2 2 0": [
       "mcp-bladebro v1.2.2.0"
+    ],
+    "mcp bladebro v1 2 3 0": [
+      "mcp-bladebro v1.2.3.0"
+    ],
+    "mcp bladebro v1 2 4 0": [
+      "mcp-bladebro v1.2.4.0"
     ],
     "mcp browser use": [
       "mcp-browser-use"
@@ -71813,6 +71762,12 @@
     ],
     "mcp browser use 1 2 1 0": [
       "mcp-browser-use 1.2.1.0"
+    ],
+    "mcp browser use 1 2 2 0": [
+      "mcp-browser-use 1.2.2.0"
+    ],
+    "mcp browser use 1 2 3 0": [
+      "mcp-browser-use 1.2.3.0"
     ],
     "mcp browser use advisor routing": [
       "mcp-browser-use advisor routing"
@@ -71876,6 +71831,12 @@
     ],
     "mcp browser use v1 2 1 0": [
       "mcp-browser-use v1.2.1.0"
+    ],
+    "mcp browser use v1 2 2 0": [
+      "mcp-browser-use v1.2.2.0"
+    ],
+    "mcp browser use v1 2 3 0": [
+      "mcp-browser-use v1.2.3.0"
     ],
     "mcp child restart needed": [
       "mcp child restart needed"
@@ -71960,6 +71921,12 @@
     ],
     "mcp chrome devtools 1 0 29 0": [
       "mcp-chrome-devtools 1.0.29.0"
+    ],
+    "mcp chrome devtools 1 0 30 0": [
+      "mcp-chrome-devtools 1.0.30.0"
+    ],
+    "mcp chrome devtools 1 0 31 0": [
+      "mcp-chrome-devtools 1.0.31.0"
     ],
     "mcp chrome devtools 1 0 7 0": [
       "mcp-chrome-devtools 1.0.7.0"
@@ -72072,6 +72039,12 @@
     "mcp chrome devtools v1 0 29 0": [
       "mcp-chrome-devtools v1.0.29.0"
     ],
+    "mcp chrome devtools v1 0 30 0": [
+      "mcp-chrome-devtools v1.0.30.0"
+    ],
+    "mcp chrome devtools v1 0 31 0": [
+      "mcp-chrome-devtools v1.0.31.0"
+    ],
     "mcp chrome devtools v1 0 7 0": [
       "mcp-chrome-devtools v1.0.7.0"
     ],
@@ -72173,6 +72146,9 @@
     ],
     "mcp click up 1 2 25 0": [
       "mcp-click-up 1.2.25.0"
+    ],
+    "mcp click up 1 2 26 0": [
+      "mcp-click-up 1.2.26.0"
     ],
     "mcp click up 1 2 3 0": [
       "mcp-click-up 1.2.3.0"
@@ -72297,6 +72273,9 @@
     "mcp click up v1 2 25 0": [
       "mcp-click-up v1.2.25.0"
     ],
+    "mcp click up v1 2 26 0": [
+      "mcp-click-up v1.2.26.0"
+    ],
     "mcp click up v1 2 3 0": [
       "mcp-click-up v1.2.3.0"
     ],
@@ -72411,6 +72390,21 @@
     "mcp code mode 1 0 20 0": [
       "mcp-code-mode 1.0.20.0"
     ],
+    "mcp code mode 1 0 21 0": [
+      "mcp-code-mode 1.0.21.0"
+    ],
+    "mcp code mode 1 0 22 0": [
+      "mcp-code-mode 1.0.22.0"
+    ],
+    "mcp code mode 1 0 23 0": [
+      "mcp-code-mode 1.0.23.0"
+    ],
+    "mcp code mode 1 0 24 0": [
+      "mcp-code-mode 1.0.24.0"
+    ],
+    "mcp code mode 1 0 25 0": [
+      "mcp-code-mode 1.0.25.0"
+    ],
     "mcp code mode 1 0 3 0": [
       "mcp-code-mode 1.0.3.0"
     ],
@@ -72428,6 +72422,9 @@
     ],
     "mcp code mode 1 0 9 0": [
       "mcp-code-mode 1.0.9.0"
+    ],
+    "mcp code mode benchmark reports": [
+      "mcp-code-mode benchmark reports"
     ],
     "mcp code mode changelog retrofit": [
       "mcp-code-mode changelog retrofit"
@@ -72533,6 +72530,21 @@
     ],
     "mcp code mode v1 0 20 0": [
       "mcp-code-mode v1.0.20.0"
+    ],
+    "mcp code mode v1 0 21 0": [
+      "mcp-code-mode v1.0.21.0"
+    ],
+    "mcp code mode v1 0 22 0": [
+      "mcp-code-mode v1.0.22.0"
+    ],
+    "mcp code mode v1 0 23 0": [
+      "mcp-code-mode v1.0.23.0"
+    ],
+    "mcp code mode v1 0 24 0": [
+      "mcp-code-mode v1.0.24.0"
+    ],
+    "mcp code mode v1 0 25 0": [
+      "mcp-code-mode v1.0.25.0"
     ],
     "mcp code mode v1 0 3 0": [
       "mcp-code-mode v1.0.3.0"
@@ -72769,6 +72781,9 @@
     ],
     "mcp doctor removal plan": [
       "mcp doctor removal plan"
+    ],
+    "mcp doctor routing": [
+      "mcp doctor routing"
     ],
     "mcp doctor stale server": [
       "mcp doctor stale server"
@@ -73136,6 +73151,9 @@
     "mcp notion 0 1 5 0": [
       "mcp-notion 0.1.5.0"
     ],
+    "mcp notion 0 1 6 0": [
+      "mcp-notion 0.1.6.0"
+    ],
     "mcp notion implementation summary": [
       "mcp notion implementation summary"
     ],
@@ -73169,98 +73187,11 @@
     "mcp notion v0 1 5 0": [
       "mcp-notion v0.1.5.0"
     ],
+    "mcp notion v0 1 6 0": [
+      "mcp-notion v0.1.6.0"
+    ],
     "mcp obsidian": [
       "mcp obsidian"
-    ],
-    "mcp obsidian 0 1 0 0": [
-      "mcp-obsidian 0.1.0.0"
-    ],
-    "mcp obsidian 0 10 0 0": [
-      "mcp-obsidian 0.10.0.0"
-    ],
-    "mcp obsidian 0 11 0 0": [
-      "mcp-obsidian 0.11.0.0"
-    ],
-    "mcp obsidian 0 12 0 0": [
-      "mcp-obsidian 0.12.0.0"
-    ],
-    "mcp obsidian 0 13 0 0": [
-      "mcp-obsidian 0.13.0.0"
-    ],
-    "mcp obsidian 0 14 0 0": [
-      "mcp-obsidian 0.14.0.0"
-    ],
-    "mcp obsidian 0 17 0 0": [
-      "mcp-obsidian 0.17.0.0"
-    ],
-    "mcp obsidian 0 18 0 0": [
-      "mcp-obsidian 0.18.0.0"
-    ],
-    "mcp obsidian 0 19 0 0": [
-      "mcp-obsidian 0.19.0.0"
-    ],
-    "mcp obsidian 0 2 0 0": [
-      "mcp-obsidian 0.2.0.0"
-    ],
-    "mcp obsidian 0 20 0 0": [
-      "mcp-obsidian 0.20.0.0"
-    ],
-    "mcp obsidian 0 21 0 0": [
-      "mcp-obsidian 0.21.0.0"
-    ],
-    "mcp obsidian 0 22 0 0": [
-      "mcp-obsidian 0.22.0.0"
-    ],
-    "mcp obsidian 0 23 0 0": [
-      "mcp-obsidian 0.23.0.0"
-    ],
-    "mcp obsidian 0 24 0 0": [
-      "mcp-obsidian 0.24.0.0"
-    ],
-    "mcp obsidian 0 24 1 0": [
-      "mcp-obsidian 0.24.1.0"
-    ],
-    "mcp obsidian 0 24 2 0": [
-      "mcp-obsidian 0.24.2.0"
-    ],
-    "mcp obsidian 0 24 3 0": [
-      "mcp-obsidian 0.24.3.0"
-    ],
-    "mcp obsidian 0 24 4 0": [
-      "mcp-obsidian 0.24.4.0"
-    ],
-    "mcp obsidian 0 24 5 0": [
-      "mcp-obsidian 0.24.5.0"
-    ],
-    "mcp obsidian 0 24 6 0": [
-      "mcp-obsidian 0.24.6.0"
-    ],
-    "mcp obsidian 0 24 7 0": [
-      "mcp-obsidian 0.24.7.0"
-    ],
-    "mcp obsidian 0 3 0 0": [
-      "mcp-obsidian 0.3.0.0"
-    ],
-    "mcp obsidian 0 4 0 0": [
-      "mcp-obsidian 0.4.0.0"
-    ],
-    "mcp obsidian 0 5 0 0": [
-      "mcp-obsidian 0.5.0.0"
-    ],
-    "mcp obsidian 0 6 0 0": [
-      "mcp-obsidian 0.6.0.0"
-    ],
-    "mcp obsidian 0 7 0 0": [
-      "mcp-obsidian 0.7.0.0"
-    ],
-    "mcp obsidian 0 8 0 0": [
-      "mcp-obsidian 0.8.0.0"
-    ],
-    "mcp obsidian 0 9 0 0": [
-      "mcp-obsidian 0.9.0.0"
-    ],
-    "mcp obsidian feature catalog": [
-      "mcp-obsidian feature catalog"
     ],
     "mcp obsidian implementation summary": [
       "mcp obsidian implementation summary"
@@ -73274,113 +73205,14 @@
     "mcp obsidian plugin reduction": [
       "mcp-obsidian plugin reduction"
     ],
-    "mcp obsidian readme rewrite": [
-      "mcp-obsidian readme rewrite"
-    ],
-    "mcp obsidian router": [
-      "mcp-obsidian router"
+    "mcp obsidian retired": [
+      "mcp-obsidian retired"
     ],
     "mcp obsidian router intents": [
       "mcp-obsidian router intents"
     ],
-    "mcp obsidian routing": [
-      "mcp-obsidian routing"
-    ],
-    "mcp obsidian six plugin support": [
-      "mcp-obsidian six plugin support"
-    ],
     "mcp obsidian tasks": [
       "mcp obsidian tasks"
-    ],
-    "mcp obsidian v0 1 0 0": [
-      "mcp-obsidian v0.1.0.0"
-    ],
-    "mcp obsidian v0 10 0 0": [
-      "mcp-obsidian v0.10.0.0"
-    ],
-    "mcp obsidian v0 11 0 0": [
-      "mcp-obsidian v0.11.0.0"
-    ],
-    "mcp obsidian v0 12 0 0": [
-      "mcp-obsidian v0.12.0.0"
-    ],
-    "mcp obsidian v0 13 0 0": [
-      "mcp-obsidian v0.13.0.0"
-    ],
-    "mcp obsidian v0 14 0 0": [
-      "mcp-obsidian v0.14.0.0"
-    ],
-    "mcp obsidian v0 17 0 0": [
-      "mcp-obsidian v0.17.0.0"
-    ],
-    "mcp obsidian v0 18 0 0": [
-      "mcp-obsidian v0.18.0.0"
-    ],
-    "mcp obsidian v0 19 0 0": [
-      "mcp-obsidian v0.19.0.0"
-    ],
-    "mcp obsidian v0 2 0 0": [
-      "mcp-obsidian v0.2.0.0"
-    ],
-    "mcp obsidian v0 20 0 0": [
-      "mcp-obsidian v0.20.0.0"
-    ],
-    "mcp obsidian v0 21 0 0": [
-      "mcp-obsidian v0.21.0.0"
-    ],
-    "mcp obsidian v0 22 0 0": [
-      "mcp-obsidian v0.22.0.0"
-    ],
-    "mcp obsidian v0 23 0 0": [
-      "mcp-obsidian v0.23.0.0"
-    ],
-    "mcp obsidian v0 24 0 0": [
-      "mcp-obsidian v0.24.0.0"
-    ],
-    "mcp obsidian v0 24 1 0": [
-      "mcp-obsidian v0.24.1.0"
-    ],
-    "mcp obsidian v0 24 2 0": [
-      "mcp-obsidian v0.24.2.0"
-    ],
-    "mcp obsidian v0 24 3 0": [
-      "mcp-obsidian v0.24.3.0"
-    ],
-    "mcp obsidian v0 24 4 0": [
-      "mcp-obsidian v0.24.4.0"
-    ],
-    "mcp obsidian v0 24 5 0": [
-      "mcp-obsidian v0.24.5.0"
-    ],
-    "mcp obsidian v0 24 6 0": [
-      "mcp-obsidian v0.24.6.0"
-    ],
-    "mcp obsidian v0 24 7 0": [
-      "mcp-obsidian v0.24.7.0"
-    ],
-    "mcp obsidian v0 3 0 0": [
-      "mcp-obsidian v0.3.0.0"
-    ],
-    "mcp obsidian v0 4 0 0": [
-      "mcp-obsidian v0.4.0.0"
-    ],
-    "mcp obsidian v0 5 0 0": [
-      "mcp-obsidian v0.5.0.0"
-    ],
-    "mcp obsidian v0 6 0 0": [
-      "mcp-obsidian v0.6.0.0"
-    ],
-    "mcp obsidian v0 7 0 0": [
-      "mcp-obsidian v0.7.0.0"
-    ],
-    "mcp obsidian v0 8 0 0": [
-      "mcp-obsidian v0.8.0.0"
-    ],
-    "mcp obsidian v0 9 0 0": [
-      "mcp-obsidian v0.9.0.0"
-    ],
-    "mcp obsidian validation fixes": [
-      "mcp-obsidian validation fixes"
     ],
     "mcp prompt command listed": [
       "mcp prompt command listed"
@@ -73701,6 +73533,9 @@
     "mcp shared dependency startup fix": [
       "mcp shared dependency startup fix"
     ],
+    "mcp signal narrowed": [
+      "mcp signal narrowed"
+    ],
     "mcp smoke test": [
       "mcp smoke test"
     ],
@@ -73778,6 +73613,9 @@
     ],
     "mcp tooling 1 10 3 0": [
       "mcp-tooling 1.10.3.0"
+    ],
+    "mcp tooling 1 10 4 0": [
+      "mcp-tooling 1.10.4.0"
     ],
     "mcp tooling 1 2 0 0": [
       "mcp-tooling 1.2.0.0"
@@ -74015,6 +73853,9 @@
     ],
     "mcp tooling v1 10 3 0": [
       "mcp-tooling v1.10.3.0"
+    ],
+    "mcp tooling v1 10 4 0": [
+      "mcp-tooling v1.10.4.0"
     ],
     "mcp tooling v1 2 0 0": [
       "mcp-tooling v1.2.0.0"
@@ -76836,9 +76677,6 @@
     "merge graph metadata parent preservation": [
       "merge graph metadata parent preservation"
     ],
-    "merge iconic rulebook": [
-      "merge iconic rulebook"
-    ],
     "merge legality check": [
       "merge legality check"
     ],
@@ -76997,9 +76835,6 @@
     ],
     "meta and quality playbooks delivered": [
       "meta-and-quality playbooks delivered"
-    ],
-    "meta bind task timer reference": [
-      "meta bind task timer reference"
     ],
     "metadata contract timeline": [
       "metadata contract timeline"
@@ -77363,9 +77198,6 @@
     ],
     "minified file syntax message": [
       "minified file syntax message"
-    ],
-    "minimal theme": [
-      "minimal theme"
     ],
     "minimax dispatch scaffold": [
       "minimax dispatch scaffold"
@@ -78318,8 +78150,8 @@
     "mode registry json entry": [
       "mode-registry.json entry"
     ],
-    "mode registry json six modes": [
-      "mode-registry.json six modes"
+    "mode registry json five modes": [
+      "mode-registry.json five modes"
     ],
     "mode registry mode and packet list": [
       "mode-registry mode and packet list"
@@ -78921,9 +78753,6 @@
     "move opencode to skilled": [
       "move opencode to skilled"
     ],
-    "move or rename a note": [
-      "Move or rename a note"
-    ],
     "move or renumber a spec packet": [
       "move or renumber a spec packet"
     ],
@@ -79479,6 +79308,24 @@
     "natural checkpoint": [
       "natural checkpoint"
     ],
+    "natural executor mentions": [
+      "natural executor mentions"
+    ],
+    "natural executor mentions goal": [
+      "natural executor mentions goal"
+    ],
+    "natural executor mentions implementation summary": [
+      "natural executor mentions implementation summary"
+    ],
+    "natural executor mentions plan": [
+      "natural executor mentions plan"
+    ],
+    "natural executor mentions tasks": [
+      "natural executor mentions tasks"
+    ],
+    "natural executor names": [
+      "natural executor names"
+    ],
     "natural human vs rcaf": [
       "natural human vs rcaf"
     ],
@@ -79859,9 +79706,6 @@
     ],
     "new clickup task": [
       "new clickup task"
-    ],
-    "new headless markdown note": [
-      "new headless markdown note"
     ],
     "new list in space": [
       "new list in space"
@@ -80410,61 +80254,6 @@
     "not yet filed marker": [
       "not-yet-filed marker"
     ],
-    "notesmd cli": [
-      "notesmd cli",
-      "notesmd-cli"
-    ],
-    "notesmd cli add vault": [
-      "notesmd-cli add-vault"
-    ],
-    "notesmd cli commands": [
-      "notesmd-cli commands"
-    ],
-    "notesmd cli create": [
-      "notesmd-cli create"
-    ],
-    "notesmd cli daily": [
-      "notesmd-cli daily"
-    ],
-    "notesmd cli delete": [
-      "notesmd-cli delete"
-    ],
-    "notesmd cli features": [
-      "notesmd-cli features"
-    ],
-    "notesmd cli frontmatter": [
-      "notesmd-cli frontmatter"
-    ],
-    "notesmd cli install": [
-      "notesmd-cli install"
-    ],
-    "notesmd cli list vaults": [
-      "notesmd-cli list-vaults"
-    ],
-    "notesmd cli move": [
-      "notesmd-cli move"
-    ],
-    "notesmd cli not found": [
-      "notesmd-cli not found"
-    ],
-    "notesmd cli remove vault": [
-      "notesmd-cli remove-vault"
-    ],
-    "notesmd cli search": [
-      "notesmd-cli search"
-    ],
-    "notesmd cli search caveat": [
-      "notesmd-cli search caveat"
-    ],
-    "notesmd cli search content": [
-      "notesmd-cli search-content"
-    ],
-    "notesmd cli set default vault": [
-      "notesmd-cli set-default-vault"
-    ],
-    "notesmd cli workflow": [
-      "notesmd-cli workflow"
-    ],
     "nothing draws the eye": [
       "nothing draws the eye"
     ],
@@ -80512,12 +80301,6 @@
     ],
     "notion async task poll": [
       "notion async task poll"
-    ],
-    "notion bases calendar recipe": [
-      "notion bases calendar recipe"
-    ],
-    "notion bases post install de hedge": [
-      "notion bases post-install de-hedge"
     ],
     "notion code mode workflows": [
       "notion code mode workflows"
@@ -80573,9 +80356,6 @@
     "notion formulas 2 0": [
       "notion formulas 2.0"
     ],
-    "notion import": [
-      "notion import"
-    ],
     "notion install script": [
       "notion install script"
     ],
@@ -80614,9 +80394,6 @@
     ],
     "notion migration inventory": [
       "notion migration inventory"
-    ],
-    "notion migration playbook": [
-      "notion migration playbook"
     ],
     "notion move page": [
       "notion_move-page"
@@ -81048,23 +80825,11 @@
     "observation threshold guard runtime": [
       "observation-threshold guard runtime"
     ],
-    "obsidian": [
-      "obsidian"
-    ],
     "obsidian and webflow are examples": [
       "obsidian and webflow are examples"
     ],
-    "obsidian api key unset": [
-      "obsidian api key unset"
-    ],
     "obsidian app must be running": [
       "obsidian app must be running"
-    ],
-    "obsidian appearance": [
-      "obsidian appearance"
-    ],
-    "obsidian appearance json": [
-      "obsidian appearance json"
     ],
     "obsidian banners and folder docs": [
       "obsidian banners and folder docs"
@@ -81074,9 +80839,6 @@
     ],
     "obsidian banners folder docs tasks": [
       "obsidian banners folder docs tasks"
-    ],
-    "obsidian brat path traversal": [
-      "obsidian brat path traversal"
     ],
     "obsidian changelog verification": [
       "obsidian changelog verification"
@@ -81090,17 +80852,8 @@
     "obsidian checklist drafting plan": [
       "obsidian checklist drafting plan"
     ],
-    "obsidian cli": [
-      "obsidian cli"
-    ],
     "obsidian cli doctor probe": [
       "obsidian cli doctor probe"
-    ],
-    "obsidian cli error": [
-      "obsidian cli error"
-    ],
-    "obsidian cli exit 0": [
-      "obsidian cli exit 0"
     ],
     "obsidian cli exit 0 contract": [
       "obsidian cli exit 0 contract"
@@ -81111,17 +80864,11 @@
     "obsidian cli measurement": [
       "obsidian cli measurement"
     ],
-    "obsidian cli or mcp": [
-      "obsidian cli or mcp"
-    ],
     "obsidian cli preflight": [
       "obsidian cli preflight"
     ],
     "obsidian cli preflight implementation": [
       "obsidian cli preflight implementation"
-    ],
-    "obsidian cli unable to find": [
-      "obsidian cli unable to find"
     ],
     "obsidian cli verification tasks": [
       "obsidian cli verification tasks"
@@ -81129,32 +80876,11 @@
     "obsidian cli vs notesmd cli": [
       "obsidian cli vs notesmd-cli"
     ],
-    "obsidian command line interface": [
-      "obsidian command line interface"
-    ],
-    "obsidian command line interface settings": [
-      "Obsidian command line interface settings"
-    ],
-    "obsidian css snippet": [
-      "obsidian css snippet"
-    ],
-    "obsidian css variables": [
-      "obsidian css variables"
-    ],
-    "obsidian daily note": [
-      "obsidian daily note"
-    ],
     "obsidian dedicated plugin docs": [
       "obsidian dedicated plugin docs"
     ],
-    "obsidian default surface": [
-      "obsidian default surface"
-    ],
     "obsidian default surface result": [
       "obsidian default surface result"
-    ],
-    "obsidian delete note": [
-      "obsidian_delete_note"
     ],
     "obsidian detection branch design": [
       "obsidian detection branch design"
@@ -81168,20 +80894,8 @@
     "obsidian doc template conformance tasks": [
       "obsidian doc template conformance tasks"
     ],
-    "obsidian examples": [
-      "obsidian examples"
-    ],
-    "obsidian file layer workflow": [
-      "obsidian file-layer workflow"
-    ],
-    "obsidian get note": [
-      "obsidian_get_note"
-    ],
     "obsidian health routing": [
       "obsidian health routing"
-    ],
-    "obsidian import": [
-      "obsidian import"
     ],
     "obsidian kebab case rename": [
       "obsidian kebab case rename"
@@ -81192,45 +80906,8 @@
     "obsidian kebab rename tasks": [
       "obsidian kebab rename tasks"
     ],
-    "obsidian key value": [
-      "obsidian key=value"
-    ],
-    "obsidian manage tags": [
-      "obsidian_manage_tags"
-    ],
-    "obsidian manual": [
-      "obsidian manual"
-    ],
-    "obsidian mcp": [
-      "obsidian mcp"
-    ],
-    "obsidian mcp connection failed": [
-      "obsidian mcp connection failed"
-    ],
-    "obsidian mcp latency": [
-      "obsidian mcp latency"
-    ],
     "obsidian mcp measurement": [
       "obsidian mcp measurement"
-    ],
-    "obsidian mcp npx failed": [
-      "obsidian mcp npx failed"
-    ],
-    "obsidian mcp roundtrip": [
-      "obsidian mcp roundtrip"
-    ],
-    "obsidian mcp roundtrip overwrite": [
-      "obsidian mcp roundtrip overwrite"
-    ],
-    "obsidian mcp server": [
-      "obsidian mcp server"
-    ],
-    "obsidian mcp server install": [
-      "obsidian-mcp-server install"
-    ],
-    "obsidian mcp tools": [
-      "obsidian MCP tools",
-      "obsidian mcp tools"
     ],
     "obsidian measurement tasks": [
       "obsidian measurement tasks"
@@ -81241,26 +80918,11 @@
     "obsidian on demand checklists": [
       "obsidian on-demand checklists"
     ],
-    "obsidian plugin api": [
-      "obsidian plugin api"
-    ],
     "obsidian plugin baseline": [
       "obsidian plugin baseline"
     ],
     "obsidian plugin code conventions": [
       "obsidian plugin code conventions"
-    ],
-    "obsidian plugin coverage remediation": [
-      "obsidian plugin coverage remediation"
-    ],
-    "obsidian plugin development": [
-      "obsidian plugin development"
-    ],
-    "obsidian plugin expansion": [
-      "obsidian plugin expansion"
-    ],
-    "obsidian plugin file layer operations": [
-      "Obsidian plugin file-layer operations"
     ],
     "obsidian plugin flattened specs": [
       "obsidian plugin flattened specs"
@@ -81268,26 +80930,8 @@
     "obsidian plugin gate baselines": [
       "obsidian plugin gate baselines"
     ],
-    "obsidian plugin main js": [
-      "obsidian plugin main.js"
-    ],
-    "obsidian plugin manifest": [
-      "obsidian plugin manifest"
-    ],
     "obsidian plugin quality checklists": [
       "obsidian plugin quality checklists"
-    ],
-    "obsidian plugins list": [
-      "obsidian plugins list"
-    ],
-    "obsidian pre 1 0 renumber": [
-      "obsidian pre-1.0 renumber"
-    ],
-    "obsidian profile routing": [
-      "obsidian profile routing"
-    ],
-    "obsidian readme conformance": [
-      "obsidian readme conformance"
     ],
     "obsidian references authored": [
       "obsidian references authored"
@@ -81295,17 +80939,8 @@
     "obsidian resource map cleanup": [
       "obsidian resource map cleanup"
     ],
-    "obsidian rest api": [
-      "obsidian rest api"
-    ],
     "obsidian routing recall playbook": [
       "obsidian routing recall playbook"
-    ],
-    "obsidian sample plugin": [
-      "obsidian sample plugin"
-    ],
-    "obsidian sample theme": [
-      "obsidian sample theme"
     ],
     "obsidian scanners and gates": [
       "obsidian scanners and gates"
@@ -81319,15 +80954,8 @@
     "obsidian scanners task breakdown": [
       "obsidian scanners task breakdown"
     ],
-    "obsidian search notes": [
-      "obsidian search notes",
-      "obsidian_search_notes"
-    ],
     "obsidian skill readme authored": [
       "obsidian skill readme authored"
-    ],
-    "obsidian snippets folder": [
-      "obsidian snippets folder"
     ],
     "obsidian surface comparison": [
       "obsidian surface comparison"
@@ -81410,39 +81038,6 @@
     "obsidian surface subfolder authoring": [
       "obsidian surface subfolder authoring"
     ],
-    "obsidian theme": [
-      "obsidian theme"
-    ],
-    "obsidian theme css": [
-      "obsidian theme.css"
-    ],
-    "obsidian theme dark light": [
-      "obsidian theme dark light"
-    ],
-    "obsidian theme development": [
-      "obsidian theme development"
-    ],
-    "obsidian theme manifest": [
-      "obsidian theme manifest"
-    ],
-    "obsidian theme system": [
-      "obsidian theme system"
-    ],
-    "obsidian uri action": [
-      "obsidian:// URI action"
-    ],
-    "obsidian vault": [
-      "obsidian vault"
-    ],
-    "obsidian vault cli": [
-      "obsidian vault cli"
-    ],
-    "obsidian version scheme reset": [
-      "obsidian version scheme reset"
-    ],
-    "obsidian write note": [
-      "obsidian_write_note"
-    ],
     "obsolete commands removed": [
       "obsolete commands removed"
     ],
@@ -81521,12 +81116,6 @@
     "offer the right deep loop command and flags": [
       "offer the right deep loop command and flags"
     ],
-    "official cli agent usage": [
-      "official cli agent usage"
-    ],
-    "official cli launch claim correction": [
-      "official cli launch claim correction"
-    ],
     "official clickup mcp install": [
       "official clickup mcp install"
     ],
@@ -81539,9 +81128,6 @@
     "official obsidian cli acceptance criteria": [
       "official obsidian cli acceptance criteria"
     ],
-    "official obsidian cli open note": [
-      "official obsidian CLI open note"
-    ],
     "official obsidian cli plan": [
       "official obsidian cli plan"
     ],
@@ -81550,9 +81136,6 @@
     ],
     "official obsidian cli tasks": [
       "official obsidian cli tasks"
-    ],
-    "official obsidian mcp install": [
-      "official obsidian mcp install"
     ],
     "offline": [
       "--offline"
@@ -82163,15 +81746,6 @@
     "opaque history handle": [
       "opaque history handle"
     ],
-    "open a note in the already running obsidian app": [
-      "open a note in the already-running Obsidian app"
-    ],
-    "open a note or vault in the app": [
-      "Open a note or vault in the app"
-    ],
-    "open an obsidian plugin action": [
-      "open an Obsidian plugin action"
-    ],
     "open ends": [
       "open ends"
     ],
@@ -82336,12 +81910,6 @@
     ],
     "open loop items": [
       "open loop items"
-    ],
-    "open the obsidian daily note headlessly": [
-      "open the Obsidian daily note headlessly"
-    ],
-    "open today s daily note": [
-      "Open today's daily note"
     ],
     "open today s notion note": [
       "open today's notion note"
@@ -82646,6 +82214,9 @@
     "opencode effort suffix": [
       "opencode effort suffix"
     ],
+    "opencode experimental idle": [
+      "opencode experimental idle"
+    ],
     "opencode full runtime dispatch": [
       "opencode full runtime dispatch"
     ],
@@ -82739,6 +82310,9 @@
     ],
     "opencode goal wall clock cap": [
       "opencode goal wall clock cap"
+    ],
+    "opencode handover parity phase parent spec": [
+      "opencode handover parity phase parent spec"
     ],
     "opencode head drops the command": [
       "opencode head drops the command"
@@ -82847,6 +82421,9 @@
     ],
     "opencode nested run waiver": [
       "opencode nested run waiver"
+    ],
+    "opencode nudge one request late": [
+      "opencode nudge one request late"
     ],
     "opencode openscale default": [
       "opencode openscale default"
@@ -83362,9 +82939,6 @@
     ],
     "operability review": [
       "operability review"
-    ],
-    "operate plugin data not ui": [
-      "operate plugin data not ui"
     ],
     "operator action tasks": [
       "operator action tasks"
@@ -83887,6 +83461,21 @@
     ],
     "order status flow": [
       "order status flow"
+    ],
+    "ordered keyword hyphen parity": [
+      "ordered keyword hyphen parity"
+    ],
+    "ordered keyword hyphen parity and stale compiled route": [
+      "ordered keyword hyphen parity and stale compiled route"
+    ],
+    "ordered keyword hyphen parity implementation summary": [
+      "ordered keyword hyphen parity implementation summary"
+    ],
+    "ordered keyword hyphen parity plan": [
+      "ordered keyword hyphen parity plan"
+    ],
+    "ordered keyword hyphen parity tasks": [
+      "ordered keyword hyphen parity tasks"
     ],
     "ordinary verb lexical anchor": [
       "ordinary verb lexical anchor"
@@ -85877,9 +85466,6 @@
     "parity test verification task": [
       "parity test verification task"
     ],
-    "parity verification": [
-      "parity verification"
-    ],
     "parked bot run": [
       "parked bot run"
     ],
@@ -86339,6 +85925,33 @@
     ],
     "peck verification discipline": [
       "peck verification discipline"
+    ],
+    "peekaboo code mode": [
+      "peekaboo code mode"
+    ],
+    "peekaboo code mode acceptance criteria": [
+      "peekaboo code mode acceptance criteria"
+    ],
+    "peekaboo code mode implementation summary": [
+      "peekaboo code mode implementation summary"
+    ],
+    "peekaboo code mode manual": [
+      "peekaboo code mode manual"
+    ],
+    "peekaboo code mode plan": [
+      "peekaboo code mode plan"
+    ],
+    "peekaboo code mode tasks": [
+      "peekaboo code mode tasks"
+    ],
+    "peekaboo doctor check": [
+      "peekaboo doctor check"
+    ],
+    "peekaboo scenario": [
+      "peekaboo scenario"
+    ],
+    "peekaboo warn": [
+      "peekaboo warn"
     ],
     "peer adapter benchmark": [
       "peer adapter benchmark"
@@ -87473,8 +87086,14 @@
     "phase 1 frontend surface mode": [
       "phase 1 frontend surface mode"
     ],
+    "phase 1 headless profile test": [
+      "phase 1 headless profile test"
+    ],
     "phase 1 honest checker": [
       "phase 1 honest checker"
+    ],
+    "phase 1 hook core flag": [
+      "phase 1 hook core flag"
     ],
     "phase 1 hook stdin deadlines": [
       "phase 1 hook stdin deadlines"
@@ -87559,6 +87178,9 @@
     ],
     "phase 1 runtime reads": [
       "phase 1 runtime reads"
+    ],
+    "phase 1 same request nudge": [
+      "phase 1 same request nudge"
     ],
     "phase 1 scaffold surface placement": [
       "phase 1 scaffold surface placement"
@@ -88763,6 +88385,9 @@
     "phase 2 exempt and rewrite guard": [
       "phase 2 exempt and rewrite guard"
     ],
+    "phase 2 flag registry and docs": [
+      "phase 2 flag registry and docs"
+    ],
     "phase 2 fresh clone onboarding": [
       "phase 2 fresh clone onboarding"
     ],
@@ -88787,6 +88412,9 @@
     "phase 2 hooks readme voice": [
       "phase 2 hooks readme voice"
     ],
+    "phase 2 hub and mode rules": [
+      "phase 2 hub and mode rules"
+    ],
     "phase 2 hub and track rename": [
       "phase 2 hub and track rename"
     ],
@@ -88798,6 +88426,9 @@
     ],
     "phase 2 hub two mode wiring": [
       "phase 2 hub two mode wiring"
+    ],
+    "phase 2 idle continuation": [
+      "phase 2 idle continuation"
     ],
     "phase 2 install guide router": [
       "phase 2 install guide router"
@@ -89381,6 +89012,9 @@
     "phase 3 agent mirror checker relocation": [
       "phase 3 agent mirror checker relocation"
     ],
+    "phase 3 agents md wording": [
+      "phase 3 agents md wording"
+    ],
     "phase 3 alignment fixes": [
       "phase 3 alignment fixes"
     ],
@@ -89599,6 +89233,9 @@
     ],
     "phase 3 packets folders and docs tasks": [
       "phase 3 packets folders and docs tasks"
+    ],
+    "phase 3 peekaboo code mode": [
+      "phase 3 peekaboo code mode"
     ],
     "phase 3 plain chat command reach": [
       "phase 3 plain chat command reach"
@@ -89885,6 +89522,9 @@
     "phase 4 command meaning matching": [
       "phase 4 command meaning matching"
     ],
+    "phase 4 command wording": [
+      "phase 4 command wording"
+    ],
     "phase 4 commands and runtime mirrors": [
       "phase 4 commands and runtime mirrors"
     ],
@@ -90037,6 +89677,9 @@
     ],
     "phase 4 private local skills": [
       "phase 4 private local skills"
+    ],
+    "phase 4 publish and repin": [
+      "phase 4 publish and repin"
     ],
     "phase 4 push gate git timeout": [
       "phase 4 push gate git timeout"
@@ -90193,6 +89836,9 @@
     ],
     "phase 5 advisor negation and routing": [
       "phase 5 advisor negation and routing"
+    ],
+    "phase 5 alignment fixes": [
+      "phase 5 alignment fixes"
     ],
     "phase 5 alignment report fixes": [
       "phase 5 alignment report fixes"
@@ -90409,6 +90055,9 @@
     ],
     "phase 5 runtime plugin readmes": [
       "phase 5 runtime plugin readmes"
+    ],
+    "phase 5 runtime tests": [
+      "phase 5 runtime tests"
     ],
     "phase 5 seatbelt nesting spike": [
       "phase 5 seatbelt nesting spike"
@@ -90743,6 +90392,9 @@
     "phase 6 runtime libraries and tests": [
       "phase 6 runtime libraries and tests"
     ],
+    "phase 6 sandbox and barter rollout": [
+      "phase 6 sandbox and barter rollout"
+    ],
     "phase 6 save search handoff contracts": [
       "phase 6 save search handoff contracts"
     ],
@@ -90862,6 +90514,9 @@
     ],
     "phase 7 agents md link target": [
       "phase 7 agents md link target"
+    ],
+    "phase 7 alignment fixes": [
+      "phase 7 alignment fixes"
     ],
     "phase 7 barter review fixes": [
       "phase 7 barter review fixes"
@@ -92458,6 +92113,12 @@
     "pi dispatch directive tasks": [
       "pi dispatch directive tasks"
     ],
+    "pi dispatch gate": [
+      "pi dispatch gate"
+    ],
+    "pi dispatch gate natural names": [
+      "pi dispatch gate natural names"
+    ],
     "pi dispatch hardening plan": [
       "Pi dispatch hardening plan"
     ],
@@ -92806,6 +92467,9 @@
     ],
     "pi opencode go deepseek route": [
       "pi opencode-go deepseek route"
+    ],
+    "pi opencode go default": [
+      "pi opencode-go default"
     ],
     "pi opencode history lookup": [
       "pi opencode history lookup"
@@ -94093,15 +93757,6 @@
     "plugin bridges relocation": [
       "plugin_bridges relocation"
     ],
-    "plugin catalog conformance": [
-      "plugin catalog conformance"
-    ],
-    "plugin data map": [
-      "plugin data map"
-    ],
-    "plugin data over ui": [
-      "plugin data over ui"
-    ],
     "plugin doc removal acceptance criteria": [
       "plugin doc removal acceptance criteria"
     ],
@@ -94114,9 +93769,6 @@
     "plugin doc removal tasks": [
       "plugin doc removal tasks"
     ],
-    "plugin documentation removal": [
-      "plugin documentation removal"
-    ],
     "plugin extension readme": [
       "plugin extension readme"
     ],
@@ -94125,9 +93777,6 @@
     ],
     "plugin hook standards alignment": [
       "plugin hook standards alignment"
-    ],
-    "plugin inventory": [
-      "plugin inventory"
     ],
     "plugin inventory guards": [
       "plugin inventory guards"
@@ -94156,9 +93805,6 @@
     "plugin kill switch coverage tasks": [
       "plugin kill switch coverage tasks"
     ],
-    "plugin knowledge deepening": [
-      "Plugin Knowledge Deepening"
-    ],
     "plugin loader doc drift": [
       "plugin loader doc drift"
     ],
@@ -94171,9 +93817,6 @@
     "plugin mirror link": [
       "plugin mirror link"
     ],
-    "plugin operation logic": [
-      "plugin operation logic"
-    ],
     "plugin playbook snippet default server": [
       "plugin playbook snippet default server"
     ],
@@ -94182,12 +93825,6 @@
     ],
     "plugin rename map": [
       "plugin rename map"
-    ],
-    "plugin roster": [
-      "plugin roster"
-    ],
-    "plugin roster makemd beancount": [
-      "plugin roster makemd beancount"
     ],
     "plugin scanner ast": [
       "plugin scanner ast"
@@ -94290,9 +93927,6 @@
     ],
     "plugins purity dual export tasks": [
       "plugins purity dual export tasks"
-    ],
-    "plugins we support": [
-      "plugins we support"
     ],
     "point chat sessions at authoring card": [
       "point chat sessions at authoring card"
@@ -96871,6 +96505,21 @@
     "publication quality gate": [
       "publication quality gate"
     ],
+    "publish and repin": [
+      "publish and repin"
+    ],
+    "publish and repin acceptance criteria": [
+      "publish and repin acceptance criteria"
+    ],
+    "publish and repin implementation summary": [
+      "publish and repin implementation summary"
+    ],
+    "publish and repin plan": [
+      "publish and repin plan"
+    ],
+    "publish and repin tasks": [
+      "publish and repin tasks"
+    ],
     "publish manifest provenance": [
       "publish manifest provenance"
     ],
@@ -98233,9 +97882,6 @@
     "reactive eof idle kill mitigation": [
       "reactive-EOF idle kill mitigation"
     ],
-    "read a note through obsidian mcp": [
-      "read a note through Obsidian MCP"
-    ],
     "read a notion data source s schema": [
       "read a Notion data source's schema"
     ],
@@ -98305,6 +97951,9 @@
     "read only figma inspect": [
       "read-only figma inspect"
     ],
+    "read only gate phrase match": [
+      "read-only gate phrase match"
+    ],
     "read only goal corpus scan": [
       "read-only goal corpus scan"
     ],
@@ -98328,9 +97977,6 @@
     ],
     "read only surface packet adr": [
       "read-only surface packet adr"
-    ],
-    "read or modify frontmatter": [
-      "Read or modify frontmatter"
     ],
     "read path closure criteria": [
       "read path closure criteria"
@@ -100689,9 +100335,6 @@
     "regeneration identical criterion": [
       "regeneration identical criterion"
     ],
-    "register an obsidian vault": [
-      "register an Obsidian vault"
-    ],
     "register and contract": [
       "register and contract"
     ],
@@ -100743,9 +100386,6 @@
     "register sk create frontmatter": [
       "register sk-create-frontmatter"
     ],
-    "register the official cli": [
-      "Register the official CLI"
-    ],
     "registered aside manual": [
       "registered aside manual"
     ],
@@ -100787,9 +100427,6 @@
     ],
     "registration count pins tasks": [
       "registration count pins tasks"
-    ],
-    "registration drift fix": [
-      "registration drift fix"
     ],
     "registration schema unification": [
       "registration schema unification"
@@ -101094,9 +100731,6 @@
     ],
     "relation inference backfill tasks": [
       "relation inference backfill tasks"
-    ],
-    "relation recovery": [
-      "relation recovery"
     ],
     "relationship traversals": [
       "relationship traversals"
@@ -102410,9 +102044,6 @@
     "remaining cli worktree rule": [
       "remaining cli-* worktree rule"
     ],
-    "remaining cyanheads tools": [
-      "Remaining cyanheads tools"
-    ],
     "remaining deferred p2 adr": [
       "remaining deferred p2 ADR"
     ],
@@ -102682,15 +102313,6 @@
     ],
     "removal usage evidence check": [
       "removal usage evidence check"
-    ],
-    "remove a live obsidian note": [
-      "remove a live Obsidian note"
-    ],
-    "remove a vault": [
-      "Remove a vault"
-    ],
-    "remove a vault note": [
-      "remove a vault note"
     ],
     "remove agent improvement mode": [
       "remove agent-improvement mode"
@@ -103054,9 +102676,6 @@
     ],
     "rename a chat": [
       "rename a chat"
-    ],
-    "rename a vault note": [
-      "rename a vault note"
     ],
     "rename commit closure gate": [
       "rename commit closure gate"
@@ -105979,6 +105598,21 @@
     "retire memory learn": [
       "retire memory:learn"
     ],
+    "retire obsidian and webflow manuals": [
+      "retire obsidian and webflow manuals"
+    ],
+    "retire obsidian and webflow manuals acceptance criteria": [
+      "retire obsidian and webflow manuals acceptance criteria"
+    ],
+    "retire obsidian and webflow manuals implementation summary": [
+      "retire obsidian and webflow manuals implementation summary"
+    ],
+    "retire obsidian and webflow manuals plan": [
+      "retire obsidian and webflow manuals plan"
+    ],
+    "retire obsidian and webflow manuals tasks": [
+      "retire obsidian and webflow manuals tasks"
+    ],
     "retire opencode2 name": [
       "retire opencode2 name"
     ],
@@ -106027,6 +105661,9 @@
     "retire sweep": [
       "retire sweep"
     ],
+    "retire the mcp obsidian mode and remove": [
+      "retire the mcp obsidian mode and remove"
+    ],
     "retire the repo rules router": [
       "retire the repo rules router"
     ],
@@ -106074,6 +105711,9 @@
     ],
     "retired magicpath and vision": [
       "retired magicpath and vision"
+    ],
+    "retired model ids": [
+      "retired model ids"
     ],
     "retired prefix criterion restated": [
       "retired prefix criterion restated"
@@ -108281,9 +107921,6 @@
     ],
     "rollout verification tasks": [
       "rollout verification tasks"
-    ],
-    "rollup recovery": [
-      "rollup recovery"
     ],
     "root assumption defect class": [
       "root assumption defect class"
@@ -110914,6 +110551,21 @@
     "runtime test suites": [
       "runtime test suites"
     ],
+    "runtime tests": [
+      "runtime tests"
+    ],
+    "runtime tests acceptance criteria": [
+      "runtime tests acceptance criteria"
+    ],
+    "runtime tests implementation summary": [
+      "runtime tests implementation summary"
+    ],
+    "runtime tests plan": [
+      "runtime tests plan"
+    ],
+    "runtime tests tasks": [
+      "runtime tests tasks"
+    ],
     "runtime trio goal binding": [
       "runtime trio goal binding"
     ],
@@ -111220,6 +110872,24 @@
     "same path duplicate row": [
       "same-path duplicate row"
     ],
+    "same request nudge": [
+      "same request nudge"
+    ],
+    "same request nudge acceptance criteria": [
+      "same request nudge acceptance criteria"
+    ],
+    "same request nudge goal": [
+      "same request nudge goal"
+    ],
+    "same request nudge implementation summary": [
+      "same request nudge implementation summary"
+    ],
+    "same request nudge plan": [
+      "same request nudge plan"
+    ],
+    "same request nudge tasks": [
+      "same request nudge tasks"
+    ],
     "same user boundary": [
       "same-user boundary"
     ],
@@ -111228,6 +110898,21 @@
     ],
     "sample cli opencode model": [
       "sample cli-opencode model"
+    ],
+    "sandbox and barter rollout": [
+      "sandbox and barter rollout"
+    ],
+    "sandbox and barter rollout acceptance criteria": [
+      "sandbox and barter rollout acceptance criteria"
+    ],
+    "sandbox and barter rollout implementation summary": [
+      "sandbox and barter rollout implementation summary"
+    ],
+    "sandbox and barter rollout plan": [
+      "sandbox and barter rollout plan"
+    ],
+    "sandbox and barter rollout tasks": [
+      "sandbox and barter rollout tasks"
     ],
     "sandbox clean flag": [
       "sandbox clean flag"
@@ -112663,15 +112348,6 @@
     "search intelligence test tasks": [
       "search intelligence test tasks"
     ],
-    "search note content": [
-      "Search note content"
-    ],
-    "search note names": [
-      "Search note names"
-    ],
-    "search notes": [
-      "Search notes"
-    ],
     "search notion by title": [
       "search Notion by title"
     ],
@@ -112788,12 +112464,6 @@
     ],
     "search surface tasks": [
       "search surface tasks"
-    ],
-    "search the live obsidian vault": [
-      "search the live Obsidian vault"
-    ],
-    "search the vault body text": [
-      "search the vault body text"
     ],
     "search tools discovery": [
       "search tools discovery"
@@ -114167,9 +113837,6 @@
     "set string playbook update": [
       "set string playbook update"
     ],
-    "set the default vault": [
-      "Set the default vault"
-    ],
     "set the degree cap and gauge defaults": [
       "set the degree cap and gauge defaults"
     ],
@@ -115410,9 +115077,6 @@
     "show open tasks": [
       "show open tasks"
     ],
-    "show registered obsidian vaults": [
-      "show registered Obsidian vaults"
-    ],
     "show task": [
       "show task"
     ],
@@ -115750,11 +115414,21 @@
     "signal wire notes": [
       "signal wire notes"
     ],
+    "signed in headless browser": [
+      "signed in headless browser",
+      "signed-in headless browser"
+    ],
+    "signed in headless browser phase parent spec": [
+      "signed in headless browser phase parent spec"
+    ],
     "sigterm daemon": [
       "sigterm daemon"
     ],
     "sigterm shutdown": [
       "sigterm shutdown"
+    ],
+    "silence gate 3 outside commands": [
+      "silence gate 3 outside commands"
     ],
     "silent catch now logs": [
       "silent catch now logs"
@@ -116202,6 +115876,12 @@
     ],
     "sk code 3 12 11 0": [
       "sk-code 3.12.11.0"
+    ],
+    "sk code 3 12 12 0": [
+      "sk-code 3.12.12.0"
+    ],
+    "sk code 3 12 13 0": [
+      "sk-code 3.12.13.0"
     ],
     "sk code 3 12 2 0": [
       "sk-code 3.12.2.0"
@@ -117334,6 +117014,9 @@
     "sk code quality 1 13 21 0": [
       "sk-code-quality 1.13.21.0"
     ],
+    "sk code quality 1 13 22 0": [
+      "sk-code-quality 1.13.22.0"
+    ],
     "sk code quality 1 13 3 0": [
       "sk-code-quality 1.13.3.0"
     ],
@@ -117492,6 +117175,9 @@
     ],
     "sk code quality v1 13 21 0": [
       "sk-code-quality v1.13.21.0"
+    ],
+    "sk code quality v1 13 22 0": [
+      "sk-code-quality v1.13.22.0"
     ],
     "sk code quality v1 13 3 0": [
       "sk-code-quality v1.13.3.0"
@@ -118506,6 +118192,12 @@
     ],
     "sk code v3 12 11 0": [
       "sk-code v3.12.11.0"
+    ],
+    "sk code v3 12 12 0": [
+      "sk-code v3.12.12.0"
+    ],
+    "sk code v3 12 13 0": [
+      "sk-code v3.12.13.0"
     ],
     "sk code v3 12 2 0": [
       "sk-code v3.12.2.0"
@@ -122711,6 +122403,9 @@
     "sk prompt 4 0 6 0": [
       "sk-prompt 4.0.6.0"
     ],
+    "sk prompt 4 0 7 0": [
+      "sk-prompt 4.0.7.0"
+    ],
     "sk prompt architecture decision summary": [
       "sk-prompt architecture decision summary"
     ],
@@ -123053,6 +122748,9 @@
     "sk prompt v4 0 6 0": [
       "sk-prompt v4.0.6.0"
     ],
+    "sk prompt v4 0 7 0": [
+      "sk-prompt v4.0.7.0"
+    ],
     "sk skill command name": [
       "sk-skill command name"
     ],
@@ -123139,6 +122837,9 @@
     ],
     "skcode qualityconfig": [
       "skcode.qualityConfig"
+    ],
+    "skd 016": [
+      "skd-016"
     ],
     "skd036 019 implementation summary": [
       "skd036-019 implementation summary"
@@ -124790,9 +124491,6 @@
     ],
     "skill prose clarity": [
       "skill prose clarity"
-    ],
-    "skill purpose correction": [
-      "skill purpose correction"
     ],
     "skill readability refinement phase parent spec": [
       "skill readability refinement phase parent spec"
@@ -127309,6 +127007,12 @@
     ],
     "spec gate codex hook": [
       "spec gate codex hook"
+    ],
+    "spec gate command only docs": [
+      "spec gate command only docs"
+    ],
+    "spec gate core command only": [
+      "spec gate core command only"
     ],
     "spec gate core port": [
       "spec gate core port"
@@ -130558,6 +130262,9 @@
     "stdin late write coverage tasks": [
       "stdin late write coverage tasks"
     ],
+    "stdin redirect hook variable target": [
+      "stdin redirect hook variable target"
+    ],
     "stdio lifecycle plan": [
       "stdio lifecycle plan"
     ],
@@ -131466,12 +131173,6 @@
     "subject snapshot digest boundary": [
       "subject snapshot digest boundary"
     ],
-    "submit obsidian plugin": [
-      "submit obsidian plugin"
-    ],
-    "submit obsidian theme": [
-      "submit obsidian theme"
-    ],
     "subprocess env whitelist": [
       "subprocess env whitelist"
     ],
@@ -132199,6 +131900,12 @@
     "sweet search verdict criteria": [
       "sweet search verdict criteria"
     ],
+    "swift comment hygiene": [
+      "swift comment hygiene"
+    ],
+    "swift comment routing": [
+      "swift comment routing"
+    ],
     "swimlane architecture diagram": [
       "swimlane architecture diagram"
     ],
@@ -132581,6 +132288,12 @@
     "system cli orchestration 2 1 4 0": [
       "system-cli-orchestration 2.1.4.0"
     ],
+    "system cli orchestration 2 1 5 0": [
+      "system-cli-orchestration 2.1.5.0"
+    ],
+    "system cli orchestration 2 1 6 0": [
+      "system-cli-orchestration 2.1.6.0"
+    ],
     "system cli orchestration benchmark": [
       "system-cli-orchestration benchmark"
     ],
@@ -132751,6 +132464,12 @@
     ],
     "system cli orchestration v2 1 4 0": [
       "system-cli-orchestration v2.1.4.0"
+    ],
+    "system cli orchestration v2 1 5 0": [
+      "system-cli-orchestration v2.1.5.0"
+    ],
+    "system cli orchestration v2 1 6 0": [
+      "system-cli-orchestration v2.1.6.0"
     ],
     "system code graph adr 001": [
       "system-code-graph ADR-001"
@@ -133952,6 +133671,9 @@
     "system skilled advisor 2 1 4 0": [
       "system-skilled-advisor 2.1.4.0"
     ],
+    "system skilled advisor 2 1 5 0": [
+      "system-skilled-advisor 2.1.5.0"
+    ],
     "system skilled advisor cli trusted": [
       "SYSTEM_SKILLED_ADVISOR_CLI_TRUSTED"
     ],
@@ -133999,6 +133721,9 @@
     ],
     "system skilled advisor v2 1 4 0": [
       "system-skilled-advisor v2.1.4.0"
+    ],
+    "system skilled advisor v2 1 5 0": [
+      "system-skilled-advisor v2.1.5.0"
     ],
     "system skilled bots": [
       "system-skilled-bots"
@@ -134102,6 +133827,18 @@
     "system skilled doctor 2 0 1 0": [
       "system-skilled-doctor 2.0.1.0"
     ],
+    "system skilled doctor 2 0 2 0": [
+      "system-skilled-doctor 2.0.2.0"
+    ],
+    "system skilled doctor 2 0 3 0": [
+      "system-skilled-doctor 2.0.3.0"
+    ],
+    "system skilled doctor 2 0 4 0": [
+      "system-skilled-doctor 2.0.4.0"
+    ],
+    "system skilled doctor 2 0 5 0": [
+      "system-skilled-doctor 2.0.5.0"
+    ],
     "system skilled doctor benchmark": [
       "system-skilled-doctor benchmark"
     ],
@@ -134192,8 +133929,23 @@
     "system skilled doctor v2 0 1 0": [
       "system-skilled-doctor v2.0.1.0"
     ],
+    "system skilled doctor v2 0 2 0": [
+      "system-skilled-doctor v2.0.2.0"
+    ],
+    "system skilled doctor v2 0 3 0": [
+      "system-skilled-doctor v2.0.3.0"
+    ],
+    "system skilled doctor v2 0 4 0": [
+      "system-skilled-doctor v2.0.4.0"
+    ],
+    "system skilled doctor v2 0 5 0": [
+      "system-skilled-doctor v2.0.5.0"
+    ],
     "system spec gate": [
       "system-spec-gate"
+    ],
+    "system spec gate command only flag": [
+      "system spec gate command only flag"
     ],
     "system spec gate enforce": [
       "SYSTEM_SPEC_GATE_ENFORCE"
@@ -134635,6 +134387,9 @@
     ],
     "system spec kit 2 18 1 0": [
       "system-spec-kit 2.18.1.0"
+    ],
+    "system spec kit 2 19 0 0": [
+      "system-spec-kit 2.19.0.0"
     ],
     "system spec kit 2 6 1 0": [
       "system-spec-kit 2.6.1.0"
@@ -135325,6 +135080,9 @@
     ],
     "system spec kit v2 18 1 0": [
       "system-spec-kit v2.18.1.0"
+    ],
+    "system spec kit v2 19 0 0": [
+      "system-spec-kit v2.19.0.0"
     ],
     "system spec kit v2 2 0 0": [
       "system-spec-kit v2.2.0.0"
@@ -137346,17 +137104,8 @@
     "theme charts from style reference": [
       "theme charts from style reference"
     ],
-    "theme dark theme light": [
-      "theme-dark theme-light"
-    ],
     "theme diagram from design md": [
       "theme diagram from DESIGN.md"
-    ],
-    "theme file layer": [
-      "theme file layer"
-    ],
-    "theme package": [
-      "theme package"
     ],
     "themed delivery ships unmeasured contrast": [
       "themed delivery ships unmeasured contrast"
@@ -137528,6 +137277,9 @@
     ],
     "three way isolation finalize": [
       "three-way isolation finalize"
+    ],
+    "three word intent signal routing": [
+      "three-word intent signal routing"
     ],
     "three write boundary checks one": [
       "three write boundary checks one"
@@ -138945,9 +138697,6 @@
     "trigger turn placement cue tasks": [
       "trigger turn placement cue tasks"
     ],
-    "trigger uri actions": [
-      "Trigger URI actions"
-    ],
     "trigger vocabulary canary": [
       "trigger vocabulary canary"
     ],
@@ -140071,9 +139820,6 @@
     "unrecognized event format review": [
       "unrecognized event format review"
     ],
-    "unregister an obsidian vault": [
-      "unregister an Obsidian vault"
-    ],
     "unregistered mode 6a": [
       "unregistered mode 6a"
     ],
@@ -140271,9 +140017,6 @@
     ],
     "update a data source": [
       "Update a data source"
-    ],
-    "update a note through obsidian mcp": [
-      "update a note through Obsidian MCP"
     ],
     "update doc page": [
       "update doc page"
@@ -140533,6 +140276,9 @@
     "upstream rebase spike summary": [
       "upstream rebase spike summary"
     ],
+    "use claude code dispatch denied": [
+      "use claude code dispatch denied"
+    ],
     "use strict checklist": [
       "use strict checklist"
     ],
@@ -140619,9 +140365,6 @@
     ],
     "utcp manifest families": [
       "utcp manifest families"
-    ],
-    "utcp wiring already registered": [
-      "utcp wiring already registered"
     ],
     "utility tests added": [
       "utility tests added"
@@ -142007,9 +141750,6 @@
     "vault orphan rule": [
       "vault orphan rule"
     ],
-    "vault plugins": [
-      "vault plugins"
-    ],
     "vault run sequence": [
       "vault run sequence"
     ],
@@ -142739,9 +142479,6 @@
     "verify router sync existence filter": [
       "verify router sync existence filter"
     ],
-    "verify the remaining obsidian tools": [
-      "verify the remaining obsidian tools"
-    ],
     "verify then fix fan out": [
       "verify-then-fix fan-out"
     ],
@@ -143081,9 +142818,6 @@
     ],
     "vibe decision capture tasks": [
       "vibe decision capture tasks"
-    ],
-    "vibe deepseek flash 1214 alias": [
-      "vibe deepseek-flash-1214 alias"
     ],
     "vibe deepseek flash alias": [
       "vibe deepseek-flash alias"
@@ -143508,6 +143242,9 @@
     ],
     "vibe single executor loop tasks": [
       "vibe single executor loop tasks"
+    ],
+    "vibe single roster alias": [
+      "vibe single roster alias"
     ],
     "vibe sk code audit findings": [
       "vibe sk-code audit findings"
@@ -144549,9 +144286,6 @@
     "what only the operator can verify": [
       "what only the operator can verify"
     ],
-    "what plugins are installed": [
-      "what plugins are installed"
-    ],
     "what shipped": [
       "what shipped"
     ],
@@ -144663,9 +144397,6 @@
     "where does this content belong": [
       "where does this content belong"
     ],
-    "where plugins keep data": [
-      "where plugins keep data"
-    ],
     "where the chart palette came from": [
       "where the chart palette came from"
     ],
@@ -144738,9 +144469,6 @@
     "which obsidian plugin files are removed": [
       "which obsidian plugin files are removed"
     ],
-    "which obsidian surface": [
-      "which obsidian surface"
-    ],
     "which packet owns a hook feature": [
       "which packet owns a hook feature"
     ],
@@ -144749,9 +144477,6 @@
     ],
     "which playbook scenarios should be conversations": [
       "which playbook scenarios should be conversations"
-    ],
-    "which plugins do we use": [
-      "which plugins do we use"
     ],
     "which reference to load": [
       "which reference to load"
@@ -145752,9 +145477,6 @@
     ],
     "write a bot md": [
       "write a bot.md"
-    ],
-    "write a note": [
-      "Write a note"
     ],
     "write a readme": [
       "write a readme"

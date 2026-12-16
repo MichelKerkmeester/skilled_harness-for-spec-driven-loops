@@ -27,7 +27,6 @@
 .skilled/skills/mcp-tooling/mcp-figma/manual-testing-playbook
 .skilled/skills/mcp-tooling/mcp-mobbin/manual-testing-playbook
 .skilled/skills/mcp-tooling/mcp-notion/manual-testing-playbook
-.skilled/skills/mcp-tooling/mcp-obsidian/manual-testing-playbook
 .skilled/skills/mcp-tooling/mcp-refero/manual-testing-playbook
 .skilled/skills/sk-code/manual-testing-playbook
 .skilled/skills/sk-code/sk-code-skilled/manual-testing-playbook

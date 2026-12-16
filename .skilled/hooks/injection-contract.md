@@ -75,7 +75,7 @@ The governor and proof-over-appearance directives were retired because they repe
 | Claude Code | `PostToolUse` and `UserPromptSubmit`, via `hookSpecificOutput.additionalContext` | Once per reached threshold level in a session |
 | Codex | `PostToolUse` and `UserPromptSubmit`, via `hookSpecificOutput.additionalContext` | Once per reached threshold level in a session |
 | Pi | `message_end` decides, `turn_end` steers, `agent_end` delivers through `pi.sendMessage` | Once per reached threshold level in a session |
-| OpenCode | `experimental.chat.system.transform` pushes the pending nudge from message events | Once per reached threshold level in a session |
+| OpenCode | `experimental.chat.system.transform` pushes the pending nudge from message events and reads the newest stored step usage through `readLatestUsage`, and `experimental.session.idle` queues one continuation per unfollowed nudge | Once per reached threshold level in a session |
 | Vibe | `pre_agent` delivers the seed and nudge; `post_tool` nudges after the threshold | Once per reached threshold level in a session |
 
 The Codex nudge reads the latest transcript `token_count` record and emits the same `[SYS]` envelope as the Claude adapter. Arming and usage records do not inject content.

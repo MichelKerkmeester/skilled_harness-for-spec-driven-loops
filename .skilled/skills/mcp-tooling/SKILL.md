@@ -1,17 +1,17 @@
 ---
 name: mcp-tooling
-description: "Parent hub for six modes: three workflow modes and three read-only design transports routed by workflowMode."
+description: "Parent hub for five modes: two workflow modes and three read-only design transports routed by workflowMode."
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob, mcp__code_mode__call_tool_chain]
-version: 1.10.3.0
+version: 1.10.4.0
 metadata:
   family: mcp
 ---
 
-<!-- Keywords: mcp-tooling, mode-registry, hub-router, workflowMode, packetKind, transport-axis, mcp-click-up, clickup, cupt, task-management, mcp-obsidian, obsidian, obsidian-vault, notesmd-cli, obsidian-mcp, note-management, markdown-notes, mcp-notion, notion, notion-mcp, notion-api, mcp-refero, refero, design-reference, mcp-mobbin, mobbin, app-design-research, mcp-figma, figma-cli, figma-ds-cli, figma-desktop, mcp-code-mode, mcp-tooling smart routing, mcp tool bridge surface router, mcp tool leaf routing, mcp tool bridge resource map -->
+<!-- Keywords: mcp-tooling, mode-registry, hub-router, workflowMode, packetKind, transport-axis, mcp-click-up, clickup, cupt, task-management, mcp-notion, notion, notion-mcp, notion-api, mcp-refero, refero, design-reference, mcp-mobbin, mobbin, app-design-research, mcp-figma, figma-cli, figma-ds-cli, figma-desktop, mcp-code-mode, mcp-tooling smart routing, mcp tool bridge surface router, mcp tool leaf routing, mcp tool bridge resource map -->
 
 # MCP Tooling Hub (mcp-tooling)
 
-One skill has six modes: three workflow bridges and three read-only design transports. They share one `family: mcp` identity.
+One skill has five modes: two workflow bridges and three read-only design transports. They share one `family: mcp` identity.
 `mcp-tooling` is the public advisor-routable home for every MCP tool bridge in this repository. Before routing, the hub reads `hub-router.json` to resolve a `workflowMode`, then delegates through `mode-registry.json`.
 The hub holds no per-mode logic. Each mode keeps its contract in its packet.
 
@@ -23,12 +23,11 @@ The hub holds no per-mode logic. Each mode keeps its contract in its packet.
 
 ## 1. WHEN TO USE
 
-Use this hub for any request that names one of its six tool-bridge surfaces. The hub classifies the request, resolves a mode key, and loads the matching nested packet.
+Use this hub for any request that names one of its five tool-bridge surfaces. The hub classifies the request, resolves a mode key, and loads the matching nested packet.
 
 | Mode | Kind | Use it for | Packet |
 |------|------|-----------|--------|
 | **mcp-click-up** | workflow | ClickUp task management through `cupt` and the official MCP | `mcp-tooling/mcp-click-up/` |
-| **mcp-obsidian** | workflow | Obsidian vault, markdown-note, and Iconic rulebook operations | `mcp-tooling/mcp-obsidian/` |
 | **mcp-notion** | workflow | Notion workspace operations through Code Mode and direct API gap fills | `mcp-tooling/mcp-notion/` |
 | **mcp-figma** _(transport)_ | transport | Figma Desktop reads and explicit-path exports | `mcp-tooling/mcp-figma/` |
 | **mcp-refero** _(transport)_ | transport | Real-app web UI reference search through Refero MCP | `mcp-tooling/mcp-refero/` |
@@ -91,7 +90,6 @@ mcp-tooling/
   leaf-manifest.json
   ROUTER.md
   mcp-click-up/
-  mcp-obsidian/
   mcp-notion/
   mcp-figma/
   mcp-refero/

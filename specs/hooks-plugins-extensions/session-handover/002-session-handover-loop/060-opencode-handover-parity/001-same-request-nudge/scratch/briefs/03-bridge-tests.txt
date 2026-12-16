@@ -1,0 +1,128 @@
+TASK: make two literal edits in, then append three tests to the END of, ONE file: .opencode/plugins/tests/v2-bridge.test.cjs
+Do not read any other file. Do not change any line other than the two edits below.
+
+Why: the bridge now adds a readLatestUsage function to the system transform input, so two
+existing tests that compare the whole input object must take that function out first.
+
+EDIT A. Find this exact text:
+
+  assert.deepEqual(systemPair, {
+    input: { sessionID: 'session_1' },
+    initialSystem: [],
+  });
+
+Replace it with:
+
+  const { readLatestUsage: systemRead, ...systemInput } = systemPair.input;
+  assert.equal(typeof systemRead, 'function');
+  assert.deepEqual({ input: systemInput, initialSystem: systemPair.initialSystem }, {
+    input: { sessionID: 'session_1' },
+    initialSystem: [],
+  });
+
+EDIT B. Find this exact text:
+
+  assert.deepEqual(receivedInput, { sessionID: 'session_1', model });
+
+Replace it with:
+
+  const { readLatestUsage, ...modelInput } = receivedInput;
+  assert.equal(typeof readLatestUsage, 'function');
+  assert.deepEqual(modelInput, { sessionID: 'session_1', model });
+
+THEN append the text below exactly, after the last line of the file, with one blank line before it.
+
+TEXT TO APPEND:
+
+function storedUsageContext(messagesOrError) {
+  const { context, sessionHooks } = createV2Context();
+  const contextCalls = [];
+  context.session.context = async (input) => {
+    contextCalls.push(input);
+    if (messagesOrError instanceof Error) throw messagesOrError;
+    return messagesOrError;
+  };
+  return { context, sessionHooks, contextCalls };
+}
+
+test('readLatestUsage gives the newest stored step usage after the last completed compaction', async () => {
+  const { definePlugin } = await import('../lib/v2-bridge.js');
+  const { context, sessionHooks, contextCalls } = storedUsageContext([
+    { id: 'msg_old', type: 'assistant', tokens: { input: 50, output: 1, reasoning: 0, cache: { read: 5, write: 0 } } },
+    { id: 'msg_compact', type: 'compaction', status: 'completed', reason: 'auto', summary: 'summary' },
+    { id: 'msg_new', type: 'assistant', tokens: { input: 70, output: 2, reasoning: 3, cache: { read: 4, write: 1 } } },
+    { id: 'msg_open', type: 'assistant', content: [] },
+    { id: 'msg_user', type: 'user', text: 'next' },
+  ]);
+  const reads = [];
+  const plugin = definePlugin('latest-usage-test', async () => ({
+    'experimental.chat.system.transform': async (input) => {
+      reads.push(await input.readLatestUsage());
+    },
+  }));
+  const cleanup = await plugin.setup(context);
+
+  try {
+    await sessionHooks.get('context')({ sessionID: 'ses_u', system: [] });
+    assert.deepEqual(reads, [{
+      messageId: 'msg_new',
+      tokens: { input: 70, output: 2, reasoning: 3, cache: { read: 4, write: 1 } },
+    }]);
+    assert.deepEqual(contextCalls, [{ sessionID: 'ses_u' }]);
+  } finally {
+    await cleanup();
+  }
+});
+
+test('readLatestUsage gives null when only a completed compaction follows the last usage, and never reads uncalled', async () => {
+  const { definePlugin } = await import('../lib/v2-bridge.js');
+  const { context, sessionHooks, contextCalls } = storedUsageContext([
+    { id: 'msg_old', type: 'assistant', tokens: { input: 50 } },
+    { id: 'msg_compact', type: 'compaction', status: 'completed', reason: 'auto', summary: 'summary' },
+    { id: 'msg_user', type: 'user', text: 'next' },
+  ]);
+  const reads = [];
+  let callRead = true;
+  const plugin = definePlugin('latest-usage-compaction-test', async () => ({
+    'experimental.chat.system.transform': async (input) => {
+      if (callRead) reads.push(await input.readLatestUsage());
+    },
+  }));
+  const cleanup = await plugin.setup(context);
+
+  try {
+    await sessionHooks.get('context')({ sessionID: 'ses_c', system: [] });
+    assert.deepEqual(reads, [null]);
+    callRead = false;
+    await sessionHooks.get('context')({ sessionID: 'ses_c', system: [] });
+    assert.equal(contextCalls.length, 1);
+  } finally {
+    await cleanup();
+  }
+});
+
+test('a failing stored-message read gives null and the transform output still reaches the request', async () => {
+  const { definePlugin } = await import('../lib/v2-bridge.js');
+  const { context, sessionHooks } = storedUsageContext(new Error('context unavailable'));
+  const reads = [];
+  const plugin = definePlugin('latest-usage-failure-test', async () => ({
+    'experimental.chat.system.transform': async (input, output) => {
+      reads.push(await input.readLatestUsage());
+      output.system.push('still delivered');
+    },
+  }));
+  const cleanup = await plugin.setup(context);
+  const event = { sessionID: 'ses_f', system: [] };
+
+  try {
+    await sessionHooks.get('context')(event);
+    assert.deepEqual(reads, [null]);
+    assert.deepEqual(event.system, [{ type: 'text', text: 'still delivered' }]);
+  } finally {
+    await cleanup();
+  }
+});
+
+VERIFY: run this from the repository root and report its last lines and exit status:
+  node --test .opencode/plugins/tests/v2-bridge.test.cjs 2>&1 | tail -8
+Expected: "pass 56" and "fail 0". If a new test fails, report its error text verbatim and do NOT edit .opencode/plugins/lib/v2-bridge.js.

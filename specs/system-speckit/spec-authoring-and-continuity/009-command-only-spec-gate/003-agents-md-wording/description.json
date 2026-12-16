@@ -1,0 +1,19 @@
+{
+  "specFolder": "system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/003-agents-md-wording",
+  "description": "Phase 3: agents-md-wording",
+  "keywords": [
+    "phase",
+    "agents-md-wording"
+  ],
+  "lastUpdated": "2026-12-16T07:57:45.911Z",
+  "specId": "003",
+  "folderSlug": "agents-md-wording",
+  "parentChain": [
+    "system-speckit",
+    "spec-authoring-and-continuity",
+    "009-command-only-spec-gate"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

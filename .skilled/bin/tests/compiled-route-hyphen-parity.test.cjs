@@ -109,3 +109,10 @@ test('a hyphenated keyword routes the same however the prompt spells its hyphens
     }
   }
 });
+
+// The bots hub's ordered keywords keep a kebab-case bot name as one word, so
+// hyphen parity there has its own matcher. It must still match whole words.
+test('an ordered keyword spans a hyphen only across whole words', () => {
+  assert.equal(resolveRoute('system-skilled-bots', 'answer the needs you item').action, 'route');
+  assert.equal(resolveRoute('system-skilled-bots', 'run the release-bot please').action, 'defer');
+});

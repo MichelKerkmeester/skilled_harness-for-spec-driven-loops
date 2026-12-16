@@ -8,7 +8,7 @@ trigger_phrases:
   - "spec gate enforce"
   - "gate-3 question"
   - "SYSTEM_SPEC_GATE_ENFORCE"
-version: 1.0.3.0
+version: 1.0.4.0
 id: plugins-and-hooks-spec-mutation-gate-enforce
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -54,21 +54,21 @@ a user asks the agent to "fix the login bug" (or any other file-mutation-shaped 
 
 ### Commands
 
-1. Run the OpenCode plugin adapter's unit-test suite. Neutralize the two vars the operator may export ambiently (`AI_SESSION_CHILD` and `SYSTEM_SPEC_GATE_ENFORCE`) with `env -u` so the suite is hermetic -- an inherited `AI_SESSION_CHILD=1` would force the complete child no-op and suppress interactive deny assertions:
+1. Run the OpenCode plugin adapter's unit-test suite. Neutralize the three vars the operator may export ambiently (`AI_SESSION_CHILD`, `SYSTEM_SPEC_GATE_ENFORCE` and `SYSTEM_SPEC_GATE_COMMAND_ONLY`) with `env -u` so the suite is hermetic -- an inherited `AI_SESSION_CHILD=1` would force the complete child no-op and suppress interactive deny assertions:
 
 ```bash
-env -u AI_SESSION_CHILD -u SYSTEM_SPEC_GATE_ENFORCE node .opencode/plugins/tests/system-spec-gate.test.cjs
+env -u AI_SESSION_CHILD -u SYSTEM_SPEC_GATE_ENFORCE -u SYSTEM_SPEC_GATE_COMMAND_ONLY node .opencode/plugins/tests/system-spec-gate.test.cjs
 ```
 
-Expected: `tests 13`, `pass 13`, `fail 0` (Node prints them with an `ℹ` prefix).
+Expected: `tests 17`, `pass 17`, `fail 0` (Node prints them with an `ℹ` prefix).
 
 2. Run the shared spec-gate-core unit-test suite (uses `node:test` module mocks). Neutralize the same ambient gate vars as step 1 (plus the kill-switch) so the run is hermetic in a child-dispatched shell:
 
 ```bash
-env -u AI_SESSION_CHILD -u SYSTEM_SPEC_GATE_ENFORCE -u SYSTEM_SPEC_GATE_DISABLED node --experimental-test-module-mocks --test .skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs
+env -u AI_SESSION_CHILD -u SYSTEM_SPEC_GATE_ENFORCE -u SYSTEM_SPEC_GATE_DISABLED -u SYSTEM_SPEC_GATE_COMMAND_ONLY node --experimental-test-module-mocks --test .skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs
 ```
 
-Expected: `tests 147`, `pass 147`, `skipped 0`, `fail 0` (Node prints them with an `ℹ` prefix). The three tests that self-skip without `--experimental-test-module-mocks` are why the flag is required for this count.
+Expected: `tests 187`, `pass 187`, `skipped 0`, `fail 0` (Node prints them with an `ℹ` prefix). The three tests that self-skip without `--experimental-test-module-mocks` are why the flag is required for this count.
 
 3. Build a disposable fixture project. Any location works, `/tmp` included, because the core exempts only paths outside the project, never the project's own location. `mktemp -d` with no path argument resolves to `$TMPDIR`, e.g. `/var/folders/.../T/...` on macOS:
 
@@ -83,7 +83,7 @@ echo '# demo' > "$TMPDIR_A/.opencode/specs/999-demo/spec.md"
 
 ```bash
 printf '%s' '{"prompt":"fix the login bug","session_id":"hook-demo-a","cwd":"'"$TMPDIR_A"'"}' \
-  | SYSTEM_SPEC_GATE_ENFORCE=0 node .skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-classify.mjs
+  | env -u SYSTEM_SPEC_GATE_COMMAND_ONLY SYSTEM_SPEC_GATE_ENFORCE=0 node .skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-classify.mjs
 ```
 
 Expected: exit 0, empty stdout — classify only opens the gate; the question itself arrives on the first write in step 5.
@@ -92,7 +92,7 @@ Expected: exit 0, empty stdout — classify only opens the gate; the question it
 
 ```bash
 printf '%s' '{"tool_name":"Write","tool_input":{"file_path":"src/login.ts"},"session_id":"hook-demo-a","cwd":"'"$TMPDIR_A"'"}' \
-  | SYSTEM_SPEC_GATE_ENFORCE=0 node .skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-enforce.mjs
+  | env -u SYSTEM_SPEC_GATE_COMMAND_ONLY SYSTEM_SPEC_GATE_ENFORCE=0 node .skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-enforce.mjs
 ```
 
 Expected: first run -- exit 0, `additionalContext` present and containing `SPEC FOLDER QUESTION` (the mutation notice), `permissionDecision` absent. Second run -- exit 0, empty stdout (`SYSTEM_SPEC_GATE_3_DELIVERY_SUPPRESSION=0` would restore the notice).
@@ -101,7 +101,7 @@ Expected: first run -- exit 0, `additionalContext` present and containing `SPEC 
 
 ```bash
 printf '%s' '{"tool_name":"Write","tool_input":{"file_path":"src/login.ts"},"session_id":"hook-demo-a","cwd":"'"$TMPDIR_A"'"}' \
-  | env -u AI_SESSION_CHILD SYSTEM_SPEC_GATE_ENFORCE=1 node .skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-enforce.mjs
+  | env -u AI_SESSION_CHILD -u SYSTEM_SPEC_GATE_COMMAND_ONLY SYSTEM_SPEC_GATE_ENFORCE=1 node .skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-enforce.mjs
 ```
 
 Expected: exit 0, `permissionDecision:"deny"` with a reason starting `DENIED: this Write/Edit needs a bound spec folder first`. The Write carries no `content`, so the core cannot size it and it is never a trivial skip.
@@ -110,7 +110,7 @@ Expected: exit 0, `permissionDecision:"deny"` with a reason starting `DENIED: th
 
 ```bash
 printf '%s' '{"tool_name":"Edit","tool_input":{"file_path":"src/login.ts","old_string":"// placeholder","new_string":"// login"},"session_id":"hook-demo-a","cwd":"'"$TMPDIR_A"'"}' \
-  | env -u AI_SESSION_CHILD SYSTEM_SPEC_GATE_ENFORCE=1 node .skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-enforce.mjs
+  | env -u AI_SESSION_CHILD -u SYSTEM_SPEC_GATE_COMMAND_ONLY SYSTEM_SPEC_GATE_ENFORCE=1 node .skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-enforce.mjs
 tail -1 "$TMPDIR_A/.skilled/skills/.state/spec-gate/spec-gate-warnings.log"
 ```
 
@@ -120,7 +120,7 @@ Expected: exit 0, empty stdout (allow), and a last log line ending `| edit | src
 
 ```bash
 printf '%s' '{"tool_name":"Write","tool_input":{"file_path":"src/login.ts"},"session_id":"hook-demo-a","cwd":"'"$TMPDIR_A"'"}' \
-  | SYSTEM_SPEC_GATE_ENFORCE=1 AI_SESSION_CHILD=1 node .skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-enforce.mjs
+  | env -u SYSTEM_SPEC_GATE_COMMAND_ONLY SYSTEM_SPEC_GATE_ENFORCE=1 AI_SESSION_CHILD=1 node .skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-enforce.mjs
 ```
 
 Expected: exit 0, empty stdout, and no new `spec-gate-warnings.log` entry.
@@ -129,7 +129,7 @@ Expected: exit 0, empty stdout, and no new `spec-gate-warnings.log` entry.
 
 ```bash
 printf '%s' '{"tool_name":"Write","tool_input":{"file_path":".opencode/specs/999-demo/spec.md"},"session_id":"hook-demo-a","cwd":"'"$TMPDIR_A"'"}' \
-  | SYSTEM_SPEC_GATE_ENFORCE=1 node .skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-enforce.mjs
+  | env -u SYSTEM_SPEC_GATE_COMMAND_ONLY SYSTEM_SPEC_GATE_ENFORCE=1 node .skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-enforce.mjs
 ```
 
 Expected: exit 0, empty stdout (allow, no advisory, no deny).
@@ -138,7 +138,7 @@ Expected: exit 0, empty stdout (allow, no advisory, no deny).
 
 ```bash
 printf '%s' '{"tool_name":"Write","tool_input":{"file_path":"src/login.ts"},"session_id":"hook-demo-a","cwd":"'"$TMPDIR_A"'"}' \
-  | SYSTEM_SPEC_GATE_ENFORCE=1 SYSTEM_SPEC_GATE_DISABLED=1 node .skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-enforce.mjs
+  | env -u SYSTEM_SPEC_GATE_COMMAND_ONLY SYSTEM_SPEC_GATE_ENFORCE=1 SYSTEM_SPEC_GATE_DISABLED=1 node .skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-enforce.mjs
 rm -rf "$TMPDIR_A"
 ```
 
@@ -183,6 +183,22 @@ grep -n "spec-gate-enforce.mjs\|spec-gate-classify.mjs" .claude/settings.json
 ```
 
 Expected: `"SYSTEM_SPEC_GATE_ENFORCE": "0"` and both hooks wired as documented in Overview.
+
+14. Command-only mode: with `SYSTEM_SPEC_GATE_COMMAND_ONLY=1` an ordinary mutation-shaped turn is never asked and never denied, even with enforce on:
+
+```bash
+TMPDIR_C=$(mktemp -d)
+mkdir -p "$TMPDIR_C/src"
+echo '// placeholder' > "$TMPDIR_C/src/login.ts"
+printf '%s' '{"prompt":"fix the login bug","session_id":"hook-demo-c","cwd":"'"$TMPDIR_C"'"}' \
+  | env -u AI_SESSION_CHILD SYSTEM_SPEC_GATE_COMMAND_ONLY=1 node .skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-classify.mjs
+printf '%s' '{"tool_name":"Write","tool_input":{"file_path":"src/login.ts"},"session_id":"hook-demo-c","cwd":"'"$TMPDIR_C"'"}' \
+  | env -u AI_SESSION_CHILD SYSTEM_SPEC_GATE_ENFORCE=1 SYSTEM_SPEC_GATE_COMMAND_ONLY=1 node .skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-enforce.mjs
+ls "$TMPDIR_C/.skilled/skills/.state/spec-gate" 2>/dev/null | wc -l
+rm -rf "$TMPDIR_C"
+```
+
+Expected: both hooks exit 0 with empty stdout (no question, no notice, no deny), and the state count prints `0`.
 
 ### Evidence
 

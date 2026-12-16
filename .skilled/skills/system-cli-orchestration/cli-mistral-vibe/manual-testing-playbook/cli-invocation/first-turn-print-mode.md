@@ -1,7 +1,7 @@
 ---
 title: "VIB-CLI-001 -- First-turn print-mode run"
 description: "This scenario validates that a keyed Vibe print-mode turn on the deepseek-flash alias finishes and writes an export.json outcome record with exit_code 0 and outcome finished."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # VIB-CLI-001 -- First-turn print-mode run
@@ -40,7 +40,7 @@ A Vibe turn prints its reply to stdout and writes no exit code there. `--output 
 1. Confirm `command -v vibe` and `vibe --version </dev/null` prints `vibe 3.2.1`.
 2. Confirm `MISTRAL_API_KEY` is exported in the child's environment, by name only.
 3. Create one scratch folder outside the checkout and a disposable home inside it.
-4. Copy `$REPO/.vibe/config.toml` into the home, so the two roster rows and `allowed_models` are present, and render the repository hooks into it with `render-home-hooks.cjs`.
+4. Copy `$REPO/.vibe/config.toml` into the home, so the roster row and `allowed_models` are present, and render the repository hooks into it with `render-home-hooks.cjs`.
 5. Run the dispatch and keep stdout, stderr and the exit code apart.
 6. Read `out/export.json` before you read stdout.
 
@@ -64,8 +64,8 @@ node -e 'const j=require(process.argv[1]); console.log(JSON.stringify({exit_code
 ### Failure Triage
 
 1. Read `export.json` before stdout, and quote the `exit_code` and `outcome` pair.
-2. If the pair is `1`/`usage_error`, confirm the home carried a `config.toml` with the two roster rows; an empty home offers only the catalog rows and no roster alias.
-3. If `active_model` names another alias, confirm the command named `deepseek-flash` or `deepseek-flash-1214` and nothing else.
+2. If the pair is `1`/`usage_error`, confirm the home carried a `config.toml` with the roster row; an empty home offers only the catalog rows and no roster alias.
+3. If `active_model` names another alias, confirm the command named `deepseek-flash` and nothing else.
 4. If `export.json` is absent, confirm `--output-dir` was passed and pointed outside the checkout.
 
 ---
@@ -79,13 +79,13 @@ node -e 'const j=require(process.argv[1]); console.log(JSON.stringify({exit_code
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Isolation policy, command notation and verdict rules |
 | [SKILL.md](../../SKILL.md) | Dispatch shape, provider preflight and the completion pair |
 | [cli-reference.md](../../references/cli-reference.md) | Flag set, output payloads, `export.json` fields and the exit taxonomy |
-| [providers-and-models.md](../../references/providers-and-models.md) | The two roster aliases and the `allowed_models` close |
+| [providers-and-models.md](../../references/providers-and-models.md) | The roster alias and the `allowed_models` close |
 
 ### Implementation And Test Anchors
 
 | File | Role |
 |---|---|
-| `.vibe/config.toml` | The `mistral` provider, the two model rows and `allowed_models` |
+| `.vibe/config.toml` | The `mistral` provider, the model row and `allowed_models` |
 | `.skilled/skills/system-spec-kit/runtime/cli/vibe/sync-agents-vibe.cjs` | Generated agent profiles the home may also carry |
 | `specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/011-vibe-context-and-goal-hooks/scratch/first-turn/export.json` | Recorded outcome record for the cited run |
 | `specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/004-vibe-contract-pin/evidence/export.json` | The contract-pin record that fixes the field set |

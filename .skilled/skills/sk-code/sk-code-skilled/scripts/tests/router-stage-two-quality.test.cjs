@@ -62,3 +62,21 @@ test('stage one keeps only the code-only restraint term', () => {
     'a restraint word with an everyday sense at stage one routes prose requests to this hub, which answers code questions',
   );
 });
+
+test('a Swift comment-hygiene request reaches the quality mode at both stages', () => {
+  const phrases = indexedPhrases();
+  const swiftPhrases = ['swift comment hygiene', 'swift comment check', 'check comments in swift files'];
+
+  for (const phrase of swiftPhrases) {
+    assert.ok(phrases.includes(phrase), `stage one no longer carries "${phrase}"`);
+    const route = routeSkillResources({ skillRoot: SKILL_ROOT, taskText: `Run the quality gate for ${phrase}` });
+    assert.ok(
+      route.surfaceIntents.includes('CODE_QUALITY'),
+      `expected CODE_QUALITY in ${JSON.stringify(route.surfaceIntents)} for "${phrase}", scored ${JSON.stringify(route.scores)}`,
+    );
+    assert.ok(
+      route.intents.includes('sk-code-quality'),
+      `expected sk-code-quality in ${JSON.stringify(route.intents)} for "${phrase}", scored ${JSON.stringify(route.scores)}`,
+    );
+  }
+});

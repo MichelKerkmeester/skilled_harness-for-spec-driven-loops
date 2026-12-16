@@ -1,0 +1,68 @@
+TASK: correct test values and append one test in ONE file: .opencode/plugins/tests/session-handover.test.cjs
+Do not read any other file. Do not change anything else. There are three literal replacements and one append.
+
+WHY: the second nudge level starts at 90% (threshold 0.8 plus one step of 0.1), so a usage of 91 or more after a first nudge is a new crossing that rightly gets its own continuation. The tests below must stay under 90 to test one nudge.
+
+REPLACEMENT 1. Find this exact text:
+
+  const first = await idleWithUsage(hooks, sessionID, 'assistant-last-step', 90);
+  const beforeDelivery = await idleWithUsage(hooks, sessionID, 'assistant-last-step', 90);
+  await transform(hooks, sessionID);
+  const afterDelivery = await idleWithUsage(hooks, sessionID, 'assistant-continued-step', 91);
+
+Replace it with:
+
+  const first = await idleWithUsage(hooks, sessionID, 'assistant-last-step', 85);
+  const beforeDelivery = await idleWithUsage(hooks, sessionID, 'assistant-last-step', 85);
+  await transform(hooks, sessionID);
+  const afterDelivery = await idleWithUsage(hooks, sessionID, 'assistant-continued-step', 86);
+
+REPLACEMENT 2. Find this exact text:
+
+  const delivered = await transformWithUsage(hooks, sessionID, 'assistant-step-1', 90);
+  const first = await idleWithUsage(hooks, sessionID, 'assistant-step-2', 92);
+  const second = await idleWithUsage(hooks, sessionID, 'assistant-step-3', 93);
+
+Replace it with:
+
+  const delivered = await transformWithUsage(hooks, sessionID, 'assistant-step-1', 85);
+  const first = await idleWithUsage(hooks, sessionID, 'assistant-step-2', 86);
+  const second = await idleWithUsage(hooks, sessionID, 'assistant-step-3', 87);
+
+REPLACEMENT 3. Find this exact text:
+
+  const delivered = await transformWithUsage(hooks, sessionID, 'assistant-step-1', 90);
+  core.preparePending({
+
+Replace it with:
+
+  const delivered = await transformWithUsage(hooks, sessionID, 'assistant-step-1', 85);
+  core.preparePending({
+
+and, a few lines below it in the same test, find this exact text:
+
+  const continuations = await idleWithUsage(hooks, sessionID, 'assistant-step-2', 92);
+
+Replace it with:
+
+  const continuations = await idleWithUsage(hooks, sessionID, 'assistant-step-2', 86);
+
+APPEND. Append the following text at the very end of the file, after one blank line, exactly as shown:
+
+test('crossing the next nudge level after a continued nudge queues one more continuation', async (t) => {
+  const hooks = await startStoredUsagePlugin(t, '100');
+  const sessionID = 'ses-idle-continue-0010';
+
+  const first = await idleWithUsage(hooks, sessionID, 'assistant-step-1', 85);
+  await transform(hooks, sessionID);
+  const nextLevel = await idleWithUsage(hooks, sessionID, 'assistant-step-2', 91);
+  const output = await transform(hooks, sessionID);
+
+  assert.equal(first.length, 1);
+  assert.equal(nextLevel.length, 1);
+  assert.match(output[0], /91% full/);
+});
+
+VERIFY: run from the repository root, WITHOUT the AI_SESSION_CHILD variable, and report the last lines and exit status:
+  env -u AI_SESSION_CHILD node --test .opencode/plugins/tests/session-handover.test.cjs 2>&1 | tail -8
+Expected: "pass 91" and "fail 0".

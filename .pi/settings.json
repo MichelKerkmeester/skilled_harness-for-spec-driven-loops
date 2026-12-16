@@ -11,9 +11,7 @@
   "treeFilterMode": "default",
   "enabledModels": [
     "mistral/deepseek-v4-1-flash-1017",
-    "mistral/deepseek-v4-1-flash-1214",
     "opencode-go/deepseek-v4.1-flash",
-    "opencode/hy4-flash-free",
     "openai/gpt-6-luna"
   ],
   "packages": [

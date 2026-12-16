@@ -204,7 +204,7 @@
     ],
     "causal_summary": "`SESSIONHANDOVERTHRESHOLD` is a fraction of the model context window, so the same 0.7 threshold asks for a hand-over at 140000 tokens on a 200K-window model but at 700000 tokens on a 1M-window model",
     "created_at": "2026-12-15T20:30:59Z",
-    "last_save_at": "2026-12-15T21:55:42.689Z",
+    "last_save_at": "2026-12-16T05:06:16.098Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -213,13 +213,13 @@
       "tasks.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:8cc0d34a72e275a26671ffd67faa7e836d3eebbbd88e08132f2c1965a059ee03",
+    "source_fingerprint": "sha256:4e4514065716fcc6d4ca7316acccca233d38b4caddda7913f11e6901cd580f6f",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "0a669a3a0d59b9e89753632c21273907725b29e53b31da6fc27f990cc2ae82f5",
       "plan.md": "b0894511586c7b27412c24c426954a3c5122b3564340c76ad2021e6d2c929631",
-      "tasks.md": "95b2d8ee57ec074622c1ca847e3f6e9b36089f318c0b4cf15072dd29df6bfb2e",
-      "implementation-summary.md": "29794cfc91c33a9fa11868aabb875786a21e8db3a86706efd0af8957049c7f84"
+      "tasks.md": "0fff6ec9cb32f537a0e8de8b725a158443cfaba3225bd7aacf869e5c13de3b5e",
+      "implementation-summary.md": "aa55b3fdcb9eeae1dcc3ed8513c1bbd4b3ab1e3b582ed275daeba6f469daec58"
     },
     "last_active_at": null
   }

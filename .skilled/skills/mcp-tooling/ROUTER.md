@@ -22,7 +22,7 @@ Open this page once the hub has named a mode, and before you open any packet fil
 This is mcp-tooling's second-layer (surface) router, first-class at the hub root
 as `ROUTER.md`. The hub selects a workflow
 mode in [`hub-router.json`](hub-router.json) (`mcp-click-up`,
-`mcp-obsidian`, `mcp-notion`, `mcp-figma`, `mcp-refero`, or
+`mcp-notion`, `mcp-figma`, `mcp-refero`, or
 `mcp-mobbin`); this doc maps a request's
 tool-bridge intent to the exact packet-local leaf resources that mode
 should load. Every path is
@@ -49,9 +49,6 @@ Mobbin defers between the two transports rather than fanning out to both.
 - **mcp-click-up leaves** — the `cupt` CLI command reference and the MCP
   tool-surface guide a request to work a ClickUp queue — mark tasks done, add
   notes, log time, or run bulk task operations — loads.
-- **mcp-obsidian leaves** — the dual CLI command reference and the cyanheads
-  MCP tool catalog a request to manage an Obsidian vault or markdown notes
-  through `notesmd-cli`, the official `obsidian` CLI, or MCP loads.
 - **mcp-notion leaves** — the 24-tool MCP catalog and the direct-API gap
   reference a request to create or query Notion pages and data sources, read or
   write page markdown, or reach a capability the MCP does not expose (file
@@ -84,7 +81,6 @@ DEFAULT_RESOURCE = []
 
 INTENT_SIGNALS = {
     "CLICK_UP":        {"weight": 4, "keywords": ["clickup", "cupt", "task management", "work queue", "mark done", "time tracking", "project tracker", "clickup task", "log time", "clickup documents", "bulk tasks", "mcp-click-up", "click-up", "process queue", "clickup goals", "complete task", "add note to task", "tag task", "start timer", "stop timer", "mark task done", "clickup login", "log in to clickup", "logged in to clickup", "clickup oauth", "clickup approval", "approve clickup", "clickup readiness check", "clickup mcp"]},
-    "OBSIDIAN":        {"weight": 4, "keywords": ["obsidian", "mcp-obsidian", "obsidian vault", "notesmd-cli", "obsidian mcp", "note management", "markdown notes", "create note", "vault search", "backlinks", "daily note", "knowledge base", "note crud", "health-md", "health md", "health.md", "health data", "apple health", "health chart", "health visualization", "iconic", "iconic rulebook", "icon rules", "icon automation", "file icons", "folder icons", "icon color", "iconic data json", "iconic ruleset", "excalidraw", "excalidraw.md", "drawing note", "embedded drawing", "whiteboard", "drawing script", "minimal theme", "css theme", "theme snippet", "style settings", "appearance", "snippets"]},
     "NOTION":          {"weight": 4, "keywords": ["notion", "notion mcp", "notion api", "notion page", "notion token", "ntn_", "notion database", "notion data source", "query notion", "notion property", "notion relation", "notion rollup", "notion formula", "notion markdown", "notion search"]},
     "FIGMA":           {"weight": 4, "keywords": ["figma", "figma cli", "figma-ds-cli", "figma desktop", "render in figma", "figma tokens", "figma mcp", "figma daemon", "export from figma", "design file", "connect to figma", "figma variables", "figma export"]},
     "REFERO":          {"weight": 4, "keywords": ["refero", "refero mcp", "refero.design", "design reference search", "ui reference", "real app screens", "reference styles", "web products", "real app screen search", "ui screens from real apps", "design inspiration search", "user flow references"]},
@@ -95,10 +91,6 @@ RESOURCE_MAP = {
     "CLICK_UP": [
         "mcp-click-up/references/cupt-commands.md",
         "mcp-click-up/references/mcp-tools.md"
-    ],
-    "OBSIDIAN": [
-        "mcp-obsidian/references/obsidian-cli-commands.md",
-        "mcp-obsidian/references/mcp-tools.md"
     ],
     "NOTION": [
         "mcp-notion/references/mcp-tools.md",
@@ -132,7 +124,7 @@ RESOURCE_MAP = {
   discovery fixtures, env templates) load on demand inside the packet, not on the
   first slice.
 - No keyword match is the hub's `defer` fallback: confirm the target tool
-  (`mcp-click-up`, `mcp-obsidian`, `mcp-notion`, `mcp-figma`, `mcp-refero`,
+  (`mcp-click-up`, `mcp-notion`, `mcp-figma`, `mcp-refero`,
   or `mcp-mobbin`) before loading
   anything.
 
@@ -151,7 +143,7 @@ The hub's detailed routing prose, moved here from `SKILL.md` so the skill body k
 
 ### Two-Axis Model
 
-- `packetKind: workflow` — `mcp-click-up`, `mcp-obsidian`, and `mcp-notion` can change workspace or external workflow state and use explicit safety gates.
+- `packetKind: workflow` — `mcp-click-up` and `mcp-notion` can change workspace or external workflow state and use explicit safety gates.
 - `packetKind: transport` — `mcp-figma`, `mcp-refero`, and `mcp-mobbin` bridge external read or export surfaces and remain `mutatesWorkspace:false` in this workspace.
 - Design transports never decide design on their own. Figma, Refero, and Mobbin pair with `sk-design-md-generator` for measured references.
 

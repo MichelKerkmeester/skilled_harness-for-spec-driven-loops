@@ -100,6 +100,15 @@ test('stdin-redirect-required covers every headless CLI shape, not just opencode
   assert.equal(CHECKS['stdin-redirect-required']('npm test'), true); // not a dispatch → n/a
 });
 
+test('stdin-redirect-required keeps the redirect when an output target is a variable', () => {
+  const check = CHECKS['stdin-redirect-required'];
+  // A `$` target sends the resolver down its redirect-stripping retry, which once dropped
+  // the `</dev/null` with the rest and refused a correctly redirected dispatch.
+  assert.equal(check('codex exec -m x "go" </dev/null > $D/run.log 2>&1'), true);
+  assert.equal(check('timeout 90 codex exec -m x "go" </dev/null > "${OUT}/r.log"'), true);
+  assert.equal(check('codex exec -m x "go" > $D/run.log 2>&1'), false);
+});
+
 test('stdin-redirect-required reads a dispatch split with backslash line continuations', () => {
   const check = CHECKS['stdin-redirect-required'];
   assert.equal(check('claude -p \\\n  "say hi" </dev/null'), true);
@@ -852,10 +861,12 @@ test('no-repo-root-cwd refuses a run started in the checkout root', () => {
 
 test('vibe-closed-roster refuses a model that is not a roster alias', () => {
   const check = CHECKS['vibe-closed-roster'];
+  const retiredAlias = ['deepseek-flash', '1214'].join('-');
   for (const command of [
     'VIBE_HOME=/tmp/h vibe -p hi </dev/null',
     'VIBE_HOME=/tmp/h vibe -p hi --model mistral-medium-3.5 </dev/null',
     'VIBE_HOME=/tmp/h vibe -p hi --model deepseek-v4-1-flash-1017 </dev/null',
+    `VIBE_HOME=/tmp/h vibe -p hi --model=${retiredAlias} </dev/null`,
     'VIBE_HOME=/tmp/h vibe -p hi --model=glm-flash </dev/null',
     'VIBE_HOME=/tmp/h vibe -p hi --model "$M" </dev/null',
   ]) {
@@ -873,7 +884,6 @@ test('vibe-closed-roster refuses a model that is not a roster alias', () => {
 
   for (const command of [
     'VIBE_HOME=/tmp/h vibe -p hi --model deepseek-flash </dev/null',
-    'VIBE_HOME=/tmp/h vibe -p hi --model=deepseek-flash-1214 </dev/null',
     'VIBE_HOME=/tmp/h vibe -p hi --model deepseek-flash --thinking max </dev/null',
     'VIBE_HOME=/tmp/h vibe -p hi --model=deepseek-flash --thinking=max </dev/null',
     'vibe --version',

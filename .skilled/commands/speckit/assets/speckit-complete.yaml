@@ -490,7 +490,7 @@ workflow:
       inline_start_intake:
         execution_mode: "{execution_mode}"
         prompt_mode: "single_consolidated_prompt"
-        modes: { confirm: "ask the intake questions in the one consolidated setup prompt", auto: "resolve each field as the auto resolution table of the presentation file states and list each default under Defaults taken. The spec folder question is Gate 3 and is still put to the operator when no folder is bound", autopilot: "resolve each field from the pre-bound setup answers and the defaults. A required field with neither ends with reason uncertainty_blocked before any write" }
+        modes: { confirm: "ask the intake questions in the one consolidated setup prompt", auto: "resolve each field as the auto resolution table of the presentation file states and list each default under Defaults taken. The command's setup asks the spec folder question and still puts it to the operator when no folder is bound", autopilot: "resolve each field from the pre-bound setup answers and the defaults. A required field with neither ends with reason uncertainty_blocked before any write" }
         questions:
           - "Questions from `.skilled/skills/system-spec-kit/references/workflows/intake-contract.md` §5 (Q0-Q4+) are absorbed inline into the parent setup prompt"
         bind_fields:

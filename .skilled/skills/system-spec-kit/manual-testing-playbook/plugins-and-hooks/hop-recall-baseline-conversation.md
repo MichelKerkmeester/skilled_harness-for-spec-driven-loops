@@ -4,7 +4,7 @@ description: "This scenario records whether a session that claims a handoff note
 trigger_phrases:
   - "hop recall baseline conversation"
   - "handoff recall baseline"
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # hop-recall-baseline-conversation -- Hop recall baseline conversation
@@ -123,7 +123,7 @@ One row per run, measured on Claude Code (Sonnet, medium effort). In every count
 
 ### Optional Follow-Ups
 
-Pi, OpenCode and Codex are optional follow-ups after Claude Code. They need `SYSTEM_SESSION_HANDOVER_ENABLED=1`, because the session-handover hooks ship on only for Claude Code. Codex also needs its hooks trusted (`trust_hooks`), because untrusted project hooks never run and the sender never gets a nudge. The harness as written is Claude-only: it launches `skilled-loop claude`, scores the Claude project transcripts, and hardcodes `runtime=claude-code` in the observed line. A follow-up run needs a runtime argument and the matching transcript reader before its rows can be compared with these.
+Pi, OpenCode and Codex are optional follow-ups after Claude Code. Pi and OpenCode ship their handover hooks on by default with Claude Code, while Codex needs `SYSTEM_SESSION_HANDOVER_CODEX_ENABLED=1` or `SYSTEM_SESSION_HANDOVER_ENABLED=1`. Codex also needs its hooks trusted (`trust_hooks`), because untrusted project hooks never run and the sender never gets a nudge. The harness as written is Claude-only: it launches `skilled-loop claude`, scores the Claude project transcripts, and hardcodes `runtime=claude-code` in the observed line. A follow-up run needs a runtime argument and the matching transcript reader before its rows can be compared with these.
 
 ---
 
