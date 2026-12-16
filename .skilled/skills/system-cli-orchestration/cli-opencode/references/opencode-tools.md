@@ -53,7 +53,7 @@ The cli-opencode skill exists because no sibling provides this. It is the bridge
 When `opencode run` starts a session, the runtime loads every plugin, skill, and MCP server the project configures. The dispatched agent has access to:
 
 - All `Skill` invocations the calling AI has access to (system-spec-kit, sk-doc, `sk-code` surface routing, etc.)
-- All MCP tools (Code Mode's manuals for ClickUp / Figma / GitHub / Notion / Obsidian and the other external services)
+- All MCP tools (Code Mode's manuals for ClickUp / Figma / GitHub / Notion / Refero and the other external services)
 - Every project-local plugin, including the `system-skilled-advisor` plugin's `spec_kit_skill_advisor_status` tool
 - The repo's CLAUDE.md / AGENTS.md instruction set as the system prompt
 

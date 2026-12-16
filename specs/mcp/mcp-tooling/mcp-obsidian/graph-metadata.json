@@ -5,7 +5,8 @@
   "parent_id": "mcp/mcp-tooling",
   "children_ids": [
     "mcp/mcp-tooling/mcp-obsidian/001-official-obsidian-cli",
-    "mcp/mcp-tooling/mcp-obsidian/002-obsidian-plugin-reduction"
+    "mcp/mcp-tooling/mcp-obsidian/002-obsidian-plugin-reduction",
+    "mcp/mcp-tooling/mcp-obsidian/003-retire-obsidian-and-webflow-manuals"
   ],
   "manual": {
     "depends_on": [],

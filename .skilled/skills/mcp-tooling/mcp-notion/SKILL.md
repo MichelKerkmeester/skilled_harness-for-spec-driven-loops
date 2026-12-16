@@ -2,7 +2,7 @@
 name: mcp-notion
 description: Operates a Notion workspace through the official Notion MCP over Code Mode, filling its API gaps with direct Notion API calls.
 allowed-tools: [Bash, Edit, Glob, Grep, mcp__code_mode__call_tool_chain, Read, Write]
-version: 0.1.5.0
+version: 0.1.6.0
 ---
 
 <!-- keywords: notion, notion mcp, notion api, notion database, notion data source, notion page, notion property, notion relation, notion rollup, notion formula, notion token, ntn_, notion-mcp-server, notion markdown, notion search -->
@@ -47,7 +47,7 @@ Markdown round-trip tools (`retrieve-page-markdown` / `update-page-markdown`) re
 - **Community Notion MCP servers** (suekou/mcp-notion-server, awkoy/notion-mcp-server) — this mode uses the **official** `@notionhq/notion-mcp-server` only.
 - **Notion→Obsidian migration mechanics (running the importer itself)** — the importer runs inside the Obsidian desktop app, not here; this mode is the read-side inventory enabler (`references/migration-inventory.md`), not the importer.
 - Generic markdown authoring with no Notion workspace — use `@markdown` / `sk-doc`.
-- Non-Notion knowledge apps (Obsidian, ClickUp docs) — wrong surface (`mcp-obsidian`, `mcp-click-up`).
+- Non-Notion knowledge apps (Obsidian, ClickUp docs) — wrong surface (`mcp-click-up` for ClickUp docs; Obsidian has no mode in this hub).
 
 ---
 
@@ -184,7 +184,7 @@ File uploads, views, non-truncated page property items, and async-task polling e
 
 **Code Mode MCP:** the official Notion MCP tools are invoked via `mcp__code_mode__call_tool_chain`; Code Mode namespaces each as `notion.notion_<tool_name>` — use hyphen-safe bracket access since Notion names are hyphenated. See `references/mcp-tools.md`.
 
-**Migration:** this mode is the read-side inventory enabler for Notion→Obsidian migration (`references/migration-inventory.md`) — the same knowledge layer that operates a live workspace reads its structure to drive an Obsidian import; the write-side reconstruction method lives in `mcp-obsidian`'s `references/notion-migration.md`.
+**Migration:** this mode is the read-side inventory enabler for Notion→Obsidian migration (`references/migration-inventory.md`) — the same knowledge layer that operates a live workspace reads its structure to drive an Obsidian import; the write-side reconstruction follows each Obsidian plugin's own documentation.
 
 **Memory:** save Notion workflow context (target data-source ids, integration name, backend) with `/speckit:save` when switching sessions.
 
@@ -257,7 +257,6 @@ Install guide (front door): [INSTALL-GUIDE.md](INSTALL-GUIDE.md) — token setup
 
 **Related Skills:**
 - `mcp-click-up` — structural sibling (light workflow mode)
-- `mcp-obsidian` — sibling knowledge app; the migration counterpart
 - `mcp-code-mode` — Code Mode MCP orchestration (used for Notion MCP invocation)
 
 **External:**

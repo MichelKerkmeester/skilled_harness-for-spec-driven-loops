@@ -146,6 +146,11 @@
   },
   {
     "workflowMode": "mcp-code-mode",
+    "leafResourceId": "manual-testing-playbook/third-party-via-cm/mobbin-list-collections.md",
+    "diskPath": "manual-testing-playbook/third-party-via-cm/mobbin-list-collections.md"
+  },
+  {
+    "workflowMode": "mcp-code-mode",
     "leafResourceId": "manual-testing-playbook/third-party-via-cm/notion-search-workspace.md",
     "diskPath": "manual-testing-playbook/third-party-via-cm/notion-search-workspace.md"
   },
@@ -156,8 +161,8 @@
   },
   {
     "workflowMode": "mcp-code-mode",
-    "leafResourceId": "manual-testing-playbook/third-party-via-cm/webflow-list-sites.md",
-    "diskPath": "manual-testing-playbook/third-party-via-cm/webflow-list-sites.md"
+    "leafResourceId": "manual-testing-playbook/third-party-via-cm/refero-search-sites.md",
+    "diskPath": "manual-testing-playbook/third-party-via-cm/refero-search-sites.md"
   },
   {
     "workflowMode": "mcp-code-mode",

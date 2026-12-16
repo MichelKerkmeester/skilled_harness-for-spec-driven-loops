@@ -297,7 +297,7 @@ Fourteen skills ship with Skilled. Gate 2 loads one when the advisor matches it 
 
 **[system-cli-orchestration](.skilled/skills/system-cli-orchestration/README.md)** hands work to another AI CLI. Its five modes are bridges to OpenCode, Claude Code, Codex, Pi and Mistral Vibe.
 
-**[mcp-tooling](.skilled/skills/mcp-tooling/README.md)** bridges outside tools through Code Mode. Three of its six modes cover ClickUp, Notion and Obsidian. The other three are read-only design sources: Figma, Refero and Mobbin.
+**[mcp-tooling](.skilled/skills/mcp-tooling/README.md)** bridges outside tools through Code Mode. Two of its five modes cover ClickUp and Notion. The other three are read-only design sources: Figma, Refero and Mobbin.
 
 **[mcp-browser-use](.skilled/skills/mcp-browser-use/README.md)** routes browser work to three modes, tried in this order. Aside comes first, for agent tasks, deterministic signed-in proof, page reads with console and network capture, session control and read-only memory and history. Bladebro covers stealth and agentic browsing. Chrome DevTools keeps the Chrome-only work: raw CDP, Lighthouse, performance traces, HAR export and the user's own Chrome. Signed-in work that must leave the user's screens alone runs in a headless browser that a shared script starts, from a copy of the Aside profile or a Chrome agent profile.
 

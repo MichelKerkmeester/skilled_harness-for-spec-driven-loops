@@ -7,7 +7,7 @@ trigger_phrases:
   - "notion workspace"
   - "notion database"
   - "notion page"
-version: 0.1.5.0
+version: 0.1.6.0
 ---
 
 # mcp-notion
@@ -135,7 +135,7 @@ Code Mode uses the local server because the remote one cannot finish a browser a
 
 Reach for this skill when the request names Notion or one of its surfaces and the work needs a write or a query. A page create with typed properties goes through the MCP. A file upload or a saved view goes through the direct API. A relation or formula write loads the schema references first.
 
-The skill uses only the official server, never a community Notion MCP server. The Notion to Obsidian import itself runs inside the Obsidian desktop app, so this skill owns the read-side inventory and `mcp-obsidian` owns the write side.
+The skill uses only the official server, never a community Notion MCP server. The Notion to Obsidian import itself runs inside the Obsidian desktop app, so this skill owns the read-side inventory and the Obsidian plugins' own documentation covers the write side.
 
 ### Related Skills
 
@@ -144,7 +144,6 @@ The skill uses only the official server, never a community Notion MCP server. Th
 | `mcp-code-mode` | Owns the MCP transport. This skill calls its Notion tools through `call_tool_chain()`. |
 | `sk-code` | Owns application-code standards and tests for code that reads or writes Notion data. |
 | `mcp-click-up` | Structural sibling: a light workflow mode with operation-based routing and, unlike Notion, a daily-driver CLI. |
-| `mcp-obsidian` | Migration counterpart: it owns the write-side reconstruction for a Notion to Obsidian import. |
 
 ---
 

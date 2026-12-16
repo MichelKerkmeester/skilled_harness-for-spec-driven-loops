@@ -20,7 +20,7 @@ This document captures the routing contract, expected behavior, execution flow, 
 
 ## 1. OVERVIEW
 
-No specific tool named (no ClickUp, Obsidian, or Figma signal), so the router does not have a strong per-mode signal. `routerPolicy.defaultMode` is `null`, so the router should `defer`/disambiguate on genuinely ambiguous, non-matching intent rather than silently resolving to any one mode on hub-identity vocabulary alone.
+No specific tool named (no ClickUp, Notion, or Figma signal), so the router does not have a strong per-mode signal. `routerPolicy.defaultMode` is `null`, so the router should `defer`/disambiguate on genuinely ambiguous, non-matching intent rather than silently resolving to any one mode on hub-identity vocabulary alone.
 
 Hub-identity vocabulary ("mcp tool bridge" here) is discovery evidence only (`routerPolicy.discoveryClasses`): it scores NO mode, so this prompt takes the zero-signal branch. This scenario asserts the **fallback-only** contract for `routerPolicy.defaultResource` (`defaultResourceSemantics: "fallback-only"`): on defer, NO packet resources are assembled — `expected_resources` is empty by design — and the Chrome default is at most the defer-time suggestion offered alongside the disambiguation question, never a silent load.
 

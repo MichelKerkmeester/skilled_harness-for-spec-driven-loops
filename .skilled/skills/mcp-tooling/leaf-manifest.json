@@ -46,38 +46,6 @@
     },
     {
       "leaves": [
-        "assets/plugins/health-md/health-viz-blocks.example.md",
-        "assets/plugins/health-md/healthmd-export.example.json",
-        "assets/plugins/iconic/iconic-rules.example.json",
-        "assets/plugins/iconic/iconic-rules.full.json",
-        "assets/plugins/iconic/iconic-rules.full.md",
-        "assets/workflows.md",
-        "references/cli-versus-mcp.md",
-        "references/mcp-tools.md",
-        "references/notion-migration.md",
-        "references/obsidian-cli-commands.md",
-        "references/official-cli-agent-usage.md",
-        "references/plugins/health-md/data-model.md",
-        "references/plugins/health-md/health-md.md",
-        "references/plugins/health-md/troubleshooting.md",
-        "references/plugins/health-md/workflows.md",
-        "references/plugins/iconic/data-model.md",
-        "references/plugins/iconic/iconic.md",
-        "references/plugins/iconic/troubleshooting.md",
-        "references/plugins/iconic/workflows.md",
-        "references/plugins/installed-plugins.md",
-        "references/plugins/plugin-operation-logic.md",
-        "references/themes/customization.md",
-        "references/themes/plugin-development.md",
-        "references/themes/theme-development.md",
-        "references/themes/themes.md",
-        "references/troubleshooting.md"
-      ],
-      "packet": "mcp-obsidian",
-      "workflowMode": "mcp-obsidian"
-    },
-    {
-      "leaves": [
         "assets/utcp-refero-manual.md",
         "references/discovery-fixture-2026-07-16.json",
         "references/mcp-wiring.md",

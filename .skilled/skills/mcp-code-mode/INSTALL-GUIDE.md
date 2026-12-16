@@ -49,7 +49,7 @@ Guide me through each step with the exact commands and configuration needed.
 
 ## 1. OVERVIEW
 
-Code Mode MCP is a TypeScript execution environment that provides unified access to 548 MCP tools across 16 manuals through progressive disclosure. Instead of exposing all tools to your AI context (causing token exhaustion), Code Mode provides a single execution environment where tools are accessed programmatically and loaded on-demand.
+Code Mode MCP is a TypeScript execution environment that provides unified access to 493 MCP tools across 14 manuals through progressive disclosure. Instead of exposing all tools to your AI context (causing token exhaustion), Code Mode provides a single execution environment where tools are accessed programmatically and loaded on-demand.
 
 ### Core Principle
 
@@ -83,11 +83,9 @@ Code Mode MCP is a TypeScript execution environment that provides unified access
 | **gitkraken**                | 35      | `@gitkraken/gk mcp`                                |
 | **mobbin**                   | 8       | `mcp-remote` to `api.mobbin.com`                   |
 | **notion**                   | 24      | `@notionhq/notion-mcp-server`                      |
-| **obsidian**                 | 12      | `obsidian-mcp-server@latest`                       |
 | **peekaboo**                 | 26      | `@steipete/peekaboo@4.9.10`                        |
 | **refero**                   | 10      | `mcp-remote` to `api.refero.design`                |
-| **webflow**                  | 43      | `webflow-mcp-server@latest`                        |
-| **Total**                    | **548** | **16 manuals**                                     |
+| **Total**                    | **493** | **14 manuals**                                     |
 
 The counts come from each server's tool list on 2026-12-16. A server pinned to `@latest` or reached through `mcp-remote` can change its count.
 
@@ -137,7 +135,7 @@ Code Mode keeps your context flat at ~1.6k tokens regardless of how many servers
                            ▼
 ┌─────────────────────────────────────────────────────────────┐
 │  MCP Servers: ClickUp, Figma, GitHub, Chrome, Notion, etc.  │
-│  (548 tools accessible via Code Mode)                       │
+│  (493 tools accessible via Code Mode)                       │
 └─────────────────────────────────────────────────────────────┘
 ```
 

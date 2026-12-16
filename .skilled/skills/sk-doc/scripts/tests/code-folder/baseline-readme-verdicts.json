@@ -1,5 +1,5 @@
 {
-  "count": 1176,
+  "count": 1171,
   "mode": "readme",
   "results": [
     {
@@ -2121,73 +2121,6 @@
       "blocking_errors": [],
       "document_type": "readme",
       "file": ".skilled/skills/mcp-tooling/mcp-notion/scripts/README.md",
-      "return_code": 0,
-      "total_issues": 0,
-      "valid": true,
-      "warnings": []
-    },
-    {
-      "auto_fixable_count": 0,
-      "blocking_errors": [],
-      "document_type": "readme",
-      "file": ".skilled/skills/mcp-tooling/mcp-obsidian/README.md",
-      "return_code": 0,
-      "total_issues": 0,
-      "valid": true,
-      "warnings": []
-    },
-    {
-      "auto_fixable_count": 0,
-      "blocking_errors": [],
-      "document_type": "readme",
-      "file": ".skilled/skills/mcp-tooling/mcp-obsidian/examples/README.md",
-      "return_code": 0,
-      "total_issues": 2,
-      "valid": true,
-      "warnings": [
-        {
-          "auto_fixable": false,
-          "line": 316,
-          "line_number": 316,
-          "message": "Consecutive bold labels \"Directory Version\" and \"Last Updated\" join into one paragraph; separate them or use list items.",
-          "severity": "warning",
-          "type": "render_bold_label_join"
-        },
-        {
-          "auto_fixable": false,
-          "line": 317,
-          "line_number": 317,
-          "message": "Consecutive bold labels \"Last Updated\" and \"Maintained By\" join into one paragraph; separate them or use list items.",
-          "severity": "warning",
-          "type": "render_bold_label_join"
-        }
-      ]
-    },
-    {
-      "auto_fixable_count": 0,
-      "blocking_errors": [],
-      "document_type": "readme",
-      "file": ".skilled/skills/mcp-tooling/mcp-obsidian/mcp-servers/obsidian-cli/README.md",
-      "return_code": 0,
-      "total_issues": 0,
-      "valid": true,
-      "warnings": []
-    },
-    {
-      "auto_fixable_count": 0,
-      "blocking_errors": [],
-      "document_type": "readme",
-      "file": ".skilled/skills/mcp-tooling/mcp-obsidian/mcp-servers/obsidian-mcp/README.md",
-      "return_code": 0,
-      "total_issues": 0,
-      "valid": true,
-      "warnings": []
-    },
-    {
-      "auto_fixable_count": 0,
-      "blocking_errors": [],
-      "document_type": "readme",
-      "file": ".skilled/skills/mcp-tooling/mcp-obsidian/scripts/README.md",
       "return_code": 0,
       "total_issues": 0,
       "valid": true,

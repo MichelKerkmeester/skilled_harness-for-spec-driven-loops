@@ -1,0 +1,215 @@
+{
+  "schema_version": 1,
+  "packet_id": "mcp/mcp-tooling/mcp-obsidian/003-retire-obsidian-and-webflow-manuals",
+  "spec_folder": "mcp/mcp-tooling/mcp-obsidian/003-retire-obsidian-and-webflow-manuals",
+  "parent_id": "mcp/mcp-tooling/mcp-obsidian",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "retire obsidian and webflow manuals",
+      "retire the mcp obsidian mode and remove",
+      "retire obsidian and webflow manuals plan",
+      "retire obsidian and webflow manuals tasks",
+      "retire obsidian and webflow manuals acceptance criteria",
+      "retire obsidian and webflow manuals implementation summary"
+    ],
+    "key_topics": [
+      "retire",
+      "obsidian",
+      "webflow",
+      "manuals",
+      "mcp",
+      "mode",
+      "remove",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "implementation"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      ".skilled/bin/compiled-route.cjs",
+      ".skilled/bin/tests/compiled-route-admission.test.cjs",
+      ".skilled/skills/README.txt"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "compiled-route.cjs",
+        "kind": "file",
+        "path": ".skilled/bin/compiled-route.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "compiled-route-admission.test.cjs",
+        "kind": "file",
+        "path": ".skilled/bin/tests/compiled-route-admission.test.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "README.txt",
+        "kind": "file",
+        "path": ".skilled/skills/README.txt",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Code Mode",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Purpose The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Measured Behavior",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Scope",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Registry",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verification Checklist",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verification Protocol",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The `mcp-tooling` hub routed Obsidian vault requests to an `mcp-obsidian` mode whose Code Mode manual the operator removed",
+    "created_at": "2026-12-16T19:17:32Z",
+    "last_save_at": "2026-12-16T19:38:24.291Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:59ad09dc37fb1ea8706ab6ae68ef18af66427da56ee7239e5d12f109fb2ce488",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "1945cff96a9bfd7bb984efa5b2cdebdfff9b7553fbad0cb2428ace03f8a24559",
+      "plan.md": "25d09712ab3ad3d0566b1ad61cba521dfd6dccd98ebf1707e2f7ed738bbce16c",
+      "tasks.md": "973605dfcd0b458f75c30f9b55eef9acda0e443a5b2b8eb2b65b3c893c93bff1",
+      "implementation-summary.md": "225c61aba2d7317c12959f4b2f958971c98210320b921c99097e4d27484e5253"
+    },
+    "last_active_at": null
+  }
+}
