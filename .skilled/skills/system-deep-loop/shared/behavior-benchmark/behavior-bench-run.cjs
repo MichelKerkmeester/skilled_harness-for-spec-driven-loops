@@ -2166,17 +2166,68 @@ function pushExtractedPiText(out, value) {
   out.push(...value.split(/\r?\n/));
 }
 
+function resetPiMessageState(state) {
+  state.current = {
+    deltas: new Map(),
+    deltaOrder: [],
+    emittedTexts: [],
+    emittedIndexes: new Set(),
+  };
+}
+
+function createPiEventState(options = {}) {
+  return {
+    deferText: options.deferText !== false,
+    contextActive: false,
+    current: null,
+    lastClosedMessageKey: null,
+    seenToolCalls: new Set(),
+  };
+}
+
+function ensurePiMessageState(state) {
+  if (!state.current) resetPiMessageState(state);
+  return state.current;
+}
+
+// Direct callers that pass no state still see streamed deltas while duplicate
+// full-message representations are suppressed; the runner owns its own state.
+const defaultPiEventState = createPiEventState({ deferText: false });
+
+function consumePiText(texts, value) {
+  const index = texts.indexOf(value);
+  if (index < 0) return false;
+  texts.splice(index, 1);
+  return true;
+}
+
+function piMessageIdentity(message) {
+  const parts = [];
+  for (const key of ['role', 'timestamp', 'responseId', 'responseModel', 'stopReason', 'id']) {
+    if (message[key] !== undefined && message[key] !== null) parts.push(key + '=' + message[key]);
+  }
+  if (parts.length <= 1 && Array.isArray(message.content)) {
+    const texts = message.content
+      .filter((block) => block && block.type === 'text' && typeof block.text === 'string')
+      .map((block) => block.text);
+    if (texts.length > 0) parts.push('text=' + texts.join('\u0000'));
+  }
+  return parts.join('|');
+}
+
 /**
  * Normalize one Pi `--mode json` event line into the text and tool-event lines
- * the marker, refusal, dispatch and scoring checks read. Assistant text blocks
- * and tool execution events are extracted; unknown event types and non-JSON
- * lines pass through unchanged. Tool events stay JSON-escaped so content read
- * by a tool cannot spoof a dispatch marker.
+ * the marker, refusal, dispatch and scoring checks read. Assistant streaming
+ * and message lifecycle events collapse into one canonical text emission per
+ * message, and tool lifecycle events collapse into one event per toolCallId.
+ * Unknown event types and non-JSON lines pass through unchanged. Tool events
+ * stay JSON-escaped so content read by a tool cannot spoof a dispatch marker.
  *
  * @param {string} line - One raw stdout line from a Pi event stream.
+ * @param {Object|null} [state] - Stream state; created per run by the runner.
  * @returns {string[]} Extracted lines, or `[line]` when the line is not a recognized event.
  */
-function extractPiEventText(line) {
+function extractPiEventText(line, state = null) {
   const raw = typeof line === 'string' ? line : String(line == null ? '' : line);
   let event;
   try {
@@ -2186,42 +2237,142 @@ function extractPiEventText(line) {
   }
   if (!event || typeof event !== 'object' || Array.isArray(event)) return [raw];
   const eventType = typeof event.type === 'string' ? event.type : '';
+  const activeState = state || defaultPiEventState;
 
-  if (eventType === 'message_update') {
-    const out = [];
-    const update = event.assistantMessageEvent;
-    if (!update || typeof update !== 'object') return out;
-    if (update.type === 'text_delta' && typeof update.delta === 'string') {
-      pushExtractedPiText(out, update.delta);
-    } else if (update.type === 'text_end' && typeof update.content === 'string') {
-      pushExtractedPiText(out, update.content);
-    }
-    return out;
+  if (eventType === 'session') {
+    resetPiMessageState(activeState);
+    activeState.contextActive = true;
+    activeState.lastClosedMessageKey = null;
+    activeState.seenToolCalls.clear();
+    return [];
   }
 
-  if (eventType === 'message_start' || eventType === 'message_end' || eventType === 'turn_end') {
+  if (eventType === 'turn_start') {
+    resetPiMessageState(activeState);
+    activeState.contextActive = true;
+    activeState.lastClosedMessageKey = null;
+    return [];
+  }
+
+  if (eventType === 'message_start') {
     const out = [];
     const message = event.message;
-    if (message && typeof message === 'object' && message.role === 'assistant'
-        && Array.isArray(message.content)) {
-      for (const block of message.content) {
-        if (block && block.type === 'text' && typeof block.text === 'string') {
-          pushExtractedPiText(out, block.text);
+    if (message && typeof message === 'object' && message.role === 'assistant') {
+      resetPiMessageState(activeState);
+      activeState.contextActive = true;
+      activeState.lastClosedMessageKey = null;
+      if (Array.isArray(message.content)) {
+        for (const block of message.content) {
+          if (block && block.type === 'text' && typeof block.text === 'string' && block.text.length > 0) {
+            pushExtractedPiText(out, block.text);
+            activeState.current.emittedTexts.push(block.text);
+          }
         }
       }
     }
     return out;
   }
 
+  if (eventType === 'message_update') {
+    const out = [];
+    const update = event.assistantMessageEvent;
+    if (!update || typeof update !== 'object') return out;
+    const contentIndex = Number.isInteger(update.contentIndex) ? update.contentIndex : 0;
+    const current = ensurePiMessageState(activeState);
+    const deferText = activeState.deferText || activeState.contextActive;
+    if (update.type === 'text_delta' && typeof update.delta === 'string') {
+      if (update.delta.length === 0) return out;
+      activeState.lastClosedMessageKey = null;
+      if (!current.deltas.has(contentIndex)) current.deltaOrder.push(contentIndex);
+      current.deltas.set(contentIndex, (current.deltas.get(contentIndex) || '') + update.delta);
+      if (!deferText) pushExtractedPiText(out, update.delta);
+      return out;
+    }
+    if (update.type === 'text_end' && typeof update.content === 'string') {
+      if (current.emittedIndexes.has(contentIndex)) return out;
+      const streamed = current.deltas.get(contentIndex);
+      current.deltas.delete(contentIndex);
+      let canonical = update.content;
+      if (canonical.length === 0 && typeof streamed === 'string') canonical = streamed;
+      if (canonical.length === 0) return out;
+      current.emittedIndexes.add(contentIndex);
+      current.emittedTexts.push(canonical);
+      if (!deferText && typeof streamed === 'string' && streamed === canonical) {
+        return out;
+      }
+      pushExtractedPiText(out, canonical);
+    }
+    return out;
+  }
+
+  if (eventType === 'message_end' || eventType === 'turn_end') {
+    const out = [];
+    const message = event.message;
+    if (!message || typeof message !== 'object' || message.role !== 'assistant'
+        || !Array.isArray(message.content)) {
+      return out;
+    }
+    const identity = piMessageIdentity(message);
+    if (identity && identity === activeState.lastClosedMessageKey) {
+      if (eventType === 'turn_end') activeState.contextActive = false;
+      return out;
+    }
+    const current = ensurePiMessageState(activeState);
+    const deferText = activeState.deferText || activeState.contextActive;
+    const streamedTexts = deferText
+      ? []
+      : current.deltaOrder
+        .filter((contentIndex) => current.deltas.has(contentIndex))
+        .map((contentIndex) => current.deltas.get(contentIndex));
+    for (const block of message.content) {
+      if (!block || block.type !== 'text' || typeof block.text !== 'string' || block.text.length === 0) continue;
+      if (consumePiText(current.emittedTexts, block.text)) continue;
+      if (!deferText && consumePiText(streamedTexts, block.text)) continue;
+      pushExtractedPiText(out, block.text);
+    }
+    activeState.lastClosedMessageKey = identity;
+    resetPiMessageState(activeState);
+    if (eventType === 'turn_end') activeState.contextActive = false;
+    return out;
+  }
+
   if (eventType === 'tool_execution_start'
       || eventType === 'tool_execution_update'
       || eventType === 'tool_execution_end') {
+    const toolCallId = typeof event.toolCallId === 'string' && event.toolCallId.length > 0
+      ? event.toolCallId
+      : '';
+    if (toolCallId) {
+      if (activeState.seenToolCalls.has(toolCallId)) return [];
+      activeState.seenToolCalls.add(toolCallId);
+    }
     const toolName = typeof event.toolName === 'string' ? event.toolName : '';
     return [JSON.stringify({ ...event, tool: toolName, name: toolName })];
   }
 
   if (PI_IGNORED_EVENT_TYPES.has(eventType)) return [];
   return [raw];
+}
+
+/**
+ * Emit any buffered assistant text whose stream closed without a text_end or
+ * message_end event, so a clean exit or kill still scores what the model sent.
+ *
+ * @param {Object|null} state - Pi stream state.
+ * @returns {string[]} Pending text lines.
+ */
+function flushPiEventText(state) {
+  if (!state || !state.current) return [];
+  const out = [];
+  const current = state.current;
+  for (const contentIndex of current.deltaOrder) {
+    if (!current.deltas.has(contentIndex)) continue;
+    const text = current.deltas.get(contentIndex);
+    current.deltas.delete(contentIndex);
+    if (typeof text === 'string' && text.length > 0) pushExtractedPiText(out, text);
+  }
+  current.deltaOrder = [];
+  return out;
 }
 
 /**
@@ -3319,6 +3470,7 @@ function snapshotIsolationOriginal(absPath) {
 function gitIsolationSnapshot(repoRoot) {
   const entries = gitStatusEntries(repoRoot);
   if (entries === null) return null;
+  const capturedAtMs = Date.now();
   const paths = new Set();
   const digests = new Map();
   const ignoredTrees = new Map();
@@ -3353,7 +3505,7 @@ function gitIsolationSnapshot(repoRoot) {
       }
     }
   }
-  return { paths, digests, ignoredTrees, originals };
+  return { paths, digests, ignoredTrees, originals, capturedAtMs };
 }
 
 /**
@@ -3540,19 +3692,69 @@ function quarantineDestinationPath(quarantineRoot, relativePath) {
 // pre-run fallback for it; a pre-existing dirty or untracked path is restored
 // from the snapshot's saved original bytes instead. A path absent from both is
 // one the child created and belongs in quarantine instead of being restored.
-function readHeadTrackedFile(repoRoot, relativePath) {
+// The index entry keeps the git file type and mode so an executable or symlink
+// comes back as what was committed rather than as a plain 0644 file.
+function readHeadTrackedEntry(repoRoot, relativePath) {
   try {
-    return execFileSync(
+    const listing = execFileSync(
       'git',
-      ['-c', 'core.fsmonitor=false', '-C', repoRoot, 'show', 'HEAD:' + relativePath],
+      ['-c', 'core.fsmonitor=false', '-C', repoRoot, 'ls-tree', '-z', 'HEAD', '--', relativePath],
+      {
+        stdio: ['ignore', 'pipe', 'pipe'],
+        timeout: 20000,
+        maxBuffer: 64 * 1024 * 1024,
+      },
+    ).toString('utf8');
+    const entry = listing.split('\0').find((item) => item.length > 0);
+    if (!entry) return null;
+    const tabAt = entry.indexOf('\t');
+    if (tabAt < 0) return null;
+    const [mode, type, objectId] = entry.slice(0, tabAt).split(' ');
+    if (type !== 'blob' || !objectId) return null;
+    const content = execFileSync(
+      'git',
+      ['-c', 'core.fsmonitor=false', '-C', repoRoot, 'cat-file', 'blob', objectId],
       {
         stdio: ['ignore', 'pipe', 'pipe'],
         timeout: 20000,
         maxBuffer: 64 * 1024 * 1024,
       },
     );
+    if (mode === '120000') return { type: 'symlink', target: content.toString('utf8') };
+    const parsedMode = Number.parseInt(mode.slice(-3), 8);
+    return {
+      type: 'file',
+      content,
+      mode: Number.isFinite(parsedMode) ? parsedMode : 0o644,
+    };
   } catch {
     return null;
+  }
+}
+
+function pruneEmptyIsolationParents(absPath, repoAbs, beforeSnapshot) {
+  const capturedAtMs = beforeSnapshot && typeof beforeSnapshot.capturedAtMs === 'number'
+    ? beforeSnapshot.capturedAtMs
+    : null;
+  let current = path.dirname(absPath);
+  while (current !== repoAbs && isWithinDirectory(repoAbs, current)) {
+    let stat;
+    try {
+      stat = fs.lstatSync(current);
+    } catch {
+      break;
+    }
+    if (!stat.isDirectory() || stat.isSymbolicLink()) break;
+    if (capturedAtMs !== null && stat.birthtimeMs > 0 && stat.birthtimeMs < capturedAtMs) break;
+    try {
+      if (fs.readdirSync(current).length > 0) break;
+      fs.rmdirSync(current);
+    } catch {
+      break;
+    }
+    const parent = path.dirname(current);
+    if (parent === current) break;
+    current = parent;
   }
 }
 
@@ -3625,8 +3827,8 @@ function quarantineIsolationViolations(
       restoreIsolationOriginal(abs, original);
       continue;
     }
-    const headContent = readHeadTrackedFile(repoAbs, relativeKey);
-    if (headContent !== null) {
+    const headEntry = readHeadTrackedEntry(repoAbs, relativeKey);
+    if (headEntry !== null) {
       if (isolationPathExists(abs)) {
         const root = ensureQuarantineRoot();
         const destPath = quarantineDestinationPath(root, relativePath);
@@ -3634,8 +3836,7 @@ function quarantineIsolationViolations(
         copyIsolationEntry(abs, destPath, redaction);
         fs.rmSync(abs, { recursive: true, force: true });
       }
-      fs.mkdirSync(path.dirname(abs), { recursive: true });
-      fs.writeFileSync(abs, headContent);
+      restoreIsolationOriginal(abs, headEntry);
       continue;
     }
     if (!isolationPathExists(abs)) continue;
@@ -3643,6 +3844,7 @@ function quarantineIsolationViolations(
     const destPath = quarantineDestinationPath(root, relativePath);
     if (!isWithinDirectory(root, path.resolve(destPath))) continue;
     moveIsolationEntry(abs, destPath, redaction);
+    pruneEmptyIsolationParents(abs, repoAbs, beforeSnapshot);
   }
 }
 
@@ -4264,6 +4466,7 @@ async function runStagedOnce(args, contract, keyTreeStage, privateDir, runState)
   let lastDataActivityMs = spawnTime;
   const taskEvents = [];
   const guardWarnings = [];
+  const piEventState = args.leg === PI_LEG ? createPiEventState() : null;
 
   let exitCode = null;
   let killedBy = 'none';
@@ -4290,26 +4493,16 @@ async function runStagedOnce(args, contract, keyTreeStage, privateDir, runState)
   });
   registerActiveSubjectTree(child);
 
-  const emitLine = (src, rawLine, t) => {
-    if (privateTranscriptEntries) {
-      privateTranscriptEntries.push(JSON.stringify({ t, src, line: rawLine }));
-      if (src === 'out') privateStdoutLines.push(rawLine);
-    }
-    const line = redactLaunchSecrets(rawLine, launchSecrets);
-    stream.write(JSON.stringify({ t, src, line }) + '\n');
-    const outLines = src === 'out'
-      ? (args.leg === PI_LEG ? extractPiEventText(line) : [line])
-      : [];
-    if (src === 'out') stdoutLines.push(...outLines);
-    if (line.length === 0) return;
-    progressTimestampsMs.push(t);
+  const processNormalizedLines = (src, normalizedLines, t) => {
+    const checkLines = normalizedLines.filter((checkLine) => checkLine.length > 0);
     if (src === 'out') {
-      stdoutNonEmptyLines += 1;
-      if (tFirstOutputMs === null) tFirstOutputMs = t;
+      if (checkLines.length > 0) {
+        stdoutNonEmptyLines += checkLines.length;
+        if (tFirstOutputMs === null) tFirstOutputMs = t;
+      }
+      stdoutLines.push(...normalizedLines);
     }
-    const checkLines = src === 'out' ? outLines : [line];
     for (const checkLine of checkLines) {
-      if (checkLine.length === 0) continue;
       if (src === 'out') stdoutText += checkLine + '\n';
       else stderrText += checkLine + '\n';
       if (tSetupMs === null && SETUP_RE.test(checkLine)) tSetupMs = t;
@@ -4318,6 +4511,24 @@ async function runStagedOnce(args, contract, keyTreeStage, privateDir, runState)
         if (taskEvents.length < 50) taskEvents.push({ t, line: checkLine });
       }
       if (checkLine.includes('system-deep-loop-guard')) guardWarnings.push(checkLine);
+    }
+  };
+
+  const emitLine = (src, rawLine, t) => {
+    if (privateTranscriptEntries) {
+      privateTranscriptEntries.push(JSON.stringify({ t, src, line: rawLine }));
+      if (src === 'out') privateStdoutLines.push(rawLine);
+    }
+    const line = redactLaunchSecrets(rawLine, launchSecrets);
+    stream.write(JSON.stringify({ t, src, line }) + '\n');
+    if (line.length > 0) progressTimestampsMs.push(t);
+    if (src === 'out') {
+      const outLines = args.leg === PI_LEG
+        ? extractPiEventText(line, piEventState)
+        : [line];
+      processNormalizedLines('out', outLines, t);
+    } else {
+      processNormalizedLines('err', [line], t);
     }
   };
 
@@ -4357,10 +4568,19 @@ async function runStagedOnce(args, contract, keyTreeStage, privateDir, runState)
     setTimeout(done, 5000);
   };
 
+  let piFlushed = false;
+  const flushPiPending = () => {
+    if (piFlushed || !piEventState) return;
+    piFlushed = true;
+    const flushed = flushPiEventText(piEventState);
+    if (flushed.length > 0) processNormalizedLines('out', flushed, Date.now() - spawnTime);
+  };
+
   let resolved = false;
   let runResolve;
   const done = () => {
     if (resolved) return;
+    flushPiPending();
     resolved = true;
     runResolve();
   };
@@ -4378,6 +4598,7 @@ async function runStagedOnce(args, contract, keyTreeStage, privateDir, runState)
     exitCode = code == null ? null : code;
     flushRemainder('out');
     flushRemainder('err');
+    flushPiPending();
     done();
   });
 

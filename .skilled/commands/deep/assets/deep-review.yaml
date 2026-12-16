@@ -1845,7 +1845,7 @@ workflow:
           timeout_seconds: "{config.executor.timeoutSeconds}"
           wait_for_completion: true
           notes:
-            - "cli-mistral-vibe single-executor: builds through the shared fan-out command builder (buildLineageCommand), so the vibe 3.2.1 pin, the two-alias roster and the rendered guard hooks stay one source of truth. runAuditedExecutorCommand emits INTENT + COMPLETION receipts"
+            - "cli-mistral-vibe single-executor: builds through the shared fan-out command builder (buildLineageCommand), so the vibe 3.2.1 pin, the single-alias roster and the rendered guard hooks stay one source of truth. runAuditedExecutorCommand emits INTENT + COMPLETION receipts"
             - "Vibe starts in the artifact directory, never the repository root, because its file tools stay inside the folder it starts in. Its home takes config.toml and the guard hooks from the checkout the runtime lives in. VIBE_HOME, VIBE_SPEC_FOLDER, SYSTEM_SPEC_GATE_DISABLED, AI_SESSION_CHILD and SPECKIT_DIST_AUTO_REBUILD=0 reach the child through dispatchEnv, and vibe-home, vibe-output and the prompt file are removed in a finally block"
             - "The prompt opens with a REPOSITORY ROOT line, because the prompt pack's paths and gateway call are repo-relative while Vibe starts in the artifact directory"
             - "The child timeout is 30 s under the step timeout (at least half of it), so the finally block removes the home before any outer kill"

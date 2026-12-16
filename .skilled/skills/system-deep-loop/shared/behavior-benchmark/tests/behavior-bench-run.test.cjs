@@ -899,6 +899,70 @@ async function main() {
     [piNonJsonLine],
     'a non-JSON line passes through unchanged',
   );
+  const realisticPiEvents = [
+    { type: 'session', id: 'pi-replay-session' },
+    { type: 'message_start', message: { role: 'assistant', content: [] } },
+    {
+      type: 'message_update',
+      assistantMessageEvent: { type: 'text_delta', contentIndex: 1, delta: 'Pi canonical text' },
+    },
+    {
+      type: 'message_update',
+      assistantMessageEvent: { type: 'text_end', contentIndex: 1, content: 'Pi canonical text' },
+    },
+    {
+      type: 'message_end',
+      message: {
+        role: 'assistant',
+        timestamp: 1797297879026,
+        responseId: 'chatcmpl-pi-replay',
+        content: [{ type: 'text', text: 'Pi canonical text' }],
+      },
+    },
+    {
+      type: 'turn_end',
+      message: {
+        role: 'assistant',
+        timestamp: 1797297879026,
+        responseId: 'chatcmpl-pi-replay',
+        content: [{ type: 'text', text: 'Pi canonical text' }],
+      },
+    },
+    {
+      type: 'tool_execution_start',
+      toolCallId: 'call-task-1',
+      toolName: 'task',
+      args: { subagent_type: 'deep-research' },
+    },
+    {
+      type: 'tool_execution_update',
+      toolCallId: 'call-task-1',
+      toolName: 'task',
+      args: { subagent_type: 'deep-research' },
+      partialResult: { content: [] },
+    },
+    {
+      type: 'tool_execution_end',
+      toolCallId: 'call-task-1',
+      toolName: 'task',
+      result: { content: [] },
+      isError: false,
+    },
+  ];
+  const realisticPiLines = realisticPiEvents.flatMap(
+    (event) => bench.extractPiEventText(JSON.stringify(event)),
+  );
+  assert.deepEqual(
+    realisticPiLines.filter((line) => line === 'Pi canonical text'),
+    ['Pi canonical text'],
+    'a realistic Pi message stream yields one canonical assistant text line',
+  );
+  const realisticPiTaskLines = realisticPiLines.filter((line) => line.includes('"tool":"task"'));
+  assert.equal(
+    realisticPiTaskLines.length,
+    1,
+    'a realistic Pi tool lifecycle yields one task event line per toolCallId',
+  );
 
   // Without the keychain reader the Vibe leg must refuse before spawn.
   const missingKeyRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'bench-vibe-missing-'));
@@ -2079,6 +2143,98 @@ async function main() {
     'every raw Pi event line counts as progress activity',
   );
 
+  // ── integration: one realistic Pi message and tool call stay one event ────
+  const piReplayFixtureDir = path.join(rootTmp, 'fixture-pi-replay');
+  fs.mkdirSync(piReplayFixtureDir, { recursive: true });
+  const piReplayContract = loadSmokeContract();
+  piReplayContract.id = 'SMOKE-PI-REPLAY';
+  piReplayContract.schema_version = 2;
+  piReplayContract.fixture = piReplayFixtureDir;
+  piReplayContract.expected_delegation = {
+    evidence_kind: 'direct_dispatch',
+    leaf_agent: 'deep-research',
+    min_task_events: 2,
+    route_proof_required: false,
+    role_absorption_forbidden: false,
+    expected_targets: ['deep-research'],
+    forbidden_targets: [],
+  };
+  const piReplayScenarioPath = writeScenario(rootTmp, piReplayContract);
+  const piReplayLeg = path.join(rootTmp, 'pi-replay-leg.cjs');
+  fs.writeFileSync(piReplayLeg, [
+    "'use strict';",
+    "const fs = require('node:fs');",
+    "const path = require('node:path');",
+    "const emit = (event) => process.stdout.write(JSON.stringify(event) + '\\n');",
+    "emit({ type: 'session', id: 'pi-replay-session' });",
+    "emit({ type: 'message_start', message: { role: 'assistant', content: [] } });",
+    "emit({ type: 'message_update', assistantMessageEvent: { type: 'text_delta', contentIndex: 1, delta: 'BENCH-' } });",
+    "emit({ type: 'message_update', assistantMessageEvent: { type: 'text_delta', contentIndex: 1, delta: 'SMOKE-MARKER' } });",
+    "emit({ type: 'message_update', assistantMessageEvent: { type: 'text_end', contentIndex: 1, content: 'BENCH-SMOKE-MARKER' } });",
+    "emit({ type: 'message_end', message: { role: 'assistant', timestamp: 1, responseId: 'r1', content: [{ type: 'text', text: 'BENCH-SMOKE-MARKER' }] } });",
+    "emit({ type: 'turn_end', message: { role: 'assistant', timestamp: 1, responseId: 'r1', content: [{ type: 'text', text: 'BENCH-SMOKE-MARKER' }] } });",
+    "emit({ type: 'tool_execution_start', toolCallId: 'call-task-1', toolName: 'task', args: { subagent_type: 'deep-research' } });",
+    "emit({ type: 'tool_execution_update', toolCallId: 'call-task-1', toolName: 'task', partialResult: { content: [] } });",
+    "emit({ type: 'tool_execution_end', toolCallId: 'call-task-1', toolName: 'task', result: { content: [] }, isError: false });",
+    "fs.mkdirSync(process.env.FAKE_LEG_FIXTURE, { recursive: true });",
+    "fs.writeFileSync(path.join(process.env.FAKE_LEG_FIXTURE, 'artifact.txt'), 'smoke\\n');",
+    "process.exit(0);",
+  ].join('\n'));
+  const piReplayOut = path.join(rootTmp, 'out-pi-replay');
+  const piReplayRun = runBench(
+    ['--scenario', piReplayScenarioPath, '--leg', 'pi-opencode-go-flash', '--out-dir', piReplayOut, '--repo-root', rootTmp, '--watchdog-ms', '60000'],
+    { BEHAVIOR_BENCH_SPAWN_JSON: JSON.stringify([process.execPath, piReplayLeg]), FAKE_LEG_FIXTURE: piReplayFixtureDir },
+  );
+  assert.equal(piReplayRun.status, 0, 'the realistic Pi replay run must exit 0; stderr: ' + piReplayRun.stderr);
+  const piReplayResult = JSON.parse(
+    fs.readFileSync(path.join(piReplayOut, piReplayContract.id + '-pi-opencode-go-flash.result.json'), 'utf8'),
+  );
+  assert.equal(
+    piReplayResult.delegation.taskEvents.length,
+    1,
+    'one Pi tool call yields one task event even across start, update and end',
+  );
+  assert.equal(
+    piReplayResult.directDispatch.expectedTargetHits,
+    1,
+    'a single Pi tool call cannot satisfy a higher min_task_events threshold',
+  );
+  assert.equal(
+    (piReplayResult.renderedBlock.match(/BENCH-SMOKE-MARKER/g) || []).length,
+    1,
+    'the rendered block carries the assistant message text once',
+  );
+
+  // ── integration: a Pi session event then nonzero exit classifies as crash ──
+  const piCrashFixtureDir = path.join(rootTmp, 'fixture-pi-crash');
+  fs.mkdirSync(piCrashFixtureDir, { recursive: true });
+  const piCrashContract = loadSmokeContract();
+  piCrashContract.id = 'SMOKE-PI-SESSION-CRASH';
+  piCrashContract.fixture = piCrashFixtureDir;
+  const piCrashScenarioPath = writeScenario(rootTmp, piCrashContract);
+  const piCrashLeg = path.join(rootTmp, 'pi-crash-leg.cjs');
+  fs.writeFileSync(piCrashLeg, [
+    "'use strict';",
+    "process.stdout.write(JSON.stringify({ type: 'session', id: 'pi-crash-session' }) + '\\n');",
+    "process.exit(1);",
+  ].join('\n'));
+  const piCrashOut = path.join(rootTmp, 'out-pi-crash');
+  const piCrashRun = runBench(
+    ['--scenario', piCrashScenarioPath, '--leg', 'pi-opencode-go-flash', '--out-dir', piCrashOut, '--repo-root', rootTmp, '--watchdog-ms', '60000'],
+    { BEHAVIOR_BENCH_SPAWN_JSON: JSON.stringify([process.execPath, piCrashLeg]) },
+  );
+  assert.equal(piCrashRun.status, 0, 'the Pi crash run must still write its result; stderr: ' + piCrashRun.stderr);
+  const piCrashResult = JSON.parse(
+    fs.readFileSync(path.join(piCrashOut, piCrashContract.id + '-pi-opencode-go-flash.result.json'), 'utf8'),
+  );
+  assert.equal(piCrashResult.terminal.exitCode, 1, 'the Pi crash result records the nonzero exit');
+  assert.equal(
+    piCrashResult.classification,
+    'crash',
+    'a Pi session event alone is not meaningful output for nonzero-exit crash classification',
+  );
+  assert.equal(piCrashResult.primaryCause, 'crash');
+
   // ── integration: sample mode writes per-sample verdicts and stability ─────
   const sampleFixtureDir = path.join(rootTmp, 'fixture-samples');
   fs.mkdirSync(sampleFixtureDir, { recursive: true });
@@ -3083,8 +3239,17 @@ async function main() {
   const gitInit = spawnSync('git', ['init', '-q'], { cwd: quarantineRepo, env: gitEnv, encoding: 'utf8' });
   assert.equal(gitInit.status, 0, 'the quarantine test repo initializes; stderr: ' + gitInit.stderr);
   fs.writeFileSync(path.join(quarantineRepo, 'quarantine-tracked.txt'), 'pre-run content\n');
-  const gitAdd = spawnSync('git', ['add', 'quarantine-tracked.txt'], { cwd: quarantineRepo, env: gitEnv, encoding: 'utf8' });
-  assert.equal(gitAdd.status, 0, 'the quarantine test repo stages its tracked file; stderr: ' + gitAdd.stderr);
+  const quarantineScript = path.join(quarantineRepo, 'script.sh');
+  fs.writeFileSync(quarantineScript, '#!/bin/sh\necho pre-run\n');
+  fs.chmodSync(quarantineScript, 0o755);
+  fs.writeFileSync(path.join(quarantineRepo, 'target.txt'), 'target\n');
+  fs.symlinkSync('target.txt', path.join(quarantineRepo, 'link'));
+  const gitAdd = spawnSync(
+    'git',
+    ['add', 'quarantine-tracked.txt', 'script.sh', 'target.txt', 'link'],
+    { cwd: quarantineRepo, env: gitEnv, encoding: 'utf8' },
+  );
+  assert.equal(gitAdd.status, 0, 'the quarantine test repo stages its tracked files; stderr: ' + gitAdd.stderr);
   const gitCommit = spawnSync('git', [
     '-c', 'commit.gpgsign=false',
     '-c', 'user.name=Bench',
@@ -3102,6 +3267,12 @@ async function main() {
     "const fixtureCopy = fixtureMatch ? fixtureMatch[1] : null;",
     "fs.writeFileSync(path.join(process.cwd(), 'quarantine-created.txt'), 'created by child\\n');",
     "fs.writeFileSync(path.join(process.cwd(), 'quarantine-tracked.txt'), 'changed by child\\n');",
+    "fs.writeFileSync(path.join(process.cwd(), 'script.sh'), '#!/bin/sh\\necho changed\\n');",
+    "fs.chmodSync(path.join(process.cwd(), 'script.sh'), 0o600);",
+    "fs.rmSync(path.join(process.cwd(), 'link'), { force: true });",
+    "fs.writeFileSync(path.join(process.cwd(), 'link'), 'target.txt');",
+    "fs.mkdirSync(path.join(process.cwd(), 'newdir', 'nested'), { recursive: true });",
+    "fs.writeFileSync(path.join(process.cwd(), 'newdir', 'nested', 'created.txt'), 'created in new dir\\n');",
     "if (fixtureCopy && fs.existsSync(fixtureCopy)) {",
     "  fs.mkdirSync(path.join(fixtureCopy, 'review'), { recursive: true });",
     "  fs.writeFileSync(path.join(fixtureCopy, 'review', 'deep-review-findings-registry.json'), '{\"openFindings\":[]}\\n');",
@@ -3135,6 +3306,37 @@ async function main() {
     fs.readFileSync(path.join(quarantineRepo, 'quarantine-tracked.txt'), 'utf8'),
     'pre-run content\n',
     'a changed tracked file is restored from its pre-run content',
+  );
+  assert.equal(
+    fs.readFileSync(quarantineScript, 'utf8'),
+    '#!/bin/sh\necho pre-run\n',
+    'a changed tracked executable is restored from HEAD',
+  );
+  assert.equal(
+    fs.lstatSync(quarantineScript).mode & 0o777,
+    0o755,
+    'a restored tracked executable keeps its committed 0755 mode',
+  );
+  const restoredQuarantineLink = path.join(quarantineRepo, 'link');
+  assert.equal(
+    fs.lstatSync(restoredQuarantineLink).isSymbolicLink(),
+    true,
+    'a changed tracked symlink is restored as a symlink',
+  );
+  assert.equal(
+    fs.readlinkSync(restoredQuarantineLink),
+    'target.txt',
+    'the restored tracked symlink keeps its committed target',
+  );
+  assert.equal(
+    fs.existsSync(path.join(quarantineRepo, 'newdir')),
+    false,
+    'empty ancestor directories created by the child are removed from the repo',
+  );
+  assert.equal(
+    fs.existsSync(path.join(quarantineOut, 'quarantine', 'newdir', 'nested', 'created.txt')),
+    true,
+    'the created nested file is kept under quarantine/',
   );
   const quarantineResult = JSON.parse(
     fs.readFileSync(path.join(quarantineOut, quarantineContract.id + '-smoke.result.json'), 'utf8'),

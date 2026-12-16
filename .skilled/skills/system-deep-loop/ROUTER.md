@@ -8,7 +8,7 @@ trigger_phrases:
   - "deep-loop resource map"
 importance_tier: important
 contextType: general
-version: 1.6.17.0
+version: 1.6.18.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -71,7 +71,7 @@ DEFAULT_RESOURCE = []
 
 INTENT_SIGNALS = {
     "RESEARCH":          {"weight": 4, "keywords": ["deep research", "iterative investigation", "research loop", "research summary", "investigate why", "autoresearch", "research convergence", "deep-research", "iterative investigation workflow", "research convergence detection", "iterative-research", "find out everything", "this research run", "follow-up question frontier", "frontier of follow-up questions", "iterative research", "multi-round research", "autonomous research", "research state packet", "citation quote", "verbatim source quote", "research fan-out"]},
-    "REVIEW":            {"weight": 4, "keywords": ["deep-review", "deep review of", "before running deep review", "review request", "review loop", "iterative review", "severity findings", "release readiness", "review convergence", "deep review", "iterative review loop", "severity weighted findings", "convergence review", "release-readiness", "deep-review wave", "findings stop changing", "review target", "sub-targets", "resource map coverage gate", "AC_COVERAGE", "ac_coverage validation signal", "acceptance coverage", "second-opinion adjudication", "blinded adjudication", "claim adjudication", "refutation pass", "describing-doc sweep", "docs describing the change sweep", "deep review of the spec folder"]},
+    "REVIEW":            {"weight": 4, "keywords": ["deep-review", "deep review of", "before running deep review", "review request", "review loop", "iterative review", "severity findings", "release readiness", "review convergence", "deep review", "iterative review loop", "severity weighted findings", "convergence review", "release-readiness", "deep-review wave", "findings stop changing", "review target", "sub-targets", "resource map coverage gate", "AC_COVERAGE", "ac_coverage validation signal", "acceptance coverage", "second-opinion adjudication", "blinded adjudication", "claim adjudication", "refutation pass", "describing-doc sweep", "docs describing the change sweep"]},
     "LOOP":              {"weight": 4, "keywords": ["deep loop mode", "/deep:loop", "dynamic loop", "loop mode", "bounded loop", "loop contract", "loop.md", "build a loop", "on the fly loop", "rotation loop", "graph loop", "verified loop"]}
 }
 
