@@ -11,7 +11,8 @@
     "system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/005-remove-tabs-keymap",
     "system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/006-narrow-layout",
     "system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/007-cli-commands",
-    "system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/008-docs-and-pictures"
+    "system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/008-docs-and-pictures",
+    "system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/009-bot-tabs"
   ],
   "manual": {
     "depends_on": [],
@@ -140,18 +141,18 @@
     ],
     "causal_summary": "The bots terminal screen shows one picture of the operator's bots through four tabs",
     "created_at": "2026-12-12T16:56:00Z",
-    "last_save_at": "2026-12-13T10:42:50.453Z",
+    "last_save_at": "2026-12-13T14:31:23.092Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:2caf6b9ed7ba40a96d201c2b889d5da909a468af42cfca1fde3e82e65bded556",
+    "source_fingerprint": "sha256:6a40c600a3076fbfbfd848330052fa4659ee91b1b3f527bc0952bd09c8316e04",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "e01aeaba147c1e3bbdb1c841e96fca87cfd22137096e61444037de8b8a633191",
-      "decision-record.md": "ba9d938d62d331500e8ba8e7225696dc38f13cb077477b9b22c53eab1328d3cb"
+      "spec.md": "34e8f73e8044b36201a2109b456864a91d8299ee809fba8c8c7025609950cdd8",
+      "decision-record.md": "f69befa939f66e830d58208864fa07fa622ca3b5b8622535cda0aa8e2d94b303"
     },
     "last_active_at": null
   }

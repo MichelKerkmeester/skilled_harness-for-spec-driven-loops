@@ -161,6 +161,9 @@ pub const SHEET: Sheet = Sheet {
         branch: icon("\u{e0a0}"),
         turn_mark: glyph("❯", ">"),
         dash: glyph("╌", "-"),
+        tab_close: glyph("×", "x"),
+        more_before: glyph("‹", "<"),
+        more_after: glyph("›", ">"),
     },
 
     // Spinner: the working mark's frames, then their --ascii stand-ins.
@@ -225,7 +228,7 @@ mod tests {
     use crate::style::look::{Glyph, Glyphs, Look, Role, Roles, Tier};
 
     /// Every glyph line of the sheet with its name, so a sweep cannot miss one.
-    fn every_glyph() -> [(&'static str, Glyph); 28] {
+    fn every_glyph() -> [(&'static str, Glyph); 31] {
         let Glyphs {
             needs_you,
             working,
@@ -255,6 +258,9 @@ mod tests {
             branch,
             turn_mark,
             dash,
+            tab_close,
+            more_before,
+            more_after,
         } = SHEET.glyphs;
         [
             ("needs_you", needs_you),
@@ -285,6 +291,9 @@ mod tests {
             ("branch", branch),
             ("turn_mark", turn_mark),
             ("dash", dash),
+            ("tab_close", tab_close),
+            ("more_before", more_before),
+            ("more_after", more_after),
         ]
     }
 

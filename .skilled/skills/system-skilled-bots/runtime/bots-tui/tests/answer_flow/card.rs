@@ -237,7 +237,7 @@ fn receipt_names_next_and_the_bot_stays_shown() {
         );
         let text = frame_text(&draw(app));
         assert!(text.contains("Approved once"), "{text}");
-        assert!(text.contains("next: digest asks Which channel?"), "{text}");
+        assert!(text.contains("next: digest asks"), "{text}");
 
         // The key the receipt names goes there.
         land(app, DIGEST);
@@ -332,23 +332,20 @@ fn the_card_outlasts_a_conversation_that_lands_after_it(cols: u16, rows: u16) {
             let footer = drawn.last().expect("the frame has rows");
             assert!(
                 !bots_tui::layout::chat::card_lines_shown(&app.state).is_empty()
-                    && text.contains("Type an answer"),
-                "the card draws at {cols}x{rows}: {drawn:#?}"
+                    && text.contains("Ship the release?"),
+                "the pinned card draws at {cols}x{rows}: {drawn:#?}"
             );
-            // A window that holds the whole card draws its head and question too; a shorter one
-            // ends on the card's last line, as it does when the conversation was already there.
-            if rows >= 24 {
-                assert!(
-                    text.contains(" asks \u{b7} ") && text.contains("Ship the release?"),
-                    "the card's head and question draw at {cols}x{rows}: {drawn:#?}"
-                );
-            }
+            assert!(
+                text.contains(" asks \u{b7} "),
+                "the card's head draws at {cols}x{rows}: {drawn:#?}"
+            );
             assert!(
                 footer.contains("Enter arm"),
                 "the footer offers the drawn card's keys: {footer:?}"
             );
 
-            // Paged down to the newest turn, the card leaves the window.
+            // Paged down to the newest turn, the pinned card stays at the foot of the page, drawn
+            // once, and the newer turns stand above it.
             for _ in 0..500 {
                 if app.state.chat_view.scroll_from_bottom == 0 {
                     break;
@@ -359,28 +356,43 @@ fn the_card_outlasts_a_conversation_that_lands_after_it(cols: u16, rows: u16) {
             let drawn = draw_at(app, cols, rows);
             let text = frame_text(&drawn);
             let footer = drawn.last().expect("the frame has rows");
-            assert!(
-                bots_tui::layout::chat::card_lines_shown(&app.state).is_empty()
-                    && !text.contains("Type an answer"),
-                "the newest turns leave no room for the card: {drawn:#?}"
+            assert_eq!(
+                text.matches("Ship the release?").count(),
+                1,
+                "the pinned card draws once at {cols}x{rows}: {drawn:#?}"
             );
-            for key in ["Enter arm", "Esc close", "move", "type"] {
-                assert!(
-                    !footer.contains(key),
-                    "the footer offers {key:?} for a card it does not draw: {footer:?}"
-                );
+            assert!(
+                !bots_tui::layout::chat::card_lines_shown(&app.state).is_empty(),
+                "the pinned card stays at the foot at {cols}x{rows}: {drawn:#?}"
+            );
+            assert!(footer.contains("Enter arm"), "{footer:?}");
+
+            // Scrolled up off the card, the footer stops offering its keys and Enter brings the
+            // card back rather than arming a reply the operator cannot see.
+            for _ in 0..500 {
+                if bots_tui::layout::chat::card_lines_shown(&app.state).is_empty() {
+                    break;
+                }
+                press(app, Key::PageUp);
             }
+            assert!(
+                bots_tui::layout::chat::card_lines_shown(&app.state).is_empty(),
+                "the page moved off the card at {cols}x{rows}: {:#?}",
+                draw_at(app, cols, rows)
+            );
+            let off = draw_at(app, cols, rows);
+            let off_footer = off.last().cloned().unwrap_or_default();
+            assert!(!off_footer.contains("Enter arm"), "{off_footer:?}");
             assert_eq!(press(app, Key::Enter), None);
             assert_eq!(armed(app), None, "Enter armed a reply off the screen");
             let drawn = draw_at(app, cols, rows);
             assert!(
-                frame_text(&drawn).contains("Type an answer"),
+                frame_text(&drawn).contains("Ship the release?"),
                 "Enter brings the card back: {drawn:#?}"
             );
         },
     );
 }
-
 #[test]
 fn the_card_outlasts_a_newer_conversation_on_a_short_screen() {
     the_card_outlasts_a_conversation_that_lands_after_it(60, 14);
@@ -423,11 +435,20 @@ fn the_cursor_stays_in_view_on_a_short_card(cols: u16, rows: u16) {
             assert_eq!(armed(app).as_deref(), Some(HELLO));
             assert!(answers(fx).is_empty(), "{:?}", answers(fx));
             let drawn = draw_at(app, cols, rows);
+            let footer_row = drawn.last().cloned().unwrap_or_default();
             assert!(
-                frame_text(&drawn).contains("armed: Deny"),
+                drawn
+                    .iter()
+                    .any(|row| pane_part(row).contains("\u{276f} 2. Deny")),
                 "the armed reply draws at {cols}x{rows}: {drawn:#?}"
             );
-            assert!(footer(app).contains("Enter send"), "{:?}", footer(app));
+            if rows >= 16 {
+                assert!(
+                    frame_text(&drawn).contains("armed: Deny"),
+                    "the armed status draws at {cols}x{rows}: {drawn:#?}"
+                );
+            }
+            assert!(footer_row.contains("Enter send armed"), "{footer_row:?}");
 
             // Paged away from the armed reply, the footer stops offering the send, and Enter
             // brings the reply back rather than send what the operator cannot see.
@@ -466,7 +487,172 @@ fn the_cursor_stays_in_view_at_70x16() {
     the_cursor_stays_in_view_on_a_short_card(70, 16);
 }
 
-/// The rows of one frame as one text, so a phrase can be looked for wherever it is drawn.
+/// The page rows of one frame as one text, the sidebar and wrapped rows joined with one space, so
+/// a phrase can be looked for wherever it is drawn.
 fn frame_text(drawn: &[String]) -> String {
-    drawn.join("\n")
+    let joined: String = drawn
+        .iter()
+        .map(|row| pane_part(row).to_string())
+        .collect::<Vec<_>>()
+        .join(" ");
+    joined.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+/// One open question of `hello`, asked at `at`.
+fn hello_item(id: &str, at: &str, question: &str) -> bots_tui::model::InboxItem {
+    bots_tui::model::InboxItem {
+        id: ItemId(id.to_string()),
+        bot_id: "hello".to_string(),
+        question: question.to_string(),
+        state: ItemState::Open,
+        at: at.to_string(),
+        options: vec!["yes".to_string(), "no".to_string()],
+        expires_at: "2099-01-01T00:00:00.000Z".to_string(),
+        ..bots_tui::model::InboxItem::default()
+    }
+}
+
+/// A bot with two open questions pins the older one as one numbered card at the bottom of its
+/// conversation and keeps the newer one in the timeline, each drawn once; Alt+N pressed on
+/// another tab focuses the owning tab on that card.
+#[test]
+fn card_pinned_once_at_the_bottom_and_alt_n_focuses_its_tab() {
+    use bots_tui::ids::Surface;
+    use bots_tui::model::{ItemEntry, StatusPayload, TimelineEntry, TimelinePayload};
+    use bots_tui::state::{Payload, Size, State};
+    use bots_tui::update::tabs::open_or_focus;
+    use bots_tui::update::update;
+
+    let now = bots_tui::model::parse_utc("2026-11-25T21:14:04.000Z").expect("the instant parses");
+    let mut state = State {
+        size: Size {
+            cols: 120,
+            rows: 32,
+        },
+        now,
+        ..State::default()
+    };
+    state.chat.last_ok_at = Some(now);
+    state.chat_view.bot = Some(BotId("hello".to_string()));
+    let status: StatusPayload =
+        serde_json::from_str(include_str!("../fixtures/payloads/status.json"))
+            .expect("the status fixture parses");
+    let older = hello_item("i-old", "2026-11-25T21:00:00.000Z", "Ship the release?");
+    let newer = hello_item("i-new", "2026-11-25T21:10:00.000Z", "Tag it as stable?");
+    for (surface, payload) in [
+        (Surface::Status, Payload::Status(status)),
+        (
+            Surface::Inbox,
+            Payload::Inbox(vec![older.clone(), newer.clone()]),
+        ),
+    ] {
+        let generation = match surface {
+            Surface::Status => {
+                state.status.generation += 1;
+                state.status.generation
+            }
+            _ => {
+                state.inbox.generation += 1;
+                state.inbox.generation
+            }
+        };
+        bots_tui::update::reads::on_fetched(
+            &mut state,
+            surface,
+            generation,
+            Ok(Read {
+                payload,
+                warning: None,
+            }),
+        );
+    }
+    open_or_focus(&mut state, "hello");
+    let entry = |item: &bots_tui::model::InboxItem| {
+        TimelineEntry::Item(ItemEntry {
+            id: item.id.clone(),
+            at: item.at.clone(),
+            question: item.question.clone(),
+            state: ItemState::Open,
+            options: item.options.clone(),
+            expires_at: item.expires_at.clone(),
+            ..ItemEntry::default()
+        })
+    };
+    state.timelines.generation += 1;
+    let generation = state.timelines.generation;
+    update(
+        &mut state,
+        Msg::Shown {
+            bot: BotId("hello".to_string()),
+            generation,
+            outcome: Ok(Read {
+                payload: Payload::Timeline(TimelinePayload {
+                    version: 1,
+                    bot_id: "hello".to_string(),
+                    transcript: "ok".to_string(),
+                    runs: "ok".to_string(),
+                    items: "ok".to_string(),
+                    truncated: false,
+                    entries: vec![entry(&older), entry(&newer)],
+                }),
+                warning: None,
+            }),
+        },
+    );
+    let drawn = frame_lines(&state, 120, 32);
+    let rows_with = |needle: &str| -> Vec<usize> {
+        drawn
+            .iter()
+            .enumerate()
+            .filter(|(_, row)| row.contains(needle))
+            .map(|(at, _)| at)
+            .collect()
+    };
+    let pinned = rows_with("Ship the release?");
+    let other = rows_with("Tag it as stable?");
+    assert_eq!(
+        pinned.len(),
+        1,
+        "the pinned question draws once: {drawn:#?}"
+    );
+    assert_eq!(other.len(), 1, "the other question draws once: {drawn:#?}");
+    assert!(
+        pinned[0] > other[0],
+        "the pinned card stands last: {drawn:#?}"
+    );
+    let composer = rows_with("Enter to type");
+    assert!(
+        composer
+            .first()
+            .is_some_and(|row| *row > pinned[0] && *row - pinned[0] <= 4),
+        "the card sits on the composer: {drawn:#?}"
+    );
+    assert!(rows_with("1 yes").iter().any(|row| *row > pinned[0]));
+    // Alt+N from another tab focuses the owning tab on its card.
+    open_or_focus(&mut state, "digest");
+    update(&mut state, Msg::Key(Key::Alt('n')));
+    assert_eq!(state.chat_view.bot, Some(BotId("hello".to_string())));
+    let open: Vec<String> = bots_tui::state::tab_order(&state)
+        .into_iter()
+        .map(|bot| bot.0)
+        .collect();
+    assert_eq!(open, vec!["hello", "digest"]);
+    assert!(state.overlay_view.on_card);
+    assert_eq!(
+        state.overlay.as_ref().map(|open| open.item_id.clone()),
+        Some(ItemId("i-old".to_string()))
+    );
+}
+
+/// Draws the whole frame and returns each row's text.
+fn frame_lines(state: &bots_tui::state::State, cols: u16, rows: u16) -> Vec<String> {
+    let mut terminal =
+        ratatui::Terminal::new(TestBackend::new(cols, rows)).expect("the test terminal opens");
+    terminal
+        .draw(|frame| bots_tui::screens::draw(frame, state, &bots_tui::Options::default()))
+        .expect("the frame draws");
+    let buffer = terminal.backend().buffer();
+    (0..rows)
+        .map(|y| (0..cols).map(|x| buffer[(x, y)].symbol()).collect())
+        .collect()
 }

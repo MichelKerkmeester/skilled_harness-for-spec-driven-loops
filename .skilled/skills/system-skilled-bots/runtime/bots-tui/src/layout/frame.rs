@@ -244,7 +244,7 @@ mod tests {
 
     /// The ruled frame keeps a rule row of its own under the header line from the titled height, so
     /// its body starts a row lower, and its bots column grows with the width between its bounds
-    /// from 100 columns. Under that the panel stacks above the page across the whole width.
+    /// from 60 columns. Under that the panel stacks above the page across the whole width.
     #[test]
     fn the_ruled_frame_titles_its_rows_and_grows_its_column() {
         let ruled = |cols: u16, rows: u16| State {
@@ -253,11 +253,11 @@ mod tests {
         };
         assert_eq!(body_rect(&ruled(140, 40)), Rect::new(37, 2, 102, 37));
         assert_eq!(body_rect(&ruled(200, 40)), Rect::new(42, 2, 157, 37));
-        assert_eq!(body_rect(&ruled(100, 40)), Rect::new(27, 2, 72, 37));
-        // The panel takes half the 33 rows left of the 36 it shares with the page, then its rule.
-        assert_eq!(body_rect(&ruled(99, 40)), Rect::new(1, 19, 97, 20));
+        assert_eq!(body_rect(&ruled(60, 40)), Rect::new(27, 2, 32, 37));
+        // At 59 columns the panel stacks: half the rows less the page's fewest, then its rule.
+        assert_eq!(body_rect(&ruled(59, 40)), Rect::new(1, 19, 57, 20));
         // Below the titled height the page's title stands on the panel's rule.
-        assert_eq!(body_rect(&ruled(99, 23)), Rect::new(1, 10, 97, 12));
+        assert_eq!(body_rect(&ruled(59, 23)), Rect::new(1, 10, 57, 12));
         let bands = bands_titled(Rect::new(0, 0, 80, 24), true);
         assert_eq!(bands.body, Rect::new(0, 2, 80, 21));
         assert_eq!(bands.footer, Rect::new(0, 23, 80, 1));
@@ -272,35 +272,35 @@ mod tests {
         })
     }
 
-    /// At 100 columns the panel stands beside the page as a column, and at 99 it stacks above the
+    /// At 60 columns the panel stands beside the page as a column, and at 59 it stacks above the
     /// page, both the body's width less its margins, the page under the panel's rule.
     #[test]
-    fn split_stacks_the_panel_under_100_columns() {
-        let wide = split_at(100, 24, false);
+    fn split_stacks_the_panel_under_60_columns() {
+        let wide = split_at(60, 24, false);
         assert!(!wide.stacked);
         assert_eq!(wide.sidebar, Some(Rect::new(1, 2, 25, 21)));
-        let narrow = split_at(99, 24, false);
+        let narrow = split_at(59, 24, false);
         assert!(narrow.stacked);
-        assert_eq!(narrow.sidebar, Some(Rect::new(1, 2, 97, 9)));
-        assert_eq!(narrow.main, Rect::new(1, 11, 97, 12));
+        assert_eq!(narrow.sidebar, Some(Rect::new(1, 2, 57, 9)));
+        assert_eq!(narrow.main, Rect::new(1, 11, 57, 12));
     }
 
     /// The stacked panel keeps at least eight rows over its rule and the page at least nine at the
-    /// mockups' two narrow sizes, and an expanded page leaves the panel two rows and its rule.
+    /// mockups' narrow sizes, and an expanded page leaves the panel two rows and its rule.
     #[test]
-    fn split_keeps_the_stacked_rows_at_80x24_and_60x30() {
-        let small = split_at(80, 24, false);
-        assert_eq!(small.sidebar, Some(Rect::new(1, 2, 78, 9)));
-        assert_eq!(small.main, Rect::new(1, 11, 78, 12));
-        let tall = split_at(60, 30, false);
-        assert_eq!(tall.sidebar, Some(Rect::new(1, 2, 58, 12)));
-        assert_eq!(tall.main, Rect::new(1, 14, 58, 15));
-        let expanded = split_at(80, 24, true);
-        assert_eq!(expanded.sidebar, Some(Rect::new(1, 2, 78, 3)));
-        assert_eq!(expanded.main, Rect::new(1, 5, 78, 18));
+    fn split_keeps_the_stacked_rows_at_59x24_and_59x30() {
+        let small = split_at(59, 24, false);
+        assert_eq!(small.sidebar, Some(Rect::new(1, 2, 57, 9)));
+        assert_eq!(small.main, Rect::new(1, 11, 57, 12));
+        let tall = split_at(59, 30, false);
+        assert_eq!(tall.sidebar, Some(Rect::new(1, 2, 57, 12)));
+        assert_eq!(tall.main, Rect::new(1, 14, 57, 15));
+        let expanded = split_at(59, 24, true);
+        assert_eq!(expanded.sidebar, Some(Rect::new(1, 2, 57, 3)));
+        assert_eq!(expanded.main, Rect::new(1, 5, 57, 18));
         // At twenty rows, where the page's title stands on the panel's rule, the panel still
         // keeps eight rows and the page nine.
-        let twenty = split_at(80, 20, false);
+        let twenty = split_at(59, 20, false);
         assert!(twenty
             .sidebar
             .is_some_and(|pane| pane.height.saturating_sub(1) >= 8));
@@ -311,7 +311,7 @@ mod tests {
     /// does a narrow terminal whose status read names no bot.
     #[test]
     fn split_drops_the_stacked_panel_when_it_does_not_fit() {
-        for (cols, rows) in [(24, 8), (92, 12), (80, 13)] {
+        for (cols, rows) in [(24, 8), (45, 12), (50, 13)] {
             let split = split_at(cols, rows, false);
             assert_eq!(split.sidebar, None, "{cols}x{rows}");
             assert!(!split.stacked, "{cols}x{rows}");

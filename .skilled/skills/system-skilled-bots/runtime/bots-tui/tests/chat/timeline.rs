@@ -60,7 +60,9 @@ fn timeline_order_puts_the_schedule_first_and_the_newest_last() {
     let asked = row_of(&frame, "what changed on main").unwrap_or_else(|| panic!("{drawn}"));
     let working = row_of(&frame, "run working").unwrap_or_else(|| panic!("{drawn}"));
     let card = row_of(&frame, "hello asks").unwrap_or_else(|| panic!("{drawn}"));
-    let composer = row_of(&frame, "── hello ──").unwrap_or_else(|| panic!("{drawn}"));
+    let composer = row_of(&frame, "Enter to type")
+        .and_then(|at| at.checked_sub(1))
+        .unwrap_or_else(|| panic!("{drawn}"));
     assert!(
         schedule < failed && failed < today && today < asked && asked < working,
         "{drawn}"
@@ -243,43 +245,65 @@ fn timeline_order_draws_runs_on_a_page_with_no_turn() {
     assert!(drawn.contains("every day at 09:00"), "{drawn}");
 }
 
-/// On a short screen the title stands on the page's top rule, and it is laid out at the width the
-/// rule leaves it, so its key draws whole and no word of it is cut.
+/// On a short screen the tab strip stands on the page's title row and keeps the bot's name and
+/// close mark whole, with no repeated waiting key or state word.
 #[test]
 fn the_title_on_a_rule_keeps_its_key_whole() {
     for (cols, rows) in [(70u16, 16u16), (60, 14)] {
         let mut state = page(cols, rows);
         state.page_expanded = true;
         let frame = draw_frame(&state, cols, rows);
-        let row = row_of(&frame, "Needs you \u{b7} asked")
+        let title = frame
+            .iter()
+            .find(|row| on_page(row).contains("? hello"))
             .unwrap_or_else(|| panic!("{cols}x{rows}:\n{}", frame.join("\n")));
-        let title = &frame[row];
+        let page = on_page(title);
         assert!(
-            title.contains("Alt+N next waiting") && !title.contains('\u{2026}'),
-            "{cols}x{rows}: {title:?}"
+            page.contains("? hello \u{d7}") && !page.contains("\u{2026}"),
+            "{cols}x{rows}: {page:?}"
+        );
+        assert!(
+            !page.contains("Alt+N") && !page.contains("Needs you"),
+            "{page:?}"
         );
     }
 }
-
-/// The page title's key and the schedule line's keys end in one column, as the mockup draws the
-/// two lines' right edges, at a wide and a narrow size.
+/// The schedule line's own keys stand at the pane's right edge in one column at a wide and a
+/// narrow size, with no page title key repeating them above.
 #[test]
 fn the_title_and_schedule_lines_end_in_one_column() {
     for (cols, rows) in [(140u16, 40u16), (80, 24)] {
         let mut state = page(cols, rows);
         state.page_expanded = true;
         let frame = draw_frame(&state, cols, rows);
-        let end_of = |words: &str| {
-            let row = row_of(&frame, words).unwrap_or_else(|| {
-                panic!("{cols}x{rows} draws no {words:?}:\n{}", frame.join("\n"))
+        if cols >= 140 {
+            let row = row_of(&frame, "e edit \u{b7} p pause").unwrap_or_else(|| {
+                panic!(
+                    "{cols}x{rows} draws no schedule keys:\n{}",
+                    frame.join("\n")
+                )
             });
-            frame[row].trim_end().chars().count()
-        };
-        assert_eq!(
-            end_of("next waiting"),
-            end_of("p pause"),
-            "{cols}x{rows}:\n{}",
-            frame.join("\n")
+            let page = on_page(&frame[row]).trim_end();
+            assert!(
+                page.ends_with("e edit \u{b7} p pause"),
+                "{cols}x{rows}: {page:?}"
+            );
+        } else {
+            let row = row_of(&frame, "every day at 09:00").unwrap_or_else(|| {
+                panic!(
+                    "{cols}x{rows} draws no schedule line:\n{}",
+                    frame.join("\n")
+                )
+            });
+            let page = on_page(&frame[row]);
+            assert!(
+                !page.contains("e edit") && !page.contains("\u{2026}"),
+                "{cols}x{rows}: a narrow schedule line does not drop its keys whole: {page:?}"
+            );
+        }
+        assert!(
+            !frame.join("\n").contains("next waiting"),
+            "{cols}x{rows}: an old page title key is drawn"
         );
     }
 }

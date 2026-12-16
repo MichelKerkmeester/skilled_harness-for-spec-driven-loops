@@ -2,8 +2,8 @@
 // MODULE: Top Bar
 // ───────────────────────────────────────────────────────────────────
 
-//! The header line: the brand, how many bots need you, work and failed, and the read age or a
-//! flag at its right edge.
+//! The header line: the brand, and the read age or a flag at its right edge. The bots panel's
+//! group headings carry the counts, so the line repeats none of them.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
@@ -17,7 +17,7 @@ use ratatui::Frame;
 use unicode_width::UnicodeWidthStr;
 
 use crate::model::parse_utc;
-use crate::state::{bot_count, bots_at_work, group_counts, Group, State};
+use crate::state::{bot_count, State};
 use crate::style::look::{Look, Tier};
 use crate::style::sheet::SHEET;
 use crate::text::age::{age_label, stale_label};
@@ -239,51 +239,11 @@ fn push_run(spans: &mut Vec<Span<'static>>, at: &mut u16, column: u16, text: Str
     spans.push(Span::styled(text, style));
 }
 
-/// The header's counts: the bots that wait on you, the bots at work and the bots whose failed
-/// run is news, in that order, each one a bot and never a run, so a bot counts once in each.
-pub fn counts(state: &State) -> (usize, usize, usize) {
-    let groups = group_counts(state);
-    let at = |group: Group| {
-        Group::ALL
-            .iter()
-            .position(|known| *known == group)
-            .map_or(0, |index| groups[index])
-    };
-    (at(Group::NeedsYou), bots_at_work(state), at(Group::Failed))
-}
-
-/// The header's segments as text, each drawn only when its count is above zero, so a calm screen
-/// reads the brand alone.
-pub fn segments(state: &State, look: &Look) -> Vec<(String, Style)> {
-    let (needs, working, failed) = counts(state);
-    let mut out = Vec::new();
-    if needs > 0 {
-        out.push((
-            format!("{} {needs} need you", look.glyph(|glyphs| glyphs.needs_you)),
-            look.role(|roles| roles.mark_needs_you),
-        ));
-    }
-    if working > 0 {
-        out.push((
-            format!("{} {working} working", look.glyph(|glyphs| glyphs.working)),
-            look.role(|roles| roles.mark_working),
-        ));
-    }
-    if failed > 0 {
-        out.push((
-            format!("{} {failed} failed", look.glyph(|glyphs| glyphs.failed)),
-            look.role(|roles| roles.mark_failed),
-        ));
-    }
-    out
-}
-
 /// The header line at a width and the warning it could not hold.
 ///
-/// The brand stands one column in from the left edge and the counts follow it two columns on,
-/// split by a faint separator. The right-hand text is placed one column in from the edge, because
-/// a word that touches the frame's edge reads as if the frame had cut it, and it draws only where
-/// it leaves a column between itself and the counts.
+/// The brand stands one column in from the left edge. The right-hand text is placed one column in
+/// from the edge, because a word that touches the frame's edge reads as if the frame had cut it,
+/// and it draws only where it leaves a column between itself and the brand.
 pub fn top_bar(state: &State, width: u16, look: &Look) -> TopBar {
     let mut spans: Vec<Span<'static>> = Vec::new();
     let mut at: u16 = 0;
@@ -296,15 +256,6 @@ pub fn top_bar(state: &State, width: u16, look: &Look) -> TopBar {
     );
     let separator = format!(" {} ", look.glyph(|glyphs| glyphs.separator));
     let faint = look.role(|roles| roles.row_meta);
-    let mut column = at.saturating_add(2);
-    for (index, (text, style)) in segments(state, look).into_iter().enumerate() {
-        if index > 0 {
-            push_run(&mut spans, &mut at, column, separator.clone(), faint);
-            column = at;
-        }
-        push_run(&mut spans, &mut at, column, text, style);
-        column = at;
-    }
     let (text, role) = right_text(state);
     // The checkout's branch stands before the right-hand text, behind its icon under the Nerd
     // Font, and gives way first when the line cannot hold both.
@@ -342,7 +293,7 @@ pub fn top_bar(state: &State, width: u16, look: &Look) -> TopBar {
     }
 }
 
-/// Draws the header line on the page itself. No band runs behind the row, so the counts and the
+/// Draws the header line on the page itself. No band runs behind the row, so the brand and the
 /// read age are its only marks. It returns the warning the row had no room for, which the status
 /// bar draws instead.
 pub fn draw_top_bar(frame: &mut Frame, area: Rect, state: &State, look: &Look) -> Option<String> {
@@ -445,26 +396,23 @@ mod tests {
         state
     }
 
-    /// The header reads the brand, then each count above zero split by a faint separator, and the
-    /// read age at its right edge, with no tab drawn.
+    /// The header reads the brand and the read age at its right edge and counts nothing: the
+    /// bots panel's group headings carry the counts the line once repeated.
     #[test]
-    fn the_header_line_counts_what_needs_you_and_reads_its_age() {
+    fn the_header_line_reads_the_brand_and_its_age_and_counts_nothing() {
         let (row, overflow) = bar(&counted(), 100);
         assert_eq!(
             row,
-            format!(
-                " bots  ? 2 need you · ◐ 1 working{}read 12s ago ",
-                " ".repeat(100 - 33 - 13)
-            )
+            format!(" bots{}read 12s ago ", " ".repeat(100 - 5 - 13))
         );
         assert_eq!(overflow, None);
-        assert!(!row.contains("Activity"), "{row:?}");
-        assert_eq!(counts(&counted()), (2, 1, 0));
+        assert!(!row.contains("need you"), "{row:?}");
+        assert!(!row.contains("working"), "{row:?}");
     }
 
-    /// A count of zero draws no segment, so a calm screen reads the brand and the read age alone.
+    /// A calm screen and a busy one draw the same line, since the line counts nothing.
     #[test]
-    fn a_zero_count_draws_no_segment() {
+    fn a_busy_screen_draws_the_calm_line() {
         let mut calm = counted();
         calm.inbox.rows.clear();
         calm.activity.rows.clear();
@@ -473,7 +421,7 @@ mod tests {
             row,
             format!(" bots{}read 12s ago ", " ".repeat(40 - 5 - 13))
         );
-        assert!(segments(&calm, &plain_look()).is_empty());
+        assert_eq!(bar(&counted(), 40).0, row);
     }
 
     /// With nothing waiting the ruled strip keeps the read age, and a flag still outranks the
@@ -530,11 +478,11 @@ mod tests {
         (row, overflow)
     }
 
-    /// The read age goes before the counts do, so the narrowest frame keeps every count.
+    /// The narrowest frame keeps the brand and the read age, with no count to make room for.
     #[test]
     fn top_bar_bare_form_at_24() {
         let (row, overflow) = bar(&counted(), 24);
-        assert_eq!(row, " bots  ? 2 need you · ◐ ");
+        assert_eq!(row, " bots      read 12s ago ");
         assert_eq!(overflow, None);
     }
 
@@ -546,8 +494,8 @@ mod tests {
         state.status.rows.stale = true;
         state.now = parse_utc("2026-11-25T21:15:52.000Z").unwrap();
 
-        let (row, overflow) = bar(&state, 24);
-        assert!(row.starts_with(" bots  ? 2 need you"), "{row:?}");
+        let (row, overflow) = bar(&state, 12);
+        assert!(row.starts_with(" bots"), "{row:?}");
         assert_eq!(overflow, Some("stale 2m".to_string()));
 
         let (wide, overflow) = bar(&state, 100);
@@ -586,7 +534,7 @@ mod tests {
     }
 
     /// The checkout's branch stands at the right edge in front of the read age, its icon in front
-    /// only under the Nerd Font, and a line too narrow for it keeps the counts and drops it.
+    /// only under the Nerd Font, and a line too narrow for it keeps the read age and drops it.
     #[test]
     fn the_branch_stands_at_the_right_edge_with_its_icon_under_the_nerd_font() {
         let mut state = counted();
@@ -604,7 +552,7 @@ mod tests {
 
         let (narrow, _) = bar(&state, 24);
         assert!(!narrow.contains("main"), "{narrow:?}");
-        assert!(narrow.contains("? 2"), "{narrow:?}");
+        assert!(narrow.contains("read 12s ago"), "{narrow:?}");
     }
 
     /// A listener stopped on a rejected credential and one whose polls keep failing are flagged

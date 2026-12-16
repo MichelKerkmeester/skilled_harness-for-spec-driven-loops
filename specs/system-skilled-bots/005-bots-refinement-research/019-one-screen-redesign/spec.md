@@ -108,6 +108,7 @@ One screen: every bot once on the left in the group of its most urgent state, an
 | 6 | 006-narrow-layout/ | The stacked layout under 100 columns and its height rules | Pending |
 | 7 | 007-cli-commands/ | Short help, aliases with stderr notices, bare `bots`, `bots setup channel`, contract 2, the four /bots:* commands and routing | Pending |
 | 8 | 008-docs-and-pictures/ | DESIGN.md, READMEs, headless pictures with `--no-window`, mockups and a before and after page | Pending |
+| 9 | 009-bot-tabs/ | Bot tabs above the right column, one conversation per tab, the question card shown once, duplicated lines removed, the `b` picker replaced (D013 to D015); runs after 007 and before 008 | Pending |
 
 ### Phase Transition Rules
 
@@ -128,6 +129,8 @@ One screen: every bot once on the left in the group of its most urgent state, an
 | 005-remove-tabs-keymap | 006-narrow-layout | No `Tab::` reference is left and the key table holds no tab row | `rg -c 'Tab::'` prints nothing and every suite passes |
 | 006-narrow-layout | 007-cli-commands | The stacked layout draws at every size from 24x8 | The size sweep and the column tests pass |
 | 007-cli-commands | 008-docs-and-pictures | Short help, aliases and the commands route to the new verbs; contract is 2 | The canaries show no regression and vitest reports 0 failed |
+| 007-cli-commands | 009-bot-tabs | Contract 2 is live and the one-screen layout is green, so the tabs build on it | 007's acceptance rows are Met and `cargo test --locked --no-fail-fast` reports 0 failed |
+| 009-bot-tabs | 008-docs-and-pictures | Bot tabs draw and switch at desktop width, 80x24, 70x16 and 60x14 and every removed-line test is rewritten; 008 then retakes the whole picture set | 009's acceptance rows are Met and the crate suite and clippy report 0 failures |
 <!-- /ANCHOR:phase-map -->
 
 ---

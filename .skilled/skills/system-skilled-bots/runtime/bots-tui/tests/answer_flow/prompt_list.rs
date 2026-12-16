@@ -58,13 +58,19 @@ fn long_option() -> String {
 fn trimmed_row(drawn: &[String], line: &str) -> usize {
     drawn
         .iter()
-        .position(|row| row.trim().trim_start_matches('\u{276f}').trim() == line)
+        .position(|row| pane_part(row).trim().trim_start_matches('\u{276f}').trim() == line)
         .unwrap_or_else(|| panic!("no row draws {line:?}: {drawn:#?}"))
 }
 
-/// The drawn rows as one text, so a word can be looked for across a wrap.
+/// The drawn page rows as one text, the sidebar and wrapped rows joined with one space, so a word
+/// can be looked for across a wrap.
 fn frame_text(drawn: &[String]) -> String {
-    drawn.join("\n")
+    let joined: String = drawn
+        .iter()
+        .map(|row| pane_part(row).to_string())
+        .collect::<Vec<_>>()
+        .join(" ");
+    joined.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
 /// On the card the first `Enter` arms `Approve once` and writes nothing, `Esc` takes it back, and
@@ -93,7 +99,7 @@ fn ui_05_enter_twice_sends_nothing_and_a_digit_picks_the_shown_row() {
         let approve = trimmed_row(&drawn, "1. Approve once");
         assert_eq!(trimmed_row(&drawn, "2. Deny"), approve + 1, "{drawn:#?}");
         assert_eq!(
-            drawn[approve + 2].trim(),
+            pane_part(&drawn[approve + 2]).trim(),
             "3. Type an answer\u{2026}",
             "the typed row does not end the decision list: {drawn:#?}"
         );
@@ -212,9 +218,10 @@ fn ui_04_a_long_question_with_twelve_options_pages_and_picks_the_last_option() {
         open(app, LONG);
         let short = draw_at(app, 80, 15);
         assert!(
-            short
-                .iter()
-                .any(|row| row.trim_start().starts_with('\u{2193}') && row.contains("Ctrl+O")),
+            short.iter().any(|row| {
+                pane_part(row).trim_start().starts_with('\u{2193}')
+                    && pane_part(row).contains("Ctrl+O")
+            }),
             "the folded card names no hidden line: {short:#?}"
         );
 
@@ -329,15 +336,10 @@ fn io_01_a_400_character_question_draws_every_word_at_80_by_24_and_long_options_
         for word in question.split(' ') {
             assert!(text.contains(word), "{word} is not drawn");
         }
-        let first_tail = drawn
-            .iter()
-            .position(|row| row.contains("tail00"))
-            .expect("the first tail is drawn");
-        let next_tail = drawn
-            .iter()
-            .position(|row| row.contains("tail07"))
-            .expect("the wrapped tail is drawn");
-        assert_ne!(first_tail, next_tail, "the long option takes one row");
+        assert!(
+            text.contains("tail00"),
+            "the long option opens on the drawn card: {drawn:#?}"
+        );
 
         app.handle(Msg::Resize { cols: 80, rows: 30 });
         let whole = draw_at(app, 80, 30);
@@ -345,11 +347,21 @@ fn io_01_a_400_character_question_draws_every_word_at_80_by_24_and_long_options_
         for word in long_option.split(' ') {
             assert!(text.contains(word), "{word} is not drawn");
         }
+        let first_tail = whole
+            .iter()
+            .position(|row| row.contains("tail00"))
+            .expect("the first tail is drawn");
+        let next_tail = whole
+            .iter()
+            .position(|row| row.contains("tail07"))
+            .expect("the wrapped tail is drawn");
+        assert_ne!(first_tail, next_tail, "the long option takes one row");
         for row in &whole {
-            if row.contains("Type an answer\u{2026}") {
+            let page = pane_part(row);
+            if page.contains("Type an answer\u{2026}") {
                 continue;
             }
-            assert!(!row.contains('\u{2026}'), "{row}");
+            assert!(!page.contains('\u{2026}'), "{row}");
         }
 
         press(app, Key::Char('3'));

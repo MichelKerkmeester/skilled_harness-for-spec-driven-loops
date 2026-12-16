@@ -313,13 +313,17 @@ fn ui_28_no_color_and_a_dumb_term_draw_mono() {
 fn frame_loader_reads_frame_1() {
     let frame = load_frame("Page, the first frame", "80x24");
     assert_eq!(frame.len(), 24);
-    // The bots panel stacked above the page names itself on the row under the rule beneath the
-    // header line, and the page's title under the panel's rule names the shown bot and its state.
-    assert_eq!(frame[2].trim(), "Bots 4", "{frame:#?}");
+    // The bots panel's first heading stands beside the page's tab strip on the row under the rule
+    // beneath the header line, and the strip names archive as the shown tab.
+    assert!(
+        frame[2].contains("Needs you 2") && frame[2].contains("\u{2713} archive \u{d7}"),
+        "{frame:#?}"
+    );
+    assert!(!frame[2].contains("Bots 4"), "{frame:#?}");
     assert!(
         frame
             .iter()
-            .any(|row| row.starts_with("   archive  Done \u{b7} ran 1h ago")),
+            .any(|row| row.contains("archive \u{b7} 4 bots ready")),
         "{frame:#?}"
     );
     for line in &frame {

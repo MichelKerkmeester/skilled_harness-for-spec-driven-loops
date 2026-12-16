@@ -1,0 +1,19 @@
+{
+  "specFolder": "system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/009-bot-tabs",
+  "description": "Phase 9: bot-tabs",
+  "keywords": [
+    "phase",
+    "bot-tabs"
+  ],
+  "lastUpdated": "2026-12-13T11:11:11.243Z",
+  "specId": "009",
+  "folderSlug": "bot-tabs",
+  "parentChain": [
+    "system-skilled-bots",
+    "005-bots-refinement-research",
+    "019-one-screen-redesign"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

@@ -54,6 +54,8 @@ pub mod sidebar;
 pub mod status_line;
 /// The marker glyph a run state draws and the colour it draws in.
 pub mod status_mark;
+/// The strip above the page: one tab per open bot, the shown one reversed.
+pub mod tab_strip;
 /// One run on a bot's page as one line, and the line where the page's day changes.
 pub mod timeline_event;
 /// The line drawn below the size floor.

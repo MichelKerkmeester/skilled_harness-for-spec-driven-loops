@@ -201,9 +201,14 @@ pub fn page_items(state: &State) -> Vec<PageItem> {
             _ => {}
         }
     }
+    // A question the inbox says waits on the bot draws as its card even before the bot's `show`
+    // read names it, since the page has no other line that asks it.
+    if let Some(card) = inbox_card(state, &extras, &expired) {
+        extras.push((sort_key(&card.at), 1, PageItem::Card(card)));
+    }
     // The card the cursor is on stays on the page whatever a read says of it, so the card can
     // say it expired or was answered elsewhere rather than vanish under the operator's keys.
-    if let Some(card) = held {
+    if let Some(card) = held.clone() {
         if !extras
             .iter()
             .any(|(_, _, item)| matches!(item, PageItem::Card(open) if open.id == card.id))
@@ -252,7 +257,60 @@ pub fn page_items(state: &State) -> Vec<PageItem> {
         items.push(PageItem::Message(index));
     }
     items.extend(pending.map(|(_, _, extra)| extra.clone()));
+    pin_card(state, &mut items, held.as_ref());
     items
+}
+
+/// Moves the bot's current question to the foot of the page, where it stands once as the card the
+/// operator answers: the question the prompt holds on the card, else the first open question in
+/// the page's order. Every other question keeps its place in time.
+fn pin_card(state: &State, items: &mut Vec<PageItem>, held: Option<&ItemEntry>) {
+    let at = items.iter().position(|item| match item {
+        PageItem::Card(card) => match held {
+            Some(held) => card.id == held.id,
+            None => card.state == ItemState::Open && !item_expired(state, card),
+        },
+        _ => false,
+    });
+    if let Some(at) = at {
+        let card = items.remove(at);
+        items.push(card);
+    }
+}
+
+/// The first question the inbox says waits on the shown bot that no entry of its `show` read
+/// carries yet, as a card, absent when the read carries every one.
+fn inbox_card(
+    state: &State,
+    extras: &[(EpochMs, u8, PageItem)],
+    expired: &[ItemEntry],
+) -> Option<ItemEntry> {
+    let bot = state.chat_view.bot.as_ref()?;
+    let carried = |id: &crate::ids::ItemId| {
+        extras
+            .iter()
+            .any(|(_, _, item)| matches!(item, PageItem::Card(card) if &card.id == id))
+            || expired.iter().any(|card| &card.id == id)
+    };
+    let item = state
+        .inbox
+        .rows
+        .iter()
+        .filter(|item| item.bot_id == bot.0 && item.state == ItemState::Open)
+        .filter(|item| super::waiting(state, item))
+        .find(|item| !carried(&item.id))?;
+    let card = ItemEntry {
+        id: item.id.clone(),
+        at: item.at.clone(),
+        item_kind: item.kind.clone(),
+        question: item.question.clone(),
+        state: item.state.clone(),
+        options: item.options.clone(),
+        expires_at: item.expires_at.clone(),
+        answer: item.answer.clone(),
+        grants: item.grants.clone(),
+    };
+    (!item_expired(state, &card)).then_some(card)
 }
 
 /// Whether a question can no longer be answered: the read says it expired, or it is still open

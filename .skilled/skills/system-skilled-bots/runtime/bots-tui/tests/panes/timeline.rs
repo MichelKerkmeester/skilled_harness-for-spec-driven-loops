@@ -141,9 +141,21 @@ fn run_detail_opens_from_the_menu_and_draws_reason_times_and_steps() {
             }],
             "{cols}x{rows}"
         );
-        let waiting = draw_frame(&state, cols, rows, Options::default()).join("\n");
+        let waiting_drawn = draw_frame(&state, cols, rows, Options::default());
+        let main = bots_tui::layout::frame::body_rect(&state);
+        let waiting: String = waiting_drawn
+            .iter()
+            .map(|row| {
+                row.chars()
+                    .skip(usize::from(main.x))
+                    .take(usize::from(main.width))
+                    .collect::<String>()
+            })
+            .collect::<Vec<_>>()
+            .join(" ");
+        let waiting_flat = waiting.split_whitespace().collect::<Vec<_>>().join(" ");
         assert!(
-            waiting.contains("Reading run 20261125T210404Z-e7d1c0a5."),
+            waiting_flat.contains("Reading run 20261125T210404Z-e7d1c0a5."),
             "{cols}x{rows}: the sheet does not say it is reading:\n{waiting}"
         );
 
@@ -158,28 +170,44 @@ fn run_detail_opens_from_the_menu_and_draws_reason_times_and_steps() {
             },
         );
         let mut seen = String::new();
-        // The sheet pages through its rows, so every row is read by walking it down.
+        // The sheet pages through its rows, so every row is read by walking it down. Only the
+        // page's own columns are kept, and wrapped rows are joined so a phrase reads whole.
         for _ in 0..12 {
-            seen.push_str(&draw_frame(&state, cols, rows, Options::default()).join("\n"));
+            let drawn = draw_frame(&state, cols, rows, Options::default());
+            let page: String = drawn
+                .iter()
+                .map(|row| {
+                    row.chars()
+                        .skip(usize::from(main.x))
+                        .take(usize::from(main.width))
+                        .collect::<String>()
+                })
+                .collect::<Vec<_>>()
+                .join(" ");
+            seen.push_str(&page);
+            seen.push(' ');
             press(&mut state, Key::PageDown);
         }
+        let flat = seen.split_whitespace().collect::<Vec<_>>().join(" ");
         for text in [
             "Run 20261125T210404Z-e7d1c0a5",
             "reason · timeout (budget)",
-            "  ran past 30 minutes",
+            "ran past 30 minutes",
             "started",
             "10m ago",
             "ran 30.0 min, cost $0.0123",
             "steps · 4",
             "started from schedule",
             "delivery to ops on telegram sent",
-            "kept its tree at /trees/hello-1 on bots/hello-1",
+            "kept its tree at",
+            "/trees/hello-1",
+            "bots/hello-1",
             "ended timeout (budget)",
             "answer · 1 line",
             "Partial notes before the timeout.",
         ] {
             assert!(
-                seen.contains(text),
+                flat.contains(text),
                 "{cols}x{rows}: the sheet never drew {text:?}:\n{seen}"
             );
         }

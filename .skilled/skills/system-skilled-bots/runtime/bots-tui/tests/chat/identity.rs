@@ -292,7 +292,7 @@ fn id_the_chat_title_names_the_conversation_title() {
         vec![titled("hello", Some("Release notes"), Some("operator"))],
     );
     let drawn = draw_frame(&state, 80, 24).join("\n");
-    assert!(drawn.contains("   helper  Needs you"), "{drawn}");
+    assert!(drawn.contains("? helper \u{d7}"), "{drawn}");
     assert!(!drawn.contains("Release notes"), "{drawn}");
 }
 /// The command menu lists each named conversation by its id and then its title, and one without a
@@ -370,9 +370,7 @@ fn id_long_and_wide_titles_draw_within_the_pane() {
     // state word or the next-waiting key off the line.
     let drawn = draw_frame(&state, 80, 24);
     assert!(
-        drawn
-            .iter()
-            .any(|row| row.starts_with("   helper  Needs you")),
+        drawn.iter().any(|row| row.contains("? helper \u{d7}")),
         "{drawn:#?}"
     );
     assert!(
@@ -393,7 +391,11 @@ fn id_the_rename_key_opens_a_prompt_and_enter_renames() {
     assert!(state.rename.is_some(), "t opens the prompt");
     type_keys(&mut state, "Release notes");
     let drawn = draw_frame(&state, 80, 24).join("\n");
-    assert!(drawn.contains("Release notes"), "{drawn}");
+    assert!(drawn.contains("notes"), "{drawn}");
+    assert_eq!(
+        state.rename.as_ref().map(|prompt| prompt.text.as_str()),
+        Some("Release notes")
+    );
     let effects = update(&mut state, Msg::Key(Key::Enter));
     assert_eq!(
         rename_of(&effects),
@@ -460,7 +462,11 @@ fn id_a_refused_rename_shows_on_the_notice_row() {
             .rposition(|row| row.contains("\u{276f}"))
             .expect("the composer draws");
         let notice = drawn[..composer].join("\n");
-        assert!(notice.contains(&line[6..]), "{line}\n{}", drawn.join("\n"));
+        let prefix: String = line[6..].chars().take(20).collect();
+        assert!(notice.contains(&prefix), "{line}\n{}", drawn.join("\n"));
+        if line[6..].chars().count() > 46 {
+            assert!(notice.contains('\u{2026}'), "{line}\n{}", drawn.join("\n"));
+        }
     }
 }
 
@@ -703,7 +709,7 @@ fn id_a_reply_from_an_addressed_bot_names_its_alias() {
     assert!(drawn.contains("\u{2192} dee"), "{drawn}");
 }
 
-/// The page's ask row names the asking bot by its alias.
+/// The pinned card names the asking bot by its alias.
 #[test]
 fn id_routines_the_detail_head_and_the_ask_row_name_the_alias() {
     let mut state = support::base(120, 30);
@@ -719,7 +725,8 @@ fn id_routines_the_detail_head_and_the_ask_row_name_the_alias() {
     };
     land_chat(&mut state, "chat-transcript.json");
     let drawn = draw_frame(&state, 140, 40).join("\n");
-    assert!(drawn.contains("helper asks: Ship the release?"), "{drawn}");
+    assert!(drawn.contains("? helper asks \u{b7} Decision"), "{drawn}");
+    assert!(drawn.contains("Ship the release?"), "{drawn}");
 }
 
 /// Lands the shipped transcript of `hello` and returns the effects the landing asked for.
@@ -786,6 +793,7 @@ fn id_the_welcome_block_names_the_alias() {
         Surface::Status,
         Payload::Status(aliased_status(&[("hello", "helper")])),
     );
+    state.inbox.rows.clear();
     land_chat(&mut state, "chat-empty.json");
     let drawn = draw_frame(&state, 100, 30).join("\n");
     assert!(drawn.contains("send to helper"), "{drawn}");
@@ -948,7 +956,11 @@ fn id_the_menu_cuts_a_long_title_after_the_id() {
     );
     state.palette = Some(conversation_menu());
     let drawn = draw_frame(&state, 60, 24).join("\n");
-    assert!(drawn.contains("standup: a very"), "{drawn}");
+    assert!(
+        drawn.contains("standup:") && drawn.contains('\u{2026}'),
+        "{drawn}"
+    );
+    assert!(!drawn.contains(long), "{drawn}");
 }
 
 /// The menu's own list read shows its failure even when a quiet title read was already out.

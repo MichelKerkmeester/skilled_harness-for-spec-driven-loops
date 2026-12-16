@@ -164,17 +164,19 @@ fn one_reverse_video_name_at_low_colour() {
             let words = reversed_words(&draw(&state), cols, rows);
             assert_eq!(
                 words.len(),
-                1,
-                "{cols}x{rows} {tier:?} mono {mono}: one reversed name, the panel's: {words:?}"
+                2,
+                "{cols}x{rows} {tier:?} mono {mono}: the panel's pick and the shown tab: {words:?}"
             );
-            assert!(words[0].contains(&shown), "{words:?}");
+            assert!(words.iter().any(|word| word.contains(&shown)), "{words:?}");
 
             state.zone = Zone::Pane;
             let words = reversed_words(&draw(&state), cols, rows);
-            assert!(
-                words.iter().all(|word| !word.contains(&shown)),
-                "{cols}x{rows} {tier:?} mono {mono}: the page title is not reversed: {words:?}"
+            assert_eq!(
+                words.len(),
+                1,
+                "{cols}x{rows} {tier:?} mono {mono}: the active tab alone reverses: {words:?}"
             );
+            assert!(words[0].contains(&shown), "{words:?}");
         }
     }
 }
@@ -338,17 +340,17 @@ fn panel_click_hands_the_bot_to_the_page() {
     );
 }
 
-/// Under 100 columns a click lands on the bot the stacked panel draws under the pointer, read
+/// Under 60 columns a click lands on the bot the stacked panel draws under the pointer, read
 /// through the split the draw uses, and a click on the expanded page's strip brings the list back.
 #[test]
 fn click_stacked_lands_on_the_drawn_bot_and_the_strip_brings_the_list_back() {
-    let (cols, rows) = (80u16, 24u16);
+    let (cols, rows) = (59u16, 24u16);
     let mut state = base(cols, rows);
     land(&mut state, Payload::Inbox(inbox_fixture()));
     state.mouse = true;
     let drawn = draw_frame(&state, cols, rows, Options::default());
     let split = bots_tui::layout::frame::state_split(&state);
-    let panel = split.sidebar.expect("80 columns stacks the bots");
+    let panel = split.sidebar.expect("59 columns stacks the bots");
     let digest = drawn
         .iter()
         .position(|row| row.contains("? digest"))
@@ -393,7 +395,7 @@ fn click_stacked_lands_on_the_drawn_bot_and_the_strip_brings_the_list_back() {
 /// the keys, where Esc steps back to the list and `Enter` names the page it hands the keys to.
 #[test]
 fn esc_on_the_focused_strip_gives_the_list_back() {
-    let (cols, rows) = (80u16, 24u16);
+    let (cols, rows) = (59u16, 24u16);
     let mut state = base(cols, rows);
     land(&mut state, Payload::Inbox(inbox_fixture()));
     state.page_expanded = false;

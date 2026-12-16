@@ -86,7 +86,7 @@ fn ui_20_the_answer_cursor_follows_the_caret() {
 
             for drawn in [&near, &far] {
                 assert!(
-                    drawn.iter().any(|row| row.trim() == "> abc"),
+                    drawn.iter().any(|row| pane_part(row).trim() == "> abc"),
                     "the card's answer line: {drawn:#?}"
                 );
             }
@@ -109,11 +109,14 @@ fn a_short_screen_keeps_the_question_above_the_typed_line(cols: u16, rows: u16) 
             press(app, Key::Char('t'));
             type_text(app, "hold");
             let drawn = draw_at(app, cols, rows);
-            let typed = drawn.iter().position(|row| row.contains("> hold"));
-            // The panel's own line names the question too, so only a card row counts.
-            let question = drawn
+            let typed = drawn
                 .iter()
-                .position(|row| row.contains("Ship the release?") && !row.contains("Needs you"));
+                .position(|row| pane_part(row).contains("> hold"));
+            // The panel's own line names the question too, so only a card row counts.
+            let question = drawn.iter().position(|row| {
+                pane_part(row).contains("Ship the release?")
+                    && !pane_part(row).contains("Needs you")
+            });
             assert!(
                 matches!((question, typed), (Some(question), Some(typed)) if question < typed),
                 "the question draws above the typed line at {cols}x{rows}: {drawn:#?}"

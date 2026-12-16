@@ -480,6 +480,8 @@ pub(super) fn store_read(state: &mut State, surface: Surface, payload: Payload) 
         }
         Surface::Board => {
             if let Payload::Board(rows) = payload {
+                // A bot the board no longer names is gone, so its tab closes with it.
+                super::tabs::reconcile(state, &rows);
                 state.board.rows = rows;
             }
             state.board.last_ok_at = Some(now);
