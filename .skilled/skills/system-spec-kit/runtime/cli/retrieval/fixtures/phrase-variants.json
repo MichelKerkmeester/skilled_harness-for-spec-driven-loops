@@ -1,5 +1,5 @@
 {
-  "manifestHash": "c0ea336b068eb6178bcd3ce8a8e58e44773daa2cb68271bdf7c91fe898900140",
+  "manifestHash": "83eb7c01cc45e619c7106e7f062e4d2640698e01444245a78bf6d618402767f4",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -79827,6 +79827,9 @@
     "natural executor mentions tasks": [
       "natural executor mentions tasks"
     ],
+    "natural executor names": [
+      "natural executor names"
+    ],
     "natural human vs rcaf": [
       "natural human vs rcaf"
     ],
@@ -92883,6 +92886,9 @@
     ],
     "pi dispatch directive tasks": [
       "pi dispatch directive tasks"
+    ],
+    "pi dispatch gate": [
+      "pi dispatch gate"
     ],
     "pi dispatch gate natural names": [
       "pi dispatch gate natural names"
@@ -133134,6 +133140,9 @@
     "system cli orchestration 2 1 5 0": [
       "system-cli-orchestration 2.1.5.0"
     ],
+    "system cli orchestration 2 1 6 0": [
+      "system-cli-orchestration 2.1.6.0"
+    ],
     "system cli orchestration benchmark": [
       "system-cli-orchestration benchmark"
     ],
@@ -133307,6 +133316,9 @@
     ],
     "system cli orchestration v2 1 5 0": [
       "system-cli-orchestration v2.1.5.0"
+    ],
+    "system cli orchestration v2 1 6 0": [
+      "system-cli-orchestration v2.1.6.0"
     ],
     "system code graph adr 001": [
       "system-code-graph ADR-001"
@@ -135219,6 +135231,9 @@
     "system spec kit 2 18 1 0": [
       "system-spec-kit 2.18.1.0"
     ],
+    "system spec kit 2 19 0 0": [
+      "system-spec-kit 2.19.0.0"
+    ],
     "system spec kit 2 6 1 0": [
       "system-spec-kit 2.6.1.0"
     ],
@@ -135908,6 +135923,9 @@
     ],
     "system spec kit v2 18 1 0": [
       "system-spec-kit v2.18.1.0"
+    ],
+    "system spec kit v2 19 0 0": [
+      "system-spec-kit v2.19.0.0"
     ],
     "system spec kit v2 2 0 0": [
       "system-spec-kit v2.2.0.0"
