@@ -141,6 +141,8 @@ export interface RecordIdentity {
   botId: string;
   runId: string;
   definitionDigest: string;
+  /** The key of the approval in force when the run passed its approval step, or null when none read. Absent on older records. */
+  approvalKey?: string | null;
 }
 
 /** The grant a resumed run continues under: the item it answered, the kind of action, the scope granted and who granted it. */
@@ -495,6 +497,10 @@ export function validateRunRecord(raw: unknown): Result<RunRecord> {
   if (!isSafeSegment(record.identity.runId)) return { ok: false, reason: 'run-id-invalid' };
   if (typeof record.identity.repository !== 'string' || !IDENTITY_PATTERN.test(record.identity.repository)) {
     return { ok: false, reason: 'identity-invalid' };
+  }
+  const approvalKey = (record.identity as unknown as Record<string, unknown>).approvalKey;
+  if (approvalKey !== undefined && approvalKey !== null && (typeof approvalKey !== 'string' || !/^sha256:[0-9a-f]{64}$/.test(approvalKey))) {
+    return { ok: false, reason: 'record-field-invalid', detail: 'identity.approvalKey' };
   }
   if (typeof record.evidence.runFolder !== 'string' || record.evidence.runFolder === '') {
     return { ok: false, reason: 'record-field-missing', detail: 'evidence.runFolder' };

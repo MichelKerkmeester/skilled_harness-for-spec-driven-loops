@@ -15,6 +15,7 @@ import { join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { readApproval } from '../lib/approval.js';
 import { formatRunDetail, formatRunLine, listRunHistory, runDetail } from '../lib/run-history.js';
 import { writeRunRecord } from '../lib/run-record.js';
 import { identityStatePaths } from '../lib/state-root.js';
@@ -223,4 +224,26 @@ describe('IO-15 run records are listed newest first', () => {
     expect(lines[at - 1]).toMatch(/^delivery /);
     expect(lines[at + 1]).toMatch(/^run folder /);
   });
+
+  it('run detail carries the success line since the approval', () => {
+    const world = botWorld();
+    const first = runCli(world, ['run', 'manual-ok']);
+    expect(first.status, first.stderr).toBe(0);
+    const second = runCli(world, ['run', 'manual-ok']);
+    expect(second.status, second.stderr).toBe(0);
+    const approval = readApproval(world.stateRoot, IDENTITY, 'manual-ok');
+    if (approval === null) throw new Error('no approval');
+    const history = listRunHistory(world.stateRoot);
+    const runId = history.entries[0]?.runId;
+    if (runId === undefined) throw new Error('no run recorded');
+
+    const json = runCli(world, ['runs', 'show', runId, '--json']);
+    expect(json.status, json.stderr).toBe(0);
+    const payload = JSON.parse(json.stdout) as { run: { sinceApproval: { approvedAt: string; done: number; failed: number } | null } };
+    expect(payload.run.sinceApproval).toEqual({ approvedAt: approval.approvedAt, done: 2, failed: 0 });
+
+    const text = runCli(world, ['runs', 'show', runId]);
+    expect(text.status, text.stderr).toBe(0);
+    expect(text.stdout).toContain(`since approval ${approval.approvedAt}: 2 of 2 runs done`);
+  }, 120_000);
 });

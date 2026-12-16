@@ -15,6 +15,7 @@ import { join } from 'node:path';
 import { writeStateAtomic } from '../../../system-deep-loop/runtime/lib/deep-loop/atomic-state.js';
 import { ACTION_MAX, ALL_ACTION_KINDS, classifyAction, clipAction, isUngatedActionKind } from './action-kind.js';
 import { ACTOR_PATTERN } from './actor.js';
+import { approvalKeyOf, readApproval } from './approval.js';
 import {
   argsDigestOfCanonicalText,
   CanonicalArgumentsError,
@@ -27,14 +28,18 @@ import {
 import { CHANNEL_NAMES } from './channel.js';
 import { DEFAULT_NEEDS_YOU, IDENTITY_PATTERN } from './repo-config.js';
 import { ANSWER_SOURCE, buildRequest } from './request-record.js';
+import { readRunRecord } from './run-record.js';
 import { ensureIdentityState, identityStatePaths, isSafeSegment, needsYouFile, readLiveGrant, writeGenerationStamp } from './state-root.js';
+import { readSwitch } from './switches.js';
 
 import type { ActionKind } from './action-kind.js';
+import type { DefinitionApproval } from './approval.js';
 import type { ApprovalDecision, GrantRung } from './approval-ladder.js';
 import type { ChannelName } from './channel.js';
 import type { Result } from './repo-config.js';
 import type { QueuedRequest } from './request-record.js';
 import type { EnqueueResult } from './request-queue.js';
+import type { RunRecord } from './run-record.js';
 import type { StandingGrant } from './state-root.js';
 
 // ───────────────────────────────────────────────────────────────────
@@ -164,8 +169,11 @@ export interface NeedsYouItem {
   askedMessageId?: string | null;
 }
 
-/** The state an item derives from its fields: open, answered or expired. */
-export type NeedsYouState = 'open' | 'answered' | 'expired';
+/** The state an item derives from its fields and its bot: open, answered, expired or withdrawn. */
+export type NeedsYouState = 'open' | 'answered' | 'expired' | 'withdrawn';
+
+/** Why a decision item can no longer be answered. */
+export type WithdrawnCause = 'bot-removed' | 'bot-disabled' | 'approval-changed';
 
 const ITEM_KEYS = [
   'id',
@@ -604,6 +612,64 @@ export function readNeedsYouItem(stateRoot: string, identity: string, itemId: st
 export interface NeedsYouListing {
   item: NeedsYouItem;
   state: NeedsYouState;
+  /** Why a withdrawn item can no longer be answered, else null. */
+  withdrawnCause: WithdrawnCause | null;
+}
+
+/** Per-listing caches, so one read touches each bot's approval and switch and each parked record once. */
+interface WithdrawnCache {
+  disabled: Map<string, boolean>;
+  approvals: Map<string, DefinitionApproval | null>;
+  records: Map<string, RunRecord | null>;
+}
+
+function emptyCache(): WithdrawnCache {
+  return { disabled: new Map(), approvals: new Map(), records: new Map() };
+}
+
+/**
+ * Why a decision item can no longer be answered, in a fixed order: the bot's
+ * BOT.md is gone from an existing checkout, its disabled switch is set, or the
+ * approval now in force differs from the one its parked run ran under. A
+ * missing checkout root judges no removal, an unreadable parked record falls
+ * back to whether an approval reads, and a keyless record compares the
+ * definition digest alone.
+ */
+export function withdrawnCause(
+  input: { stateRoot: string; identity: string; item: Pick<NeedsYouItem, 'kind' | 'botId' | 'runId'>; checkoutRoot?: string | null },
+  cache: WithdrawnCache = emptyCache(),
+): WithdrawnCause | null {
+  const { stateRoot, identity, item } = input;
+  if (itemKind(item) !== 'decision') return null;
+  if (!isSafeSegment(item.botId)) return null;
+  if (typeof input.checkoutRoot === 'string' && input.checkoutRoot !== '' && existsSync(input.checkoutRoot) && !existsSync(join(input.checkoutRoot, 'bots', item.botId, 'BOT.md'))) {
+    return 'bot-removed';
+  }
+  let disabled = cache.disabled.get(item.botId);
+  if (disabled === undefined) {
+    disabled = readSwitch(stateRoot, identity, item.botId, 'disabled') !== null;
+    cache.disabled.set(item.botId, disabled);
+  }
+  if (disabled) return 'bot-disabled';
+  let approval = cache.approvals.get(item.botId);
+  if (approval === undefined) {
+    approval = readApproval(stateRoot, identity, item.botId);
+    cache.approvals.set(item.botId, approval);
+  }
+  if (approval === null) return 'approval-changed';
+  const recordKey = `${identity}\u0000${item.runId}`;
+  let record = cache.records.get(recordKey);
+  if (record === undefined) {
+    const read = readRunRecord(stateRoot, identity, item.runId);
+    record = read.ok ? read.value.record : null;
+    cache.records.set(recordKey, record);
+  }
+  // A parked record that does not read falls back to the approval's existence alone.
+  if (record === null) return null;
+  if (typeof record.identity.approvalKey === 'string') {
+    return record.identity.approvalKey === approvalKeyOf(approval) ? null : 'approval-changed';
+  }
+  return approval.definitionDigest === record.identity.definitionDigest ? null : 'approval-changed';
 }
 
 /**
@@ -620,6 +686,7 @@ export function listNeedsYouItems(
   stateRoot: string,
   identity: string,
   now: Date = new Date(),
+  checkoutRoot?: string | null,
 ): { items: NeedsYouListing[]; unreadable: string[]; listError: string | null } {
   const folder = identityStatePaths(stateRoot, identity).needsYou;
   let names: string[];
@@ -630,6 +697,7 @@ export function listNeedsYouItems(
     if (code === 'ENOENT') return { items: [], unreadable: [], listError: null };
     return { items: [], unreadable: [], listError: typeof code === 'string' ? code : 'unknown error' };
   }
+  const cache = emptyCache();
   const items: NeedsYouListing[] = [];
   const unreadable: string[] = [];
   for (const name of names) {
@@ -641,7 +709,14 @@ export function listNeedsYouItems(
       unreadable.push(id);
       continue;
     }
-    items.push({ item: read.value, state: needsYouState(read.value, now) });
+    const base = needsYouState(read.value, now);
+    let state: NeedsYouState = base;
+    let cause: WithdrawnCause | null = null;
+    if (base === 'open' && itemKind(read.value) === 'decision') {
+      cause = withdrawnCause({ stateRoot, identity, item: read.value, checkoutRoot }, cache);
+      if (cause !== null) state = 'withdrawn';
+    }
+    items.push({ item: read.value, state, withdrawnCause: cause });
   }
   items.sort((a, b) => Date.parse(a.item.createdAt) - Date.parse(b.item.createdAt));
   return { items, unreadable, listError: null };
@@ -658,8 +733,9 @@ export function openItemForBot(
   identity: string,
   botId: string,
   now: Date = new Date(),
+  checkoutRoot?: string | null,
 ): NeedsYouItem | null {
-  const open = listNeedsYouItems(stateRoot, identity, now).items.find(
+  const open = listNeedsYouItems(stateRoot, identity, now, checkoutRoot).items.find(
     (listing) => listing.item.botId === botId && listing.state === 'open',
   );
   return open?.item ?? null;
@@ -691,8 +767,8 @@ function peekBotId(stateRoot: string, identity: string, itemId: string): string 
  *
  * @returns The hold, or null when nothing holds the bot.
  */
-export function holdForBot(stateRoot: string, identity: string, botId: string, now: Date = new Date()): BotHold | null {
-  const { items, unreadable, listError } = listNeedsYouItems(stateRoot, identity, now);
+export function holdForBot(stateRoot: string, identity: string, botId: string, now: Date = new Date(), checkoutRoot?: string | null): BotHold | null {
+  const { items, unreadable, listError } = listNeedsYouItems(stateRoot, identity, now, checkoutRoot);
   // Any item in a folder that cannot be listed may be this bot's open question.
   if (listError !== null) return { kind: 'unlistable', code: listError };
   const open = items.find((listing) => {

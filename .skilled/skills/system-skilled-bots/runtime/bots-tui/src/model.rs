@@ -259,6 +259,8 @@ pub struct InboxItem {
     pub grants: Option<Grant>,
     /// The answer, once someone gave one. Absent on an open or expired item and in an older payload.
     pub answer: Option<Answer>,
+    /// Why a withdrawn item can no longer be answered, absent on every other item.
+    pub withdrawn_cause: Option<String>,
 }
 
 /// The answer an answered item carries.
@@ -608,6 +610,8 @@ pub struct ItemEntry {
     pub answer: Option<Answer>,
     /// The grant the item carries.
     pub grants: Option<Grant>,
+    /// Why a withdrawn item can no longer be answered, absent on every other item.
+    pub withdrawn_cause: Option<String>,
 }
 
 /// The `grants list --json` payload: every standing grant still live in this checkout.
@@ -678,8 +682,22 @@ pub struct RunDetail {
     pub worktree: Option<KeptTree>,
     /// The run's final answer, absent when it left none.
     pub answer: Option<String>,
+    /// The runs done and failed under the approval now in force, absent when no approval reads.
+    pub since_approval: Option<SinceApproval>,
     /// The injection rules the request's text tripped, audit only.
     pub injection_warnings: Vec<InjectionWarning>,
+}
+
+/// The runs of a bot completed and failed under the approval now in force.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct SinceApproval {
+    /// When the approval now in force was recorded, ISO 8601 UTC.
+    pub approved_at: String,
+    /// The runs grouped done under this approval.
+    pub done: u64,
+    /// The runs grouped failed under this approval.
+    pub failed: u64,
 }
 
 /// How a run ended.
@@ -775,6 +793,8 @@ pub enum ItemState {
     Answered,
     /// The item stopped being answerable.
     Expired,
+    /// The item can no longer be answered because its bot or approval changed.
+    Withdrawn,
     /// A state word this build does not know, kept as it arrived.
     Unknown(String),
 }
@@ -893,6 +913,7 @@ impl ItemState {
             "open" => ItemState::Open,
             "answered" => ItemState::Answered,
             "expired" => ItemState::Expired,
+            "withdrawn" => ItemState::Withdrawn,
             other => ItemState::Unknown(other.to_string()),
         }
     }
@@ -903,6 +924,7 @@ impl ItemState {
             ItemState::Open => "open",
             ItemState::Answered => "answered",
             ItemState::Expired => "expired",
+            ItemState::Withdrawn => "withdrawn",
             ItemState::Unknown(raw) => raw,
         }
     }
@@ -1166,6 +1188,25 @@ mod tests {
             matches!(&timeline.entries[3], TimelineEntry::Item(item) if item.state == ItemState::Open && item.options.is_empty())
         );
         assert_eq!(timeline.entries[4], TimelineEntry::Unknown);
+    }
+
+    #[test]
+    fn item_state_reads_withdrawn() {
+        assert_eq!(ItemState::from_raw("withdrawn"), ItemState::Withdrawn);
+        assert_eq!(ItemState::Withdrawn.as_str(), "withdrawn");
+        let item: InboxItem = serde_json::from_str(
+            r#"{"id":"i1","botId":"hello","question":"Ship it?","state":"withdrawn","at":"2026-11-25T21:12:04.000Z","expiresAt":"2026-11-26T21:12:04.000Z","withdrawnCause":"approval-changed"}"#,
+        )
+        .expect("a withdrawn inbox item parses");
+        assert_eq!(item.state, ItemState::Withdrawn);
+        assert_eq!(item.withdrawn_cause.as_deref(), Some("approval-changed"));
+        let entry: TimelineEntry = serde_json::from_str(
+            r#"{"kind":"item","id":"i1","at":"2026-11-25T21:12:04.000Z","itemKind":null,"question":"Ship it?","state":"withdrawn","options":null,"expiresAt":"2026-11-26T21:12:04.000Z","answer":null,"grants":null,"withdrawnCause":"bot-disabled"}"#,
+        )
+        .expect("a withdrawn timeline item parses");
+        assert!(
+            matches!(entry, TimelineEntry::Item(item) if item.withdrawn_cause.as_deref() == Some("bot-disabled"))
+        );
     }
 
     #[test]

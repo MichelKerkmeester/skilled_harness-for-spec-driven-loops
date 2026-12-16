@@ -6,12 +6,13 @@
 // its fields and refuses a bad id or identity by name. A memory proposal item
 // never holds a bot.
 
-import { chmodSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { classifyAction, clipAction } from '../lib/action-kind.js';
+import { approvalKeyOf, approveDefinition, readApproval } from '../lib/approval.js';
 import { decideApproval } from '../lib/approval-ladder.js';
 import * as needsYou from '../lib/needs-you.js';
 import {
@@ -30,10 +31,13 @@ import {
   writeNeedsYouItem,
 } from '../lib/needs-you.js';
 import { defaultRepoConfig } from '../lib/repo-config.js';
+import { writeRunRecord } from '../lib/run-record.js';
 import { identityStatePaths, userStateRoot } from '../lib/state-root.js';
+import { clearSwitch, setSwitch } from '../lib/switches.js';
 import { cleanupTemp, REAL_CHECKOUT, tempDir } from './support.js';
 
 import type { NeedsYouAnswer, NeedsYouGrant, NeedsYouItem } from '../lib/needs-you.js';
+import type { RunRecord } from '../lib/run-record.js';
 
 afterEach(cleanupTemp);
 
@@ -112,6 +116,7 @@ describe('needs-you item', () => {
 
   it('lists items with derived state and finds the open item that holds a bot', () => {
     const root = stateRoot();
+    approveDefinition({ stateRoot: root, identity: IDENTITY, checkoutRoot: '/nonexistent-bots-checkout', botId: 'weekday-deep-review', definitionDigest: 'sha256:abc', by: 'enable' });
     writeNeedsYouItem(root, item());
     writeNeedsYouItem(root, { ...item(), id: 'r2', runId: 'r2', answer: { text: 'merge', answeredAt: '2026-11-23T08:00:00Z' } });
     writeFileSync(`${identityStatePaths(root, IDENTITY).needsYou}/r3.json`, '{ broken');
@@ -125,6 +130,7 @@ describe('needs-you item', () => {
 
   it('holds a bot on a damaged item that may be its own, and not on one that names another bot', () => {
     const root = stateRoot();
+    approveDefinition({ stateRoot: root, identity: IDENTITY, checkoutRoot: '/nonexistent-bots-checkout', botId: 'weekday-deep-review', definitionDigest: 'sha256:abc', by: 'enable' });
     const folder = identityStatePaths(root, IDENTITY).needsYou;
     writeNeedsYouItem(root, { ...item(), answer: { text: 'merge', answeredAt: '2026-11-23T08:00:00Z' } });
     expect(holdForBot(root, IDENTITY, 'weekday-deep-review')).toBeNull();
@@ -323,6 +329,7 @@ describe('memory proposal item', () => {
 
   it('holds nothing', () => {
     const root = stateRoot();
+    approveDefinition({ stateRoot: root, identity: PROPOSAL_IDENTITY, checkoutRoot: '/nonexistent-bots-checkout', botId: 'hello', definitionDigest: 'sha256:abc', by: 'enable' });
     expect(validateNeedsYouItem(PROPOSAL).ok).toBe(true);
     const written = writeNeedsYouItem(root, PROPOSAL);
     if (!written.ok) throw new Error(written.reason);
@@ -563,11 +570,132 @@ describe('IO-03 failure notice kind', () => {
 
   it('holds a bot when the same item is a decision', () => {
     const root = stateRoot();
+    approveDefinition({ stateRoot: root, identity: IDENTITY, checkoutRoot: tempDir('bots-approve-'), botId: 'weekday-deep-review', definitionDigest: 'sha256:' + 'a'.repeat(64), by: 'enable' });
     const notice = writeNeedsYouItem(root, { ...item(), kind: 'failure-notice' });
     if (!notice.ok) throw new Error(notice.reason);
     expect(holdForBot(root, IDENTITY, 'weekday-deep-review', NOW)).toBeNull();
     const decision = writeNeedsYouItem(root, item());
     if (!decision.ok) throw new Error(decision.reason);
     expect(holdForBot(root, IDENTITY, 'weekday-deep-review', NOW)).toMatchObject({ kind: 'open', item: { id: 'r1' } });
+  });
+});
+
+describe('withdrawn needs-you state', () => {
+  const NOW = new Date('2026-11-23T00:00:00Z');
+
+  function parked(runId: string): RunRecord {
+    return {
+      schemaVersion: 1 as const,
+      identity: { repository: IDENTITY, repositoryPath: '/tmp/repo', botId: 'weekday-deep-review', runId, definitionDigest: `sha256:${'a'.repeat(64)}` },
+      request: { requestId: null, leaseNonce: null, resultEventId: null, firedSlot: null },
+      dispatch: { source: 'manual', scheduledAt: null, dispatchedAt: CREATED.toISOString(), latenessSeconds: null, latenessClass: null, skippedSlots: null },
+      budget: { declared: { maxIterations: 1, maxDurationMinutes: 5, timeoutSeconds: 60 }, measured: { iterations: 0, elapsedMinutes: null, costUsd: null, costSource: null } },
+      posture: { isolation: 'shared', sandbox: 'read-only', executorKind: 'cli-codex', model: null, apps: [] },
+      exit: { reason: 'awaiting-decision', class: 'operator', needsYouItemId: runId },
+      evidence: { runFolder: '/tmp/run', ledgerDir: null, receiptDir: null, observabilityStream: null, worktreePath: null, branch: null },
+      delivery: [],
+    };
+  }
+
+  function writeBotFile(checkoutRoot: string, botId: string, body: string): void {
+    mkdirSync(join(checkoutRoot, 'bots', botId), { recursive: true });
+    writeFileSync(join(checkoutRoot, 'bots', botId, 'BOT.md'), body);
+  }
+
+  function openItem(botId: string, id = botId): NeedsYouItem {
+    return { ...item(), id, runId: id, botId };
+  }
+
+  it('derives withdrawn from a removed, a disabled and a re-approved bot', () => {
+    const root = stateRoot();
+    const checkoutRoot = tempDir('bots-withdraw-checkout-');
+    for (const botId of ['removed-bot', 'disabled-bot', 'reapproved-bot', 'untouched-bot']) {
+      writeBotFile(checkoutRoot, botId, `First definition of ${botId}.\n`);
+    }
+    const bots = ['removed-bot', 'disabled-bot', 'reapproved-bot', 'untouched-bot'];
+    const oldDigest = `sha256:${'a'.repeat(64)}`;
+    for (const botId of bots) {
+      approveDefinition({ stateRoot: root, identity: IDENTITY, checkoutRoot, botId, definitionDigest: oldDigest, by: 'enable', now: new Date('2026-11-20T00:00:00Z') });
+    }
+    const oldApproval = readApproval(root, IDENTITY, 'reapproved-bot');
+    if (oldApproval === null) throw new Error('no old approval');
+    const oldKey = approvalKeyOf(oldApproval);
+    for (const botId of ['removed-bot', 'disabled-bot', 'untouched-bot']) {
+      const approval = readApproval(root, IDENTITY, botId);
+      if (approval === null) throw new Error('no approval');
+      const record = parked(botId);
+      const written = writeRunRecord(root, { ...record, identity: { ...record.identity, botId, runId: botId, approvalKey: approvalKeyOf(approval) } });
+      if (!written.ok) throw new Error(written.reason);
+      const item = writeNeedsYouItem(root, openItem(botId));
+      if (!item.ok) throw new Error(item.reason);
+    }
+    const oldRecord = parked('reapproved-bot');
+    const writtenOld = writeRunRecord(root, { ...oldRecord, identity: { ...oldRecord.identity, botId: 'reapproved-bot', runId: 'reapproved-bot', definitionDigest: oldDigest, approvalKey: oldKey } });
+    if (!writtenOld.ok) throw new Error(writtenOld.reason);
+    const reapprovedItem = writeNeedsYouItem(root, openItem('reapproved-bot'));
+    if (!reapprovedItem.ok) throw new Error(reapprovedItem.reason);
+    writeBotFile(checkoutRoot, 'reapproved-bot', 'Second definition of reapproved-bot.\n');
+    approveDefinition({ stateRoot: root, identity: IDENTITY, checkoutRoot, botId: 'reapproved-bot', definitionDigest: `sha256:${'b'.repeat(64)}`, by: 'manual-run', now: new Date('2026-11-21T00:00:00Z') });
+    rmSync(join(checkoutRoot, 'bots', 'removed-bot', 'BOT.md'));
+    expect(setSwitch(root, IDENTITY, 'disabled-bot', 'disabled').ok).toBe(true);
+
+    const listed = listNeedsYouItems(root, IDENTITY, NOW, checkoutRoot);
+    const byBot = new Map(listed.items.map((entry) => [entry.item.botId, entry]));
+    expect(byBot.get('removed-bot')).toMatchObject({ state: 'withdrawn', withdrawnCause: 'bot-removed' });
+    expect(byBot.get('disabled-bot')).toMatchObject({ state: 'withdrawn', withdrawnCause: 'bot-disabled' });
+    expect(byBot.get('reapproved-bot')).toMatchObject({ state: 'withdrawn', withdrawnCause: 'approval-changed' });
+    expect(byBot.get('untouched-bot')).toMatchObject({ state: 'open', withdrawnCause: null });
+    expect(needsYouState(openItem('removed-bot'), NOW)).toBe('open');
+  });
+
+  it('a withdrawn item holds no bot', () => {
+    const root = stateRoot();
+    expect(setSwitch(root, IDENTITY, 'weekday-deep-review', 'disabled').ok).toBe(true);
+    const written = writeNeedsYouItem(root, openItem('weekday-deep-review'));
+    if (!written.ok) throw new Error(written.reason);
+    const listed = listNeedsYouItems(root, IDENTITY, NOW);
+    expect(listed.items[0]).toMatchObject({ state: 'withdrawn', withdrawnCause: 'bot-disabled' });
+    expect(holdForBot(root, IDENTITY, 'weekday-deep-review', NOW)).toBeNull();
+    expect(openItemForBot(root, IDENTITY, 'weekday-deep-review', NOW)).toBeNull();
+    // A disabled bot re-enabled under the same files turns the unexpired item open again.
+    expect(clearSwitch(root, IDENTITY, 'weekday-deep-review', 'disabled').ok).toBe(true);
+    const approval = approveDefinition({ stateRoot: root, identity: IDENTITY, checkoutRoot: tempDir('bots-approve-'), botId: 'weekday-deep-review', definitionDigest: `sha256:${'a'.repeat(64)}`, by: 'enable' });
+    expect(approvalKeyOf(approval)).toMatch(/^sha256:/);
+    expect(listNeedsYouItems(root, IDENTITY, NOW).items[0]).toMatchObject({ state: 'open', withdrawnCause: null });
+  });
+
+  it('keeps the precedence and never withdraws a non-decision kind', () => {
+    const root = stateRoot();
+    expect(setSwitch(root, IDENTITY, 'weekday-deep-review', 'disabled').ok).toBe(true);
+    const expired = { ...openItem('weekday-deep-review', 'expired1'), createdAt: '2026-10-01T00:00:00.000Z', expiresAt: '2026-10-02T00:00:00.000Z' };
+    const answered = { ...openItem('weekday-deep-review', 'answered1'), answer: { text: 'merge', answeredAt: CREATED.toISOString() } };
+    const open = openItem('weekday-deep-review', 'open1');
+    const proposal = { ...openItem('weekday-deep-review', 'proposal1'), kind: 'memory-proposal' as const, proposalType: 'user' as const, proposalFact: 'Prefers tea.', proposalBotId: 'weekday-deep-review' };
+    const notice = { ...openItem('weekday-deep-review', 'notice1'), kind: 'failure-notice' as const };
+    for (const entry of [expired, answered, open, proposal, notice]) {
+      const written = writeNeedsYouItem(root, entry);
+      if (!written.ok) throw new Error(written.reason);
+    }
+    const listed = listNeedsYouItems(root, IDENTITY, NOW);
+    const byId = new Map(listed.items.map((entry) => [entry.item.id, entry]));
+    expect(byId.get('expired1')).toMatchObject({ state: 'expired' });
+    expect(byId.get('answered1')).toMatchObject({ state: 'answered' });
+    expect(byId.get('open1')).toMatchObject({ state: 'withdrawn', withdrawnCause: 'bot-disabled' });
+    expect(byId.get('proposal1')).toMatchObject({ state: 'open', withdrawnCause: null });
+    expect(byId.get('notice1')).toMatchObject({ state: 'open', withdrawnCause: null });
+  });
+
+  it('does not judge removal without a checkout root and falls back to the definition digest for a keyless record', () => {
+    const root = stateRoot();
+    const checkoutRoot = join(tempDir('bots-missing-'), 'not-there');
+    const record = parked('r1');
+    const legacy = writeRunRecord(root, { ...record, identity: { ...record.identity, definitionDigest: `sha256:${'c'.repeat(64)}` } });
+    if (!legacy.ok) throw new Error(legacy.reason);
+    const written = writeNeedsYouItem(root, openItem('weekday-deep-review', 'r1'));
+    if (!written.ok) throw new Error(written.reason);
+    approveDefinition({ stateRoot: root, identity: IDENTITY, checkoutRoot: tempDir('bots-approve-'), botId: 'weekday-deep-review', definitionDigest: `sha256:${'c'.repeat(64)}`, by: 'enable' });
+    expect(listNeedsYouItems(root, IDENTITY, NOW, checkoutRoot).items[0]).toMatchObject({ state: 'open' });
+    approveDefinition({ stateRoot: root, identity: IDENTITY, checkoutRoot: tempDir('bots-approve-'), botId: 'weekday-deep-review', definitionDigest: `sha256:${'d'.repeat(64)}`, by: 'enable' });
+    expect(listNeedsYouItems(root, IDENTITY, NOW, checkoutRoot).items[0]).toMatchObject({ state: 'withdrawn', withdrawnCause: 'approval-changed' });
   });
 });

@@ -17,6 +17,7 @@ import { dirname, join, resolve } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { approvalKeyOf, approveDefinition } from '../lib/approval.js';
 import { createListenerHealthWriter, LISTENER_DEGRADED_FAILURES, listenHealthFile, listenLeaseFile, writeChannelConfig } from '../lib/channel.js';
 import { recordLastChat } from '../lib/conversation.js';
 import { previewCronStarts } from '../lib/cron-translator.js';
@@ -526,6 +527,8 @@ describe('bots status', () => {
       exit: { reason: 'awaiting-decision', class: 'operator', needsYouItemId: 's2' },
     });
     writeStatusItem(world.stateRoot, { identity: 'acme/tool', botId: 'asker', id: 's2', createdAt: at(2), expiresAt: '2099-01-01T00:00:00.000Z' });
+    mkdirSync(join(checkout, 'bots', 'asker'), { recursive: true });
+    writeFileSync(join(checkout, 'bots', 'asker', 'BOT.md'), '---\nid: asker\n---\nAsk.\n');
     const linked = linkedCheckout(world, 'acme/linked');
     fakeInstall(world, 'acme/linked', 'tick', linked.checkout);
     rmSync(lost.evidence.runFolder, { recursive: true });
@@ -665,6 +668,7 @@ describe('working place', () => {
       fix: null,
       heldBy: null,
       lastRun: runOf(),
+      sinceApproval: null,
       ...overrides,
     };
   }
@@ -677,6 +681,7 @@ describe('working place', () => {
       botId: 'hello',
       runId: '20261125T211204Z-7c1e9a40',
       state: 'needs-you',
+      withdrawnCause: null,
       createdAt: '2026-11-25T21:12:04.000Z',
       expiresAt: '2026-11-26T21:12:04.000Z',
       delivery: [],
@@ -1356,5 +1361,96 @@ describe('IO-34 unregister reports the rows it hid', () => {
     const second = cli(world, checkout, ['--unregister', 'acme/tool']);
     expect(second.status).toBe(0);
     expect(second.stdout).toContain('bots: acme/tool unregistered: 0 row(s) hidden from status; nothing was deleted');
+  });
+});
+
+describe('the success line since the approval', () => {
+  it('bot row reads the success line since the approval', () => {
+    const world = statusWorld();
+    const checkout = statusCheckout(world, 'acme/tool');
+    const approval = approveDefinition({
+      stateRoot: world.stateRoot,
+      identity: 'acme/tool',
+      checkoutRoot: checkout,
+      botId: 'nightly',
+      definitionDigest: `sha256:${'a'.repeat(64)}`,
+      by: 'enable',
+      now: new Date('2026-11-22T10:00:00.000Z'),
+    });
+    const currentKey = approvalKeyOf(approval);
+    const oldKey = `sha256:${'b'.repeat(64)}`;
+    const stamp = (runId: string, minute: number, key: string, exit?: RunRecord['exit']) => {
+      const record = writeRecord(world.stateRoot, {
+        identity: 'acme/tool',
+        botId: 'nightly',
+        runId,
+        dispatchedAt: at(minute),
+        repositoryPath: checkout,
+        skilledTree: world.skilledTree,
+        ...(exit === undefined ? {} : { exit }),
+      });
+      const written = writeRunRecord(world.stateRoot, { ...record, identity: { ...record.identity, approvalKey: key } });
+      if (!written.ok) throw new Error(written.reason);
+    };
+    stamp('done1', 1, currentKey);
+    stamp('done2', 2, currentKey);
+    stamp('failed1', 3, currentKey, { reason: 'crashed', class: 'environment', needsYouItemId: null });
+    stamp('olddone', 4, oldKey);
+    stamp('stopped1', 5, currentKey, { reason: 'disabled', class: null, needsYouItemId: null, refusal: { cause: 'disabled', itemId: null, detail: null } });
+    rebuild(world);
+
+    const value = report(world);
+    const row = bot(value, 'acme/tool', 'nightly');
+    expect(row.sinceApproval).toEqual({ approvedAt: approval.approvedAt, done: 2, failed: 1 });
+    const lines = formatStatus(value);
+    const line = lines.find((candidate) => candidate.includes('\tacme/tool\tnightly\t'));
+    if (line === undefined) throw new Error('no nightly row');
+    const parts = line.split('\t');
+    expect(parts.slice(0, 4)).toEqual(['ok', 'acme/tool', 'nightly', checkout]);
+    expect(parts.at(-1)).toBe(`since approval ${approval.approvedAt}: 2 of 3 runs done`);
+    expect(line).not.toContain(currentKey);
+    expect(JSON.stringify(value)).not.toContain(currentKey);
+    expect(JSON.stringify(row.sinceApproval)).not.toContain('approvalKey');
+
+    // A bot with no readable approval has no success line, and one with approval and no runs says so.
+    const fresh = statusWorld();
+    const freshCheckout = statusCheckout(fresh, 'acme/tool');
+    writeRecord(fresh.stateRoot, { identity: 'acme/tool', botId: 'unapproved', runId: 'u1', dispatchedAt: at(1), repositoryPath: freshCheckout, skilledTree: fresh.skilledTree });
+    approveDefinition({ stateRoot: fresh.stateRoot, identity: 'acme/tool', checkoutRoot: freshCheckout, botId: 'idle', definitionDigest: `sha256:${'c'.repeat(64)}`, by: 'enable', now: new Date('2026-11-22T10:00:00.000Z') });
+    writeRecord(fresh.stateRoot, { identity: 'acme/tool', botId: 'idle', runId: 'i1', dispatchedAt: at(2), repositoryPath: freshCheckout, skilledTree: fresh.skilledTree });
+    rebuild(fresh);
+    const freshValue = report(fresh);
+    expect(bot(freshValue, 'acme/tool', 'unapproved').sinceApproval).toBeNull();
+    expect(bot(freshValue, 'acme/tool', 'idle').sinceApproval).toEqual({ approvedAt: '2026-11-22T10:00:00.000Z', done: 0, failed: 0 });
+    const freshLines = formatStatus(freshValue);
+    expect(freshLines.find((candidate) => candidate.includes('\tacme/tool\tidle\t'))?.split('\t').at(-1)).toBe('since approval 2026-11-22T10:00:00.000Z: no runs yet');
+    expect(freshLines.find((candidate) => candidate.includes('\tacme/tool\tunapproved\t'))?.split('\t').some((part) => part.startsWith('since approval'))).toBe(false);
+  });
+
+  it('item row reads withdrawn with its cause', () => {
+    const world = statusWorld();
+    const checkout = statusCheckout(world, 'acme/tool');
+    writeRecord(world.stateRoot, {
+      identity: 'acme/tool',
+      botId: 'asker',
+      runId: 'w1',
+      dispatchedAt: at(1),
+      repositoryPath: checkout,
+      skilledTree: world.skilledTree,
+      exit: { reason: 'awaiting-decision', class: 'operator', needsYouItemId: 'w1' },
+    });
+    writeStatusItem(world.stateRoot, { identity: 'acme/tool', botId: 'asker', id: 'w1', createdAt: at(1), expiresAt: '2026-12-30T00:00:00.000Z' });
+    expect(setSwitch(world.stateRoot, 'acme/tool', 'asker', 'disabled').ok).toBe(true);
+    const now = new Date('2026-11-23T12:00:00Z');
+    rebuild(world, now);
+    const value = report(world, { now });
+    const itemRow = value.rows.find((row): row is ItemStatusRow => row.kind === 'needs-you' && row.itemId === 'w1');
+    expect(itemRow).toMatchObject({ state: 'withdrawn', withdrawnCause: 'bot-disabled' });
+    const asker = bot(value, 'acme/tool', 'asker');
+    expect(asker.flags).not.toContain('held');
+    expect(asker.heldBy).toBeNull();
+    const line = formatStatus(value).find((candidate) => candidate.startsWith('withdrawn\tacme/tool\tasker\titem w1\t'));
+    expect(line?.split('\t')[0]).toBe('withdrawn');
+    expect(line?.split('\t').at(-1)).toBe('withdrawn bot-disabled');
   });
 });

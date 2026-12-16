@@ -133,6 +133,7 @@ pub(super) fn cond_with(state: &State, palette_open: bool) -> Cond {
         // even while a list read that predates the expiry still shows it open.
         gone: overlay.is_some_and(|open| {
             open.phase == Phase::Gone
+                || open.item.state == crate::model::ItemState::Withdrawn
                 || crate::model::parse_utc(&open.item.expires_at)
                     .is_some_and(|until| until <= state.now)
         }),

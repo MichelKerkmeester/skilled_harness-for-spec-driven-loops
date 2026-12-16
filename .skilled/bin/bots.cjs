@@ -2586,8 +2586,8 @@ function whenGiven(key, value) {
 // The open needs-you items of one identity, newest first, each with the text a chat without buttons
 // receives. A record that does not read still prints the question, because a prompt a person cannot
 // see is a prompt nobody answers.
-function openPrompts(needsYou, runRecord, delivery, stateRoot, identity, env) {
-  return needsYou.listNeedsYouItems(stateRoot, identity).items
+function openPrompts(needsYou, runRecord, delivery, stateRoot, identity, env, checkoutRoot) {
+  return needsYou.listNeedsYouItems(stateRoot, identity, new Date(), checkoutRoot).items
     .filter((listing) => listing.state === 'open')
     .reverse()
     .map(({ item }) => {
@@ -2803,7 +2803,7 @@ async function listenVerb(rt, ctx, io) {
         osUser: osUser() ?? undefined,
         input: io.stdin ?? process.stdin,
         output: io.stdout,
-        listOpen: () => openPrompts(needsYou, runRecord, delivery, stateRoot, identity, io.env),
+        listOpen: () => openPrompts(needsYou, runRecord, delivery, stateRoot, identity, io.env, checkoutRoot),
         knownSecrets: () => rt.dispatch.collectAllKnownSecrets(io.env, checkoutRoot, stateRoot, identity),
         // The same request drain the chat verb runs, so a terminal message is one run.
         drainRequest: async (requestId) => {
@@ -4013,7 +4013,7 @@ async function inboxVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv, io =
     return rt.runner.EXIT_CODES.refused;
   }
   const { stateRoot, identity } = context.value;
-  const { items, unreadable, listError } = rt.needsYou.listNeedsYouItems(stateRoot, identity);
+  const { items, unreadable, listError } = rt.needsYou.listNeedsYouItems(stateRoot, identity, new Date(), checkoutRoot);
   // An inbox that cannot be listed is not an empty inbox: it may hide open items.
   if (listError !== null) {
     io.stderr.write(`bots: read failed: the needs-you folder (${listError}); open items may be hidden\n`);
@@ -4032,8 +4032,8 @@ async function inboxVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv, io =
       return left.item.id < right.item.id ? -1 : 1;
     };
     const inState = (state) => shown.filter((listing) => listing.state === state).sort(newestFirst);
-    const ordered = [...inState('open'), ...inState('expired'), ...(all ? inState('answered') : [])];
-    const payload = ordered.map(({ item, state }) => ({
+    const ordered = [...inState('open'), ...inState('expired'), ...inState('withdrawn'), ...(all ? inState('answered') : [])];
+    const payload = ordered.map(({ item, state, withdrawnCause }) => ({
       id: item.id,
       botId: item.botId,
       kind: item.kind ?? null,
@@ -4045,6 +4045,7 @@ async function inboxVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv, io =
       expiresAt: item.expiresAt,
       answer: item.answer,
       grants: item.grants ?? null,
+      ...(state === 'withdrawn' && withdrawnCause !== null ? { withdrawnCause } : {}),
       // The count is printed only on an item that carries one, so a row for an item nobody has
       // repeated keeps the shape every existing reader already reads.
       ...(typeof item.sightings === 'number'
@@ -4057,13 +4058,14 @@ async function inboxVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv, io =
       io.stdout.write(all ? 'bots: no needs-you items\n' : 'bots: no open or expired needs-you items\n');
       io.stdout.write(`${EMPTY_TEACHING.inbox}\n`);
     }
-    for (const { item, state } of shown) {
+    for (const { item, state, withdrawnCause } of shown) {
       // The grant sits after the bot id, so a field search still finds a bot's items and the next one finds a kind's.
       const grant = item.grants ?? null;
       const grantKind = grant === null ? '-' : grant.kind;
       const grantRung = grant === null ? '-' : grant.rung;
       const grantScope = grant === null || grant.scope === null ? '-' : grant.scope;
-      io.stdout.write(`${state}\t${item.id}\t${item.botId}\t${grantKind}\t${grantRung}\t${grantScope}\tcreated ${item.createdAt}\texpires ${item.expiresAt}\n`);
+      const cause = state === 'withdrawn' && withdrawnCause !== null ? `\twithdrawn ${withdrawnCause}` : '';
+      io.stdout.write(`${state}\t${item.id}\t${item.botId}\t${grantKind}\t${grantRung}\t${grantScope}\tcreated ${item.createdAt}\texpires ${item.expiresAt}${cause}\n`);
       io.stdout.write(`\t${item.question}\n`);
       // A repeated proposal says how often it came back and what last asked for it, so the operator
       // weighs the count beside the question before confirming the fact.
@@ -4356,7 +4358,7 @@ async function statusVerb(rt, parsed, checkoutRoot, resolveEnv, io = { stdout: p
     return readiness.readinessExit(report);
   }
   const stateRoot = stateRootModule.userStateRoot(config.value, resolveEnv);
-  const input = { stateRoot, env: process.env, includeRetired: options.all === true, readOnly: parsed.readOnly === true };
+  const input = { stateRoot, env: process.env, includeRetired: options.all === true, readOnly: parsed.readOnly === true, checkoutRoot };
   const indexFailure = (result) => {
     writeRefusal(io.stderr, rt, result, options.json === true);
     return rt.runner.EXIT_CODES.runFailure;
@@ -4536,7 +4538,7 @@ async function runShowVerb(rt, parsed, checkoutRoot, resolveEnv) {
     return rt.runner.EXIT_CODES.refused;
   }
   const answer = runner.readRunAnswer(stateRoot, record, process.env);
-  const detail = runHistory.runDetail(record, answer, keptTreeDiffStat(record));
+  const detail = runHistory.runDetail(record, answer, keptTreeDiffStat(record), runHistory.sinceApprovalForRun(stateRoot, record));
   if (options.json === true) {
     process.stdout.write(`${JSON.stringify({ version: contract.PAYLOAD_CONTRACT, run: detail }, null, 2)}\n`);
     return 0;

@@ -270,6 +270,18 @@ pub fn run_rows(state: &State, read: &RunRead) -> Vec<HealthRow> {
         name: "bot",
         value: printable(&bot_name(state, &run.bot_id)),
     }];
+    if let Some(since) = run.since_approval.as_ref() {
+        let total = since.done + since.failed;
+        let value = if total == 0 {
+            "no runs yet".to_string()
+        } else {
+            format!("{} of {total} runs done", since.done)
+        };
+        rows.push(HealthRow::Setting {
+            name: "since approval",
+            value,
+        });
+    }
     // The heading row draws on one line, so it holds the reason's words alone and what the reason
     // rests on wraps on the rows under it.
     let exit = &run.exit;

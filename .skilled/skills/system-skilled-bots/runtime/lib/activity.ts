@@ -197,12 +197,42 @@ function runKey(identityKey: string, runId: string): string {
  * run is drawn as its open item, so it is left out here. A refusal with no
  * class is a stop rather than a fault, and a clean run records no class.
  */
-function runGroup(summary: SummaryWithActor): ActivityGroupId | null {
+export function runGroup(summary: SummaryWithActor): ActivityGroupId | null {
   if (summary.exitReason === 'awaiting-decision') return null;
   const refusal = summary.refusalCause ?? null;
   const exitClass = summary.exitClass ?? null;
   if (refusal !== null) return exitClass === null ? 'stopped' : 'failed';
   return exitClass === null ? 'done' : 'failed';
+}
+
+/** The window of finished runs under one approval: what completed and what failed. */
+export interface SinceApproval {
+  approvedAt: string;
+  done: number;
+  failed: number;
+}
+
+/**
+ * Count the runs of one bot whose summary carries this approval key, grouping
+ * them the way the activity read does so stopped and parked runs count as
+ * neither.
+ */
+export function sinceApprovalOf(runs: readonly SummaryWithActor[], approvalKey: string, approvedAt: string): SinceApproval {
+  let done = 0;
+  let failed = 0;
+  for (const summary of runs) {
+    if (summary.approvalKey !== approvalKey) continue;
+    const group = runGroup(summary);
+    if (group === 'done') done += 1;
+    else if (group === 'failed') failed += 1;
+  }
+  return { approvedAt, done, failed };
+}
+
+/** The one line the success window prints on a status row and a run detail. */
+export function formatSinceApproval(since: SinceApproval): string {
+  const total = since.done + since.failed;
+  return total === 0 ? `since approval ${since.approvedAt}: no runs yet` : `since approval ${since.approvedAt}: ${since.done} of ${total} runs done`;
 }
 
 /** Compare two strings by code unit, so the order never depends on the locale. */

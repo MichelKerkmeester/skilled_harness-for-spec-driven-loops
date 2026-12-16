@@ -148,12 +148,16 @@ pub fn timeline_line(
             page_receipt(state).map(|receipt| receipt_line(state, look, receipt, width))
         }
         ChatLine::Expired(at) => match items.get(*at)? {
-            PageItem::Expired(group) => Some(expired_line(
-                look,
-                group.len(),
-                state.timelines.expired_open.contains(bot),
-                width,
-            )),
+            PageItem::Expired(group) => {
+                let (expired, withdrawn) = crate::state::folded_counts(group);
+                Some(expired_line(
+                    look,
+                    expired,
+                    withdrawn,
+                    state.timelines.expired_open.contains(bot),
+                    width,
+                ))
+            }
             _ => None,
         },
         _ => None,

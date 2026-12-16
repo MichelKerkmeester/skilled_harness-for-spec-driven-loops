@@ -10,6 +10,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { approveDefinition, readApproval } from '../lib/approval.js';
 import { needsYouExpiry, writeNeedsYouItem } from '../lib/needs-you.js';
 import { drainQueue } from '../lib/request-drain.js';
 import { queuePaths } from '../lib/request-queue.js';
@@ -78,6 +79,9 @@ export function writeItem(
   };
   const written = writeNeedsYouItem(world.stateRoot, item);
   if (!written.ok) throw new Error(written.reason);
+  if (readApproval(world.stateRoot, IDENTITY, botId) === null) {
+    approveDefinition({ stateRoot: world.stateRoot, identity: IDENTITY, checkoutRoot: '/nonexistent-bots-checkout', botId, definitionDigest: 'sha256:abc', by: 'enable' });
+  }
   return item;
 }
 

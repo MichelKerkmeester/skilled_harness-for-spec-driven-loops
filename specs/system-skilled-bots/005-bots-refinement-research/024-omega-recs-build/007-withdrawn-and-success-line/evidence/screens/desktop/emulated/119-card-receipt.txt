@@ -1,0 +1,41 @@
+ bots                                                                                                                           read 1s ago
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   Needs you 1                     │    ✓ archive ×   ✓ hello ×
+    ? digest               21d ago │   ↻ no schedule · runs when you ask                                                 e edit · p pause
+      Needs you · Which channel?   │
+                                   │
+   Failed 1                        │
+    ✗ nightly-report           21d │
+      Failed · rerun working       │
+                                   │
+   ▾ Done 2                        │
+    ✓ hello                21d ago │
+    ✓ archive              21d ago │
+      Done                         │
+                                   │
+                                   │
+                                   │
+                                   │
+                                   │
+                                   │
+                                   │
+                                   │
+                                   │
+                                   │
+                                   │
+                                   │
+                                   │
+                                   │
+                                   │   ❯ what changed on main since yesterday?
+                                   │     ada → hello · 21d ago
+                                   │
+                                   │   ● Three merges: the lint fix, the changelog and the CI cache bump.
+                                   │     hello · 21d ago
+                                   │
+                                   │     ✓ Approved once · next: digest asks Which channel?
+                                   │
+                                   │   ──────────────────────────────────────────────────────────────────────────────────────────────────
+                                   │     ❯ Enter to type
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Enter type   Tab bots   ↑↓ scroll   Ctrl+←→ tabs   Ctrl+W close   / commands   ? help   t title   Ctrl+D exit
+cursor 110 39 0

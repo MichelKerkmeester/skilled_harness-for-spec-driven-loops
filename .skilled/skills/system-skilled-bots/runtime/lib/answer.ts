@@ -46,7 +46,7 @@ import { decideApproval, grantScopeFor } from './approval-ladder.js';
 import { isApprover } from './channel-link.js';
 import { collectAllKnownSecrets, findSecretLiteral } from './dispatch.js';
 import { appendMemoryEntry, botMemoryFile, checkMemoryAppend, readMemoryFile } from './memory.js';
-import { acquireItemLock, ANSWER_SCOPES, isAnswerOrigin, itemKind, needsYouState, normalizeAnswer, readNeedsYouItem, releaseItemLock, writeNeedsYouItem } from './needs-you.js';
+import { acquireItemLock, ANSWER_SCOPES, isAnswerOrigin, itemKind, needsYouState, normalizeAnswer, readNeedsYouItem, releaseItemLock, withdrawnCause, writeNeedsYouItem } from './needs-you.js';
 import { ANSWER_SOURCE, buildRequest, requestIdFor } from './request-record.js';
 import { enqueueRequest, forgetSeenMarker, listInbox, queueContext, queueFolders, requestAwaitingRequeue } from './request-queue.js';
 import { isFatigueQuestion } from './routine-state.js';
@@ -480,6 +480,10 @@ function answerLocked(input: AnswerInput, ctx: LockedContext): Result<AnswerResu
 
   const state = needsYouState(item, now);
   if (state === 'expired') return { ok: false, reason: 'item-expired', detail: `expired at ${item.expiresAt}` };
+  if (state === 'open') {
+    const cause = withdrawnCause({ stateRoot, identity, item, checkoutRoot: input.checkoutRoot });
+    if (cause !== null) return { ok: false, reason: 'item-withdrawn', detail: cause };
+  }
   // A grant is written only beside the answer that settles an open item, so asking for one on an answered item would
   // report success and write nothing.
   if (standing !== null && state !== 'open') return { ok: false, reason: 'grant-item-unsupported', detail: 'answered' };

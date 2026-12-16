@@ -1,0 +1,13 @@
+ bots                                                                           read 1s ago
+────────────────────────────  ✓ archive ×   ? hello ×  ─────────────────────────────────────
+   Needs you 2           │     ↑ 7 lines above · PgUp · what changed on main since yeste…
+    ? hello      21d ago │
+    ? digest     21d ago │   ? hello asks · Decision                  expires in 26642d
+      Needs you · Which… │     Ship the release?
+                         │       1. Approve once
+                         │     ↓ 3 more lines · Ctrl+O read all
+                         │
+    ↓ 2 more             │   ❯ Enter to type
+────────────────────────────────────────────────────────────────────────────────────────────
+ Enter arm  ↑↓ move  1-9 pick  t type  n deny  Esc close  Tab bots  Ctrl+D exit
+cursor 86 0 0

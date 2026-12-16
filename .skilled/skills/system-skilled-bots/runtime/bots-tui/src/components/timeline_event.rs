@@ -122,31 +122,54 @@ pub fn event_line(state: &State, look: &Look, run: &RunEntry, width: usize) -> L
     split_line(left, right, width, ellipsis)
 }
 
-/// The one line the page's expired questions fold into: the fold mark, how many there are in the
-/// heading's weight, and the command that opens or folds them in the quiet ink.
+/// The one line the page's expired and withdrawn questions fold into: the fold mark, how many
+/// there are in the heading's weight, and the command that opens or folds them in the quiet ink.
 ///
-/// A question past its time takes no answer, so the group asks nothing of the reader and draws no
-/// warning ink; its count is what the eye lands on.
-pub fn expired_line(look: &Look, count: usize, open: bool, width: usize) -> Line<'static> {
+/// A question that takes no answer asks nothing of the reader and draws no warning ink; its
+/// count is what the eye lands on. Both kinds share one group, so the heading names each count
+/// when both are present.
+pub fn expired_line(
+    look: &Look,
+    expired: usize,
+    withdrawn: usize,
+    open: bool,
+    width: usize,
+) -> Line<'static> {
     let separator = look.glyph(|glyphs| glyphs.separator);
     let (mark, verb) = match open {
         true => (look.glyph(|glyphs| glyphs.fold_open), "folds"),
         false => (look.glyph(|glyphs| glyphs.fold_closed), "shows"),
     };
-    let noun = match count {
-        1 => "expired question",
-        _ => "expired questions",
+    let heading_words = match (expired, withdrawn) {
+        (0, w) => match w {
+            1 => "1 withdrawn question".to_string(),
+            _ => format!("{w} withdrawn questions"),
+        },
+        (e, 0) => match e {
+            1 => "1 expired question".to_string(),
+            _ => format!("{e} expired questions"),
+        },
+        (e, w) => format!("{e} expired, {w} withdrawn"),
     };
     let heading = look.role(|roles| roles.group_heading);
+    let mark_word = format!("{mark} {heading_words}");
+    let heading_width = UnicodeWidthStr::width(mark_word.as_str());
+    let full_hint = format!(" {separator} Ctrl+P expired {verb} them");
+    let short_hint = format!(" {separator} Ctrl+P expired");
+    if heading_width + UnicodeWidthStr::width(full_hint.as_str()) <= width {
+        return Line::from(vec![
+            Span::styled(mark_word, heading),
+            Span::styled(full_hint, look.role(|roles| roles.hint)),
+        ]);
+    }
+    if heading_width + UnicodeWidthStr::width(short_hint.as_str()) <= width {
+        return Line::from(vec![
+            Span::styled(mark_word, heading),
+            Span::styled(short_hint, look.role(|roles| roles.hint)),
+        ]);
+    }
     clip_spans(
-        vec![
-            Span::styled(format!("{mark} "), heading),
-            Span::styled(format!("{count} {noun}"), heading),
-            Span::styled(
-                format!(" {separator} Ctrl+P expired {verb} them"),
-                look.role(|roles| roles.hint),
-            ),
-        ],
+        vec![Span::styled(mark_word, heading)],
         width,
         look.glyph(|glyphs| glyphs.ellipsis),
     )
@@ -268,11 +291,18 @@ mod tests {
     #[test]
     fn timeline_event_names_the_expired_group() {
         let look = look();
-        let folded = text(&expired_line(&look, 30, false, 80));
+        let folded = text(&expired_line(&look, 30, 0, false, 80));
         assert_eq!(folded, "▸ 30 expired questions · Ctrl+P expired shows them");
-        let open = text(&expired_line(&look, 1, true, 80));
+        let open = text(&expired_line(&look, 1, 0, true, 80));
         assert_eq!(open, "▾ 1 expired question · Ctrl+P expired folds them");
-        let narrow = text(&expired_line(&look, 30, false, 24));
+        let both = text(&expired_line(&look, 2, 1, false, 80));
+        assert_eq!(both, "▸ 2 expired, 1 withdrawn · Ctrl+P expired shows them");
+        let withdrawn = text(&expired_line(&look, 0, 1, false, 80));
+        assert_eq!(
+            withdrawn,
+            "▸ 1 withdrawn question · Ctrl+P expired shows them"
+        );
+        let narrow = text(&expired_line(&look, 30, 0, false, 24));
         assert!(narrow.starts_with("▸ 30 expired questions"), "{narrow:?}");
         assert!(UnicodeWidthStr::width(narrow.as_str()) <= 24, "{narrow:?}");
     }

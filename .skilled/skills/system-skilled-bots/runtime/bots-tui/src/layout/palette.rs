@@ -11,6 +11,7 @@
 // ───────────────────────────────────────────────────────────────────
 
 use ratatui::layout::Rect;
+use unicode_width::UnicodeWidthStr;
 
 use crate::ids::BotId;
 use crate::layout::frame::body_rect;
@@ -157,6 +158,11 @@ pub fn health(state: &State, main: Rect) -> HealthPage {
     HealthPage { panel, rows, room }
 }
 
+/// A string with control characters replaced as the sheet prints them.
+fn printable_text(text: &str) -> String {
+    crate::text::printable(text)
+}
+
 /// The health page's rows at one width, each detail indented under its bot and each one wrapped
 /// to a cell row, so the scroll counts the rows the panel draws.
 ///
@@ -191,6 +197,18 @@ pub fn health_page_rows(state: &State, width: usize) -> Vec<HealthRow> {
             }
             HealthRow::Note(text) => {
                 rows.extend(wrapped(&text, 0).into_iter().map(HealthRow::Note))
+            }
+            HealthRow::Setting { name, value } => {
+                let full = format!("{name} \u{b7} {value}");
+                if UnicodeWidthStr::width(full.as_str()) <= width {
+                    rows.push(HealthRow::Setting { name, value });
+                } else {
+                    rows.extend(
+                        crate::text::wrap(&printable_text(&full), width)
+                            .into_iter()
+                            .map(HealthRow::Detail),
+                    );
+                }
             }
             other => rows.push(other),
         }

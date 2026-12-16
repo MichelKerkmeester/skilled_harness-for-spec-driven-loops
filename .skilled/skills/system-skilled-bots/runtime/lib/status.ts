@@ -24,7 +24,9 @@ import { accessSync, constants, existsSync, lstatSync, readdirSync, readFileSync
 import { join } from 'node:path';
 
 import { ownerAlive } from '../../../system-deep-loop/runtime/lib/deep-loop/loop-lock.js';
-import { buildActivity } from './activity.js';
+import { buildActivity, formatSinceApproval, sinceApprovalOf } from './activity.js';
+import { approvalKeyOf, readApproval } from './approval.js';
+import { listNeedsYouItems } from './needs-you.js';
 import { leaseStartToken, leftoverChildOf, readRunProgress } from './run-control.js';
 import { CONFIGURED_CHANNELS, readChannelConfig, readListenerState } from './channel.js';
 import { translateCronStarts } from './cron-translator.js';
@@ -58,8 +60,9 @@ import {
   retireIdentity,
 } from './status-index.js';
 
-import type { ActivityPayload, DescribeStart, LiveRun, QueuedRequest as ActivityQueuedRequest, ScheduleFire } from './activity.js';
+import type { ActivityPayload, DescribeStart, LiveRun, QueuedRequest as ActivityQueuedRequest, ScheduleFire, SinceApproval } from './activity.js';
 import type { ConfiguredChannel, ListenerState } from './channel.js';
+import type { WithdrawnCause } from './needs-you.js';
 import type { InstallCheck, InstallerSeams, InstallRecord } from './installer.js';
 import type { LaunchdPrint } from './launchctl-print.js';
 import type { Result } from './repo-config.js';
@@ -130,6 +133,8 @@ export interface BotStatusRow {
   /** The open needs-you item that holds the bot. */
   heldBy: string | null;
   lastRun: LastRun | null;
+  /** The runs completed and failed under the approval now in force, or null when no approval reads. */
+  sinceApproval: SinceApproval | null;
 }
 
 /** One open needs-you item row. */
@@ -139,7 +144,9 @@ export interface ItemStatusRow {
   itemId: string;
   botId: string;
   runId: string;
-  state: 'needs-you' | 'expired';
+  state: 'needs-you' | 'expired' | 'withdrawn';
+  /** Why a withdrawn item can no longer be answered, else null. */
+  withdrawnCause: WithdrawnCause | null;
   createdAt: string;
   expiresAt: string;
   delivery: Array<{ channel: string; state: string }>;
@@ -232,6 +239,8 @@ export interface StatusInput extends IndexOptions {
   includeRetired?: boolean;
   /** Write nothing: a missing or stale index is answered from a copy in memory, never built or brought up to date on disk. */
   readOnly?: boolean;
+  /** The checkout the read is for, so a bot whose BOT.md is gone reads withdrawn. */
+  checkoutRoot?: string;
 }
 
 /** What an activity read takes: the status input plus the phrase source for a schedule's start. */
@@ -357,10 +366,10 @@ function lastRunOf(runs: RunRow[], snapshot: IndexSnapshot): LastRun | null {
 
 function botRow(
   input: StatusInput,
-  context: { key: string; identity: string; retired: boolean; roots: string[]; snapshot: IndexSnapshot; installed: Installed; now: Date },
+  context: { key: string; identity: string; retired: boolean; roots: string[]; snapshot: IndexSnapshot; installed: Installed; now: Date; withdrawn: Map<string, WithdrawnCause> },
   botId: string,
 ): BotStatusRow {
-  const { key, snapshot, installed, now } = context;
+  const { key, snapshot, installed, now, withdrawn } = context;
   const runs = snapshot.runs.filter((run) => run.identityKey === key && run.botId === botId);
   const lastRow = runs[runs.length - 1];
   const lastRun = lastRunOf(runs, snapshot);
@@ -386,8 +395,21 @@ function botRow(
   // The drain job is the repository's queue agent, never a bot row.
   const launchd = labels.filter(isBotLabel).map((label) => printLabel(label, input.seams));
   const openItem = snapshot.items.find(
-    (item) => item.identityKey === key && item.botId === botId && item.answeredAt === null && now.getTime() < Date.parse(item.expiresAt),
+    (item) => item.identityKey === key && item.botId === botId && item.answeredAt === null && now.getTime() < Date.parse(item.expiresAt) && !withdrawn.has(item.itemId),
   );
+  const approval = isSafeSegment(botId) ? readApproval(input.stateRoot, context.identity, botId) : null;
+  let sinceApproval: SinceApproval | null = null;
+  if (approval !== null) {
+    const summaries: RunSummary[] = [];
+    for (const run of runs) {
+      try {
+        summaries.push(JSON.parse(run.summary) as RunSummary);
+      } catch {
+        // A summary that does not parse names no run to count.
+      }
+    }
+    sinceApproval = sinceApprovalOf(summaries, approvalKeyOf(approval), approval.approvedAt);
+  }
 
   const flags: BotRowState[] = [];
   if (context.retired) flags.push('retired');
@@ -424,26 +446,32 @@ function botRow(
     fix: check?.status === 'needs-reinstall' ? `bots schedule install ${botId}` : null,
     heldBy: openItem?.itemId ?? null,
     lastRun,
+    sinceApproval,
   };
 }
 
-function itemRows(snapshot: IndexSnapshot, key: string, identity: string, now: Date): ItemStatusRow[] {
+function itemRows(snapshot: IndexSnapshot, key: string, identity: string, now: Date, withdrawn: Map<string, WithdrawnCause>): ItemStatusRow[] {
   return snapshot.items
     .filter((item) => item.identityKey === key && item.answeredAt === null)
-    .map((item) => ({
-      kind: 'needs-you' as const,
-      identity,
-      itemId: item.itemId,
-      botId: item.botId,
-      runId: item.runId,
-      state: now.getTime() >= Date.parse(item.expiresAt) ? ('expired' as const) : ('needs-you' as const),
-      createdAt: item.createdAt,
-      expiresAt: item.expiresAt,
-      // The deliveries table stores no item id, so the notice state is the run's rather than the item's.
-      delivery: snapshot.deliveries
-        .filter((entry) => entry.identityKey === key && entry.runId === item.runId)
-        .map((entry) => ({ channel: entry.channel, state: entry.state })),
-    }));
+    .map((item) => {
+      const cause = withdrawn.get(item.itemId) ?? null;
+      const expired = now.getTime() >= Date.parse(item.expiresAt);
+      return {
+        kind: 'needs-you' as const,
+        identity,
+        itemId: item.itemId,
+        botId: item.botId,
+        runId: item.runId,
+        state: expired ? ('expired' as const) : cause !== null ? ('withdrawn' as const) : ('needs-you' as const),
+        withdrawnCause: cause,
+        createdAt: item.createdAt,
+        expiresAt: item.expiresAt,
+        // The deliveries table stores no item id, so the notice state is the run's rather than the item's.
+        delivery: snapshot.deliveries
+          .filter((entry) => entry.identityKey === key && entry.runId === item.runId)
+          .map((entry) => ({ channel: entry.channel, state: entry.state })),
+      };
+    });
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -616,6 +644,10 @@ export function statusReport(input: StatusInput): Result<StatusReport> {
   }
 
   const keys = snapshotKeys(input.stateRoot, snapshot);
+  const scopeIdentity = input.checkoutRoot === undefined ? null : (() => {
+    const resolved = identityGuard(input.checkoutRoot, input.env ?? process.env);
+    return resolved.ok ? resolved.value.identity : null;
+  })();
   const rows: StatusRow[] = [];
   const duplicateRoots: StatusReport['duplicateRoots'] = [];
   const staleIdentities: string[] = [];
@@ -638,7 +670,12 @@ export function statusReport(input: StatusInput): Result<StatusReport> {
     const botIds = new Set<string>(snapshot.runs.filter((run) => run.identityKey === key).map((run) => run.botId));
     // Listener and service jobs are a channel's, not a bot's, so neither is drawn as a bot row.
     for (const check of installed.checks) if (isBotId(check.botId)) botIds.add(check.botId);
-    const context = { key, identity, retired, roots, snapshot, installed, now };
+    const withdrawn = new Map<string, WithdrawnCause>();
+    const checkoutRoot = scopeIdentity === identity ? input.checkoutRoot : undefined;
+    for (const listing of listNeedsYouItems(input.stateRoot, identity, now, checkoutRoot).items) {
+      if (listing.state === 'withdrawn' && listing.withdrawnCause !== null) withdrawn.set(listing.item.id, listing.withdrawnCause);
+    }
+    const context = { key, identity, retired, roots, snapshot, installed, now, withdrawn };
     for (const botId of [...botIds].sort()) rows.push(botRow(input, context, botId));
     // An intake job is no bot, so it draws no row. It still has to say when launchd holds it dead, which the
     // install check cannot tell because a job that refuses every restart still reads as installed.
@@ -651,7 +688,7 @@ export function statusReport(input: StatusInput): Result<StatusReport> {
         notes.push(`${check.botId} is loaded and its last run exited with code ${printed.lastExitCode}`);
       }
     }
-    rows.push(...itemRows(snapshot, key, identity, now));
+    rows.push(...itemRows(snapshot, key, identity, now, withdrawn));
 
     const config = readChannelConfig(input.stateRoot, identity);
     if (!config.ok) {
@@ -1025,6 +1062,7 @@ export function formatStatus(report: StatusReport): string[] {
       const itemParts = [row.state, row.identity, row.botId, `item ${row.itemId}`, `run ${row.runId}`, `expires ${row.expiresAt}`, 'see bots inbox'];
       // Appended after every existing part, so a consumer reading the row by position sees no part move.
       if (row.delivery.length > 0) itemParts.push(`delivery ${row.delivery.map((entry) => `${entry.channel}:${entry.state}`).join(',')}`);
+      if (row.withdrawnCause !== null) itemParts.push(`withdrawn ${row.withdrawnCause}`);
       lines.push(itemParts.join('\t'));
       continue;
     }
@@ -1039,6 +1077,7 @@ export function formatStatus(report: StatusReport): string[] {
     if (row.lastRun !== null && row.lastRun.branch !== null) parts.push(`branch ${row.lastRun.branch}`);
     if (row.lastRun !== null && row.lastRun.worktreePath !== null) parts.push(`worktree ${row.lastRun.worktreePath}`);
     if (row.lastRun !== null && row.lastRun.durationMinutes !== null) parts.push(`duration ${Number(row.lastRun.durationMinutes.toFixed(1))}m`);
+    if (row.sinceApproval !== null) parts.push(formatSinceApproval(row.sinceApproval));
     lines.push(parts.join('\t'));
   }
   for (const duplicate of report.duplicateRoots) lines.push(`two checkouts for ${duplicate.identity}: ${duplicate.paths.join(' and ')}; no row was moved`);

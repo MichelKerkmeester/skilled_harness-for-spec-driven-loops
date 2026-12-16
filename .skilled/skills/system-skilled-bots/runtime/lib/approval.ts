@@ -135,6 +135,24 @@ export function configDigest(checkoutRoot: string): string {
   return fileDigest(join(checkoutRoot, CONFIG_RELATIVE));
 }
 
+/**
+ * One key over everything an approval pins, ignoring who approved it and when,
+ * so a manual run that approves unchanged files keeps the key while any change
+ * to a pinned digest or reference pin starts a new one.
+ */
+export function approvalKeyOf(approval: DefinitionApproval): string {
+  const pins = Object.entries(approval.skillReferenceDigests ?? {})
+    .map(([ref, pin]) => ({ ref, path: pin.path, digest: pin.digest }))
+    .sort((left, right) => (left.ref < right.ref ? -1 : left.ref > right.ref ? 1 : 0));
+  const body = JSON.stringify({
+    definitionDigest: approval.definitionDigest,
+    configDigest: approval.configDigest,
+    agentsDigest: approval.agentsDigest ?? ABSENT_DIGEST,
+    skillReferenceDigests: pins,
+  });
+  return `sha256:${createHash('sha256').update(body).digest('hex')}`;
+}
+
 // ───────────────────────────────────────────────────────────────────
 // 3. APPROVE & CHECK
 // ───────────────────────────────────────────────────────────────────
