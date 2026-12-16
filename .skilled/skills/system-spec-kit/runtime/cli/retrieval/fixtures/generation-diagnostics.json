@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 50,
     "missing-frontmatter": 7471,
-    "ok": 22079,
+    "ok": 22106,
     "valid-empty-list": 1583
   },
-  "documentsScanned": 31183,
+  "documentsScanned": 31210,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "d6c47b9152301945857e28a973c9f34fe7a5cb6aac78c860616374ebca8d3a9c",
+  "manifestHash": "94acb97e3b61f23984a42ac2f449dbfb80454e5cf27e0589df9b1216e94cc2b2",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 29,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 48436,
+      "ok": 48480,
       "prose-sentence": 23,
       "single-token": 154,
       "stop-word-only": 1,
@@ -59320,6 +59320,22 @@
     },
     {
       "path": "specs/mcp/mcp-browser-use/002-aside-2-0-alignment/004-alignment-findings-remediation/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/mcp/mcp-browser-use/003-signed-in-headless-browser/001-headless-profile-test/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/mcp/mcp-browser-use/003-signed-in-headless-browser/002-hub-and-mode-rules/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/mcp/mcp-browser-use/003-signed-in-headless-browser/003-peekaboo-code-mode/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/mcp/mcp-browser-use/003-signed-in-headless-browser/004-publish-and-repin/scratch",
       "reason": "excluded directory"
     },
     {

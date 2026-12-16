@@ -1,5 +1,5 @@
 {
-  "corpusHash": "3a9bb09b23b2288f9c9ddd78820b1f643543a5fbe06c9432df003e7d93bba4b1",
+  "corpusHash": "d7c5b998520dec6f9181df517b05b97813a7883ca891ff31d7a9eae436257400",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31183,
+  "includedPathCount": 31210,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -197,6 +197,7 @@
     ".skilled/skills/mcp-browser-use/changelog/v1.1.5.0.md",
     ".skilled/skills/mcp-browser-use/changelog/v1.2.0.0.md",
     ".skilled/skills/mcp-browser-use/changelog/v1.2.1.0.md",
+    ".skilled/skills/mcp-browser-use/changelog/v1.2.2.0.md",
     ".skilled/skills/mcp-browser-use/manual-testing-playbook/hub-routing/ambiguous-defer.md",
     ".skilled/skills/mcp-browser-use/manual-testing-playbook/hub-routing/aside-browser-automation.md",
     ".skilled/skills/mcp-browser-use/manual-testing-playbook/hub-routing/bladebro-stealth-browser.md",
@@ -245,6 +246,7 @@
     ".skilled/skills/mcp-browser-use/mcp-aside-devtools/changelog/v1.1.9.0.md",
     ".skilled/skills/mcp-browser-use/mcp-aside-devtools/changelog/v2.0.0.0.md",
     ".skilled/skills/mcp-browser-use/mcp-aside-devtools/changelog/v2.0.1.0.md",
+    ".skilled/skills/mcp-browser-use/mcp-aside-devtools/changelog/v2.0.2.0.md",
     ".skilled/skills/mcp-browser-use/mcp-aside-devtools/examples/README.md",
     ".skilled/skills/mcp-browser-use/mcp-aside-devtools/feature-catalog/devtools-parity/console-and-network-capture.md",
     ".skilled/skills/mcp-browser-use/mcp-aside-devtools/feature-catalog/devtools-parity/cookies-and-storage.md",
@@ -329,6 +331,7 @@
     ".skilled/skills/mcp-browser-use/mcp-bladebro/changelog/v1.2.0.0.md",
     ".skilled/skills/mcp-browser-use/mcp-bladebro/changelog/v1.2.1.0.md",
     ".skilled/skills/mcp-browser-use/mcp-bladebro/changelog/v1.2.2.0.md",
+    ".skilled/skills/mcp-browser-use/mcp-bladebro/changelog/v1.2.3.0.md",
     ".skilled/skills/mcp-browser-use/mcp-bladebro/examples/README.md",
     ".skilled/skills/mcp-browser-use/mcp-bladebro/feature-catalog/agent-browser/agent-browser-isolation.md",
     ".skilled/skills/mcp-browser-use/mcp-bladebro/feature-catalog/agent-browser/marked-screenshots.md",
@@ -407,6 +410,7 @@
     ".skilled/skills/mcp-browser-use/mcp-chrome-devtools/changelog/v1.0.27.0.md",
     ".skilled/skills/mcp-browser-use/mcp-chrome-devtools/changelog/v1.0.28.0.md",
     ".skilled/skills/mcp-browser-use/mcp-chrome-devtools/changelog/v1.0.29.0.md",
+    ".skilled/skills/mcp-browser-use/mcp-chrome-devtools/changelog/v1.0.30.0.md",
     ".skilled/skills/mcp-browser-use/mcp-chrome-devtools/changelog/v1.0.7.0.md",
     ".skilled/skills/mcp-browser-use/mcp-chrome-devtools/changelog/v1.0.8.0.md",
     ".skilled/skills/mcp-browser-use/mcp-chrome-devtools/examples/README.md",
@@ -501,6 +505,7 @@
     ".skilled/skills/mcp-code-mode/changelog/v1.0.19.0.md",
     ".skilled/skills/mcp-code-mode/changelog/v1.0.2.0.md",
     ".skilled/skills/mcp-code-mode/changelog/v1.0.20.0.md",
+    ".skilled/skills/mcp-code-mode/changelog/v1.0.21.0.md",
     ".skilled/skills/mcp-code-mode/changelog/v1.0.3.0.md",
     ".skilled/skills/mcp-code-mode/changelog/v1.0.4.0.md",
     ".skilled/skills/mcp-code-mode/changelog/v1.0.5.0.md",
@@ -8465,6 +8470,7 @@
     ".skilled/skills/system-skilled-doctor/changelog/v1.3.2.0.md",
     ".skilled/skills/system-skilled-doctor/changelog/v2.0.0.0.md",
     ".skilled/skills/system-skilled-doctor/changelog/v2.0.1.0.md",
+    ".skilled/skills/system-skilled-doctor/changelog/v2.0.2.0.md",
     ".skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/README.md",
     ".skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-agents-md-check.md",
     ".skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-agents-md-embed-restore.md",
@@ -12196,6 +12202,27 @@
     "specs/mcp/mcp-browser-use/002-aside-2-0-alignment/decision-record.md",
     "specs/mcp/mcp-browser-use/002-aside-2-0-alignment/goal.md",
     "specs/mcp/mcp-browser-use/002-aside-2-0-alignment/spec.md",
+    "specs/mcp/mcp-browser-use/003-signed-in-headless-browser/001-headless-profile-test/acceptance-criteria.md",
+    "specs/mcp/mcp-browser-use/003-signed-in-headless-browser/001-headless-profile-test/implementation-summary.md",
+    "specs/mcp/mcp-browser-use/003-signed-in-headless-browser/001-headless-profile-test/plan.md",
+    "specs/mcp/mcp-browser-use/003-signed-in-headless-browser/001-headless-profile-test/spec.md",
+    "specs/mcp/mcp-browser-use/003-signed-in-headless-browser/001-headless-profile-test/tasks.md",
+    "specs/mcp/mcp-browser-use/003-signed-in-headless-browser/002-hub-and-mode-rules/acceptance-criteria.md",
+    "specs/mcp/mcp-browser-use/003-signed-in-headless-browser/002-hub-and-mode-rules/implementation-summary.md",
+    "specs/mcp/mcp-browser-use/003-signed-in-headless-browser/002-hub-and-mode-rules/plan.md",
+    "specs/mcp/mcp-browser-use/003-signed-in-headless-browser/002-hub-and-mode-rules/spec.md",
+    "specs/mcp/mcp-browser-use/003-signed-in-headless-browser/002-hub-and-mode-rules/tasks.md",
+    "specs/mcp/mcp-browser-use/003-signed-in-headless-browser/003-peekaboo-code-mode/acceptance-criteria.md",
+    "specs/mcp/mcp-browser-use/003-signed-in-headless-browser/003-peekaboo-code-mode/implementation-summary.md",
+    "specs/mcp/mcp-browser-use/003-signed-in-headless-browser/003-peekaboo-code-mode/plan.md",
+    "specs/mcp/mcp-browser-use/003-signed-in-headless-browser/003-peekaboo-code-mode/spec.md",
+    "specs/mcp/mcp-browser-use/003-signed-in-headless-browser/003-peekaboo-code-mode/tasks.md",
+    "specs/mcp/mcp-browser-use/003-signed-in-headless-browser/004-publish-and-repin/acceptance-criteria.md",
+    "specs/mcp/mcp-browser-use/003-signed-in-headless-browser/004-publish-and-repin/implementation-summary.md",
+    "specs/mcp/mcp-browser-use/003-signed-in-headless-browser/004-publish-and-repin/plan.md",
+    "specs/mcp/mcp-browser-use/003-signed-in-headless-browser/004-publish-and-repin/spec.md",
+    "specs/mcp/mcp-browser-use/003-signed-in-headless-browser/004-publish-and-repin/tasks.md",
+    "specs/mcp/mcp-browser-use/003-signed-in-headless-browser/spec.md",
     "specs/mcp/mcp-code-mode/001-code-mode-fresh-clone-build/implementation-summary.md",
     "specs/mcp/mcp-code-mode/001-code-mode-fresh-clone-build/plan.md",
     "specs/mcp/mcp-code-mode/001-code-mode-fresh-clone-build/spec.md",
@@ -31207,7 +31234,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "d6c47b9152301945857e28a973c9f34fe7a5cb6aac78c860616374ebca8d3a9c",
+  "manifestHash": "94acb97e3b61f23984a42ac2f449dbfb80454e5cf27e0589df9b1216e94cc2b2",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -34235,6 +34262,22 @@
     },
     {
       "path": "specs/mcp/mcp-browser-use/002-aside-2-0-alignment/004-alignment-findings-remediation/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/mcp/mcp-browser-use/003-signed-in-headless-browser/001-headless-profile-test/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/mcp/mcp-browser-use/003-signed-in-headless-browser/002-hub-and-mode-rules/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/mcp/mcp-browser-use/003-signed-in-headless-browser/003-peekaboo-code-mode/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/mcp/mcp-browser-use/003-signed-in-headless-browser/004-publish-and-repin/scratch",
       "reason": "excluded directory"
     },
     {
