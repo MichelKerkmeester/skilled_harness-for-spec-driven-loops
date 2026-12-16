@@ -427,7 +427,7 @@ export function revokeEgressToken(paths: EgressPaths, token: string): void {
 /**
  * Read a token file the sweeper is allowed to judge: only a regular file whose
  * name is the final token grammar, at most the sweep bound. Null when the entry
- * is not that (temp files, directories, symlinks, unreadable entries), so a
+ * is not that (temp files, directories, symlinks, unreadable, oversized or short-read entries), so a
  * sweeper never removes what it could not read as a token.
  */
 function readTokenFileForSweep(file: string): string | null {
@@ -438,7 +438,10 @@ function readTokenFileForSweep(file: string): string | null {
     fd = openSync(file, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
     const stat = fstatSync(fd);
     if (!stat.isFile()) return null;
-    const size = Math.min(stat.size, MAX_TOKEN_SWEEP_BYTES);
+    // A record larger than the bound may be a live token with a long allowlist; a cut-off read would
+    // fail to parse and look corrupt, so it is left for a later sweep rather than judged.
+    if (stat.size > MAX_TOKEN_SWEEP_BYTES) return null;
+    const size = stat.size;
     if (size <= 0) return '';
     const buffer = Buffer.alloc(size);
     let offset = 0;
@@ -447,7 +450,8 @@ function readTokenFileForSweep(file: string): string | null {
       if (read <= 0) break;
       offset += read;
     }
-    return buffer.subarray(0, offset).toString('utf8');
+    if (offset < size) return null;
+    return buffer.toString('utf8');
   } catch {
     return null;
   } finally {

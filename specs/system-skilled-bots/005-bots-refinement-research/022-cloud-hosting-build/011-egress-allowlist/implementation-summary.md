@@ -140,6 +140,7 @@ No whole-suite vitest run was performed because the dispatched worker bans whole
 | `tests/egress.vitest.ts` | 19 passed, 0 failed, exit 0 |
 | Required combined run (`egress`, `gateway`, `dispatch`, `repo-config`) | 4 files, 117 passed, 0 failed, exit 0 |
 | `npm run typecheck` | exit 0 |
+| After review-3 | `egress`, `run-record`, `runner`, `gateway`: 4 files, 183 passed, 0 failed, exit 0; typecheck exit 0. The sweeper now skips a token file over its 64 KiB read bound or a short read instead of deleting it; the new large-token test fails on the previous library |
 | AC-005 grep | 3 matching lines in `INSTALL-GUIDE.md` |
 | T002 grep | 3 matching lines in `goal.md` |
 | CHK-011 / CHK-013 / CHK-030 | No added code/comment match; CHK-011 only diff header; CHK-013 and CHK-030 no output |
@@ -163,7 +164,7 @@ No whole-suite vitest run was performed because the dispatched worker bans whole
 3. **Proxy variables are advisory for tools that ignore them.** The guide names the nftables owner-match recipe as the host-level boundary for the VM executor account; bots does not apply it.
 4. **Per-run proxy tokens live under the state root.** Like the gateway token table, their integrity depends on the state root staying outside a run's writable sandbox.
 5. **The proxy only handles CONNECT.** Plain HTTP absolute-form proxy requests get 405; the spec covers CONNECT only.
-6. **Refusal evidence is capped.** The refusal file stops growing at 1 MiB, a line over 1 KiB is dropped, and a read returns at most 1000 refusals, so a flood of refused CONNECTs is recorded only up to the cap. The file lives beside the proxy tokens, under `<identity state>/egress/refusals/<runId>.jsonl`, not in the run folder, so its integrity is the token table's (limitation 4). A symlink or non-regular file there is refused and the record carries `evidence.egressRefusalsTampered: true`. One file is kept per refused run and nothing sweeps them yet.
+6. **Refusal evidence is capped.** The refusal file stops growing at 1 MiB, a line over 1 KiB is dropped, and a read returns at most 1000 refusals, so a flood of refused CONNECTs is recorded only up to the cap. The file lives beside the proxy tokens, under `<identity state>/egress/refusals/<runId>.jsonl`, not in the run folder, so its integrity is the token table's (limitation 4). A symlink or non-regular file there is refused and the record carries `evidence.egressRefusalsTampered: true`. One file is kept per refused run and nothing sweeps them yet: run-folder retention does not reach the state root, so on an always-on host they grow by up to 1 MiB per refused run until retention is extended to them (review-3 R3-002, accepted as a residual).
 7. **The proxy token assumes one trusted account.** It reaches the child through a `/usr/bin/env` wrapper, so it sits in the process table until that wrapper starts the child and in the child's environment for the run. The INSTALL-GUIDE states the assumption.
 <!-- /ANCHOR:limitations -->
 

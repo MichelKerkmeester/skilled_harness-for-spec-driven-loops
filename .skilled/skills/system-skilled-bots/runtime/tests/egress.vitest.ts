@@ -1044,6 +1044,21 @@ describe('egress token lifecycle and endpoint validation', () => {
     expect(readFileSync(target, 'utf8')).toContain('old-run');
     expect(readEgressToken(paths, live)).toMatchObject({ runId: 'live-run' });
   });
+
+  it('keeps a live token whose long allowlist makes it larger than the sweep read bound', () => {
+    const stateRoot = tempDir('bots-egress-sweep-large-');
+    const paths = egressPaths(identityStatePaths(stateRoot, IDENTITY).base);
+    const now = new Date('2026-12-16T12:00:00.000Z');
+    const allow = Array.from({ length: 3000 }, (_, index) => `host-${index}.example.test`);
+    const live = mintEgressToken(paths, { runId: 'large-run', allow, expiresAt: new Date(now.getTime() + 60_000).toISOString() });
+    const file = join(paths.tokens, readdirSync(paths.tokens)[0] as string);
+    expect(statSync(file).size).toBeGreaterThan(64 * 1024);
+
+    sweepEgressTokens(paths, now);
+
+    expect(existsSync(file)).toBe(true);
+    expect(readEgressToken(paths, live)).toMatchObject({ runId: 'large-run' });
+  });
 });
 
 describe('egress allowlist drift and delegated runs', () => {
