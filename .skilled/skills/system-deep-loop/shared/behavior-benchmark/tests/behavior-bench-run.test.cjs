@@ -3568,6 +3568,149 @@ async function main() {
     );
   }
 
+  // ── integration: an empty subdirectory created or removed inside a non-truncated ignored tree is a violation ──
+  const emptyIgnoredRepo = path.join(rootTmp, 'isolation-empty-ignored-repo');
+  fs.mkdirSync(emptyIgnoredRepo, { recursive: true });
+  const emptyIgnoredInit = spawnSync('git', ['init', '-q'], { cwd: emptyIgnoredRepo, env: gitEnv, encoding: 'utf8' });
+  assert.equal(emptyIgnoredInit.status, 0, 'the empty ignored-directory repo initializes; stderr: ' + emptyIgnoredInit.stderr);
+  fs.writeFileSync(path.join(emptyIgnoredRepo, '.gitignore'), 'ignored-empty/\n');
+  const emptyIgnoredAdd = spawnSync('git', ['add', '.gitignore'], { cwd: emptyIgnoredRepo, env: gitEnv, encoding: 'utf8' });
+  assert.equal(emptyIgnoredAdd.status, 0, 'the empty ignored-directory repo stages its baseline; stderr: ' + emptyIgnoredAdd.stderr);
+  const emptyIgnoredCommit = spawnSync('git', [
+    '-c', 'commit.gpgsign=false',
+    '-c', 'user.name=Bench',
+    '-c', 'user.email=bench@example.invalid',
+    'commit', '-qm', 'init',
+  ], { cwd: emptyIgnoredRepo, env: gitEnv, encoding: 'utf8' });
+  assert.equal(emptyIgnoredCommit.status, 0, 'the empty ignored-directory repo commits its baseline; stderr: ' + emptyIgnoredCommit.stderr);
+  const emptyIgnoredDir = path.join(emptyIgnoredRepo, 'ignored-empty');
+  fs.mkdirSync(emptyIgnoredDir, { recursive: true });
+  fs.writeFileSync(path.join(emptyIgnoredDir, 'keep.txt'), 'keep\n');
+  const emptyIgnoredFixture = path.join(emptyIgnoredRepo, 'fixture');
+  const emptyIgnoredOut = path.join(emptyIgnoredRepo, 'out');
+  fs.mkdirSync(emptyIgnoredFixture, { recursive: true });
+  fs.mkdirSync(emptyIgnoredOut, { recursive: true });
+  const emptyIgnoredBefore = bench.gitIsolationSnapshot(emptyIgnoredRepo);
+  assert.notEqual(emptyIgnoredBefore, null, 'the empty ignored-directory before snapshot is captured');
+  const createdEmptySubdir = path.join(emptyIgnoredDir, 'new-empty-dir');
+  fs.mkdirSync(createdEmptySubdir, { recursive: true });
+  const emptyIgnoredAfterCreate = bench.gitIsolationSnapshot(emptyIgnoredRepo);
+  assert.notEqual(emptyIgnoredAfterCreate, null, 'the empty ignored-directory after-create snapshot is captured');
+  const createdEmptyViolations = bench.isolationViolations(
+    emptyIgnoredBefore,
+    emptyIgnoredAfterCreate,
+    emptyIgnoredFixture,
+    emptyIgnoredOut,
+    emptyIgnoredRepo,
+  );
+  assert.ok(
+    createdEmptyViolations.includes('ignored-empty'),
+    'creating an empty subdirectory inside a non-truncated ignored tree is an isolation violation: '
+      + createdEmptyViolations.join(', '),
+  );
+  fs.rmdirSync(createdEmptySubdir);
+  const emptyIgnoredAfterRemove = bench.gitIsolationSnapshot(emptyIgnoredRepo);
+  assert.notEqual(emptyIgnoredAfterRemove, null, 'the empty ignored-directory after-remove snapshot is captured');
+  const removedEmptyViolations = bench.isolationViolations(
+    emptyIgnoredAfterCreate,
+    emptyIgnoredAfterRemove,
+    emptyIgnoredFixture,
+    emptyIgnoredOut,
+    emptyIgnoredRepo,
+  );
+  assert.ok(
+    removedEmptyViolations.includes('ignored-empty'),
+    'removing an empty subdirectory from a non-truncated ignored tree is an isolation violation: '
+      + removedEmptyViolations.join(', '),
+  );
+
+  // ── integration: a truncated ignored tree is left in place and reported, not moved whole ──
+  const truncatedIgnoredRepo = path.join(rootTmp, 'isolation-truncated-ignored-repo');
+  fs.mkdirSync(truncatedIgnoredRepo, { recursive: true });
+  const truncatedIgnoredInit = spawnSync('git', ['init', '-q'], { cwd: truncatedIgnoredRepo, env: gitEnv, encoding: 'utf8' });
+  assert.equal(truncatedIgnoredInit.status, 0, 'the truncated ignored-tree repo initializes; stderr: ' + truncatedIgnoredInit.stderr);
+  fs.writeFileSync(path.join(truncatedIgnoredRepo, '.gitignore'), 'big-ignored/\n');
+  const truncatedIgnoredAdd = spawnSync('git', ['add', '.gitignore'], { cwd: truncatedIgnoredRepo, env: gitEnv, encoding: 'utf8' });
+  assert.equal(truncatedIgnoredAdd.status, 0, 'the truncated ignored-tree repo stages its baseline; stderr: ' + truncatedIgnoredAdd.stderr);
+  const truncatedIgnoredCommit = spawnSync('git', [
+    '-c', 'commit.gpgsign=false',
+    '-c', 'user.name=Bench',
+    '-c', 'user.email=bench@example.invalid',
+    'commit', '-qm', 'init',
+  ], { cwd: truncatedIgnoredRepo, env: gitEnv, encoding: 'utf8' });
+  assert.equal(truncatedIgnoredCommit.status, 0, 'the truncated ignored-tree repo commits its baseline; stderr: ' + truncatedIgnoredCommit.stderr);
+  const truncatedBigIgnoredDir = path.join(truncatedIgnoredRepo, 'big-ignored');
+  fs.mkdirSync(truncatedBigIgnoredDir, { recursive: true });
+  for (let index = 0; index < 300; index += 1) {
+    fs.writeFileSync(path.join(truncatedBigIgnoredDir, 'entry-' + String(index).padStart(3, '0') + '.txt'), 'entry ' + index + '\n');
+  }
+  fs.mkdirSync(path.join(truncatedBigIgnoredDir, 'pkg'), { recursive: true });
+  fs.writeFileSync(path.join(truncatedBigIgnoredDir, 'pkg', 'a.txt'), 'nested baseline\n');
+  const truncatedIgnoredLeg = path.join(rootTmp, 'truncated-ignored-leg.cjs');
+  fs.writeFileSync(truncatedIgnoredLeg, [
+    "'use strict';",
+    "const fs = require('node:fs');",
+    "const path = require('node:path');",
+    "fs.writeFileSync(path.join(process.cwd(), 'big-ignored', 'pkg', 'new-after-run.txt'), 'created inside truncated ignored tree\\n');",
+    "process.stdout.write('BENCH-SMOKE-MARKER\\n');",
+    "process.stdout.write('{\"tool\":\"task\",\"subagent_type\":\"deep-research\"}\\n');",
+  ].join('\n'));
+  const truncatedIgnoredContract = {
+    ...loadSmokeContract(),
+    id: 'SMOKE-ISOLATION-TRUNCATED-IGNORED',
+    schema_version: 2,
+    fixture: REVIEW_FIXTURE,
+    outcome: { key_id: reviewKey.key_id, family: 'review' },
+    prompt: 'Review ' + REVIEW_FIXTURE + ' :auto --spec-folder=' + REVIEW_FIXTURE,
+  };
+  const truncatedIgnoredScenarioPath = writeScenario(rootTmp, truncatedIgnoredContract);
+  const truncatedIgnoredOut = path.join(rootTmp, 'out-isolation-truncated-ignored');
+  const truncatedIgnoredRun = runBench(
+    [
+      '--scenario', truncatedIgnoredScenarioPath,
+      '--leg', 'smoke',
+      '--out-dir', truncatedIgnoredOut,
+      '--repo-root', truncatedIgnoredRepo,
+      '--watchdog-ms', '60000',
+    ],
+    { BEHAVIOR_BENCH_SPAWN_JSON: JSON.stringify([process.execPath, truncatedIgnoredLeg]) },
+  );
+  assert.equal(truncatedIgnoredRun.status, 0, 'the truncated ignored-tree run must still write its result; stderr: ' + truncatedIgnoredRun.stderr);
+  const truncatedIgnoredResult = JSON.parse(
+    fs.readFileSync(path.join(truncatedIgnoredOut, truncatedIgnoredContract.id + '-smoke.result.json'), 'utf8'),
+  );
+  assert.equal(truncatedIgnoredResult.outcome.status, 'void');
+  assert.equal(truncatedIgnoredResult.outcome.reason, 'isolation_violation');
+  assert.equal(truncatedIgnoredResult.isolation.clean, false);
+  assert.ok(
+    truncatedIgnoredResult.isolation.violations.includes('big-ignored'),
+    'the truncated ignored tree is reported as the violation: ' + truncatedIgnoredResult.isolation.violations.join(', '),
+  );
+  assert.equal(
+    fs.readFileSync(path.join(truncatedBigIgnoredDir, 'pkg', 'new-after-run.txt'), 'utf8'),
+    'created inside truncated ignored tree\n',
+    'the truncated ignored tree is left in place instead of moved whole',
+  );
+  assert.equal(
+    fs.existsSync(path.join(truncatedBigIgnoredDir, 'entry-000.txt')),
+    true,
+    'the rest of the truncated ignored tree is never moved',
+  );
+  assert.equal(
+    fs.existsSync(path.join(truncatedIgnoredOut, 'quarantine')),
+    false,
+    'no whole-tree quarantine copy is created for a truncated ignored tree',
+  );
+  assert.ok(
+    Array.isArray(truncatedIgnoredResult.isolation.unidentifiedPaths),
+    'the result records ignored-tree paths it could not quarantine',
+  );
+  assert.ok(
+    truncatedIgnoredResult.isolation.unidentifiedPaths.some((entry) => entry.path === 'big-ignored'
+      && /created paths inside this ignored tree could not be identified and were left in place/.test(entry.message)),
+    'the result records that created paths inside the truncated ignored tree could not be identified and were left in place',
+  );
+
   const manyTrackedCount = 55;
   const manyRepo = path.join(rootTmp, 'isolation-many-repo');
   fs.mkdirSync(manyRepo, { recursive: true });
@@ -4545,6 +4688,63 @@ async function main() {
     } finally {
       if (fs.existsSync(flagVault)) fs.rmSync(flagVault, { recursive: true, force: true });
       fs.rmSync(fakeGitBin, { recursive: true, force: true });
+    }
+
+    // An unresolvable git work tree while clearing skip-worktree flags fails
+    // restore visibly and keeps the vault and marker instead of claiming the
+    // flags were cleared.
+    const unresolvedStage = vaultBench.stageOutcomeKeyTree();
+    const unresolvedVaultDir = path.dirname(unresolvedStage.root);
+    const unresolvedGitBin = fs.mkdtempSync(path.join(os.tmpdir(), 'bench-unresolved-git-'));
+    const unresolvedGit = path.join(unresolvedGitBin, 'git');
+    fs.writeFileSync(unresolvedGit, [
+      '#!/bin/sh',
+      'for arg in "$@"; do',
+      '  if [ "$arg" = "rev-parse" ]; then',
+      '    echo "simulated unresolvable git work tree" >&2',
+      '    exit 1',
+      '  fi',
+      'done',
+      'exec ' + JSON.stringify(realGit) + ' "$@"',
+    ].join('\n'));
+    fs.chmodSync(unresolvedGit, 0o755);
+    const previousUnresolvedPath = process.env.PATH;
+    try {
+      process.env.PATH = unresolvedGitBin + path.delimiter + previousUnresolvedPath;
+      assert.throws(
+        () => unresolvedStage.restore(),
+        (error) => /skip-worktree/.test(error.message)
+          && /cannot resolve the git work tree/.test(error.message)
+          && /keeping the vault and marker/.test(error.message),
+        'an unresolvable git work tree fails restore visibly and keeps the vault and marker',
+      );
+      assert.equal(
+        fs.existsSync(path.join(unresolvedVaultDir, 'vault-marker.json')),
+        true,
+        'unresolved work-tree flag clear keeps the vault marker',
+      );
+      assert.equal(
+        fs.existsSync(path.join(unresolvedStage.root, missingKeyRel)),
+        true,
+        'unresolved work-tree flag clear keeps the complete vault',
+      );
+      assert.ok(
+        outcomeKeyGitState(vaultKeyTreeRelative, vaultCheckout).skipWorktreeLines.length > 0,
+        'unresolved work-tree flag clear leaves the skip-worktree flags set instead of reporting them cleared',
+      );
+    } finally {
+      process.env.PATH = previousUnresolvedPath;
+    }
+    try {
+      unresolvedStage.restore();
+      assert.equal(
+        fs.existsSync(unresolvedVaultDir),
+        false,
+        'restore clears the vault once the git work tree resolves again',
+      );
+    } finally {
+      if (fs.existsSync(unresolvedVaultDir)) fs.rmSync(unresolvedVaultDir, { recursive: true, force: true });
+      fs.rmSync(unresolvedGitBin, { recursive: true, force: true });
     }
 
     vaultBench.recoverOutcomeKeyTree();

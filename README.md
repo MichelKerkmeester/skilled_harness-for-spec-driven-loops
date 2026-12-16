@@ -307,7 +307,7 @@ Fourteen skills ship with Skilled. Gate 2 loads one when the advisor matches it 
 
 **[system-spec-kit](.skilled/skills/system-spec-kit/README.md)** owns spec folders, documentation levels, the validator, continuity and lexical search. Every file change goes through it.
 
-**[system-skilled-advisor](.skilled/skills/system-skilled-advisor/README.md)** routes each prompt to the skill that fits, through a daemon-backed CLI.
+**[system-skilled-advisor](.skilled/skills/system-skilled-advisor/README.md)** routes each prompt to the skill that fits, through a daemon-backed CLI. A list or show prompt now reaches any skill whose own intent signal of three or more words it matches at phrase boundaries.
 
 **[system-skilled-doctor](.skilled/skills/system-skilled-doctor/README.md)** gets Skilled into your own project and keeps it working there. It owns all seventeen doctor commands: eleven for installing, linking, updating and checking a project, including the overlays that carry a copied project's own changes through each update, and six that check one skill's own setup.
 

@@ -1,7 +1,7 @@
 ---
 title: "system-deep-loop: Manual Testing Playbook"
-description: "Operator-facing reference for manually validating system-deep-loop routing, advisor integration, backend discrimination, state discipline and the packet-owned loop runner."
-version: "1.2.12.0"
+description: "Operator-facing reference for manually validating system-deep-loop routing, advisor integration, backend discrimination, state discipline, the packet-owned loop runner and the shared behavior benchmark."
+version: "1.2.13.0"
 ---
 
 # system-deep-loop: Manual Testing Playbook
@@ -42,6 +42,7 @@ Coverage note: the playbook covers the hub's three registry-driven modes at vers
 - Loop runner behavior: contract checks, single-writer readiness, verified-record guards and rotation stop status.
 - Sandbox guards: the opt-in strict widening refusal on both runners and the opt-in conformance probe, both off by default.
 - State and convergence discipline: externalized state, artifact-root writes, convergence stop behavior and hub logic boundaries.
+- Behavior benchmark runner: the three DeepSeek V4.1 Flash legs, the `--effort max|high` override, the outcome-key vault, isolation quarantine and the `BEHAVIOR_BENCH_PRIVATE_DIR` voided-run copy, covered by [RB-006](runtime-and-backend/behavior-benchmark-legs-effort-vault-quarantine.md).
 
 ### Realistic Test Model
 
@@ -137,7 +138,7 @@ For each executed scenario, check:
 Release is READY only when:
 1. No feature verdict is FAIL.
 2. All critical scenarios are PASS: MO-001, MO-002, AI-001, AI-004, RB-001, SC-001, SC-004, WC-001, LM-001, LM-002, LM-003 and LM-004.
-3. Coverage is 100% of playbook scenarios: 17 / 17.
+3. Coverage is 100% of playbook scenarios: 18 / 18.
 4. No unresolved blocking triage item remains.
 
 ### Root-vs-Feature Rule
@@ -179,13 +180,14 @@ Keep global verdict logic and routing-architecture explanations in this root pla
 |---|---|---|---|---|
 | `WC-001` | Shared-Checkout Preservation | A neighbour's out-of-scope edits survive a fan-out byte-identical | [write-containment/shared-checkout-run.md](write-containment/shared-checkout-run.md) | Yes |
 
-### Runtime and Backend (`RB-001..RB-005`)
+### Runtime and Backend (`RB-001..RB-006`)
 
 | Feature ID | Feature Name | Scenario Name / Objective | Per-Feature File | Critical Path |
 |---|---|---|---|---|
 | `RB-001` | Runtime Loop Research | `research` resolves to `runtime-loop-type` and `runtimeLoopType: research` | [runtime-and-backend/runtime-loop-research.md](runtime-and-backend/runtime-loop-research.md) | Yes |
 | `RB-004` | Retired Backend | Retired runtime-and-backend scenario; no active mode uses this backend (negative marker) | [runtime-and-backend/external-adapter.md](runtime-and-backend/external-adapter.md) | No |
 | `RB-005` | Widened Sandbox Refusal | A cli-pi write lineage is refused under the strict policy and the probe measures one claim per mode | [runtime-and-backend/sandbox-widening-refusal-and-probe.md](runtime-and-backend/sandbox-widening-refusal-and-probe.md) | No |
+| `RB-006` | Behavior Benchmark Runner Contracts | The three Flash legs, effort override, key vault, isolation quarantine and private void copy match the runner contract | [runtime-and-backend/behavior-benchmark-legs-effort-vault-quarantine.md](runtime-and-backend/behavior-benchmark-legs-effort-vault-quarantine.md) | No |
 
 ### State and Convergence Discipline (`SC-001..SC-004`)
 
@@ -206,7 +208,7 @@ The `/doctor:deep-loop` scenarios now live in the [system-skilled-doctor playboo
 Automated drift guards may exist for advisor projection maps, but this playbook is the manual validation surface for operator-observed routing behavior. Do not treat an automated guard as a substitute for the scenario transcripts unless the feature file explicitly allows the automated output as supporting evidence.
 
 Tests NOT covered by automation here:
-- End-to-end advisor prompt behavior for the 13 manual scenarios outside the 4 loop runner scenarios.
+- End-to-end advisor prompt behavior for the 14 manual scenarios outside the 4 loop runner scenarios.
 - Operator-visible command routing transcript quality.
 - Runtime response shape proving the hub stayed routing-only.
 - Artifact-root and state-discipline evidence from live iteration dry-runs.
@@ -230,10 +232,10 @@ that supplies the observed leaf addresses lives at
 - **Loop Mode** (`loop-mode/`): `LM-001` contract shape, `LM-002` single-writer next, `LM-003` verified record guard, `LM-004` rotation stop status.
 - **Advisor Integration** (`advisor-integration/`): `AI-001` single advisor identity, `AI-002` lexical mode scoring, `AI-004` no false fire on code edit.
 - **Write Containment** (`write-containment/`): `WC-001` shared-checkout preservation.
-- **Runtime and Backend** (`runtime-and-backend/`): `RB-001` runtime-loop research, `RB-004` retired backend, `RB-005` widened sandbox refusal and conformance probe.
+- **Runtime and Backend** (`runtime-and-backend/`): `RB-001` runtime-loop research, `RB-004` retired backend, `RB-005` widened sandbox refusal and conformance probe, `RB-006` behavior benchmark legs, effort override, key vault, quarantine and private void copy.
 - **State and Convergence Discipline** (`state-and-convergence-discipline/`): `SC-001` externalized state, `SC-003` convergence stop, `SC-004` hub logic boundary.
 
-**Total scenarios**: 17
+**Total scenarios**: 18
 **Typed leaf-resource gold**: `MO-001` and `MO-002` cover research and review. Loop scenarios exercise the packet runner directly.
 **Categories**: 6
 

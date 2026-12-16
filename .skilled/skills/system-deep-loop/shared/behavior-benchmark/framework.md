@@ -496,8 +496,9 @@ content hashes, validates an existing tree against any stale marker before
 clearing the recorded bits and removing the vault, leaves a live run's vault
 alone, and fails closed with exit `2` and a clear error naming the missing key
 tree when neither the tree nor a recoverable marker exists. A failed
-verification or flag clear keeps the vault and marker, and a repeated restore
-is idempotent. In a git checkout the runner marks every tracked file under
+verification or flag clear, or a git work tree that cannot be resolved while
+setting or clearing the bits, raises an error, keeps the vault and marker, and
+never reports the flags cleared; a repeated restore is idempotent. In a git checkout the runner marks every tracked file under
 `outcome-keys/` with `git update-index --skip-worktree` right before moving the
 tree out, records the marked paths in the vault marker, and clears the bit with
 `--no-skip-worktree` on every restore path, including startup self-heal from the
@@ -515,8 +516,13 @@ output directory during a keyed run, the runner voids the outcome with
 `--out-dir/quarantine/` instead of deleting it, removes empty ancestor
 directories the child created, and restores any changed file to its pre-run
 content, including pre-existing uncommitted tracked or untracked bytes rather
-than HEAD. A clean tracked path restores its committed git file type and mode,
-so a tracked executable keeps its mode and a tracked symlink stays a symlink.
+than HEAD. An ignored tree past the bounded walk is never moved as a whole: the
+result records under `isolation.unidentifiedPaths` that the created paths
+inside it could not be identified and were left in place. For a non-truncated
+ignored tree the directory signature is compared too, so a created or removed
+empty subdirectory is a violation. A clean tracked path restores its committed
+git file type and mode, so a tracked executable keeps its mode and a tracked
+symlink stays a symlink.
 
 Docs, code and test files outside the key tree write `outcome-keys/<key_id>` and
 never a literal committed key directory name. The `OUTCOME_KEY_PATH_LITERAL`

@@ -1165,10 +1165,13 @@ function trackedOutcomeKeyFiles(topLevel) {
  * Set or clear the skip-worktree bit on tracked outcome-key files. While the
  * tree is staged out of the checkout the bit keeps git status from reporting
  * the absent files as deletions, which a git-based check inside the subject
- * would otherwise print with the key path.
+ * would otherwise print with the key path. When tracked paths exist but their
+ * git work tree cannot be resolved, fail closed instead of reporting the flags
+ * updated.
  *
  * @param {string[]} files - Repo-relative tracked files recorded in the vault marker.
  * @param {boolean} skip - True to hide the files from git status, false to restore normal tracking.
+ * @throws {Error} When tracked paths cannot resolve their git work tree or git fails.
  */
 function updateOutcomeKeySkipWorktree(files, skip) {
   const paths = (Array.isArray(files) ? files : []).filter(
@@ -1176,7 +1179,9 @@ function updateOutcomeKeySkipWorktree(files, skip) {
   );
   if (paths.length === 0) return;
   const topLevel = outcomeKeyGitWorkTree();
-  if (!topLevel) return;
+  if (!topLevel) {
+    throw new Error('cannot resolve the git work tree for outcome key skip-worktree flags');
+  }
   execFileSync(
     'git',
     [
@@ -3657,9 +3662,11 @@ function gitIsolationSnapshot(repoRoot) {
  * Accepts either the legacy path set/array snapshots or full isolation snapshots;
  * when both sides carry digests, every pre-existing path is compared by digest
  * too so an in-place edit to a file that was already dirty before the run is a
- * violation rather than skipped because its path was in the before set.
+ * violation rather than skipped because its path was in the before set. For an
+ * ignored directory the directory signature is compared too, so an empty
+ * subdirectory created or removed inside a non-truncated tree is a violation.
  *
- * @param {Set<string>|{paths: Set<string>, digests: Map<string, string>}|null} before - Paths or snapshot before the run.
+ * @param {Set<string>|{paths: Set<string>, digests: Map<string, string>, ignoredTrees?: Map<string, Object>}|null} before - Paths or snapshot before the run.
  * @param {string[]|{paths: Set<string>, digests: Map<string, string>}|null} after - Paths or snapshot after the run.
  * @param {string} fixtureDir - Fixture directory the run may write.
  * @param {string} outDir - Output directory the run may write.
@@ -3773,8 +3780,7 @@ function isolationViolations(before, after, fixtureDir, outDir, repoRoot) {
             }
           }
         }
-        if ((beforeTree.truncated || afterTree.truncated)
-            && beforeTree.signature !== afterTree.signature) {
+        if (beforeTree.signature !== afterTree.signature) {
           addViolation(key);
         }
       } else if (beforeTree.signature !== afterTree.signature) {
@@ -3930,13 +3936,16 @@ function restoreIsolationOriginal(absPath, original) {
  * under `quarantine/` inside the run's output directory instead of deleting it,
  * and restore a changed path to its pre-run content so the workspace is left as
  * it was. Pre-existing dirty tracked and untracked files come back from the
- * before-snapshot originals; clean tracked paths fall back to HEAD.
+ * before-snapshot originals; clean tracked paths fall back to HEAD. An ignored
+ * tree is never moved as a whole; when its bounded walk truncated, the created
+ * paths inside it could not be identified and are reported as left in place.
  *
  * @param {string[]} violations - Paths reported by the isolation check.
  * @param {string} repoRoot - Repository root the run executed in.
  * @param {string} outDir - Run output directory that receives `quarantine/`.
  * @param {{key: Object|null, secrets: string[]}|null} [redaction] - Key material and launch secrets to strip from quarantined copies.
  * @param {{originals?: Map<string, Object>, ignoredTrees?: Map<string, Object>}|null} [beforeSnapshot] - Pre-run isolation snapshot.
+ * @returns {{path: string, message: string}[]} Ignored trees past the walk bound whose created paths could not be identified and were left in place.
  */
 function quarantineIsolationViolations(
   violations,
@@ -3952,6 +3961,7 @@ function quarantineIsolationViolations(
   const ignoredTrees = beforeSnapshot && beforeSnapshot.ignoredTrees instanceof Map
     ? beforeSnapshot.ignoredTrees
     : null;
+  const unidentified = [];
   let quarantineRoot = null;
   const ensureQuarantineRoot = () => {
     if (!quarantineRoot) {
@@ -3971,7 +3981,16 @@ function quarantineIsolationViolations(
       continue;
     }
     const relativeKey = relativePath.split(path.sep).join('/');
-    if (ignoredTrees && ignoredTrees.has(relativeKey)) continue;
+    if (ignoredTrees && ignoredTrees.has(relativeKey)) {
+      const ignoredTree = ignoredTrees.get(relativeKey);
+      if (ignoredTree && ignoredTree.truncated) {
+        unidentified.push({
+          path: relativeKey,
+          message: 'created paths inside this ignored tree could not be identified and were left in place',
+        });
+      }
+      continue;
+    }
     const original = originals ? originals.get(relativeKey) : null;
     if (original) {
       if (isolationPathExists(abs)) {
@@ -4003,6 +4022,7 @@ function quarantineIsolationViolations(
     moveIsolationEntry(abs, destPath, redaction);
     pruneEmptyIsolationParents(abs, repoAbs, beforeSnapshot);
   }
+  return unidentified;
 }
 
 function killTree(child) {
@@ -4803,8 +4823,9 @@ async function runStagedOnce(args, contract, keyTreeStage, privateDir, runState)
   // A keyed run with any isolation finding, including a probe that could not
   // run, is void instead of graded.
   const isolationViolated = Boolean(outcomeKey) && violations.length > 0;
+  let isolationUnidentifiedPaths = [];
   if (isolationViolated) {
-    quarantineIsolationViolations(violations, repoRoot, outDir, {
+    isolationUnidentifiedPaths = quarantineIsolationViolations(violations, repoRoot, outDir, {
       key: outcomeKey ? outcomeKey.key : null,
       secrets: launchSecrets,
     }, gitBefore);
@@ -5013,6 +5034,9 @@ async function runStagedOnce(args, contract, keyTreeStage, privateDir, runState)
     isolation: {
       clean: violations.length === 0,
       violations: violations.slice(0, ISOLATION_REPORT_MAX_VIOLATIONS),
+      ...(isolationUnidentifiedPaths.length > 0
+        ? { unidentifiedPaths: isolationUnidentifiedPaths }
+        : {}),
     },
     terminal: { exitCode, killedBy },
     classification: bucket,

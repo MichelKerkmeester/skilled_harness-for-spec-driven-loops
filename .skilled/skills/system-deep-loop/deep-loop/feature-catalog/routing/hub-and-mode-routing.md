@@ -6,7 +6,7 @@ trigger_phrases:
   - "system-deep-loop hub"
   - "loop workflow mode"
   - "deep-loop packet"
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # Hub and mode routing
@@ -23,7 +23,7 @@ The hub classifies a request, resolves one `workflowMode` and loads the matching
 
 ### Stage One Classification
 
-The hub router scores the `loop` mode from its loop aliases, which include `deep loop mode`, `/deep:loop`, `dynamic loop`, `loop mode`, `bounded loop`, `loop contract`, `loop.md`, `build a loop`, `create a deep loop`, `create a loop`, `on the fly loop`, `rotation loop`, `graph loop`, `verified loop`, `verification command and clear stop condition`, `verification command and stop condition` and `clear stop condition`. The tie-break order is research, review and loop. The router policy leaves `defaultMode` as `null` and treats the `defaultResource` list as a defer-time suggestion, so an unclear deep-loop intent asks for disambiguation instead of guessing.
+The hub router scores the `loop` mode from its loop aliases, which include `deep loop mode`, `/deep:loop`, `dynamic loop`, `loop mode`, `bounded loop`, `loop contract`, `loop.md`, `build a loop`, `deep loop with a verification command`, `on the fly loop`, `rotation loop`, `graph loop`, `verified loop`, `verification command and a clear stop condition`, `verification command and clear stop condition` and `verification command and stop condition`. The tie-break order is research, review and loop. The router policy leaves `defaultMode` as `null` and treats the `defaultResource` list as a defer-time suggestion, so an unclear deep-loop intent asks for disambiguation instead of guessing.
 
 The compiled route is resolved with `node .skilled/bin/compiled-route.cjs --hub system-deep-loop --prompt-file <task-file>`. A `route` outcome carries its targets, a `clarify` or `defer` outcome asks the operator and a `reject` outcome refuses.
 

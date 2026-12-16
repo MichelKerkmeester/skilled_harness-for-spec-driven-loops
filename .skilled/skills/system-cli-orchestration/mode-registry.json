@@ -167,7 +167,7 @@
       "grandfatheredFolderMismatch": false,
       "command": null,
       "aliases": [
-        "mistral vibe",
+        "mistral vibe in print mode",
         "vibe -p",
         "delegate to vibe",
         "vibe print mode",

@@ -7,7 +7,7 @@ metadata:
   family: cli
 ---
 
-<!-- Keywords: system-cli-orchestration, mode-registry, hub-router, workflowMode, packetKind, cli-opencode, opencode-cli, opencode-run, cli-claude-code, claude-code, claude-cli, cli-codex, codex-cli, codex-exec, cli-pi, pi-cli, pi-agent, pi.dev, cli-mistral-vibe, mistral-vibe, vibe-cli, vibe-print-mode, vibe-headless, cross-ai, agent-delegation, executor-delegation -->
+<!-- Keywords: system-cli-orchestration, mode-registry, hub-router, workflowMode, packetKind, cli-opencode, opencode-cli, opencode-run, cli-claude-code, claude-code, claude-cli, cli-codex, codex-cli, codex-exec, cli-pi, pi-cli, pi-agent, pi.dev, cli-mistral-vibe, vibe-cli, vibe-print-mode, vibe-headless, cross-ai, agent-delegation, executor-delegation -->
 
 # CLI External Dispatch Hub (system-cli-orchestration)
 

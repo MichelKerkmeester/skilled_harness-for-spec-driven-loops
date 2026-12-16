@@ -131,8 +131,8 @@
     "isolation violation",
     "behavior_bench_private_dir",
     "deep-loop documentation drift",
-    "documentation drift check",
-    "check documentation drift",
+    "deep-loop documentation drift check",
+    "check deep-loop documentation drift",
     "command paths and excerpts",
     "library wiring inventory",
     "doc truth rules",
@@ -158,11 +158,10 @@
     "verify review gate",
     "loop verify step",
     "verify cell swap",
-    "create a deep loop",
-    "create a loop",
+    "deep loop with a verification command",
+    "verification command and a clear stop condition",
     "verification command and clear stop condition",
-    "verification command and stop condition",
-    "clear stop condition"
+    "verification command and stop condition"
   ],
   "derived": {
     "trigger_phrases": [
@@ -230,8 +229,8 @@
       "isolation violation",
       "behavior_bench_private_dir",
       "deep-loop documentation drift",
-      "documentation drift check",
-      "check documentation drift",
+      "deep-loop documentation drift check",
+      "check deep-loop documentation drift",
       "command paths and excerpts",
       "library wiring inventory",
       "doc truth rules",
@@ -257,11 +256,10 @@
       "verify review gate",
       "loop verify step",
       "verify cell swap",
-      "create a deep loop",
-      "create a loop",
+      "deep loop with a verification command",
+      "verification command and a clear stop condition",
       "verification command and clear stop condition",
-      "verification command and stop condition",
-      "clear stop condition"
+      "verification command and stop condition"
     ],
     "key_topics": [
       "system-deep-loop",
@@ -394,10 +392,9 @@
     "verify review gate",
     "loop verify step",
     "verify cell swap",
-    "create a deep loop",
-    "create a loop",
+    "deep loop with a verification command",
+    "verification command and a clear stop condition",
     "verification command and clear stop condition",
-    "verification command and stop condition",
-    "clear stop condition"
+    "verification command and stop condition"
   ]
 }
