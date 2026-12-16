@@ -1,0 +1,4 @@
+# recorded by record-playbook-run.cjs from outside the repository and not kept (doctor.csv)
+scenario_id,runtime,verdict,reason,evidence
+SKD-001,,PASS,The first recommendation for the integration prompt is system-skilled-doctor.,advisor_recommend exit 0 on the Skilled main tree at 9b7f3b85b66: system-skilled-doctor first at confidence 0.950
+SKD-016,,PASS,The MCP doctor prompt ranks system-skilled-doctor first and the MCP server control prompt still ranks sk-code first.,advisor_recommend exit 0 twice on the Skilled main tree at 9b7f3b85b66: run the mcp doctor gave system-skilled-doctor 0.931 then mcp-code-mode 0.820 and sk-code 0.820; build an MCP server in TypeScript gave sk-code 0.939 then mcp-code-mode 0.820
