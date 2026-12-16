@@ -33,7 +33,7 @@
       "window"
     ],
     "importance_tier": "important",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       ".skilled/skills/mcp-browser-use/shared/scripts/headless-profile.sh",
@@ -79,12 +79,6 @@
         "source": "derived"
       },
       {
-        "name": "In Progress",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
         "name": "Parent Spec",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -107,20 +101,26 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Problem Statement Every",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "Every signed-in route in the browser hub uses a visible window: the Aside app, Chrome's live instance and Bladebro's real-browser lanes",
     "created_at": "2026-12-16T11:29:57Z",
-    "last_save_at": "2026-12-16T11:43:18.535Z",
+    "last_save_at": "2026-12-16T12:05:45.345Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md"
     ],
-    "source_fingerprint": "sha256:fc91a399eeeec709347d2a8b05cabcc7f484dd4a6383dd23e5aee04c718099c4",
+    "source_fingerprint": "sha256:9699f0ddc82ff1e8ed6d11bc58109da5615bc90ea8177c06b0aac6108966c408",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "87ce441726edc1e330fbf6997b44fc7a3352f0c405674b5051b7d8359f97b956"
+      "spec.md": "dafc3947be82ca1a585417cbc5986eb27cb3182255adf23e4f8ad5a82c0d3a8d"
     },
     "last_active_at": null
   }

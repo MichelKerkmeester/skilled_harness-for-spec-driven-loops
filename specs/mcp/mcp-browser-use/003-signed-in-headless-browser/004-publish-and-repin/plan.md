@@ -42,9 +42,9 @@ Commit and push the Skilled change. Re-pin both vendored packages in Product Own
 - [x] Dependencies identified
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] `bash benchmark/gates/run_gates.sh` passes and `vendor-sync.py status --local` reports both packages matching
-- [ ] Docs updated (spec/plan/tasks)
+- [x] All acceptance criteria met
+- [x] `bash benchmark/gates/run_gates.sh` passes and `vendor-sync.py status --local` reports both packages matching
+- [x] Docs updated (spec/plan/tasks)
 <!-- /ANCHOR:quality-gates -->
 
 ---

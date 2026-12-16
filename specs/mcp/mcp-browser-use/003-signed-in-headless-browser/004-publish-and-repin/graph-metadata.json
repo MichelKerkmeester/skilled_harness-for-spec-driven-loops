@@ -33,7 +33,7 @@
       "phases"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -85,12 +85,6 @@
         "source": "derived"
       },
       {
-        "name": "In Progress",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
         "name": "Parent Spec",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -104,6 +98,12 @@
       },
       {
         "name": "Product Owner",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -189,7 +189,7 @@
     ],
     "causal_summary": "Every change from phases 1 to 3 sits uncommitted in the scratch clone, so no Skilled user and no AI System can use it",
     "created_at": "2026-12-16T11:29:59Z",
-    "last_save_at": "2026-12-16T11:42:53.005Z",
+    "last_save_at": "2026-12-16T12:05:42.917Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -199,13 +199,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:4b57dd4244c133bf603f0b1c092b6b3abd4347184a9c4100b1025ce91981df4a",
+    "source_fingerprint": "sha256:16b12787267b1bb655742212bdb3be54b01be13c4d75f0af3049595c47a1b1b2",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "fdf7570eb592083d98a79eca0a40a7cfc98f6631836cf9052d0f94ef8c8532b1",
-      "plan.md": "95cdca4c8cd2500775ca92ba08b87972e1e9eb1e1a944568ca9b4cec9a665d40",
-      "tasks.md": "76b9b76393360c5234745a2335eb5a9b960218a4a5b3087bd677ed3748bd8bc9",
-      "implementation-summary.md": "3f656adb8b041c1a9d19980c443aaa68ed79485e78611584ead022dc2ce591e8"
+      "spec.md": "464b6b5d14dbf9297d938b7c455af65f2a3fb7c2656e1671f0b384a7810de871",
+      "plan.md": "24afc7fb4989e752c3c7d71891c3e72fb246826827a64e02c6c9b0fd8e369ff6",
+      "tasks.md": "36cf985017eeb7bcf4533c8d6cab893c008a923fc83adb430229405f789cf777",
+      "implementation-summary.md": "ae77a4bc7b01abe179f5bf150ac968ad0b044551fc94174123566d1b5c5e28b7"
     },
     "last_active_at": null
   }
