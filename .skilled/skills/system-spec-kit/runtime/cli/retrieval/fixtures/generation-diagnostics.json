@@ -1,11 +1,11 @@
 {
   "counts": {
     "duplicate-phrase": 51,
-    "missing-frontmatter": 7484,
-    "ok": 22201,
+    "missing-frontmatter": 7486,
+    "ok": 22203,
     "valid-empty-list": 1583
   },
-  "documentsScanned": 31319,
+  "documentsScanned": 31323,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "f7af6b309550ebca50f8d96da3d345ee94606379ddf961c5f06fa1b69e54c862",
+  "manifestHash": "783632839e57421928ae8e4d38ac392b0dee9d16ef10c164659799cd015a2f4d",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 29,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 48632,
+      "ok": 48636,
       "prose-sentence": 23,
       "single-token": 154,
       "stop-word-only": 1,
@@ -972,6 +972,18 @@
     {
       "category": "missing-frontmatter",
       "line": 1,
+      "path": ".skilled/skills/mcp-code-mode/benchmark/reports/2026-12-16--manual-testing-playbook--manual-inventory-rerun/README.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": ".skilled/skills/mcp-code-mode/benchmark/reports/2026-12-16--manual-testing-playbook--manual-inventory-rerun/source.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
       "path": ".skilled/skills/mcp-code-mode/benchmark/reports/2026-12-16--manual-testing-playbook--manual-inventory/README.md",
       "reason": "no opening frontmatter delimiter"
     },
@@ -1153,12 +1165,6 @@
     {
       "category": "missing-frontmatter",
       "line": 2,
-      "path": ".skilled/skills/mcp-code-mode/manual-testing-playbook/third-party-via-cm/myservice-list-sites.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
       "path": ".skilled/skills/mcp-code-mode/manual-testing-playbook/third-party-via-cm/notion-search-workspace.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
@@ -1166,6 +1172,12 @@
       "category": "missing-frontmatter",
       "line": 2,
       "path": ".skilled/skills/mcp-code-mode/manual-testing-playbook/third-party-via-cm/peekaboo-permissions-check.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/mcp-code-mode/manual-testing-playbook/third-party-via-cm/webflow-list-sites.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
     {

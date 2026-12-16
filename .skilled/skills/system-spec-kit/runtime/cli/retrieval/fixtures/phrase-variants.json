@@ -1,5 +1,5 @@
 {
-  "manifestHash": "f7af6b309550ebca50f8d96da3d345ee94606379ddf961c5f06fa1b69e54c862",
+  "manifestHash": "783632839e57421928ae8e4d38ac392b0dee9d16ef10c164659799cd015a2f4d",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -2082,6 +2082,9 @@
     ],
     "007 cli commands review": [
       "007-cli-commands review"
+    ],
+    "007 codex connectors and mcp approval operator decisions": [
+      "007-codex-connectors-and-mcp-approval operator decisions"
     ],
     "007 copilot writer wiring": [
       "007-copilot-writer-wiring"
@@ -27813,6 +27816,9 @@
     ],
     "cluster validate formatters tests": [
       "cluster validate formatters tests"
+    ],
+    "cm 018 webflow list sites": [
+      "CM-018 webflow list sites"
     ],
     "cm 028": [
       "cm-028"
@@ -72729,6 +72735,9 @@
     "mcp code mode 1 0 23 0": [
       "mcp-code-mode 1.0.23.0"
     ],
+    "mcp code mode 1 0 24 0": [
+      "mcp-code-mode 1.0.24.0"
+    ],
     "mcp code mode 1 0 3 0": [
       "mcp-code-mode 1.0.3.0"
     ],
@@ -72863,6 +72872,9 @@
     ],
     "mcp code mode v1 0 23 0": [
       "mcp-code-mode v1.0.23.0"
+    ],
+    "mcp code mode v1 0 24 0": [
+      "mcp-code-mode v1.0.24.0"
     ],
     "mcp code mode v1 0 3 0": [
       "mcp-code-mode v1.0.3.0"
