@@ -44,6 +44,7 @@ D002 carries the operator's instruction. D001, D003 and D004 are planning decisi
 | Q002 | Add baseline skips for merge-002 to merge-005 in the 024 loop and rebind, because those merges landed before a baseline was recorded. | Not stated. | none | loop.md baseline lines |
 | Q003 | LOOP_VERIFY_TIMEOUT_MS may raise the loop verify timeout up to a fixed 30-minute ceiling, so whole-suite merge and test-all verifies can record. | Not stated. | None | loop.md merge-003..005 and test-all, loop.cjs verifyTimeoutMs |
 | Q004 | Add a baseline skip for merge-005 in the 022 loop and rebind, because the host deploy merge was committed before its baseline was captured, so the baseline ran on the merged tree. | Not stated. | Leaving merge-005 at baseline; reverting and redoing the merge | 022 loop.md baseline line |
+| Q005 | Add baseline skips for 020 merge-012, merge-013 and merge-014, 021 merge-013 and 024 merge-008, rebind those loops, and record each with its full-suite verify, because each branch was merged into the integration branch before a baseline was recorded. | Not stated. | Leaving them unrecorded; reverting and redoing each merge | loop.md baseline lines in 020, 021 and 024 |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -142,6 +143,26 @@ Revert and redo
 Answer:
 ```text
 Baseline skip (Recommended)
+```
+
+### Q005
+<!-- source: claude:82df7f2e-fbc4-4bf9-ad3b-a32887f9d0e0:toolu_01CyNsbEHrARokN4BLBP7KYo:0 -->
+
+Question:
+```text
+Five loop merge items are already merged into 679 but have no failing baseline, so loop.cjs refuses to record them as verified: 020 merge-012, merge-013 and merge-014, 021 merge-013, and 024 merge-008. They block 020 test-all, 021's later items and 024 merge-008's dependents. Should I add a 'baseline: skip <id> because it was merged into the integration branch before a baseline was recorded' line for each to its loop.md, rebind, then record each with the full-suite verify (the same fix you approved for merge-005)?
+```
+
+Options:
+```text
+Add all five (Recommended)
+Leave them unrecorded
+Revert and redo
+```
+
+Answer:
+```text
+Add all five (Recommended)
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->

@@ -60,3 +60,4 @@ baseline: skip merge-002 because it was merged into the integration branch befor
 baseline: skip merge-003 because it was merged into the integration branch before a baseline was recorded, so its baseline can no longer fail
 baseline: skip merge-004 because it was merged into the integration branch before a baseline was recorded, so its baseline can no longer fail
 baseline: skip merge-005 because it was merged into the integration branch before a baseline was recorded, so its baseline can no longer fail
+baseline: skip merge-008 because it was merged into the integration branch before a baseline was recorded, so its baseline can no longer fail
