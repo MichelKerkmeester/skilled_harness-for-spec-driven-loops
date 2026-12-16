@@ -38,7 +38,7 @@ import {
 } from 'node:fs';
 import { join } from 'node:path';
 
-import { identityStatePaths, STATE_DIR_MODE, STATE_FILE_MODE } from './state-root.js';
+import { identityStatePaths, isSafeSegment, STATE_DIR_MODE, STATE_FILE_MODE } from './state-root.js';
 
 import type { Result } from './repo-config.js';
 
@@ -93,6 +93,8 @@ export interface SecretStoreOptions {
    * as having none, so the default store is the file store.
    */
   keychainPath?: string;
+  /** The bot owner whose vault namespace a lookup or write uses; absent uses the shared vault. */
+  owner?: string | null;
 }
 
 /** The keychain program a host offers. */
@@ -303,9 +305,16 @@ function resolveProgram(folders: readonly string[], name: string): string | null
   return null;
 }
 
-/** The secrets folder of one identity, the only place a file-backed value lives. */
-function secretsFolderOf(stateRoot: string, identity: string): string {
-  return identityStatePaths(stateRoot, identity).secrets;
+/** The vault folder of one bot owner under an identity's secrets folder. */
+export function ownerSecretsFolder(stateRoot: string, identity: string, owner: string): string {
+  if (!isSafeSegment(owner)) throw new Error('owner-invalid');
+  return join(identityStatePaths(stateRoot, identity).secrets, 'owners', owner);
+}
+
+/** The secrets folder of one identity or one owner namespace, the only place a file-backed value lives. */
+function secretsFolderOf(stateRoot: string, identity: string, owner?: string | null): string {
+  if (owner === undefined || owner === null || owner === '') return identityStatePaths(stateRoot, identity).secrets;
+  return ownerSecretsFolder(stateRoot, identity, owner);
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -871,7 +880,7 @@ export function setSecret(input: SetSecretInput): Result<SetSecretResult> {
   const program = hostKeychainProgram(options);
   if (input.store === 'keychain' && program === null) return keychainUnavailable();
 
-  const folder = secretsFolderOf(input.stateRoot, input.identity);
+  const folder = secretsFolderOf(input.stateRoot, input.identity, input.owner);
   prepareFolder(folder);
   return withIndexLock(folder, () => {
     const index = readSecretsIndex(folder);
@@ -925,8 +934,8 @@ export function setSecret(input: SetSecretInput): Result<SetSecretResult> {
  *
  * @returns The rows in name order, or a refusal when the index cannot be read.
  */
-export function listSecrets(stateRoot: string, identity: string): Result<SecretListing[]> {
-  const index = readSecretsIndex(secretsFolderOf(stateRoot, identity));
+export function listSecrets(stateRoot: string, identity: string, owner?: string | null): Result<SecretListing[]> {
+  const index = readSecretsIndex(secretsFolderOf(stateRoot, identity, owner));
   if (!index.ok) return index;
   const rows: SecretListing[] = [];
   for (const name of Object.keys(index.value.entries).sort()) {
@@ -949,7 +958,7 @@ export function forgetSecret(input: ForgetSecretInput): Result<ForgetSecretResul
   const { name } = input;
   if (!isSecretName(name)) return nameInvalid(name);
   const options: SecretStoreOptions = { env: input.env, platform: input.platform, keychainPath: input.keychainPath };
-  const folder = secretsFolderOf(input.stateRoot, input.identity);
+  const folder = secretsFolderOf(input.stateRoot, input.identity, input.owner);
   prepareFolder(folder);
   return withIndexLock(folder, () => {
     const index = readSecretsIndex(folder);
@@ -1006,7 +1015,7 @@ export function resolveSecret(
       detail: `${name} is not a secret name (expected lowercase letters, digits and hyphens, starting with a letter or digit, at most 64 characters)`,
     };
   }
-  const folder = secretsFolderOf(stateRoot, identity);
+  const folder = secretsFolderOf(stateRoot, identity, options.owner);
   const index = readSecretsIndex(folder);
   if (!index.ok) return index;
   const entry: SecretsIndexEntry | undefined = index.value.entries[name];
@@ -1029,7 +1038,7 @@ export function knownSecretValues(
   identity: string,
   options: SecretStoreOptions = {},
 ): Result<Map<string, string>> {
-  const folder = secretsFolderOf(stateRoot, identity);
+  const folder = secretsFolderOf(stateRoot, identity, options.owner);
   const index = readSecretsIndex(folder);
   if (!index.ok) return index;
   const values = new Map<string, string>();

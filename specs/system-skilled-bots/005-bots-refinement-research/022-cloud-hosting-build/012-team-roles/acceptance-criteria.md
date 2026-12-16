@@ -8,17 +8,22 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/012-team-roles"
-    last_updated_at: "2026-12-12T20:30:00Z"
-    last_updated_by: "claude-opus-5-5"
-    recent_action: "Authored the acceptance criteria for this phase"
-    next_safe_action: "Build the phase in its own worktree, then meet each criterion"
+    last_updated_at: "2026-12-16T21:50:00Z"
+    last_updated_by: "build-022-012"
+    recent_action: "Built and verified the phase; all acceptance rows Met"
+    next_safe_action: "Coordinator review and merge"
     blockers: []
-    key_files: []
+    key_files:
+      - ".skilled/skills/system-skilled-bots/runtime/tests/team-roles.vitest.ts"
+      - ".skilled/skills/system-skilled-bots/runtime/lib/channel-link.ts"
+      - ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts"
+      - ".skilled/skills/system-skilled-bots/runtime/lib/approval.ts"
+      - ".skilled/skills/system-skilled-bots/runtime/lib/secrets.ts"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-      session_id: "plan-022-012"
+      session_id: "build-022-012"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -38,8 +43,8 @@ _memory:
 
 **Packet:** 012-team-roles
 **Level:** 2
-**Status:** Draft
-**Date:** 2026-12-12
+**Status:** Complete
+**Date:** 2026-12-16
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -51,11 +56,15 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver |
 |-------|-----|---------------------|--------------|--------|--------|
-| AC-001 | REQ-001 | Given per-kind approvers, When bob and alice answer, Then bob is refused and alice accepted | `(cd $R && npx vitest run tests/team-roles.vitest.ts)` prints 0 failed, both cases included | Unmet | - |
-| AC-002 | REQ-002 | Given a schema 1 roster, When any member answers any kind, Then it is accepted | The schema 1 case and `(cd $R && npx vitest run tests/channel-link.vitest.ts)` print 0 failed | Unmet | - |
-| AC-003 | REQ-003 | Given each act, When it writes an approval, Then the actor is recorded; an old file still loads | The actor cases and `(cd $R && npx vitest run tests/approval.vitest.ts)` print 0 failed | Unmet | - |
-| AC-004 | REQ-004 | Given two owners, When alice's bot runs, Then only her namespace is read | The owner key case prints 0 failed | Unmet | - |
-| AC-005 | REQ-005 | Given the guide, When grepped, Then the roles section exists | `rg -n -i 'approvers' $S/USER-GUIDE.md` prints at least one line | Unmet | - |
+| AC-001 | REQ-001 | Given per-kind approvers, When bob and alice answer, Then bob is refused and alice accepted | `(cd $R && npx vitest run tests/team-roles.vitest.ts)` prints 0 failed, both cases included; `.skilled/skills/system-skilled-bots/runtime/tests/team-roles.vitest.ts:59` | Met | - |
+| AC-002 | REQ-002 | Given a schema 1 roster, When any member answers any kind, Then it is accepted | The schema 1 case and `(cd $R && npx vitest run tests/channel-link.vitest.ts)` print 0 failed; `.skilled/skills/system-skilled-bots/runtime/tests/team-roles.vitest.ts:88` | Met | - |
+| AC-003 | REQ-003 | Given each act, When it writes an approval, Then the actor is recorded; an old file still loads | The actor cases and `(cd $R && npx vitest run tests/approval.vitest.ts)` print 0 failed; `.skilled/skills/system-skilled-bots/runtime/tests/team-roles.vitest.ts:241`, `:279`, `:301` | Met | - |
+| AC-004 | REQ-004 | Given two owners, When alice's bot runs, Then only her namespace is read | The owner key case prints 0 failed; `.skilled/skills/system-skilled-bots/runtime/tests/team-roles.vitest.ts:319`, `:353` | Met | - |
+| AC-005 | REQ-005 | Given the guide, When grepped, Then the roles section exists | `rg -n -i 'approvers' $S/USER-GUIDE.md` prints at least one line; `.skilled/skills/system-skilled-bots/USER-GUIDE.md:1641`, `:1643`, `:1653` | Met | - |
+
+Observed 2026-12-16 in the assigned worktree: `npx vitest run tests/team-roles.vitest.ts` printed `Test Files 1 passed (1)`, `Tests 11 passed (11)`, 0 failed, exit 0 (AC-001, AC-002 schema 1 case, AC-003 actor cases, AC-004 owner key cases and all three edge cases). `npx vitest run tests/channel-link.vitest.ts` printed `Test Files 1 passed (1)`, `Tests 17 passed (17)`, 0 failed, exit 0 (AC-002). `npx vitest run tests/approval.vitest.ts` printed `Test Files 1 passed (1)`, `Tests 13 passed (13)`, 0 failed, exit 0 (AC-003). `rg -n -i 'approvers' .skilled/skills/system-skilled-bots/USER-GUIDE.md` printed 3 matching lines at 1641, 1643 and 1653, exit 0 (AC-005).
+
+The worker-scoped combined gate `npx vitest run tests/team-roles.vitest.ts tests/channel-link.vitest.ts tests/approval.vitest.ts tests/answer.vitest.ts tests/command-assets.vitest.ts tests/cli-golden-output.vitest.ts --no-coverage` printed `Test Files 6 passed (6)`, `Tests 132 passed (132)`, 0 failed, exit 0; `npm run typecheck` in `.skilled/skills/system-skilled-bots/runtime` exited 0 with no diagnostics. The golden output file was not changed because no existing verb output changed. The whole bots vitest suite was not run because the dispatched worker bans whole-suite runs; the coordinator's merge gate runs it.
 
 ### Status values
 
@@ -80,7 +89,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-Every row is Unmet until the phase is built in its own worktree and each criterion's command prints the stated result there.
+Every row is `Met` with the command's observed output recorded on 2026-12-16 in the assigned worktree.
 <!-- /ANCHOR:closure -->

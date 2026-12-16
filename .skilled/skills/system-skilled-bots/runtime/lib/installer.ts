@@ -1423,7 +1423,7 @@ export function installSchedule(input: InstallInput): Result<InstallReport> {
     };
     writeStateAtomic(installFile(pre.stateRoot, pre.identity, recordKey(input.botId)), record);
     if (pre.definitionDigest !== null) {
-      approveDefinition({ stateRoot: pre.stateRoot, identity: pre.identity, checkoutRoot: pre.checkoutRoot, skilledTree: pre.skilledTree, botId: input.botId, definitionDigest: pre.definitionDigest, by: 'install', now, skillReferences: pre.definition?.skillReferences ?? [] });
+      approveDefinition({ stateRoot: pre.stateRoot, identity: pre.identity, checkoutRoot: pre.checkoutRoot, skilledTree: pre.skilledTree, botId: input.botId, definitionDigest: pre.definitionDigest, by: 'install', actor: operator, now, skillReferences: pre.definition?.skillReferences ?? [] });
     }
     return {
       ok: true,
@@ -1703,7 +1703,7 @@ export function installSchedule(input: InstallInput): Result<InstallReport> {
   };
   writeStateAtomic(installFile(pre.stateRoot, pre.identity, recordKey(input.botId)), record);
   if (pre.definitionDigest !== null) {
-    approveDefinition({ stateRoot: pre.stateRoot, identity: pre.identity, checkoutRoot: pre.checkoutRoot, skilledTree: pre.skilledTree, botId: input.botId, definitionDigest: pre.definitionDigest, by: 'install', now, skillReferences: pre.definition?.skillReferences ?? [] });
+    approveDefinition({ stateRoot: pre.stateRoot, identity: pre.identity, checkoutRoot: pre.checkoutRoot, skilledTree: pre.skilledTree, botId: input.botId, definitionDigest: pre.definitionDigest, by: 'install', actor: operator, now, skillReferences: pre.definition?.skillReferences ?? [] });
   }
   mkdirSync(dirname(logPath), { recursive: true, mode: STATE_DIR_MODE });
 
@@ -1761,6 +1761,8 @@ export function enableSchedule(input: InstallInput): Result<SwitchReport> {
   const env = jobEnv(input);
   const context = installContext(input.checkoutRoot, env);
   if (!context.ok) return context;
+  const resolvedOperator = resolveActor({ env: input.env ?? process.env, scheduled: false });
+  const operator = resolvedOperator.ok ? resolvedOperator.value : null;
   const record = readInstallRecord(context.value.stateRoot, context.value.identity, input.botId);
   const approvalTarget = { stateRoot: context.value.stateRoot, identity: context.value.identity, checkoutRoot: input.checkoutRoot, botId: input.botId };
   // A record with no labels is a grant recorded for a bot with no job file, so it answers like no record at all.
@@ -1789,7 +1791,7 @@ export function enableSchedule(input: InstallInput): Result<SwitchReport> {
         } catch {
           return { ok: false, reason: 'skilled-tree-refused', detail: `skilled-tree-missing: ${drainTree}; pass --skilled-tree <primary checkout> or set "skilledTree" in bots/config.json` };
         }
-        approveDefinition({ ...approvalTarget, skilledTree, definitionDigest: digestOf(bytes), by: 'enable', skillReferences: parsed.value.skillReferences, ...(input.now !== undefined ? { now: input.now } : {}) });
+        approveDefinition({ ...approvalTarget, skilledTree, definitionDigest: digestOf(bytes), by: 'enable', actor: operator, skillReferences: parsed.value.skillReferences, ...(input.now !== undefined ? { now: input.now } : {}) });
       }
     }
     return { ok: true, value: { installed: false, labels: [], steps: [] } };
@@ -1802,7 +1804,7 @@ export function enableSchedule(input: InstallInput): Result<SwitchReport> {
     return { ok: false, reason: 'definition-disabled', detail: `${input.botId}'s BOT.md says enabled: false` };
   }
   if (checked.value.definitionDigest !== null) {
-    approveDefinition({ ...approvalTarget, skilledTree: checked.value.skilledTree, definitionDigest: checked.value.definitionDigest, by: 'enable', skillReferences: checked.value.definition?.skillReferences ?? [], ...(input.now !== undefined ? { now: input.now } : {}) });
+    approveDefinition({ ...approvalTarget, skilledTree: checked.value.skilledTree, definitionDigest: checked.value.definitionDigest, by: 'enable', actor: operator, skillReferences: checked.value.definition?.skillReferences ?? [], ...(input.now !== undefined ? { now: input.now } : {}) });
   }
 
   const steps: StepRecord[] = [];

@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.122.0
+version: 1.2.123.0
 ---
 
 # Skilled Bots User Guide
@@ -1637,6 +1637,33 @@ A chat line that tries to start a run from an actor the roster does not name rea
 The terminal is the exception. A line typed there runs as your operating system user and reads no roster, so the roster never refuses it. Its answer path is gated, and a user the roster does not name reads the answer refusal above.
 
 The roster decides who may answer and who may start a run. The link decides which chats may speak, and the two are separate. Removing a member stops their answers and their runs and leaves their chat linked, so a message from that chat queues nothing and gets the run-start reply above. `bots channel unlink <channel>` is the verb that removes a channel's chats.
+
+#### Team roles: per-bot owners and per-kind approvers
+
+A schema 1 roster keeps the flat rules above: the owner and every member approve every bot and every action kind. When a second approver joins, edit `operators.json` in the identity's state folder to schema 2, naming a per-bot `owner` and the `approvers` allowed to answer each action kind:
+
+```json
+{
+  "schemaVersion": 2,
+  "owner": "ada",
+  "members": ["alice", "bob"],
+  "bots": {
+    "digest": {
+      "owner": "alice",
+      "approvers": {
+        "send": ["alice"],
+        "delete": ["alice", "bob"]
+      }
+    }
+  }
+}
+```
+
+Only someone the roster names as owner or member may answer at all. On schema 2, a member who is not listed in that bot's approver list for the item's action kind is refused `not-approver-for-kind`, and one who is listed answers. A kind with no approver list, or an empty list, falls back to the bot's owner rather than to nobody. A `bots channel --check` run warns about a schema 2 entry naming a bot this checkout does not hold and ignores that entry. A torn roster file refuses answers `roster-unreadable` rather than granting them.
+
+Every definition approval written by `install`, `enable` or a manual run records `approvedByActor` beside `approvedBy`, so the record names the person as well as the act; an older approval file without the field still reads.
+
+On a host with more than one owner, each owner's runs use that owner's own executor credentials from their vault namespace, `secrets/owners/<owner>/` under the identity's state folder. A run whose owner has none in their namespace is refused `owner-credential-missing`; do not share one subscription or key between owners.
 
 ### 7.2 Link and unlink
 

@@ -46,7 +46,7 @@ import { decideApproval, grantScopeFor } from './approval-ladder.js';
 import { isApprover } from './channel-link.js';
 import { collectAllKnownSecrets, findSecretLiteral } from './dispatch.js';
 import { appendMemoryEntry, botMemoryFile, checkMemoryAppend, readMemoryFile } from './memory.js';
-import { acquireItemLock, ANSWER_SCOPES, isAnswerOrigin, itemKind, needsYouState, normalizeAnswer, readNeedsYouItem, releaseItemLock, writeNeedsYouItem } from './needs-you.js';
+import { acquireItemLock, ANSWER_SCOPES, approvalKindOf, isAnswerOrigin, itemKind, needsYouState, normalizeAnswer, readNeedsYouItem, releaseItemLock, writeNeedsYouItem } from './needs-you.js';
 import { ANSWER_SOURCE, buildRequest, requestIdFor } from './request-record.js';
 import { enqueueRequest, forgetSeenMarker, listInbox, queueContext, queueFolders, requestAwaitingRequeue } from './request-queue.js';
 import { isFatigueQuestion } from './routine-state.js';
@@ -336,7 +336,8 @@ function answeredGrant(item: NeedsYouItem, scope: AnswerScope, by: string, at: s
  *   with the request id the item names. The no-resume option returns
  *   `reviewed` instead, with the request id the resume would have carried. A
  *   refusal is `answer-empty`, `scope-invalid`, `actor-invalid`,
- *   `surface-invalid`, `answer-not-approver`, `channel-roster-missing`,
+ *   `surface-invalid`, `answer-not-approver`, `not-approver-for-kind`,
+ *   `roster-unreadable`, `channel-roster-missing`,
  *   `item-unknown`, `item-busy`, `item-expired`,
  *   `item-answered-differently`, `answer-secret` (named by key, never by
  *   value), `review-answer-invalid`, `memory-full`, `memory-secret`,
@@ -391,7 +392,8 @@ export function answerItem(input: AnswerInput): Result<AnswerResult> {
   // The roster is read before the lock and before any write, so a refused answerer never holds the lock a second answerer waits on.
   const approver = isApprover(stateRoot, identity, actor.value);
   if (approver === 'roster-missing' && surface === 'channel') return { ok: false, reason: 'channel-roster-missing', detail: 'a chat answer needs a roster that names an owner' };
-  if (approver === 'not-approver') return { ok: false, reason: 'answer-not-approver', detail: actor.value ?? 'unknown' };
+  if (approver === 'roster-unreadable') return { ok: false, reason: 'roster-unreadable', detail: 'the roster file cannot be read' };
+  if (approver === 'not-approver' || approver === 'not-approver-for-kind') return { ok: false, reason: 'answer-not-approver', detail: actor.value ?? 'unknown' };
 
   if (!isSafeSegment(input.itemId)) return { ok: false, reason: 'item-unknown', detail: input.itemId };
 
@@ -463,6 +465,18 @@ function answerLocked(input: AnswerInput, ctx: LockedContext): Result<AnswerResu
   if (!read.ok) {
     return read.reason === 'item-missing' ? { ok: false, reason: 'item-unknown', detail: input.itemId } : read;
   }
+  // A schema 2 roster narrows an answer to the bot's approvers for the item's action kind; schema 1 stays permissive.
+  const kind = approvalKindOf(read.value);
+  const kindCheck = isApprover(stateRoot, identity, ctx.actor, { botId: read.value.botId, kind });
+  if (kindCheck === 'roster-unreadable') return { ok: false, reason: 'roster-unreadable', detail: 'the roster file cannot be read' };
+  if (kindCheck === 'not-approver-for-kind') {
+    return {
+      ok: false,
+      reason: 'not-approver-for-kind',
+      detail: `${ctx.actor ?? 'unknown'} is not listed as an approver for ${kind} on ${read.value.botId}`,
+    };
+  }
+  if (kindCheck === 'not-approver') return { ok: false, reason: 'answer-not-approver', detail: ctx.actor ?? 'unknown' };
   let item: NeedsYouItem = read.value;
   if (standing !== null) {
     const unsupported = standingRefusal(item);

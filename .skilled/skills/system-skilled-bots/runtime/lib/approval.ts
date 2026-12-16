@@ -24,6 +24,7 @@ import { lstatSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 import { writeStateAtomic } from '../../../system-deep-loop/runtime/lib/deep-loop/atomic-state.js';
+import { normalizeActor, osActor } from './actor.js';
 import { parseSkillEntries, readSkillReference, skillReferenceFile } from './skills.js';
 import { approvalFile, STATE_DIR_MODE } from './state-root.js';
 
@@ -52,6 +53,8 @@ export interface DefinitionApproval {
   skillReferenceDigests?: Record<string, ReferencePin>;
   approvedAt: string;
   approvedBy: ApprovalSource;
+  /** The person who took the act: the OS user or the --as name. Older approval files omit it and still read. */
+  approvedByActor?: string;
 }
 
 /** Why an unattended run may not use the definition it found. */
@@ -156,15 +159,29 @@ export interface ApprovalInput {
 }
 
 /**
+ * The actor an approval records: an explicit name, else the OS user, else the
+ * fixed unknown name so every approval carries a person field.
+ */
+function approvalActor(given: string | null | undefined): string {
+  if (given !== undefined && given !== null) {
+    const name = normalizeActor(given);
+    if (name === null) throw new Error('approvedByActor takes an actor name');
+    return name;
+  }
+  return osActor() ?? 'unknown';
+}
+
+/**
  * Record the definition and config as they are now as approved for a bot's
  * unattended runs. `definitionDigest` names the bytes the caller vetted, so
  * an edit made after the caller read them is never approved by accident.
  *
  * @param input.skillReferences - The references the vetted definition lists; they need `skilledTree`.
+ * @param input.actor - The person taking the act, the --as name or the OS user when absent.
  * @returns The approval written.
  */
 export function approveDefinition(
-  input: ApprovalInput & { definitionDigest: string; by: ApprovalSource; now?: Date; skillReferences?: readonly string[] },
+  input: ApprovalInput & { definitionDigest: string; by: ApprovalSource; actor?: string | null; now?: Date; skillReferences?: readonly string[] },
 ): DefinitionApproval {
   const references = input.skillReferences ?? [];
   const skilledTree = input.skilledTree;
@@ -180,6 +197,7 @@ export function approveDefinition(
       : {}),
     approvedAt: (input.now ?? new Date()).toISOString(),
     approvedBy: input.by,
+    approvedByActor: approvalActor(input.actor),
   };
   const path = approvalFile(input.stateRoot, input.identity, input.botId);
   mkdirSync(dirname(path), { recursive: true, mode: STATE_DIR_MODE });
@@ -202,6 +220,7 @@ export function readApproval(stateRoot: string, identity: string, botId: string)
   try {
     const parsed = JSON.parse(readFileSync(approvalFile(stateRoot, identity, botId), 'utf8')) as Partial<DefinitionApproval>;
     if (parsed.schemaVersion !== 1 || typeof parsed.definitionDigest !== 'string' || typeof parsed.configDigest !== 'string') return null;
+    if (parsed.approvedByActor !== undefined && (typeof parsed.approvedByActor !== 'string' || parsed.approvedByActor.trim() === '')) return null;
     if (parsed.skillReferenceDigests !== undefined && !isReferencePins(parsed.skillReferenceDigests)) return null;
     return parsed as DefinitionApproval;
   } catch {

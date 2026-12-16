@@ -4,10 +4,12 @@
 //
 // This module owns the facts that decide who a chat is and who may answer
 // from one. The operators.json roster names one owner and any members, and
-// only an actor it names may answer from a chat. A missing, unreadable or
-// empty roster refuses every chat answer, while the terminal is the host's
-// own authority and needs no roster. The roster is written only by the
-// roster verbs through this module.
+// only an actor it names may answer from a chat. Schema 2 adds per-bot owners
+// and approver lists per action kind; a kind with no list falls back to the
+// bot's owner, while schema 1 keeps every member an approver for every kind.
+// A missing, unreadable or empty roster refuses every chat answer, while the
+// terminal is the host's own authority and needs no roster. The roster is
+// written only by the roster verbs through this module.
 
 import { randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -23,54 +25,97 @@ import type { ChannelDescriptor, ChannelResult, ChannelVerb, ConfiguredChannel }
 // 1. ROSTER
 // ───────────────────────────────────────────────────────────────────
 
-/** The roster's one schema version. */
+/** The flat roster schema the roster verbs write by default. */
 export const OPERATORS_SCHEMA_VERSION = 1;
 
-/** Who may answer from a chat: one owner and any members. */
+/** Schema 2 adds per-bot owners and approver lists per action kind. */
+export const OPERATORS_ROLES_SCHEMA_VERSION = 2;
+
+/** The roles a schema 2 roster may give one bot: an owner and approver lists by action kind. */
+export interface RosterBot {
+  /** The bot's owner; absent falls back to the roster's top-level owner. */
+  owner?: string;
+  /** Actor names allowed to answer each action kind; a missing or empty list falls back to the bot owner. */
+  approvers: Record<string, string[]>;
+}
+
+/** Who may answer from a chat: one owner, any members, and optional per-bot roles. */
 export interface Roster {
-  schemaVersion: 1;
+  schemaVersion: 1 | 2;
   owner: string;
   members: string[];
+  /** Present on schema 2: per-bot owners and per-kind approver lists keyed by bot id. */
+  bots?: Record<string, RosterBot>;
 }
 
 /** The role an actor takes on the roster. */
 export type RosterRole = 'owner' | 'member';
 
 /** What the roster says about one actor. */
-export type ApproverCheck = 'approver' | 'not-approver' | 'roster-missing';
+export type ApproverCheck = 'approver' | 'not-approver' | 'not-approver-for-kind' | 'roster-missing' | 'roster-unreadable';
+
+/** The bot and action kind a per-kind approver check asks about. */
+export interface ApproverScope {
+  botId?: string;
+  kind?: string;
+}
+
+/** The result of reading one roster, keeping a missing file apart from a torn one. */
+export type RosterRead =
+  | { ok: true; value: Roster }
+  | { ok: false; reason: 'roster-missing' | 'roster-unreadable'; detail: string };
+
+/** Alternate spellings an operator may use for an action kind in a schema 2 approver list. */
+const APPROVER_KIND_ALIASES: Readonly<Record<string, readonly string[]>> = Object.freeze({
+  send: ['external-send'],
+  'external-send': ['send'],
+});
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function unreadableRoster(detail: string): RosterRead {
+  return { ok: false, reason: 'roster-unreadable', detail };
+}
 
 /**
- * Read the operators.json roster of one identity.
+ * Read the operators.json roster of one identity, naming a missing file apart
+ * from a torn one so an answer can refuse a damaged roster rather than grant.
  *
- * A missing, unreadable or empty roster reads as null, and the caller decides
- * what null refuses. Nothing here throws, because every answer surface reaches
- * this read and a damaged file must refuse an answer rather than crash the
- * surface that asked.
+ * Nothing here throws, because every answer surface reaches this read and a
+ * damaged file must refuse an answer rather than crash the surface that asked.
  *
  * @param stateRoot - The resolved user-level state root.
  * @param identity - An `owner/name` identity.
- * @returns The roster, or null when it is missing, unreadable or unusable.
+ * @returns The roster, or the named reason it cannot be read.
  */
-export function readRoster(stateRoot: string, identity: string): Roster | null {
+export function readRosterResult(stateRoot: string, identity: string): RosterRead {
   let text: string;
   try {
     text = readFileSync(operatorsFile(stateRoot, identity), 'utf8');
-  } catch {
-    return null;
+  } catch (error: unknown) {
+    if ((error as NodeJS.ErrnoException | null)?.code === 'ENOENT') {
+      return { ok: false, reason: 'roster-missing', detail: 'no operators.json' };
+    }
+    return unreadableRoster('operators.json unreadable');
   }
 
   let parsed: unknown;
   try {
     parsed = JSON.parse(text);
   } catch {
-    return null;
+    return unreadableRoster('not json');
   }
-  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return null;
+  if (!isPlainObject(parsed)) return unreadableRoster('not an object');
 
-  const file = parsed as { schemaVersion?: unknown; owner?: unknown; members?: unknown };
-  if (file.schemaVersion !== undefined && file.schemaVersion !== 1) return null;
-  if (typeof file.owner !== 'string' || file.owner.trim() === '') return null;
-  if (file.members !== undefined && !Array.isArray(file.members)) return null;
+  const file = parsed as { schemaVersion?: unknown; owner?: unknown; members?: unknown; bots?: unknown };
+  const version = file.schemaVersion === undefined ? OPERATORS_SCHEMA_VERSION : file.schemaVersion;
+  if (version !== OPERATORS_SCHEMA_VERSION && version !== OPERATORS_ROLES_SCHEMA_VERSION) {
+    return unreadableRoster(`schemaVersion ${String(file.schemaVersion)}`);
+  }
+  if (typeof file.owner !== 'string' || file.owner.trim() === '') return unreadableRoster('owner');
+  if (file.members !== undefined && !Array.isArray(file.members)) return unreadableRoster('members');
 
   const members: string[] = [];
   for (const entry of (file.members ?? []) as unknown[]) {
@@ -78,8 +123,65 @@ export function readRoster(stateRoot: string, identity: string): Roster | null {
     const name = entry.trim();
     if (name !== '') members.push(name);
   }
+  const owner = file.owner.trim();
+  if (version === OPERATORS_SCHEMA_VERSION) {
+    return { ok: true, value: { schemaVersion: OPERATORS_SCHEMA_VERSION, owner, members } };
+  }
 
-  return { schemaVersion: OPERATORS_SCHEMA_VERSION, owner: file.owner.trim(), members };
+  const bots: Record<string, RosterBot> = {};
+  if (file.bots !== undefined) {
+    if (!isPlainObject(file.bots)) return unreadableRoster('bots');
+    for (const [botId, rawEntry] of Object.entries(file.bots)) {
+      if (!isPlainObject(rawEntry)) return unreadableRoster(`bot ${botId}`);
+      const fields = rawEntry as { owner?: unknown; approvers?: unknown };
+      let botOwner: string | undefined;
+      if (fields.owner !== undefined) {
+        if (typeof fields.owner !== 'string' || fields.owner.trim() === '') return unreadableRoster(`bot ${botId} owner`);
+        botOwner = fields.owner.trim();
+      }
+      const approvers: Record<string, string[]> = {};
+      if (fields.approvers !== undefined) {
+        if (!isPlainObject(fields.approvers)) return unreadableRoster(`bot ${botId} approvers`);
+        for (const [kind, rawList] of Object.entries(fields.approvers)) {
+          if (!Array.isArray(rawList)) return unreadableRoster(`bot ${botId} approvers ${kind}`);
+          const list: string[] = [];
+          for (const actor of rawList) {
+            if (typeof actor !== 'string') return unreadableRoster(`bot ${botId} approvers ${kind}`);
+            const name = actor.trim();
+            if (name !== '') list.push(name);
+          }
+          approvers[kind] = list;
+        }
+      }
+      bots[botId] = { ...(botOwner !== undefined ? { owner: botOwner } : {}), approvers };
+    }
+  }
+  return { ok: true, value: { schemaVersion: OPERATORS_ROLES_SCHEMA_VERSION, owner, members, bots } };
+}
+
+/**
+ * Read the operators.json roster of one identity.
+ *
+ * A missing, unreadable or empty roster reads as null, and the caller decides
+ * what null refuses. Use readRosterResult where a torn roster must be refused
+ * by its own name.
+ *
+ * @param stateRoot - The resolved user-level state root.
+ * @param identity - An `owner/name` identity.
+ * @returns The roster, or null when it is missing, unreadable or unusable.
+ */
+export function readRoster(stateRoot: string, identity: string): Roster | null {
+  const read = readRosterResult(stateRoot, identity);
+  return read.ok ? read.value : null;
+}
+
+/** The approver list a schema 2 bot entry holds for one action kind, following the alias table. */
+function approverListForKind(approvers: Record<string, string[]> | undefined, kind: string): string[] | undefined {
+  if (approvers === undefined) return undefined;
+  for (const key of [kind, ...(APPROVER_KIND_ALIASES[kind] ?? [])]) {
+    if (Object.hasOwn(approvers, key)) return approvers[key];
+  }
+  return undefined;
 }
 
 /**
@@ -87,20 +189,70 @@ export function readRoster(stateRoot: string, identity: string): Roster | null {
  *
  * The answer path calls it with the actor it holds, and the actor comes from a
  * link record or the host, never from a chat message. Case is significant, so
- * `Ada` and `ada` are two different actors.
+ * `Ada` and `ada` are two different actors. With a scope's action kind on a
+ * schema 2 roster, the bot entry's approver list decides; a missing or empty
+ * list falls back to the bot's owner. A schema 1 roster ignores the scope and
+ * keeps every member an approver for every kind.
  *
  * @param stateRoot - The resolved user-level state root.
  * @param identity - An `owner/name` identity.
  * @param actor - The actor the caller holds, or null when it holds none.
- * @returns Whether the roster names the actor, or that there is no roster.
+ * @param scope - The bot and action kind whose approver list applies, when known.
+ * @returns Whether the roster names the actor as an approver, or why not.
  */
-export function isApprover(stateRoot: string, identity: string, actor: string | null): ApproverCheck {
-  const roster = readRoster(stateRoot, identity);
-  if (roster === null) return 'roster-missing';
+export function isApprover(stateRoot: string, identity: string, actor: string | null, scope?: ApproverScope): ApproverCheck {
+  const read = readRosterResult(stateRoot, identity);
+  if (!read.ok) return read.reason;
+  const roster = read.value;
   if (actor === null) return 'not-approver';
   const name = actor.trim();
-  if (name === roster.owner) return 'approver';
-  return roster.members.includes(name) ? 'approver' : 'not-approver';
+  const onRoster = name === roster.owner || roster.members.includes(name);
+  if (!onRoster) return 'not-approver';
+  if (scope === undefined || scope.kind === undefined || roster.schemaVersion !== OPERATORS_ROLES_SCHEMA_VERSION) return 'approver';
+  const entry = scope.botId !== undefined ? roster.bots?.[scope.botId] : undefined;
+  const botOwner = entry?.owner ?? roster.owner;
+  const list = approverListForKind(entry?.approvers, scope.kind);
+  if (list === undefined || list.length === 0) return name === botOwner ? 'approver' : 'not-approver-for-kind';
+  return new Set(list).has(name) ? 'approver' : 'not-approver-for-kind';
+}
+
+/** Every owner a roster names: the top-level owner and each per-bot owner, in first-seen order. */
+export function rosterOwners(roster: Roster): string[] {
+  const owners = [roster.owner];
+  for (const entry of Object.values(roster.bots ?? {})) {
+    const owner = entry.owner ?? roster.owner;
+    if (!owners.includes(owner)) owners.push(owner);
+  }
+  return owners;
+}
+
+/** The owner of one bot on a schema 2 roster, falling back to the roster's top-level owner. */
+export function ownerForBot(roster: Roster, botId: string): string {
+  return roster.bots?.[botId]?.owner ?? roster.owner;
+}
+
+/**
+ * The owner whose vault namespace a bot's executor credentials come from, or
+ * null when the host has one owner and the shared vault still applies. Only a
+ * schema 2 roster with more than one distinct owner namespaces credentials.
+ */
+export function credentialOwnerFor(stateRoot: string, identity: string, botId: string): string | null {
+  const read = readRosterResult(stateRoot, identity);
+  if (!read.ok) return null;
+  const roster = read.value;
+  if (roster.schemaVersion !== OPERATORS_ROLES_SCHEMA_VERSION) return null;
+  if (rosterOwners(roster).length <= 1) return null;
+  return ownerForBot(roster, botId);
+}
+
+/** Warnings for schema 2 roster entries that name a bot this checkout does not hold. */
+export function rosterWarnings(roster: Roster, knownBotIds: readonly string[]): string[] {
+  if (roster.schemaVersion !== OPERATORS_ROLES_SCHEMA_VERSION) return [];
+  const known = new Set(knownBotIds);
+  return Object.keys(roster.bots ?? {})
+    .filter((botId) => !known.has(botId))
+    .sort()
+    .map((botId) => `roster names unknown bot ${botId}; entry ignored`);
 }
 
 /** What a chat may do with one verb: the roster's verdict, or the channel's refusal before the roster is asked. */
@@ -137,13 +289,22 @@ export function mayStartFromChat(
   return isApprover(stateRoot, identity, actor);
 }
 
+/** The next roster of one owner and member list, keeping a schema 2 roster's per-bot roles. */
+function nextRoster(current: Roster | null, owner: string, members: string[]): Roster {
+  if (current !== null && current.schemaVersion === OPERATORS_ROLES_SCHEMA_VERSION) {
+    return { schemaVersion: OPERATORS_ROLES_SCHEMA_VERSION, owner, members, bots: current.bots ?? {} };
+  }
+  return { schemaVersion: OPERATORS_SCHEMA_VERSION, owner, members };
+}
+
 /**
  * Add an owner or a member to the roster.
  *
  * An owner add replaces a damaged roster, because that verb is how the operator
  * repairs one. Handing the host over keeps the members exactly as they were, so
- * it never promotes or drops anyone. The roster is read and written under the
- * links lock, so two roster writes at once both land.
+ * it never promotes or drops anyone. A schema 2 roster keeps its per-bot roles.
+ * The roster is read and written under the links lock, so two roster writes at
+ * once both land.
  *
  * @param stateRoot - The resolved user-level state root.
  * @param identity - An `owner/name` identity.
@@ -167,24 +328,14 @@ export function rosterAdd(
 
       if (role === 'owner') {
         if (roster !== null && roster.owner === name) return { ok: true, value: { written: false } };
-        const next: Roster = {
-          schemaVersion: OPERATORS_SCHEMA_VERSION,
-          owner: name,
-          members: roster === null ? [] : roster.members,
-        };
-        writeStateFile(operatorsFile(stateRoot, identity), next);
+        writeStateFile(operatorsFile(stateRoot, identity), nextRoster(roster, name, roster === null ? [] : roster.members));
         return { ok: true, value: { written: true } };
       }
 
       if (roster === null) return { ok: false, reason: 'channel-roster-missing', detail: 'add an owner first: run bots channel roster add <name> --role owner' };
       if (roster.owner === name || roster.members.includes(name)) return { ok: true, value: { written: false } };
 
-      const next: Roster = {
-        schemaVersion: OPERATORS_SCHEMA_VERSION,
-        owner: roster.owner,
-        members: [...roster.members, name],
-      };
-      writeStateFile(operatorsFile(stateRoot, identity), next);
+      writeStateFile(operatorsFile(stateRoot, identity), nextRoster(roster, roster.owner, [...roster.members, name]));
       return { ok: true, value: { written: true } };
     },
   );
@@ -226,12 +377,10 @@ export function rosterRemove(
       const links = readLinks(stateRoot, identity);
       if (!links.ok) return links;
 
-      const next: Roster = {
-        schemaVersion: OPERATORS_SCHEMA_VERSION,
-        owner: roster.owner,
-        members: roster.members.filter((member) => member !== name),
-      };
-      writeStateFile(operatorsFile(stateRoot, identity), next);
+      writeStateFile(
+        operatorsFile(stateRoot, identity),
+        nextRoster(roster, roster.owner, roster.members.filter((member) => member !== name)),
+      );
       dropActorLinks(stateRoot, identity, links.value, name);
       return { ok: true, value: { removed: true } };
     },
@@ -296,11 +445,6 @@ export function linksFile(stateRoot: string, identity: string): string {
  */
 export function linkKey(channel: ConfiguredChannel, chatId: string): string {
   return `${channel}:${chatId}`;
-}
-
-/** Whether a parsed value is a plain object, the only shape a links.json section may take. */
-function isPlainObject(value: unknown): boolean {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 /**
@@ -446,7 +590,10 @@ export function startLink(input: StartLinkInput): ChannelResult<{ code: string; 
   if (check === 'roster-missing') {
     return { ok: false, reason: 'channel-roster-missing', detail: 'add an owner first: run bots channel roster add <name> --role owner' };
   }
-  if (check === 'not-approver') {
+  if (check === 'roster-unreadable') {
+    return { ok: false, reason: 'roster-unreadable', detail: 'the roster file cannot be read' };
+  }
+  if (check === 'not-approver' || check === 'not-approver-for-kind') {
     return { ok: false, reason: 'answer-not-approver', detail: input.actor ?? 'unknown' };
   }
   // Only a roster that names an actor answers approver, so a name is present here.

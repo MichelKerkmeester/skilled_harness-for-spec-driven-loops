@@ -775,6 +775,12 @@ const QUEUE_KEY_PATTERN = /^[a-z]+-[A-Za-z0-9._-]+$/;
 // the id count every other verb uses.
 function parseChannel(verb, ids, options) {
   const [sub, ...rest] = ids;
+  // The plain check reports roster warnings without a subverb, so it is parsed before the group rules.
+  if (!sub && options.check === true) {
+    const given = ['role', 'secret', 'as', 'json', 'remove', 'tunnel', 'hostname', 'older-than'].find((name) => options[name] !== undefined);
+    if (given) return { error: `channel --check takes no --${given}` };
+    return { verb, id: undefined, args: ['check'], options };
+  }
   if (!sub) return { error: 'channel needs link, unlink, roster, list, send, drain, listen, dead, resend, dismiss or setup' };
   // setup reads --json itself, so the refusal every other sub gets must not take it first.
   if (options.json !== undefined && sub !== 'list' && sub !== 'dead' && sub !== 'setup') return { error: `channel ${sub} takes no --json` };
@@ -2259,6 +2265,30 @@ async function channelVerb(rt, parsed, checkoutRoot, resolveEnv, transports, io)
   const [sub, first, second] = parsed.args;
   const refused = rt.runner.EXIT_CODES.refused;
   let result;
+  if (sub === 'check') {
+    const rosterRead = link.readRosterResult(stateRoot, identity);
+    if (!rosterRead.ok) {
+      if (rosterRead.reason === 'roster-missing') {
+        io.stderr.write('bots: no roster\n');
+        io.stderr.write(`${EMPTY_TEACHING.roster}\n`);
+        return 0;
+      }
+      io.stderr.write(`bots: ${rosterRead.reason}: ${rosterRead.detail}\n`);
+      return refused;
+    }
+    const fs = require('node:fs');
+    const botsDir = path.join(checkoutRoot, 'bots');
+    let botIds = [];
+    try {
+      botIds = fs.readdirSync(botsDir, { withFileTypes: true })
+        .filter((entry) => entry.isDirectory() && fs.existsSync(path.join(botsDir, entry.name, 'BOT.md')))
+        .map((entry) => entry.name);
+    } catch {
+      botIds = [];
+    }
+    for (const warning of link.rosterWarnings(rosterRead.value, botIds)) io.stderr.write(`bots: ${warning}\n`);
+    return 0;
+  }
   if (sub === 'list') {
     const config = channel.readChannelConfig(stateRoot, identity);
     if (!config.ok) {
@@ -3329,7 +3359,7 @@ async function runChannelVerb(argv, transports, io = {}) {
   if (problem) { stderr.write(`bots: ${problem}\n`); stderr.write(`${SHORT_USAGE}\n`); return 2; }
   // A bot child that linked a chat or wrote the roster could answer its own questions, so the
   // channel group writes nothing inside a bot run. Listing the roster is a read and stays open.
-  const read = (parsed.args[0] === 'roster' && parsed.args[1] === 'list') || parsed.args[0] === 'list' || parsed.args[0] === 'dead';
+  const read = (parsed.args[0] === 'roster' && parsed.args[1] === 'list') || parsed.args[0] === 'check' || parsed.args[0] === 'list' || parsed.args[0] === 'dead';
   if (!read && isBotChild(env)) { stderr.write('bots: child-write-refused: channel runs no write inside a bot run\n'); return 2; }
   const actorProblem = checkActorOptions(parsed);
   if (actorProblem) { stderr.write(`bots: ${actorProblem.message}\n`); stderr.write(`${SHORT_USAGE}\n`); return 2; }

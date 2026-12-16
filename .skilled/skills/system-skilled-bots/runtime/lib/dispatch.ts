@@ -28,6 +28,7 @@ import {
   resolveClaudePermissionMode,
 } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
 
+import { credentialOwnerFor } from './channel-link.js';
 import { isDelegateKind } from './definition.js';
 import { runDelegate } from './delegate.js';
 import { EGRESS_UNAVAILABLE, egressProxyEnv } from './egress.js';
@@ -1441,6 +1442,17 @@ export const LOGIN_TOKEN_SECRETS: Readonly<Partial<Record<ExecutorKind, { vaultN
   'cli-claude-code': { vaultName: 'claude-code-oauth-token', env: 'CLAUDE_CODE_OAUTH_TOKEN' },
 });
 
+/**
+ * The vault name each kind's executor credential is stored under on a host
+ * with more than one owner, and the variable the child reads it from. Each
+ * owner keeps their own copy in their vault namespace so no login or key is
+ * shared between people.
+ */
+export const OWNER_CREDENTIAL_SECRETS: Readonly<Partial<Record<ExecutorKind, { vaultName: string; env: string }>>> = Object.freeze({
+  'cli-claude-code': { vaultName: 'claude-code-oauth-token', env: 'CLAUDE_CODE_OAUTH_TOKEN' },
+  'cli-codex': { vaultName: 'openai-api-key', env: 'OPENAI_API_KEY' },
+});
+
 /** What one login probe found. `detail` is a fixed word or a refusal name, never executor output. */
 export interface LoginProbeResult {
   kind: string;
@@ -1512,6 +1524,38 @@ export function withLoginToken(
   if (present !== undefined && present.trim() !== '') return { ...env };
   const stored = resolveSecret(vault.stateRoot, vault.identity, login.vaultName, vault.options ?? { env });
   return stored.ok ? { ...env, [login.env]: stored.value } : { ...env };
+}
+
+/**
+ * The environment a dispatch of one kind starts from when the host may have
+ * several owners. A single-owner host keeps the shared vault as withLoginToken
+ * does. On a multi-owner host the bot owner's vault namespace is the only
+ * credential source, so a base-vault value or an exported host token never
+ * stands in for the owner and a missing owner credential refuses
+ * `owner-credential-missing`.
+ */
+export function withOwnerLoginToken(
+  kind: string,
+  env: NodeJS.ProcessEnv,
+  vault: { stateRoot: string; identity: string | null; options?: SecretStoreOptions; botId?: string | null },
+): Result<NodeJS.ProcessEnv> {
+  if (vault.identity === null) return { ok: true, value: { ...env } };
+  const owner = vault.botId === undefined || vault.botId === null ? null : credentialOwnerFor(vault.stateRoot, vault.identity, vault.botId);
+  if (owner === null) return { ok: true, value: withLoginToken(kind, env, vault) };
+  const credential = OWNER_CREDENTIAL_SECRETS[kind as ExecutorKind];
+  if (credential === undefined) return { ok: true, value: { ...env } };
+  const stored = resolveSecret(vault.stateRoot, vault.identity, credential.vaultName, { ...(vault.options ?? { env }), owner });
+  if (!stored.ok) {
+    if (stored.reason === 'secret-unknown') {
+      return {
+        ok: false,
+        reason: 'owner-credential-missing',
+        detail: `${owner} has no ${credential.vaultName} in their vault namespace`,
+      };
+    }
+    return stored;
+  }
+  return { ok: true, value: { ...env, [credential.env]: stored.value } };
 }
 
 /** The fixed word a failed probe reports, read from how the dispatch ended and what the child printed. */
