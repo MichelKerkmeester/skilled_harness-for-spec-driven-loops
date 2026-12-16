@@ -926,22 +926,28 @@ export interface ApprovalReleaseInput {
  * @returns The item after the release, or the lock, read or write refusal.
  */
 export function releaseApproval(input: ApprovalReleaseInput): Result<NeedsYouItem> {
-  if (!isSafeSegment(input.itemId)) return { ok: false, reason: 'approval-unreadable', detail: 'item id' };
-  const lock = acquireItemLock(input.stateRoot, input.identity, input.itemId);
-  if (!lock.ok) {
-    return lock.reason === 'item-unknown' ? { ok: false, reason: 'approval-unreadable', detail: lock.detail ?? input.itemId } : lock;
-  }
+  // A release is a best-effort rollback after a dispatch that started no child, so a filesystem
+  // error at the lock, read, write or unlock is a refusal the caller keeps with its own outcome.
   try {
-    const read = readNeedsYouItem(input.stateRoot, input.identity, input.itemId);
-    if (!read.ok) return { ok: false, reason: 'approval-unreadable', detail: read.reason };
-    const item = read.value;
-    if (item.nonceSpentAt !== input.spentAt) return { ok: true, value: item };
-    const released: NeedsYouItem = { ...item, nonceSpentAt: null };
-    const written = writeNeedsYouItem(input.stateRoot, released);
-    if (!written.ok) return { ok: false, reason: 'approval-unreadable', detail: written.reason };
-    return { ok: true, value: released };
-  } finally {
-    releaseItemLock(lock.value);
+    if (!isSafeSegment(input.itemId)) return { ok: false, reason: 'approval-unreadable', detail: 'item id' };
+    const lock = acquireItemLock(input.stateRoot, input.identity, input.itemId);
+    if (!lock.ok) {
+      return lock.reason === 'item-unknown' ? { ok: false, reason: 'approval-unreadable', detail: lock.detail ?? input.itemId } : lock;
+    }
+    try {
+      const read = readNeedsYouItem(input.stateRoot, input.identity, input.itemId);
+      if (!read.ok) return { ok: false, reason: 'approval-unreadable', detail: read.reason };
+      const item = read.value;
+      if (item.nonceSpentAt !== input.spentAt) return { ok: true, value: item };
+      const released: NeedsYouItem = { ...item, nonceSpentAt: null };
+      const written = writeNeedsYouItem(input.stateRoot, released);
+      if (!written.ok) return { ok: false, reason: 'approval-unreadable', detail: written.reason };
+      return { ok: true, value: released };
+    } finally {
+      releaseItemLock(lock.value);
+    }
+  } catch (error: unknown) {
+    return { ok: false, reason: 'approval-unreadable', detail: error instanceof Error ? error.message : String(error) };
   }
 }
 

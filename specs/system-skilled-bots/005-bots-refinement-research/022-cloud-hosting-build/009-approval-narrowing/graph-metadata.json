@@ -200,7 +200,7 @@
     ],
     "causal_summary": "Chat approvals are already once-only, but nothing binds an approval to the exact arguments it approved: grant keys are kind, action, rung, scope, granted-by and granted-at",
     "created_at": "2026-12-12T19:16:31Z",
-    "last_save_at": "2026-12-16T14:24:04.253Z",
+    "last_save_at": "2026-12-16T15:23:21.860Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -211,10 +211,10 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:6c757063268277a29195e8713aadadb975d731f4aa6c5f695c2903d48679ed5b",
+    "source_fingerprint": "sha256:2485bb99de070270a21a93e57e8b3880e6b8e8c372fbe9b9dde67eb1912800f8",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "3255710efb96ecaf388134b9b10d5e227381261f52696e768feda37e236e5309",
+      "spec.md": "aa29f9da2be0de263d51fe9130b4c71c35f523eec56510fe34bd2ab21982c9fb",
       "plan.md": "b1abc7d522740522aa773eaac6f849b12f8613d21ad422185c8bccfcbd6f22bd",
       "tasks.md": "e9a25c0a89e64067229047a842ce8a294abb0382a70f328e04509fc8bf3ff940",
       "implementation-summary.md": "1a7d5e10e8d58eaf01a42f067751e5e642ff11ee4f9e0e0b0f6caa5427dfc04a"

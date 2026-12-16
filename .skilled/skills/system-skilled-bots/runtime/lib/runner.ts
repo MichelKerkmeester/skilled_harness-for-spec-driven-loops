@@ -2437,6 +2437,8 @@ async function runSeeded(
     let runChild: RunChild | null = null;
     let postcheckChild: RunChild | null = null;
     let spentApproval: { itemId: string; spentAt: string } | null = null;
+    let childSpawned = false;
+    let releaseFailure: string | null = null;
     try {
       if (ended === null && resumeItem !== null && resumeUngated) {
         // A stop written after the first read ends the run here, before the approval is spent or a child starts.
@@ -2514,6 +2516,7 @@ async function runSeeded(
         // take seconds: a run that dies inside it has still left the child where a drain looks. A
         // child with no token is judged by its group alone, which only a live group passes.
         onSpawn: (pid) => {
+          childSpawned = true;
           const deadline = new Date(Date.now() + boundSeconds * 1000 + DISPATCH_KILL_GRACE_MS).toISOString();
           // The handler signals only this group, the one the spawn just named, never one read from disk.
           watch.child({ pid, pgid: pid, startToken: null, deadline });
@@ -2536,23 +2539,29 @@ async function runSeeded(
       watch.ending.removeEventListener('abort', onSignalled);
       watch.child(null);
       if (tree !== null && treeOriginal !== undefined) restoreTreeUtcpConfig(tree.path, treeOriginal);
-    }
-    // A dispatch that started no child gives the approval back before the run is recorded refused or
-    // failed, so the request's next attempt can spend it. A throw past the spend skips this and keeps
-    // the approval spent, which fails closed.
-    if (spentApproval !== null && !outcome.dispatched) {
-      releaseApproval({
-        stateRoot: context.stateRoot,
-        identity: context.identity,
-        itemId: spentApproval.itemId,
-        spentAt: spentApproval.spentAt,
-      });
+      // A dispatch that started no child gives the approval back on both a returned and a thrown
+      // dispatch outcome, before the run is recorded refused or failed, so the request's next
+      // attempt can spend it. A crash of this process between the spend and the child still keeps
+      // the approval spent, which fails closed.
+      if (spentApproval !== null && !childSpawned) {
+        const released = releaseApproval({
+          stateRoot: context.stateRoot,
+          identity: context.identity,
+          itemId: spentApproval.itemId,
+          spentAt: spentApproval.spentAt,
+        });
+        if (!released.ok) releaseFailure = `approval release failed: ${released.reason}`;
+      }
     }
     const why = ended as { reason: string; class: FailureClass; detail: string } | null;
     // A provider outage the executor itself kept reporting is still the provider's, so it keeps the wait and retry
     // the queue gives it. A repeated tool error stays stuck even when a provider word shows up elsewhere in the output.
     const providerKept = why?.reason === STUCK_REPEATING_ERROR && stuckByExecutor && outcome.reason === PROVIDER_UNAVAILABLE;
     if (why !== null && !providerKept) outcome = { ...outcome, clean: false, reason: why.reason, class: why.class, detail: why.detail };
+    // A release refusal never replaces the run's own outcome; it is recorded beside its detail.
+    if (releaseFailure !== null) {
+      outcome = { ...outcome, detail: outcome.detail === null ? releaseFailure : `${outcome.detail}; ${releaseFailure}` };
+    }
 
     const delegated = outcome.delegate;
     if (delegated !== undefined) {
@@ -2792,7 +2801,7 @@ async function runSeeded(
       if (result.kind === 'completed' && answer !== null && parseNoUpdateMarker(answer)) seed.noUpdate = true;
     } else {
       const reason = outcome.reason ?? 'error';
-      exit = { reason, class: outcome.class, needsYouItemId: null, refusal: null, ...(DETAILED_EXITS.has(reason) && outcome.detail !== null ? { detail: outcome.detail } : {}) };
+      exit = { reason, class: outcome.class, needsYouItemId: null, refusal: null, ...((DETAILED_EXITS.has(reason) || releaseFailure !== null) && outcome.detail !== null ? { detail: outcome.detail } : {}) };
       result = { kind: 'failed', reason, class: outcome.class, runId, recordPath: null, recursionGuard: outcome.runnerExit === EXIT_CODES.recursionGuard };
     }
 

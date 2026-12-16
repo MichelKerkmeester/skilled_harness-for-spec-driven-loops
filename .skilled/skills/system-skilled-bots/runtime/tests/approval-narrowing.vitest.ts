@@ -6,7 +6,7 @@
 // of its exact arguments and to one use through a random nonce, and a
 // standing grant for such a kind is issued only from the terminal.
 
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 import { createHash } from 'node:crypto';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -39,7 +39,7 @@ import {
   writeNeedsYouItem,
 } from '../lib/needs-you.js';
 import { runBot } from '../lib/runner.js';
-import { grantsFolder, needsYouFile, readLiveGrant, writeStandingGrant } from '../lib/state-root.js';
+import { grantsFolder, identityStatePaths, needsYouFile, readLiveGrant, writeStandingGrant } from '../lib/state-root.js';
 import { botWorld, IDENTITY } from './runner-support.js';
 import { cleanupTemp } from './support.js';
 
@@ -479,6 +479,27 @@ describe('point of use', () => {
     expect(stored(world, item).nonceSpentAt ?? null).toBeNull();
     const reused = useApproval({ stateRoot: world.stateRoot, identity: IDENTITY, itemId: item.id, args, nonce: item.nonce as string });
     expect(reused.ok).toBe(true);
+  });
+
+  it('refuses an unwritable item folder at release without throwing', () => {
+    const world = botWorld();
+    const args = { to: 'ops@example.com', message: 'Weekly notes' };
+    const item = preparedAndApproved(world, args);
+    const first = useApproval({ stateRoot: world.stateRoot, identity: IDENTITY, itemId: item.id, args, nonce: item.nonce as string });
+    if (!first.ok) throw new Error(first.reason);
+    const spentAt = first.value.nonceSpentAt as string;
+    const folder = identityStatePaths(world.stateRoot, IDENTITY).needsYou;
+    chmodSync(folder, 0o500);
+    try {
+      let released: ReturnType<typeof releaseApproval> | null = null;
+      expect(() => {
+        released = releaseApproval({ stateRoot: world.stateRoot, identity: IDENTITY, itemId: item.id, spentAt });
+      }).not.toThrow();
+      expect(released).toMatchObject({ ok: false, reason: 'approval-unreadable', detail: expect.any(String) });
+    } finally {
+      chmodSync(folder, 0o700);
+    }
+    expect(stored(world, item).nonceSpentAt).toBe(spentAt);
   });
 
   it('refuses a different argument digest with approval-args-mismatch without spending the nonce', () => {

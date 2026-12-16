@@ -6,7 +6,7 @@
 // line declared, and the resume spends the one-time nonce before any child
 // starts. A gated question parks and resumes without a binding.
 
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -15,6 +15,7 @@ import { argsDigestOf, canonicalArguments } from '../lib/approval-ladder.js';
 import { answerItem } from '../lib/answer.js';
 import { readNeedsYouItem } from '../lib/needs-you.js';
 import { requestStop } from '../lib/run-control.js';
+import { readRunRecord } from '../lib/run-record.js';
 import { leaseFile, leaseKey, runBot } from '../lib/runner.js';
 import { identityStatePaths, needsYouFile } from '../lib/state-root.js';
 import { approveBots, botWorld, IDENTITY, writeBot } from './runner-support.js';
@@ -279,6 +280,79 @@ describe('approval binding on the runner resume path', () => {
     const spent = readNeedsYouItem(world.stateRoot, IDENTITY, item.id);
     if (!spent.ok) throw new Error(spent.reason);
     expect(typeof spent.value.nonceSpentAt).toBe('string');
+  }, 30_000);
+
+  it('releases the nonce when the bound resume command cannot spawn and the retry starts one child', async () => {
+    const world = botWorld();
+    const item = await park(world, `[NEEDS-DECISION] ${SEND_QUESTION}\n[ARGS] ${SEND_ARGS}\n`);
+    approve(world, item.id);
+    const missing: CommandBuilder = () => ({ command: '/nonexistent-skilled-bots-executor/run', args: [] });
+    const failed = await runBot(world.input('manual-ok', {
+      buildCommand: missing,
+      request: { kind: 'resume', requestId: 'rq-approval-spawn-error', itemId: item.id },
+    }));
+
+    expect(failed).toMatchObject({ kind: 'failed', reason: 'crash' });
+    const unspent = readNeedsYouItem(world.stateRoot, IDENTITY, item.id);
+    if (!unspent.ok) throw new Error(unspent.reason);
+    expect(unspent.value.nonceSpentAt ?? null).toBeNull();
+
+    const prompts: string[] = [];
+    const retry = await runBot(world.input('manual-ok', {
+      buildCommand: speak('done\n', prompts),
+      request: { kind: 'resume', requestId: 'rq-approval-spawn-error', itemId: item.id },
+    }));
+    expect(retry.kind).toBe('completed');
+    expect(prompts).toHaveLength(1);
+    const spent = readNeedsYouItem(world.stateRoot, IDENTITY, item.id);
+    if (!spent.ok) throw new Error(spent.reason);
+    expect(typeof spent.value.nonceSpentAt).toBe('string');
+  }, 30_000);
+
+  it('releases the nonce when the bound resume dispatch throws before spawn on a refused env key', async () => {
+    const world = botWorld();
+    const item = await park(world, `[NEEDS-DECISION] ${SEND_QUESTION}\n[ARGS] ${SEND_ARGS}\n`);
+    approve(world, item.id);
+    const unadmitted: CommandBuilder = () => ({
+      command: process.execPath,
+      args: ['-e', "process.stdout.write('done\\n'); process.exit(0)"],
+      env: { SKILLED_BOTS_UNLISTED_TEST_KEY: '1' },
+    });
+    const failed = await runBot(world.input('manual-ok', {
+      buildCommand: unadmitted,
+      request: { kind: 'resume', requestId: 'rq-approval-env-throws', itemId: item.id },
+    }));
+
+    expect(failed).toMatchObject({ kind: 'failed' });
+    const unspent = readNeedsYouItem(world.stateRoot, IDENTITY, item.id);
+    if (!unspent.ok) throw new Error(unspent.reason);
+    expect(unspent.value.nonceSpentAt ?? null).toBeNull();
+  }, 30_000);
+
+  it('keeps the dispatch failure and records an unwritable release failure in the run detail', async () => {
+    const world = botWorld();
+    const item = await park(world, `[NEEDS-DECISION] ${SEND_QUESTION}\n[ARGS] ${SEND_ARGS}\n`);
+    approve(world, item.id);
+    const folder = identityStatePaths(world.stateRoot, IDENTITY).needsYou;
+    const builder: CommandBuilder = () => {
+      chmodSync(folder, 0o500);
+      const error = new Error('no executor is installed');
+      error.name = 'ExecutorUnavailableError';
+      throw error;
+    };
+    try {
+      const failed = await runBot(world.input('manual-ok', {
+        buildCommand: builder,
+        request: { kind: 'resume', requestId: 'rq-approval-release-refused', itemId: item.id },
+      }));
+
+      expect(failed).toMatchObject({ kind: 'failed', reason: 'executor-unavailable' });
+      const read = readRunRecord(world.stateRoot, IDENTITY, failed.runId as string);
+      if (!read.ok) throw new Error(read.reason);
+      expect(read.value.record.exit.detail).toContain('approval release failed');
+    } finally {
+      chmodSync(folder, 0o700);
+    }
   }, 30_000);
 
   it('re-reads a stop request written before the spend point and leaves the nonce unspent with no child', async () => {

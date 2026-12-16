@@ -90,6 +90,7 @@ exit 1
 - A phone re-approve for definition and skill drift - a later follow-up the parent spec records.
 - Action kinds that keep a later gate, such as a code change behind pull request review.
 - Policing what the resumed child then does with the approved arguments: the executor performs the action itself, so the binding holds at the runtime's gated step (park and resume), not inside the child.
+- Recovering an approval after the runner process itself dies between spending it and starting the child: the approval stays spent, which fails closed, and the operator approves again. The operator chose this over a claim-and-recover record. A dispatch that returns or throws without starting a child still gives the approval back.
 
 ### Files to Change
 
