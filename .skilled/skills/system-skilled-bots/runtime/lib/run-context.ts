@@ -53,6 +53,7 @@ export const REFUSAL_CAUSES = Object.freeze({
   'definition-malformed': { reason: 'definition-malformed', class: 'author' },
   'definition-unapproved': { reason: 'definition-unapproved', class: 'operator' },
   'definition-drifted': { reason: 'definition-drifted', class: 'operator' },
+  'host-not-active': { reason: 'host-not-active', class: 'operator' },
   'identity-unknown': { reason: 'identity-unknown', class: 'operator' },
   'identity-mismatch': { reason: 'identity-mismatch', class: 'operator' },
   'run-folder-refused': { reason: 'run-folder-refused', class: 'environment' },

@@ -100,6 +100,17 @@ const USAGE = [
   '  schedule preview <id> [--json]',
   '                 print a cron bot\'s next five fire times in the local zone; writes nothing;',
   '                 --json prints them as one document',
+  '  host status [--json]',
+  '                 print this host\'s name and whether it is active or standby; --json',
+  '                 prints both keys as one document',
+  '  host role active|standby',
+  '                 set whether this host fires schedules and drains; a standby host',
+  '                 refuses an unattended fire or drain with host-not-active, while a',
+  '                 manual bots run still runs',
+  '  host redeploy [--dry-run] [--json]',
+  '                 reinstall every installed bot whose approval or skill pins no longer',
+  '                 match the checkout, re-approving and re-pinning it; --dry-run lists',
+  '                 each bot and why and writes nothing; --json prints one document',
   '  answer <item-id> <text> [--as <name>] [--scope once|deny|always] [--expires <hours>] [--target <type>:<value>] [--json]',
   '                 answer a needs-you item and queue the run that continues it, or',
   '                 confirm or reject a memory or skill proposal, or dismiss a failure',
@@ -318,7 +329,7 @@ const VERB_ALIASES = Object.freeze([
 
 const COMMON_OPTIONS = ['repo', 'skilled-tree'];
 // Options that are switches and take no value.
-const FLAG_OPTIONS = new Set(['scheduled', 'rebuild', 'json', 'all', 'full-access', 'ascii', 'bell', 'bell-failed', 'mouse', 'no-mouse', 'no-motion', 'download', 'list', 'transcript', 'check', 'remove', 'reset', 'delete', 'prune', 'nerd-font', 'answered', 'metered', 'history', 'acceptance', 'yes']);
+const FLAG_OPTIONS = new Set(['scheduled', 'rebuild', 'json', 'all', 'full-access', 'ascii', 'bell', 'bell-failed', 'mouse', 'no-mouse', 'no-motion', 'download', 'list', 'transcript', 'check', 'remove', 'reset', 'delete', 'prune', 'nerd-font', 'answered', 'metered', 'history', 'acceptance', 'yes', 'dry-run']);
 const SCHEDULE_ACTIONS = ['install', 'uninstall', 'preview'];
 // The themes the terminal screen's --theme takes, mirroring ThemeName::parse in the crate.
 const UI_THEMES = ['system', 'dark', 'mono'];
@@ -415,6 +426,7 @@ const VERB_SPECS = {
   'git-credential': { ids: 1, options: ['run-id'] },
   skill: { ids: 2, options: ['name'] },
   schedule: { ids: 2, options: ['full-access', 'metered', 'port', 'team', 'tunnel', 'json'] },
+  host: { ids: 2, options: ['dry-run', 'json'] },
   status: { ids: 0, options: STATUS_OPTIONS },
   activity: { ids: 0, options: ['json', 'explain'] },
   stop: { ids: 1, options: ['json'] },
@@ -454,7 +466,7 @@ const GIT_CREDENTIAL_ACTIONS = ['get', 'store', 'erase'];
 // Every verb whose every form writes, which a bot child may not run. A verb with a read form gets
 // its own check beside the remember and secret ones, and a new verb joins this list unless it is a
 // pure read.
-const CHILD_REFUSED_VERBS = new Set(['answer', 'enable', 'skill', 'run', 'disable', 'pause', 'resume', 'stop', 'enqueue', 'drain', 'schedule', 'intake', 'gateway']);
+const CHILD_REFUSED_VERBS = new Set(['answer', 'enable', 'skill', 'run', 'disable', 'pause', 'resume', 'stop', 'enqueue', 'drain', 'schedule', 'intake', 'gateway', 'host']);
 // Free text a person types: a prompt such as "- fix the lint warnings" may start with a dash, and
 // a chat message and a conversation title such as "-draft notes" are free text too. A value that is
 // itself one of this CLI's flags still means the value was left out.
@@ -893,6 +905,30 @@ function parseSecret(verb, ids, options) {
   return { verb, id: undefined, args: [sub, rest[0]], options };
 }
 
+// The host group takes one subverb: status, role active|standby or redeploy. The
+// role and redeploy forms write outside the checkout, so they get their own
+// parse checks here before any runtime module loads.
+function parseHost(verb, ids, options) {
+  const [sub, ...rest] = ids;
+  if (!sub) return { error: 'host needs status, role or redeploy' };
+  if (!['status', 'role', 'redeploy'].includes(sub)) return { error: `unknown host verb: ${sub}` };
+  if (sub === 'status') {
+    if (rest.length > 0) return { error: `unexpected argument: ${rest[0]}` };
+    if (options['dry-run'] === true) return { error: 'host status takes no --dry-run' };
+    return { verb, id: undefined, args: ['status'], options };
+  }
+  if (sub === 'role') {
+    if (rest.length === 0) return { error: 'host role needs active or standby' };
+    if (rest.length > 1) return { error: `unexpected argument: ${rest[1]}` };
+    if (!['active', 'standby'].includes(rest[0])) return { error: 'host role takes active or standby' };
+    if (options.json === true) return { error: 'host role takes no --json' };
+    if (options['dry-run'] === true) return { error: 'host role takes no --dry-run' };
+    return { verb, id: undefined, args: ['role', rest[0]], options };
+  }
+  if (rest.length > 0) return { error: `unexpected argument: ${rest[0]}` };
+  return { verb, id: undefined, args: ['redeploy'], options };
+}
+
 /**
  * Parse the arguments into one verb, its ids and its options, refusing an unknown or misplaced option.
  *
@@ -1033,6 +1069,7 @@ function parseArgs(argv) {
   }
   if (verb === 'channel') return parseChannel(verb, ids, options);
   if (verb === 'secret') return parseSecret(verb, ids, options);
+  if (verb === 'host') return parseHost(verb, ids, options);
   if (verb === 'git-credential') {
     if (!GIT_CREDENTIAL_ACTIONS.includes(ids[0])) return { error: `git-credential takes ${GIT_CREDENTIAL_ACTIONS.join(', ')}` };
     if (ids.length > 1) return { error: `unexpected argument: ${ids[1]}` };
@@ -1339,11 +1376,16 @@ async function drainVerb(rt, checkoutRoot, skilledTree, scheduled, resolveEnv) {
   } else {
     // An empty pass would load the runner and the job environment only to report nothing.
     const context = rt.runner.resolveBotContext({ checkoutRoot, skilledTree, env: resolveEnv });
-    if (context.ok) {
-      const folders = rt.queue.queueFolders(context.value.stateRoot, context.value.identity);
-      if (rt.queue.listClaimed(folders).length === 0 && rt.queue.listInbox(folders).length === 0) return 0;
+    const stateRootModule = context.ok ? await runtimeModule('state-root') : null;
+    if (context.ok && stateRootModule !== null && stateRootModule.readHost(context.value.stateRoot).role === 'standby') {
+      result = { ok: false, reason: 'host-not-active', detail: "this host's role is standby; set it active with bots host role active to drain queued requests" };
+    } else {
+      if (context.ok) {
+        const folders = rt.queue.queueFolders(context.value.stateRoot, context.value.identity);
+        if (rt.queue.listClaimed(folders).length === 0 && rt.queue.listInbox(folders).length === 0) return 0;
+      }
+      result = await (rt.drain ?? await runtimeModule('request-drain')).drainQueue({ checkoutRoot, skilledTree, env: process.env, resolveEnv });
     }
-    result = await (rt.drain ?? await runtimeModule('request-drain')).drainQueue({ checkoutRoot, skilledTree, env: process.env, resolveEnv });
   }
   if (!result.ok) {
     process.stderr.write(`${describeRefusal(result)}\n`);
@@ -5027,6 +5069,83 @@ async function acceptanceRunVerb(rt, parsed, checkoutRoot, skilledTree, resolveE
   return rt.runner.EXIT_CODES.completed;
 }
 
+/**
+ * Print this host's name and role, set its role, or redeploy drifted bots.
+ * The host file lives under the state root the installed jobs resolve, so
+ * these verbs never write into a checkout.
+ */
+async function hostVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
+  const sub = parsed.args[0];
+  const json = parsed.options.json === true;
+  if (sub === 'role' || sub === 'status') {
+    const config = rt.repoConfig.readRepoConfig(checkoutRoot);
+    if (!config.ok) {
+      writeRefusal(process.stderr, rt, config, json);
+      return rt.runner.EXIT_CODES.refused;
+    }
+    const stateRoot = rt.stateRoot.userStateRoot(config.value, resolveEnv);
+    if (sub === 'role') {
+      try {
+        const host = rt.stateRoot.setHostRole(stateRoot, parsed.args[1]);
+        process.stdout.write(`bots: host ${host.name} role ${host.role}\n`);
+        return 0;
+      } catch (error) {
+        process.stderr.write(`bots: host-role-invalid: ${error instanceof Error ? error.message : String(error)}\n`);
+        return rt.runner.EXIT_CODES.refused;
+      }
+    }
+    const host = rt.stateRoot.readHost(stateRoot);
+    if (json) process.stdout.write(`${JSON.stringify({ version: 1, name: host.name, role: host.role })}\n`);
+    else process.stdout.write(`bots: host ${host.name} role ${host.role}\n`);
+    return 0;
+  }
+  const context = rt.runner.resolveBotContext({ checkoutRoot, skilledTree, env: resolveEnv });
+  if (!context.ok) {
+    writeRefusal(process.stderr, rt, context, json);
+    return rt.runner.EXIT_CODES.refused;
+  }
+  const { stateRoot, identity } = context.value;
+  const hostDeploy = await runtimeModule('host-deploy');
+  const result = hostDeploy.redeploy({
+    checkoutRoot,
+    skilledTree,
+    stateRoot,
+    identity,
+    env: process.env,
+    ...(parsed.options['dry-run'] === true ? { dryRun: true } : {}),
+  });
+  if (!result.ok) {
+    writeRefusal(process.stderr, rt, result, json);
+    return rt.runner.EXIT_CODES.refused;
+  }
+  const { dryRun, bots } = result.value;
+  if (json) {
+    const rows = bots.map((row) => ({
+      botId: row.botId,
+      reason: row.reason,
+      detail: row.detail,
+      ...(dryRun ? {} : { ok: row.ok, ...(row.refusal === null ? {} : { refusal: row.refusal }) }),
+    }));
+    process.stdout.write(`${JSON.stringify({ version: 1, dryRun, bots: rows })}\n`);
+  } else if (dryRun) {
+    for (const row of bots) {
+      process.stdout.write(`bots: ${row.botId} would be reinstalled: ${row.reason}${row.detail ? `: ${row.detail}` : ''}\n`);
+    }
+  } else if (bots.length === 0) {
+    process.stdout.write('bots: no drifted bots to reinstall\n');
+  } else {
+    for (const row of bots) {
+      if (row.ok) {
+        process.stdout.write(`bots: ${row.botId} reinstalled: ${row.reason}\n`);
+      } else {
+        const refusal = row.refusal === null ? row.reason : `${row.refusal.reason}${row.refusal.detail ? `: ${row.refusal.detail}` : ''}`;
+        process.stderr.write(`bots: ${row.botId} not reinstalled: ${row.reason}; ${refusal}\n`);
+      }
+    }
+  }
+  return bots.some((row) => !row.ok) ? rt.runner.EXIT_CODES.runFailure : 0;
+}
+
 async function main(argv) {
   usageArgv = jsonRequested(argv) ? argv : null;
   // The setup bar runs before the parser, so no form of it is measured against usage first.
@@ -5199,6 +5318,7 @@ async function main(argv) {
   // the drain job's, which consumes the queue. A run still executes under the shell's environment.
   const resolveEnv = rt.installer.jobEnv({ checkoutRoot, botId: ON_ONE_BOT.has(parsed.verb) ? parsed.id : rt.installer.DRAIN_ID });
   const env = process.env;
+  if (parsed.verb === 'host') return hostVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv);
   if (parsed.verb === 'workflow') return workflowApproveVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv);
   if (parsed.verb === 'enqueue') return enqueueVerb(rt, parsed, checkoutRoot, resolveEnv);
   if (parsed.verb === 'drain') return drainVerb(rt, checkoutRoot, skilledTree, parsed.options.scheduled === true, resolveEnv);

@@ -124,6 +124,7 @@ import {
   isSafeSegment,
   lastCursorLine,
   readBotCursor,
+  readHost,
   receiptFolder,
   recordFile,
   resolveRunFolder,
@@ -1716,6 +1717,19 @@ async function runSeeded(
   const runId = seed.runId;
   const evidence = seed.evidence;
   const runFolderPath = evidence.runFolder;
+
+  // A standby host fires no unattended run: a schedule or a queued request
+  // stays for the active host, while a manual run is the operator's own act.
+  if (request.kind !== 'manual' && readHost(context.stateRoot).role === 'standby') {
+    return refusalRecord(
+      context.stateRoot,
+      seed,
+      'host-not-active',
+      "this host's role is standby; set it active with bots host role active to fire schedules and drains",
+      null,
+      null,
+    );
+  }
 
   // An unattended run trusts nothing a drifted file says, its trigger included, so this comes first.
   // The references come from the same bytes as the digest, so a listed reference the approval never pinned is refused too.

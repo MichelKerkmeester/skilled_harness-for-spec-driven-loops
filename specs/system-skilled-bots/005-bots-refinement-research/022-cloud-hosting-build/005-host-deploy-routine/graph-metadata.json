@@ -18,7 +18,9 @@
       "host deploy routine plan",
       "host deploy routine tasks",
       "host deploy routine acceptance criteria",
-      "host deploy routine goal"
+      "host deploy routine goal",
+      "host deploy routine summary",
+      "host redeploy implementation summary"
     ],
     "key_topics": [
       "host",
@@ -35,14 +37,18 @@
       "tasks"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
-      ".skilled/bin/bots.cjs"
+      "implementation-summary.md",
+      "lib/README.md",
+      "tests/README.md",
+      ".skilled/bin/bots.cjs",
+      "scratch/.gitkeep"
     ],
     "entities": [
       {
@@ -76,9 +82,27 @@
         "source": "derived"
       },
       {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "lib/README.md",
+        "source": "derived"
+      },
+      {
         "name": "bots.cjs",
         "kind": "file",
         "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
+        "name": ".gitkeep",
+        "kind": "file",
+        "path": "scratch/.gitkeep",
         "source": "derived"
       },
       {
@@ -170,29 +194,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Checklist",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Protocol",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "An unattended run runs only the bytes an operator approved, and installs pin each named skill, so every `git pull` or `/doctor:update` on the host leaves the bots it touched refused with `definition-drifted` or `skill-changed` until someone reinstalls each one by hand",
     "created_at": "2026-12-12T19:16:23Z",
-    "last_save_at": "2026-12-12T19:37:48.962Z",
+    "last_save_at": "2026-12-16T08:01:59.427Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -200,14 +206,16 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "goal.md"
+      "goal.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:0d87812ff6cddbafd8eaedca2c71cc29d7dcc3674b66782ea73f8754c5d25e41",
+    "source_fingerprint": "sha256:5f897ae0d84155307ab1514cf0b86abd5514fbfe566da55e2d2230b03bb839c9",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "232c47e5adb6e4efeb743eeadd1ad9cb8416a2637f1b86b8997c879dee012834",
+      "spec.md": "888e9eb41c36a5502c3f98259bad6e2795bb6fdb14abdead7a82385192a6eb68",
       "plan.md": "fb2221a3dc3357e18f7c0bf7161550636f66641eff8daf7a2e4fa7900dc3e1b8",
-      "tasks.md": "dfa9e53d9a3d33ef4f960d0396f8bc2bb51e64ca5252e594d78535b4369586db"
+      "tasks.md": "499b4116f39f3f0a22ea38a317f8aee2a22cb4a5b6817e9cfabd04a527592043",
+      "implementation-summary.md": "af10b4c267c2b67a728f53fe873e4d2ea30b5db9237b5ea5d188266e1d8a212e"
     },
     "last_active_at": null
   }

@@ -1,7 +1,7 @@
 ---
 title: "Skilled Bots Install Guide"
 description: "Install the skilled bots runtime, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
-version: 1.1.38.0
+version: 1.1.39.0
 ---
 
 # Skilled Bots Install Guide
@@ -536,7 +536,7 @@ Bots runs unchanged on one always-on Linux VM, so your schedules keep firing wit
    ```
 
    Check: each host row reads `done`. A failed row ends with `fix: <what fixes it>`, such as `host:linger failed: Linger=no; fix: sudo loginctl enable-linger '<you>'`, and makes the check exit 1. A row whose fix is an edit rather than one command, such as `host:state-root`, shows the edit and adds no line to the plan `bots setup` prints. The loopback row fails when any port a bots listener uses listens outside loopback, whoever holds it. The unit environment row fails on a metered key the user manager hands every unit, unless a bot chose metered billing with `metered: true`. Setup never runs a fix itself.
-7. Install and enable each bot's schedule on the VM with `bots schedule install <bot>` and `bots enable <bot>`, then run `bots schedule uninstall <bot>` for the same bot on the laptop, so only one host fires it. Check: `systemctl --user list-timers` on the VM lists one timer per schedule.
+7. Install and enable each bot's schedule on the VM with `bots schedule install <bot>` and `bots enable <bot>`, then run `bots schedule uninstall <bot>` for the same bot on the laptop, so only one host fires it. Set the laptop to standby for those bots with `bots host role standby`; `bots host status` prints the name and role on either machine. Check: `systemctl --user list-timers` on the VM lists one timer per schedule, and on the laptop `bots host status` reads `role standby`. A standby host refuses a scheduled fire or drain `host-not-active` and starts no executor, while `bots run <bot>` typed by hand still runs.
 
 **Let GitHub events reach the intake.** The intake binds `127.0.0.1:47800`, so a webhook reaches it only through a tunnel. The `tunnel:intake` job runs its own named tunnel, `skilled-bots-intake`, separate from the WhatsApp one, and sends every request to the intake's port.
 
@@ -759,6 +759,15 @@ An upgrade is a pull, the same dependency install and a rerun of `bots setup`. T
 3. Rerun `bots setup`. Every step is re-checked live, so the run resumes where the last one stopped instead of trusting its own record.
 4. Rebuild the screen when `bots ui` refuses it.
 5. Reinstall a schedule that `bots status` reports as `needs-reinstall`.
+
+**After a pull on a host: the deploy routine.** A pull or `/doctor:update` can change a `BOT.md`, a skill it names, or `bots/config.json`, so each bot it touched refuses its next unattended run `definition-drifted` or `skill-changed` until it is installed again. Run the dry run first, then the redeploy:
+
+```bash
+bots host redeploy --dry-run
+bots host redeploy
+```
+
+The dry run lists every installed bot whose definition approval or skill pins no longer match the checkout, with its reason (`definition-drifted` or `skill-changed`), and writes nothing. The redeploy reinstalls exactly those bots, re-approving and re-pinning them so their next scheduled fire runs, and leaves every unchanged bot's install record byte for byte the same. Both read the state root, never the checkout, and a bot run cannot call either. `bots host status` prints this host's name and role, and `bots host role active|standby` sets it. Keep the laptop `standby` for every bot the VM runs; a standby host refuses a scheduled fire or drain `host-not-active` and starts no executor, while a manual `bots run` still runs.
 
 A rerun leaves alone what it finds already done. A drain job you installed, enabled or not, reads as found and is never taken over. A drain job a stopped setup installed and never enabled is enabled by the rerun. A key `bots/config.json` already holds is kept and reported as `bots: kept <key> as <json>`. A screen build or a `brew install rust` you declined records the step `skipped` with the command that builds it later, and the run goes on to the channels. A tree with no crate reads the screen step `unavailable` and never asks.
 

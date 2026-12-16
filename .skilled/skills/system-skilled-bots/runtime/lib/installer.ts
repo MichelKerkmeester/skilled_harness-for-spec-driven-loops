@@ -81,6 +81,7 @@ import {
   identityStatePaths,
   installFile,
   PINNED_STATE_ROOT_ENV,
+  readHost,
   readRegisteredRoots,
   registerRoot,
   REQUEST_FOLDERS,
@@ -2189,6 +2190,14 @@ export async function scheduledDrain(input: DrainInput & { now?: Date; drain?: (
   // resolves under the job's environment; the runs it dispatches keep the caller's.
   const resolveEnv = jobEnv({ checkoutRoot: input.checkoutRoot, botId: DRAIN_ID, env: input.env });
   const context = installContext(input.checkoutRoot, resolveEnv);
+  if (context.ok && readHost(context.value.stateRoot).role === 'standby') {
+    return {
+      kind: 'refused',
+      reason: 'host-not-active',
+      detail: "this host's role is standby; set it active with bots host role active to drain queued requests",
+      backoffUntil: null,
+    };
+  }
   if (context.ok) {
     const current = readDrainBackoff(context.value.stateRoot, context.value.identity);
     if (current !== null && Date.parse(current.until) > now.getTime()) {
