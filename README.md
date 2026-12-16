@@ -678,7 +678,7 @@ Live sync is on by default in the main checkout. One switch turns the whole loop
 
 Every setting has a working default, so you can start without setting anything. The [environment example](.env.example) lists every setting the code reads, with its default and purpose. The [hook switch example](.skilled/hooks/hook-flags.env.example) lists the switches that can also live in a file.
 
-Set a value as an export in your shell profile, which wins over everything else. Or copy the hook switch example to a personal switch file beside it, which git ignores. Claude Code also reads the env block of its local settings file. `/doctor:env` shows each setting by name and never by value. It saves a change only after you approve the exact line. You can also ask your assistant to change a setting in plain words, for example `change a setting` or `change session handover threshold to 0.70`, which routes to `/doctor:env`; `/doctor:env <VARIABLE>` shows the setting and saves a confirmed preference.
+Set a value as an export in your shell profile, which wins over everything else. Or copy the hook switch example to a personal switch file beside it, which git ignores. Claude Code also reads the env block of its local settings file. `/doctor:env` shows each setting by name and never by value. It saves a change only after you approve the exact line. You can also ask your assistant to change a setting in plain words, for example `change my setting` or `change session handover threshold to 0.70`, which routes to `/doctor:env`; `/doctor:env <VARIABLE>` shows the setting and saves a confirmed preference.
 
 ### Off Switches
 

@@ -1,0 +1,3 @@
+# recorded by record-playbook-run.cjs from outside the repository and not kept (doctor-env-change-conv-out)
+scenario_id,runtime,verdict,reason,evidence
+DOC-412,opencode,PASS,,outside the repository and not kept (opencode)

@@ -7,7 +7,7 @@ allowed-tools: Read, Bash
 
 # Doctor Environment Switches
 
-Thin router for inspecting the documented environment switches and changing a selected preference. A repo user can ask the assistant to change a setting in plain words; that prompt routes to `/doctor:env`. Run `/doctor:env <VARIABLE>` to show the setting and save a confirmed preference. Read the live reference and the owned presentation contract, then execute the workflow asset. Do not keep a switch inventory in this router.
+Thin router for inspecting the documented environment switches and changing a selected preference. A repo user can ask the assistant to change a setting in plain words, for example `change session handover threshold to 0.70`; that prompt routes to `/doctor:env`. Run `/doctor:env <VARIABLE>` to show the setting and save a confirmed preference. Read the live reference and the owned presentation contract, then execute the workflow asset. Do not keep a switch inventory in this router.
 
 ## 1. ROUTER CONTRACT
 

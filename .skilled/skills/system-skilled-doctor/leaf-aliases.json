@@ -56,6 +56,11 @@
   },
   {
     "workflowMode": "system-skilled-doctor",
+    "leafResourceId": "manual-testing-playbook/doctor-commands/doctor-env-change-setting-conversation.md",
+    "diskPath": "manual-testing-playbook/doctor-commands/doctor-env-change-setting-conversation.md"
+  },
+  {
+    "workflowMode": "system-skilled-doctor",
     "leafResourceId": "manual-testing-playbook/doctor-commands/doctor-env-inspect.md",
     "diskPath": "manual-testing-playbook/doctor-commands/doctor-env-inspect.md"
   },
@@ -153,6 +158,11 @@
     "workflowMode": "system-skilled-doctor",
     "leafResourceId": "manual-testing-playbook/doctor-commands/doctor-mcp-unknown-flag.md",
     "diskPath": "manual-testing-playbook/doctor-commands/doctor-mcp-unknown-flag.md"
+  },
+  {
+    "workflowMode": "system-skilled-doctor",
+    "leafResourceId": "manual-testing-playbook/doctor-commands/doctor-routing-change-setting-prompt.md",
+    "diskPath": "manual-testing-playbook/doctor-commands/doctor-routing-change-setting-prompt.md"
   },
   {
     "workflowMode": "system-skilled-doctor",

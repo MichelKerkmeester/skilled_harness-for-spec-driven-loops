@@ -24,6 +24,7 @@ Each row below is one run folder. Add a row by hand when a run folder lands, new
 
 | Executed | Folder | Runtime | Result | Verdict | Source |
 |---|---|---|---|---|---|
+| 2026-12-15 | [`2026-12-15--manual-testing-playbook--doctor-env-change-setting-conversation/`](./2026-12-15--manual-testing-playbook--doctor-env-change-setting-conversation/README.md) | opencode v2.5.1 / opencode-go/deepseek-v4.1-flash#max | 1 PASS | **PASS** | `source.md` in the run folder |
 
 ---
 
