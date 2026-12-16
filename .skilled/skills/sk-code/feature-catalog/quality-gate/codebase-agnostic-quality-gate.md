@@ -6,7 +6,7 @@ trigger_phrases:
   - "quality gate runner"
   - "quality-gate.cjs"
   - "run the quality gate"
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # Codebase-Agnostic Quality Gate (quality-gate.cjs)
@@ -53,6 +53,7 @@ The scanner in `scanner.py` carries open constructs across lines while `construc
 | `.skilled/skills/sk-code/sk-code-quality/scripts/check-comment-hygiene.sh` | Script | The comment-hygiene checker the runner calls once |
 | `.skilled/skills/sk-code/sk-code-quality/assets/comment-syntax.json` | Shared | The comment-family table: tokens, flags and the extension and shebang map including Swift |
 | `.skilled/skills/sk-code/sk-code-quality/scripts/lib/comment_hygiene/constructs.py` | Shared | String, raw-string, multi-line and interpolation skippers with nested-string and depth guards |
+| `.skilled/skills/sk-code/sk-code-quality/scripts/lib/comment_hygiene/families.py` | Shared | The comment-family table loader that validates the Swift nested-comment, raw-string and interpolation flags |
 | `.skilled/skills/sk-code/sk-code-quality/scripts/lib/comment_hygiene/scanner.py` | Shared | The line scanner and its multi-line state, including Swift interpolation frames |
 | `.skilled/skills/sk-code/sk-code-quality/references/runner-contract.md` | Shared | The CLI, exit codes, states, verdict schema and envelope grammar |
 

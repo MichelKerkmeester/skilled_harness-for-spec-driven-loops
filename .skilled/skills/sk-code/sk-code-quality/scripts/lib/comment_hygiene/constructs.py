@@ -310,6 +310,23 @@ def _regex_opens(line: str, index: int, block: Optional[List[str]]) -> bool:
     return line[position + 1:end] in REGEX_OPENER_WORDS
 
 
+def _hashed_regex_opener(line: str, start: int) -> Optional[int]:
+    """Return the hash count of a hashed regex literal opening at start, or None.
+
+    Swift allows a bare /.../ regex literal too, but a slash after an expression is a
+    division there. One line of context cannot separate the two safely, so only the
+    hashed #/.../# form is skipped. Its own opener and closer need no context.
+    """
+    if start >= len(line) or line[start] != "#":
+        return None
+    index = start
+    while index < len(line) and line[index] == "#":
+        index += 1
+    if index < len(line) and line[index] == "/":
+        return index - start
+    return None
+
+
 def _skip_regex(line: str, start: int) -> int:
     """Return the index just past the regex literal that opens at start, or -1 when it never ends.
 
