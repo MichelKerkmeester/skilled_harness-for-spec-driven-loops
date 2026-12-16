@@ -351,6 +351,55 @@ describe('ungated action kinds', () => {
     expect(validateNeedsYouItem({ ...prepared, approvalKind: undefined, approvedArgs: undefined }).ok).toBe(true);
   });
 
+  it('refuses malformed argsDigest and nonce shapes and an unpaired binding', () => {
+    const prepared = preparedItem(baseItem({ question: 'Send the report?' }), { to: 'ops@example.com' });
+    for (const argsDigest of ['sha256:xyz', `sha256:${'g'.repeat(64)}`, `sha256:${'A'.repeat(64)}`, 7, '']) {
+      expect(validateNeedsYouItem({ ...prepared, argsDigest }), String(argsDigest)).toEqual({
+        ok: false,
+        reason: 'item-field-invalid',
+        detail: 'argsDigest',
+      });
+    }
+    for (const nonce of ['abc', 'g'.repeat(32), 'A'.repeat(32), 7, '']) {
+      expect(validateNeedsYouItem({ ...prepared, nonce }), String(nonce)).toEqual({
+        ok: false,
+        reason: 'item-field-invalid',
+        detail: 'nonce',
+      });
+    }
+    for (const nonce of [undefined, null]) {
+      expect(validateNeedsYouItem({ ...prepared, nonce })).toEqual({
+        ok: false,
+        reason: 'item-field-invalid',
+        detail: 'nonce',
+      });
+    }
+    for (const argsDigest of [undefined, null]) {
+      expect(validateNeedsYouItem({ ...prepared, argsDigest })).toEqual({
+        ok: false,
+        reason: 'item-field-invalid',
+        detail: 'argsDigest',
+      });
+    }
+  });
+
+  it('refuses nonceSpentAt without a nonce and an invalid nonceSpentAt instant', () => {
+    const unpaired = { ...baseItem({ question: 'Send the report?' }), nonceSpentAt: new Date().toISOString() };
+    expect(validateNeedsYouItem(unpaired)).toEqual({
+      ok: false,
+      reason: 'item-field-invalid',
+      detail: 'nonceSpentAt',
+    });
+    const prepared = preparedItem(baseItem({ question: 'Send the report?' }), { to: 'ops@example.com' });
+    for (const nonceSpentAt of ['not-a-date', 7]) {
+      expect(validateNeedsYouItem({ ...prepared, nonceSpentAt }), String(nonceSpentAt)).toEqual({
+        ok: false,
+        reason: 'item-field-invalid',
+        detail: 'nonceSpentAt',
+      });
+    }
+  });
+
   it('keeps the captured approval kind when a legacy item renders a delete word and spends its nonce once', () => {
     const world = botWorld();
     const args = { recipient: 'ops@example.com', subject: 'Please delete the old archive' };
@@ -552,7 +601,7 @@ describe('terminal-only standing grants', () => {
     const prepared = preparedItem(baseItem(), { to: 'ops@example.com' });
     store(world, prepared);
 
-    for (const surface of ['channel', 'channel:telegram'] as const) {
+    for (const surface of ['channel', 'channel:telegram', 'channel:terminal'] as const) {
       const refused = answerItem({
         checkoutRoot: world.checkoutRoot,
         itemId: prepared.id,

@@ -157,8 +157,7 @@ describe('decision marker parser', () => {
       args: { to: 'a@example.com' },
     });
     expect(parseDecisionMarker('[NEEDS-DECISION] Email the notes?\n[ARGS] {"first":true}\n[ARGS] {"second":true}\n')).toMatchObject({
-      kind: 'question',
-      args: { first: true },
+      kind: 'args-invalid',
     });
     expect(parseDecisionMarker('[NEEDS-DECISION] Email the notes?\n')).toEqual({
       kind: 'question',
@@ -174,6 +173,27 @@ describe('decision marker parser', () => {
     if (malformed.kind !== 'args-invalid') throw new Error('expected args-invalid');
     expect(malformed.detail.length).toBeGreaterThan(0);
     expect(parseDecisionMarker('[NEEDS-DECISION] Email the notes?\n[ARGS] \n')).toMatchObject({ kind: 'args-invalid' });
+  });
+
+  it('reports every other ARGS line shape as args-invalid', () => {
+    const cases = [
+      '[NEEDS-DECISION] Email the notes?\n[ARGS]{"to":"a@example.com"}\n',
+      '[NEEDS-DECISION] Email the notes?\n[ARGS]\n',
+      '[NEEDS-DECISION] Email the notes?\n[ARGS]\t{"to":"a@example.com"}\n',
+      '[NEEDS-DECISION] Email the notes?\nSome prose first.\n[ARGS] {"to":"a@example.com"}\n',
+    ];
+    for (const output of cases) {
+      expect(parseDecisionMarker(output), JSON.stringify(output)).toMatchObject({ kind: 'args-invalid' });
+    }
+  });
+
+  it('ignores an ARGS line in a later decision marker block', () => {
+    expect(parseDecisionMarker('[NEEDS-DECISION] First?\nsome prose\n[NEEDS-DECISION] Second?\n[ARGS] {"to":"b@example.com"}\n')).toEqual({
+      kind: 'question',
+      question: 'First?',
+      options: null,
+      args: {},
+    });
   });
 
   it('lets the first of two markers win', () => {

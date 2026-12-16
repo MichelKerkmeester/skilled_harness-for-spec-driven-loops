@@ -204,14 +204,14 @@ const TRANSIENT_CAUSES = new Set(['lease-held', 'awaiting-resume-hold']);
  * whose own process was signalled may have done part of its work before its child was ended, and
  * the signal came from a reinstall, a bootout or a logout that may come again, so it is not
  * started again either. An empty decision marker is the definition's own error and repeats on
- * every attempt. A run ended for repeating one tool error would loop on it again. A run the output
+ * every attempt, and so do malformed action arguments. A run ended for repeating one tool error would loop on it again. A run the output
  * ceiling its own bot set ended wrote that output once already, and a second run would write it
  * again. A run stopped at its spend cap would only meet the same cap again, since every run of one
  * request draws on one spend ledger, and a retry must never stand in for a fresh cap. A run whose
  * seatbelt was nested or unavailable fails the same way on every attempt on the same host, so a
  * retry never helps. All are quarantined at once under their own reason, so they stay visible.
  */
-const NO_RETRY_FAILURES = new Set([RESULT_EVENT_UNRECORDED, 'decision-marker-empty', POSTCHECK_FAILED, STOPPED_BY_OPERATOR, RUNNER_KILLED, COST_CAPPED, STUCK_REPEATING_ERROR, OUTPUT_CAPPED, SEATBELT_NESTED, SEATBELT_UNAVAILABLE]);
+const NO_RETRY_FAILURES = new Set([RESULT_EVENT_UNRECORDED, 'decision-marker-empty', 'args-invalid', POSTCHECK_FAILED, STOPPED_BY_OPERATOR, RUNNER_KILLED, COST_CAPPED, STUCK_REPEATING_ERROR, OUTPUT_CAPPED, SEATBELT_NESTED, SEATBELT_UNAVAILABLE]);
 
 /**
  * A run that used its whole time budget, often after it edited files, would spend the same

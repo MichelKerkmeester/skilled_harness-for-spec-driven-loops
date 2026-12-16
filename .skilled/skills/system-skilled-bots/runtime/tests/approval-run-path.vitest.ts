@@ -10,10 +10,11 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { acquireLoopLock, releaseLoopLock } from '../../../system-deep-loop/runtime/lib/deep-loop/loop-lock.js';
 import { argsDigestOf, canonicalArguments } from '../lib/approval-ladder.js';
 import { answerItem } from '../lib/answer.js';
 import { readNeedsYouItem } from '../lib/needs-you.js';
-import { runBot } from '../lib/runner.js';
+import { leaseFile, leaseKey, runBot } from '../lib/runner.js';
 import { identityStatePaths, needsYouFile } from '../lib/state-root.js';
 import { botWorld, IDENTITY } from './runner-support.js';
 import { cleanupTemp } from './support.js';
@@ -147,6 +148,51 @@ describe('approval binding on the runner resume path', () => {
     expect(outcome).toMatchObject({ kind: 'refused', cause: 'approval-args-mismatch', itemId: item.id });
     expect(prompts).toEqual([]);
     expect((JSON.parse(readFileSync(path, 'utf8')) as NeedsYouItem).nonceSpentAt ?? null).toBeNull();
+  }, 30_000);
+
+  it('leaves the nonce unspent when a held lease refuses a bound resume, and the retry starts one child', async () => {
+    const world = botWorld();
+    const item = await park(world, `[NEEDS-DECISION] ${SEND_QUESTION}\n[ARGS] ${SEND_ARGS}\n`);
+    approve(world, item.id);
+    const key = leaseKey(IDENTITY, 'manual-ok', item.specFolder);
+    const lease = leaseFile(world.stateRoot, IDENTITY, key);
+    const nowIso = new Date().toISOString();
+    const held = acquireLoopLock(lease, {
+      ownerPid: process.pid,
+      startedAtIso: nowIso,
+      ttlMs: 60_000,
+      lastHeartbeatIso: nowIso,
+      packetId: key,
+      runtimeKind: 'main',
+      ownerKind: 'process',
+      phase: 'running',
+    });
+    if (!held.acquired) throw new Error('expected to hold the lease');
+    try {
+      const refusedPrompts: string[] = [];
+      const refused = await runBot(world.input('manual-ok', {
+        buildCommand: speak('done\n', refusedPrompts),
+        request: { kind: 'resume', requestId: 'rq-approval-held', itemId: item.id },
+      }));
+      expect(refused).toMatchObject({ kind: 'refused', cause: 'lease-held' });
+      expect(refusedPrompts).toEqual([]);
+      const unspent = readNeedsYouItem(world.stateRoot, IDENTITY, item.id);
+      if (!unspent.ok) throw new Error(unspent.reason);
+      expect(unspent.value.nonceSpentAt ?? null).toBeNull();
+    } finally {
+      releaseLoopLock(lease, process.pid, held.lock.acquireNonce);
+    }
+
+    const retryPrompts: string[] = [];
+    const retry = await runBot(world.input('manual-ok', {
+      buildCommand: speak('done\n', retryPrompts),
+      request: { kind: 'resume', requestId: 'rq-approval-held-retry', itemId: item.id },
+    }));
+    expect(retry.kind).toBe('completed');
+    expect(retryPrompts).toHaveLength(1);
+    const spent = readNeedsYouItem(world.stateRoot, IDENTITY, item.id);
+    if (!spent.ok) throw new Error(spent.reason);
+    expect(typeof spent.value.nonceSpentAt).toBe('string');
   }, 30_000);
 
   it('parks a gated question with no binding and resumes it as before', async () => {

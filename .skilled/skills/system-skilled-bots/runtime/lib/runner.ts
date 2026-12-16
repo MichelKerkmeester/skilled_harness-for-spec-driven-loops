@@ -46,7 +46,7 @@ import {
   refreshLoopLockInPlace,
   releaseLoopLock,
 } from '../../../system-deep-loop/runtime/lib/deep-loop/loop-lock.js';
-import { classifyAction, clipAction, declaredKinds, grantKinds, mentionedKinds, wordKind } from './action-kind.js';
+import { classifyAction, clipAction, declaredKinds, grantKinds, isUngatedActionKind, mentionedKinds, wordKind } from './action-kind.js';
 import { resolveActor } from './actor.js';
 import { decideApproval } from './approval-ladder.js';
 import { approveDefinition, checkApproval, digestOf, driftedFiles, unpinnedReferenceReads } from './approval.js';
@@ -94,7 +94,7 @@ import { scanInboundText } from './injection-scan.js';
 import { checkoutBranch, createBotWorktree, finishBotWorktree, inspectWorktree, reopenBotWorktree } from './isolation.js';
 import { MEMORY_PROPOSALS_BOT_ID } from './label.js';
 import { botMemoryFile, checkMemoryAppend, collapseText, MEMORY_LIMITS, MEMORY_TYPES, readMemoryFile, renderMemoryBlock, sharedMemoryFile } from './memory.js';
-import { answerByGrant, buildResumedPrompt, checkStandingGrant, holdForBot, itemAwaitingResume, listNeedsYouItems, needsYouExpiry, needsYouState, prepareApprovalItem, readNeedsYouItem, recordProposalSighting, useApproval, writeNeedsYouItem } from './needs-you.js';
+import { answerByGrant, approvalKindOf, buildResumedPrompt, checkStandingGrant, holdForBot, itemAwaitingResume, listNeedsYouItems, needsYouExpiry, needsYouState, prepareApprovalItem, readNeedsYouItem, recordProposalSighting, useApproval, writeNeedsYouItem } from './needs-you.js';
 import { SCHEDULED_FIRE_ENV } from './plist-render.js';
 import { validatePosture } from './posture.js';
 import { CONFIG_CHANGED, CONFIG_CHANGED_NOTICE_SUFFIX, configBaseline, deliverPullRequest, readConfigBaseline, removeConfigBaseline, sharedConfigChanges, sweepConfigBaselines, writeConfigBaseline } from './pull-request.js';
@@ -348,6 +348,7 @@ export const FAILED_RUN_REASONS: readonly string[] = Object.freeze([
   OUTPUT_CAPPED,
   'action-kind-invalid',
   'decision-marker-empty',
+  'args-invalid',
   POSTCHECK_FAILED,
   'error',
   RESULT_EVENT_UNRECORDED,
@@ -1831,6 +1832,8 @@ async function runSeeded(
   if (misfire !== null) return refusalRecord(context.stateRoot, seed, 'misfire-skipped', misfire, null, null);
 
   let resumeItem: NeedsYouItem | null = null;
+  let resumeUngated = false;
+  let resumeApprovalArgs: unknown = undefined;
   if (request.kind === 'resume') {
     const item = loadResumeItem(context, input.botId, request.itemId);
     if (!item.ok) {
@@ -1841,23 +1844,17 @@ async function runSeeded(
       return refusalRecord(context.stateRoot, seed, 'resume-item-invalid', item.reason, request.itemId, null);
     }
     resumeItem = item.value;
-    // An answered ungated item spends its one-time nonce before any child starts; an unbound item resumes as before.
-    if (resumeItem.argsDigest !== undefined && resumeItem.argsDigest !== null) {
-      let args: unknown;
+    // Every ungated approval is checked at use, bound or not; a gated question resumes without a binding.
+    if (isUngatedActionKind(approvalKindOf(resumeItem))) {
+      resumeUngated = true;
+      if (resumeItem.argsDigest === undefined || resumeItem.argsDigest === null) {
+        return refusalRecord(context.stateRoot, seed, 'approval-unreadable', 'the item carries no usable approval binding', resumeItem.id, null);
+      }
       try {
-        args = JSON.parse(resumeItem.approvedArgs ?? '');
+        resumeApprovalArgs = JSON.parse(resumeItem.approvedArgs ?? '');
       } catch {
         return refusalRecord(context.stateRoot, seed, 'approval-unreadable', 'the stored approved arguments do not parse', resumeItem.id, null);
       }
-      const used = useApproval({
-        stateRoot: context.stateRoot,
-        identity: context.identity,
-        itemId: resumeItem.id,
-        args,
-        nonce: resumeItem.nonce ?? '',
-      });
-      if (!used.ok) return refusalRecord(context.stateRoot, seed, used.reason as RefusalCause, used.detail ?? null, resumeItem.id, null);
-      resumeItem = used.value;
     }
     seed.answeredBy = resumeItem.answer?.by ?? null;
     // A grant can be read back from the run after its item is gone.
@@ -2438,6 +2435,20 @@ async function runSeeded(
     let runChild: RunChild | null = null;
     let postcheckChild: RunChild | null = null;
     try {
+      if (ended === null && resumeItem !== null && resumeUngated) {
+        const used = useApproval({
+          stateRoot: context.stateRoot,
+          identity: context.identity,
+          itemId: resumeItem.id,
+          args: resumeApprovalArgs,
+          nonce: resumeItem.nonce ?? '',
+        });
+        if (!used.ok) {
+          settleUnusedTree(seed, tree, parkedTree !== null && parkedTree.value !== null, context.checkoutRoot, env);
+          return refusalRecord(context.stateRoot, seed, used.reason as RefusalCause, used.detail ?? null, resumeItem.id, nonce);
+        }
+        resumeItem = used.value;
+      }
       // A stop that landed before the child started ends the run here, with no child.
       outcome = ended !== null ? { clean: false, reason: null, detail: null, class: null, runnerExit: 0, stdout: '', stderr: '', elapsedMs: 0, dispatched: false } : await dispatchHeadless({
         executor: posture.value.executor,

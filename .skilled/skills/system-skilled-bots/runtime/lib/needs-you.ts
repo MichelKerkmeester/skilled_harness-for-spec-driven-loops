@@ -437,7 +437,7 @@ export function needsYouExpiry(createdAt: Date, expiryDays: number): string {
  * was rendered with arguments, else the grant written beside its answer, else
  * the kind the question classifies to.
  */
-function approvalKindOf(item: Pick<NeedsYouItem, 'approvalKind' | 'grants' | 'question'>): ActionKind {
+export function approvalKindOf(item: Pick<NeedsYouItem, 'approvalKind' | 'grants' | 'question'>): ActionKind {
   if (item.approvalKind !== undefined && item.approvalKind !== null) return item.approvalKind;
   if (item.grants !== null && item.grants !== undefined) return item.grants.kind;
   const classified = classifyAction(item.question);

@@ -931,9 +931,11 @@ export function finalAnswerText(kind: ExecutorKind, output: string): string | nu
  */
 export function parseDecisionMarker(output: string): DecisionSignal {
   const lines = output.split(/\r?\n/);
-  const start = lines.findIndex((line) => line.startsWith(DECISION_MARKER) || line.trimEnd() === DECISION_MARKER.trim());
+  const marker = DECISION_MARKER.trim();
+  const isDecisionLine = (line: string): boolean => line.startsWith(DECISION_MARKER) || line.trimEnd() === marker;
+  const start = lines.findIndex(isDecisionLine);
   if (start === -1) return { kind: 'none' };
-  const question = (lines[start] as string).slice(DECISION_MARKER.trim().length).trim();
+  const question = (lines[start] as string).slice(marker.length).trim();
   if (question === '') return { kind: 'empty' };
   const options: string[] = [];
   let index = start + 1;
@@ -943,16 +945,42 @@ export function parseDecisionMarker(output: string): DecisionSignal {
     const option = line.slice(OPTION_MARKER.length).trim();
     if (option !== '') options.push(option);
   }
-  const argsLine = lines.slice(index).find((line) => line.startsWith(ARGS_MARKER));
-  if (argsLine === undefined) {
-    return { kind: 'question', question, options: options.length > 0 ? options : null, args: {} };
+  const shownOptions = options.length > 0 ? options : null;
+  const argsTag = ARGS_MARKER.trim();
+  // Only the first non-blank line after the options can carry the arguments;
+  // the region ends at the next decision marker so a later block cannot supply them.
+  let end = index;
+  while (end < lines.length && !isDecisionLine(lines[end] as string)) end += 1;
+  const invalid = (detail: string): DecisionSignal => ({ kind: 'args-invalid', detail });
+  let candidateAt = -1;
+  for (let at = index; at < end; at += 1) {
+    if ((lines[at] as string).trim() !== '') {
+      candidateAt = at;
+      break;
+    }
   }
-  try {
-    const args: unknown = JSON.parse(argsLine.slice(ARGS_MARKER.length).trim());
-    return { kind: 'question', question, options: options.length > 0 ? options : null, args };
-  } catch (error: unknown) {
-    return { kind: 'args-invalid', detail: error instanceof Error ? error.message : 'invalid JSON' };
+  if (candidateAt !== -1) {
+    const candidate = lines[candidateAt] as string;
+    if (candidate.startsWith(argsTag)) {
+      if (!candidate.startsWith(ARGS_MARKER)) return invalid('the ARGS line must be [ARGS] followed by a space and JSON');
+      const raw = candidate.slice(ARGS_MARKER.length).trim();
+      if (raw === '') return invalid('the ARGS line carries no JSON');
+      let args: unknown;
+      try {
+        args = JSON.parse(raw);
+      } catch (error: unknown) {
+        return invalid(error instanceof Error ? error.message : 'invalid JSON');
+      }
+      for (let at = candidateAt + 1; at < end; at += 1) {
+        if ((lines[at] as string).startsWith(argsTag)) return invalid('the decision carries more than one ARGS line');
+      }
+      return { kind: 'question', question, options: shownOptions, args };
+    }
+    for (let at = candidateAt + 1; at < end; at += 1) {
+      if ((lines[at] as string).startsWith(argsTag)) return invalid('the ARGS line must follow the options directly');
+    }
   }
+  return { kind: 'question', question, options: shownOptions, args: {} };
 }
 
 /**
