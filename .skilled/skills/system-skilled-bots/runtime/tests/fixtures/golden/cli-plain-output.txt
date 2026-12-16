@@ -582,8 +582,9 @@ bots: needs-decision run <RUN> is waiting on a decision: item <RUN>. See bots in
 
 $ bots inbox
 --- stdout
-open	<RUN>	needs-decision	other	bot	-	created <TS>	expires <TS>
+open	<RUN>	needs-decision	merge	kind	-	created <TS>	expires <TS>
 	Merge the fix branch or open a PR?
+Arguments: {}
 	- merge
 	- open a PR
 --- stderr
@@ -592,8 +593,9 @@ bots: 'inbox' is now 'bots list'; the old name keeps working
 
 $ bots inbox --all
 --- stdout
-open	<RUN>	needs-decision	other	bot	-	created <TS>	expires <TS>
+open	<RUN>	needs-decision	merge	kind	-	created <TS>	expires <TS>
 	Merge the fix branch or open a PR?
+Arguments: {}
 	- merge
 	- open a PR
 --- stderr
@@ -630,6 +632,7 @@ $ bots show manual-ok
 $ bots show needs-decision
 --- stdout
 <TS>	item open	<RUN>	Merge the fix branch or open a PR?
+Arguments: {}
 --- stderr
 --- exit 0
 

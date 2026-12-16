@@ -455,6 +455,8 @@ describe('routeOutcome', () => {
     { reason: 'action-kind-invalid', route: 'retry' },
     { reason: 'needs-you-item-refused:item-unwritable', route: 'retry' },
     { reason: 'decision-marker-empty', route: 'quarantine' },
+    // Malformed action arguments come from the bot's own output and repeat on every attempt.
+    { reason: 'args-invalid', route: 'quarantine' },
     { reason: 'postcheck-failed', route: 'quarantine' },
     { reason: 'error', route: 'retry' },
     { reason: 'result-event-unrecorded', route: 'quarantine' },

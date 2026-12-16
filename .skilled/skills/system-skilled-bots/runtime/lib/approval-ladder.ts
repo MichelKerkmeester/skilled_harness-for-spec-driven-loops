@@ -12,7 +12,12 @@
 // I/O. An answer itself still records once or deny. The module is pure,
 // so it does no I/O and prints nothing.
 
+import { createHash, randomBytes } from 'node:crypto';
+
+import { isUngatedActionKind } from './action-kind.js';
+
 import type { ActionKind } from './action-kind.js';
+import type { Result } from './repo-config.js';
 
 // ───────────────────────────────────────────────────────────────────
 // 1. RUNGS
@@ -52,6 +57,11 @@ export const UNSUPPORTED_SCOPES = ['conversation'] as const;
 
 /** The answers a NO reads as. */
 export const NO_ANSWERS = ['deny', 'no', 'n', 'reject'] as const;
+
+/** True for an answer text that refuses the question. */
+export function isNoAnswer(text: string): boolean {
+  return (NO_ANSWERS as readonly string[]).includes(text.trim().toLowerCase());
+}
 
 // ───────────────────────────────────────────────────────────────────
 // 3. DECISION
@@ -100,7 +110,199 @@ export function isGrantScope(value: unknown): value is GrantScope {
  * @returns The scope to record.
  */
 export function grantScopeFor(text: string, given?: GrantScope | null): GrantScope {
-  const answer = text.trim().toLowerCase();
-  if ((NO_ANSWERS as readonly string[]).includes(answer)) return 'deny';
+  if (isNoAnswer(text)) return 'deny';
   return given ?? 'once';
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 5. APPROVAL BINDING
+// ───────────────────────────────────────────────────────────────────
+
+/** How many random bytes a one-time approval nonce carries. */
+export const APPROVAL_NONCE_BYTES = 16;
+
+/** The digest prefix and shape an approved argument set carries. */
+const ARGS_DIGEST_PATTERN = /^sha256:[0-9a-f]{64}$/;
+
+/** The shape of a stored approval nonce: 128 random bits as hex. */
+const APPROVAL_NONCE_PATTERN = /^[0-9a-f]{32}$/;
+
+/** Thrown when action arguments are not plain finite JSON data. */
+export class CanonicalArgumentsError extends Error {
+  constructor(detail: string) {
+    super(detail);
+    this.name = 'CanonicalArgumentsError';
+  }
+}
+
+/**
+ * Serialize one validated argument value in canonical JSON form. Objects sort
+ * their keys, objects with a null prototype are accepted, and anything JSON
+ * would coerce or drop (undefined, non-finite numbers, non-plain objects,
+ * toJSON, accessors, symbol keys, functions, symbols, bigint and cycles) is
+ * refused so two different argument sets can never share a canonical text.
+ */
+function canonicalJsonValue(value: unknown, ancestors: Set<object>): string {
+  if (value === null) return 'null';
+  switch (typeof value) {
+    case 'string':
+    case 'boolean':
+      return JSON.stringify(value);
+    case 'number':
+      if (!Number.isFinite(value)) throw new CanonicalArgumentsError('non-finite number');
+      return JSON.stringify(value);
+    case 'undefined':
+      throw new CanonicalArgumentsError('undefined');
+    case 'function':
+      throw new CanonicalArgumentsError('function');
+    case 'symbol':
+      throw new CanonicalArgumentsError('symbol');
+    case 'bigint':
+      throw new CanonicalArgumentsError('bigint');
+    case 'object':
+      break;
+    default:
+      throw new CanonicalArgumentsError(typeof value);
+  }
+  if (ancestors.has(value)) throw new CanonicalArgumentsError('cycle');
+  ancestors.add(value);
+  try {
+    if (Array.isArray(value)) {
+      if (Object.prototype.hasOwnProperty.call(value, 'toJSON')) throw new CanonicalArgumentsError('toJSON');
+      if (Object.getOwnPropertySymbols(value).length > 0) throw new CanonicalArgumentsError('symbol key');
+      const parts: string[] = [];
+      for (let index = 0; index < value.length; index += 1) {
+        const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
+        if (descriptor === undefined) throw new CanonicalArgumentsError('undefined');
+        if (!('value' in descriptor)) throw new CanonicalArgumentsError('accessor');
+        parts.push(canonicalJsonValue(descriptor.value, ancestors));
+      }
+      return `[${parts.join(',')}]`;
+    }
+    const prototype = Object.getPrototypeOf(value) as object | null;
+    if (prototype !== Object.prototype && prototype !== null) throw new CanonicalArgumentsError('non-plain object');
+    if (Object.prototype.hasOwnProperty.call(value, 'toJSON')) throw new CanonicalArgumentsError('toJSON');
+    if (Object.getOwnPropertySymbols(value).length > 0) throw new CanonicalArgumentsError('symbol key');
+    const record = value as Record<string, unknown>;
+    const parts: string[] = [];
+    for (const key of Object.keys(record).sort()) {
+      const descriptor = Object.getOwnPropertyDescriptor(record, key);
+      if (descriptor === undefined || !('value' in descriptor)) throw new CanonicalArgumentsError('accessor');
+      parts.push(`${JSON.stringify(key)}:${canonicalJsonValue(descriptor.value, ancestors)}`);
+    }
+    return `{${parts.join(',')}}`;
+  } finally {
+    ancestors.delete(value);
+  }
+}
+
+/**
+ * Serialize action arguments with object keys sorted recursively, so two
+ * objects that differ only in key order produce the same text. No arguments
+ * and null both read as the empty object, because an action with no arguments
+ * still covers one. Only plain finite JSON data is accepted.
+ *
+ * @param args - The arguments an action will run with.
+ * @returns The canonical JSON text.
+ */
+export function canonicalArguments(...given: [args?: unknown]): string {
+  if (given.length === 0) return '{}';
+  const args = given[0];
+  if (args === undefined) throw new CanonicalArgumentsError('undefined');
+  if (args === null) return '{}';
+  return canonicalJsonValue(args, new Set<object>());
+}
+
+/** The sha256 digest of canonical argument text. */
+export function argsDigestOfCanonicalText(canonical: string): string {
+  return `sha256:${createHash('sha256').update(canonical).digest('hex')}`;
+}
+
+/**
+ * The sha256 digest of an action's canonical arguments. The digest covers the
+ * whole argument value, however large, so a changed argument can never hash
+ * the same.
+ */
+export function argsDigestOf(...given: [args?: unknown]): string {
+  const canonical = given.length === 0 ? canonicalArguments() : canonicalArguments(given[0]);
+  return argsDigestOfCanonicalText(canonical);
+}
+
+/** A fresh 128-bit one-time approval nonce, as 32 lower-case hex characters. */
+export function newApprovalNonce(): string {
+  return randomBytes(APPROVAL_NONCE_BYTES).toString('hex');
+}
+
+/** The stored approval fields the use-time check reads from an item. */
+export interface ApprovalUseItem {
+  /** The grant written beside the item's answer, if any. */
+  grants?: { kind: ActionKind; scope: string | null } | null;
+  /** The item's answer, null while the operator has not approved it. */
+  answer?: { text?: string; scope?: GrantScope } | null;
+  /** The digest of the arguments the approval covers. */
+  argsDigest?: string | null;
+  /** The one-time nonce issued with the item. */
+  nonce?: string | null;
+  /** When the nonce was spent, absent or null until one use claims it. */
+  nonceSpentAt?: string | null;
+}
+
+/** What the use-time check reads: the item, its kind, the action's arguments and the presented nonce. */
+export interface ApprovalUseCheckInput {
+  item: ApprovalUseItem;
+  kind: ActionKind;
+  args: unknown;
+  nonce?: string;
+}
+
+/** Whether a use may proceed, and whether the kind was bound at all. */
+export interface ApprovalUseCheck {
+  kind: ActionKind;
+  /** True for an ungated kind whose approval must now be recorded spent. */
+  checked: boolean;
+}
+
+/**
+ * Check an approval at the point of use before the action runs. A gated kind
+ * is outside the binding and passes unchanged. For an ungated kind the item
+ * must be approved once, the presented nonce must be the stored one and
+ * unspent, and the arguments must hash to the approved digest. A refusal
+ * spends nothing, so the caller can retry the same approval with the right
+ * arguments.
+ *
+ * @returns The check result, or the refusal naming why the use is blocked.
+ */
+export function checkApprovalUse(input: ApprovalUseCheckInput): Result<ApprovalUseCheck> {
+  if (!isUngatedActionKind(input.kind)) return { ok: true, value: { kind: input.kind, checked: false } };
+  const { item } = input;
+  if (item.answer === null || item.answer === undefined) return { ok: false, reason: 'approval-unapproved' };
+  if (isNoAnswer(item.answer.text ?? '') || (item.answer.scope ?? 'once') !== 'once' || item.grants?.scope === 'deny') {
+    return { ok: false, reason: 'approval-denied' };
+  }
+  const digest = item.argsDigest ?? null;
+  const storedNonce = item.nonce ?? null;
+  if (
+    digest === null ||
+    !ARGS_DIGEST_PATTERN.test(digest) ||
+    storedNonce === null ||
+    !APPROVAL_NONCE_PATTERN.test(storedNonce)
+  ) {
+    return { ok: false, reason: 'approval-unreadable', detail: 'the item carries no usable approval binding' };
+  }
+  if (typeof input.nonce !== 'string' || !APPROVAL_NONCE_PATTERN.test(input.nonce)) {
+    return { ok: false, reason: 'approval-nonce-invalid', detail: 'a use needs the 128-bit approval nonce' };
+  }
+  if (input.nonce !== storedNonce) return { ok: false, reason: 'approval-nonce-invalid' };
+  if (item.nonceSpentAt !== undefined && item.nonceSpentAt !== null) return { ok: false, reason: 'approval-reused' };
+  let actual: string;
+  try {
+    actual = argsDigestOf(input.args);
+  } catch (error: unknown) {
+    if (error instanceof CanonicalArgumentsError) {
+      return { ok: false, reason: 'approval-args-mismatch', detail: 'the arguments are not plain finite JSON' };
+    }
+    throw error;
+  }
+  if (actual !== digest) return { ok: false, reason: 'approval-args-mismatch' };
+  return { ok: true, value: { kind: input.kind, checked: true } };
 }

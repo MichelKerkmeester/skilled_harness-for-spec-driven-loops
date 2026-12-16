@@ -592,7 +592,7 @@ describe('needs-you decisions', () => {
     expect(parked.value).toMatchObject({
       runId: itemId,
       botId: 'needs-decision',
-      question: 'Merge the fix branch or open a PR?',
+      question: 'Merge the fix branch or open a PR?\nArguments: {}',
       options: ['merge', 'open a PR'],
       specFolder: 'specs/demo/002-merge',
       answer: null,

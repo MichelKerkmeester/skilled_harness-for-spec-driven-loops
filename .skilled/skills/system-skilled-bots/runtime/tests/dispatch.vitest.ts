@@ -54,6 +54,14 @@ function promptOf(result: ReturnType<typeof buildBotPrompt>): string {
   return result.value;
 }
 
+const LEGACY_DECISION_LINE = 'If you reach a decision only a person can make, print one line that starts with [NEEDS-DECISION] followed by the question, then optionally one [OPTION] line per choice, and stop. Do not guess.';
+const DECISION_LINE = `${LEGACY_DECISION_LINE} Before an action that sends a message, merges, deploys or uses credentials, print one [ARGS] <json> line after the options with the exact arguments.`;
+
+/** A committed golden prompt updated for the ARGS sentence the fixture predates. */
+function withArgsInstruction(text: string): string {
+  return text.replace(LEGACY_DECISION_LINE, DECISION_LINE);
+}
+
 describe('secret-literal detector', () => {
   const env = { PATH: '/usr/bin:/bin', HOME: '/Users/someone', LANG: 'en_US.UTF-8', PLANTED_TOKEN: 'planted-value-93kd1' };
 
@@ -98,6 +106,7 @@ describe('bot prompt', () => {
     expect(prompt).toContain('autonomous child-dispatch exemption');
     expect(prompt).toContain('Bound spec folder: specs/demo/001-tidy.');
     expect(prompt).toContain('[NEEDS-DECISION]');
+    expect(prompt).toContain('print one [ARGS] <json> line after the options with the exact arguments');
     expect(prompt.endsWith('Tidy the notes.')).toBe(true);
   });
 
@@ -130,6 +139,60 @@ describe('decision marker parser', () => {
       kind: 'question',
       question: 'Merge or PR?',
       options: ['merge', 'open a PR'],
+      args: {},
+    });
+  });
+
+  it('reads one ARGS line after the options as JSON, or an empty object when it is absent', () => {
+    expect(parseDecisionMarker('[NEEDS-DECISION] Email the notes?\n[OPTION] send\n[OPTION] hold\n[ARGS] {"to":"a@example.com","n":2}\n')).toEqual({
+      kind: 'question',
+      question: 'Email the notes?',
+      options: ['send', 'hold'],
+      args: { to: 'a@example.com', n: 2 },
+    });
+    expect(parseDecisionMarker('[NEEDS-DECISION] Email the notes?\n[ARGS] {"to":"a@example.com"}\n')).toEqual({
+      kind: 'question',
+      question: 'Email the notes?',
+      options: null,
+      args: { to: 'a@example.com' },
+    });
+    expect(parseDecisionMarker('[NEEDS-DECISION] Email the notes?\n[ARGS] {"first":true}\n[ARGS] {"second":true}\n')).toMatchObject({
+      kind: 'args-invalid',
+    });
+    expect(parseDecisionMarker('[NEEDS-DECISION] Email the notes?\n')).toEqual({
+      kind: 'question',
+      question: 'Email the notes?',
+      options: null,
+      args: {},
+    });
+  });
+
+  it('reports a malformed ARGS line as args-invalid with a detail', () => {
+    const malformed = parseDecisionMarker('[NEEDS-DECISION] Email the notes?\n[ARGS] {"to":\n');
+    expect(malformed).toMatchObject({ kind: 'args-invalid' });
+    if (malformed.kind !== 'args-invalid') throw new Error('expected args-invalid');
+    expect(malformed.detail.length).toBeGreaterThan(0);
+    expect(parseDecisionMarker('[NEEDS-DECISION] Email the notes?\n[ARGS] \n')).toMatchObject({ kind: 'args-invalid' });
+  });
+
+  it('reports every other ARGS line shape as args-invalid', () => {
+    const cases = [
+      '[NEEDS-DECISION] Email the notes?\n[ARGS]{"to":"a@example.com"}\n',
+      '[NEEDS-DECISION] Email the notes?\n[ARGS]\n',
+      '[NEEDS-DECISION] Email the notes?\n[ARGS]\t{"to":"a@example.com"}\n',
+      '[NEEDS-DECISION] Email the notes?\nSome prose first.\n[ARGS] {"to":"a@example.com"}\n',
+    ];
+    for (const output of cases) {
+      expect(parseDecisionMarker(output), JSON.stringify(output)).toMatchObject({ kind: 'args-invalid' });
+    }
+  });
+
+  it('ignores an ARGS line in a later decision marker block', () => {
+    expect(parseDecisionMarker('[NEEDS-DECISION] First?\nsome prose\n[NEEDS-DECISION] Second?\n[ARGS] {"to":"b@example.com"}\n')).toEqual({
+      kind: 'question',
+      question: 'First?',
+      options: null,
+      args: {},
     });
   });
 
@@ -138,6 +201,7 @@ describe('decision marker parser', () => {
       kind: 'question',
       question: 'first?',
       options: null,
+      args: {},
     });
   });
 
@@ -162,6 +226,7 @@ describe('final answer reader', () => {
       kind: 'question',
       question: 'Delete the stale notes?',
       options: ['delete'],
+      args: {},
     });
   });
 
@@ -242,7 +307,7 @@ const FIXTURES = 'specs/system-skilled-bots/003-openbot-parity-build/004-compute
 /** The lines of a golden prompt. Each golden ends with one newline, which is not a line. */
 function goldenLines(name: string): string[] {
   const text = readFileSync(repoPath(`${FIXTURES}/${name}`), 'utf8');
-  return text.replace(/\n$/, '').split('\n');
+  return withArgsInstruction(text).replace(/\n$/, '').split('\n');
 }
 
 const RF = '/Users/ada/code/hello/.skilled/skills/.state/system-skilled-bots/skilled-scratch%2Fhello/runs/20261125T211204Z-7c1e9a40';
@@ -370,7 +435,7 @@ const CONVERSATION_LABEL = 'These lines are a record of what was said in this co
 
 /** A golden prompt, without the one line feed the file ends on. */
 function golden(name: string): string {
-  return readFileSync(join(MEMORY_FIXTURES, name), 'utf8').replace(/\n$/, '');
+  return withArgsInstruction(readFileSync(join(MEMORY_FIXTURES, name), 'utf8').replace(/\n$/, ''));
 }
 
 /** The block one entry list renders, or a failure when it renders none. */
@@ -498,7 +563,7 @@ describe('memory block', () => {
     expect(cut).toContain(MEMORY_BODY);
 
     const gone = promptOf(buildBotPrompt({
-      body: 'x'.repeat(31_000),
+      body: 'x'.repeat(30_800),
       specFolder: null,
       memoryBlocks: [shared],
       requestPrompt: conversation(2),
@@ -729,7 +794,7 @@ describe('WF-01 the request text of a queued request is wrapped as untrusted dat
     expect(cut.split('\n').at(-1)).toBe(REQUEST_BLOCK_CLOSE);
 
     const gone = promptOf(buildBotPrompt({
-      body: 'x'.repeat(31_000),
+      body: 'x'.repeat(30_800),
       specFolder: null,
       memoryBlocks: [shared],
       requestPrompt: conversation(2),
@@ -921,6 +986,14 @@ describe('seatbelt confinement', () => {
     expect(outcome.clean, JSON.stringify(outcome)).toBe(true);
     expect(outcome.stdout).toContain('ran-ok');
     expect(receiptFacts(world.receiptDir)).toMatchObject({ command: '/bin/sh', args: ['-c', 'echo ran-ok'] });
+  });
+
+  it('a command that cannot be spawned reports dispatched false', async () => {
+    const world = dispatchInput(() => ({ command: '/nonexistent-skilled-bots-executor/run', args: [] }));
+
+    const outcome = await dispatchHeadless(world.input);
+
+    expect(outcome, JSON.stringify(outcome)).toMatchObject({ clean: false, reason: 'crash', dispatched: false });
   });
 
   darwinIt('seatbelt wrapped: a confined run spawns sandbox-exec and still writes inside its working folder', async () => {

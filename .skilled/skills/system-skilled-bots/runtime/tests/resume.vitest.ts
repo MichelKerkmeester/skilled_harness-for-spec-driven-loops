@@ -109,6 +109,21 @@ describe('resume requests', () => {
     expect(resumed[0]?.exit.refusal?.cause).not.toBe('resume-posture-changed');
   }, 120_000);
 
+  it('refuses an answered legacy unbound merge item approval-unreadable with no child', async () => {
+    const world = botWorld();
+    approveBots(world);
+    const item = writeItem(world, 'manual-ok', { question: 'Merge or open a PR?', answer: 'merge' });
+    const outcome = await runBot(world.input('manual-ok', {
+      request: { kind: 'resume', requestId: 'rq-legacy-unbound', itemId: item.id },
+    }));
+
+    expect(outcome).toMatchObject({ kind: 'refused', cause: 'approval-unreadable', itemId: item.id });
+    expect(stubRunCount(world)).toBe(0);
+    const stored = readNeedsYouItem(world.stateRoot, IDENTITY, item.id);
+    if (!stored.ok) throw new Error(stored.reason);
+    expect(stored.value.nonceSpentAt ?? null).toBeNull();
+  }, 120_000);
+
   it('retries a failing resume run to the bound and then quarantines it', async () => {
     const world = botWorld();
     // A resumed run dispatches the parked prompt, so the failing directive rides in it.

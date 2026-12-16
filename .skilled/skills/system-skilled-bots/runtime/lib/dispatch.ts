@@ -70,6 +70,9 @@ export const RUN_END_PREFIX = 'Your run ends at ';
 /** An optional choice line after the decision marker. */
 export const OPTION_MARKER = '[OPTION] ';
 
+/** An optional line after the decision marker's options that carries the action's exact arguments as JSON. */
+export const ARGS_MARKER = '[ARGS] ';
+
 /** The line a child prints to propose one fact for its memory, naming the fact's type first. */
 export const REMEMBER_MARKER = '[REMEMBER] ';
 
@@ -135,7 +138,8 @@ export type KnownSecrets = ReadonlyMap<string, string>;
 export type DecisionSignal =
   | { kind: 'none' }
   | { kind: 'empty' }
-  | { kind: 'question'; question: string; options: string[] | null };
+  | { kind: 'question'; question: string; options: string[] | null; args: unknown }
+  | { kind: 'args-invalid'; detail: string };
 
 /** What a child proposed to remember: the first [REMEMBER] line's type word and the rest of the line. */
 export type RememberSignal = { kind: 'none' } | { kind: 'remember'; type: string; fact: string };
@@ -178,6 +182,7 @@ export interface DispatchOutcome {
   /** The child's captured stderr, empty when no child ran, held here so the runner can redact it before it is written anywhere. */
   stderr: string;
   elapsedMs: number;
+  /** True only when a child process actually started; false when the builder or spawn failed before a pid existed. */
   dispatched: boolean;
   /** The model the builder resolved, the pinned one or the kind's default; absent when no command was built. */
   model?: string | null;
@@ -824,7 +829,7 @@ export function buildBotPrompt(input: {
     {
       name: 'decision-marker',
       lines: [
-        `If you reach a decision only a person can make, print one line that starts with ${DECISION_MARKER.trim()} followed by the question, then optionally one ${OPTION_MARKER.trim()} line per choice, and stop. Do not guess.`,
+        `If you reach a decision only a person can make, print one line that starts with ${DECISION_MARKER.trim()} followed by the question, then optionally one ${OPTION_MARKER.trim()} line per choice, and stop. Do not guess. Before an action that sends a message, merges, deploys or uses credentials, print one ${ARGS_MARKER.trim()} <json> line after the options with the exact arguments.`,
       ],
     },
     {
@@ -954,17 +959,56 @@ export function finalAnswerText(kind: ExecutorKind, output: string): string | nu
  */
 export function parseDecisionMarker(output: string): DecisionSignal {
   const lines = output.split(/\r?\n/);
-  const start = lines.findIndex((line) => line.startsWith(DECISION_MARKER) || line.trimEnd() === DECISION_MARKER.trim());
+  const marker = DECISION_MARKER.trim();
+  const isDecisionLine = (line: string): boolean => line.startsWith(DECISION_MARKER) || line.trimEnd() === marker;
+  const start = lines.findIndex(isDecisionLine);
   if (start === -1) return { kind: 'none' };
-  const question = (lines[start] as string).slice(DECISION_MARKER.trim().length).trim();
+  const question = (lines[start] as string).slice(marker.length).trim();
   if (question === '') return { kind: 'empty' };
   const options: string[] = [];
-  for (const line of lines.slice(start + 1)) {
+  let index = start + 1;
+  for (; index < lines.length; index += 1) {
+    const line = lines[index] as string;
     if (!line.startsWith(OPTION_MARKER)) break;
     const option = line.slice(OPTION_MARKER.length).trim();
     if (option !== '') options.push(option);
   }
-  return { kind: 'question', question, options: options.length > 0 ? options : null };
+  const shownOptions = options.length > 0 ? options : null;
+  const argsTag = ARGS_MARKER.trim();
+  // Only the first non-blank line after the options can carry the arguments;
+  // the region ends at the next decision marker so a later block cannot supply them.
+  let end = index;
+  while (end < lines.length && !isDecisionLine(lines[end] as string)) end += 1;
+  const invalid = (detail: string): DecisionSignal => ({ kind: 'args-invalid', detail });
+  let candidateAt = -1;
+  for (let at = index; at < end; at += 1) {
+    if ((lines[at] as string).trim() !== '') {
+      candidateAt = at;
+      break;
+    }
+  }
+  if (candidateAt !== -1) {
+    const candidate = lines[candidateAt] as string;
+    if (candidate.startsWith(argsTag)) {
+      if (!candidate.startsWith(ARGS_MARKER)) return invalid('the ARGS line must be [ARGS] followed by a space and JSON');
+      const raw = candidate.slice(ARGS_MARKER.length).trim();
+      if (raw === '') return invalid('the ARGS line carries no JSON');
+      let args: unknown;
+      try {
+        args = JSON.parse(raw);
+      } catch (error: unknown) {
+        return invalid(error instanceof Error ? error.message : 'invalid JSON');
+      }
+      for (let at = candidateAt + 1; at < end; at += 1) {
+        if ((lines[at] as string).startsWith(argsTag)) return invalid('the decision carries more than one ARGS line');
+      }
+      return { kind: 'question', question, options: shownOptions, args };
+    }
+    for (let at = candidateAt + 1; at < end; at += 1) {
+      if ((lines[at] as string).startsWith(argsTag)) return invalid('the ARGS line must follow the options directly');
+    }
+  }
+  return { kind: 'question', question, options: shownOptions, args: {} };
 }
 
 /**
@@ -1297,6 +1341,7 @@ async function dispatchInLineage(input: DispatchInput, lineageDir: string | null
 
   let stdout = '';
   let stderr = '';
+  let spawned = false;
   const runnerExit = await runAuditedExecutorCommandAsync({
     command: built.command,
     args: built.args,
@@ -1325,7 +1370,10 @@ async function dispatchInLineage(input: DispatchInput, lineageDir: string | null
     timeoutGraceMs: DISPATCH_KILL_GRACE_MS,
     ...(input.abortSignal !== undefined ? { abortSignal: input.abortSignal } : {}),
     ...(input.onActivity !== undefined ? { onStderrActivity: input.onActivity } : {}),
-    ...(input.onSpawn !== undefined ? { onSpawn: input.onSpawn } : {}),
+    onSpawn: (pid) => {
+      spawned = true;
+      input.onSpawn?.(pid);
+    },
   });
   const elapsedMs = Date.now() - started;
   // The output is kept with the model it was produced by, so the runner can price a kind that prints token counts only.
@@ -1334,7 +1382,7 @@ async function dispatchInLineage(input: DispatchInput, lineageDir: string | null
   const failures = readFailureRows(input.stateLogPath);
   const last = failures.at(-1);
   if (runnerExit !== 0) {
-    return { clean: false, reason: last?.reason ?? 'recursion-guard', detail: null, class: 'hub', runnerExit, stdout, stderr, elapsedMs, model, dispatched: false };
+    return { clean: false, reason: last?.reason ?? 'recursion-guard', detail: null, class: 'hub', runnerExit, stdout, stderr, elapsedMs, model, dispatched: spawned };
   }
   if (last === undefined) {
     // Vibe can exit 0 from a run its export record says did not finish, so a clean
@@ -1342,10 +1390,10 @@ async function dispatchInLineage(input: DispatchInput, lineageDir: string | null
     if (input.executor.kind === 'cli-mistral-vibe' && lineageDir !== null) {
       const unfinished = fanoutModule().validateVibeCompletion(0, lineageDir);
       if (unfinished !== null) {
-        return { clean: false, reason: VIBE_RUN_UNFINISHED, detail: unfinished, class: 'environment', runnerExit, stdout, stderr, elapsedMs, model, dispatched: true };
+        return { clean: false, reason: VIBE_RUN_UNFINISHED, detail: unfinished, class: 'environment', runnerExit, stdout, stderr, elapsedMs, model, dispatched: spawned };
       }
     }
-    return { clean: true, reason: null, detail: null, class: null, runnerExit, stdout, stderr, elapsedMs, model, dispatched: true };
+    return { clean: true, reason: null, detail: null, class: null, runnerExit, stdout, stderr, elapsedMs, model, dispatched: spawned };
   }
   // A child that applied a seatbelt of its own and then failed exited under a boundary it
   // could not start, which its stderr states and no failure row can: the run ends under the
@@ -1353,19 +1401,19 @@ async function dispatchInLineage(input: DispatchInput, lineageDir: string | null
   // tool call inside a completed run keeps its answer instead of being recorded as a nesting
   // failure of its own.
   if (input.confinement === 'seatbelt' && isNestedSandboxFailure(stderr)) {
-    return { clean: false, reason: SEATBELT_NESTED, detail: null, class: 'environment', runnerExit, stdout, stderr, elapsedMs, model, dispatched: true };
+    return { clean: false, reason: SEATBELT_NESTED, detail: null, class: 'environment', runnerExit, stdout, stderr, elapsedMs, model, dispatched: spawned };
   }
   // A provider outage, a rate limit or an empty quota is the provider's fault, not the bot's, so it
   // keeps its own reason and the marker the runner matched. A timeout keeps its own class first.
   if (last.reason !== 'timeout' && last.matchedMarker !== null) {
-    return { clean: false, reason: PROVIDER_UNAVAILABLE, detail: last.matchedMarker, class: 'environment', runnerExit, stdout, stderr, elapsedMs, model, dispatched: true };
+    return { clean: false, reason: PROVIDER_UNAVAILABLE, detail: last.matchedMarker, class: 'environment', runnerExit, stdout, stderr, elapsedMs, model, dispatched: spawned };
   }
   if (last.reason === 'timeout') {
     return input.boundIsBudget
-      ? { clean: false, reason: 'maxDurationReached', detail: null, class: 'budget', runnerExit, stdout, stderr, elapsedMs, model, dispatched: true }
-      : { clean: false, reason: 'timeout', detail: null, class: 'environment', runnerExit, stdout, stderr, elapsedMs, model, dispatched: true };
+      ? { clean: false, reason: 'maxDurationReached', detail: null, class: 'budget', runnerExit, stdout, stderr, elapsedMs, model, dispatched: spawned }
+      : { clean: false, reason: 'timeout', detail: null, class: 'environment', runnerExit, stdout, stderr, elapsedMs, model, dispatched: spawned };
   }
-  return { clean: false, reason: last.reason, detail: null, class: 'environment', runnerExit, stdout, stderr, elapsedMs, model, dispatched: true };
+  return { clean: false, reason: last.reason, detail: null, class: 'environment', runnerExit, stdout, stderr, elapsedMs, model, dispatched: spawned };
 }
 
 // ───────────────────────────────────────────────────────────────────

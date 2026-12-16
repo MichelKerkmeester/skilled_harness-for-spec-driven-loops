@@ -22,7 +22,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P2 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-12 |
 | **Branch** | `worktrees/679-bots-claude-code-dark-match` |
 | **Parent Spec** | ../spec.md |
@@ -83,11 +83,14 @@ exit 1
 - Store `argsDigest` (sha256 of the canonical JSON of the arguments) and a random one-time `nonce` on a needs-you item of those kinds when it is asked, and show the arguments in the question.
 - At the point of use, refuse a spent nonce with `approval-reused` and a different digest with `approval-args-mismatch`, marking the nonce spent atomically with the use.
 - Refuse the `always` scope for ungated kinds from any channel surface; the terminal keeps it.
+- Wire the binding into the run path (operator decision, 2026-12-16): a parked question may carry one `[ARGS] <json>` line after its options, the runner binds the item to those arguments (an empty object when the line is absent) before it writes the item, and the resume of an answered ungated item spends the nonce under the item lock before the child starts, so one approval releases exactly one resumed run with exactly the arguments shown. The resume prompt carries the approved arguments verbatim.
 
 ### Out of Scope
 - Hardening every remote answer - eliminated; chat answers are already once-only.
 - A phone re-approve for definition and skill drift - a later follow-up the parent spec records.
 - Action kinds that keep a later gate, such as a code change behind pull request review.
+- Policing what the resumed child then does with the approved arguments: the executor performs the action itself, so the binding holds at the runtime's gated step (park and resume), not inside the child.
+- Recovering an approval after the runner process itself dies between spending it and starting the child: the approval stays spent, which fails closed, and the operator approves again. The operator chose this over a claim-and-recover record. A dispatch that returns or throws without starting a child still gives the approval back.
 
 ### Files to Change
 
@@ -99,6 +102,9 @@ exit 1
 | .skilled/skills/system-skilled-bots/runtime/lib/approval-ladder.ts | Modify | The use-time digest and nonce check |
 | .skilled/skills/system-skilled-bots/runtime/tests/approval-narrowing.vitest.ts | Create | Reuse, mismatch, terminal-only always |
 | .skilled/skills/system-skilled-bots/runtime/tests/answer.vitest.ts | Modify | Existing once-only cases stay green |
+| .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts | Modify | The `[ARGS]` line in the decision marker and the instruction that teaches it |
+| .skilled/skills/system-skilled-bots/runtime/lib/runner.ts | Modify | Bind at park, spend at resume, approved arguments in the resume prompt |
+| .skilled/skills/system-skilled-bots/USER-GUIDE.md | Modify | Ungated approvals, the `[ARGS]` line and the deploy grant change |
 <!-- /ANCHOR:scope -->
 
 ---
@@ -114,7 +120,9 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | REQ-001 | A second use of an approved ungated action with the same nonce is refused `approval-reused`. |
 | REQ-002 | Using an approval with arguments whose digest differs from the approved digest is refused `approval-args-mismatch`. |
 | REQ-003 | An `always` answer for an ungated kind from a channel surface is refused; the same answer from the terminal writes the grant as today. |
-| REQ-004 | Action kinds outside the ungated list behave exactly as before. |
+| REQ-004 | Action kinds outside the ungated list classify and answer as before. One change is intended (operator decision, 2026-12-16): a standing grant no longer auto-answers a question that also names `merge` or `deploy`, because that question asks for a second action the grant was never given for. |
+| REQ-006 | A real parked run of an ungated kind writes an item that carries the digest and nonce of the arguments its `[ARGS]` line declared (an empty object when absent) and shows them in the question; a malformed `[ARGS]` line fails the run `args-invalid` rather than parking. |
+| REQ-007 | The resume of an answered ungated item spends its nonce before the child starts; a second resume of the same item is refused `approval-reused`, and an item whose stored arguments no longer match its digest is refused `approval-args-mismatch`, each with no child started. |
 
 ### P1 - Required (complete OR user-approved deferral)
 
@@ -133,6 +141,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 - **SC-001**: A reused or mismatched approval is refused in a test, matching the research's wave 3 exit.
 - **SC-002**: No existing answer or channel approval test changes.
+- **SC-003**: An end-to-end test parks an ungated question through the runner, resumes it once, and has the second resume refused.
 <!-- /ANCHOR:success-criteria -->
 
 ---

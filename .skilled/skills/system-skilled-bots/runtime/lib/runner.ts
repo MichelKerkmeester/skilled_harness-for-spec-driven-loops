@@ -46,7 +46,7 @@ import {
   refreshLoopLockInPlace,
   releaseLoopLock,
 } from '../../../system-deep-loop/runtime/lib/deep-loop/loop-lock.js';
-import { classifyAction, clipAction, declaredKinds, grantKinds, mentionedKinds, wordKind } from './action-kind.js';
+import { classifyAction, clipAction, declaredKinds, grantKinds, isUngatedActionKind, mentionedKinds, wordKind } from './action-kind.js';
 import { resolveActor } from './actor.js';
 import { decideApproval } from './approval-ladder.js';
 import { approveDefinition, checkApproval, digestOf, driftedFiles, unpinnedReferenceReads } from './approval.js';
@@ -96,7 +96,7 @@ import { scanInboundText } from './injection-scan.js';
 import { checkoutBranch, createBotWorktree, finishBotWorktree, inspectWorktree, reopenBotWorktree } from './isolation.js';
 import { MEMORY_PROPOSALS_BOT_ID } from './label.js';
 import { botMemoryFile, checkMemoryAppend, collapseText, MEMORY_LIMITS, MEMORY_TYPES, readMemoryFile, renderMemoryBlock, sharedMemoryFile } from './memory.js';
-import { answerByGrant, buildResumedPrompt, checkStandingGrant, holdForBot, itemAwaitingResume, listNeedsYouItems, needsYouExpiry, needsYouState, readNeedsYouItem, recordProposalSighting, writeNeedsYouItem } from './needs-you.js';
+import { answerByGrant, approvalKindOf, buildResumedPrompt, checkStandingGrant, holdForBot, itemAwaitingResume, listNeedsYouItems, needsYouExpiry, needsYouState, prepareApprovalItem, readNeedsYouItem, recordProposalSighting, releaseApproval, useApproval, writeNeedsYouItem } from './needs-you.js';
 import { SCHEDULED_FIRE_ENV } from './plist-render.js';
 import { validatePosture } from './posture.js';
 import { CONFIG_CHANGED, CONFIG_CHANGED_NOTICE_SUFFIX, configBaseline, deliverPullRequest, readConfigBaseline, removeConfigBaseline, sharedConfigChanges, sweepConfigBaselines, writeConfigBaseline } from './pull-request.js';
@@ -312,6 +312,8 @@ export interface RunBotInput {
   pushUrl?: string;
   /** Awaited just before the result event is sent; only tests use it, to hold a run where a late signal lands. */
   beforeResultEvent?: () => Promise<void>;
+  /** Called just before a bound resume re-reads its stop request and spends its approval; only tests use it, to write a stop request in that window. */
+  beforeApprovalSpend?: () => void;
   /** Told the files a manual run approves anew because they changed since the last approval. Called only when some did. */
   onApprovalOverDrift?: (files: string[]) => void;
 }
@@ -351,6 +353,7 @@ export const FAILED_RUN_REASONS: readonly string[] = Object.freeze([
   OUTPUT_CAPPED,
   'action-kind-invalid',
   'decision-marker-empty',
+  'args-invalid',
   POSTCHECK_FAILED,
   'error',
   RESULT_EVENT_UNRECORDED,
@@ -658,6 +661,16 @@ function writeTerminal(stateRoot: string, record: RunRecord): string | null {
   const written = writeRunRecord(stateRoot, record);
   writeGenerationStamp(stateRoot, record.identity.repository);
   return written.ok ? written.value : null;
+}
+
+/**
+ * The refusal detail with any failed approval release appended. An approval spent
+ * before dispatch is given back when no child started; if that rollback fails the
+ * refusal must still name it, since the nonce stays spent.
+ */
+function withReleaseFailure(detail: string | null, releaseFailure: string | null): string | null {
+  if (releaseFailure === null) return detail;
+  return detail !== null ? `${detail}; ${releaseFailure}` : releaseFailure;
 }
 
 function refusalRecord(
@@ -1850,10 +1863,30 @@ async function runSeeded(
   if (misfire !== null) return refusalRecord(context.stateRoot, seed, 'misfire-skipped', misfire, null, null);
 
   let resumeItem: NeedsYouItem | null = null;
+  let resumeUngated = false;
+  let resumeApprovalArgs: unknown = undefined;
   if (request.kind === 'resume') {
     const item = loadResumeItem(context, input.botId, request.itemId);
-    if (!item.ok) return refusalRecord(context.stateRoot, seed, 'resume-item-invalid', item.reason, request.itemId, null);
+    if (!item.ok) {
+      // A stored approved argument that fails validation no longer matches the digest the approval was bound to.
+      if (item.reason === 'item-field-invalid' && item.detail === 'approvedArgs') {
+        return refusalRecord(context.stateRoot, seed, 'approval-args-mismatch', 'the stored approved arguments do not match their digest', request.itemId, null);
+      }
+      return refusalRecord(context.stateRoot, seed, 'resume-item-invalid', item.reason, request.itemId, null);
+    }
     resumeItem = item.value;
+    // Every ungated approval is checked at use, bound or not; a gated question resumes without a binding.
+    if (isUngatedActionKind(approvalKindOf(resumeItem))) {
+      resumeUngated = true;
+      if (resumeItem.argsDigest === undefined || resumeItem.argsDigest === null) {
+        return refusalRecord(context.stateRoot, seed, 'approval-unreadable', 'the item carries no usable approval binding', resumeItem.id, null);
+      }
+      try {
+        resumeApprovalArgs = JSON.parse(resumeItem.approvedArgs ?? '');
+      } catch {
+        return refusalRecord(context.stateRoot, seed, 'approval-unreadable', 'the stored approved arguments do not parse', resumeItem.id, null);
+      }
+    }
     seed.answeredBy = resumeItem.answer?.by ?? null;
     // A grant can be read back from the run after its item is gone.
     const granted = resumeItem.grants ?? null;
@@ -2434,7 +2467,35 @@ async function runSeeded(
     let postcheckChild: RunChild | null = null;
     let egress: DispatchEgress | undefined;
     let egressToken: { paths: EgressPaths; token: string } | null = null;
+    let spentApproval: { itemId: string; spentAt: string } | null = null;
+    let childSpawned = false;
+    let releaseFailure: string | null = null;
     try {
+      if (ended === null && resumeItem !== null && resumeUngated) {
+        // A stop written after the first read ends the run here, before the approval is spent or a child starts.
+        input.beforeApprovalSpend?.();
+        const stop = readStopRequest(lease, runId);
+        if (stop !== null) {
+          ended = { reason: STOPPED_BY_OPERATOR, class: 'operator', detail: `by ${stop.by}` };
+          control.abort();
+        }
+      }
+      if (ended === null && resumeItem !== null && resumeUngated) {
+        const used = useApproval({
+          stateRoot: context.stateRoot,
+          identity: context.identity,
+          itemId: resumeItem.id,
+          args: resumeApprovalArgs,
+          nonce: resumeItem.nonce ?? '',
+        });
+        if (!used.ok) {
+          settleUnusedTree(seed, tree, parkedTree !== null && parkedTree.value !== null, context.checkoutRoot, env);
+          return refusalRecord(context.stateRoot, seed, used.reason as RefusalCause, used.detail ?? null, resumeItem.id, nonce);
+        }
+        const spentAt = used.value.nonceSpentAt ?? null;
+        resumeItem = used.value;
+        if (spentAt !== null) spentApproval = { itemId: used.value.id, spentAt };
+      }
       if (ended === null && context.config.egress?.enforce === true && delegateKind === null) {
         const proxyBase = gatewayProxyUrl(context.stateRoot, context.identity);
         if (proxyBase === null) {
@@ -2506,6 +2567,7 @@ async function runSeeded(
         // take seconds: a run that dies inside it has still left the child where a drain looks. A
         // child with no token is judged by its group alone, which only a live group passes.
         onSpawn: (pid) => {
+          childSpawned = true;
           const deadline = new Date(Date.now() + boundSeconds * 1000 + DISPATCH_KILL_GRACE_MS).toISOString();
           // The handler signals only this group, the one the spawn just named, never one read from disk.
           watch.child({ pid, pgid: pid, startToken: null, deadline });
@@ -2529,6 +2591,19 @@ async function runSeeded(
       watch.child(null);
       if (egressToken !== null) revokeEgressToken(egressToken.paths, egressToken.token);
       if (tree !== null && treeOriginal !== undefined) restoreTreeUtcpConfig(tree.path, treeOriginal);
+      // A dispatch that started no child gives the approval back on both a returned and a thrown
+      // dispatch outcome, before the run is recorded refused or failed, so the request's next
+      // attempt can spend it. A crash of this process between the spend and the child still keeps
+      // the approval spent, which fails closed.
+      if (spentApproval !== null && !childSpawned) {
+        const released = releaseApproval({
+          stateRoot: context.stateRoot,
+          identity: context.identity,
+          itemId: spentApproval.itemId,
+          spentAt: spentApproval.spentAt,
+        });
+        if (!released.ok) releaseFailure = `approval release failed: ${released.reason}`;
+      }
     }
     const why = ended as { reason: string; class: FailureClass; detail: string } | null;
     // A provider outage the executor itself kept reporting is still the provider's, so it keeps the wait and retry
@@ -2547,7 +2622,8 @@ async function runSeeded(
       };
       if (delegated.state === 'unavailable') {
         settleUnusedTree(seed, tree, parkedTree !== null && parkedTree.value !== null, context.checkoutRoot, env);
-        return refusalRecord(context.stateRoot, seed, 'delegate-unavailable', delegated.reason ?? outcome.detail ?? 'vendor CLI unavailable', null, nonce);
+        const detail = withReleaseFailure(delegated.reason ?? outcome.detail ?? 'vendor CLI unavailable', releaseFailure);
+        return refusalRecord(context.stateRoot, seed, 'delegate-unavailable', detail, null, nonce);
       }
     }
 
@@ -2556,12 +2632,13 @@ async function runSeeded(
     if (outcome.reason === READ_ONLY_UNCONFINED) {
       // The tree was made before the builder could refuse, and no child touched it.
       settleUnusedTree(seed, tree, parkedTree !== null && parkedTree.value !== null, context.checkoutRoot, env);
-      return refusalRecord(context.stateRoot, seed, 'read-only-unconfined', outcome.detail, null, nonce);
+      return refusalRecord(context.stateRoot, seed, 'read-only-unconfined', withReleaseFailure(outcome.detail, releaseFailure), null, nonce);
     }
     // The child would have started with a metered provider key the bot did not choose, so no child was started.
     if (outcome.reason === VIBE_METERED_KEY || outcome.reason === METERED_KEY_IN_RUN) {
       settleUnusedTree(seed, tree, parkedTree !== null && parkedTree.value !== null, context.checkoutRoot, env);
-      return refusalRecord(context.stateRoot, seed, outcome.reason as RefusalCause, outcome.detail, null, nonce);
+      const detail = withReleaseFailure(outcome.detail, releaseFailure);
+      return refusalRecord(context.stateRoot, seed, outcome.reason as RefusalCause, detail, null, nonce);
     }
 
     const postRunCauses: PostRunCause[] = [];
@@ -2682,36 +2759,55 @@ async function runSeeded(
           ...(replyTarget !== null ? { replyTarget } : {}),
           ...(askedMessageId !== null ? { askedMessageId } : {}),
         };
-        const written = writeNeedsYouItem(context.stateRoot, item);
-        if (written.ok) {
-          writeGenerationStamp(context.stateRoot, context.identity);
-          if (checked.grant !== null) {
-            const granted = answerByGrant({
-              stateRoot: context.stateRoot,
-              item,
-              grant: checked.grant,
-              checkoutRoot: context.checkoutRoot,
-              enqueue: enqueueRequest,
-              now: created,
-            });
-            if (granted.ok) {
-              // The grant answered for the operator, so no notice asks them to decide, on a chat or anywhere else.
-              seed.delivery = null;
-              seed.replyTarget = null;
-              // The record names who answered, as it does after an operator's answer: the operator who gave the grant.
-              seed.answeredBy = checked.grant.grantedBy;
-            }
-            observe(seed, 'standing-grant', granted.ok ? 'applied' : 'refused', granted.ok ? { grantId: checked.grant.grantId } : { grantId: checked.grant.grantId, reason: granted.reason });
-          }
-          exit = { reason: AWAITING_DECISION, class: 'operator', needsYouItemId: runId, refusal: null };
-          result = { kind: 'awaiting-decision', runId, recordPath: null, itemId: runId };
+        const prepared = prepareApprovalItem(item, signal.args);
+        if (!prepared.ok) {
+          // Unbindable arguments or a refused binding fail the run rather than parking an unguarded item.
+          exit = {
+            reason: prepared.reason,
+            class: 'author',
+            needsYouItemId: null,
+            refusal: null,
+            ...(prepared.detail !== undefined ? { detail: prepared.detail } : {}),
+          };
+          result = { kind: 'failed', reason: prepared.reason, class: 'author', runId, recordPath: null, recursionGuard: false };
+          observe(seed, 'approval-binding', 'refused', { reason: prepared.reason, ...(prepared.detail !== undefined ? { detail: prepared.detail } : {}) });
         } else {
-          // A parked run must point at an item that exists; without one it is the runner's failure.
-          const reason = `needs-you-item-refused:${written.reason}`;
-          exit = { reason, class: 'hub', needsYouItemId: null, refusal: null };
-          result = { kind: 'failed', reason, class: 'hub', runId, recordPath: null, recursionGuard: false };
+          const boundItem = prepared.value;
+          const written = writeNeedsYouItem(context.stateRoot, boundItem);
+          if (written.ok) {
+            writeGenerationStamp(context.stateRoot, context.identity);
+            if (checked.grant !== null) {
+              const granted = answerByGrant({
+                stateRoot: context.stateRoot,
+                item: boundItem,
+                grant: checked.grant,
+                checkoutRoot: context.checkoutRoot,
+                enqueue: enqueueRequest,
+                now: created,
+              });
+              if (granted.ok) {
+                // The grant answered for the operator, so no notice asks them to decide, on a chat or anywhere else.
+                seed.delivery = null;
+                seed.replyTarget = null;
+                // The record names who answered, as it does after an operator's answer: the operator who gave the grant.
+                seed.answeredBy = checked.grant.grantedBy;
+              }
+              observe(seed, 'standing-grant', granted.ok ? 'applied' : 'refused', granted.ok ? { grantId: checked.grant.grantId } : { grantId: checked.grant.grantId, reason: granted.reason });
+            }
+            exit = { reason: AWAITING_DECISION, class: 'operator', needsYouItemId: runId, refusal: null };
+            result = { kind: 'awaiting-decision', runId, recordPath: null, itemId: runId };
+          } else {
+            // A parked run must point at an item that exists; without one it is the runner's failure.
+            const reason = `needs-you-item-refused:${written.reason}`;
+            exit = { reason, class: 'hub', needsYouItemId: null, refusal: null };
+            result = { kind: 'failed', reason, class: 'hub', runId, recordPath: null, recursionGuard: false };
+          }
         }
       }
+    } else if (signal.kind === 'args-invalid') {
+      exit = { reason: 'args-invalid', class: 'author', needsYouItemId: null, refusal: null, detail: signal.detail };
+      result = { kind: 'failed', reason: 'args-invalid', class: 'author', runId, recordPath: null, recursionGuard: false };
+      observe(seed, 'decision-marker', 'refused', { reason: 'args-invalid', detail: signal.detail });
     } else if (signal.kind === 'empty') {
       exit = { reason: 'decision-marker-empty', class: 'author', needsYouItemId: null, refusal: null };
       result = { kind: 'failed', reason: exit.reason, class: 'author', runId, recordPath: null, recursionGuard: false };
@@ -2755,7 +2851,10 @@ async function runSeeded(
       if (result.kind === 'completed' && answer !== null && parseNoUpdateMarker(answer)) seed.noUpdate = true;
     } else {
       const reason = outcome.reason ?? 'error';
-      exit = { reason, class: outcome.class, needsYouItemId: null, refusal: null, ...(DETAILED_EXITS.has(reason) && outcome.detail !== null ? { detail: outcome.detail } : {}) };
+      const detail = DETAILED_EXITS.has(reason) && outcome.detail !== null
+        ? withReleaseFailure(outcome.detail, releaseFailure)
+        : releaseFailure;
+      exit = { reason, class: outcome.class, needsYouItemId: null, refusal: null, ...(detail !== null ? { detail } : {}) };
       result = { kind: 'failed', reason, class: outcome.class, runId, recordPath: null, recursionGuard: outcome.runnerExit === EXIT_CODES.recursionGuard };
     }
 
@@ -3037,7 +3136,7 @@ async function runSeeded(
     observe(seed, 'terminal', 'stopped', {
       reason: exit.reason,
       duration_ms: outcome.elapsedMs,
-      ...(outcome.detail !== null ? { detail: outcome.detail } : {}),
+      ...(exit.detail !== undefined && exit.detail !== null ? { detail: exit.detail } : {}),
     });
     const recordPath = writeTerminal(
       context.stateRoot,
