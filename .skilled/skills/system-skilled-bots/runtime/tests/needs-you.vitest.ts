@@ -13,7 +13,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { classifyAction, clipAction } from '../lib/action-kind.js';
 import { decideApproval } from '../lib/approval-ladder.js';
+import * as needsYou from '../lib/needs-you.js';
 import {
+  acquireItemLock,
   buildResumedPrompt,
   holdForBot,
   itemAwaitingResume,
@@ -23,6 +25,7 @@ import {
   needsYouState,
   openItemForBot,
   readNeedsYouItem,
+  releaseItemLock,
   validateNeedsYouItem,
   writeNeedsYouItem,
 } from '../lib/needs-you.js';
@@ -379,6 +382,169 @@ describe('memory proposal item', () => {
     const read = readNeedsYouItem(root, PROPOSAL_IDENTITY, 'r2');
     if (!read.ok) throw new Error(read.reason);
     expect(Object.keys(read.value)).not.toContain('kind');
+  });
+});
+
+describe('memory proposal sightings', () => {
+  /** An open memory proposal created at the moment a case runs, so its state is open however long the suite takes. */
+  function proposal(overrides: Partial<NeedsYouItem> = {}): NeedsYouItem {
+    const created = new Date();
+    return {
+      id: 'r1',
+      runId: 'r1',
+      botId: 'memory-proposals',
+      identity: IDENTITY,
+      question: 'Remember this fact for manual-ok: Prefers ISO dates.',
+      options: ['confirm', 'reject'],
+      createdAt: created.toISOString(),
+      expiresAt: needsYouExpiry(created, defaultRepoConfig().needsYou.expiryDays),
+      evidence: [],
+      prompt: 'Read the sales sheet and report the quarter.',
+      specFolder: null,
+      answer: null,
+      resumeRequestId: null,
+      kind: 'memory-proposal',
+      proposalType: 'user',
+      proposalFact: 'Prefers ISO dates.',
+      proposalBotId: 'manual-ok',
+      ...overrides,
+    };
+  }
+
+  function write(root: string, overrides: Partial<NeedsYouItem> = {}): NeedsYouItem {
+    const item = proposal(overrides);
+    const written = writeNeedsYouItem(root, item);
+    if (!written.ok) throw new Error(written.reason);
+    return item;
+  }
+
+  it('carries the count only on a memory proposal, all three fields together and each one checked', () => {
+    // An item written before the fields existed still validates and reads as one sighting.
+    expect(validateNeedsYouItem(proposal()).ok).toBe(true);
+    const counted = { ...proposal(), sightings: 2, lastSightingRunId: 'run-2', lastSightingSource: 'manual' };
+    expect(validateNeedsYouItem(counted).ok).toBe(true);
+
+    // One field alone, or two, is refused by the name of the one that is missing.
+    const partial = [
+      [{ sightings: 2 }, 'lastSightingRunId'],
+      [{ lastSightingRunId: 'run-2' }, 'sightings'],
+      [{ lastSightingSource: 'manual' }, 'sightings'],
+      [{ sightings: 2, lastSightingRunId: 'run-2' }, 'lastSightingSource'],
+      [{ sightings: 2, lastSightingSource: 'manual' }, 'lastSightingRunId'],
+      [{ lastSightingRunId: 'run-2', lastSightingSource: 'manual' }, 'sightings'],
+    ] as const;
+    for (const [fields, missing] of partial) {
+      expect(validateNeedsYouItem({ ...proposal(), ...fields })).toMatchObject({ ok: false, reason: 'item-field-invalid', detail: missing });
+    }
+
+    // The count is an integer of two or more: one is what an absent count already reads as.
+    for (const sightings of [1, 0, -3, 2.5, Number.NaN, Number.POSITIVE_INFINITY, '2', null]) {
+      expect(validateNeedsYouItem({ ...counted, sightings })).toMatchObject({ ok: false, reason: 'item-field-invalid', detail: 'sightings' });
+    }
+    // The last run is a safe segment, and the source is the run's requesting source pattern, bounded.
+    for (const lastSightingRunId of ['', '../x', 'a/b', '.hidden']) {
+      expect(validateNeedsYouItem({ ...counted, lastSightingRunId })).toMatchObject({ ok: false, reason: 'item-field-invalid', detail: 'lastSightingRunId' });
+    }
+    for (const lastSightingSource of ['', 'Manual', 'a_b', '1manual', 'a b', 'm'.repeat(65)]) {
+      expect(validateNeedsYouItem({ ...counted, lastSightingSource })).toMatchObject({ ok: false, reason: 'item-field-invalid', detail: 'lastSightingSource' });
+    }
+    expect(validateNeedsYouItem({ ...counted, lastSightingSource: 'm'.repeat(64) }).ok).toBe(true);
+    expect(validateNeedsYouItem({ ...counted, lastSightingRunId: 'a'.repeat(64) }).ok).toBe(true);
+
+    // Any of the three on another kind is refused by its own name.
+    const decision = { ...proposal(), kind: 'decision', proposalType: null, proposalFact: null, proposalBotId: null };
+    for (const [key, value] of [['sightings', 2], ['lastSightingRunId', 'run-2'], ['lastSightingSource', 'manual']] as const) {
+      expect(validateNeedsYouItem({ ...decision, [key]: value })).toMatchObject({ ok: false, reason: 'item-field-invalid', detail: key });
+    }
+  });
+
+  it('counts a repeat on the open item once per run and moves nothing else', () => {
+    const root = stateRoot();
+    const written = write(root);
+    // An item carrying no count reads as one, so its first repeat is the second sighting.
+    expect(needsYou.recordProposalSighting(root, IDENTITY, written.id, 'run-2', 'manual')).toEqual({ ok: true, value: 2 });
+    expect(needsYou.recordProposalSighting(root, IDENTITY, written.id, 'run-3', 'schedule')).toEqual({ ok: true, value: 3 });
+    // The run the item already names last is never counted twice.
+    expect(needsYou.recordProposalSighting(root, IDENTITY, written.id, 'run-3', 'schedule')).toMatchObject({ ok: false, reason: 'already-counted' });
+
+    const read = readNeedsYouItem(root, IDENTITY, written.id);
+    if (!read.ok) throw new Error(read.reason);
+    // The count is all that moved: the question, the options, the grant and the expiry stay as written.
+    expect(read.value).toEqual({ ...written, grants: null, sightings: 3, lastSightingRunId: 'run-3', lastSightingSource: 'schedule' });
+  });
+
+  it('skips the count while another answer holds the item lock', () => {
+    const root = stateRoot();
+    const written = write(root, { sightings: 2, lastSightingRunId: 'run-2', lastSightingSource: 'manual' });
+    const held = acquireItemLock(root, IDENTITY, written.id);
+    if (!held.ok) throw new Error(held.reason);
+    try {
+      expect(needsYou.recordProposalSighting(root, IDENTITY, written.id, 'run-3', 'manual')).toMatchObject({ ok: false, reason: 'item-busy' });
+    } finally {
+      releaseItemLock(held.value);
+    }
+    // A busy lock leaves the item as it was, and no second item appears for the same fact.
+    expect(readNeedsYouItem(root, IDENTITY, written.id)).toMatchObject({ ok: true, value: { sightings: 2, lastSightingRunId: 'run-2' } });
+    expect(listNeedsYouItems(root, IDENTITY).items).toHaveLength(1);
+  }, 15_000);
+
+  it('skips the count on an item answered before it, leaving the stored answer untouched', () => {
+    const root = stateRoot();
+    const answeredAt = new Date().toISOString();
+    const written = write(root, {
+      answer: { text: 'confirm', answeredAt, by: 'ada', scope: 'once' },
+      grants: { kind: 'other', action: 'Remember this fact', rung: 'bot', scope: 'once', grantedBy: 'ada', grantedAt: answeredAt },
+      sightings: 2,
+      lastSightingRunId: 'run-2',
+      lastSightingSource: 'manual',
+    });
+    const path = `${identityStatePaths(root, IDENTITY).needsYou}/${written.id}.json`;
+    const before = readFileSync(path, 'utf8');
+    expect(needsYou.recordProposalSighting(root, IDENTITY, written.id, 'run-3', 'manual')).toMatchObject({ ok: false, reason: 'item-closed' });
+    expect(readFileSync(path, 'utf8')).toBe(before);
+  });
+
+  it('refuses a count on an item that is not a memory proposal', () => {
+    const root = stateRoot();
+    const decision = write(root, {
+      kind: 'decision',
+      proposalType: null,
+      proposalFact: null,
+      proposalBotId: null,
+      question: 'Merge the fix branch or open a PR?',
+      options: ['merge', 'open a PR'],
+    });
+    expect(needsYou.recordProposalSighting(root, IDENTITY, decision.id, 'run-2', 'manual')).toMatchObject({ ok: false, reason: 'not-a-proposal' });
+  });
+
+  it('refuses a source that is too long or not the lower-case word shape', () => {
+    const root = stateRoot();
+    const written = write(root);
+    // The item validator bounds the source, so the helper refuses an out-of-shape source before taking the lock.
+    expect(needsYou.recordProposalSighting(root, IDENTITY, written.id, 'run-2', 'a'.repeat(65))).toMatchObject({ ok: false, reason: 'source-invalid' });
+    for (const bad of ['Manual', 'a_b', '1manual', 'a b', '']) {
+      expect(needsYou.recordProposalSighting(root, IDENTITY, written.id, 'run-2', bad)).toMatchObject({ ok: false, reason: 'source-invalid' });
+    }
+    const read = readNeedsYouItem(root, IDENTITY, written.id);
+    if (!read.ok) throw new Error(read.reason);
+    expect(read.value).not.toHaveProperty('sightings');
+    // The 64-character boundary matches the one validation enforces.
+    expect(needsYou.recordProposalSighting(root, IDENTITY, written.id, 'run-2', 'a'.repeat(64))).toEqual({ ok: true, value: 2 });
+  });
+
+  it('returns item-unwritable when the item folder cannot be written instead of throwing', () => {
+    const root = stateRoot();
+    const written = write(root);
+    const folder = identityStatePaths(root, IDENTITY).needsYou;
+    chmodSync(folder, 0o500);
+    try {
+      expect(needsYou.recordProposalSighting(root, IDENTITY, written.id, 'run-2', 'manual')).toMatchObject({ ok: false, reason: 'item-unwritable' });
+    } finally {
+      chmodSync(folder, 0o700);
+    }
+    const read = readNeedsYouItem(root, IDENTITY, written.id);
+    if (!read.ok) throw new Error(read.reason);
+    expect(read.value).not.toHaveProperty('sightings');
   });
 });
 

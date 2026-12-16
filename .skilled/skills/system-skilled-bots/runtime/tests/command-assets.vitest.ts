@@ -95,6 +95,8 @@ const CLI_ONLY = ['secret', 'ui', 'intake', 'git-credential', 'gateway'];
 const WAIVERS: Waiver[] = [
   { verb: 'run', option: 'schedule-index', reason: 'only the installed schedule passes it, so a hand-typed route never does' },
   { verb: 'run', option: 'json', reason: 'the route reports the exit code and the line the CLI prints, not the json document' },
+  { verb: 'run', option: 'acceptance', reason: 'an acceptance run spends money on a stub the operator names, so it is typed at the CLI, not routed' },
+  { verb: 'run', option: 'yes', reason: 'it only confirms an acceptance run, which no route starts' },
   { verb: 'answer', option: 'json', reason: 'the route reports the line the CLI prints, not the json document' },
   { verb: 'enqueue', option: 'json', reason: 'the route reports the line the CLI prints, not the json document' },
   { verb: 'stop', option: 'json', reason: 'the route quotes the lines the CLI prints, not the json document' },

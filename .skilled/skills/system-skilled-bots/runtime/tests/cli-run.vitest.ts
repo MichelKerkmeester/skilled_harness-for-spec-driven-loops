@@ -417,6 +417,35 @@ function writeGrantedItem(world: BotWorld, botId: string, question: string, gran
   return item;
 }
 
+/** Write one open memory proposal, so the count a repeat leaves on it can be read back. */
+function writeProposalItem(world: BotWorld, overrides: Partial<NeedsYouItem> = {}): NeedsYouItem {
+  const created = new Date();
+  const id = newRunId(created);
+  const item: NeedsYouItem = {
+    id,
+    runId: id,
+    botId: 'memory-proposals',
+    identity: IDENTITY,
+    question: 'Remember this fact for manual-ok: Prefers ISO dates.',
+    options: ['confirm', 'reject'],
+    createdAt: created.toISOString(),
+    expiresAt: needsYouExpiry(created, 7),
+    evidence: [],
+    prompt: 'The parked prompt.',
+    specFolder: null,
+    answer: null,
+    resumeRequestId: null,
+    kind: 'memory-proposal',
+    proposalType: 'user',
+    proposalFact: 'Prefers ISO dates.',
+    proposalBotId: 'manual-ok',
+    ...overrides,
+  };
+  const written = writeNeedsYouItem(world.stateRoot, item);
+  if (!written.ok) throw new Error(written.reason);
+  return item;
+}
+
 describe('bots activity', () => {
   it('refuses an id and an unknown option', () => {
     const world = botWorld();
@@ -484,6 +513,56 @@ describe('bots inbox', () => {
     const all = runCli(world, ['inbox', '--all']);
     expect(all.status).toBe(0);
     expect(all.stdout.split('\n').some((line) => line.startsWith(`answered\t${granted.id}\tmanual-ok\tpost\tkind\tdeny\t`))).toBe(true);
+  }, 60_000);
+
+  it('prints the count of a repeated proposal and none of its keys on an item that has no count', () => {
+    const world = botWorld();
+    const counted = writeProposalItem(world, { sightings: 3, lastSightingRunId: 'run-second', lastSightingSource: 'schedule' });
+    const bare = writeProposalItem(world, { question: 'Remember this fact for manual-ok: Keep replies short.', proposalFact: 'Keep replies short.' });
+
+    const json = runCli(world, ['inbox', '--json']);
+    expect(json.status).toBe(0);
+    const payload = JSON.parse(json.stdout) as { version: number; items: Record<string, unknown>[] };
+    const countedRow = payload.items.find((row) => row.id === counted.id);
+    expect(countedRow).toMatchObject({
+      kind: 'memory-proposal',
+      sightings: 3,
+      lastSightingRunId: 'run-second',
+      lastSightingSource: 'schedule',
+    });
+    // A counted row adds the three sighting keys and nothing else to the uncounted row shape.
+    expect(Object.keys(countedRow ?? {}).sort()).toEqual([
+      'answer',
+      'at',
+      'botId',
+      'createdAt',
+      'expiresAt',
+      'grants',
+      'id',
+      'kind',
+      'lastSightingRunId',
+      'lastSightingSource',
+      'options',
+      'question',
+      'sightings',
+      'state',
+    ]);
+    // An item with no count keeps the row shape the screen already read, so no key is added.
+    const uncounted = payload.items.find((row) => row.id === bare.id);
+    expect(uncounted).not.toHaveProperty('sightings');
+    expect(uncounted).not.toHaveProperty('lastSightingRunId');
+    expect(uncounted).not.toHaveProperty('lastSightingSource');
+
+    // The text form says the count under the question, before the options it leaves alone.
+    const text = runCli(world, ['inbox']);
+    expect(text.status).toBe(0);
+    const lines = text.stdout.split('\n');
+    const at = lines.findIndex((line) => line === `\t${counted.question}`);
+    expect(lines[at + 1]).toBe('\tproposed 3 times, last by run run-second from schedule');
+    expect(lines[at + 2]).toBe('\t- confirm');
+    // The uncounted proposal prints its question with no count line.
+    const bareAt = lines.findIndex((line) => line === `\t${bare.question}`);
+    expect(lines[bareAt + 1]).toBe('\t- confirm');
   }, 60_000);
 });
 

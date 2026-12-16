@@ -110,6 +110,32 @@ describe('run record', () => {
     expect(JSON.parse(readFileSync(written.value, 'utf8')).budget.measured.costUsd).toBeNull();
   });
 
+  it('carries the confinement a run was wrapped in, and reads a record written before the field as none', () => {
+    const { stateRoot, runFolder } = setup();
+    const confined = fullRecord(runFolder, 'r2');
+    confined.posture = { ...confined.posture, confinement: 'seatbelt' };
+    const written = writeRunRecord(stateRoot, confined);
+    if (!written.ok) throw new Error(written.reason);
+
+    const read = readRunRecord(stateRoot, IDENTITY, 'r2');
+    if (!read.ok) throw new Error(read.reason);
+    expect(read.value.record.posture.confinement).toBe('seatbelt');
+    // The file itself holds it, so nothing between the writer and the reader drops the field.
+    expect(JSON.parse(readFileSync(written.value, 'utf8')).posture.confinement).toBe('seatbelt');
+
+    // A record written before the field round-trips without one.
+    const olderWritten = writeRunRecord(stateRoot, fullRecord(runFolder, 'r3'));
+    if (!olderWritten.ok) throw new Error(olderWritten.reason);
+    const olderRead = readRunRecord(stateRoot, IDENTITY, 'r3');
+    if (!olderRead.ok) throw new Error(olderRead.reason);
+    expect('confinement' in olderRead.value.record.posture).toBe(false);
+
+    // A value the field cannot hold is refused rather than stored.
+    const wrong = fullRecord(runFolder, 'r4');
+    (wrong.posture as { confinement?: unknown }).confinement = 'container';
+    expect(writeRunRecord(stateRoot, wrong)).toMatchObject({ reason: 'record-field-invalid', detail: 'posture.confinement' });
+  });
+
   it('keeps one delivery entry per target, in order', () => {
     const { stateRoot, runFolder } = setup();
     writeRunRecord(stateRoot, fullRecord(runFolder));

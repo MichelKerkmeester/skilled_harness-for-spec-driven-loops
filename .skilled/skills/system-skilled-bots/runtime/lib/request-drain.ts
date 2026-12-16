@@ -77,6 +77,7 @@ import { buildRequest } from './request-record.js';
 import { COST_CAPPED, GATEWAY_UNAVAILABLE, OUTPUT_CAPPED, POSTCHECK_FAILED, RESULT_EVENT_UNRECORDED, RUNNER_KILLED, setRunWorkflow, STOPPED_BY_OPERATOR, STUCK_REPEATING_ERROR } from './run-record.js';
 import { settleRunChild, sideFilesNaming } from './run-control.js';
 import { resolveBotContext, runBot as defaultRunBot } from './runner.js';
+import { SEATBELT_NESTED, SEATBELT_UNAVAILABLE } from './seatbelt.js';
 import { definitionPath, readDefinition, resolveIsolation } from './definition.js';
 import { identityStatePaths, isSafeSegment, readWorkflowApproval } from './state-root.js';
 
@@ -206,10 +207,11 @@ const TRANSIENT_CAUSES = new Set(['lease-held', 'awaiting-resume-hold']);
  * every attempt. A run ended for repeating one tool error would loop on it again. A run the output
  * ceiling its own bot set ended wrote that output once already, and a second run would write it
  * again. A run stopped at its spend cap would only meet the same cap again, since every run of one
- * request draws on one spend ledger, and a retry must never stand in for a fresh cap. All are
- * quarantined at once under their own reason, so they stay visible.
+ * request draws on one spend ledger, and a retry must never stand in for a fresh cap. A run whose
+ * seatbelt was nested or unavailable fails the same way on every attempt on the same host, so a
+ * retry never helps. All are quarantined at once under their own reason, so they stay visible.
  */
-const NO_RETRY_FAILURES = new Set([RESULT_EVENT_UNRECORDED, 'decision-marker-empty', POSTCHECK_FAILED, STOPPED_BY_OPERATOR, RUNNER_KILLED, COST_CAPPED, STUCK_REPEATING_ERROR, OUTPUT_CAPPED]);
+const NO_RETRY_FAILURES = new Set([RESULT_EVENT_UNRECORDED, 'decision-marker-empty', POSTCHECK_FAILED, STOPPED_BY_OPERATOR, RUNNER_KILLED, COST_CAPPED, STUCK_REPEATING_ERROR, OUTPUT_CAPPED, SEATBELT_NESTED, SEATBELT_UNAVAILABLE]);
 
 /**
  * A run that used its whole time budget, often after it edited files, would spend the same

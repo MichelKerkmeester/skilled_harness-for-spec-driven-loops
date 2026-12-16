@@ -32,6 +32,7 @@ const { HARD_INVARIANTS, ADVISORY_INVARIANTS } = createRequire(import.meta.url)(
 
 /** Each defect fixture and the hard invariant it must fail. */
 const DEFECTS: Record<string, string> = {
+  'acceptance-invalid': 'acceptance-invalid',
   'missing-id': 'definition.missing-id',
   'duplicate-id': 'duplicate-id',
   'missing-trigger': 'definition.missing-trigger',
@@ -693,5 +694,26 @@ describe('IO-37 the checker accepts several cron starts', () => {
       expect(result.status, source).toBe(1);
       expect(result.lines.some((line) => line.startsWith('FAIL: ') && line.includes('routine-event-source-unknown')), source).toBe(true);
     }
+  });
+});
+
+describe('the acceptance stub', () => {
+  it('acceptance: passes a bot whose stub reads, and prints its own line', () => {
+    const repo = copyFixture('clean');
+    writeFileSync(
+      join(repo, 'bots', 'nightly-digest', 'acceptance.json'),
+      JSON.stringify({ prompt: 'Review the change.', expect: { outcome: 'completed', answerContains: ['stub done'] } }),
+    );
+
+    const result = run(repo);
+    expect(result.status).toBe(0);
+    expect(result.lines).toContain('PASS: acceptance: bots/nightly-digest/acceptance.json states what one run of nightly-digest should produce');
+    expect(result.lines.some((line) => line.startsWith('FAIL:'))).toBe(false);
+  });
+
+  it('acceptance-invalid: names the file and the first thing that did not read', () => {
+    const result = run(copyFixture('acceptance-invalid'));
+    expect(result.status).toBe(1);
+    expect(result.lines).toContain('FAIL: acceptance-invalid: bots/nightly-digest/acceptance.json: unknown key: expects');
   });
 });

@@ -37,11 +37,13 @@ const USAGE = [
   '       bots with no verb opens the screen on a terminal and prints bots list otherwise',
   '',
   'verbs:',
-  '  run <id> [--schedule-index <n>] [--as <name>] [--json]',
+  '  run <id> [--schedule-index <n>] [--as <name>] [--json] [--acceptance [--yes]]',
   '                 run one bot now, in the shared checkout or, for a worktree',
   '                 bot, in its own worktree; only the installed schedule passes',
   '                 --schedule-index, so the run records the slot it fired for; --json prints',
-  '                 the outcome as one document',
+  '                 the outcome as one document; --acceptance runs the bot\'s own',
+  '                 acceptance.json once, after naming what the run costs, and',
+  '                 --yes is the confirmation only an operator can give',
   '  disable <id>   stop every run of a bot until enabled, and its installed schedule',
   '  enable <id>    lift a disable; for an installed schedule, recheck it and let it fire',
   '  pause <id>     hold a bot\'s runs after the lease until resumed',
@@ -316,7 +318,7 @@ const VERB_ALIASES = Object.freeze([
 
 const COMMON_OPTIONS = ['repo', 'skilled-tree'];
 // Options that are switches and take no value.
-const FLAG_OPTIONS = new Set(['scheduled', 'rebuild', 'json', 'all', 'full-access', 'ascii', 'bell', 'bell-failed', 'mouse', 'no-mouse', 'no-motion', 'download', 'list', 'transcript', 'check', 'remove', 'reset', 'delete', 'prune', 'nerd-font', 'answered', 'metered', 'history']);
+const FLAG_OPTIONS = new Set(['scheduled', 'rebuild', 'json', 'all', 'full-access', 'ascii', 'bell', 'bell-failed', 'mouse', 'no-mouse', 'no-motion', 'download', 'list', 'transcript', 'check', 'remove', 'reset', 'delete', 'prune', 'nerd-font', 'answered', 'metered', 'history', 'acceptance', 'yes']);
 const SCHEDULE_ACTIONS = ['install', 'uninstall', 'preview'];
 // The themes the terminal screen's --theme takes, mirroring ThemeName::parse in the crate.
 const UI_THEMES = ['system', 'dark', 'mono'];
@@ -394,7 +396,7 @@ const SECRET_PIPE_MAX_BYTES = 65_536;
 const SECRET_USAGE_REASONS = new Set(['secret-name-invalid', 'secret-empty', 'secret-too-long', 'secret-keychain-unavailable']);
 // How many positional arguments each verb takes, and the options it accepts beyond the common ones.
 const VERB_SPECS = {
-  run: { ids: 1, options: ['schedule-index', 'as', 'json'] },
+  run: { ids: 1, options: ['schedule-index', 'as', 'json', 'acceptance', 'yes'] },
   disable: { ids: 1, options: [] },
   enable: { ids: 1, options: [] },
   pause: { ids: 1, options: [] },
@@ -3998,6 +4000,11 @@ async function inboxVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv, io =
       expiresAt: item.expiresAt,
       answer: item.answer,
       grants: item.grants ?? null,
+      // The count is printed only on an item that carries one, so a row for an item nobody has
+      // repeated keeps the shape every existing reader already reads.
+      ...(typeof item.sightings === 'number'
+        ? { sightings: item.sightings, lastSightingRunId: item.lastSightingRunId ?? null, lastSightingSource: item.lastSightingSource ?? null }
+        : {}),
     }));
     io.stdout.write(`${JSON.stringify({ version: 1, items: payload }, null, 2)}\n`);
   } else {
@@ -4013,6 +4020,9 @@ async function inboxVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv, io =
       const grantScope = grant === null || grant.scope === null ? '-' : grant.scope;
       io.stdout.write(`${state}\t${item.id}\t${item.botId}\t${grantKind}\t${grantRung}\t${grantScope}\tcreated ${item.createdAt}\texpires ${item.expiresAt}\n`);
       io.stdout.write(`\t${item.question}\n`);
+      // A repeated proposal says how often it came back and what last asked for it, so the operator
+      // weighs the count beside the question before confirming the fact.
+      if (typeof item.sightings === 'number') io.stdout.write(`\tproposed ${item.sightings} times, last by run ${item.lastSightingRunId} from ${item.lastSightingSource}\n`);
       for (const option of item.options ?? []) io.stdout.write(`\t- ${option}\n`);
       // An answer a standing grant gave names that grant, so the operator can tell it from one they typed.
       if (state === 'answered') io.stdout.write(`\tanswered ${item.answer.answeredAt} by ${item.answer.by ?? '-'} scope ${item.answer.scope}${item.answer.grantId ? ` grant ${item.answer.grantId}` : ''}\n`);
@@ -4942,6 +4952,74 @@ function runDocument(rt, botId, outcome) {
   };
 }
 
+/**
+ * Run one bot's acceptance stub once, after naming what the run costs.
+ *
+ * The stub is the author's own statement of what a run of their bot should
+ * produce, and it is run only when an operator names it: this is the one path
+ * that reads the file, so no schedule, drain, chain or checker starts a stub
+ * run. Without --yes the cost line is the whole answer, so a run that could
+ * bill is never started by accident.
+ *
+ * @param {Object} rt - The loaded runtime
+ * @param {Object} parsed - The parsed verb, with the bot id in parsed.id
+ * @param {string} checkoutRoot - The checkout that holds bots/
+ * @param {string} skilledTree - The Skilled tree whose state the run writes
+ * @param {Object} resolveEnv - The environment identity and the state root resolve under
+ * @returns {Promise<number>} The exit code: 0 for a pass, 1 for a fail, 2 for a refusal
+ */
+async function acceptanceRunVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
+  const botId = parsed.id;
+  const botDir = path.join(checkoutRoot, 'bots', botId);
+  const [definition, acceptance, runCost] = await Promise.all([
+    runtimeModule('definition'),
+    runtimeModule('acceptance'),
+    runtimeModule('run-cost'),
+  ]);
+
+  const read = acceptance.readAcceptance(botDir);
+  if (!read.ok) {
+    process.stderr.write(`REFUSED: ${read.reason}${read.detail === undefined ? '' : `: ${read.detail}`}\n`);
+    return rt.runner.EXIT_CODES.usage;
+  }
+
+  // The cost line names the kind the bot will run on and who pays for it, taken from the same
+  // billing read the recorded cost uses, so the two can never disagree.
+  const known = definition.readDefinition(path.join(botDir, 'BOT.md'));
+  const kind = known.ok ? known.value.runtime.kind : null;
+  const basis = kind === null ? 'unknown' : runCost.billingBasis(kind, process.env);
+  process.stdout.write(`COST: ${botId} runs once on ${kind ?? 'a runtime that does not read'}; the run bills as ${basis}\n`);
+  if (parsed.options.yes !== true) {
+    process.stderr.write('REFUSED: acceptance-needs-yes\n');
+    return rt.runner.EXIT_CODES.usage;
+  }
+
+  const outcome = await rt.runner.runBot({
+    checkoutRoot,
+    skilledTree,
+    botId,
+    env: process.env,
+    resolveEnv,
+    actor: parsed.options.as === undefined ? undefined : parsed.options.as.trim(),
+    request: { kind: 'manual', ...(read.value.prompt === null ? {} : { prompt: read.value.prompt }) },
+    onApprovalOverDrift: (files) => process.stderr.write(`bots: ${botId} approved over drift: ${files.join(', ')} changed since the last approval\n`),
+  });
+  // A run that never dispatched says why before the verdict does, so a fail line is not the only
+  // trace of a refusal.
+  if (outcome.kind === 'refused' || outcome.kind === 'failed') process.stderr.write(`${describeOutcome(botId, outcome)}\n`);
+
+  const verdict = acceptance.judgeAcceptance(read.value, {
+    kind: outcome.kind,
+    answer: outcome.kind === 'completed' ? outcome.answer : null,
+  });
+  if (!verdict.ok) {
+    process.stdout.write(`ACCEPTANCE: FAIL ${botId}: ${verdict.cause}\n`);
+    return rt.runner.EXIT_CODES.runFailure;
+  }
+  process.stdout.write(`ACCEPTANCE: PASS ${botId}\n`);
+  return rt.runner.EXIT_CODES.completed;
+}
+
 async function main(argv) {
   usageArgv = jsonRequested(argv) ? argv : null;
   // The setup bar runs before the parser, so no form of it is measured against usage first.
@@ -5065,6 +5143,17 @@ async function main(argv) {
   if (parsed.verb === 'run' && parsed.options['schedule-index'] !== undefined && process.env[SCHEDULED_FIRE_ENV] !== '1') {
     return usageExit('--schedule-index is passed only by the installed schedule; run the bot without it');
   }
+  // An acceptance stub is a run an operator asks for by name. A scheduled fire, a drained request
+  // and a checker pass never reach it, so its two options belong to a hand-typed run alone.
+  if (parsed.verb === 'run' && parsed.options.yes === true && parsed.options.acceptance !== true) {
+    return usageExit('--yes confirms an acceptance run; pass it with --acceptance');
+  }
+  if (parsed.verb === 'run' && parsed.options.acceptance === true && parsed.options['schedule-index'] !== undefined) {
+    return usageExit('--acceptance runs only when an operator asks; a scheduled fire never runs a stub');
+  }
+  if (parsed.verb === 'run' && parsed.options.acceptance === true && parsed.options.json === true) {
+    return usageExit('--acceptance prints one verdict line and takes no --json');
+  }
   if (parsed.verb === 'answer' || parsed.verb === 'run' || parsed.verb === 'remember') {
     const actorProblem = checkActorOptions(parsed);
     if (actorProblem) return usageExit(actorProblem.message);
@@ -5122,6 +5211,7 @@ async function main(argv) {
   if (parsed.verb === 'chat') return chatVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv);
 
   if (parsed.verb === 'run') {
+    if (parsed.options.acceptance === true) return acceptanceRunVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv);
     const index = parsed.options['schedule-index'];
     const request = index === undefined ? undefined : { kind: 'scheduled', scheduleIndex: Number(index) };
     // launchd starts the job with a bare PATH, so a fire takes the executor path pinned at install.

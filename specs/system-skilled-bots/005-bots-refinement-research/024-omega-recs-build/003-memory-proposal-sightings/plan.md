@@ -56,7 +56,7 @@ Locked read-modify-write on one item file.
 ### Key Components
 - **`memoryProposalBlock`** (`runtime/lib/runner.ts:568-598`): already finds the open item. It now returns that item's id with `fact-proposed`.
 - **`recordProposalSighting`** (new, `runtime/lib/needs-you.ts`): takes `acquireItemLock` (`:763`), re-reads the item with `readNeedsYouItem` (`:380`), checks it is an open `memory-proposal` of the same bot and fact and does not already name this run, writes `sightings`, `lastSightingRunId` and `lastSightingSource` through `writeNeedsYouItem` (`:344`), and releases the lock with `releaseItemLock` (`:854`). It returns the new count or a skip reason: `item-busy`, `item-closed`, `already-counted` or the write's refusal.
-- **The runner's repeat branch** (`runtime/lib/runner.ts:2531-2536`): calls the helper with `runId` and `seed.source` and adds `itemId` with `sightings`, or the skip reason, to the event it already writes.
+- **The runner's repeat branch** (`runtime/lib/runner.ts:2531-2536`): calls the helper with `runId` and `seed.source` and adds the item id as `detail` with the new count as `count`, or the word that stopped it as `reason`, to the event it already writes. Those three are keys the shared sink already keeps, so the phase changes no file of another skill.
 - **`inboxVerb`** (`.skilled/bin/bots.cjs:3748-3810`): adds the three keys to a row whose item has them and prints one count line in text.
 
 ### Data Flow

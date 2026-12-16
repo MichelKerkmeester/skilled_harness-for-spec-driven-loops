@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.109.0
+version: 1.2.112.0
 ---
 
 # Skilled Bots User Guide
@@ -402,6 +402,8 @@ A kind that cannot honor the class is refused, and the line names the kinds that
 FAIL: posture-unhonorable: bots/digest/BOT.md: posture-unhonorable (cli-claude-code cannot honor sandbox workspace-write; kinds that can: cli-codex, cli-cursor, cli-deepseek-harness)
 ```
 
+`"seatbelt": "required"` in `bots/config.json` admits that `workspace-write` posture on macOS for the four gate-only kinds, which are cli-claude-code, cli-opencode, cli-devin and cli-pi. The dispatch seam then puts the child under `/usr/bin/sandbox-exec` with a profile that allows writes only under the run's own folders and its git folders. The key reads `off` when it is absent or written as `off`, and then no verdict and no command line changes. Off macOS, or on a host with no `sandbox-exec`, `required` refuses that posture `seatbelt-unavailable` with no child started, rather than running it unconfined. [INSTALL-GUIDE.md](./INSTALL-GUIDE.md) section 5.1 has the probe a kind needs before you set it.
+
 `apps` names the connector servers the run may reach, by `manual_call_templates[].name` from the checkout's `.utcp_config.json`. Omit it and a worktree run reaches no server. A name the config does not hold is refused, never dropped:
 
 ```text
@@ -646,6 +648,8 @@ A word that starts with `-` is read as an option, so a bare `--` ends the option
 `bots run <id>` runs one bot now. A `shared` bot runs in your checkout. A `worktree` bot runs in a worktree of its own. A hand-typed run also approves the bot's current `BOT.md` and `bots/config.json` for its unattended runs.
 
 Add `--as <name>` to record who started the run. The name lands in the run record's `actor`, and `bots activity` prints it as `actor <name>`. Without the flag the run records your OS user. A name is letters, digits, dot, dash and underscore, at most 64 characters, starting with a letter or digit. A name outside that grammar is refused `bots: --as takes a name`, and outside a tty a name that is not your OS user is refused `bots: --as needs a tty`.
+
+`bots run <id> --acceptance` runs one check an author can leave beside the bot. `bots/<id>/acceptance.json` states what one run should produce: an `expect` holding the `outcome` the run must end on, one of `completed`, `awaiting-decision` or `refused`, an optional `answerContains` list of the strings the answer must hold, which only a `completed` run can be held to, so `answerContains` on `awaiting-decision` or `refused` is refused `acceptance-invalid` with the cause `expect.answerContains needs expect.outcome completed` and a parked run is pinned by its `outcome` alone, and an optional `prompt` of at most 4,096 bytes that the run carries after its body. A bot with no stub is refused `REFUSED: acceptance-missing`, and a stub that does not read is refused `REFUSED: acceptance-invalid: <cause>`, both with exit 2 and no child started. A run can bill, so the check names the cost first, as one `COST:` line holding the bot's executor kind and one of the three bases a run bills as: `subscription`, `metered` or `unknown`. Without `--yes` it stops there with `REFUSED: acceptance-needs-yes` and exit 2, and nothing is dispatched. With `--yes` it runs the bot once and prints `ACCEPTANCE: PASS <id>` and exits 0, or `ACCEPTANCE: FAIL <id>: <cause>` naming what it expected and what it saw, and exits 1. Only this command runs a stub: a schedule, the drain, a chain, the terminal screen and the checker never do, and the create mode may write the file and never runs it. `--acceptance` takes no `--json` and no `--schedule-index`.
 
 A run ends with one of seven exit codes, and an eighth marks a crash:
 
@@ -2357,6 +2361,8 @@ bots: item <item-id> answered; memory-proposal review recorded
 ```
 
 A `[REMEMBER] <type> <fact>` line is a proposal and nothing more, and a line with no type word records `remember-type-invalid` and raises no item. Only a completed run may propose a fact, so a parked or failed run raises no item. The runtime reads the first one in the reply, raises one item per message and writes no fact until you answer `confirm`. The inbox above holds the first of two, because each of the two messages printed the line. The kind and rung columns are read from the question the item asks, `Remember this fact for <bot-id>: <fact>`, so yours may read `other` and `bot`. `bots remember` is the other path: it writes at once under your name and prints the entry count and the byte count against the file's bounds of 60 entries and 3,600 bytes.
+
+A later run that proposes a fact an open proposal already holds is a sighting, never a second item. The open item keeps its question, its options and its expiry, and only its count moves: `bots inbox` prints `proposed <n> times, last by run <run-id> from <source>` under the question, and `--json` adds `sightings`, `lastSightingRunId` and `lastSightingSource` to that one row. A proposal nobody has repeated carries none of the three, and an absent count reads as one. The count writes no fact, so however many runs keep asking, memory stays as it was until you answer `confirm`.
 
 `bots remember --list` prints the file, its counts and one tab-separated row per entry: the entry id, its type, the date, who wrote it, the source and the text. `--type` takes `user`, `general`, `feedback` or `reference`, and `--forget <entry-id>` removes one. Leave `--bot` off to write the shared file every bot reads.
 

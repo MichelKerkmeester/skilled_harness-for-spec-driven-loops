@@ -31,6 +31,7 @@ import {
 } from '../lib/request-queue.js';
 import * as runRecordModule from '../lib/run-record.js';
 import { FAILED_RUN_REASONS } from '../lib/runner.js';
+import * as seatbeltModule from '../lib/seatbelt.js';
 import { REQUEST_FOLDERS } from '../lib/state-root.js';
 import { drain } from './queue-support.js';
 import { botWorld, FIXTURE_BOTS, writeBot } from './runner-support.js';
@@ -463,12 +464,19 @@ describe('routeOutcome', () => {
     { reason: 'cost-capped', route: 'quarantine' },
     // A gateway that did not answer is the host's to bring back, so the request waits with no attempt counted.
     { reason: 'gateway-unavailable', route: 'defer' },
+    // A nested seatbelt or a host that cannot apply one fails the same way on every attempt.
+    { reason: 'seatbelt-nested', route: 'quarantine' },
+    { reason: 'seatbelt-unavailable', route: 'quarantine' },
   ];
 
   it.each(FAILED_ROUTES)('routes a failed run on $reason (retryTimeout $retryTimeout) to $route', ({ reason, retryTimeout, route }) => {
     const routed = routeOutcome(failed(reason), retryTimeout === undefined ? undefined : { retryTimeout });
     expect(routed.kind).toBe(route);
     if (routed.kind === 'quarantine') expect(routed.reason).toBe(reason);
+  });
+
+  it('quarantines a seatbelt-nested outcome at once, because the same host refuses it the same way again', () => {
+    expect(routeOutcome(failed('seatbelt-nested'))).toEqual({ kind: 'quarantine', reason: 'seatbelt-nested', detail: null });
   });
 
   it('reads the timeout opt-in from the bot that ran, so only an opted-in bot is run again', async () => {
@@ -509,7 +517,7 @@ describe('routeOutcome', () => {
   it('lists every reason dispatch, the runner and the audited executor runner can name', () => {
     // A reason left off the list would fall through to the default retry unseen, so a new one fails here first.
     const lib = resolve(import.meta.dirname, '..', 'lib');
-    const constants: Record<string, unknown> = { ...dispatchModule, ...runRecordModule };
+    const constants: Record<string, unknown> = { ...dispatchModule, ...runRecordModule, ...seatbeltModule };
     const named = new Set<string>();
     for (const file of ['dispatch.ts', 'runner.ts']) {
       const text = readFileSync(join(lib, file), 'utf8');

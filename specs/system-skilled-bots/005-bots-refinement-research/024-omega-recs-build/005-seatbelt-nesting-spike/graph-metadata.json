@@ -19,6 +19,8 @@
       "seatbelt nesting spike tasks",
       "seatbelt nesting spike acceptance criteria",
       "seatbelt nesting spike goal",
+      "seatbelt nesting decision",
+      "ADR-001 seatbelt confinement",
       "seatbelt nesting spike implementation summary"
     ],
     "key_topics": [
@@ -35,15 +37,29 @@
       "plan",
       "tasks"
     ],
-    "importance_tier": "normal",
-    "status": "draft",
+    "importance_tier": "important",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
-      "implementation-summary.md"
+      "decision-record.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/runtime/lib/seatbelt.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/seatbelt.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/posture.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/repo-config.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/dispatch.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/run-record.vitest.ts",
+      ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md",
+      ".skilled/skills/system-skilled-bots/USER-GUIDE.md"
     ],
     "entities": [
       {
@@ -77,9 +93,93 @@
         "source": "derived"
       },
       {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
         "name": "implementation-summary.md",
         "kind": "doc",
         "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "seatbelt.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/seatbelt.ts",
+        "source": "derived"
+      },
+      {
+        "name": "seatbelt.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/seatbelt.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "repo-config.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts",
+        "source": "derived"
+      },
+      {
+        "name": "posture.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts",
+        "source": "derived"
+      },
+      {
+        "name": "dispatch.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts",
+        "source": "derived"
+      },
+      {
+        "name": "runner.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
+        "source": "derived"
+      },
+      {
+        "name": "run-record.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts",
+        "source": "derived"
+      },
+      {
+        "name": "posture.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/posture.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "repo-config.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/repo-config.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "dispatch.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/dispatch.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "run-record.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/run-record.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "INSTALL-GUIDE.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md",
+        "source": "derived"
+      },
+      {
+        "name": "USER-GUIDE.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
         "source": "derived"
       },
       {
@@ -105,95 +205,11 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Problem Statement Bots",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview The",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Pattern Argv",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Data Flow",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Spike",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Decision Record",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "Bots admits a gate-only executor kind for a read-only posture alone, because its sandbox is an approval or tool gate and no OS boundary stops a write once a call is approved [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/posture.ts:9-10] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/posture.ts:75-80]",
     "created_at": "2026-12-13T08:27:24Z",
-    "last_save_at": "2026-12-13T08:48:12.212Z",
+    "last_save_at": "2026-12-16T04:57:34.230Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -202,15 +218,17 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:4c9fa658a7f220ecf21e652dcc5c4261a223c26dce31478ddca3159703a1629e",
+    "source_fingerprint": "sha256:3c762463257fd905ed0f987d802012c62fe0e77d44b0fdff5a58489f1de00f9d",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "7ce1888243f50780d4067623a61f9cc76cb0bdc64582ada505c84f11e1f97629",
+      "spec.md": "7a1088cf8ba8f886fa954f4db51fae48c982eadaa870a5939723462582c81b07",
       "plan.md": "a06c2814fea141fb25794ba64191df441d4df043deb18be555a8412a8314a049",
-      "tasks.md": "9c2a9833dd2233a217a4a14a313c693be51e915a9b713fbbf07b16149cddc8a2",
-      "implementation-summary.md": "c2b4c57b5856f6d8e3314d5a6d05a75bc25882362e0a5c742feb2e83aae9d98c"
+      "tasks.md": "eeaf729581518a19cede31a78ab8a0bfe0154fc8ecdbae6f6e271fcc59254b62",
+      "decision-record.md": "ac347669f8e02e2ca29ba0b028b7ef53b7affaaebf03d098cca934ae394e7a52",
+      "implementation-summary.md": "9e347912c0b21d013431b6a29513b2a59a8b4443cf8e969b5f5cfc5f1bd69be5"
     },
     "last_active_at": null
   }

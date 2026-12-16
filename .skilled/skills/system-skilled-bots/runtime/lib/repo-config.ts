@@ -29,6 +29,16 @@ export type Isolation = 'worktree' | 'shared';
 /** The isolation values a repository config may declare. */
 export const ISOLATION_VALUES: readonly Isolation[] = ['worktree', 'shared'];
 
+/**
+ * How a repository asks for the macOS seatbelt wrapper around a run that may
+ * write: absent or `off` leaves every run as it was, and `required` confines a
+ * gate-only kind's write run or refuses it where no seatbelt exists.
+ */
+export type SeatbeltMode = 'off' | 'required';
+
+/** The values the `seatbelt` key may hold. */
+export const SEATBELT_MODES: readonly SeatbeltMode[] = ['off', 'required'];
+
 /** Bounds that keep user-level state from growing without limit. */
 export interface RetentionConfig {
   indexRowsPerIdentity: number;
@@ -90,6 +100,8 @@ export interface RepoConfig {
   drainLanes?: number;
   /** The GitHub App a run may mint a push token from. Absent means no run gets one. */
   github?: GithubConfig;
+  /** The seatbelt wrapper's mode. Absent means `off`, so every run behaves as it did before the key. */
+  seatbelt?: SeatbeltMode;
 }
 
 /** The shape of sk-code's repository-identity.cjs, imported and never copied. */
@@ -150,6 +162,7 @@ const TOP_LEVEL_KEYS = new Set([
   'skilledTree',
   'drainLanes',
   'github',
+  'seatbelt',
 ]);
 
 /** The most bots one drain pass may run side by side. */
@@ -346,6 +359,14 @@ export function parseRepoConfig(raw: unknown): Result<RepoConfig> {
     const block = readGithubBlock(raw.github);
     if (!block.ok) return block;
     config.github = block.value;
+  }
+
+  if ('seatbelt' in raw) {
+    const mode = raw.seatbelt;
+    if (!SEATBELT_MODES.includes(mode as SeatbeltMode)) {
+      return invalid('seatbelt', `expected one of ${SEATBELT_MODES.join(', ')}`);
+    }
+    config.seatbelt = mode as SeatbeltMode;
   }
 
   if ('skilledTree' in raw) {
