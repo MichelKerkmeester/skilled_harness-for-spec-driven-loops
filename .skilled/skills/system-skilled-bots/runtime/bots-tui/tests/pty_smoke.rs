@@ -393,6 +393,115 @@ fn screen_at(bytes: &[u8], cols: usize, rows: usize) -> Vec<String> {
         .collect()
 }
 
+/// The characters the bytes draw in reverse video, one row after another, so a mono frame's
+/// reversed selection or active tab can be read by name.
+fn reversed_text(bytes: &[u8], cols: usize, rows: usize) -> String {
+    let text = String::from_utf8_lossy(bytes);
+    let mut grid = vec![vec![' '; cols]; rows];
+    let mut row = 0usize;
+    let mut col = 0usize;
+    let mut reversed = false;
+    let mut chars = text.chars().peekable();
+    while let Some(ch) = chars.next() {
+        match ch {
+            '\x1b' => match chars.next() {
+                Some('[') => {
+                    let mut params = String::new();
+                    let mut last = None;
+                    for next in chars.by_ref() {
+                        if ('@'..='~').contains(&next) {
+                            last = Some(next);
+                            break;
+                        }
+                        params.push(next);
+                    }
+                    match last {
+                        Some('H') | Some('f') => {
+                            let mut parts = params.split(';');
+                            row = number(parts.next()).saturating_sub(1);
+                            col = number(parts.next()).saturating_sub(1);
+                        }
+                        Some('J') if params == "2" => {
+                            grid = vec![vec![' '; cols]; rows];
+                        }
+                        Some('m') => {
+                            for part in params.split(';') {
+                                match part {
+                                    "0" | "" => reversed = false,
+                                    "7" => reversed = true,
+                                    "27" => reversed = false,
+                                    _ => {}
+                                }
+                            }
+                        }
+                        _ => {}
+                    }
+                }
+                Some(']') => {
+                    while let Some(next) = chars.next() {
+                        if next == '\x07' {
+                            break;
+                        }
+                        if next == '\x1b' && chars.peek() == Some(&'\\') {
+                            chars.next();
+                            break;
+                        }
+                    }
+                }
+                Some(_) | None => {}
+            },
+            '\r' => col = 0,
+            '\n' => row = row.saturating_add(1),
+            ch if (ch as u32) < 0x20 => {}
+            ch => {
+                if row < rows && col < cols {
+                    grid[row][col] = if reversed { ch } else { ' ' };
+                }
+                col = col.saturating_add(1);
+            }
+        }
+    }
+    grid.into_iter()
+        .map(|line| line.into_iter().collect::<String>())
+        .collect::<Vec<String>>()
+        .join("\n")
+}
+
+/// The bot a frame shows, read from the reversed name of its active tab or panel row.
+fn active_bot(bytes: &[u8], cols: usize, rows: usize) -> Option<&'static str> {
+    let reversed = reversed_text(bytes, cols, rows);
+    ["archive", "digest", "hello", "nightly-report"]
+        .into_iter()
+        .find(|name| reversed.contains(name))
+}
+
+/// Waits until the reversed frame names a bot matching `ready`.
+fn wait_phone_bot(
+    output: &Arc<Mutex<Vec<u8>>>,
+    what: &str,
+    limit: Duration,
+    ready: impl Fn(Option<&'static str>) -> bool,
+) -> Vec<String> {
+    let started = Instant::now();
+    loop {
+        let bytes = output
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+            .clone();
+        let name = active_bot(&bytes, PHONE_COLS, PHONE_ROWS);
+        if ready(name) {
+            return screen_at(&bytes, PHONE_COLS, PHONE_ROWS);
+        }
+        assert!(
+            started.elapsed() < limit,
+            "the screen never drew {what} within {limit:?}. Last screen:\n{}\nREVERSED:\n{}",
+            screen_at(&bytes, PHONE_COLS, PHONE_ROWS).join("\n"),
+            reversed_text(&bytes, PHONE_COLS, PHONE_ROWS)
+        );
+        std::thread::sleep(POLL);
+    }
+}
+
 /// Waits until some row of the drawn screen holds `text`, and returns the screen it found.
 ///
 /// The panic prints every row of the last screen, so a timeout names what was on the screen
@@ -412,9 +521,9 @@ fn wait_inbox_count(output: &Arc<Mutex<Vec<u8>>>, limit: Duration) -> Vec<String
         0,
         COLS,
         ROWS,
-        "the strip's count of what waits",
+        "the bots panel's waiting count",
         limit,
-        |rows| row_holds(rows, TOP_ROW, "need you"),
+        |rows| rows.iter().any(|row| row.contains("Needs you")),
     )
 }
 
@@ -491,7 +600,7 @@ fn show_hello(output: &Arc<Mutex<Vec<u8>>>, keys: &mut File, cols: usize, rows: 
         rows,
         "hello's page with the card left",
         limit,
-        |drawn| shows("Enter type")(drawn) && shows("\u{2500}\u{2500} hello \u{2500}")(drawn),
+        |drawn| shows("Enter type")(drawn) && shows("? hello \u{d7}")(drawn),
     );
 }
 
@@ -974,7 +1083,7 @@ fn piped_screen_steps(dir: &Path, stdout_on_pipe: bool, steps: &[(&[u8], &str)])
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner())
             .clone();
-        if find(&so_far, b"Bots").is_some() {
+        if find(&so_far, b"Needs you").is_some() {
             break;
         }
         assert!(
@@ -1127,7 +1236,7 @@ fn suspend_the_job_and_continue_it(dir: &Path, line: &str, answer: bool) {
     // The status row's notice comes from the inbox read, so waiting for it on Activity proves the
     // first frame landed.
     leave_chat_start(&session.output, &mut session.keys, COLS, ROWS);
-    wait_screen(&session.output, "need you", Duration::from_secs(15));
+    wait_screen(&session.output, "Needs you 2", Duration::from_secs(15));
 
     let pressed = written(&session.output);
     press(&mut session.keys, &[0x1a]);
@@ -1150,7 +1259,7 @@ fn suspend_the_job_and_continue_it(dir: &Path, line: &str, answer: bool) {
     let redrawn = wait_frame_after(
         &session.output,
         continued,
-        "need you",
+        "Needs you 2",
         Duration::from_secs(10),
     );
     assert!(
@@ -1249,7 +1358,7 @@ fn answers_one_item_in_a_pseudo_terminal() {
     let mut keys = unsafe { File::from_raw_fd(master) };
 
     leave_chat_start(&output, &mut keys, COLS, ROWS);
-    wait_screen(&output, "need you", Duration::from_secs(15));
+    wait_screen(&output, "Needs you 2", Duration::from_secs(15));
     // Alt+N, sent as Esc then the letter, puts the waiting question in front of the reader as the
     // card, and y approves it once.
     press(&mut keys, b"\x1bn");
@@ -1294,6 +1403,174 @@ fn answers_one_item_in_a_pseudo_terminal() {
     drop(keys);
 }
 
+/// Proves the encoded terminal keys and a mouse click drive the tab strip on a real terminal:
+/// Ctrl+Left and Ctrl+Right switch and wrap, Ctrl+W deletes a word while typing and closes the
+/// active tab outside typing, and a click on a close mark closes the tab it belongs to.
+#[test]
+fn tabs_terminal_keys_and_close_click_reach_the_page() {
+    let dir = case_dir("tabs");
+    // Mono draws the active tab in reverse video, which the byte reader sees without colours.
+    let mut session = start_screen_with(&dir, COLS, ROWS, &["--mono"]);
+    let output = Arc::clone(&session.output);
+    let limit = Duration::from_secs(15);
+    let show = |text: &'static str| move |rows: &[String]| holds(rows, text);
+    let active = |what: &str, ready: &dyn Fn(Option<&'static str>) -> bool| {
+        let started = Instant::now();
+        loop {
+            let bytes = output
+                .lock()
+                .unwrap_or_else(|poisoned| poisoned.into_inner())
+                .clone();
+            if ready(active_bot(&bytes, COLS, ROWS)) {
+                return;
+            }
+            assert!(
+                started.elapsed() < limit,
+                "the screen never showed {what}. Last reversed cells:\n{}",
+                reversed_text(&bytes, COLS, ROWS)
+            );
+            std::thread::sleep(POLL);
+        }
+    };
+
+    wait_screen_from(
+        &output,
+        0,
+        COLS,
+        ROWS,
+        "the tab strip with archive open",
+        limit,
+        |rows| show("archive \u{d7}")(rows) && show("Needs you 2")(rows),
+    );
+    active("archive as the open tab", &|bot| bot == Some("archive"));
+
+    // The panel holds the keys after Tab. Down picks the next bot and Enter opens it as a tab
+    // and hands the page the keys.
+    press(&mut session.keys, b"\t");
+    wait_screen_from(
+        &output,
+        0,
+        COLS,
+        ROWS,
+        "the panel holding the keys",
+        limit,
+        |rows| row_holds(rows, ROWS - 1, "Enter open"),
+    );
+    press(&mut session.keys, b"\x1b[B");
+    press(&mut session.keys, b"\r");
+    wait_screen_from(
+        &output,
+        0,
+        COLS,
+        ROWS,
+        "a second tab opened beside archive",
+        limit,
+        |rows| show("archive \u{d7}")(rows) && show("\u{d7}")(rows) && show("hello \u{d7}")(rows),
+    );
+    active("the opened second tab", &|bot| bot == Some("hello"));
+
+    // Ctrl+Left steps back to archive, Ctrl+Right steps forward to hello and one more wraps to
+    // archive.
+    press(&mut session.keys, b"\x1b[1;5D");
+    active("archive shown after Ctrl+Left", &|bot| {
+        bot == Some("archive")
+    });
+    press(&mut session.keys, b"\x1b[1;5C");
+    active("hello shown after Ctrl+Right", &|bot| bot == Some("hello"));
+    press(&mut session.keys, b"\x1b[1;5C");
+    active("archive shown again after Ctrl+Right wraps", &|bot| {
+        bot == Some("archive")
+    });
+
+    // While the message box is typing Ctrl+W deletes the word before the caret and closes no tab.
+    press(&mut session.keys, b"\r");
+    wait_screen_from(
+        &output,
+        0,
+        COLS,
+        ROWS,
+        "the message box taking a line",
+        limit,
+        |rows| row_holds(rows, ROWS - 1, "Enter send"),
+    );
+    press(&mut session.keys, b"foo bar");
+    wait_screen_from(&output, 0, COLS, ROWS, "the typed draft", limit, |rows| {
+        rows.iter()
+            .any(|row| row.contains('\u{276f}') && row.contains("foo bar"))
+    });
+    press(&mut session.keys, b"\x17");
+    wait_screen_from(
+        &output,
+        0,
+        COLS,
+        ROWS,
+        "the last word deleted and both tabs kept",
+        limit,
+        |rows| {
+            rows.iter().any(|row| {
+                row.contains('\u{276f}') && row.contains("foo") && !row.contains("foo bar")
+            }) && show("archive \u{d7}")(rows)
+                && show("hello \u{d7}")(rows)
+        },
+    );
+    active("archive still the active tab", &|bot| {
+        bot == Some("archive")
+    });
+    press(&mut session.keys, b"\x1b");
+    wait_screen_from(
+        &output,
+        0,
+        COLS,
+        ROWS,
+        "the page holding the keys again",
+        limit,
+        |rows| row_holds(rows, ROWS - 1, "Enter type"),
+    );
+
+    // Outside typing Ctrl+W closes the active tab, and its right neighbour takes focus.
+    press(&mut session.keys, b"\x17");
+    wait_screen_from(
+        &output,
+        0,
+        COLS,
+        ROWS,
+        "archive closed and its right neighbour left",
+        limit,
+        |rows| !show("archive \u{d7}")(rows) && show("hello \u{d7}")(rows),
+    );
+    active("hello shown after archive closed", &|bot| {
+        bot == Some("hello")
+    });
+
+    // A click on hello's close mark closes the last tab and leaves the choose-a-bot page.
+    let bytes = output
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+        .clone();
+    let rows = screen(&bytes);
+    let y = rows
+        .iter()
+        .position(|row| row.contains("hello \u{d7}"))
+        .unwrap_or_else(|| panic!("no tab strip names hello: {rows:#?}"));
+    let at = rows[y]
+        .find("hello \u{d7}")
+        .expect("the row holds hello's close mark");
+    let close = rows[y][..at].chars().count() + "hello ".chars().count() + 1;
+    let click = format!("\x1b[<0;{};{}M\x1b[<0;{};{}m", close, y + 1, close, y + 1);
+    press(&mut session.keys, click.as_bytes());
+    wait_screen_from(
+        &output,
+        0,
+        COLS,
+        ROWS,
+        "the choose-a-bot page after the last tab closed by click",
+        limit,
+        |rows| show("No bot chosen")(rows) && !show("hello \u{d7}")(rows),
+    );
+
+    drop(quit_and_read(session));
+}
+
 /// Proves the screen saves the terminal title, names itself before the first read, names the
 /// waiting count in it and restores it.
 #[test]
@@ -1309,7 +1586,7 @@ fn ui_16_the_title_names_the_waiting_count_and_exit_restores_it() {
     );
     // The status row's notice counts the same rows the title does, so waiting for it proves the
     // inbox read landed and the title was written before the quit.
-    wait_screen(&session.output, "need you", Duration::from_secs(15));
+    wait_screen(&session.output, "Needs you 2", Duration::from_secs(15));
     // The first press draws the exit hint, and the second one leaves.
     press(&mut session.keys, b"\x04");
     press(&mut session.keys, b"\x04");
@@ -1381,7 +1658,7 @@ fn tx_01_the_binary_posts_osc9_on_a_listed_terminal_when_a_refresh_raises_the_co
     // landed with one item held back. The Activity title also says `need you`, but it counts
     // activity rows rather than the held inbox read and carries no mark in front of its count.
     let held = open - 1;
-    let notice_text = format!("? {held} need you");
+    let notice_text = format!("Needs you {held}");
     wait_screen(&session.output, &notice_text, Duration::from_secs(15));
     let offset = written(&session.output);
     std::fs::write(dir.join(SHOWN_MARKER), b"").expect("the marker is written");
@@ -1498,7 +1775,7 @@ fn ui_32_an_orphaned_screen_keeps_running_after_ctrl_z() {
 
     // The status row's notice comes from the inbox read, so waiting for it proves the first
     // frame landed.
-    wait_screen(&session.output, "need you", Duration::from_secs(15));
+    wait_screen(&session.output, "Needs you 2", Duration::from_secs(15));
     press(&mut session.keys, &[0x1a]);
     // The status row carries the screen's own word that it found no shell to stop to, so waiting
     // for it proves the press was handled before the process is inspected.
@@ -1546,7 +1823,7 @@ fn ui_19_ctrl_j_reaches_the_screen_as_its_own_key() {
 
     // The status row's notice comes from the inbox read, so waiting for it proves the first
     // frame landed and the status read named the bots the Chat tab picks from.
-    wait_screen(&session.output, "need you", Duration::from_secs(15));
+    wait_screen(&session.output, "Needs you 2", Duration::from_secs(15));
     // The screen chose the first bot, archive, at start-up, so hello, the bot whose transcript the
     // fixture prints, is shown through its waiting question.
     show_hello(&session.output, &mut session.keys, COLS, ROWS);
@@ -1930,7 +2207,10 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
         PHONE_ROWS,
         "the first frame at the phone's size",
         PHONE_LIMIT,
-        |rows| row_holds(rows, BAR_ROW, "Enter type") && row_holds(rows, TOP_ROW, "need you"),
+        |rows| {
+            row_holds(rows, BAR_ROW, "Enter type")
+                && rows.iter().any(|row| row.contains("Needs you"))
+        },
     );
     press(&mut session.keys, b"\t");
     wait_screen_from(
@@ -1947,66 +2227,56 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
     // bot the page's title names is what proves a press reached the panel. Up and then Down land
     // back on the bot the walk left, and Down walks on until hello, the one bot whose conversation
     // the fixture prints, is the bot shown.
-    let shown_bot = |rows: &[String]| -> Option<&'static str> {
-        ["archive", "digest", "hello", "nightly-report"]
-            .into_iter()
-            .find(|name| {
-                rows.iter()
-                    .any(|row| row.starts_with(&format!("   {name}  ")))
-            })
-    };
-    let start = wait_screen_from(
-        &output,
-        0,
+    let first = wait_phone_bot(&output, "the panel with a bot shown", PHONE_LIMIT, |bot| {
+        bot.is_some()
+    })
+    .len();
+    let _ = first;
+    let first = active_bot(
+        &output
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner()),
         PHONE_COLS,
         PHONE_ROWS,
-        "the panel with a bot shown",
-        PHONE_LIMIT,
-        |rows| shown_bot(rows).is_some(),
     );
-    let first = shown_bot(&start);
     press(&mut session.keys, b"\x1b[A");
-    wait_screen_from(
-        &output,
-        0,
-        PHONE_COLS,
-        PHONE_ROWS,
-        "another bot shown after Up",
-        PHONE_LIMIT,
-        |rows| shown_bot(rows).is_some() && shown_bot(rows) != first,
-    );
+    wait_phone_bot(&output, "another bot shown after Up", PHONE_LIMIT, |bot| {
+        bot.is_some() && bot != first
+    });
     press(&mut session.keys, b"\x1b[B");
-    wait_screen_from(
+    wait_phone_bot(
         &output,
-        0,
-        PHONE_COLS,
-        PHONE_ROWS,
         "the first bot shown again after Down",
         PHONE_LIMIT,
-        |rows| shown_bot(rows) == first,
+        |bot| bot == first,
     );
     let mut now = first;
     for _ in 0..4 {
         if now == Some("hello") {
             break;
         }
+        let before = now;
         press(&mut session.keys, b"\x1b[B");
-        let after = wait_screen_from(
+        let frame = wait_phone_bot(
             &output,
-            0,
-            PHONE_COLS,
-            PHONE_ROWS,
             "the next bot shown after Down",
             PHONE_LIMIT,
-            |rows| shown_bot(rows).is_some() && shown_bot(rows) != now,
+            |bot| bot.is_some() && bot != before,
         );
-        now = shown_bot(&after);
+        let _ = frame;
+        now = active_bot(
+            &output
+                .lock()
+                .unwrap_or_else(|poisoned| poisoned.into_inner()),
+            PHONE_COLS,
+            PHONE_ROWS,
+        );
     }
     assert_eq!(now, Some("hello"), "the panel walk never showed hello");
     let shown = |name: &'static str| {
         move |rows: &[String]| {
             rows.iter()
-                .any(|row| row.starts_with(&format!("   {name}  ")))
+                .any(|row| row.contains(&format!(" {name} \u{d7}")))
         }
     };
 
@@ -2237,7 +2507,7 @@ fn tx_11_shift_enter_adds_a_line_feed_and_exit_pops_the_flags() {
 
     // The same path to the draft as the Ctrl+J case: hello's page through its waiting question,
     // and Enter starts typing.
-    wait_screen(&session.output, "need you", Duration::from_secs(15));
+    wait_screen(&session.output, "Needs you 2", Duration::from_secs(15));
     show_hello(&session.output, &mut session.keys, COLS, ROWS);
     wait_screen(&session.output, "Enter to type", Duration::from_secs(10));
     press(&mut session.keys, b"\r");
@@ -2336,7 +2606,7 @@ fn stdin_path(pid: u32) -> String {
 
 /// Moves the screen to the Chat composer on the `hello` bot and waits for it.
 fn open_hello_composer(session: &mut Screen) {
-    wait_screen(&session.output, "need you", Duration::from_secs(15));
+    wait_screen(&session.output, "Needs you 2", Duration::from_secs(15));
     show_hello(&session.output, &mut session.keys, COLS, ROWS);
     wait_screen(&session.output, "Enter to type", Duration::from_secs(10));
     press(&mut session.keys, b"\r");
@@ -2384,7 +2654,7 @@ impl Drop for CaseDir {
 fn interposer_puts_a_pseudo_terminal_on_stdin() {
     let dir = case_dir("interposer-stdin");
     let session = start_screen_env(&dir, COLS, ROWS, &[], &pinned_envs(), write_shim);
-    wait_screen(&session.output, "need you", Duration::from_secs(15));
+    wait_screen(&session.output, "Needs you 2", Duration::from_secs(15));
     let pid = session.running.child.id();
     let real = controlling_tty(pid);
     let stdin = stdin_path(pid);
@@ -2399,7 +2669,7 @@ fn interposer_puts_a_pseudo_terminal_on_stdin() {
     drop(quit_and_read(session));
 
     let plain = start_screen_env(&dir, COLS, ROWS, &[], &[], write_shim);
-    wait_screen(&plain.output, "need you", Duration::from_secs(15));
+    wait_screen(&plain.output, "Needs you 2", Duration::from_secs(15));
     let pid = plain.running.child.id();
     let stdin = stdin_path(pid);
     assert!(
@@ -2589,7 +2859,7 @@ fn interposer_hands_the_real_terminal_to_the_editor() {
 fn interposer_passes_a_resize_at_the_new_size() {
     let dir = case_dir("interposer-resize");
     let session = start_screen_env(&dir, COLS, ROWS, &[], &pinned_envs(), write_shim);
-    let rows = wait_screen(&session.output, "need you", Duration::from_secs(15));
+    let rows = wait_screen(&session.output, "Needs you 2", Duration::from_secs(15));
     let bar = rows[ROWS - 1].trim().to_string();
     assert!(!bar.is_empty(), "the 80 by 24 frame drew no status bar");
     let word = bar
@@ -2622,7 +2892,7 @@ fn tx_10_a_pasted_run_with_a_return_lands_in_the_draft_and_sends_nothing() {
     let mut session = start_screen(&dir);
 
     // The same path to the Chat draft as the Shift+Enter case.
-    wait_screen(&session.output, "need you", Duration::from_secs(15));
+    wait_screen(&session.output, "Needs you 2", Duration::from_secs(15));
     show_hello(&session.output, &mut session.keys, COLS, ROWS);
     wait_screen(&session.output, "Enter to type", Duration::from_secs(10));
     press(&mut session.keys, b"\r");
@@ -2704,7 +2974,7 @@ fn tx_26_mouse_capture_by_default_off_under_no_mouse_and_the_wheel_moves_a_row()
     // The menu names the picked row's place on its title line, `<n> of <count>`, which this byte
     // reader sees in any look, so the case reads that number rather than the row's band.
     let mut session = start_screen_with(&dir, COLS, ROWS, &[]);
-    wait_screen(&session.output, "need you", Duration::from_secs(15));
+    wait_screen(&session.output, "Needs you 2", Duration::from_secs(15));
     let position = |rows: &[String]| -> Option<usize> {
         let title = rows.iter().find(|row| row.contains("Commands"))?;
         let before = title.split(" of ").next()?;
@@ -2758,7 +3028,7 @@ fn tx_26_mouse_capture_by_default_off_under_no_mouse_and_the_wheel_moves_a_row()
     let plain_dir = dir.join("plain");
     std::fs::create_dir_all(&plain_dir).expect("the second temp folder is created");
     let plain = start_screen_with(&plain_dir, COLS, ROWS, &["--no-mouse"]);
-    wait_screen(&plain.output, "need you", Duration::from_secs(15));
+    wait_screen(&plain.output, "Needs you 2", Duration::from_secs(15));
     let bytes = quit_and_read(plain);
     assert_eq!(
         count(&bytes, b"\x1b[?1000h"),
@@ -2777,7 +3047,7 @@ Three merges: the lint fix, the changelog and the CI cache bump.\n";
 /// message box the screen opens on, show hello's page through its waiting question and leave the
 /// card, then open the menu, type the command and run it.
 const PRINT_STEPS: &[(&[u8], &str)] = &[
-    (b"", "need you"),
+    (b"", "Needs you 2"),
     (b"\x1b", "Enter to type"),
     (b"\x1bn", "Ship the release?"),
     (b"\x1b", "Enter type"),
@@ -2867,7 +3137,7 @@ fn tx_06_a_line_queued_during_a_held_send_goes_out_after_it() {
     let starts = dir.join("starts.log");
 
     let mut session = start_screen_env(&dir, COLS, ROWS, &[], &[], write_holding_shim);
-    wait_screen(&session.output, "need you", Duration::from_secs(15));
+    wait_screen(&session.output, "Needs you 2", Duration::from_secs(15));
     show_hello(&session.output, &mut session.keys, COLS, ROWS);
     wait_screen(&session.output, "Enter to type", Duration::from_secs(10));
     press(&mut session.keys, b"\r");
@@ -3004,7 +3274,7 @@ fn tx_15_ctrl_g_edits_the_draft_in_editor_and_leaves_no_file() {
     }
     assert!(!stale.exists(), "the start left the dead screen's draft");
 
-    wait_screen(&session.output, "need you", Duration::from_secs(15));
+    wait_screen(&session.output, "Needs you 2", Duration::from_secs(15));
     show_hello(&session.output, &mut session.keys, COLS, ROWS);
     wait_screen(&session.output, "Enter to type", Duration::from_secs(10));
     press(&mut session.keys, b"\r");
@@ -3104,7 +3374,7 @@ fn tx_15_a_ctrl_c_in_the_editor_leaves_the_screen_up() {
         ("VISUAL", ""),
     ];
     let mut session = start_screen_env(&dir, COLS, ROWS, &[], &envs, write_shim);
-    wait_screen(&session.output, "need you", Duration::from_secs(15));
+    wait_screen(&session.output, "Needs you 2", Duration::from_secs(15));
     show_hello(&session.output, &mut session.keys, COLS, ROWS);
     wait_screen(&session.output, "Enter to type", Duration::from_secs(10));
     press(&mut session.keys, b"\r");
@@ -3154,7 +3424,7 @@ fn dl_03_each_frame_sits_in_a_sync_bracket() {
         ROWS,
         "the first frame with its header line drawn",
         Duration::from_secs(15),
-        |rows| row_holds(rows, TOP_ROW, "need you") && holds(rows, "Bots 4"),
+        |rows| holds(rows, "Needs you 2") && holds(rows, "archive \u{d7}"),
     );
     // Tab moves the keys to the bots panel and draws a frame of its own, so the run holds a second
     // pair after the pairs the start wrote.
@@ -3166,7 +3436,7 @@ fn dl_03_each_frame_sits_in_a_sync_bracket() {
         ROWS,
         "the bots panel holding the keys",
         Duration::from_secs(10),
-        |rows| row_holds(rows, ROWS - 1, "Enter expand"),
+        |rows| row_holds(rows, ROWS - 1, "Enter open"),
     );
     let bytes = quit_and_read(session);
 
@@ -3225,7 +3495,7 @@ fn dl_03_each_frame_sits_in_a_sync_bracket() {
     // The open is written before the frame it holds, so the first label the frame draws comes
     // after the first open.
     let first_open = find(&bytes, open).expect("the terminal wrote a frame");
-    let first_label = find(&bytes, b"Bots").expect("the first frame drew the bots panel");
+    let first_label = find(&bytes, b"Needs you").expect("the first frame drew the bots panel");
     assert!(
         first_open < first_label,
         "the first open came at {first_open}, after the frame's own text at {first_label}"
@@ -3268,7 +3538,7 @@ fn a_quiet_minute_starts_few_cli_calls() {
         &stop,
         Duration::from_secs(120),
     );
-    wait_screen(&session.output, "need you", Duration::from_secs(15));
+    wait_screen(&session.output, "Needs you 2", Duration::from_secs(15));
     let log = dir.join("argv.log");
     let calls = || {
         std::fs::read_to_string(&log)

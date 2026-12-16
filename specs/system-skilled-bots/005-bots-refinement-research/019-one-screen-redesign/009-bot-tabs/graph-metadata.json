@@ -18,7 +18,8 @@
       "bot tabs plan",
       "bot tabs tasks",
       "bot tabs acceptance criteria",
-      "bot tabs goal"
+      "bot tabs goal",
+      "bot tabs implementation summary"
     ],
     "key_topics": [
       "bot",
@@ -42,10 +43,13 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
-      "scratch/mockups/gen.py",
+      "implementation-summary.md",
+      "specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/001-ux-and-component-map/design/mockups.md",
       "scratch/mockups/A-bot-tabs-desktop.png",
+      "scratch/mockups/gen.py",
       "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/009-bot-tabs/goal.md",
-      "scratch/mockups/A-bot-tabs-80x24.png"
+      "scratch/mockups/A-bot-tabs-80x24.png",
+      "scratch/.gitkeep"
     ],
     "entities": [
       {
@@ -79,9 +83,15 @@
         "source": "derived"
       },
       {
-        "name": "gen.py",
-        "kind": "file",
-        "path": "scratch/mockups/gen.py",
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "mockups.md",
+        "kind": "doc",
+        "path": "specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/001-ux-and-component-map/design/mockups.md",
         "source": "derived"
       },
       {
@@ -91,9 +101,21 @@
         "source": "derived"
       },
       {
+        "name": "gen.py",
+        "kind": "file",
+        "path": "scratch/mockups/gen.py",
+        "source": "derived"
+      },
+      {
         "name": "A-bot-tabs-80x24.png",
         "kind": "file",
         "path": "scratch/mockups/A-bot-tabs-80x24.png",
+        "source": "derived"
+      },
+      {
+        "name": ".gitkeep",
+        "kind": "file",
+        "path": "scratch/.gitkeep",
         "source": "derived"
       },
       {
@@ -173,29 +195,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Map Ctrl",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The one-screen layout shows the same facts in several places at once: the group counts are repeated in the top bar, the open bot's name and state are repeated in the panel, page title and composer frame, and its question is repeated in the panel subtitle, the timeline card and the folded ask line",
     "created_at": "2026-12-13T11:11:08Z",
-    "last_save_at": "2026-12-13T12:31:17.031Z",
+    "last_save_at": "2026-12-16T06:02:01.557Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -203,14 +207,16 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "goal.md"
+      "goal.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:4004c03b526fa5388b3a6881898f0f5f037d891683677057abc3de3cb81cdf79",
+    "source_fingerprint": "sha256:d32463ad61ee32eaf5831cbebac5ebbec77962e49e79236e973f65e646170737",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "3ba36980738599d76f0c1f8c0831b86ce3a56b586b25be2341f48a67557e6e63",
       "plan.md": "e415d4a6038471263a65b3d1a5ee0e1312e6e572fc83c8d2d0f481d1e972e89a",
-      "tasks.md": "fd28616846fdd67eef0c8df37ba31f315bd03fabcf49d8254565aab5bd274f11"
+      "tasks.md": "e4e36d39ba7d8b72490f40dfe361b7d7dd52d04ff30655e19d0a5a53d1a13fc3",
+      "implementation-summary.md": "0015744ec6690ceebe7844ee9d783fbe98b1464c41fe862340a9dfc87d0efb14"
     },
     "last_active_at": null
   }

@@ -250,7 +250,7 @@ fn palette_filter_keeps_matching_labels() {
         ["Ctrl+C exit", "Ctrl+D exit", "Alt+N next waiting"]
     );
     assert_eq!(palette_filtered("").len(), palette_entries().len());
-    assert!(labels("tabs").is_empty());
+    assert_eq!(labels("tabs"), ["Ctrl+←→ tabs"]);
     assert!(palette_filtered("zzz").is_empty());
 }
 
@@ -349,7 +349,7 @@ fn every_row_has_a_label() {
             "shell row {key:?} sits in {context:?}"
         );
     }
-    assert_eq!(SHELL_ROWS.len(), 47);
+    assert_eq!(SHELL_ROWS.len(), 50);
 }
 
 /// No tab is left to switch, so Alt plus a digit and the brackets bind nothing in the panel or
@@ -600,9 +600,9 @@ fn palette_up_and_down_move_the_selection() {
     state.chat_view.bot = Some(crate::ids::BotId("digest".to_string()));
     crate::update::update(&mut state, crate::state::Msg::Key(Key::Ctrl('p')));
     // The six verbs, the print, health and settings commands, the three panel filters, the ask
-    // and the sixteen keys of the page.
+    // and the seventeen keys of the page, the tab switch and tab close named once each.
     let count = crate::state::palette_listed(&state).len();
-    assert_eq!(count, 29);
+    assert_eq!(count, 30);
 
     crate::update::update(&mut state, crate::state::Msg::Key(Key::Down));
     let palette = state.palette.as_ref().expect("the palette is open");
@@ -852,7 +852,7 @@ fn shell_split_sits_before_the_main_quit_keys() {
 /// The chat rows add no palette entry, so the palette's frame is the same on the panel and the page.
 #[test]
 fn chat_rows_keep_their_count() {
-    assert_eq!(CHAT_ROWS.len(), 60);
+    assert_eq!(CHAT_ROWS.len(), 62);
     assert_eq!(
         CHAT_ROWS
             .iter()
@@ -865,7 +865,7 @@ fn chat_rows_keep_their_count() {
             .iter()
             .filter(|row| row.context == Context::Composer)
             .count(),
-        44
+        46
     );
     let listed: Vec<&'static str> = palette_entries().iter().map(|row| row.label).collect();
     let shell: Vec<&'static str> = SHELL_ROWS

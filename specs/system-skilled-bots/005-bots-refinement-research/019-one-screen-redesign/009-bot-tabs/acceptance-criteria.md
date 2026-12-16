@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/009-bot-tabs"
-    last_updated_at: "2026-12-13T11:11:11Z"
-    last_updated_by: "claude-opus-5-5"
-    recent_action: "Authored the acceptance criteria for this phase"
-    next_safe_action: "Build the phase after 007, then mark each row with its evidence"
+    last_updated_at: "2026-12-16T05:57:59Z"
+    last_updated_by: "deepseek-v4.1-flash"
+    recent_action: "Marked each criterion with evidence from the built phase"
+    next_safe_action: "Merge into the redesign branch; sibling 008 retakes the pictures"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-019-009"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -38,8 +38,8 @@ _memory:
 
 **Packet:** 009-bot-tabs
 **Level:** 2
-**Status:** Draft
-**Date:** 2026-12-13
+**Status:** Complete
+**Date:** 2026-12-16
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -51,17 +51,17 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver |
 |-------|-----|---------------------|--------------|--------|--------|
-| AC-001 | REQ-001 | Given `digest` and `hello` open as tabs with a draft typed on `digest`, When `hello` is opened from the panel and `digest` is opened again, Then no third tab appears, `digest`'s tab is focused and its draft, scroll and composer mode come back | `cargo test --locked --test panes -- tabs_open` prints 0 failed | Unmet | - |
-| AC-002 | REQ-002 | Given three open tabs, When the strip draws and a tab and then a close mark are clicked, Then each tab shows only a state glyph, a name and a close mark, the active tab is reverse video, the click activates and the close mark closes | `cargo test --locked --test panes -- click_tab` and `cargo test --locked --lib tab_strip` each print 0 failed | Unmet | - |
-| AC-003 | REQ-003 | Given three open tabs, When Ctrl+Right is pressed three times, Ctrl+W is pressed outside text entry and Ctrl+W is pressed while typing, Then the switch wraps, the active tab closes, and the typed word is deleted with every tab kept | `cargo test --locked --test render_keys -- tabs` and `cargo test --locked --test pty_smoke -- tabs` each print 0 failed | Unmet | - |
-| AC-004 | REQ-004 | Given an open bot at desktop width, 80x24, 70x16 and 60x14 in every tier, When the frame draws, Then it shows one schedule line and the conversation, and no top-bar count, page status header, composer bot label, separate ask line or Alt+N answer line | `cargo test --locked --test panes -- deduped_chrome` prints 0 failed | Unmet | - |
-| AC-005 | REQ-005 | Given `digest` active and `hello` open in the background, When the panel draws and its rows are clicked, Then `digest`'s row is one line, `hello` keeps its subtitle, the headings keep their counts and each click lands on the row drawn there | `cargo test --locked --test panes -- panel_tab` prints 0 failed | Unmet | - |
-| AC-006 | REQ-006 | Given a bot with two open questions, When its tab draws and Alt+N is pressed from another tab, Then one numbered card sits at the bottom of the conversation, that item is not drawn again in the timeline, and Alt+N focuses the owning tab on its card | `cargo test --locked --test answer_flow -- card` prints 0 failed | Unmet | - |
-| AC-007 | REQ-007 | Given 80x24, 70x16, 60x14, 59x14, 24x8 and 200x60 in dark, 16-colour and mono, When each frame draws, Then 60 columns and up keep the panel beside the page, 59 stacks, nothing panics and no word is clipped without an ellipsis | `cargo test --locked --test panes -- tabs_size_sweep` and `cargo test --locked --test golden` each print 0 failed | Unmet | - |
-| AC-008 | REQ-008 | Given `digest`, `hello` and `nightly-report` open at 60 columns with `digest` active, When the strip draws and Ctrl+Right moves on, Then only whole tabs are drawn, the hidden count is marked, the active tab stays visible and every hidden tab is reached | `cargo test --locked --test panes -- tabs_layout` prints 0 failed | Unmet | - |
-| AC-009 | REQ-009 | Given an open tab for a bot, When a successful board read omits it, a failed read follows, and the screen restarts, Then the tab closes with its right neighbour focused or else its left, the failed read closes nothing, and the restart opens only the startup bot | `cargo test --locked --test panes -- tabs_removed` prints 0 failed | Unmet | - |
-| AC-010 | REQ-010 | Given the removed-line assertion inventory saved before any edit, When the phase closes, Then every name in it is rewritten against its replacement surface or its removal is justified in `implementation-summary.md` | The before list in `goal.md` section 4 compared with `rg -n 'fn ' $C/tests $C/src --glob '*.rs'` after the change | Unmet | - |
-| AC-011 | REQ-011 | Given several bots and no startup bot, When the screen opens, Ctrl+P is pressed on an open tab and the footer and help are read, Then the choose-a-bot page shows with no tab, the palette lists that bot's named conversations and no per-bot open entry, and no `b` row is drawn | `cargo test --locked --test panes -- b_key` prints 0 failed | Unmet | - |
+| AC-001 | REQ-001 | Given `digest` and `hello` open as tabs with a draft typed on `digest`, When `hello` is opened from the panel and `digest` is opened again, Then no third tab appears, `digest`'s tab is focused and its draft, scroll and composer mode come back | `cargo test --locked --test panes -- tabs_open`: 4 passed, 0 failed, exit 0, including `tabs_open_focuses_the_existing_tab_and_restores_its_page` (left draft, caret, scroll and mode come back, order is `[digest, hello]`); exit code 0 ; source: .skilled/skills/system-skilled-bots/runtime/bots-tui/tests/panes/tabs.rs:130 | Met | - |
+| AC-002 | REQ-002 | Given three open tabs, When the strip draws and a tab and then a close mark are clicked, Then each tab shows only a state glyph, a name and a close mark, the active tab is reverse video, the click activates and the close mark closes | `cargo test --locked --test panes -- click_tab`: 1 passed, 0 failed, exit 0 (`click_tab_activates_and_closes` checks labels, reverse cells, activation, close and no hit on the rule); `cargo test --locked --lib tab_strip`: 4 passed, 0 failed, exit 0 ; source: .skilled/skills/system-skilled-bots/runtime/bots-tui/tests/panes/tabs.rs:258; .skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/tab_strip.rs:294 | Met | - |
+| AC-003 | REQ-003 | Given three open tabs, When Ctrl+Right is pressed three times, Ctrl+W is pressed outside text entry and Ctrl+W is pressed while typing, Then the switch wraps, the active tab closes, and the typed word is deleted with every tab kept | `cargo test --locked --test render_keys -- tabs`: 4 passed, 0 failed, exit 0 (wrap, close outside typing, delete word while typing, footer only names keys that run, terminal mapping); `cargo test --locked --test pty_smoke -- tabs`: 1 passed, 0 failed, exit 0 (`tabs_terminal_keys_and_close_click_reach_the_page` drives Ctrl+Left, Ctrl+Right, Ctrl+W outside typing, Ctrl+W while typing and tab close click over a pseudo-terminal) ; source: .skilled/skills/system-skilled-bots/runtime/bots-tui/tests/render_keys.rs:4597; .skilled/skills/system-skilled-bots/runtime/bots-tui/tests/pty_smoke.rs:1410 | Met | - |
+| AC-004 | REQ-004 | Given an open bot at desktop width, 80x24, 70x16 and 60x14 in every tier, When the frame draws, Then it shows one schedule line and the conversation, and no top-bar count, page status header, composer bot label, separate ask line or Alt+N answer line | `cargo test --locked --test panes -- deduped_chrome`: 1 passed, 0 failed, exit 0; `deduped_chrome_at_every_size_and_tier` checks 120x32, 80x24, 70x16 and 60x14 in every `tiers()` tier for no counts, no `asks:`, no `Alt+N`, no page status header, no `Bots 4` title, no composer label and at most one schedule line ; source: .skilled/skills/system-skilled-bots/runtime/bots-tui/tests/panes/tabs.rs:403 | Met | - |
+| AC-005 | REQ-005 | Given `digest` active and `hello` open in the background, When the panel draws and its rows are clicked, Then `digest`'s row is one line, `hello` keeps its subtitle, the headings keep their counts and each click lands on the row drawn there | `cargo test --locked --test panes -- panel_tab`: 1 passed, 0 failed, exit 0 (`panel_tab_active_row_drops_its_subtitle` checks the one-line active row, the kept subtitle, heading counts and hit-tests the drawn rows) ; source: .skilled/skills/system-skilled-bots/runtime/bots-tui/tests/panes/tabs.rs:351 | Met | - |
+| AC-006 | REQ-006 | Given a bot with two open questions, When its tab draws and Alt+N is pressed from another tab, Then one numbered card sits at the bottom of the conversation, that item is not drawn again in the timeline, and Alt+N focuses the owning tab on its card | `cargo test --locked --test answer_flow -- card`: 13 passed, 0 failed, exit 0, including `card_pinned_once_at_the_bottom_and_alt_n_focuses_its_tab` ; source: .skilled/skills/system-skilled-bots/runtime/bots-tui/tests/answer_flow/card.rs:519 | Met | - |
+| AC-007 | REQ-007 | Given 80x24, 70x16, 60x14, 59x14, 24x8 and 200x60 in dark, 16-colour and mono, When each frame draws, Then 60 columns and up keep the panel beside the page, 59 stacks, nothing panics and no word is clipped without an ellipsis | `cargo test --locked --test panes -- tabs_size_sweep`: 1 passed, 0 failed, exit 0; `cargo test --locked --test golden`: 8 passed, 0 failed, exit 0; `cargo test --locked --lib frame -- split`: 26 passed, 0 failed, exit 0 ; source: .skilled/skills/system-skilled-bots/runtime/bots-tui/tests/panes/tabs.rs:435; .skilled/skills/system-skilled-bots/runtime/bots-tui/tests/panes/tabs.rs:506 | Met | - |
+| AC-008 | REQ-008 | Given `digest`, `hello` and `nightly-report` open at 60 columns with `digest` active, When the strip draws and Ctrl+Right moves on, Then only whole tabs are drawn, the hidden count is marked, the active tab stays visible and every hidden tab is reached | `cargo test --locked --test panes -- tabs_layout`: 1 passed, 0 failed, exit 0 (`tabs_layout_overflow_at_60_columns` checks the hidden `›` mark, whole-tab names with close marks, and Ctrl+Right reaching each hidden tab) ; source: .skilled/skills/system-skilled-bots/runtime/bots-tui/tests/panes/tabs.rs:472 | Met | - |
+| AC-009 | REQ-009 | Given an open tab for a bot, When a successful board read omits it, a failed read follows, and the screen restarts, Then the tab closes with its right neighbour focused or else its left, the failed read closes nothing, and the restart opens only the startup bot | `cargo test --locked --test panes -- tabs_removed`: 1 passed, 0 failed, exit 0; `cargo test --locked --lib tabs`: 6 passed, 0 failed, exit 0 (includes `tabs_close_focus_right_then_left` and `tabs_restart_posture`); `--test panes -- click_tab` 1 passed covers close focus ; source: .skilled/skills/system-skilled-bots/runtime/bots-tui/tests/panes/tabs.rs:506; .skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/tabs.rs:263 | Met | - |
+| AC-010 | REQ-010 | Given the removed-line assertion inventory saved before any edit, When the phase closes, Then every name in it is rewritten against its replacement surface or its removal is justified in `implementation-summary.md` | `goal.md` section 4 holds all 109 before hits in 76 file/function groups and their close dispositions: 32 tests rewritten, 21 kept unchanged because the hit is notification or placeholder wording, one removed test (`the_header_line_counts_what_needs_you_and_reads_its_age`) justified with its replacement tests, and removed helpers `header::segments`, `bot_page::chat_ask` and `sidebar::page_title_line`; the after sweep shows 77 remaining hits, all notification/placeholder wording; the same record is in `implementation-summary.md` ; source: goal.md:90; implementation-summary.md | Met | - |
+| AC-011 | REQ-011 | Given several bots and no startup bot, When the screen opens, Ctrl+P is pressed on an open tab and the footer and help are read, Then the choose-a-bot page shows with no tab, the palette lists that bot's named conversations and no per-bot open entry, and no `b` row is drawn | `cargo test --locked --test panes -- b_key`: 1 passed, 0 failed, exit 0 (`b_key_removal_keeps_conversations_and_the_first_visit_ask` checks the first-visit choose-a-bot page with no tab, palette conversations keeping the tab, no per-bot open entry and no `b` row in footer or help) ; source: .skilled/skills/system-skilled-bots/runtime/bots-tui/tests/panes/tabs.rs:555 | Met | - |
 
 ### Status values
 
@@ -86,7 +86,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-The phase is planned and not built, so every criterion is `Unmet` until the build marks it with observed evidence.
+Every criterion is `Met` with the observed command evidence named in its row. The removed-line inventory is closed in `goal.md` section 4 and `implementation-summary.md`; the crate's final gates (`cargo fmt --check`, `cargo clippy --locked --all-targets -- -D warnings`, `cargo test --locked --no-fail-fast`) all exited 0 with 1183 passed and 0 failed.
 <!-- /ANCHOR:closure -->

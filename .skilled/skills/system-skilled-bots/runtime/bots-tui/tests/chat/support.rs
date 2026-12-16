@@ -289,6 +289,8 @@ pub fn expected(heading: &str, size: &str) -> Vec<String> {
 /// One frame row with the pane's side rules and the blanks beside them taken off, so a case reads
 /// the words a row draws inside its pane.
 pub fn inner(row: &str) -> String {
+    // The page pane's part of a frame row, past the bots column's divider when one stands.
+    let row = row.split_once('\u{2502}').map_or(row, |(_, page)| page);
     let row = row.trim();
     let row = row.strip_prefix('\u{2502}').unwrap_or(row);
     let row = row.strip_suffix('\u{2502}').unwrap_or(row);
@@ -305,6 +307,9 @@ pub fn boxed() -> Options {
 /// on taken off, so a case reads the row's indent and words where the pane draws them. A ruled pane
 /// draws its left rule in the second of those cells, and the open chat pane leaves both blank.
 pub fn in_pane(row: &str) -> String {
+    if let Some((_, page)) = row.split_once('\u{2502}') {
+        return page.trim_end().to_string();
+    }
     let row = row.trim_end();
     let row = row.strip_suffix('\u{2502}').unwrap_or(row);
     let row = row

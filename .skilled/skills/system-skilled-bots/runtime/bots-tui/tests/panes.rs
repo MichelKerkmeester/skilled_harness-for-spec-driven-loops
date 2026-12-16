@@ -28,6 +28,8 @@ mod panel;
 mod snapshot;
 #[path = "panes/support.rs"]
 mod support;
+#[path = "panes/tabs.rs"]
+mod tabs;
 #[path = "panes/timeline.rs"]
 mod timeline;
 #[path = "panes/wide.rs"]
@@ -254,18 +256,22 @@ fn ui_25_the_dark_composer_stands_between_two_plain_rules() {
     let state = composer_state(80, 24);
     let drawn = draw_frame(&state, 80, 24, Options::default());
     let row = draft_row(&drawn);
+    let main = bots_tui::layout::frame::body_rect(&state);
+    let pane_row = |y: usize| -> String { drawn[y].chars().skip(usize::from(main.x)).collect() };
     assert!(
-        drawn[row].starts_with("     \u{276f} zq7"),
+        pane_row(row).trim_start().starts_with("\u{276f} zq7"),
         "the composer row does not keep the prompt's column: {:?}",
-        drawn[row]
+        pane_row(row)
     );
-    let top = format!("   \u{2500}\u{2500} hello {}", "\u{2500}".repeat(65));
-    assert_eq!(drawn[row - 1].trim_end(), top, "the top rule");
-    let bottom = "\u{2500}".repeat(80);
-    assert_eq!(
-        drawn[row + 1].trim_end(),
-        bottom,
-        "the screen's rule under the page"
+    let top = pane_row(row - 1);
+    assert!(
+        top.trim_start().starts_with('\u{2500}') && !top.contains("hello"),
+        "the bare top rule names no bot: {top:?}"
+    );
+    let bottom = pane_row(row + 1);
+    assert!(
+        bottom.trim_start().starts_with('\u{2500}'),
+        "the screen's rule under the page: {bottom:?}"
     );
 }
 
@@ -280,10 +286,11 @@ fn ui_25_the_ascii_composer_rules_and_the_bare_short_row() {
     };
     let drawn = draw_frame(&state, 80, 24, ascii);
     let row = draft_row(&drawn);
+    let main = bots_tui::layout::frame::body_rect(&state);
+    let top: String = drawn[row - 1].chars().skip(usize::from(main.x)).collect();
     assert!(
-        drawn[row - 1].trim().starts_with("-- hello -"),
-        "the ascii top rule: {:?}",
-        drawn[row - 1]
+        top.trim_start().starts_with("--") && !top.contains("hello"),
+        "the ascii top rule: {top:?}"
     );
     for line in &drawn[row - 1..=row + 1] {
         assert!(
@@ -306,9 +313,9 @@ fn ui_25_the_ascii_composer_rules_and_the_bare_short_row() {
 #[test]
 fn ui_25_the_frame_starts_at_a_body_of_nine_rows() {
     // The body is the terminal's rows less the two strips and the pane's top and bottom rows.
-    let state = composer_state(80, 12);
-    assert_eq!(state.body_rows(), 8, "80x12 leaves a body of eight rows");
-    let drawn = draw_frame(&state, 80, 12, boxed());
+    let state = composer_state(59, 12);
+    assert_eq!(state.body_rows(), 8, "59x12 leaves a body of eight rows");
+    let drawn = draw_frame(&state, 59, 12, boxed());
     let row = draft_row(&drawn);
     assert!(
         drawn[row].starts_with("   \u{276f} zq7"),
@@ -316,11 +323,11 @@ fn ui_25_the_frame_starts_at_a_body_of_nine_rows() {
         drawn[row]
     );
 
-    // The opened page keeps the strip and the rule it shares above it from 15 rows, so 80x15
-    // leaves the nine body rows 80x13 left before the panel stacked.
-    let state = composer_state(80, 15);
-    assert_eq!(state.body_rows(), 9, "80x15 leaves a body of nine rows");
-    let drawn = draw_frame(&state, 80, 15, boxed());
+    // The opened page keeps the strip and the rule it shares above it from 15 rows, so 59x15
+    // leaves the nine body rows 59x13 left before the panel stacked.
+    let state = composer_state(59, 15);
+    assert_eq!(state.body_rows(), 9, "59x15 leaves a body of nine rows");
+    let drawn = draw_frame(&state, 59, 15, boxed());
     let row = draft_row(&drawn);
     assert!(
         drawn[row].starts_with("     \u{276f} zq7"),
@@ -328,8 +335,8 @@ fn ui_25_the_frame_starts_at_a_body_of_nine_rows() {
         drawn[row]
     );
     assert!(
-        drawn[row - 1].trim().starts_with("\u{2500}\u{2500} hello "),
-        "the row above the composer is not the titled top rule: {:?}",
+        drawn[row - 1].trim().starts_with("\u{2500}\u{2500}") && !drawn[row - 1].contains("hello"),
+        "the row above the composer is not the plain top rule: {:?}",
         drawn[row - 1]
     );
 }
@@ -366,10 +373,10 @@ fn io_32_f113_a_one_row_body_draws_no_pane_title() {
     land_stale(&mut state, Payload::Chat(chat_fixture()));
     state.size = Size { cols: 80, rows: 8 };
     let drawn = draw_frame(&state, 80, 8, Options::default());
-    assert_eq!(
-        drawn[5].trim_end(),
-        "   \u{276f} Enter to type",
-        "the composer's row keeps a cell of the pane title beside it"
+    assert!(
+        drawn[5].trim_end().ends_with("   \u{276f} Enter to type"),
+        "the composer's row keeps a cell of the pane title beside it: {:?}",
+        drawn[5]
     );
 }
 
@@ -458,8 +465,12 @@ fn vr_02_bands_give_the_body_every_row_the_chrome_leaves() {
             "the state and the frame disagree at {cols}x{rows}"
         );
     }
-    // At 80x24 the stacked panel keeps eight rows over its rule and the page ten text rows.
-    assert_eq!(base(80, 24).body_rows(), 10);
+    // At 80x24 the panel stands beside the page, so the page keeps nineteen text rows.
+    assert_eq!(base(80, 24).body_rows(), 19);
+    // Under 60 columns the stacked panel keeps eight rows over its rule and the page ten rows.
+    let mut narrow = base(59, 24);
+    narrow.chat_view.bot = Some(BotId("hello".to_string()));
+    assert_eq!(narrow.body_rows(), 10);
 }
 
 /// On the dark page the header line stands on the page itself: its brand in bold, its counts in
@@ -473,7 +484,11 @@ fn vr_03_the_header_line_stands_on_the_page() {
     };
     let cells = drawn_cells(&state, 140, 40, &colour);
     let top = row_at(&cells, 0, 140);
-    assert!(top.starts_with(" bots  ? 2 need you"), "{top:?}");
+    assert!(top.starts_with(" bots"), "{top:?}");
+    assert!(
+        !top.contains("need you") && !top.contains("working") && !top.contains("failed"),
+        "the header repeats no count: {top:?}"
+    );
     for x in 1..5 {
         assert!(
             cells[(x, 0)].modifier.contains(Modifier::BOLD),
@@ -866,8 +881,8 @@ fn tx_08_a_finished_run_is_named_for_five_seconds() {
         "the name is gone five seconds on: {drawn:#?}"
     );
     assert!(
-        drawn.iter().any(|row| row.contains("1 working")),
-        "the count is back: {drawn:#?}"
+        drawn.iter().any(|row| row.contains("Working 1")),
+        "the panel names the working bot again: {drawn:#?}"
     );
 
     land(

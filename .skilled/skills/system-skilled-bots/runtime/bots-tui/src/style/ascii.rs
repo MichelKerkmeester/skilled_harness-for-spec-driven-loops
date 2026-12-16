@@ -26,6 +26,8 @@ pub fn ascii_symbol(symbol: &str) -> Option<&'static str> {
         "\u{2193}" => "v",
         "\u{276f}" => ">",
         "\u{203a}" => ">",
+        "\u{2039}" => "<",
+        "\u{d7}" => "x",
         "\u{2500}" => "-",
         "\u{2502}" => "|",
         "\u{2717}" => "x",
@@ -63,6 +65,8 @@ mod tests {
         assert_eq!(ascii_symbol("\u{2193}"), Some("v"));
         assert_eq!(ascii_symbol("\u{276f}"), Some(">"));
         assert_eq!(ascii_symbol("\u{203a}"), Some(">"));
+        assert_eq!(ascii_symbol("\u{2039}"), Some("<"));
+        assert_eq!(ascii_symbol("\u{d7}"), Some("x"));
         assert_eq!(ascii_symbol("\u{2500}"), Some("-"));
         assert_eq!(ascii_symbol("\u{2502}"), Some("|"));
         assert_eq!(ascii_symbol("\u{2717}"), Some("x"));

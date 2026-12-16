@@ -162,6 +162,8 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
                             Some((index, _)) => {
                                 state.overlay_view.cursor = Some(index);
                                 state.overlay_view.armed = Some(id.clone());
+                                state.overlay_view.follows_cursor = true;
+                                follow = true;
                             }
                             None => {}
                         }
@@ -199,7 +201,10 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
                         _ => {}
                     }
                 }
-                Action::Disarm => state.overlay_view.armed = None,
+                Action::Disarm => {
+                    state.overlay_view.armed = None;
+                    follow = state.overlay_view.follows_cursor;
+                }
                 // The typed words stay in the buffer, so picking the typed row again resumes them.
                 Action::StopTyping if on_card && overlay.phase == Phase::Typing => {
                     overlay.phase = Phase::Idle;
@@ -474,11 +479,14 @@ pub(super) fn reveal_card(state: &mut State) {
 /// window would otherwise leave the cursor on a reply the operator cannot see, which an `Enter`
 /// would then arm or try to send.
 pub(super) fn reveal_cursor(state: &mut State) {
-    if card_shows(state, state.overlay_view.cursor, false) {
+    let desired = crate::layout::chat::cursor_scroll(state);
+    if card_shows(state, state.overlay_view.cursor, false)
+        && desired.is_none_or(|scroll| scroll == state.chat_view.scroll_from_bottom)
+    {
         return;
     }
     state.overlay_view.follows_cursor = true;
-    if let Some(scroll) = crate::layout::chat::cursor_scroll(state) {
+    if let Some(scroll) = desired {
         let most = crate::layout::chat::chat_max_scroll(state);
         state.chat_view.scroll_from_bottom = scroll.min(most);
     }

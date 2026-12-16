@@ -226,8 +226,7 @@ fn composer_entry(name: &'static str, state: State, rows: u16) -> Entry {
         rows,
         move |frame, area, look| {
             let framed = chat_composer_framed(&state);
-            let block =
-                chat_composer_block(&state, look, &hello(), usize::from(area.width), framed);
+            let block = chat_composer_block(&state, look, usize::from(area.width), framed);
             let mut drawn: Vec<Line<'static>> = Vec::new();
             drawn.extend(block.top);
             drawn.extend(block.lines);

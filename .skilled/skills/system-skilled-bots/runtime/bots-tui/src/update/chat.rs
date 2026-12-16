@@ -308,13 +308,20 @@ pub(super) fn early_draft(state: &State) -> bool {
 /// At start-up a bot is chosen whatever the count, the last one chatted with first, and the
 /// composer takes the keys, so typing and Enter talk to a bot at once.
 pub(super) fn chat_first_choice(state: &mut State) -> bool {
-    if state.chat_view.bot.is_some() || state.chat_view.mode != ChatMode::Main {
+    // Once a tab has been opened the operator chooses every bot, so closing the last tab leaves
+    // the choose-a-bot page rather than opening the only bot again.
+    if state.chat_view.bot.is_some() || state.chat_view.mode != ChatMode::Main || state.tabs.opened
+    {
         return false;
     }
     let bots = chat_bots(state);
     if state.start_on_chat && !bots.is_empty() {
         state.start_on_chat = false;
-        state.chat_view.bot = start_bot(state, &bots);
+        let Some(bot) = start_bot(state, &bots) else {
+            return false;
+        };
+        state.chat_view.bot = Some(bot.clone());
+        state.tabs.open_tab(&bot);
         if chat_held(state).is_none() {
             state.chat_view.mode = ChatMode::Typing;
         }
@@ -324,22 +331,25 @@ pub(super) fn chat_first_choice(state: &mut State) -> bool {
         return false;
     }
     state.chat_view.bot = bots.first().cloned();
+    if let Some(bot) = state.chat_view.bot.clone() {
+        state.tabs.open_tab(&bot);
+    }
     true
 }
 
 /// The bot the screen opens a chat with: the one last chatted with while the checkout still
-/// defines it, else the only bot, else the first in sorted order.
+/// defines it, else the only bot. A checkout that remembers no bot of several asks the operator,
+/// so the first visit opens no tab. A status read from before checkouts were named cannot say
+/// what was remembered, so it opens the first bot in sorted order, as such a read always did.
 pub(super) fn start_bot(state: &State, bots: &[BotId]) -> Option<BotId> {
-    let last = state
-        .status
-        .rows
-        .checkout
-        .as_ref()
+    let scope = state.status.rows.checkout.as_ref();
+    let last = scope
         .and_then(|scope| scope.last_bot.as_ref())
         .map(|bot| BotId(bot.clone()));
     match last {
         Some(bot) if bots.contains(&bot) => Some(bot),
-        _ => bots.first().cloned(),
+        _ if bots.len() == 1 || scope.is_none() => bots.first().cloned(),
+        _ => None,
     }
 }
 
@@ -354,18 +364,18 @@ pub(super) fn clear_transcript(state: &mut State) {
     state.chat_view.scroll_from_bottom = 0;
 }
 
-/// Chooses one bot for the page and reads its conversation.
+/// Chooses one bot for the page and reads its conversation: its tab takes the page, opened at
+/// the end of the tabs when it has none, and the page it left behind comes back as it was.
 pub(super) fn choose_chat_bot(state: &mut State, bot: BotId) -> Vec<Effect> {
     if state.chat_view.bot.as_ref() != Some(&bot) {
-        state.chat_view.bot = Some(bot);
-        // A named conversation belongs to the bot it was chosen on, so another bot starts on its own.
-        state.chat_view.conversation = None;
-        clear_transcript(state);
+        super::tabs::swap_page(state, &bot);
         if matches!(&state.last_error, Some(line) if line.source == Source::Read(Surface::Chat)) {
             state.last_error = None;
         }
+    } else {
+        state.tabs.open_tab(&bot);
+        state.chat_view.mode = ChatMode::Main;
     }
-    state.chat_view.mode = ChatMode::Main;
     issue_page_fetch(state)
 }
 
@@ -1136,6 +1146,18 @@ pub(super) fn restore_failed_text(
         && state.chat_view.conversation.as_ref() == conversation;
     if !here {
         state.chat_view.history_index = None;
+        // A send whose tab went to the background puts its line back in that tab's own draft,
+        // so the shown draft never takes a line written for another bot.
+        if let Some(page) = state.tabs.page_mut(bot) {
+            if page.conversation.as_ref() == conversation {
+                page.draft = match page.draft.trim().is_empty() {
+                    true => text,
+                    false => format!("{text} {}", page.draft),
+                };
+                page.caret = page.draft.chars().count();
+                page.history_index = None;
+            }
+        }
         return;
     }
     // The text goes in front of the draft, so an open file list's `@` index no longer stands on
@@ -2191,6 +2213,7 @@ mod on_chat_action {
         // The read never landed, so the pane is loading, and a loading pane frames its composer
         // as every other state with a bot does. Nineteen terminal rows, less the stacked bots
         // panel's strip over the expanded page, leave ten for the transcript.
+        state.size.cols = 59;
         state.size.rows = 19;
         state.page_expanded = true;
         let rows = chat_window_rows(&state);
@@ -2226,10 +2249,10 @@ mod on_chat_action {
         state.size.cols = 120;
         assert_eq!(state.body_rows(), 19);
         assert_eq!(chat_window_rows(&state), 16);
-        // At 80 columns the panel stacks above the page and keeps eight rows over the rule under
+        // At 59 columns the panel stacks above the page and keeps eight rows over the rule under
         // it, so the page keeps ten text rows: the composer's rule and line, the blank row above
         // it and seven rows of transcript.
-        state.size.cols = 80;
+        state.size.cols = 59;
         assert_eq!(state.body_rows(), 10);
         assert!(chat_composer_framed(&state));
         assert_eq!(chat_window_rows(&state), 7);
@@ -2241,8 +2264,8 @@ mod on_chat_action {
         assert_eq!(chat_window_rows(&state), 5);
     }
 
-    /// The folded ask costs the transcript one row while the sidebar holds and the body is tall
-    /// enough for the long form, and none anywhere else.
+    /// An open ask costs the transcript no row: no separate ask line stands above the composer,
+    /// so the window keeps the same rows whether the item waits or was answered.
     #[test]
     fn the_folded_ask_costs_the_transcript_one_row() {
         let mut state = State {
@@ -2263,12 +2286,12 @@ mod on_chat_action {
             ..InboxItem::default()
         }];
         // Forty terminal rows leave thirty-five text rows inside the pane's inset once the rule
-        // under the header takes its own row: the composer's rule and line, the ask's one and the
-        // blank row above the composer leave thirty-one for the transcript.
+        // under the header takes its own row: the composer's rule and line and the blank row
+        // above the composer leave thirty-two for the transcript.
         assert_eq!(state.body_rows(), 35);
-        assert_eq!(chat_window_rows(&state), 31);
+        assert_eq!(chat_window_rows(&state), 32);
 
-        // The same body with the item answered keeps the ask's row for the transcript.
+        // An answered item keeps the same room for the transcript.
         state.inbox.rows[0].state = ItemState::Answered;
         assert_eq!(chat_window_rows(&state), 32);
     }
@@ -2538,7 +2561,10 @@ mod named_conversation_tests {
         let effects = update(&mut state, Msg::Key(Key::Enter));
         assert!(state.palette.is_none());
         assert_eq!(state.chat_view.conversation.as_deref(), Some("retro"));
-        assert!(state.page_expanded, "80 columns stack the panel");
+        assert!(
+            !state.page_expanded,
+            "80 columns keep the panel beside the page"
+        );
         let reads = chat_read(&effects);
         assert!(
             matches!(

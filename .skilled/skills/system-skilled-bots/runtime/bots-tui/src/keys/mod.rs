@@ -168,6 +168,10 @@ pub enum Key {
     Left,
     /// The Right arrow.
     Right,
+    /// The Left arrow with Ctrl held, which steps to the tab before the shown one.
+    CtrlLeft,
+    /// The Right arrow with Ctrl held, which steps to the tab after the shown one.
+    CtrlRight,
     /// The Home key.
     Home,
     /// The End key.
@@ -242,6 +246,10 @@ pub enum When {
     Filtered,
     /// The page shows a bot, which the keys that act on one need.
     BotShown,
+    /// Two or more bots are open as tabs, so a tab key has another tab to step to.
+    TabsMany,
+    /// A bot is open as a tab, so the close key has a tab to close.
+    TabOpen,
 }
 
 /// The footer line a label lands on.
@@ -320,6 +328,12 @@ pub enum Action {
     PauseBot,
     /// Clear the bots panel's filter, so it lists every bot again.
     ClearFilter,
+    /// Show the bot in the tab after the shown one, wrapping.
+    NextTab,
+    /// Show the bot in the tab before the shown one, wrapping.
+    PrevTab,
+    /// Close the shown bot's tab.
+    CloseTab,
     /// Show the next bot in the bots column's order.
     NextBot,
     /// Show the previous bot in the bots column's order.
@@ -491,6 +505,10 @@ pub struct Cond {
     pub filtered: bool,
     /// The page shows a bot.
     pub bot_shown: bool,
+    /// Two or more bots are open as tabs.
+    pub tabs_many: bool,
+    /// A bot is open as a tab.
+    pub tab_open: bool,
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -770,6 +788,8 @@ fn when_holds(when: When, cond: &Cond) -> bool {
         When::Expanded => cond.expanded,
         When::Filtered => cond.filtered,
         When::BotShown => cond.bot_shown,
+        When::TabsMany => cond.tabs_many,
+        When::TabOpen => cond.tab_open,
     }
 }
 

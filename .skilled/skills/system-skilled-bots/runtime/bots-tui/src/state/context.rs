@@ -147,6 +147,8 @@ pub(super) fn cond_with(state: &State, palette_open: bool) -> Cond {
         expanded: state.stacked() && state.page_expanded,
         filtered: state.panel_filter.is_some(),
         bot_shown: super::menu_bot(state).is_some(),
+        tabs_many: super::tab_order(state).len() > 1,
+        tab_open: !super::tab_order(state).is_empty(),
         armed: overlay.is_some_and(|open| state.overlay_view.armed.as_ref() == Some(&open.item_id)),
         word_start: chat
             && state.chat_view.mode == ChatMode::Typing

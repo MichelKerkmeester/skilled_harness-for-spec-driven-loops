@@ -22,6 +22,9 @@ pub mod reads;
 /// Focus, palette and help actions.
 pub mod shell;
 
+/// The bots open as tabs: opening, focusing, switching, closing and the board's reconciling.
+pub mod tabs;
+
 #[cfg(test)]
 /// Fixtures the reducer tests share.
 mod test_support;
@@ -304,8 +307,17 @@ fn reduce(state: &mut State, msg: Msg) -> Vec<Effect> {
             outcome,
         } => {
             let pending = state.identity_pending();
+            let shown = state.chat_view.bot.clone();
             on_fetched(state, surface, generation, outcome);
             let mut effects = Vec::new();
+            // A board read that closed the shown bot's tab gave the page to a neighbour, which
+            // is read now.
+            if surface == Surface::Board
+                && state.chat_view.bot.is_some()
+                && state.chat_view.bot != shown
+            {
+                effects.extend(issue_page_fetch(state));
+            }
             // Until the status read names this checkout, no other pane can issue a filtered read.
             // Give those panes the same failure so their loading state does not hide the cause.
             if surface == Surface::Status && generation == state.status.generation {
@@ -529,6 +541,28 @@ fn on_click(state: &mut State, column: u16, row: u16) -> Vec<Effect> {
     if let Some(effects) = click_panel(state, column, row) {
         return effects;
     }
+    // A click on the tab strip shows the clicked bot or closes its tab, read from the same layout
+    // the strip draws.
+    if state.palette.is_none()
+        && state.help.is_none()
+        && state.health.is_none()
+        && state.overlay.is_none()
+        && state.rename.is_none()
+        && !state.chat_detail
+    {
+        let area = crate::layout::frame::body_rect(state);
+        let look = plain_look();
+        if let Some(hit) = crate::screens::bot_page::strip_at(state, &look, area, column, row) {
+            return match hit {
+                crate::components::tab_strip::TabHit::Show(bot) => {
+                    self::tabs::open_or_focus(state, &bot.0)
+                }
+                crate::components::tab_strip::TabHit::Close(bot) => {
+                    self::tabs::close_tab(state, &bot)
+                }
+            };
+        }
+    }
     // A reply on the card takes a click as its digit would: the first click arms it and a click on
     // the armed reply sends it, so a click never answers in one step and never past a confirm line.
     if state.overlay.is_some() && state.overlay_view.on_card && !state.overlay_view.confirm {
@@ -610,7 +644,10 @@ fn panel_hit_at(state: &State, column: u16, row: u16) -> Option<Hit> {
             .contains(ratatui::layout::Position::new(column, row))
             .then_some(Hit::List);
     }
-    let rect = crate::layout::pane::inset(pane);
+    let rect = match split.stacked {
+        true => crate::layout::pane::inset(pane),
+        false => crate::screens::bot_panel::list_rect(pane, state.title_row()),
+    };
     if !rect.contains(ratatui::layout::Position::new(column, row)) {
         return None;
     }
@@ -811,6 +848,9 @@ pub fn apply(state: &mut State, action: Action) -> Vec<Effect> {
     let chat = state.overlay.is_none() && state.palette.is_none();
     match action {
         Action::Quit => vec![Effect::Quit { code: 0 }],
+        Action::NextTab => self::tabs::step(state, true),
+        Action::PrevTab => self::tabs::step(state, false),
+        Action::CloseTab => self::tabs::close_active(state),
         Action::TranscriptSearch => {
             if chat && state.chat_view.bot.is_some() {
                 state.transcript_search = Some(TranscriptSearch {
@@ -1177,11 +1217,11 @@ mod tests {
         state
     }
 
-    /// Under 100 columns `Enter` on the stacked panel gives the page the panel's rows and the
+    /// Under 60 columns `Enter` on the stacked panel gives the page the panel's rows and the
     /// keys, and `Esc` on the page gives both back, so the list returns where the operator left it.
     #[test]
     fn page_expanded_by_enter_and_given_back_by_esc() {
-        let mut state = on_panel(80, 24);
+        let mut state = on_panel(59, 24);
         let rows = crate::layout::frame::body_rect(&state).height;
         update(&mut state, Msg::Key(crate::keys::Key::Enter));
         assert!(state.page_expanded);
@@ -1195,7 +1235,7 @@ mod tests {
                 rows: 24,
             },
         );
-        update(&mut state, Msg::Resize { cols: 80, rows: 24 });
+        update(&mut state, Msg::Resize { cols: 59, rows: 24 });
         assert!(state.page_expanded);
         update(&mut state, Msg::Key(crate::keys::Key::Esc));
         assert!(!state.page_expanded);
@@ -1203,14 +1243,17 @@ mod tests {
         assert_eq!(crate::layout::frame::body_rect(&state).height, rows);
     }
 
-    /// From 100 columns the panel stands beside the page, so `Enter` there expands nothing and
+    /// From 60 columns the panel stands beside the page, so `Enter` there expands nothing and
     /// `Esc` takes no list back.
     #[test]
     fn page_expanded_only_where_the_panel_stacks() {
-        let mut state = on_panel(120, 24);
+        let mut state = on_panel(60, 24);
         update(&mut state, Msg::Key(crate::keys::Key::Enter));
         assert!(!state.page_expanded);
-        let mut state = on_panel(80, 24);
+        let mut stacked = on_panel(59, 24);
+        update(&mut stacked, Msg::Key(crate::keys::Key::Enter));
+        assert!(stacked.page_expanded);
+        let mut state = on_panel(60, 24);
         state.zone = crate::state::Zone::Pane;
         update(&mut state, Msg::Key(crate::keys::Key::Enter));
         assert!(

@@ -394,31 +394,10 @@ fn draw_sidebar(frame: &mut Frame, column: Option<Rect>, state: &State, look: &L
     // The column stands open on the page, its own cells where a box once stood, behind one thin
     // rule at its right edge that sets it off from the pane beside it on every screen.
     divider(frame, pane, look);
-    let area = crate::layout::pane::inset(pane);
-    // The column never holds the keys, and its count names it on its first row, in the text's
-    // own columns, where a box's title stood.
-    // A titled frame names the column on its own first row, and a shorter one sets the count on
-    // the rule under the header line, a blank at each side of it.
-    if pane.height >= crate::layout::pane::RULED_FROM_ROWS && look.titles_rows() {
-        let caption = rule::caption_line(
-            usize::from(area.width),
-            &bot_panel::title(state, look),
-            false,
-            look,
-        );
-        frame
-            .buffer_mut()
-            .set_line(area.x, pane.y, &caption, area.width);
-    } else if pane.height >= crate::layout::pane::RULED_FROM_ROWS {
-        rule::title_on_rule(
-            frame,
-            (area.x, pane.y),
-            area.width,
-            &bot_panel::title(state, look),
-            false,
-            look,
-        );
-    }
+    // The groups start on the column's first row: the brand names the screen and each heading
+    // carries its own count, so no title stands above them. A shorter frame keeps the top rule
+    // bare, with the groups under it.
+    let area = bot_panel::list_rect(pane, look.titles_rows());
     // The panel groups every bot once and keeps the shown bot in view, its band drawn only while
     // the panel holds the keys.
     let lines = bot_panel::lines(
@@ -698,13 +677,10 @@ mod tests {
             for screen in ["page"] {
                 let drawn = rows(&with_bots(width, 30), width, 30);
                 let cell = |y: usize, x: usize| drawn[y].chars().nth(x);
+                let row: String = drawn[2].chars().take(right).collect();
                 assert!(
-                    drawn[2]
-                        .chars()
-                        .take(right)
-                        .collect::<String>()
-                        .contains("Bots 2"),
-                    "the title on {screen:?}: {}",
+                    row.contains("Idle 2") && !row.contains("Bots 2"),
+                    "the heading on {screen:?}: {}",
                     drawn[2]
                 );
                 assert_eq!(cell(1, right), Some('─'), "the top rule on {screen:?}");

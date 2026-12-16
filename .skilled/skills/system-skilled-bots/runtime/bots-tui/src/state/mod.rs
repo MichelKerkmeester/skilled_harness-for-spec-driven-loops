@@ -33,6 +33,9 @@ mod palette;
 /// The status line, the outcome marks, the toasts and the counts the header, the status bar and the pane titles draw.
 pub mod status;
 
+/// The bots open as tabs above the page and the pages the inactive ones left behind.
+mod tabs;
+
 /// One bot's page as one timeline: the `show` read per bot and the order the page draws it in.
 mod timeline;
 
@@ -101,6 +104,11 @@ pub use palette::{
 };
 
 pub(crate) use palette::palette_keys;
+
+pub use tabs::{
+    capture_page, fresh_page, neighbour_after_close, restore_page, step_tab, tab_order, BotPage,
+    BotTabs,
+};
 
 pub use timeline::{
     local_day, page_has_events, page_item_at, page_items, page_schedule, page_stale, page_unread,
@@ -232,6 +240,9 @@ pub struct State {
     pub chat: Remote<Transcript>,
     /// The chat pane's bot, mode, draft, history, scroll and send in flight.
     pub chat_view: ChatView,
+    /// The bots open as tabs above the page, the shown one among them, and the pages the others
+    /// left behind.
+    pub tabs: BotTabs,
     /// Every bot's `show` read, which the bot page draws its schedule, runs and questions from.
     pub timelines: Timelines,
     /// The decision or choice overlay, when open.
@@ -357,6 +368,7 @@ impl Default for State {
             panel_filter: None,
             chat: Default::default(),
             chat_view: Default::default(),
+            tabs: BotTabs::default(),
             timelines: Default::default(),
             overlay: Default::default(),
             overlay_view: Default::default(),

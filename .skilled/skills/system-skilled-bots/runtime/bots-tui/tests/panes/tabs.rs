@@ -1,0 +1,630 @@
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Bot Tabs
+// ───────────────────────────────────────────────────────────────────
+
+//! The bots open as tabs above the page: opening, focusing, switching back to a page as it was
+//! left, closing, the strip's clicks and overflow, the panel row of the open bot, the lines the
+//! page no longer repeats, a bot that leaves the board, and the sizes the strip draws at.
+
+use bots_tui::ids::{BotId, Surface};
+use bots_tui::keys::Key;
+use bots_tui::model::{BoardRow, TimelinePayload};
+use bots_tui::screens::bot_panel::{entries, hit_at, Entry, Hit};
+use bots_tui::state::{
+    tab_order, ChatMode, ChatOk, ChatSending, Effect, Msg, Payload, Read, Size, State,
+};
+use bots_tui::update::tabs::{close_tab, open_or_focus};
+use bots_tui::update::update;
+use bots_tui::Options;
+use ratatui::backend::TestBackend;
+use ratatui::style::Modifier;
+use ratatui::Terminal;
+
+use super::support::*;
+
+/// The close mark each tab ends on.
+const CLOSE: char = '\u{d7}';
+
+/// One bot id.
+fn bot(id: &str) -> BotId {
+    BotId(id.to_string())
+}
+
+/// A state at one size with the status and inbox fixtures landed and the mouse captured.
+fn world(cols: u16, rows: u16) -> State {
+    let mut state = base(cols, rows);
+    land(&mut state, Payload::Inbox(inbox_fixture()));
+    state.mouse = true;
+    state
+}
+
+/// Opens the bots in order, the last one left active.
+fn open_all(state: &mut State, bots: &[&str]) {
+    for id in bots {
+        open_or_focus(state, id);
+    }
+}
+
+/// The ids of the open tabs, in order.
+fn order(state: &State) -> Vec<String> {
+    tab_order(state).into_iter().map(|bot| bot.0).collect()
+}
+
+/// The bot the page shows.
+fn active(state: &State) -> Option<String> {
+    state.chat_view.bot.as_ref().map(|bot| bot.0.clone())
+}
+
+/// The row of a drawn frame that carries the tab strip, found by its close marks.
+fn strip_row(drawn: &[String]) -> usize {
+    drawn
+        .iter()
+        .position(|row| row.contains(CLOSE))
+        .expect("the frame draws a tab strip")
+}
+
+/// The column where `needle` starts on one drawn row, counted in cells.
+fn column_of(row: &str, needle: &str) -> Option<u16> {
+    let at = row.find(needle)?;
+    u16::try_from(row[..at].chars().count()).ok()
+}
+
+/// A board read naming these bots, as `bots list --json` prints them.
+fn board(ids: &[&str]) -> Vec<BoardRow> {
+    ids.iter()
+        .map(|id| BoardRow {
+            id: (*id).to_string(),
+            group: "done".to_string(),
+            ..BoardRow::default()
+        })
+        .collect()
+}
+
+/// Draws the whole frame and returns, per row, the columns drawn in reverse video.
+fn reversed_cells(state: &State, cols: u16, rows: u16, opts: &Options) -> Vec<Vec<u16>> {
+    let mut terminal =
+        Terminal::new(TestBackend::new(cols, rows)).expect("the test terminal opens");
+    terminal
+        .draw(|frame| bots_tui::screens::draw(frame, state, opts))
+        .expect("the frame draws");
+    let buffer = terminal.backend().buffer();
+    (0..rows)
+        .map(|y| {
+            (0..cols)
+                .filter(|x| buffer[(*x, y)].modifier.contains(Modifier::REVERSED))
+                .collect()
+        })
+        .collect()
+}
+
+/// The three tiers every size draws in: colour, sixteen colours and mono.
+fn tiers() -> Vec<(&'static str, Options)> {
+    vec![
+        (
+            "dark",
+            Options {
+                tier: bots_tui::style::look::Tier::C256,
+                ..Options::default()
+            },
+        ),
+        (
+            "16-colour",
+            Options {
+                tier: bots_tui::style::look::Tier::C16,
+                ..Options::default()
+            },
+        ),
+        (
+            "mono",
+            Options {
+                mono: true,
+                ..Options::default()
+            },
+        ),
+    ]
+}
+
+/// Opening a bot that already has a tab focuses that tab, and its page comes back with the
+/// draft, the caret, the window and the composer mode it was left with.
+#[test]
+fn tabs_open_focuses_the_existing_tab_and_restores_its_page() {
+    let mut state = world(120, 32);
+    open_all(&mut state, &["digest"]);
+    press(&mut state, Key::Enter);
+    for c in "half a line".chars() {
+        press(&mut state, Key::Char(c));
+    }
+    state.chat_view.scroll_from_bottom = 2;
+    assert_eq!(state.chat_view.mode, ChatMode::Typing);
+    open_or_focus(&mut state, "hello");
+    assert_eq!(active(&state).as_deref(), Some("hello"));
+    assert!(state.chat_view.draft.is_empty(), "a new tab starts empty");
+    assert_eq!(state.chat_view.mode, ChatMode::Main);
+    open_or_focus(&mut state, "digest");
+    assert_eq!(order(&state), vec!["digest", "hello"], "no third tab");
+    assert_eq!(active(&state).as_deref(), Some("digest"));
+    assert_eq!(state.chat_view.draft, "half a line");
+    assert_eq!(state.chat_view.caret, "half a line".chars().count());
+    assert_eq!(state.chat_view.scroll_from_bottom, 2);
+    assert_eq!(state.chat_view.mode, ChatMode::Typing);
+}
+
+/// A tab that comes back keeps the transcript it had, so its first frame needs no read, and a
+/// read is still issued to bring it up to date.
+#[test]
+fn tabs_open_restores_the_transcript_without_waiting_for_a_read() {
+    let mut state = world(120, 32);
+    open_all(&mut state, &["hello"]);
+    land(&mut state, Payload::Chat(chat_fixture()));
+    let messages = state.chat.rows.messages.len();
+    assert!(messages > 0);
+    open_or_focus(&mut state, "digest");
+    assert!(state.chat.rows.messages.is_empty());
+    let effects = open_or_focus(&mut state, "hello");
+    assert_eq!(state.chat.rows.messages.len(), messages);
+    assert!(state.chat.last_ok_at.is_some());
+    assert!(effects.iter().any(|effect| matches!(
+        effect,
+        Effect::Fetch {
+            surface: Surface::Chat,
+            ..
+        }
+    )));
+}
+
+/// A send that lands after its tab went to the background stays that bot's: the shown page is
+/// not touched, and its tab reads its conversation again when it comes back.
+#[test]
+fn tabs_open_send_landing_after_its_tab_is_backgrounded() {
+    let mut state = world(120, 32);
+    open_all(&mut state, &["digest"]);
+    state.chat_view.sending = Some(ChatSending {
+        bot: bot("digest"),
+        text: "ship it".to_string(),
+        removed: 0,
+        started_at: 0,
+    });
+    open_or_focus(&mut state, "hello");
+    land(&mut state, Payload::Chat(chat_fixture()));
+    let shown = state.chat.rows.clone();
+    let effects = update(
+        &mut state,
+        Msg::ChatSent {
+            bot: bot("digest"),
+            conversation: None,
+            text: "ship it".to_string(),
+            outcome: Ok(ChatOk {
+                code: 0,
+                warning: None,
+            }),
+        },
+    );
+    assert_eq!(active(&state).as_deref(), Some("hello"));
+    assert_eq!(state.chat.rows, shown, "the shown page took no turn");
+    assert!(
+        !effects.iter().any(|effect| matches!(
+            effect,
+            Effect::Fetch {
+                surface: Surface::Chat,
+                ..
+            }
+        )),
+        "no read of the shown page for another bot's send"
+    );
+    let back = open_or_focus(&mut state, "digest");
+    assert!(back.iter().any(|effect| matches!(
+        effect,
+        Effect::Fetch {
+            surface: Surface::Chat,
+            ..
+        }
+    )));
+}
+
+/// A refused send whose tab went to the background puts its line back in that tab's draft,
+/// never in the shown one.
+#[test]
+fn tabs_open_refused_send_returns_to_its_own_tab() {
+    let mut state = world(120, 32);
+    open_all(&mut state, &["digest"]);
+    state.chat_view.sending = Some(ChatSending {
+        bot: bot("digest"),
+        text: "ship it".to_string(),
+        removed: 0,
+        started_at: 0,
+    });
+    open_or_focus(&mut state, "hello");
+    update(
+        &mut state,
+        Msg::ChatSent {
+            bot: bot("digest"),
+            conversation: None,
+            text: "ship it".to_string(),
+            outcome: Ok(ChatOk {
+                code: 1,
+                warning: None,
+            }),
+        },
+    );
+    assert!(state.chat_view.draft.is_empty(), "the shown draft stays");
+    open_or_focus(&mut state, "digest");
+    assert_eq!(state.chat_view.draft, "ship it");
+}
+
+/// The strip draws a glyph, a name and a close mark per tab with the active tab reversed; a click
+/// on a tab shows it and a click on its close mark closes it, and the rule under the strip takes
+/// no click.
+#[test]
+fn click_tab_activates_and_closes() {
+    let mut state = world(120, 32);
+    open_all(&mut state, &["digest", "hello", "nightly-report"]);
+    let drawn = draw_frame(&state, 120, 32, Options::default());
+    let y = strip_row(&drawn);
+    let row = &drawn[y];
+    let strip = row.split('\u{2502}').nth(1).unwrap_or(row);
+    for label in ["? digest \u{d7}", "? hello \u{d7}", "nightly-report \u{d7}"] {
+        assert!(strip.contains(label), "{label:?} on {strip:?}");
+    }
+    assert!(
+        !strip.contains("Needs you"),
+        "a tab names no state word: {strip:?}"
+    );
+    let reversed = &reversed_cells(&state, 120, 32, &Options::default())[usize::from(y as u16)];
+    let night = column_of(row, "nightly-report").expect("the tab draws");
+    let hello = column_of(row, "hello").expect("the tab draws");
+    assert!(reversed.contains(&night), "the active tab is reversed");
+    assert!(!reversed.contains(&hello), "an inactive tab is not");
+    let row_y = u16::try_from(y).expect("the row fits");
+    update(
+        &mut state,
+        Msg::Click {
+            column: hello,
+            row: row_y,
+        },
+    );
+    assert_eq!(active(&state).as_deref(), Some("hello"));
+    let drawn = draw_frame(&state, 120, 32, Options::default());
+    let row = &drawn[y];
+    let digest = column_of(row, "digest").expect("the tab draws");
+    let close = digest + u16::try_from("digest ".len()).expect("fits");
+    assert_eq!(row.chars().nth(usize::from(close)), Some(CLOSE));
+    update(
+        &mut state,
+        Msg::Click {
+            column: close,
+            row: row_y,
+        },
+    );
+    assert_eq!(order(&state), vec!["hello", "nightly-report"]);
+    assert_eq!(active(&state).as_deref(), Some("hello"));
+    // The rule under the strip is not a tab.
+    let before = order(&state);
+    let drawn = draw_frame(&state, 120, 32, Options::default());
+    let rule_y = y + 1;
+    if drawn[rule_y].contains('\u{2500}') {
+        let hello = column_of(&drawn[y], "hello").expect("the tab draws");
+        update(
+            &mut state,
+            Msg::Click {
+                column: hello,
+                row: u16::try_from(rule_y).expect("fits"),
+            },
+        );
+    }
+    assert_eq!(order(&state), before);
+    assert_eq!(active(&state).as_deref(), Some("hello"));
+}
+
+/// Closing the last tab leaves the choose-a-bot page, neither leaving the screen nor opening the
+/// closed bot again, even after the next status read.
+#[test]
+fn tabs_close_last_leaves_the_choose_a_bot_page() {
+    let mut state = world(120, 32);
+    open_all(&mut state, &["digest"]);
+    close_tab(&mut state, &bot("digest"));
+    assert!(order(&state).is_empty());
+    assert_eq!(active(&state), None);
+    state.status.generation += 1;
+    let generation = state.status.generation;
+    let effects = update(
+        &mut state,
+        Msg::Fetched {
+            surface: Surface::Status,
+            generation,
+            outcome: Ok(Read {
+                payload: Payload::Status(status_fixture()),
+                warning: None,
+            }),
+        },
+    );
+    assert!(!effects
+        .iter()
+        .any(|effect| matches!(effect, Effect::Quit { .. })));
+    assert_eq!(active(&state), None, "nothing reopened");
+    let drawn = draw_frame(&state, 120, 32, Options::default()).join("\n");
+    assert!(drawn.contains("No bot chosen"), "{drawn}");
+}
+
+/// The active bot's panel row is one line and an open background tab keeps its subtitle, the
+/// headings keep their counts, and each click lands on the row drawn there.
+#[test]
+fn panel_tab_active_row_drops_its_subtitle() {
+    let mut state = world(120, 32);
+    open_all(&mut state, &["hello", "digest"]);
+    let laid = entries(&state, 24);
+    let digest = laid
+        .iter()
+        .position(|entry| *entry == Entry::Name("digest".to_string()))
+        .expect("digest is listed");
+    assert_ne!(
+        laid.get(digest + 1),
+        Some(&Entry::News("digest".to_string())),
+        "the open bot takes one line"
+    );
+    let hello = laid
+        .iter()
+        .position(|entry| *entry == Entry::Name("hello".to_string()))
+        .expect("hello is listed");
+    assert_eq!(laid.get(hello + 1), Some(&Entry::News("hello".to_string())));
+    assert!(laid
+        .iter()
+        .any(|entry| matches!(entry, Entry::Heading { count: 2, .. })));
+    for (index, entry) in laid.iter().enumerate() {
+        let expected = match entry {
+            Entry::Name(id) | Entry::News(id) => Some(Hit::Bot(id.clone())),
+            _ => hit_at(&state, 24, index),
+        };
+        assert_eq!(hit_at(&state, 24, index), expected, "row {index}");
+    }
+    let drawn = draw_frame(&state, 120, 32, Options::default());
+    let digest_row = drawn
+        .iter()
+        .position(|row| row.contains("? digest") && !row.contains(CLOSE))
+        .expect("the panel draws digest");
+    assert!(
+        !drawn[digest_row + 1].contains("Which channel"),
+        "{:?}",
+        drawn[digest_row + 1]
+    );
+    let hello_row = drawn
+        .iter()
+        .position(|row| row.contains("? hello") && !row.contains(CLOSE))
+        .expect("the panel draws hello");
+    assert!(
+        drawn[hello_row + 1].contains("Needs you \u{b7} Ship"),
+        "{:?}",
+        drawn[hello_row + 1]
+    );
+}
+
+/// No size and no tier draws the counts on the top bar, the page header's state words, the
+/// composer's bot label, a separate ask line or an Alt+N line; the page keeps one schedule line.
+#[test]
+fn deduped_chrome_at_every_size_and_tier() {
+    for (cols, rows) in [(120u16, 32u16), (80, 24), (70, 16), (60, 14)] {
+        for (tier, opts) in tiers() {
+            let mut state = world(cols, rows);
+            open_all(&mut state, &["hello"]);
+            land(&mut state, Payload::Chat(chat_fixture()));
+            land_show(&mut state, "hello");
+            let drawn = draw_frame(&state, cols, rows, opts);
+            let at = format!("{cols}x{rows} {tier}");
+            assert!(!drawn[0].contains("need you"), "{at}: {}", drawn[0]);
+            assert!(!drawn[0].contains("working"), "{at}: {}", drawn[0]);
+            for row in &drawn {
+                let page = row.split('\u{2502}').nth(1).unwrap_or("");
+                assert!(!row.contains("asks:"), "{at}: {row}");
+                assert!(!row.contains("Alt+N"), "{at}: {row}");
+                assert!(!page.contains("Needs you \u{b7}"), "{at}: {row}");
+                assert!(!page.contains("hello  Needs you"), "{at}: {row}");
+                assert!(!row.contains("\u{2500} hello \u{2500}"), "{at}: {row}");
+                assert!(!row.contains("Bots 4"), "{at}: {row}");
+            }
+            let schedules = drawn
+                .iter()
+                .filter(|row| row.contains("runs when you ask"))
+                .count();
+            assert!(schedules <= 1, "{at}: {schedules} schedule lines");
+        }
+    }
+}
+
+/// From 60 columns up the panel stands beside the page in every tier, at 59 it stacks, and no
+/// size from the floor to a wide terminal panics or draws a tab cut short.
+#[test]
+fn tabs_size_sweep() {
+    for (cols, rows) in [
+        (80u16, 24u16),
+        (70, 16),
+        (60, 14),
+        (59, 14),
+        (24, 8),
+        (200, 60),
+    ] {
+        for (tier, opts) in tiers() {
+            let mut state = world(cols, rows);
+            open_all(&mut state, &["digest", "hello", "nightly-report"]);
+            let drawn = draw_frame(&state, cols, rows, opts);
+            let at = format!("{cols}x{rows} {tier}");
+            assert_eq!(drawn.len(), usize::from(rows), "{at}");
+            if cols >= 60 {
+                assert!(state.sidebar(), "{at}: the panel stands beside the page");
+                assert!(!state.stacked(), "{at}");
+            } else if cols == 59 {
+                assert!(!state.sidebar(), "{at}: the panel stacks");
+            }
+            if let Some(y) = drawn.iter().position(|row| row.contains(CLOSE)) {
+                let row = &drawn[y];
+                for name in ["digest", "hello", "nightly-report"] {
+                    if let Some(start) = row.find(name) {
+                        let after = &row[start + name.len()..];
+                        assert!(after.starts_with(" \u{d7}"), "{at}: {name} cut on {row:?}");
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// At 60 columns three tabs overflow: only whole tabs draw, the hidden ones are counted at the
+/// strip's ends, the active tab stays in view, and Ctrl+Right reaches every hidden tab.
+#[test]
+fn tabs_layout_overflow_at_60_columns() {
+    let mut state = world(60, 14);
+    open_all(&mut state, &["digest", "hello", "nightly-report"]);
+    open_or_focus(&mut state, "digest");
+    let drawn = draw_frame(&state, 60, 14, Options::default());
+    let y = strip_row(&drawn);
+    let row = drawn[y].clone();
+    assert!(row.contains("? digest \u{d7}"), "{row:?}");
+    let marks = row.matches(CLOSE).count();
+    assert!(marks < 3, "the three tabs cannot all fit: {row:?}");
+    assert!(
+        row.contains("\u{203a}"),
+        "the hidden tabs are marked: {row:?}"
+    );
+    for name in ["hello", "nightly-report"] {
+        if let Some(start) = row.find(name) {
+            assert!(row[start + name.len()..].starts_with(" \u{d7}"), "{row:?}");
+        }
+    }
+    for expected in ["hello", "nightly-report", "digest"] {
+        press(&mut state, Key::CtrlRight);
+        assert_eq!(active(&state).as_deref(), Some(expected));
+        let drawn = draw_frame(&state, 60, 14, Options::default());
+        let row = &drawn[strip_row(&drawn)];
+        assert!(
+            row.contains(&format!("{expected} \u{d7}")),
+            "{expected} in view: {row:?}"
+        );
+    }
+}
+
+/// A board read that leaves a bot out closes its tab and gives the page to the right neighbour,
+/// or the left one at the end; a failed read closes nothing; a restart opens no old tab.
+#[test]
+fn tabs_removed_when_a_board_read_leaves_the_bot_out() {
+    let mut state = world(120, 32);
+    open_all(&mut state, &["digest", "hello", "nightly-report"]);
+    open_or_focus(&mut state, "hello");
+    land(
+        &mut state,
+        Payload::Board(board(&["digest", "nightly-report", "archive"])),
+    );
+    assert_eq!(order(&state), vec!["digest", "nightly-report"]);
+    assert_eq!(active(&state).as_deref(), Some("nightly-report"));
+    land(&mut state, Payload::Board(board(&["digest", "archive"])));
+    assert_eq!(order(&state), vec!["digest"]);
+    assert_eq!(active(&state).as_deref(), Some("digest"));
+    fail(&mut state, Surface::Board);
+    assert_eq!(
+        order(&state),
+        vec!["digest"],
+        "a failed read closes nothing"
+    );
+    // A bot that comes back does not bring its tab back.
+    land(
+        &mut state,
+        Payload::Board(board(&["digest", "hello", "archive"])),
+    );
+    assert_eq!(order(&state), vec!["digest"]);
+    // A restart starts with no tab and opens only the startup bot.
+    let mut fresh = bots_tui::state::start_state(None);
+    fresh.size = Size {
+        cols: 120,
+        rows: 32,
+    };
+    fresh.status.generation = 1;
+    update(
+        &mut fresh,
+        Msg::Fetched {
+            surface: Surface::Status,
+            generation: 1,
+            outcome: Ok(Read {
+                payload: Payload::Status(status_fixture()),
+                warning: None,
+            }),
+        },
+    );
+    assert_eq!(order(&fresh).len(), 1, "{:?}", order(&fresh));
+}
+
+/// The `b` key and its picker are gone; a first visit with several bots and no remembered one
+/// opens no tab; the palette lists the open tab's named conversations and no entry per bot.
+#[test]
+fn b_key_removal_keeps_conversations_and_the_first_visit_ask() {
+    let mut state = bots_tui::state::start_state(Some("/r/mine".to_string()));
+    state.size = Size {
+        cols: 120,
+        rows: 32,
+    };
+    state.mouse = true;
+    let mut payload = status_fixture();
+    payload.checkout = serde_json::from_str(
+        r#"{"identity": null, "bots": ["archive", "digest", "hello", "nightly-report"], "lastBot": null}"#,
+    )
+    .expect("the scope parses");
+    state.status.generation = 1;
+    update(
+        &mut state,
+        Msg::Fetched {
+            surface: Surface::Status,
+            generation: 1,
+            outcome: Ok(Read {
+                payload: Payload::Status(payload),
+                warning: None,
+            }),
+        },
+    );
+    assert_eq!(active(&state), None, "a first visit asks");
+    assert!(order(&state).is_empty());
+    let drawn = draw_frame(&state, 120, 32, Options::default());
+    assert!(drawn.join("\n").contains("No bot chosen"));
+    press(&mut state, Key::Esc);
+    press(&mut state, Key::Char('b'));
+    assert_eq!(active(&state), None, "b opens nothing");
+    let footer = draw_frame(&state, 120, 32, Options::default());
+    assert!(!footer[31].contains(" b bot "), "{}", footer[31]);
+    open_or_focus(&mut state, "hello");
+    land(
+        &mut state,
+        Payload::Conversations(
+            serde_json::from_str::<bots_tui::model::ConversationList>(include_str!(
+                "../fixtures/payloads/chat-list.json"
+            ))
+            .expect("the list parses")
+            .conversations,
+        ),
+    );
+    press(&mut state, Key::Ctrl('p'));
+    let menu = draw_frame(&state, 120, 32, Options::default()).join("\n");
+    assert!(menu.contains("conversation"), "{menu}");
+    for other in ["open digest", "open archive", "open nightly-report"] {
+        assert!(!menu.contains(other), "{other}: {menu}");
+    }
+    press(&mut state, Key::Esc);
+    press(&mut state, Key::Char('?'));
+    let help = draw_frame(&state, 120, 32, Options::default()).join("\n");
+    assert!(!help.contains(" b bot "), "{help}");
+    assert_eq!(order(&state), vec!["hello"]);
+}
+
+/// Lands `bot`'s `show` read from the fixture payload, so the page draws its schedule line.
+fn land_show(state: &mut State, id: &str) {
+    let payload: TimelinePayload =
+        serde_json::from_str(include_str!("../fixtures/payloads/show-hello.json"))
+            .expect("the show fixture parses");
+    state.timelines.generation += 1;
+    let generation = state.timelines.generation;
+    update(
+        state,
+        Msg::Shown {
+            bot: bot(id),
+            generation,
+            outcome: Ok(Read {
+                payload: Payload::Timeline(payload),
+                warning: None,
+            }),
+        },
+    );
+}

@@ -34,12 +34,12 @@ fn status_defining_a_new_bot() -> bots_tui::model::StatusPayload {
     status
 }
 
-/// The ruled dark page draws its full column from 100 columns, a quarter of the width between 25
-/// and 40 columns, its title on its own row under the rule beneath the tab strip, and no compact
-/// column at any width.
+/// The ruled dark page draws its full column from 60 columns, a quarter of the width between 25
+/// and 40 columns, its groups on the rows under the rule beneath the tab strip, and no title of
+/// its own because the brand already names the screen.
 #[test]
 fn from_100_columns_the_ruled_column_grows_with_the_width() {
-    for (cols, width) in [(100u16, 25usize), (120, 30), (160, 40), (200, 40)] {
+    for (cols, width) in [(60u16, 25usize), (100, 25), (120, 30), (160, 40), (200, 40)] {
         let state = landed(cols, 30);
         assert_eq!(
             state.column_width(),
@@ -48,25 +48,47 @@ fn from_100_columns_the_ruled_column_grows_with_the_width() {
         );
         let drawn = draw_frame(&state, cols, 30, Options::default());
         assert_eq!(drawn[1], "\u{2500}".repeat(usize::from(cols)), "{cols}");
-        let title: String = drawn[2].chars().take(width).collect();
-        assert!(title.contains("Bots 4"), "{cols}: {drawn:#?}");
+        let panel: String = drawn[2].chars().take(width).collect();
+        assert!(
+            panel.contains("Needs you 2") && !panel.contains("Bots 4"),
+            "{cols}: {drawn:#?}"
+        );
         let edge: Vec<char> = drawn[3].chars().collect();
         assert_eq!(edge[width], '\u{2502}', "{cols}: {drawn:#?}");
     }
 }
 
-/// At 100 columns the bots stand beside the page as a column, and one column narrower they stack
+/// At 60 columns the bots stand beside the page as a column, and one column narrower they stack
 /// above it: the same bots, drawn once in either arrangement.
 #[test]
-fn the_column_breakpoint_sits_between_99_and_100_columns() {
-    let wide = landed(100, 30);
+fn the_column_breakpoint_sits_between_59_and_60_columns() {
+    let wide = landed(60, 30);
     assert!(wide.sidebar() && !wide.stacked());
-    let narrow = landed(99, 30);
+    let narrow = landed(59, 30);
     assert!(narrow.stacked() && !narrow.sidebar());
-    for (state, cols) in [(&wide, 100u16), (&narrow, 99)] {
+    for (state, cols) in [(&wide, 60u16), (&narrow, 59)] {
         let drawn = draw_frame(state, cols, 30, Options::default());
-        let counts = drawn.iter().filter(|row| row.contains("Bots 4")).count();
-        assert_eq!(counts, 1, "{cols} columns names the bots once: {drawn:#?}");
+        let text = drawn.join("\n");
+        for bot in ["hello", "digest", "nightly-report"] {
+            assert_eq!(
+                text.matches(bot).count(),
+                1,
+                "{cols} columns lists {bot} once: {drawn:#?}"
+            );
+        }
+        for heading in ["Needs you 2", "Failed 1"] {
+            assert_eq!(
+                text.matches(heading).count(),
+                1,
+                "{cols} columns counts {heading} once: {drawn:#?}"
+            );
+        }
+        if cols == 60 {
+            assert!(
+                !text.contains("Bots 4"),
+                "{cols} columns repeats no panel title: {drawn:#?}"
+            );
+        }
     }
 }
 
@@ -84,7 +106,11 @@ fn every_defined_bot_is_listed_and_a_new_one_stands_last() {
             .collect()
     };
     let folded = column_of(&state);
-    assert!(folded[2].contains(" Bots 5"), "{folded:#?}");
+    assert!(
+        folded.iter().all(|row| !row.contains("Bots 5"))
+            && folded.iter().any(|row| row.contains("Needs you 2")),
+        "{folded:#?}"
+    );
     let idle = folded
         .iter()
         .rposition(|row| row.trim_start().starts_with('\u{25b8}'))

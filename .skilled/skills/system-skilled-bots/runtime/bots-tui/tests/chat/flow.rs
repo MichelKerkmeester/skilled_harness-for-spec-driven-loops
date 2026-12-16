@@ -226,8 +226,7 @@ fn keys_main_lines() {
     let state = chat_state(80, 24);
     let one = footer_keys::key_line(&state, FooterLine::One, 80);
     let two = footer_keys::key_line(&state, FooterLine::Two, 80);
-    // The page is opened over the stacked bots panel, so `Esc` gives the list back.
-    assert_eq!(one, "Enter type · Tab bots · ↑↓ scroll · Esc list");
+    assert_eq!(one, "Enter type · Tab bots · ↑↓ scroll · Ctrl+W close");
     assert_eq!(two, "/ commands · ? help · t title · Ctrl+D exit");
     assert_labels_drawn(&state, &one, &two);
 }
@@ -307,10 +306,9 @@ fn worker_reads_go_on_while_a_send_is_out() {
     assert_eq!(app.state.status.last_ok_at, Some(now()));
     assert!(app.state.chat_view.sending.is_some());
     let bar = &draw_frame(&app.state, 80, 24)[0];
-    // The header line counts what the read that landed while the send was out says waits on
-    // you, and names that read's age at its right end.
+    // The header line names the brand and the landed read's age, with no counts repeated.
     assert!(
-        bar.starts_with(" bots  ? 2 need you") && bar.trim_end().ends_with("read 0s ago"),
+        bar.starts_with(" bots") && bar.trim_end().ends_with("read 0s ago"),
         "the bar does not name the landed read: {bar}"
     );
 
@@ -328,8 +326,8 @@ fn worker_reads_go_on_while_a_send_is_out() {
     );
     let bar = &draw_frame(&app.state, 80, 24)[0];
     assert!(
-        bar.starts_with(" bots  ? 2 need you") && bar.trim_end().ends_with("read 0s ago"),
-        "the bar drops the count of the newest read: {bar}"
+        bar.starts_with(" bots") && bar.trim_end().ends_with("read 0s ago"),
+        "the bar drops the newest read's age: {bar}"
     );
 
     kill_group_of(&fx);
@@ -436,20 +434,19 @@ fn draft_of(len: usize, first: &str, last: &str) -> String {
     draft
 }
 
-/// The row the input frame's top edge draws, which names the bot the draft goes to after its
-/// corner, so the rows it frames can be counted. The ruled page draws a plain rule where the boxed
-/// one draws the corner, and the pane's own title higher up names the bot too, so the last row
-/// that names it is the composer's.
+/// The row the composer's plain top rule draws, directly above the input row that holds the
+/// prompt mark.
 fn top_rule_row(frame: &[String]) -> usize {
-    let boxed = format!("\u{256d}\u{2500} {HELLO} ");
-    let ruled = format!("\u{2500}\u{2500} {HELLO} ");
-    frame
-        .iter()
-        .rposition(|row| {
-            let inside = inner(row);
-            inside.starts_with(&boxed) || inside.starts_with(&ruled)
-        })
-        .expect("the input frame's top edge is drawn")
+    let footer = frame.len().saturating_sub(1);
+    let input = (0..footer)
+        .rev()
+        .find(|&row| frame[row].contains('\u{276f}'))
+        .expect("the composer's input row is drawn");
+    assert!(
+        input > 0 && frame[input - 1].contains('\u{2500}'),
+        "no composer top rule: {frame:#?}"
+    );
+    input - 1
 }
 
 /// The row the input frame's bottom edge draws under the draft, so the rows it frames can be
@@ -540,27 +537,30 @@ fn ui_06_a_long_draft_draws_6_rows_and_counts_the_rest() {
 /// keeps three rows, so a body of nine rows still draws three transcript rows.
 #[test]
 fn ui_06_a_long_draft_leaves_three_transcript_rows() {
-    // The opened page keeps the strip and the rule it shares above it from 15 rows, so 80x15
-    // leaves the nine body rows 80x13 left before the bots panel stacked.
-    let mut state = base(80, 15);
+    // The opened page keeps the strip and the rule it shares above it from 15 rows, so 59x15
+    // leaves the nine body rows 59x13 left before the bots panel stacked.
+    let mut state = base(59, 15);
     land(&mut state, Surface::Chat, Payload::Chat(ten_messages()));
     state.chat_view.mode = ChatMode::Typing;
     state.chat_view.draft = draft_of(700, "alphaword", "omegaword");
     state.chat_view.caret = state.chat_view.draft.chars().count();
-    assert_eq!(state.body_rows(), 9, "80x15 leaves a body of nine rows");
-
-    let frame = draw_frame(&state, 80, 15);
-    let caption = frame
-        .iter()
-        .position(|row| row.trim_matches([' ', '\u{2500}']).starts_with(HELLO))
-        .expect("the page title is drawn");
-    let top = top_rule_row(&frame);
-    let transcript = &frame[caption + 2..top];
+    assert_eq!(state.body_rows(), 9, "59x15 leaves a body of nine rows");
     assert_eq!(
-        transcript.len(),
+        bots_tui::layout::chat::chat_window_rows(&state),
         3,
-        "the window keeps three transcript rows: {frame:#?}"
+        "the window keeps three transcript rows"
     );
+
+    let frame = draw_frame(&state, 59, 15);
+    let top = top_rule_row(&frame);
+    let list_top = usize::from(bots_tui::layout::frame::body_rect(&state).y) + 1;
+    assert_eq!(
+        top - list_top,
+        4,
+        "the drawn window keeps three transcript rows and the blank above the composer: \
+         {frame:#?}"
+    );
+    assert!(frame.join("\n").contains("omegaword"), "{frame:#?}");
 }
 
 /// A paste lands at the caret with its line feeds kept, and never sends.
@@ -707,10 +707,7 @@ fn ui_13_enter_removes_a_zero_width_space_and_names_the_count() {
     // The notice is the Chat pane's own, so it stands on the notice row above the composer's top
     // rule and the status row keeps the screen-wide line.
     let frame = draw_frame(&state, 80, 24);
-    let rule = frame
-        .iter()
-        .rposition(|row| row.contains(" hello ─"))
-        .expect("the composer's top rule");
+    let rule = top_rule_row(&frame);
     assert_eq!(
         inner(&frame[rule - 1]),
         "Removed 1 hidden character before sending."
@@ -798,10 +795,7 @@ fn ui_13_enter_removes_a_zero_width_space_and_names_the_count() {
         })
     );
     let frame = draw_frame(&state, 80, 24);
-    let rule = frame
-        .iter()
-        .rposition(|row| row.contains(" hello ─"))
-        .expect("the composer's top rule");
+    let rule = top_rule_row(&frame);
     assert_eq!(
         inner(&frame[rule - 1]),
         "Removed 2 hidden characters before sending."
@@ -819,14 +813,26 @@ fn send_reads_back_through_the_transcript() {
 
     // The operator opens the page over the stacked bots panel to read the conversation.
     app.state.page_expanded = true;
-    let drawn = draw_frame(&app.state, 80, 24).join("\n");
+    let drawn = draw_frame(&app.state, 80, 24);
+    let main = bots_tui::layout::frame::body_rect(&app.state);
+    let page: String = drawn
+        .iter()
+        .map(|row| {
+            row.chars()
+                .skip(usize::from(main.x))
+                .take(usize::from(main.width))
+                .collect::<String>()
+        })
+        .collect::<Vec<_>>()
+        .join(" ");
+    let flat = page.split_whitespace().collect::<Vec<_>>().join(" ");
     assert!(
-        drawn.contains("what changed on main since yesterday?"),
-        "{drawn}"
+        flat.contains("what changed on main since yesterday?"),
+        "{drawn:#?}"
     );
     assert!(
-        drawn.contains("Three merges: the lint fix, the changelog and the CI cache bump."),
-        "{drawn}"
+        flat.contains("Three merges: the lint fix, the changelog and the CI cache bump."),
+        "{drawn:#?}"
     );
 
     assert_eq!(app.handle(Msg::Key(Key::Enter)), None);
@@ -1157,7 +1163,10 @@ fn ui_11_a_scrolled_window_counts_the_newer_messages_below_it() {
         "the marker does not take the transcript's last row: {frame:#?}"
     );
     let marker = &frame[at];
-    assert!(in_pane(marker).starts_with("   \u{2193} "), "{marker:?}");
+    assert!(
+        in_pane(marker).trim_start().starts_with('\u{2193}'),
+        "{marker:?}"
+    );
     assert_eq!(
         inner(&frame[at - 1]),
         "",
@@ -1219,6 +1228,7 @@ fn ui_11_page_up_to_the_limit_reaches_the_first_message() {
 #[test]
 fn ui_11_a_short_scrolled_window_keeps_a_message_line() {
     let mut state = base(40, 8);
+    state.inbox.rows.clear();
     land(&mut state, Surface::Chat, Payload::Chat(ten_messages()));
     assert_eq!(state.chat_view.mode, ChatMode::Main);
 
@@ -1262,12 +1272,13 @@ fn ui_11_one_up_press_at_the_head_draws_no_zero_count() {
 fn ui_11_a_five_row_window_shows_every_message_text_while_scrolling() {
     // 80x13 keeps nine body rows once the composer takes its rule and its line alone.
     let mut state = base(80, 13);
+    state.inbox.rows.clear();
     land(&mut state, Surface::Chat, Payload::Chat(ten_messages()));
     assert_eq!(state.chat_view.mode, ChatMode::Main);
     assert_eq!(
         bots_tui::layout::chat::chat_window_rows(&state),
-        5,
-        "80x13 gives the transcript a five-row window"
+        6,
+        "80x13 gives the transcript a six-row window"
     );
 
     let mut frames = vec![draw_frame(&state, 80, 13)];
@@ -1335,8 +1346,8 @@ fn ui_11_a_transcript_that_fits_does_not_scroll() {
     assert_eq!(state.chat_view.mode, ChatMode::Main);
     assert_eq!(
         bots_tui::layout::chat::chat_window_rows(&state),
-        13,
-        "80x24 gives the transcript a thirteen-row window"
+        16,
+        "80x24 gives the transcript a sixteen-row window"
     );
 
     update(&mut state, Msg::Key(Key::Up));
@@ -1395,6 +1406,7 @@ fn ui_11_every_window_and_scroll_step_draws_a_message_text() {
             .map(|(role, text)| (role.clone(), text.as_str()))
             .collect();
         let mut state = base(80, 24);
+        state.inbox.rows.clear();
         land(
             &mut state,
             Surface::Chat,
@@ -1505,18 +1517,44 @@ fn a_chat_read_refusal_reads_as_a_sentence_with_a_step() {
             assert!(!status.contains('{'), "{status}");
             let frame = draw_frame(&state, cols, rows).join("\n");
             assert!(!frame.contains('{'), "{reason} at {cols}x{rows}:\n{frame}");
-            assert_eq!(frame.matches(sentence).count(), 1, "{frame}");
+            let shown_sentence = if cols >= 141 {
+                sentence
+            } else {
+                "hello is not a bot in this"
+            };
+            let matches = frame.matches(shown_sentence).count();
+            if reason == "bot-unknown" {
+                assert_eq!(matches, 1, "{cols}x{rows}:\n{frame}");
+            } else {
+                assert_eq!(
+                    frame.matches("odd-thing: hello").count(),
+                    1,
+                    "odd-thing at {cols}x{rows}:\n{frame}"
+                );
+            }
+            let shown_step = if cols >= 141 {
+                step
+            } else {
+                "Pick another bot in the bots list"
+            };
             assert_eq!(
-                frame.contains(step),
+                frame.contains(shown_step),
                 reason == "bot-unknown",
                 "{reason} at {cols}x{rows}:\n{frame}"
             );
             update(&mut state, Msg::Key(Key::Char('d')));
             let fields = draw_frame(&state, cols, rows).join("\n");
-            assert!(
-                fields.contains('{'),
-                "the fields panel keeps the raw line:\n{fields}"
-            );
+            if cols >= 141 {
+                assert!(
+                    fields.contains('{'),
+                    "the fields panel keeps the raw line:\n{fields}"
+                );
+            } else {
+                assert!(
+                    fields.contains("error") && fields.contains('\u{2026}'),
+                    "the fields panel names the clipped raw line:\n{fields}"
+                );
+            }
         }
     }
 }

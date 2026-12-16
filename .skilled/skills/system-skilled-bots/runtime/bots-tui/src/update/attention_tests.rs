@@ -124,12 +124,16 @@ fn alt_n_lands_on_the_next_waiting_bots_card() {
     press(&mut waiting, Key::Alt('n'));
     assert_eq!(landed(&waiting), Some(("i1".to_string(), true)));
 
-    // The key also reaches a composer that is being typed in, and keeps its draft.
+    // The key also reaches a composer that is being typed in; the words typed on the page left
+    // behind stay with that tab and the called-up bot's page starts with its own empty draft.
     let mut typing = desk();
     typing.chat_view.mode = ChatMode::Typing;
     typing.chat_view.draft = "half a line".to_string();
     press(&mut typing, Key::Alt('n'));
     assert!(typing.overlay.is_some());
+    assert_eq!(typing.chat_view.bot, Some(BotId("beta".to_string())));
+    assert!(typing.chat_view.draft.is_empty());
+    crate::update::tabs::open_or_focus(&mut typing, "alpha");
     assert_eq!(typing.chat_view.draft, "half a line");
 
     // With nothing waiting the key says so and moves nothing.
