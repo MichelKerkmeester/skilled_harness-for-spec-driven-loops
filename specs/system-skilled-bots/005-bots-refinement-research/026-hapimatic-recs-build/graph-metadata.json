@@ -22,7 +22,9 @@
       "packet goal",
       "durable directive",
       "completion criteria",
-      "goal binding"
+      "goal binding",
+      "hapimatic recs build decisions",
+      "026 decision record"
     ],
     "key_topics": [
       "hapimatic",
@@ -38,11 +40,12 @@
       "notice",
       "provider"
     ],
-    "importance_tier": "important",
-    "status": "draft",
+    "importance_tier": "normal",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "goal.md",
+      "decision-record.md",
       ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts",
       ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts",
@@ -64,6 +67,12 @@
         "name": "goal.md",
         "kind": "doc",
         "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
         "source": "derived"
       },
       {
@@ -167,21 +176,47 @@
         "kind": "heading",
         "path": "goal.md",
         "source": "derived"
+      },
+      {
+        "name": "Decision Record",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "Operator Answers",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "Context The",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "Alternatives Considered",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The hapimatic-core research (`../025-hapimatic-core-research/research/research.md` section 2) ranked five gaps in Skilled bots, each found by comparing how hapimatic-core handles the same case",
     "created_at": "2026-12-17T06:14:04Z",
-    "last_save_at": "2026-12-17T06:41:13.656Z",
+    "last_save_at": "2026-12-17T23:42:38.332Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
-      "goal.md"
+      "goal.md",
+      "decision-record.md"
     ],
-    "source_fingerprint": "sha256:5c90035990c970292893bea017db8518963e2efc74cd9a2775f6fbfa064c10fb",
+    "source_fingerprint": "sha256:2cd09bbe5f7a33e7ec57d8271625cac3cd9156c8fb22b369bbeb54fc15b18e7a",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "f50ca0510685776aedbfcd3c0c8d1ad325c04dedaacf8df843dad8a742034d9e"
+      "spec.md": "43b8ac3f303bdd72a736179b404a2793b7a51424e9160ef4ebe0c37ede71b8d5",
+      "decision-record.md": "702c6f46c84e413f2af924638c4e000fd7233e9fea55670fbc873d0b30d076d8"
     },
     "last_active_at": null
   }

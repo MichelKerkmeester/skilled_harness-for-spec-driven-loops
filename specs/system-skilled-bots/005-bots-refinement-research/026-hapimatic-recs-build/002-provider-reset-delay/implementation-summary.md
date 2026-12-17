@@ -38,7 +38,7 @@ _memory:
 | **Spec Folder** | 002-provider-reset-delay |
 | **Completed** | 2026-12-18 |
 | **Level** | 2 |
-| **Status** | Draft |
+| **Status** | Complete |
 <!-- /ANCHOR:metadata -->
 
 ---

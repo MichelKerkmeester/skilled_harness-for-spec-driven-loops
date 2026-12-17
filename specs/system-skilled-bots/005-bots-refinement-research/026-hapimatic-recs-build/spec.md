@@ -47,7 +47,7 @@ _memory:
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P2 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-17 |
 | **Branch** | `main` (built in worktrees off `worktrees/679-bots-claude-code-dark-match`) |
 | **Parent Spec** | `../spec.md` |
@@ -106,10 +106,10 @@ Close the four gaps that still hold on the integration branch, each as a small i
 
 | Phase | Folder | Focus | Status |
 |-------|--------|-------|--------|
-| 1 | 001-chain-step-loss-notice/ | A chain step whose enqueue fails prints one notice line instead of vanishing (R1) | Pending |
-| 2 | 002-provider-reset-delay/ | A provider-unavailable defer waits until a checked reset time the provider stated (R2) | Pending |
-| 3 | 003-chat-search-wrapped-rows/ | Terminal chat search finds a phrase that wrapping split across rows (R4) | Pending |
-| 4 | 004-cost-pricing-model/ | A token-priced cost records the model whose rate priced it (R5) | Pending |
+| 1 | 001-chain-step-loss-notice/ | A chain step whose enqueue fails prints one notice line instead of vanishing (R1) | Complete |
+| 2 | 002-provider-reset-delay/ | A provider-unavailable defer waits until a checked reset time the provider stated (R2) | Complete |
+| 3 | 003-chat-search-wrapped-rows/ | Terminal chat search finds a phrase that wrapping split across rows (R4) | Complete |
+| 4 | 004-cost-pricing-model/ | A token-priced cost records the model whose rate priced it (R5) | Complete |
 
 ### Phase Transition Rules
 

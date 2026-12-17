@@ -56,7 +56,7 @@ contextType: "general"
 ## Phase 3: Verification
 
 - [x] T009 Run the changed chain file (`$T/chain.vitest.ts`). Verify: `(cd $R && npx vitest run tests/chain.vitest.ts)` prints 0 failed and its existing-case count is not below the T001 baseline, with the four new cases passing.
-- [ ] T010 Run the whole bots vitest suite (`$R`). Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed and exits 0. Not run: the operator restricted verification to the chain file, typecheck and single test files that import the changed module.
+- [x] T010 Run the whole bots vitest suite (`$R`). Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed and exits 0. Not run: the operator restricted verification to the chain file, typecheck and single test files that import the changed module. Observed 2026-12-18 on the integration branch with all four phases merged (`d6bbd981635`): 148 files, 3521 passed, 1 skipped, 0 failed, exit 0.
 - [x] T011 Run the typecheck (`$R`). Verify: `npm --prefix $R run typecheck` exits 0 with no diagnostic.
 - [ ] T012 Check the diff stays inside the five named files, the seam `plan.md` names and the line budget (all changed files). Verify: `git diff --stat` lists only the files in `spec.md` section 3, and `git diff --numstat $L/request-drain.ts` shows under 50 added and 10 removed lines. Verify separately that `git diff --name-only -- $S/runtime/bots-tui` prints nothing, so `cargo test` and `cargo clippy` are N/A for this child and remain parent handoff gates. Actual: `request-drain.ts` is 38 added / 13 removed, and the packet docs were also edited per the build instruction; no `bots-tui` changes.
 <!-- /ANCHOR:phase-3 -->
@@ -126,7 +126,7 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 ## Testing Checklist
 
 - [x] CHK-020 [P0] All acceptance criteria met. Verify: every row of `acceptance-criteria.md` reads `Met`.
-- [ ] CHK-021 [P0] The changed chain file and the whole bots suite pass. Verify: the T009 and T010 commands print 0 failed. T009 passed (30 passed, 0 failed); T010 was not run per operator instruction. Extra direct-importer single-file suites passed: request-queue 70, race 6, gateway 27, host-deploy 22.
+- [x] CHK-021 [P0] The changed chain file and the whole bots suite pass. Verify: the T009 and T010 commands print 0 failed. T009 passed (30 passed, 0 failed); T010 ran at the integration gate. Extra direct-importer single-file suites passed: request-queue 70, race 6, gateway 27, host-deploy 22. Observed 2026-12-18 on the integration branch with all four phases merged (`d6bbd981635`): 148 files, 3521 passed, 1 skipped, 0 failed, exit 0.
 - [x] CHK-022 [P1] The edge cases in spec.md each have evidence: zero losses (normal enqueue, duplicate and existing plan or run refusal cases), several losses in one notice line, and the failed enqueue reasons on the one `!sent.ok` branch. Verify: `rg -n "chain step lost|normal chain enqueue quiet|real chain duplicate quiet" $T/chain.vitest.ts` prints four lines and T009 passes. Observed grep printed 6 lines (the four case names plus two expected notice strings); T009 passed.
 - [x] CHK-023 [P1] The new cases reach no real executor, network or existing checkout state. Verify: `git diff -U0 $T/chain.vitest.ts | rg -n '^\+.*(fetch\(|https://|spawnSync|spawn\()'` prints nothing, and the new cases use `botWorld`, a fake `completed` runner and `chmodSync` restored in `finally`.
 <!-- /ANCHOR:testing -->

@@ -77,7 +77,7 @@ and findings belong here.
 | Baseline | Done | `npx vitest run --no-coverage tests/run-cost.vitest.ts tests/runner.vitest.ts` before any edit: 2 files, 133 passed, 0 failed |
 | Failing first | Done | With the assertions updated and the runtime unchanged: 4 failed, 130 passed, each on the missing `pricingModel` key. The Claude absence assertion passed before and after and is not counted |
 | Build | Done | Built inline on worktree `776-r026-004` off the integration branch, six files changed |
-| Verification | Partial | Two files 134 passed 0 failed, gateway plus run-record 50 passed, typecheck exit 0, no bots-tui change. Whole suite runs on the integration branch after the merge |
+| Verification | Done | Two files 134 passed 0 failed, gateway plus run-record 50 passed, typecheck exit 0, no bots-tui change. Observed 2026-12-18 on the integration branch with all four phases merged (`d6bbd981635`): 148 files, 3521 passed, 1 skipped, 0 failed, exit 0. |
 
 ### Deviations and findings
 

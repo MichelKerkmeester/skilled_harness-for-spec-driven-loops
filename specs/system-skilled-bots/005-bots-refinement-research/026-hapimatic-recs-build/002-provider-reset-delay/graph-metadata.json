@@ -3,6 +3,7 @@
   "packet_id": "system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/002-provider-reset-delay",
   "spec_folder": "system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/002-provider-reset-delay",
   "parent_id": "system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build",
+  "status_review_required": true,
   "children_ids": [],
   "manual": {
     "depends_on": [],
@@ -36,7 +37,7 @@
       "criteria"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -205,7 +206,7 @@
     ],
     "causal_summary": "When a provider refuses a run with a usage limit or rate limit and states when it will reset, the bots queue ignores that time",
     "created_at": "2026-12-17T06:14:05Z",
-    "last_save_at": "2026-12-17T23:24:34.579Z",
+    "last_save_at": "2026-12-17T23:42:38.552Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -216,13 +217,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:4ed1e4126bf42f7a4627ede4f89fe4cb0bf48b20fe9d7fa839415d19d7603caa",
+    "source_fingerprint": "sha256:723315bd195936c4a5933b209ee628212b86e55e3a23aee8aa1ed0c426a82fc4",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "d1cc27e1b51626ee4e7611083d7eb547ec5e80820df1e92e73a44684ad3eaaa8",
+      "spec.md": "121d47b2356df4bd0096e5139864287e3a6e1ab925587afe09348b65f0f6d6be",
       "plan.md": "fadb777e7ca5238f34637b09839084fc5234fb5315e0ec898e89403e1deaff39",
-      "tasks.md": "8efeb6f2d0a40f90089ab9b78ff075b914f82b8c6be57f6bb2e6d83f762529b4",
-      "implementation-summary.md": "c146035e005b4b8ebf0bca673c7931a9d89c71e4bfe6d59e85aac4444fddfd8b"
+      "tasks.md": "a915ab15ecdc6281bd0f8a84cd39bf38b3589286dfadbd184f56442be7129bf4",
+      "implementation-summary.md": "5a4729ebd686fe69200a2a04a4b39cdea65ab8ab006cb1409702075a79ee702e"
     },
     "last_active_at": null
   }

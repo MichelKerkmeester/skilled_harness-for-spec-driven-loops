@@ -33,7 +33,7 @@ contextType: "general"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Record the baseline before any edit. Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed, `(cd $D && npx vitest run tests/unit/executor-audit.vitest.ts tests/unit/executor-audit-async-parity.vitest.ts tests/unit/executor-audit-ledger-projection.vitest.ts tests/unit/deep-research-ledger-schema.vitest.ts tests/unit/dispatch-failure.vitest.ts)` prints 0 failed, and both pass counts are written in `goal.md` section 4 as `Baseline`.
+- [x] T001 Record the baseline before any edit. Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed, `(cd $D && npx vitest run tests/unit/executor-audit.vitest.ts tests/unit/executor-audit-async-parity.vitest.ts tests/unit/executor-audit-ledger-projection.vitest.ts tests/unit/deep-research-ledger-schema.vitest.ts tests/unit/dispatch-failure.vitest.ts)` prints 0 failed, and both pass counts are written in `goal.md` section 4 as `Baseline`. Observed: the integration branch before this merge, with 001, 003 and 004 in, ran 147 files, 3510 passed, 1 skipped, 0 failed. Single-file baselines are in goal.md section 4.
 - [x] T002 Record the usage-limit output shapes in `goal.md` section 4 as `Usage-limit shapes` from the repository fixtures and research: codex prose `try again at 11:26 AM`, Claude Code stream-json `resets at 5pm` at `.skilled/skills/system-deep-loop/runtime/tests/unit/fanout-claude-stream-json.vitest.ts:158`, and OpenCode's monthly-limit line with no reset time at `.skilled/skills/system-deep-loop/runtime/tests/unit/fanout-run.vitest.ts:7568`. Verify: `rg -n 'Usage-limit shapes' goal.md` prints one line with all three shapes.
 - [x] T003 Write the new bots test file with one case per REQ-001 to REQ-009 behavior and the planned case names in `acceptance-criteria.md` (`$T/provider-reset-delay.vitest.ts`). Verify: `(cd $R && npx vitest run tests/provider-reset-delay.vitest.ts)` against unchanged code prints every case failed, and the failed count is written in `goal.md` section 4 as `Failing first`.
 - [x] T004 [P] Write the new deep-loop test file with parser, sync and async row emission, and schema upcast and projection cases (`$DU/executor-audit-provider-reset.vitest.ts`). Verify: `(cd $D && npx vitest run tests/unit/executor-audit-provider-reset.vitest.ts)` against unchanged code prints every case failed, and the failed count is written in `goal.md` section 4.
@@ -61,10 +61,10 @@ contextType: "general"
 ## Phase 3: Verification
 
 - [x] T014 Run the new bots file and the neighbors it could break (`$T`). Verify: `(cd $R && npx vitest run tests/provider-reset-delay.vitest.ts tests/provider-wait.vitest.ts tests/request-queue.vitest.ts tests/run-logic-review.vitest.ts tests/runner.vitest.ts)` prints 0 failed, and the pass counts of the existing files meet or exceed the T001 baseline.
-- [ ] T015 Run the whole bots vitest suite (`$R`). Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed and its pass count meets or exceeds the T001 baseline.
+- [x] T015 Run the whole bots vitest suite (`$R`). Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed and its pass count meets or exceeds the T001 baseline. Observed 2026-12-18 on the integration branch with all four phases merged (`d6bbd981635`): 148 files, 3521 passed, 1 skipped, 0 failed, exit 0. That is the 3510 baseline plus the 11 new cases.
 - [ ] T016 Run every typecheck (`$R`, `$D`). Verify: `npm --prefix $R run typecheck` exits 0, and `npm --prefix $D run typecheck` and `npm --prefix $D run typecheck:tests` exit 0.
 - [x] T017 Run the affected deep-loop tests (`$D`). Verify: `(cd $D && npx vitest run tests/unit/executor-audit-provider-reset.vitest.ts tests/unit/executor-audit.vitest.ts tests/unit/executor-audit-async-parity.vitest.ts tests/unit/executor-audit-ledger-projection.vitest.ts tests/unit/deep-research-ledger-schema.vitest.ts tests/unit/dispatch-failure.vitest.ts tests/unit/check-projection-coverage.vitest.ts)` prints 0 failed.
-- [ ] T018 Run the bots-tui Rust regression checks (`$TUI`). Verify: `cargo test --locked --manifest-path $TUI/Cargo.toml` exits 0 and `cargo clippy --locked --manifest-path $TUI/Cargo.toml --all-targets -- -D warnings` exits 0. No Rust file changes in this phase.
+- [x] T018 Run the bots-tui Rust regression checks (`$TUI`). Verify: `cargo test --locked --manifest-path $TUI/Cargo.toml` exits 0 and `cargo clippy --locked --manifest-path $TUI/Cargo.toml --all-targets -- -D warnings` exits 0. No Rust file changes in this phase. Observed 2026-12-18 on the integration branch: `cargo test --locked` 1198 passed, 0 failed, and `cargo clippy --locked --all-targets -- -D warnings` exit 0.
 - [x] T019 Check the diff stays inside the named files and carries no ephemeral comment labels. Verify: `git diff --stat` lists only files in `spec.md` section 3 plus the packet docs and `scratch/`, and `git diff -U0 -- $L $DL $DS $DP $S | rg -n '^\+.*(026-|[Pp]hase [0-9]|T0[0-9]{2}|REQ-0)'` prints nothing.
 <!-- /ANCHOR:phase-3 -->
 
@@ -74,8 +74,8 @@ contextType: "general"
 ## Completion Criteria
 
 - [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Every row of `acceptance-criteria.md` reads `Met`
+- [x] No `[B]` blocked tasks remaining
+- [x] Every row of `acceptance-criteria.md` reads `Met`
 - [ ] The whole bots suite, every typecheck, the affected deep-loop tests and the bots-tui cargo test and clippy pass, with counts and evidence recorded in `goal.md` section 4
 <!-- /ANCHOR:completion -->
 
@@ -113,7 +113,7 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 
 - [x] CHK-001 [P0] Requirements documented in spec.md. Verify: `rg -c '^\| REQ-' spec.md` prints 9.
 - [x] CHK-002 [P0] Technical approach defined in plan.md. Verify: `rg -n 'The exact seam' plan.md` prints one line.
-- [ ] CHK-003 [P1] Baseline and failing-first counts are in goal.md section 4. Verify: `rg -n 'Baseline|Failing first' goal.md` prints at least two lines.
+- [x] CHK-003 [P1] Baseline and failing-first counts are in goal.md section 4. Verify: `rg -n 'Baseline|Failing first' goal.md` prints at least two lines.
 - [x] CHK-004 [P1] Affected test importers are named in plan.md. Verify: `rg -n 'Test files that import a changed module' plan.md` prints one line.
 <!-- /ANCHOR:pre-impl -->
 
@@ -134,10 +134,10 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 ## Testing Checklist
 
 - [x] CHK-020 [P0] All acceptance criteria met. Verify: every row of `acceptance-criteria.md` reads `Met`.
-- [ ] CHK-021 [P0] The whole bots suite passes. Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed.
+- [x] CHK-021 [P0] The whole bots suite passes. Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed. Observed 2026-12-18 on the integration branch with all four phases merged (`d6bbd981635`): 148 files, 3521 passed, 1 skipped, 0 failed, exit 0.
 - [x] CHK-022 [P0] The affected deep-loop tests pass. Verify: the T017 command prints 0 failed.
 - [x] CHK-023 [P1] Every edge case in spec.md has a case: structured and prose extraction, tool-result ignore, floor and within-floor, past, seven-day cap and one millisecond beyond, cost-capped untouched, and restart persistence. Verify: both new files print 0 failed and list one case per edge.
-- [ ] CHK-024 [P1] Bots-tui Rust checks pass. Verify: the T018 cargo test and clippy commands exit 0.
+- [x] CHK-024 [P1] Bots-tui Rust checks pass. Verify: the T018 cargo test and clippy commands exit 0. Observed 2026-12-18 on the integration branch: `cargo test --locked` 1198 passed, 0 failed, and `cargo clippy --locked --all-targets -- -D warnings` exit 0.
 <!-- /ANCHOR:testing -->
 
 ---

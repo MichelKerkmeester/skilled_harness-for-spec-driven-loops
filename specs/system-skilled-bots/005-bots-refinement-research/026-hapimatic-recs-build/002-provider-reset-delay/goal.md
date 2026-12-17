@@ -76,7 +76,7 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Phase planned | Done | Spec, plan, tasks, acceptance criteria and goal written 2026-12-17 against integration checkout HEAD `e783375b738`. No test was run for the plan. |
-| Baseline | Not run | The whole bots suite baseline was not run because the operator instruction limits this build to single test files. No baseline pass count is claimed. |
+| Baseline | Done | The orchestrator ran the whole bots suite on the integration branch before this merge, with 001, 003 and 004 in: 147 files, 3510 passed, 1 skipped, 0 failed. After the merge it ran 148 files, 3521 passed, 1 skipped, 0 failed, the baseline plus the 11 new cases. Deep-loop whole suite after the merge: 4581 passed, 7 skipped, 0 failed. Cargo test 1198 passed, clippy exit 0 |
 | Usage-limit shapes | Done | Codex prose `try again at 11:26 AM` from the research, Claude Code stream-json `Claude AI usage limit reached, resets at 5pm` at `fanout-claude-stream-json.vitest.ts:158`, and OpenCode's monthly-limit line with no reset time at `fanout-run.vitest.ts:7568`. |
 | Failing first | Done | Against unchanged code: `npx vitest run tests/provider-reset-delay.vitest.ts` in the bots runtime printed `Tests 11 failed (11)` (missing `PROVIDER_RESET_MAX_MS`, missing `extractProviderResetAt`, missing `resetAt` carry and fixed 600000 ms wait). `npx vitest run tests/unit/executor-audit-provider-reset.vitest.ts` in the deep-loop runtime printed `Tests 6 failed (6)` (missing extractor, row field and schema projection field). |
 | Build | Done | Implemented T002 to T014 and T017 plus docs T012/T013; T001 whole-suite baseline, T015 whole-suite and T018 cargo not run per operator instruction. |

@@ -18,7 +18,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-026-004"
       parent_session_id: null
-    completion_pct: 90
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -91,7 +91,7 @@ Built inline on worktree `776-r026-004` off the integration branch. The assertio
 | The same after the change | 134 passed, 0 failed |
 | `npx vitest run --no-coverage tests/gateway.vitest.ts tests/run-record.vitest.ts` | 50 passed, 0 failed |
 | `npm run -s typecheck` | exit 0 |
-| Whole bots suite | Runs on the integration branch after the merge |
+| Whole bots suite on the integration branch | 148 files, 3521 passed, 1 skipped, 0 failed |
 <!-- /ANCHOR:verification -->
 
 ---

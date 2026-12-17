@@ -54,11 +54,11 @@ contextType: "general"
 ## Phase 3: Verification
 
 - [x] T007 Run the two changed test files and confirm the baseline counts did not drop (`$T`). Verify: `(cd $R && npx vitest run tests/run-cost.vitest.ts tests/runner.vitest.ts)` prints 0 failed, and both passed counts are at least the T001 baseline. Observed: 134 passed, 0 failed, above the 133 baseline.
-- [ ] T008 Run the whole bots runtime suite (`$R`). Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed. Observed: pending build.
+- [x] T008 Run the whole bots runtime suite (`$R`). Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed. Observed 2026-12-18 on the integration branch with all four phases merged (`d6bbd981635`): 148 files, 3521 passed, 1 skipped, 0 failed, exit 0.
 - [x] T009 Run the runtime typecheck (`$R`). Verify: `npm --prefix $R run typecheck` exits 0 with no diagnostic. Observed: `npm run -s typecheck` exit 0, no output.
 - [x] T010 Confirm no Rust file changed, so the bots-tui cargo gates are not part of this phase. Verify: `git diff --name-only -- $R/bots-tui` prints nothing and the finding is recorded in `goal.md` section 4. Observed: no Rust file in the diff.
 - [x] T011 Check the diff stays inside the six named files and the packet docs. Verify: `git status --short` lists only the files in `spec.md` section 3, the packet docs and `scratch/`. Observed: `git status --short` lists the six named files plus packet docs.
-- [ ] T012 Validate this packet (`specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/004-cost-pricing-model`). Verify: `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/004-cost-pricing-model --strict` prints `RESULT: PASSED`. Observed: pending build.
+- [x] T012 Validate this packet (`specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/004-cost-pricing-model`). Verify: `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/004-cost-pricing-model --strict` prints `RESULT: PASSED`. Observed: `RESULT: PASSED`, Errors 0, Warnings 0.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -66,10 +66,10 @@ contextType: "general"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Every row of `acceptance-criteria.md` reads `Met`
-- [ ] An unpinned codex record carries `budget.measured.pricingModel: 'gpt-6-luna'` beside a null posture model, and an executor-reported Claude record carries no `pricingModel`
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] Every row of `acceptance-criteria.md` reads `Met`
+- [x] An unpinned codex record carries `budget.measured.pricingModel: 'gpt-6-luna'` beside a null posture model, and an executor-reported Claude record carries no `pricingModel`
 <!-- /ANCHOR:completion -->
 
 ---
@@ -125,9 +125,9 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] All acceptance criteria met. Verify: every row of `acceptance-criteria.md` reads `Met`. Observed: pending build.
+- [x] CHK-020 [P0] All acceptance criteria met. Verify: every row of `acceptance-criteria.md` reads `Met`. Observed: all six rows read `Met`.
 - [x] CHK-021 [P0] The two changed test files pass. Verify: `(cd $R && npx vitest run tests/run-cost.vitest.ts tests/runner.vitest.ts)` prints 0 failed. Observed: 134 passed, 0 failed.
-- [ ] CHK-022 [P0] The whole bots runtime suite passes. Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed. Observed: pending build.
+- [x] CHK-022 [P0] The whole bots runtime suite passes. Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed. Observed 2026-12-18 on the integration branch with all four phases merged (`d6bbd981635`): 148 files, 3521 passed, 1 skipped, 0 failed, exit 0.
 - [x] CHK-023 [P1] Each edge case in spec.md has a case: unpriced or blank model has no field, suffix or prefix keeps the trimmed id, a parser-named model wins, and old records read without the field. Verify: the updated `tests/run-cost.vitest.ts`, `tests/run-record.vitest.ts` and `tests/runner.vitest.ts` print 0 failed. Observed: run-cost and runner 134 passed, gateway and run-record 50 passed.
 - [x] CHK-024 [P1] Rust gates are not skipped silently. Verify: `git diff --name-only -- $R/bots-tui` prints nothing and T010 records the parent handoff note. Observed: nothing under bots-tui.
 <!-- /ANCHOR:testing -->
