@@ -141,18 +141,18 @@
     ],
     "causal_summary": "The bots terminal screen shows one picture of the operator's bots through four tabs",
     "created_at": "2026-12-12T16:56:00Z",
-    "last_save_at": "2026-12-17T09:33:29.580Z",
+    "last_save_at": "2026-12-17T10:36:42.592Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:b5caccdf9cc9dcec72ece82ab269da7a14becc3065798412d3934626f5211d92",
+    "source_fingerprint": "sha256:94afae0d66d23c3f81dc74aca162dd42cdb62cdf0aa00b9a68a2cbba1bd4a924",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "34e8f73e8044b36201a2109b456864a91d8299ee809fba8c8c7025609950cdd8",
-      "decision-record.md": "6613d89589cd1135f43e6e37b9f3ee5a7adae6c9f1b5fc1ee954c170792fbb29"
+      "decision-record.md": "18b07c78a9ae45ef0d8af4c1d353fff3891e521105861d3cd35f6e8673b42007"
     },
     "last_active_at": null
   }

@@ -171,6 +171,8 @@ Yes both
 ```
 ### D017
 
+<!-- source: claude:132eecf4-d814-4c3c-85cc-410751704f35:toolu_01RsWuDXgq3xkcFV88qUScQw:0 -->
+
 The question, asked in this session on 2026-12-17, was whether 770 should also fix the feature catalog's terminal-screen page and ARCHITECTURE.md line 774, which still described the old tabs and were not in 008's Files to Change. The operator's answer, verbatim:
 
 ```text
