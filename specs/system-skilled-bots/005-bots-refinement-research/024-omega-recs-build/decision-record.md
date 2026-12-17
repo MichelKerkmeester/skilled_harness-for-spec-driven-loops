@@ -64,6 +64,7 @@ D002 and D005 carry the operator's instructions. D001, D003 and D004 are plannin
 | D012 | Two whole-suite flakes are fixed at the test: the vault's same-name race asserts that one whole value wins instead of deriving the winner from finish stamps, and the spend-window timing case takes the fastest of five calls instead of three, keeping its 200 ms bound. | Both failed 022 merge-012's whole-suite verify at load 20 and pass alone. The race oracle cannot know the last committer from stamps taken after each write returns. Taken as recommended under D005. | Raising the timing bound; skipping either test | runtime/tests/secrets.vitest.ts, runtime/tests/spend-window.vitest.ts |
 | D013 | 022/014's worktree 768 is created from the integration branch, not from the 022/013 branch, which reverses D007 for this phase. | 013 merged into the integration branch in batch 1 before 014 started, so the integration branch already holds everything 014 builds on. | Stacking 014 on the 013 branch as D007 planned | The 768 worktree base |
 | D014 | 024/007's withdrawn rule keeps the fatigue notice open while its bot is disabled: `withdrawnCause` returns `bot-disabled` for every question except the one the fatigue check writes, and REQ-001 is read with that exception. | The fatigue notice is raised exactly when the runtime disables the bot, and `bots enable` and the operator answer it while the switch is still set, so the plain rule would withdraw the one question that asks to lift the switch. Found by the batch 1 whole-suite run on the integration branch. | Withdrawing the fatigue notice with the rest, which leaves a fatigued bot with no question to answer | runtime/lib/needs-you.ts withdrawnCause |
+| Q015 | 022/013's lease timing case reads NFR-P01 at the 99th percentile: the 99th percentile of 1,000 loopback acquire and renew calls stays under 50 ms, instead of the maximum. | The maximum failed only under whole-suite parallel load (53 ms in the 769 run, 195 ms on the integration branch) and passed alone, so one pause failed the suite while a slow service still fails the percentile. | Keeping the maximum and running the case serially; leaving the flake | runtime/tests/shared-lease.vitest.ts, 022/013 spec.md NFR-P01 |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -357,6 +358,26 @@ Abort, you merge
 Answer:
 ```text
 Resolve, rerun suite (Recommended)
+```
+
+### Q015
+<!-- source: claude:645ac871-7837-4bdb-a0d8-89635b43fed0:AskUserQuestion:0 -->
+
+Question:
+```text
+The shared-lease timing test (022/013, NFR-P01: "Acquire and renew answer in under 50 ms on loopback, measured over 1,000 calls") asserts the MAX of 1,000 calls is under 50 ms. Under the full bots suite's parallel load one call took 53 ms; alone it passes. How should the test read NFR-P01?
+```
+
+Options:
+```text
+p99 under 50 ms (Recommended)
+Keep max, run serially
+Leave as is
+```
+
+Answer:
+```text
+p99 under 50 ms (Recommended)
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->
