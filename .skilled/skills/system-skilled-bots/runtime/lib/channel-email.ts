@@ -1434,6 +1434,7 @@ export function createEmailTransport(options: EmailTransportOptions): EmailTrans
     const factory = options.client;
     if (factory === undefined) {
       log('bots: email listener not started: email-client-missing');
+      createListenerHealthWriter({ stateRoot: options.stateRoot, identity: options.identity, channel: CHANNEL, log, now }).halted('email-client-missing');
       return;
     }
     running = true;

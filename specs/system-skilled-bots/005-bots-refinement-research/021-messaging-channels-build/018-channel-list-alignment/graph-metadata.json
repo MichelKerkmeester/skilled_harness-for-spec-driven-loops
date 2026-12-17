@@ -17,7 +17,8 @@
       "channel list alignment plan",
       "channel list alignment tasks",
       "channel list alignment acceptance criteria",
-      "channel list alignment goal"
+      "channel list alignment goal",
+      "channel list alignment implementation summary"
     ],
     "key_topics": [
       "channel",
@@ -34,13 +35,14 @@
       "criteria"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "implementation-summary.md",
       "scratch/channel-audit.json",
       ".skilled/bin/bots.cjs",
       ".skilled/commands/bots/schedule.md",
@@ -78,6 +80,12 @@
         "name": "goal.md",
         "kind": "doc",
         "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
         "source": "derived"
       },
       {
@@ -187,17 +195,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Data Flow",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "`CHANNELNAMES` is the one list a new channel is added to, but many other places name channels by hand and were never updated when a later phase added a channel",
     "created_at": "2026-12-13T07:16:27Z",
-    "last_save_at": "2026-12-13T07:21:07.817Z",
+    "last_save_at": "2026-12-16T23:43:01.174Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -205,14 +207,16 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "goal.md"
+      "goal.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:11b651927e460fb60f51b71e797706f7d7ff805f447cc8631955128ee3ecab47",
+    "source_fingerprint": "sha256:3a67aeebcec89983bcee09f3d935021ba05c7ec1ed8933a4fa5359e25812646d",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "8735fab98999323c801bb2b15ca65593bd3c8b80f2934dd1e6d6a58f8beeb817",
+      "spec.md": "cb04583e459405ff9953b6db994077b41dc3b9c73c712248b3f226dcd632dc17",
       "plan.md": "8620a4eb9d55f4005f83f6fdc90f90b0dfcfb87e24259620bfe0443ba3b1622c",
-      "tasks.md": "4adb95a5413a9120cfe6be45a0f7094932fadbba3abd510d250f08e2c7f13829"
+      "tasks.md": "72d7d42f1de76b4ba308b8b9fa3be73f5029f9933f00f31e842dc13600780599",
+      "implementation-summary.md": "7c61724a11073a58de7f80aefab4b7e63f0a02af51c7f9e57fda4b0859718f13"
     },
     "last_active_at": null
   }

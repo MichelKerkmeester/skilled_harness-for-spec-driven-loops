@@ -18,7 +18,7 @@ The operator sends a line to a chat that never linked and is refused. The operat
 
 An unlinked chat that reaches a bot is an open door, because anyone who finds the channel can drive the operator's bots. A link code that does not expire or that can be bound to nobody is the same door with a lock that does not turn. The numbered reply matters because it is the only answer grammar the terminal, Signal and WhatsApp share, and a reply that records an approval where the operator typed `N` is the failure this seam exists to prevent.
 
-The terminal transport is the one chat that needs no account and no link, so it is where the numbered grammar is proved from a plain terminal. The link code is generated locally and needs no provider, so the code half is proved here too. Consuming a code needs a real Telegram, Slack, Signal or WhatsApp account, which this scenario does not name.
+The terminal transport is the one chat that needs no account and no link, so it is where the numbered grammar is proved from a plain terminal. The link code is generated locally and needs no provider, so the code half is proved here too. Consuming a code needs a real provider account on any network channel (Telegram, Slack, Signal, WhatsApp, Discord, Teams, ntfy, webpush, iMessage, SMS, email or Matrix), which this scenario does not name.
 
 ---
 
@@ -44,7 +44,7 @@ The terminal transport is the one chat that needs no account and no link, so it 
 
 > **Executor stand-in.** `pbots` puts the shipped test executor first on PATH, so `runtime: {kind: cli-codex}` resolves to a stub that never calls a model. `STUB:decide=` makes it print the decision marker, and each `STUB:option=` adds one choice.
 
-> **No real account.** The terminal transport needs no account, so this scenario runs on the fake transport and records a verdict rather than a skip. The link code is generated locally and needs no provider either. A scenario that names a real Telegram, Slack, Signal or WhatsApp account records `SKIP` with the missing account as its blocker.
+> **No real account.** The terminal transport needs no account, so this scenario runs on the fake transport and records a verdict rather than a skip. The link code is generated locally and needs no provider either. A scenario that names a real provider account on any network channel (Telegram, Slack, Signal, WhatsApp, Discord, Teams, ntfy, webpush, iMessage, SMS, email or Matrix) records `SKIP` with the missing account as its blocker.
 
 ### Commands
 

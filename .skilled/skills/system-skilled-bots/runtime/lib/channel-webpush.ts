@@ -59,7 +59,7 @@ import { answerItem } from './answer.js';
 import { actionIdFor, answerFromChat, issueAnswerToken as issueChoiceToken, verifyAnswerToken as verifyChoiceToken } from './channel-approval.js';
 import { CHANNEL_OFFLINE, errorCodeOf, isPreConnectCode, SEND_TIMEOUT_MS } from './channel-errors.js';
 import { linkKey, linksFile, readLinks } from './channel-link.js';
-import { CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, channelLockFile, checkDeclared, REPLIES, withStateLock } from './channel.js';
+import { CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, channelLockFile, checkDeclared, createListenerHealthWriter, REPLIES, withStateLock } from './channel.js';
 import { readNeedsYouItem } from './needs-you.js';
 import { WEBPUSH_LISTEN_PORT } from './plist-render.js';
 import { resolveSecret } from './secrets.js';
@@ -527,6 +527,7 @@ export function createWebPushTransport(options: WebPushTransportOptions): WebPus
   const secretOptions = options.secretOptions ?? {};
   const timeoutMs = options.sendTimeoutMs ?? SEND_TIMEOUT_MS;
   const listenPort = options.listenPort ?? WEBPUSH_LISTEN_PORT;
+  const health = createListenerHealthWriter({ stateRoot: options.stateRoot, identity: options.identity, channel: 'webpush', log, now });
 
   let running = false;
   let startedAt: string | null = null;
@@ -1124,6 +1125,7 @@ export function createWebPushTransport(options: WebPushTransportOptions): WebPus
         created.listen(listenPort, WEBPUSH_LISTEN_HOST);
       });
     } catch (error: unknown) {
+      health.failed();
       running = false;
       server = null;
       throw error;
@@ -1131,6 +1133,8 @@ export function createWebPushTransport(options: WebPushTransportOptions): WebPus
     const address = created.address();
     bound = typeof address === 'object' && address !== null ? { host: address.address, port: address.port } : { host: WEBPUSH_LISTEN_HOST, port: listenPort };
     log(`bots: webpush page listening on ${bound.host}:${bound.port}`);
+    // Serving the page is the listener's one success, so status reads it up rather than without a health file.
+    health.ok();
 
     await stoppedPromise;
 

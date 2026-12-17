@@ -27,6 +27,45 @@ const { pathToFileURL } = require('node:url');
 const RUNTIME = path.resolve(__dirname, '..', 'skills', 'system-skilled-bots', 'runtime');
 const DEFAULT_SKILLED_TREE = path.resolve(__dirname, '..', '..');
 
+// The channel names come from the one list the runtime's channel module exports. These refusals run
+// before the runtime loads, so the list is read from that module's source text instead of imported,
+// once per process and only by a verb that names a channel. A test pins the read against the list.
+const CHANNEL_LIST_PATTERN = /export const CHANNEL_NAMES = \[([^\]]*)\] as const;/;
+let channelNameLists = null;
+function channelLists() {
+  if (channelNameLists !== null) return channelNameLists;
+  const source = require('node:fs').readFileSync(path.join(RUNTIME, 'lib', 'channel.ts'), 'utf8');
+  const match = CHANNEL_LIST_PATTERN.exec(source);
+  if (match === null) throw new Error('the runtime channel module names no channel list');
+  const names = [...match[1].matchAll(/'([a-z0-9-]+)'/g)].map((found) => found[1]);
+  const network = names.filter((name) => name !== 'terminal');
+  // The transports a channel verb can name are the network ones, and listen runs the terminal too.
+  channelNameLists = Object.freeze({ network: Object.freeze(network), listen: Object.freeze([...network, 'terminal']) });
+  return channelNameLists;
+}
+
+/** Join channel names with commas and a final "or", so a help sentence derives from the registry. */
+function helpNameList(names) {
+  if (names.length <= 1) return names.join('');
+  return `${names.slice(0, -1).join(', ')} or ${names[names.length - 1]}`;
+}
+
+/** Wrap one help sentence to the 100-column usage width under an indent, as continuation lines. */
+function helpLines(text, indent = '                 ', width = 100) {
+  const lines = [];
+  let line = indent;
+  for (const word of text.split(' ')) {
+    if (line.length + (line === indent ? 0 : 1) + word.length > width) {
+      lines.push(line);
+      line = `${indent}${word}`;
+    } else {
+      line = line === indent ? `${line}${word}` : `${line} ${word}`;
+    }
+  }
+  lines.push(line);
+  return lines;
+}
+
 // Stage one of bots setup, which needs no installed package, so the verb can start on a checkout
 // whose node_modules folders are missing.
 const SETUP_BOOTSTRAP = path.resolve(__dirname, '..', 'skills', 'system-skilled-bots', 'scripts', 'setup-bootstrap.cjs');
@@ -164,8 +203,7 @@ const USAGE = [
   '  channel link <channel> [--secret <name>] [--as <name>]',
   '                 print a one-time code that a chat sends back to link itself to',
   '                 you, or with --as to a roster member, which needs a tty unless',
-  '                 it is you; the channel is telegram, slack, signal, whatsapp, discord,',
-  '                 sms, email or matrix and --secret names the vault secret it reads, the channel name by default',
+  ...helpLines(`it is you; the channel is ${helpNameList(channelLists().network)} and --secret names the vault secret it reads, the channel name by default`),
   '  channel unlink <channel>',
   '                 switch a channel off and remove its linked chats',
   '  channel roster add <name> [--role owner|member]',
@@ -192,8 +230,7 @@ const USAGE = [
   '                 send every due queued message once; exits 1 when one failed or may',
   '                 have landed, and never resends a message that may have landed',
   '  channel listen <channel>',
-  '                 run one transport until stopped: telegram, slack, signal, whatsapp, ntfy, discord,',
-  '                 teams, webpush, imessage, sms, email, matrix or terminal',
+  ...helpLines(`run one transport until stopped: ${helpNameList(channelLists().listen)}`),
   '  setup channel <channel> [--check [--json]] [--remove] [--secret <name>] [--as <name>]',
   '                 [--tunnel quick|named|own] [--hostname <host>]',
   '                 take a channel from nothing to a linked chat: store its secrets, start its jobs',
@@ -356,22 +393,6 @@ const WITH_NAMES = ['status', 'activity', 'routines'];
 // board module. The list is repeated here because the --state refusal runs before the runtime loads.
 const BOARD_GROUPS = ['needs_you', 'failed', 'working', 'scheduled', 'done', 'idle'];
 const REMEMBER_OPTIONS = ['bot', 'type', 'as', 'list', 'json', 'forget'];
-// The channel names come from the one list the runtime's channel module exports. These refusals run
-// before the runtime loads, so the list is read from that module's source text instead of imported,
-// once per process and only by a verb that names a channel. A test pins the read against the list.
-const CHANNEL_LIST_PATTERN = /export const CHANNEL_NAMES = \[([^\]]*)\] as const;/;
-let channelNameLists = null;
-function channelLists() {
-  if (channelNameLists !== null) return channelNameLists;
-  const source = require('node:fs').readFileSync(path.join(RUNTIME, 'lib', 'channel.ts'), 'utf8');
-  const match = CHANNEL_LIST_PATTERN.exec(source);
-  if (match === null) throw new Error('the runtime channel module names no channel list');
-  const names = [...match[1].matchAll(/'([a-z0-9-]+)'/g)].map((found) => found[1]);
-  const network = names.filter((name) => name !== 'terminal');
-  // The transports a channel verb can name are the network ones, and listen runs the terminal too.
-  channelNameLists = Object.freeze({ network: Object.freeze(network), listen: Object.freeze([...network, 'terminal']) });
-  return channelNameLists;
-}
 // The providers bots intake listen can serve, mirroring INTAKE_PROVIDERS in the runtime's event
 // adapters module. The list is repeated here because these refusals run before the runtime loads.
 const INTAKE_PROVIDERS = ['clickup', 'github', 'linear'];
@@ -2877,6 +2898,8 @@ async function listenVerb(rt, ctx, io) {
     if (name !== 'terminal') {
       const probe = await transport.probe();
       if (probe.ok) {
+        // A passing probe is the first proof the listener can run, so status reads it up before the loop starts.
+        channel.createListenerHealthWriter({ stateRoot, identity, channel: name, log: (line) => io.stderr.write(`${line}\n`) }).ok();
         if (row.announces !== true) io.stderr.write(row.private === true ? `bots: ${name} ready\n` : `bots: ${name} ready as ${probe.name}\n`);
       } else if (probe.kind === 'secret') {
         const detail = probe.detail === undefined ? '' : `: ${probe.detail}`;
@@ -2895,6 +2918,9 @@ async function listenVerb(rt, ctx, io) {
         return refused;
       } else if (probe.kind === 'refused') {
         // A gate the host does not pass, such as iMessage off a Mac or before the operator's terms review, is a refusal and not a crash.
+        // Keep its reason in the health record so status and the doctor still see why the listener is stopped.
+        const reason = probe.detail === undefined ? probe.reason : `${probe.reason}: ${probe.detail}`;
+        channel.createListenerHealthWriter({ stateRoot, identity, channel: name, log: (line) => io.stderr.write(`${line}\n`) }).halted(reason);
         io.stderr.write(`bots: ${probe.reason}: ${probe.detail}\n`);
         return refused;
       } else {

@@ -164,13 +164,21 @@
     "approve the workflow",
     "bots stop",
     "stop the bot run",
-    "link my slack channel",
     "link my telegram chat",
+    "link my slack channel",
     "link my signal chat",
     "link my whatsapp chat",
     "channel listener",
     "listener job for the bot",
-    "bots runs"
+    "bots runs",
+    "link my ntfy topic",
+    "link my discord chat",
+    "link my teams chat",
+    "link my webpush chat",
+    "link my imessage chat",
+    "link my sms chat",
+    "link my email thread",
+    "link my matrix room"
   ],
   "derived": {
     "trigger_phrases": [
@@ -376,13 +384,21 @@
     "approve the workflow",
     "bots stop",
     "stop the bot run",
-    "link my slack channel",
     "link my telegram chat",
+    "link my slack channel",
     "link my signal chat",
     "link my whatsapp chat",
     "channel listener",
     "listener job for the bot",
-    "bots runs"
+    "bots runs",
+    "link my ntfy topic",
+    "link my discord chat",
+    "link my teams chat",
+    "link my webpush chat",
+    "link my imessage chat",
+    "link my sms chat",
+    "link my email thread",
+    "link my matrix room"
   ],
   "intent_signals_keep": [
     "drain the bot",

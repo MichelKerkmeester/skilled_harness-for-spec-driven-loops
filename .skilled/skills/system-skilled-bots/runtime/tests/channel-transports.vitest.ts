@@ -9,9 +9,10 @@
 // A temp state root holds every file a transport writes, and a parked run on
 // the stub executor is the fixture that gives a transport a prompt to answer.
 
-import { createHmac } from 'node:crypto';
+import { createHmac, createSign, generateKeyPairSync } from 'node:crypto';
 import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, truncateSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
+import type { KeyObject } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { userInfo } from 'node:os';
 import { dirname, join, sep } from 'node:path';
@@ -26,11 +27,12 @@ import { attachmentsFolder, UPLOAD_MAY_HAVE_LANDED_LINE } from '../lib/channel-f
 import { pairChat, rosterAdd, startLink } from '../lib/channel-link.js';
 import { drainQueue, enqueueChannel, listQueueEntries, queueEntryFile, readQueueEntry, replyKey, uploadLinkKey } from '../lib/channel-queue.js';
 import { BOT_UNKNOWN_REPLY as SIGNAL_BOT_UNKNOWN_REPLY, createSignalTransport, SIGNAL_RECONNECT_MS } from '../lib/channel-signal.js';
+import { BOT_FRAMEWORK_ISSUER, createTeamsTransport, recordTeamsConversation } from '../lib/channel-teams.js';
 import { BOT_UNKNOWN_REPLY as SLACK_BOT_UNKNOWN_REPLY, createSlackTransport, escapeSlackText, SLACK_CHUNK_CHARS, SLACK_RECONCILE_PAGES, slackNoMetadataFile, splitSlackText } from '../lib/channel-slack.js';
 import { BOT_UNKNOWN_REPLY as TELEGRAM_BOT_UNKNOWN_REPLY, createTelegramTransport, splitUtf8Bytes, TELEGRAM_CHUNK_BYTES, TELEGRAM_CONFLICT_RETRY_MS } from '../lib/channel-telegram.js';
 import { BOT_UNKNOWN_REPLY as TERMINAL_BOT_UNKNOWN_REPLY, createTerminalTransport } from '../lib/channel-terminal.js';
 import { BOT_UNKNOWN_REPLY as WHATSAPP_BOT_UNKNOWN_REPLY, createWhatsAppTransport } from '../lib/channel-whatsapp.js';
-import { acquireListenLease, answeredPromptLine, ATTACHMENTS_REPLY, listenLeaseFile, readLastInbound, readSeenRecord, recordLastInbound, redactToken, releaseListenLease, REPLIES, RUN_RECEIPT_REPLY, writeSeenRecord } from '../lib/channel.js';
+import { acquireListenLease, answeredPromptLine, ATTACHMENTS_REPLY, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, listenLeaseFile, NETWORK_CHANNEL_NAMES, readLastInbound, readSeenRecord, recordLastInbound, redactToken, releaseListenLease, REPLIES, RUN_RECEIPT_REPLY, TIER_VERBS, writeSeenRecord } from '../lib/channel.js';
 import { appendMessage, channelConversationId, conversationFile, CONVERSATION_LABEL, humanMessage, readConversation, RESET_REPLY, SECRET_REFUSED_REPLY, TRANSCRIPT_MAX_MESSAGES } from '../lib/conversation.js';
 import { botMemoryFile } from '../lib/memory.js';
 import { listNeedsYouItems, readNeedsYouItem } from '../lib/needs-you.js';
@@ -51,7 +53,10 @@ import type { FetchResponseLike, SlackTransport, SocketFactory, SocketLike } fro
 import type { TelegramTransport, FetchLike } from '../lib/channel-telegram.js';
 import type { TerminalPrompt } from '../lib/channel-terminal.js';
 import type { WhatsAppTransport, WhatsAppTransportOptions } from '../lib/channel-whatsapp.js';
-import type { ChannelSendError, ChannelSendResult, SendCursor } from '../lib/channel.js';
+import type { ChannelSendError, ChannelSendResult, NetworkChannelName, SendCursor } from '../lib/channel.js';
+import type { DiscordTransport } from '../lib/channel-discord.js';
+import type { MatrixTransport } from '../lib/channel-matrix.js';
+import type { TeamsTransport } from '../lib/channel-teams.js';
 import type { NeedsYouItem } from '../lib/needs-you.js';
 import type { QueuedRequest } from '../lib/request-record.js';
 import type { RunBotInput, RunOutcome } from '../lib/runner.js';
@@ -239,7 +244,7 @@ function storeSecret(stateRoot: string, identity: string, name: string, value: s
 function linkChat(
   stateRoot: string,
   identity: string,
-  channel: 'telegram' | 'slack' | 'signal' | 'whatsapp',
+  channel: NetworkChannelName,
   chatId: string,
   senderId: string,
   actor = 'ada',
@@ -4042,12 +4047,19 @@ describe('channel history: a second message carries the first and its reply', ()
   }, 120_000);
 });
 
-/** The four network transports a history case drives alike. */
-type NetworkChannel = 'telegram' | 'slack' | 'signal' | 'whatsapp';
+/** The network transports whose trust tier grants chat and declare inbound text. */
+const NETWORK_CHANNELS: readonly NetworkChannelName[] = NETWORK_CHANNEL_NAMES.filter(
+  (channel) => TIER_VERBS[CHANNEL_DESCRIPTORS[channel].tier].chat === 'yes' && CAPABILITY_MATRIX[channel].receiveText,
+);
+
+/** The conformance world shape over a BotWorld, whose identity is the shared test identity. */
+function conformanceWorld(world: BotWorld): { stateRoot: string; identity: string; checkoutRoot: string; env: NodeJS.ProcessEnv } {
+  return { stateRoot: world.stateRoot, identity: IDENTITY, checkoutRoot: world.checkoutRoot, env: world.env };
+}
 
 /** One network chat a test types into through its transport's own inbound path. */
 interface ChatDriver {
-  channel: NetworkChannel;
+  channel: NetworkChannelName;
   chatId: string;
   /** Deliver one typed message; a thread names the Slack thread or Telegram topic it was sent in. */
   send(text: string, thread?: string | null): Promise<void>;
@@ -4074,11 +4086,77 @@ function telegramWire(): { fetch: FetchLike; queue: unknown[]; calls: WireCall[]
   return { fetch: fetchImpl, queue, calls };
 }
 
+/** Teams fakes for the shared chat driver: one loopback key server, a signed token and the webhook. */
+const TEAMS_DRIVER_APP_ID = '00000000-0000-4000-8000-00000000c0f1';
+const TEAMS_DRIVER_TENANT = '00000000-0000-4000-8000-00000000c0f2';
+const TEAMS_DRIVER_CHAT = 'a:1driver-teams';
+const TEAMS_DRIVER_SENDER = '29:1driver-ada';
+const TEAMS_DRIVER_SERVICE = 'http://127.0.0.1:9/';
+const TEAMS_DRIVER_KEYS = generateKeyPairSync('rsa', { modulusLength: 2048 });
+
+/** One base64url segment of a token or key set. */
+function tokenSegment(value: unknown): string {
+  return Buffer.from(JSON.stringify(value)).toString('base64url');
+}
+
+/** Start a loopback OpenID metadata and key server for the Teams driver, and return its metadata URL. */
+async function teamsDriverKeyServer(): Promise<string> {
+  let base = '';
+  const server = createServer((request, response) => {
+    response.writeHead(200, { 'content-type': 'application/json' });
+    if (request.url === '/openid') {
+      response.end(JSON.stringify({ issuer: BOT_FRAMEWORK_ISSUER, jwks_uri: `${base}/keys` }));
+      return;
+    }
+    const jwk = TEAMS_DRIVER_KEYS.publicKey.export({ format: 'jwk' });
+    response.end(JSON.stringify({ keys: [{ kty: 'RSA', use: 'sig', kid: 'driver-kid', n: jwk.n, e: jwk.e, endorsements: ['msteams'] }] }));
+  });
+  openServers.push(server);
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', () => resolve()));
+  const address = server.address();
+  if (address === null || typeof address === 'string') throw new Error('the Teams key server bound no port');
+  base = `http://127.0.0.1:${address.port}`;
+  return `${base}/openid`;
+}
+
+/** A Bot Framework token signed for the driver's app id and service address. */
+function teamsDriverToken(): string {
+  const head = tokenSegment({ alg: 'RS256', typ: 'JWT', kid: 'driver-kid' });
+  const now = Math.floor(Date.now() / 1000);
+  const body = tokenSegment({ iss: BOT_FRAMEWORK_ISSUER, aud: TEAMS_DRIVER_APP_ID, nbf: now - 60, exp: now + 3600, serviceUrl: TEAMS_DRIVER_SERVICE });
+  const signer = createSign('RSA-SHA256');
+  signer.update(`${head}.${body}`);
+  return `${head}.${body}.${signer.sign(TEAMS_DRIVER_KEYS.privateKey).toString('base64url')}`;
+}
+
+/** One Teams transport on an ephemeral loopback webhook port, with the key server it trusts. */
+async function teamsDriverTransport(world: BotWorld): Promise<{ transport: TeamsTransport; url: string; done: Promise<void> }> {
+  const openIdMetadataUrl = await teamsDriverKeyServer();
+  const transport = createTeamsTransport({
+    stateRoot: world.stateRoot,
+    identity: IDENTITY,
+    checkoutRoot: world.checkoutRoot,
+    secretName: 'teams',
+    env: world.env,
+    resolveEnv: world.env,
+    openIdMetadataUrl,
+    listenPort: 0,
+    testLoopback: true,
+    sleep: async () => {},
+    log: () => {},
+  });
+  const done = transport.start({ push: () => {} });
+  await waitFor(() => transport.address() !== null);
+  const bound = transport.address();
+  if (bound === null) throw new Error('the Teams listener bound no port');
+  return { transport, url: `http://127.0.0.1:${bound.port}/api/messages`, done };
+}
+
 /**
  * One linked chat on one transport, with the bot `digest` written and the chat
  * linked to `actor`. Each send goes through the transport's own inbound path.
  */
-async function chatDriver(world: BotWorld, channel: NetworkChannel, actor = 'ada'): Promise<ChatDriver> {
+async function chatDriver(world: BotWorld, channel: NetworkChannelName, actor = 'ada'): Promise<ChatDriver> {
   writeBot(world, 'digest', bot('digest', null));
   const idOf = (chatId: string) => (thread: string | null = null): string => {
     const id = channelConversationId(channel, chatId, thread);
@@ -4153,6 +4231,108 @@ async function chatDriver(world: BotWorld, channel: NetworkChannel, actor = 'ada
       },
     };
   }
+  if (channel === 'discord') {
+    storeConformanceSecrets(conformanceWorld(world));
+    const chatId = CONFORMANCE_CONVERSATION.discord;
+    const senderId = '1090000000000000300';
+    linkChat(world.stateRoot, IDENTITY, 'discord', chatId, senderId, actor);
+    const platform = fakePlatform('discord');
+    const transport = conformanceTransport(conformanceWorld(world), 'discord', platform) as DiscordTransport;
+    await transport.receive(JSON.stringify({ op: 0, s: 1, t: 'READY', d: { session_id: 'sess-driver', resume_gateway_url: 'wss://gateway-us-east1-b.discord.gg', user: { id: '1090000000000000900' } } }));
+    return {
+      channel, chatId, resend, conversationId: idOf(chatId), close: async () => {},
+      send: (text) => {
+        counter += 1;
+        const frame = JSON.stringify({
+          op: 0,
+          t: 'MESSAGE_CREATE',
+          s: counter + 1,
+          d: {
+            id: String(1090000000000000000n + BigInt(counter)),
+            type: 0,
+            channel_id: chatId,
+            author: { id: senderId, username: 'ada' },
+            content: text,
+            timestamp: '2026-12-13T10:00:00.000000+00:00',
+            mentions: [],
+            attachments: [],
+          },
+        });
+        return remember(async () => {
+          await transport.receive(frame);
+        });
+      },
+    };
+  }
+  if (channel === 'teams') {
+    storeConformanceSecrets(conformanceWorld(world));
+    const chatId = TEAMS_DRIVER_CHAT;
+    linkChat(world.stateRoot, IDENTITY, 'teams', chatId, TEAMS_DRIVER_SENDER, actor);
+    const { transport, url, done } = await teamsDriverTransport(world);
+    return {
+      channel, chatId, resend, conversationId: idOf(chatId),
+      close: async () => {
+        await transport.stop();
+        await done;
+      },
+      send: (text) => {
+        counter += 1;
+        const body = JSON.stringify({
+          type: 'message',
+          id: `driver-${counter}`,
+          timestamp: '2026-12-13T10:00:00.000Z',
+          channelId: 'msteams',
+          serviceUrl: TEAMS_DRIVER_SERVICE,
+          from: { id: TEAMS_DRIVER_SENDER, name: 'Ada' },
+          conversation: { id: chatId, conversationType: 'personal', tenantId: TEAMS_DRIVER_TENANT },
+          recipient: { id: `28:${TEAMS_DRIVER_APP_ID}`, name: 'skilled' },
+          channelData: { tenant: { id: TEAMS_DRIVER_TENANT } },
+          text,
+        });
+        return remember(async () => {
+          const response = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${teamsDriverToken()}` }, body });
+          await response.text();
+          if (response.status !== 200) throw new Error(`Teams webhook answered ${response.status}`);
+        });
+      },
+    };
+  }
+  if (channel === 'matrix') {
+    storeConformanceSecrets(conformanceWorld(world));
+    const chatId = CONFORMANCE_CONVERSATION.matrix;
+    const senderId = '@ada:conformance.test';
+    linkChat(world.stateRoot, IDENTITY, 'matrix', chatId, senderId, actor);
+    const platform = fakePlatform('matrix');
+    const transport = conformanceTransport(conformanceWorld(world), 'matrix', platform) as MatrixTransport;
+    platform.matrixSyncs.push({ next_batch: 's-driver-0', rooms: {} });
+    const first = await transport.syncOnce();
+    if (!first.ok) throw new Error(first.detail);
+    const rememberSync = async (body: Record<string, unknown>): Promise<void> => {
+      platform.matrixSyncs.push(body);
+      const synced = await transport.syncOnce();
+      if (!synced.ok) throw new Error(synced.detail);
+    };
+    return {
+      channel, chatId, resend, conversationId: idOf(chatId), close: async () => {},
+      send: (text) => {
+        counter += 1;
+        const eventId = `$driver${counter}`;
+        const body = {
+          next_batch: `s-driver-${counter}`,
+          rooms: {
+            join: {
+              [chatId]: {
+                timeline: { events: [{ type: 'm.room.message', event_id: eventId, sender: senderId, origin_server_ts: 1764104700000 + counter, content: { msgtype: 'm.text', body: text } }] },
+                state: { events: [] },
+                summary: { 'm.joined_member_count': 2, 'm.invited_member_count': 0 },
+              },
+            },
+          },
+        };
+        return remember(() => rememberSync(body));
+      },
+    };
+  }
   storeWhatsAppSecrets(world.stateRoot, IDENTITY);
   linkChat(world.stateRoot, IDENTITY, 'whatsapp', WHATSAPP_SENDER, WHATSAPP_SENDER, actor);
   const transport = whatsappTransport(world, recordedFetch({ messages: { body: fixture('whatsapp-send-message.json') } }));
@@ -4194,8 +4374,6 @@ function storedMessages(world: BotWorld, conversationId: string): ReturnType<typ
 function queuedTexts(world: BotWorld): string[] {
   return listQueueEntries(world.stateRoot, IDENTITY).map((entry) => entry.text);
 }
-
-const NETWORK_CHANNELS: readonly NetworkChannel[] = ['telegram', 'slack', 'signal', 'whatsapp'];
 
 describe('channel history: reset, refusal and redelivery on every transport', () => {
   for (const channel of NETWORK_CHANNELS) {
@@ -4516,6 +4694,11 @@ describe('chunk spacing', () => {
   });
 });
 
+/** The network transports that tell a linked chat its attachments are not taken yet. */
+const ATTACHMENT_CHANNELS: readonly NetworkChannelName[] = NETWORK_CHANNEL_NAMES.filter((channel) =>
+  readFileSync(join(import.meta.dirname, '..', 'lib', `channel-${channel}.ts`), 'utf8').includes('ATTACHMENTS_REPLY'),
+);
+
 /** A chat that sends attachments through one transport's own inbound path, linked or not. */
 interface AttachmentDriver {
   /** Deliver one attachment from the chat, linked unless the test says otherwise. A Slack file may come without its `file_share` subtype. */
@@ -4524,7 +4707,7 @@ interface AttachmentDriver {
 }
 
 /** One transport whose linked chat and one unlinked chat send attachments, each delivery a new message id. */
-async function attachmentDriver(world: BotWorld, channel: 'telegram' | 'slack' | 'whatsapp'): Promise<AttachmentDriver> {
+async function attachmentDriver(world: BotWorld, channel: NetworkChannelName): Promise<AttachmentDriver> {
   let counter = 0;
   if (channel === 'telegram') {
     storeSecret(world.stateRoot, IDENTITY, 'telegram', 'test-telegram-token-attach-1');
@@ -4567,6 +4750,69 @@ async function attachmentDriver(world: BotWorld, channel: 'telegram' | 'slack' |
       },
     };
   }
+  if (channel === 'discord') {
+    storeConformanceSecrets(conformanceWorld(world));
+    const chatId = CONFORMANCE_CONVERSATION.discord;
+    const senderId = '1090000000000000300';
+    linkChat(world.stateRoot, IDENTITY, 'discord', chatId, senderId, 'ada');
+    const platform = fakePlatform('discord');
+    const transport = conformanceTransport(conformanceWorld(world), 'discord', platform) as DiscordTransport;
+    await transport.receive(JSON.stringify({ op: 0, s: 1, t: 'READY', d: { session_id: 'sess-attach', resume_gateway_url: 'wss://gateway-us-east1-b.discord.gg', user: { id: '1090000000000000900' } } }));
+    return {
+      close: async () => {},
+      send: async (linked = true) => {
+        counter += 1;
+        await transport.receive(JSON.stringify({
+          op: 0,
+          t: 'MESSAGE_CREATE',
+          s: counter + 1,
+          d: {
+            id: String(1090000000000000000n + BigInt(counter)),
+            type: 0,
+            channel_id: linked ? chatId : '1090000000000000201',
+            author: { id: linked ? senderId : '1090000000000000301', username: 'ada' },
+            content: '',
+            timestamp: '2026-12-13T10:00:00.000000+00:00',
+            mentions: [],
+            attachments: [{ id: `attach-${counter}`, filename: 'notes.pdf', size: 10, url: 'https://cdn.example/notes.pdf' }],
+          },
+        }));
+      },
+    };
+  }
+  if (channel === 'matrix') {
+    storeConformanceSecrets(conformanceWorld(world));
+    const chatId = CONFORMANCE_CONVERSATION.matrix;
+    const senderId = '@ada:conformance.test';
+    linkChat(world.stateRoot, IDENTITY, 'matrix', chatId, senderId, 'ada');
+    const platform = fakePlatform('matrix');
+    const transport = conformanceTransport(conformanceWorld(world), 'matrix', platform) as MatrixTransport;
+    platform.matrixSyncs.push({ next_batch: 's-attach-0', rooms: {} });
+    const first = await transport.syncOnce();
+    if (!first.ok) throw new Error(first.detail);
+    return {
+      close: async () => {},
+      send: async (linked = true) => {
+        counter += 1;
+        const room = linked ? chatId : '!other:conformance.test';
+        const sender = linked ? senderId : '@eve:conformance.test';
+        platform.matrixSyncs.push({
+          next_batch: `s-attach-${counter}`,
+          rooms: {
+            join: {
+              [room]: {
+                timeline: { events: [{ type: 'm.room.message', event_id: `$attach${counter}`, sender, origin_server_ts: 1764104700000 + counter, content: { msgtype: 'm.image', body: 'notes.jpg', url: 'mxc://conformance/x' } }] },
+                state: { events: [] },
+                summary: { 'm.joined_member_count': 2, 'm.invited_member_count': 0 },
+              },
+            },
+          },
+        });
+        const synced = await transport.syncOnce();
+        if (!synced.ok) throw new Error(synced.detail);
+      },
+    };
+  }
   storeWhatsAppSecrets(world.stateRoot, IDENTITY);
   linkChat(world.stateRoot, IDENTITY, 'whatsapp', WHATSAPP_SENDER, WHATSAPP_SENDER, 'ada');
   const transport = whatsappTransport(world, recordedFetch({ messages: { body: fixture('whatsapp-send-message.json') } }));
@@ -4593,7 +4839,7 @@ async function attachmentDriver(world: BotWorld, channel: 'telegram' | 'slack' |
   };
 }
 
-describe('attachments get one reply per chat on Telegram, Slack and WhatsApp', () => {
+describe('attachments get one reply per chat on every transport that takes files', () => {
   it('slack: a file sent with text and no subtype also gets the attachments notice, and starts no run', async () => {
     const world = botWorld();
     const chat = await attachmentDriver(world, 'slack');
@@ -4602,7 +4848,11 @@ describe('attachments get one reply per chat on Telegram, Slack and WhatsApp', (
     expect(inboxFiles(world)).toEqual([]);
   }, 60_000);
 
-  for (const channel of ['telegram', 'slack', 'whatsapp'] as const) {
+  it('covers discord and matrix where the capability matrix holds', () => {
+    expect(ATTACHMENT_CHANNELS).toEqual(['telegram', 'slack', 'whatsapp', 'discord', 'matrix']);
+  });
+
+  for (const channel of ATTACHMENT_CHANNELS) {
     it(`${channel}: a linked chat is told once that attachments are not supported yet, and an unlinked chat is not told`, async () => {
       const world = botWorld();
       const chat = await attachmentDriver(world, channel);
