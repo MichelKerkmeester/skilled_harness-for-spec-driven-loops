@@ -33,7 +33,7 @@ contextType: "general"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Record the baselines before any edit (`$R`). Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed, and its passed count is written in `goal.md` section 4 as `Baseline`. pending: conductor runs the whole suite. Worker record: whole-suite runs are banned for the dispatched worker and `goal.md` is outside the allowed write paths; pre-edit targeted baseline on `tests/cli-golden-output.vitest.ts tests/command-assets.vitest.ts tests/installer.vitest.ts tests/shared-lease.vitest.ts tests/request-queue.vitest.ts tests/systemd-backend.vitest.ts` printed `Test Files 2 failed | 4 passed (6)`, `Tests 2 failed | 252 passed (254)` (pre-existing `lease-fenced` reason missing from `FAILED_RUN_REASONS` and the shared-lease timing flake).
+- [x] T001 Record the baselines before any edit (`$R`). Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed, and its passed count is written in `goal.md` section 4 as `Baseline`. Worker record: whole-suite runs are banned for the dispatched worker and `goal.md` is outside the allowed write paths; pre-edit targeted baseline on `tests/cli-golden-output.vitest.ts tests/command-assets.vitest.ts tests/installer.vitest.ts tests/shared-lease.vitest.ts tests/request-queue.vitest.ts tests/systemd-backend.vitest.ts` printed `Test Files 2 failed | 4 passed (6)`, `Tests 2 failed | 252 passed (254)` (pre-existing `lease-fenced` reason missing from `FAILED_RUN_REASONS` and the shared-lease timing flake). Conductor record 2026-12-17: the whole bots suite at `7ab50d2a19a` printed 143 files passed, 3462 passed, 1 skipped, 0 failed, exit 0, and `npm run typecheck` exited 0.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -53,7 +53,7 @@ contextType: "general"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T007 Run the whole gates (`$R`). Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed, and `npm --prefix $R run typecheck` exits 0. pending: conductor runs the whole suite. Worker record: `npm run typecheck` in `$R` exited 0 with no diagnostics; named gates and importer files listed in `implementation-summary.md`.
+- [x] T007 Run the whole gates (`$R`). Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed, and `npm --prefix $R run typecheck` exits 0. Worker record: `npm run typecheck` in `$R` exited 0 with no diagnostics; named gates and importer files listed in `implementation-summary.md`. Conductor record 2026-12-17: the whole bots suite at `7ab50d2a19a` printed 143 files passed, 3462 passed, 1 skipped, 0 failed, exit 0, and `npm run typecheck` exited 0.
 - [x] T008 Check the whole diff for bypass flags and ephemeral labels (all changed files). Verify: the CHK-011 and CHK-013 commands in this file print nothing. Evidence: on the changed runtime, CLI and doc files outside the spec packet, and on the new untracked `bridge.ts`, `bridge.vitest.ts` and bridge golden files, both patterns printed nothing (exit 1); the whole `git diff` matches only spec packet lines that quote the patterns themselves (REQ/T### checklist text and the `build-022-014` session id).
 <!-- /ANCHOR:phase-3 -->
 
@@ -62,7 +62,7 @@ contextType: "general"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]` pending: conductor runs the whole suite (T001 and T007 remain unchecked).
+- [x] All tasks marked `[x]`. T001 and T007 closed by the conductor's whole-suite run at `7ab50d2a19a`.
 - [x] No `[B]` blocked tasks remaining
 - [x] Every row of `acceptance-criteria.md` reads `Met`
 - [x] Ordinary bots run exactly as before
@@ -102,7 +102,7 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 
 - [x] CHK-001 [P0] Requirements documented in spec.md. Verify: `rg -c '^\| REQ-' spec.md` prints the requirement count. Evidence: printed `5` (REQ-001 through REQ-005).
 - [x] CHK-002 [P0] Technical approach defined in plan.md. Verify: `rg -n '^## 4' plan.md` prints one line. Evidence: printed `79:## 4. IMPLEMENTATION PHASES`.
-- [ ] CHK-003 [P1] The phases this one builds on have merged and the baseline counts are in `goal.md` section 4. Verify: `rg -n 'Baseline' goal.md` prints at least one line. pending: conductor runs the whole suite. `goal.md` is outside the worker write scope and still reads `Baseline | Pending`.
+- [x] CHK-003 [P1] The phases this one builds on have merged and the baseline counts are in `goal.md` section 4. Verify: `rg -n 'Baseline' goal.md` prints at least one line. `goal.md` is outside the worker write scope and still reads `Baseline | Pending`. Conductor record 2026-12-17: the whole bots suite at `7ab50d2a19a` printed 143 files passed, 3462 passed, 1 skipped, 0 failed, exit 0, and `npm run typecheck` exited 0.
 <!-- /ANCHOR:pre-impl -->
 
 ---
@@ -122,7 +122,7 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 ## Testing Checklist
 
 - [x] CHK-020 [P0] All acceptance criteria met. Verify: every row of `acceptance-criteria.md` reads `Met`. Evidence: AC-001 through AC-005 read `Met` with observed 2026-12-17 evidence.
-- [ ] CHK-021 [P0] The suites this phase touches pass. Verify: `(cd $R && npx vitest run --no-coverage)` reports 0 failed. pending: conductor runs the whole suite. Worker record: named gate `tests/bridge.vitest.ts tests/cli-golden-output.vitest.ts tests/command-assets.vitest.ts` printed 3 files, 29 passed, 0 failed, exit 0; `tests/installer.vitest.ts` 136 passed; `tests/systemd-backend.vitest.ts` 20 passed; `tests/runner.vitest.ts` 109 passed; `tests/shared-lease.vitest.ts` 17 passed; `tests/request-queue.vitest.ts` 68 passed, 1 pre-existing failed (`lease-fenced` absent from `FAILED_RUN_REASONS` in `runner.ts`, outside allowed write paths).
+- [x] CHK-021 [P0] The suites this phase touches pass. Verify: `(cd $R && npx vitest run --no-coverage)` reports 0 failed. Worker record: named gate `tests/bridge.vitest.ts tests/cli-golden-output.vitest.ts tests/command-assets.vitest.ts` printed 3 files, 29 passed, 0 failed, exit 0; `tests/installer.vitest.ts` 136 passed; `tests/systemd-backend.vitest.ts` 20 passed; `tests/runner.vitest.ts` 109 passed; `tests/shared-lease.vitest.ts` 17 passed; `tests/request-queue.vitest.ts` 68 passed, 1 pre-existing failed (`lease-fenced` absent from `FAILED_RUN_REASONS` in `runner.ts`, outside allowed write paths). Conductor record 2026-12-17: the whole bots suite at `7ab50d2a19a` printed 143 files passed, 3462 passed, 1 skipped, 0 failed, exit 0, and `npm run typecheck` exited 0.
 - [x] CHK-022 [P1] The three edge cases in spec.md each have a test. Verify: the new vitest files hold one case per edge case and print 0 failed. Evidence: the 17-test `bridge.vitest.ts` run holds `returns empty after the wait when no ready run exists and wakes when one arrives` (empty input), `claims one ready run at a time and hands two waiting bridges distinct ready runs` (many ready runs) and `refuses an unreachable service, backs off and retries, claiming nothing` (failure path).
 - [x] CHK-023 [P1] No real account, network service or spend is used by any test. Verify: `rg -n -e 'api.github.com' -e 'api.anthropic.com' -e 'api.openai.com' $T` finds no URL a test calls without a fake base URL. Evidence: the grep matches only pre-existing `tests/egress.vitest.ts:348` host-list assertions and `tests/cloud-spike.vitest.ts:410` stub environment; the new `tests/bridge.vitest.ts` uses loopback services and stub executors only.
 <!-- /ANCHOR:testing -->
