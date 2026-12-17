@@ -8,7 +8,7 @@ trigger_phrases:
   - "cli dispatch resource map"
 importance_tier: important
 contextType: general
-version: 1.7.24.0
+version: 1.7.25.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -68,7 +68,7 @@ per-mode references, it is not part of the first slice.
   multi-provider passthrough + `--thinking` lever) and the integration-pattern
   guide a request to dispatch a Pi passthrough session loads.
 - **cli-mistral-vibe leaves** — the Mistral Vibe CLI command reference (the
-  `vibe 3.2.1` pin, the three prompt sources, the print-mode flag set and the four
+  `vibe 3.2.4` pin, the three prompt sources, the print-mode flag set and the four
   budgets) and the packet's prompt-quality card a request to dispatch a one-task
   `vibe -p` run loads. The packet carries no integration-pattern guide, and it
   loads this card on every run, so the card takes that slot. The mode remains

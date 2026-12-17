@@ -6,7 +6,7 @@
 // 1. IMPORTS
 // ───────────────────────────────────────────────────────────────────
 import type { AdvisorProjection, LaneMatch } from '../types.js';
-import { phraseSpecificity, skillNameVariants, tokenize, tokenizePrompt } from '../text.js';
+import { isSettingChangePrompt, mentionsDoctorCommand, phraseSpecificity, skillNameVariants, tokenize, tokenizePrompt } from '../text.js';
 import { ITERATIVE_ASK, LOOP_COUNT, MODE_CUES, MULTI_PASS, asksForLoopRun, commandOnlyMentioned, isStuckRunComplaint, isWritingAboutTopic } from '../../command-attach.js';
 
 // ───────────────────────────────────────────────────────────────────
@@ -438,13 +438,25 @@ export function scoreExplicitLane(
   const tokens = tokenizePrompt(prompt, true);
   const scores = new Map<string, ExplicitScoreEntry>();
 
+  const doctorCommandPrompt = mentionsDoctorCommand(lower);
   for (const [phrase, boosts] of Object.entries(PHRASE_BOOSTS)) {
     if (!lower.includes(phrase)) continue;
+    // A prompt about a doctor command names the doctor skill's own surface, so
+    // the spec gate phrase boost belongs only to a question about the gate itself.
+    if (doctorCommandPrompt && (phrase === 'spec gate' || phrase === 'command-only spec gate')) continue;
     // A slash command the prompt only mentions, refuses or asks about is not a request for it.
     if (phrase.startsWith('/') && commandOnlyMentioned(lower, phrase)) continue;
     for (const [skillId, amount] of boosts) {
       push(scores, skillId, amount, `phrase:${phrase}`);
     }
+  }
+  if (doctorCommandPrompt) {
+    push(scores, 'system-skilled-doctor', 0.9, 'doctor-command-vocabulary');
+  }
+  // Natural-language setting changes belong to the doctor skill that owns /doctor:env,
+  // including the article and synonym forms the route's command bridge also admits.
+  if (isSettingChangePrompt(lower)) {
+    push(scores, 'system-skilled-doctor', 1, 'setting-change-doctor');
   }
 
   // "In review" on a ticket or card is a tracker column, not a request to review code.

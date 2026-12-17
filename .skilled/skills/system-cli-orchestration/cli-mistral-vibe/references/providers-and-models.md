@@ -9,7 +9,7 @@ trigger_phrases:
   - "vibe deepseek-flash alias"
 importance_tier: important
 contextType: implementation
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # Mistral Vibe - Providers and Models
@@ -43,7 +43,7 @@ Records the one provider a Vibe dispatch uses, the one model row that makes up t
 
 ### Why a Closed Roster
 
-Vibe resolves an alias only against a model row, and its built-in catalog adds rows of its own to every config. The hand-written row therefore establishes the one alias but does not remove the catalog rows, and `allowed_models` is the key meant to remove them. On vibe 3.2.1 the catalog holds `mistral-large-4-0`, `zai-glm-5-3`, `zai-glm-5-3-flash` and `deepseek-v4-1-flash-1017`. The catalog `deepseek-v4-1-flash-1017` row shares the roster row's `name` but runs at `thinking` `high`, so only the alias reaches `max`. The `vibe-closed-roster` rule in [../hard-rules.json](../hard-rules.json) is the gate a dispatch passes.
+Vibe resolves an alias only against a model row, and its built-in catalog adds rows of its own to every config. The hand-written row therefore establishes the one alias but does not remove the catalog rows, and `allowed_models` is the key meant to remove them. On vibe 3.2.4 the catalog holds `mistral-large-4-0`, `zai-glm-5-3`, `zai-glm-5-3-flash` and `deepseek-v4-1-flash-1017`. The catalog `deepseek-v4-1-flash-1017` row shares the roster row's `name` but runs at `thinking` `high`, so only the alias reaches `max`. The `vibe-closed-roster` rule in [../hard-rules.json](../hard-rules.json) is the gate a dispatch passes.
 
 ---
 
@@ -105,7 +105,7 @@ allowed_models = ["deepseek-v4-1-flash-1017"]
 
 Probe runs on vibe 3.1.2 settled the semantics (`specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/006-vibe-runtime-folder-and-mirrors/scratch/allowed-models-probe.md`). With model names in that probe, the configured aliases finished and `--model mistral-medium-3.5` exited 1 with `usage_error`. With aliases in the list instead, Vibe only warned `Allowed model 'deepseek-flash' matches none of your configured models.` and closed nothing, so `mistral-medium-3.5` still ran. The config schema calls the list "model names/patterns", and an empty list allows every configured model (`.../001-deep-research/research/lineages/mistral-deepseek/evidence/vibe-config-schema.json`). The catalog capture ran with the key empty, and its `export.json` records `allowed_models` as `[]`, so `mistral-medium-3.5` stayed selectable in that run (`.../004-vibe-contract-pin/evidence/catalog.md`).
 
-That proof named `--model mistral-medium-3.5`, which vibe 3.2.1 no longer ships. Whether `allowed_models` refuses `mistral-large-4-0` on 3.2.1 is UNKNOWN: the dispatch preflight refuses every alias outside the roster, so the probe was not run. The config key still loads on 3.2.1, and `export.json` records `allowed_models` as the model name.
+That proof named `--model mistral-medium-3.5`, which vibe 3.2.4 no longer ships. Whether `allowed_models` refuses `mistral-large-4-0` on 3.2.4 is UNKNOWN: the dispatch preflight refuses every alias outside the roster, so the probe was not run. The config key still loads on 3.2.4, and `export.json` records `allowed_models` as the model name.
 
 The `vibe-closed-roster` rule in [../hard-rules.json](../hard-rules.json) still gates every dispatch, because a dispatch with its own `VIBE_HOME` does not read the repository config unless it runs in a trusted folder.
 
@@ -113,11 +113,11 @@ The `vibe-closed-roster` rule in [../hard-rules.json](../hard-rules.json) still 
 
 ## 5. CATALOG RESULT
 
-A fresh empty `VIBE_HOME` with no `config.toml` offers the four catalog rows and no roster alias. On vibe 3.2.1 the probe `vibe -p hi --model deepseek-flash --output-dir <dir> </dev/null` exited 1 with `Error: Unknown model: deepseek-flash. Available: deepseek-v4-1-flash-1017, mistral-large-4-0, zai-glm-5-3, zai-glm-5-3-flash`, and its `export.json` recorded `outcome` `usage_error`, so a missing row is a usage error and not an infrastructure failure (`025-vibe-3-2-1-repin/evidence/capture-notes.md`). On 3.1.2 the same probe listed only `mistral-medium-3.5` (`.../004-vibe-contract-pin/evidence/catalog.md`).
+A fresh empty `VIBE_HOME` with no `config.toml` offers the four catalog rows and no roster alias. On vibe 3.2.4 the probe `vibe -p hi --model deepseek-flash --output-dir <dir> </dev/null` exited 1 with `Error: Unknown model: deepseek-flash. Available: deepseek-v4-1-flash-1017, mistral-large-4-0, zai-glm-5-3, zai-glm-5-3-flash`, and its `export.json` recorded `outcome` `usage_error`, so a missing row is a usage error and not an infrastructure failure (`025-vibe-3-2-1-repin/evidence/capture-notes.md`). On 3.1.2 the same probe listed only `mistral-medium-3.5` (`.../004-vibe-contract-pin/evidence/catalog.md`).
 
 ### Built-in Rows Merge In
 
-A run whose `config.toml` carries the hand-written rows records the catalog rows beside them in its `export.json` config. On vibe 3.2.1 the catalog rows are:
+A run whose `config.toml` carries the hand-written rows records the catalog rows beside them in its `export.json` config. On vibe 3.2.4 the catalog rows are:
 
 | Row name | Alias | `thinking` | `thinking_levels` |
 |---|---|---|---|
@@ -126,13 +126,13 @@ A run whose `config.toml` carries the hand-written rows records the catalog rows
 | `zai-glm-5-3-flash` | `zai-glm-5-3-flash` | `high` | `low`, `high`, `max` |
 | `deepseek-v4-1-flash-1017` | `deepseek-v4-1-flash-1017` | `high` | `off`, `low`, `high`, `max` |
 
-The roster row is the repository's own row (`deepseek-flash`, `thinking` `max`), recorded beside the catalog row of the same `name`. A `--model` naming the catalog alias would therefore run at `high`, which is why the dispatch names the roster alias and the closed-roster rule refuses the rest. Vibe 3.1.2 listed `mistral-medium-3.5` and a free GLM row here, and 3.2.1 lists neither. Closing the catalog to the roster takes `allowed_models` (section 4).
+The roster row is the repository's own row (`deepseek-flash`, `thinking` `max`), recorded beside the catalog row of the same `name`. A `--model` naming the catalog alias would therefore run at `high`, which is why the dispatch names the roster alias and the closed-roster rule refuses the rest. Vibe 3.1.2 listed `mistral-medium-3.5` and a free GLM row here, and 3.2.4 lists neither. Closing the catalog to the roster takes `allowed_models` (section 4).
 
 ---
 
 ## 6. DEFAULTS
 
-Vibe is never a default route. The `opencode-go/deepseek-v4.1-flash` route is the direct-dispatch default on cli-opencode and cli-pi and the deep-loop fan-out default for unpinned cli-opencode lineages, and a Mistral route is named per dispatch.
+Vibe is never a default route. The `opencode-go/deepseek-v4.1-flash` route is the direct-dispatch default on cli-opencode and cli-pi and the deep-loop fan-out default for unpinned cli-opencode and cli-pi lineages, and a Mistral route is named per dispatch.
 
 Nothing in this packet changes a default. The deep-loop executor kind is phase 009's, and this reference only fixes which aliases a named Vibe dispatch may carry.
 

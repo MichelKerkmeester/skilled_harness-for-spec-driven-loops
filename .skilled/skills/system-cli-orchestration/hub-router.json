@@ -129,6 +129,7 @@
     },
     "cli-codex-aliases": {
       "keywords": [
+        "codex",
         "codex cli",
         "codex exec",
         "delegate to codex",

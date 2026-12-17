@@ -12,7 +12,7 @@ trigger_phrases:
   - "pi opencode-go deepseek route"
 importance_tier: normal
 contextType: implementation
-version: 1.5.20.0
+version: 1.5.21.0
 ---
 
 # cli-pi Providers, Models & Invocation
@@ -76,7 +76,7 @@ MiniMax Direct API passthrough.
 
 ### opencode-go
 
-OpenCode Go gateway passthrough. It carries exactly one model, the default for a direct cli-pi dispatch and the deep-loop fan-out default for unpinned cli-opencode lineages. Pi authenticates this provider from `~/.pi/agent/auth.json`. Select it with `--model opencode-go/deepseek-v4.1-flash`.
+OpenCode Go gateway passthrough. It carries exactly one model, the default for a direct cli-pi dispatch and the deep-loop fan-out default for unpinned cli-opencode and cli-pi lineages. Pi authenticates this provider from `~/.pi/agent/auth.json`. Select it with `--model opencode-go/deepseek-v4.1-flash`.
 
 | Model id | Notes |
 |----------|-------|
@@ -126,7 +126,7 @@ pi -p "<prompt>" \
   --thinking max --mode text --offline </dev/null
 ```
 
-Do not fabricate a model outside the roster when composing a cli-pi dispatch. If the task has no model-specific requirement, use the default above, and pick another row from the authenticated roster (§2) only for a reason you state. The deep-loop fan-out default for unpinned cli-opencode lineages is `opencode-go/deepseek-v4.1-flash`. Since 2026-10-22 the pi-blackhole worker model is `opencode-go/deepseek-v4.1-flash` at `high`.
+Do not fabricate a model outside the roster when composing a cli-pi dispatch. If the task has no model-specific requirement, use the default above, and pick another row from the authenticated roster (§2) only for a reason you state. The deep-loop fan-out default for unpinned cli-opencode and cli-pi lineages is `opencode-go/deepseek-v4.1-flash`. Since 2026-10-22 the pi-blackhole worker model is `opencode-go/deepseek-v4.1-flash` at `high`.
 
 ---
 

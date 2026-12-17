@@ -261,6 +261,8 @@ A loop can also spread across several AI CLIs at once. Each executor runs its ow
 
 Research and review also share a behavior benchmark that scores a live run on a review, research or loop fixture. It runs eight executor legs, including three DeepSeek V4.1 Flash routes: `opencode-go-flash`, `vibe-flash` and `pi-opencode-go-flash`. `--effort max|high` sets the reasoning effort for `opencode-go-flash` and `pi-opencode-go-flash`, default `max`, while `vibe-flash` stays max-only, and every result records its command start: `prompt`, `prompt-slash` on Claude Code or `inline-command-body` elsewhere.
 
+Before a keyed run spawns, the runner snapshots its fixture into a private temp copy and restores it exactly in the same cleanup path that restores the key vault, rewriting changed files, deleting run-created files and recreating deleted ones. A keyed run refuses a fixture that is not pristine with exit code 4: in a git checkout `git status --porcelain -- <fixture>` must be empty, outside git the previous run's snapshot is the comparison, and a failed git probe also refuses. A disposable staged copy is deleted after that restore and writes no fixture baseline.
+
 A keyed benchmark run stages its sealed answer keys out of the checkout into a runner-private vault and restores them after scoring. A run that writes outside its fixture and output folder is voided as an isolation violation, its stray paths move to `--out-dir/quarantine/`, and changed files are restored. Setting `BEHAVIOR_BENCH_PRIVATE_DIR` to an absolute path outside the repository keeps an unredacted transcript and raw stdout copy of a voided run there for diagnosis.
 
 ### CLI Orchestration
@@ -307,7 +309,7 @@ Fourteen skills ship with Skilled. Gate 2 loads one when the advisor matches it 
 
 **[system-spec-kit](.skilled/skills/system-spec-kit/README.md)** owns spec folders, documentation levels, the validator, continuity and lexical search. Every file change goes through it.
 
-**[system-skilled-advisor](.skilled/skills/system-skilled-advisor/README.md)** routes each prompt to the skill that fits, through a daemon-backed CLI. A list or show prompt now reaches any skill whose own intent signal of three or more words it matches at phrase boundaries.
+**[system-skilled-advisor](.skilled/skills/system-skilled-advisor/README.md)** routes each prompt to the skill that fits, through a daemon-backed CLI. A list or show prompt now reaches any skill whose own intent signal of three or more words it matches at phrase boundaries. A request that opens by asking to improve a prompt routes to `sk-prompt` even when the prompt targets a CLI executor, while a request that opens by naming the executor stays a handoff to `system-cli-orchestration`. A doctor prompt about the spec gate or a setting change reaches `system-skilled-doctor`, with `/doctor:env` behind a setting change, and a read-only question about the spec gate stays with `system-spec-kit`.
 
 **[system-skilled-doctor](.skilled/skills/system-skilled-doctor/README.md)** gets Skilled into your own project and keeps it working there. It owns all seventeen doctor commands: eleven for installing, linking, updating and checking a project, including the overlays that carry a copied project's own changes through each update, and six that check one skill's own setup.
 

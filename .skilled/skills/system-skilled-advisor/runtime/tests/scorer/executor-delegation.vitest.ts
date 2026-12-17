@@ -35,6 +35,7 @@ interface DelegationCase {
 interface DelegationFixture {
   readonly version: number;
   readonly cases: readonly DelegationCase[];
+  readonly promptImprovementCases?: readonly DelegationCase[];
 }
 
 interface PythonRow {
@@ -245,6 +246,28 @@ describe('executor-delegation resolver (pure detector)', () => {
     const decision = resolveExecutorDelegation('ask codex to improve the prompt in the eval harness', table);
     expect(decision?.executorSkillId).toBe('cli-codex');
   });
+
+  it('reads question-style and possessive prompt-improvement openers as prompt work', () => {
+    expect(resolveExecutorDelegation(
+      'can you improve this prompt for a mistral vibe print-mode dispatch?',
+      table,
+    )).toBeNull();
+    expect(resolveExecutorDelegation(
+      "improve codex's prompt for the cli executor",
+      table,
+    )).toBeNull();
+  });
+
+  it('keeps a handoff whose prompt-improvement verb follows the executor', () => {
+    expect(resolveExecutorDelegation(
+      'use codex to rewrite the prompt template in src/prompts.ts',
+      table,
+    )?.executorSkillId).toBe('cli-codex');
+    expect(resolveExecutorDelegation(
+      'delegate to vibe: refine the system prompt in agent.md',
+      table,
+    )?.executorSkillId).toBe('cli-mistral-vibe');
+  });
 });
 
 describe('executor-delegation shared fixture (TS native + Python parity)', () => {
@@ -302,6 +325,32 @@ describe('executor-delegation shared fixture (TS native + Python parity)', () =>
       `Executor-delegation TS/Python parity divergences:\n  ${divergences.join('\n  ')}`,
     ).toEqual([]);
   }, 60_000);
+
+  it('routes every prompt-improvement fixture case to its expected top-1 on both scorers', (context) => {
+    if (!pythonReachable()) {
+      if (REQUIRE_PYTHON) {
+        throw new Error(
+          'python3 is unavailable but the executor-delegation parity test requires it. '
+          + 'Set SPECKIT_PARITY_REQUIRE_PYTHON=0 only in a genuinely python-less environment.',
+        );
+      }
+      context.skip();
+      return;
+    }
+    const cases = fixture.promptImprovementCases ?? [];
+    expect(cases.length).toBeGreaterThanOrEqual(7);
+    const python = runPython(cases.map((entry) => entry.prompt));
+    const pythonByPrompt = new Map(python.map((row) => [row.prompt, row.top ?? NONE]));
+    const mismatches: string[] = [];
+    for (const entry of cases) {
+      const tsTop = nativeTop(entry.prompt);
+      const pyTop = pythonByPrompt.get(entry.prompt) ?? NONE;
+      if (tsTop !== entry.expectedTop || pyTop !== entry.expectedTop) {
+        mismatches.push(`${entry.id}: expected=${entry.expectedTop} ts=${tsTop} python=${pyTop}`);
+      }
+    }
+    expect(mismatches, `Prompt-improvement parity mismatches:\n  ${mismatches.join('\n  ')}`).toEqual([]);
+  }, 60_000);
 });
 
 describe('executor delegation never overrides a workflow-owned route', () => {
@@ -334,6 +383,45 @@ describe('executor delegation never overrides a workflow-owned route', () => {
   it.each(pureDelegation)('still routes a plain delegation to the CLI hub first: %s', (prompt) => {
     const result = scoreAdvisorPrompt(prompt, options);
     expect(result.recommendations[0]?.skill).toBe('system-cli-orchestration');
+  });
+
+  it('routes an imperative prompt-improvement request for a CLI executor to sk-prompt', () => {
+    const result = scoreAdvisorPrompt('Improve this prompt for a Codex CLI executor', options);
+    expect(result.recommendations[0]?.skill).toBe('sk-prompt');
+  });
+
+  it('routes a question-style prompt-improvement request for a CLI executor to sk-prompt', () => {
+    const result = scoreAdvisorPrompt(
+      'Can you improve this prompt for a Mistral Vibe print-mode dispatch?',
+      options,
+    );
+    expect(result.recommendations[0]?.skill).toBe('sk-prompt');
+  });
+
+  it('keeps a handoff that asks an executor to improve a prompt on the CLI hub', () => {
+    const result = scoreAdvisorPrompt('Ask codex to improve the prompt in the eval harness', options);
+    expect(result.recommendations[0]?.skill).toBe('system-cli-orchestration');
+    expect(result.recommendations[0]?.reason).toContain('[delegation: executor-orchestrator:codex]');
+  });
+
+  it('resolves the cli-codex mode for a handoff that asks codex to improve a prompt', () => {
+    const frontDoor = resolve(WORKSPACE_ROOT, '.skilled/bin/compiled-route.cjs');
+    const result = spawnSync(
+      process.execPath,
+      [frontDoor, '--hub', 'system-cli-orchestration', '--prompt-stdin'],
+      {
+        cwd: WORKSPACE_ROOT,
+        input: 'Ask codex to improve the prompt in the eval harness',
+        encoding: 'utf8',
+      },
+    );
+    expect(result.status, result.stderr || result.stdout).toBe(0);
+    const route = JSON.parse(result.stdout) as {
+      action?: string;
+      targets?: ReadonlyArray<{ workflowMode?: string }>;
+    };
+    expect(route.action).toBe('route');
+    expect(route.targets?.[0]?.workflowMode).toBe('cli-codex');
   });
 
   it('lifts a split codex delegation to the route confidence', () => {

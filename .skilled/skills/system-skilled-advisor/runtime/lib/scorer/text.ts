@@ -144,6 +144,22 @@ export function scoreTokenOverlap(
   return Math.min(hits / Math.max(3, denominatorBasis), 1);
 }
 
+// A prompt that names a doctor command asks about the doctor skill's own command
+// surface, so vocabulary owned by another skill (the spec gate lift and phrase
+// boost) stands aside when a doctor command is the subject.
+export function mentionsDoctorCommand(promptLower: string): boolean {
+  return /\bdoctor commands?\b/.test(promptLower);
+}
+
+// A plain-language request to change a Skilled setting belongs to the doctor
+// skill that owns /doctor:env. Only nouns Skilled owns count: a generic setting,
+// config value or environment variable usually names the user's own code.
+const SETTING_CHANGE_PROMPT = /\b(?:change|update|set|modify)\b(?:\s+[\w-]+){0,3}\s+(?:session handover threshold|handover threshold|skill setting|skilled setting|environment switch(?:es)?)\b/;
+
+export function isSettingChangePrompt(promptLower: string): boolean {
+  return SETTING_CHANGE_PROMPT.test(promptLower);
+}
+
 export function isReadOnlyExplainer(promptLower: string): boolean {
   const readOnly = /\b(analyze|explain|inspect|summarize|list|show|tell|compare|decompose)\b/.test(promptLower);
   const skillSurface = /\b(review|audit|deep[- ]research|deep[- ]review|semantic search|figma|clickup|chrome devtools|git worktree|prompt)\b/.test(promptLower);

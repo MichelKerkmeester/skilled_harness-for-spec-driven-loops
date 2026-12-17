@@ -6,7 +6,7 @@ trigger_phrases:
   - "cli-mistral-vibe routing"
 importance_tier: normal
 contextType: general
-version: 1.0.3.0
+version: 1.0.4.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -20,8 +20,8 @@ link that points here; this file holds the declaration a reader parses to decide
 
 ## 1. OVERVIEW
 
-Requests reach this skill when they use Vibe vocabulary: "Mistral Vibe", "`vibe -p`", "vibe print
-mode" or "delegate to Vibe". The hub selects this mode through its `cli-mistral-vibe` rows in
+Requests reach this skill when they use Vibe vocabulary: "mistral vibe in print mode", "`vibe -p`", "vibe print
+mode" or "delegate to vibe". The hub selects this mode through its `cli-mistral-vibe` rows in
 `mode-registry.json` and `hub-router.json`, and naming this packet's path also reaches it. After that, the router matches requests about the dispatch
 shape, the closed roster, the runtime folder, hooks, prompt composition and the hard rules to their
 packet resources.
@@ -45,7 +45,7 @@ selection. A matched intent then adds its mapped resources.
 
 ## 2. INTENT MODEL
 
-- **`DISPATCH`** fires on `mistral vibe`, `vibe -p`, `vibe print mode`, `print mode`, `export.json` and `exit code` at weight 4, and loads `references/cli-reference.md`.
+- **`DISPATCH`** fires on `mistral vibe in print mode`, `vibe -p`, `vibe print mode`, `print mode`, `export.json` and `exit code` at weight 4, and loads `references/cli-reference.md`.
 - **`ROSTER`** fires on `deepseek-flash`, `model roster`, `allowed_models`, `thinking = max` and `mistral provider` at weight 4, and loads `references/providers-and-models.md` and `references/cli-reference.md`.
 - **`RUNTIME_FOLDER`** fires on `vibe_home` (`VIBE_HOME`), `.vibe/`, `runtime folder`, `trusted_folders`, `config.toml` and `sync` at weight 4, and loads `references/runtime-folder-and-sync.md`.
 - **`GUARDS`** fires on `hooks.toml`, `hook`, `guard`, `pre_tool`, `post_tool` and `strict` at weight 4, and loads `references/guards-and-hooks.md`.
@@ -92,7 +92,7 @@ Provider-specific dictionaries (used by the shared helper functions in [`system-
 DEFAULT_RESOURCE = "references/cli-reference.md"
 
 INTENT_SIGNALS = {
-    "DISPATCH": {"weight": 4, "keywords": ["mistral vibe", "vibe -p", "vibe print mode", "print mode", "export.json", "exit code"]},
+    "DISPATCH": {"weight": 4, "keywords": ["mistral vibe in print mode", "vibe -p", "vibe print mode", "print mode", "export.json", "exit code"]},
     "ROSTER": {"weight": 4, "keywords": ["deepseek-flash", "model roster", "allowed_models", "thinking = max", "mistral provider"]},
     "RUNTIME_FOLDER": {"weight": 4, "keywords": ["vibe_home", ".vibe/", "runtime folder", "trusted_folders", "config.toml", "sync"]},
     "GUARDS": {"weight": 4, "keywords": ["hooks.toml", "hook", "guard", "pre_tool", "post_tool", "strict"]},

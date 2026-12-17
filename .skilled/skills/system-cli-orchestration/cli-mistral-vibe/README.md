@@ -2,11 +2,11 @@
 title: cli-mistral-vibe
 description: "Give one bounded task a fixed dispatch route and a written verdict from the export.json record, for Mistral Vibe print-mode runs under a pinned version, a closed single-alias roster and seven fail-closed rules."
 trigger_phrases:
-  - "mistral vibe"
+  - "mistral vibe in print mode"
   - "vibe print mode"
   - "delegate to vibe"
   - "vibe cli"
-version: 1.0.12.0
+version: 1.0.13.0
 ---
 
 # cli-mistral-vibe
@@ -22,8 +22,8 @@ version: 1.0.12.0
 | Aspect | What you get |
 |---|---|
 | **Use it for** | One bounded print-mode task: a read-only review, a single scoped implementation or an independent second opinion |
-| **Invoke with** | "mistral vibe", "vibe -p", "vibe print mode" or "delegate to vibe" |
-| **Works on** | A machine with the pinned `vibe 3.2.1` binary on PATH, a scratch working directory and a disposable `VIBE_HOME` |
+| **Invoke with** | "mistral vibe in print mode", "vibe -p", "vibe print mode" or "delegate to vibe" |
+| **Works on** | A machine with the pinned `vibe 3.2.4` binary on PATH, a scratch working directory and a disposable `VIBE_HOME` |
 | **Produces** | An `export.json` outcome record in the run's output folder, the answer text on stdout and any workspace changes |
 
 ### What It Does
@@ -56,7 +56,7 @@ command -v vibe
 vibe --version </dev/null
 ```
 
-Expected output: the first line prints the path of the `vibe` executable on PATH, and the second prints `vibe 3.2.1`. Stop when either line differs, because the packet is pinned on that release.
+Expected output: the first line prints the path of the `vibe` executable on PATH, and the second prints `vibe 3.2.4`. Stop when either line differs, because the packet is pinned on that release.
 
 **Step 3: Dispatch print mode from the scratch directory.** Export `MISTRAL_API_KEY` in the child's environment first, and name the variable in the prompt rather than its value. The run repeats the render on its own line, because the dispatch preflight checks one command at a time.
 
@@ -191,7 +191,7 @@ No. `--output` carries no exit code, and a denied tool call returns to the model
 
 ### Can a lineage dispatch Vibe?
 
-Yes, through the shared runtime's `cli-mistral-vibe` executor kind, as a fan-out lineage or as the single executor. A single-executor iteration runs through `dispatch-iteration.cjs`, which builds the same command as fan-out and starts it in the artifact folder. A lineage with no `sandboxMode` runs with `--auto-approve` and with no confinement, so give it only work you would let run unattended. A `read-only` lineage runs with only the `read_file` tool, because 3.2.1 reports `grep` as matching no tool, a compensating tool allowlist rather than an OS boundary, and `parseExecutorConfig` rejects any other `sandboxMode`. The runner renders the repository's guard hooks into the lineage's home and passes `VIBE_SPEC_FOLDER`, so the guards and the goal slice still apply. The spec gate stays off there, because the runner sets `SYSTEM_SPEC_GATE_DISABLED=1` for every lineage.
+Yes, through the shared runtime's `cli-mistral-vibe` executor kind, as a fan-out lineage or as the single executor. A single-executor iteration runs through `dispatch-iteration.cjs`, which builds the same command as fan-out and starts it in the artifact folder. A lineage with no `sandboxMode` runs with `--auto-approve` and with no confinement, so give it only work you would let run unattended. A `read-only` lineage runs with only the `read_file` tool, because 3.2.4 reports `grep` as matching no tool, a compensating tool allowlist rather than an OS boundary, and `parseExecutorConfig` rejects any other `sandboxMode`. The runner renders the repository's guard hooks into the lineage's home and passes `VIBE_SPEC_FOLDER`, so the guards and the goal slice still apply. The spec gate stays off there, because the runner sets `SYSTEM_SPEC_GATE_DISABLED=1` for every lineage.
 
 ---
 
@@ -201,7 +201,7 @@ Yes, through the shared runtime's `cli-mistral-vibe` executor kind, as a fan-out
 |---|---|
 | README structure | The validator command below reports `Total issues: 0` and exits 0 |
 | Dispatch rules | The rule check below prints `7` and the seven rule ids |
-| Availability | `command -v vibe` prints a path and `vibe --version` prints `vibe 3.2.1` |
+| Availability | `command -v vibe` prints a path and `vibe --version` prints `vibe 3.2.4` |
 | Provider key | `MISTRAL_API_KEY` is exported in the child's environment |
 | Completion | `export.json` records `exit_code` 0 and `outcome` `finished` |
 | Operator scenarios | `manual-testing-playbook/` holds 41 scenarios across nine folders and 14 adapter stress cells |

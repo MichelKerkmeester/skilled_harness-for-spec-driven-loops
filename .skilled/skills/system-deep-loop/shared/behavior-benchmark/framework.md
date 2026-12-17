@@ -519,8 +519,10 @@ content, including pre-existing uncommitted tracked or untracked bytes rather
 than HEAD. An ignored tree past the bounded walk is never moved as a whole: the
 result records under `isolation.unidentifiedPaths` that the created paths
 inside it could not be identified and were left in place. For a non-truncated
-ignored tree the directory signature is compared too, so a created or removed
-empty subdirectory is a violation. A clean tracked path restores its committed
+ignored tree the directory entries are compared too, so a created empty
+subdirectory is moved under `--out-dir/quarantine/` and a removed empty
+subdirectory is recreated from the pre-run snapshot; both paths appear in
+`isolation.violations`. A clean tracked path restores its committed
 git file type and mode, so a tracked executable keeps its mode and a tracked
 symlink stays a symlink.
 
