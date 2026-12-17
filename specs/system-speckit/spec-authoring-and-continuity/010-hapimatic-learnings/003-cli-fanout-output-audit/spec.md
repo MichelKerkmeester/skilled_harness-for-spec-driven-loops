@@ -21,7 +21,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-17 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |
@@ -42,7 +42,7 @@ This is **Phase 3** of the Hapimatic learnings: five spec-kit improvement phases
 
 **Dependencies**:
 - No predecessor phase is required to start. This audit reads shipped code only.
-- `deep-research-ledger-schema` and `deep-review-ledger-schema` supply the field rules admission would reuse. Both are present in `runtime/lib/` and load through the `tsx` loader the runner already registers (`fanout-run.cjs:4431`).
+- `deep-research-ledger-schema` and `deep-review-ledger-schema` supply the field rules admission would reuse. Both are present in `runtime/lib/` and load through the `tsx` loader the runner already registers (`fanout-run.cjs:4661`).
 
 **Deliverables**:
 - An acceptance-point inventory of the read path, one row per site, each with a validated/not verdict and the failure it admits. It is written into `plan.md`.
@@ -56,7 +56,7 @@ This is **Phase 3** of the Hapimatic learnings: five spec-kit improvement phases
 ## 2. PROBLEM & PURPOSE
 
 ### Problem Statement
-The cli fan-out runner accepts each lineage's own state log as the record of what that child did. It parses the JSONL (`fanout-run.cjs:2263`, `2275`), then checks iteration-number sets (`2132`), a terminal event name and its stop reason (`lib/deep-loop/lineage-timestamp-window.ts:271`, `309`), and that the lineage's ledger holds at least one frame (`fanout-run.cjs:2245`). It never validates a row against the mode ledger schema and never compares a row's run identity with the session id it minted for that lane (`5195`), so a lane that writes schema-invalid rows, or rows written by another run, still reads as complete. The same file even records why: two executor models wrote every iteration twice, once through the gateway and once directly (`2110`-`2116`).
+The cli fan-out runner accepts each lineage's own state log as the record of what that child did. It parses the JSONL (`fanout-run.cjs:2467`, `2479`), then checks iteration-number sets (`2137`), a terminal event name and its stop reason (`lib/deep-loop/lineage-timestamp-window.ts:271`, `309`), and that the lineage's ledger holds at least one frame (`fanout-run.cjs:2256`). It never validates a row against the mode ledger schema and never compares a row's run identity with the session id it minted for that lane (`5439`), so a lane that writes schema-invalid rows, or rows written by another run, still reads as complete. The same file even records why: two executor models wrote every iteration twice, once through the gateway and once directly (`2115`-`2121`).
 
 ### Purpose
 Name every point where a child's own records enter the runner, record whether each point validates anything, and specify the smallest admission check that rejects a record failing its event's field rules or claiming a lineage the runner did not dispatch.
@@ -118,15 +118,15 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 |----|-------------|
 | REQ-001 | `plan.md` lists every acceptance point in the read path as one row with a `file:line`, and `rg -c '^\| A[0-9]+ \|' plan.md` prints 11. |
 | REQ-002 | Each inventory row names the verdict (`none`, `partial` or `full`), what it checks, and the failure it admits, and its cited line opened with `sed -n '<n>p' <file>` prints the symbol the row names. |
-| REQ-003 | The specified admission rejects a state-log row that fails its event's declared field rules, and the lane fails with a reason naming the event and the field. |
-| REQ-004 | The specified admission rejects a foreign session id, meaning a row whose declared run identity differs from the session id minted at `fanout-run.cjs:5195`, and rejects a row with no gateway frame behind it in that lineage's ledger. |
+| REQ-003 | The specified admission judges each state-log iteration row through the ledger frame behind it, rejects the lane when that frame's event fails its declared field rules, and fails the lane with a reason naming the event and the field. |
+| REQ-004 | The specified admission rejects a foreign session id, meaning a row or frame whose declared session identity differs from the session id the runner holds for that lane at `fanout-run.cjs:5439` (the state row's integer `run` counter is not an identity and is excluded), and rejects an iteration row with no ledger frame from that session behind it. |
 
 ### P1 - Required (complete OR user-approved deferral)
 
 | ID | Requirement |
 |----|-------------|
-| REQ-005 | The merge no longer defaults a lineage absent from the runner summary to `succeeded` (`fanout-merge.cjs:1641`), and names the missing verdict instead. |
-| REQ-006 | A delta finding row that fails admission is rejected and named in the merge output, not dropped silently and not relabelled with a synthesized id (`fanout-merge.cjs:274`-`291`). |
+| REQ-005 | The merge no longer defaults a lineage absent from the runner summary to `succeeded` (`fanout-merge.cjs:1658`), and names the missing verdict instead. |
+| REQ-006 | A delta finding row that fails admission is rejected and named in the merge output, not dropped silently and not relabelled with a synthesized id (`fanout-merge.cjs:239`, `loadDeltaFindings`). |
 | REQ-007 | A rejection fails one lane only: it throws inside that lane's worker, so sibling lanes keep running and the pool settles the lane as rejected. |
 | REQ-008 | One unit test file covers each rejection class: schema-invalid field, foreign session id, missing frame, and unknown lineage at merge. |
 
@@ -152,9 +152,9 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 | Type | Item | Impact | Mitigation |
 |------|------|--------|------------|
-| Dependency | The two ledger schema modules (`lib/deep-research-ledger-schema/`, `lib/deep-review-ledger-schema/`) | Admission has no field rules to reuse | Read them through the same `tsx` registration the runner already performs (`fanout-run.cjs:4431`) |
+| Dependency | The two ledger schema modules (`lib/deep-research-ledger-schema/`, `lib/deep-review-ledger-schema/`) | Admission has no field rules to reuse | Read them through the same `tsx` registration the runner already performs (`fanout-run.cjs:4661`) |
 | Dependency | A run directory holding real lineage state logs | The rejection count cannot be measured before the check fails a lane | Dry-run the admission over an existing packet's `lineages/` directories and record the count first |
-| Risk | A lane that wrote rows directly, bypassing the gateway, starts failing (today it is tolerated, `fanout-run.cjs:2110`-`2116`) | High - it changes completion verdicts on existing behavior | Measure the rejection count on real artifacts before the check fails a lane, and report it in the packet |
+| Risk | A lane that wrote rows directly, bypassing the gateway, starts failing (today it is tolerated, `fanout-run.cjs:2115`-`2121`) | High - it changes completion verdicts on existing behavior | Measure the rejection count on real artifacts before the check fails a lane, and report it in the packet |
 | Risk | An identity check reads a schema-optional field as foreign when the field is simply absent | Medium - false rejections on compliant lanes | Reject only on a declared-and-different value, or on a missing frame. Never on an absent optional field |
 <!-- /ANCHOR:risks -->
 
@@ -167,15 +167,15 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 ## L2: NON-FUNCTIONAL REQUIREMENTS
 
 ### Performance
-- **NFR-P01**: Admission adds no second read of a state log. It consumes the records `readLineageStateRecords` already returned (`fanout-run.cjs:6219`, `6398`).
+- **NFR-P01**: Admission adds no second read of a state log. It consumes the records `readLineageStateRecords` already returned (`fanout-run.cjs:6487`).
 - **NFR-P02**: Admission costs one check per state-log record and one per finding row, with no per-row file re-read.
 
 ### Security
-- **NFR-S01**: A record's claimed label or session id never selects a path. Admission compares strings and rejects, and path containment stays where it is (`fanout-merge.cjs:163`-`174`).
-- **NFR-S02**: A rejected record's text is truncated and provider-redacted in the failure message, following the existing `redactProviderText` call site (`fanout-run.cjs:2036`).
+- **NFR-S01**: A record's claimed label or session id never selects a path. Admission compares strings and rejects, and path containment stays where it is (`fanout-merge.cjs:150`-`174`).
+- **NFR-S02**: A rejected record's text is truncated and provider-redacted in the failure message, following the existing `redactProviderText` helper (`fanout-run.cjs:2041`).
 
 ### Reliability
-- **NFR-R01**: A rejection throws inside the lane worker, so the pool settles that lane only and sibling lanes keep running, the pattern already used for a failed exit (`fanout-run.cjs:6249`-`6266`).
+- **NFR-R01**: A rejection throws inside the lane worker, so the pool settles that lane only and sibling lanes keep running, the pattern already used for a failed exit (`fanout-run.cjs:6522`-`6568`).
 - **NFR-R02**: `appendModeEvent` and its six gateway phases stay unchanged, so write-side refusal behavior is identical after the change (`lib/mode-append-gateway/append-mode-event.ts:490`-`506`).
 <!-- /ANCHOR:nfr -->
 
@@ -184,9 +184,9 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 <!-- ANCHOR:edge-cases -->
 ## L2: EDGE CASES
 
-- Empty input: a lineage with no state log reads as `missing`, and the existing completion check already fails that lane with a named reason (`fanout-run.cjs:6394`-`6397`).
-- Maximum input: a state log of every iteration up to the cap plus duplicates collapses to one row per iteration before admission, so admission judges the retained row (`fanout-run.cjs:2088`, `2110`-`2116`).
-- Failure path: malformed JSON is caught where the file is read (`fanout-run.cjs:2285`-`2292`), the parse error travels as the lane's failure detail, and admission never sees a half-parsed log.
+- Empty input: a lineage with no state log reads as `missing`, and the existing completion check already fails that lane with a named reason (`fanout-run.cjs:6675`-`6680`).
+- Maximum input: a state log of every iteration up to the cap plus duplicates collapses to one row per iteration before admission, so admission judges the retained row (`fanout-run.cjs:2093`, `2115`-`2121`).
+- Failure path: malformed JSON is caught where the file is read (`fanout-run.cjs:2488`-`2497`), the parse error travels as the lane's failure detail, and admission never sees a half-parsed log.
 <!-- /ANCHOR:edge-cases -->
 
 ---
@@ -207,7 +207,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 <!-- ANCHOR:questions -->
 ## 10. OPEN QUESTIONS
 
-- Does a ledger frame carry an event id that matches a state-log row? I read the frame counter (`fanout-run.cjs:2224`-`2235`) and no frame file, so this is UNKNOWN. Decision taken in `plan.md`: specify per-row backing as frames-per-iteration if no id is present, and confirm the frame shape as the first implementation step.
+- Resolved: does a ledger frame carry an event id that matches a state-log row? No. A research frame carries `scope.iteration` and `scope.runId`, and a review frame carries `data.record` plus `scope.runId` and `scope.sessionId`, but no event id names a state row. Per-row backing is therefore frames-per-iteration for the lane's session, as `plan.md` specifies and operator decision Q001 in `decision-record.md` confirms.
 <!-- /ANCHOR:questions -->
 
 ---

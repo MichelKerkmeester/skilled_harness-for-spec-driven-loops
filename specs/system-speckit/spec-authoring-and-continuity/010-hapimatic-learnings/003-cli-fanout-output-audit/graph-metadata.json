@@ -20,6 +20,7 @@
       "fanout record admission tasks",
       "cli fanout output audit acceptance criteria",
       "cli fanout output audit goal",
+      "003-cli-fanout-output-audit operator decisions",
       "cli fanout output audit implementation summary"
     ],
     "key_topics": [
@@ -37,14 +38,25 @@
       "criteria"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
-      "implementation-summary.md"
+      "decision-record.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
+      ".skilled/skills/system-deep-loop/runtime/scripts/fanout-merge.cjs",
+      ".skilled/skills/system-deep-loop/runtime/tests/unit/fanout-record-admission.vitest.ts",
+      ".skilled/skills/system-deep-loop/runtime/tests/helpers/completed-lineage-state.cjs",
+      ".skilled/skills/system-deep-loop/runtime/tests/unit/fanout-run.vitest.ts",
+      ".skilled/skills/system-deep-loop/runtime/tests/unit/fanout-merge-lineage-trust.vitest.ts",
+      ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/fixtures/adapter-fixture.ts",
+      ".skilled/skills/system-deep-loop/runtime/scripts/bench-fanout-overhead.cjs",
+      ".skilled/skills/system-deep-loop/runtime/tests/fanout-review-focus.vitest.ts",
+      ".skilled/skills/system-deep-loop/runtime/tests/helpers/README.md"
     ],
     "entities": [
       {
@@ -78,9 +90,75 @@
         "source": "derived"
       },
       {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
         "name": "implementation-summary.md",
         "kind": "doc",
         "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "fanout-run.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "fanout-merge.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/fanout-merge.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "fanout-record-admission.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/unit/fanout-record-admission.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "completed-lineage-state.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/helpers/completed-lineage-state.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "fanout-run.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/unit/fanout-run.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "fanout-merge-lineage-trust.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/unit/fanout-merge-lineage-trust.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "adapter-fixture.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/fixtures/adapter-fixture.ts",
+        "source": "derived"
+      },
+      {
+        "name": "bench-fanout-overhead.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/bench-fanout-overhead.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "fanout-review-focus.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/fanout-review-focus.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/helpers/README.md",
         "source": "derived"
       },
       {
@@ -124,78 +202,12 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview This",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Test Files",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Pattern Other",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Checklist",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "The Verification",
-        "kind": "proper_noun",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The cli fan-out runner accepts each lineage's own state log as the record of what that child did",
     "created_at": "2026-12-17T06:18:18Z",
-    "last_save_at": "2026-12-17T06:25:16.190Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-17T10:27:32.342Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
@@ -203,15 +215,17 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:057927ab51da8778eb9b823bd28b0bbab1b7e5bff4fb521cf1ce5df1c9a87468",
+    "source_fingerprint": "sha256:a2b7fa2b0942e2d0a48a0e78c22c3e303c4da9c022acfc8b477b3c199472685f",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "97e8067b42d4d07516fac25c7c661488a8f1f80875b88cdb6b9f1aea3ea4e81c",
-      "plan.md": "7f63a4e283f01c50a4ac40371b19adf6494b452b978914ccdb66b2863f81ccad",
-      "tasks.md": "2ee1b4fa895cf0cdce00a9d54d478ec30fc2de237e5454f22b6ee83e056f2f33",
-      "implementation-summary.md": "2877a10cbd3219afba76bed2ac73a066e531393cd369812ae872b137b1f5e7e9"
+      "spec.md": "467ab409a6ff7cf6da11afd0884adb5e553cd9e66175b4af45e8a0853d809b38",
+      "plan.md": "ea0b04de6db0cfaac4bcc2d0ed332eb1509d50e58725a4f53892c2e39dc70107",
+      "tasks.md": "41783e5694b07c6a1563995786c83a44fadbb585bb83341ea3057222f892d48d",
+      "decision-record.md": "5175f8c7b8c0139c1e41458e01721160f9d8cda0a183fc1111ac5e5068667774",
+      "implementation-summary.md": "961d47fca4cc713cefb8b8648f11398650a83905d5f14e0c4392e7bd0fdafb99"
     },
     "last_active_at": null
   }

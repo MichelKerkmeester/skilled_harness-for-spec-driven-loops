@@ -196,7 +196,7 @@
     ],
     "causal_summary": "Spec-kit trusts several claims it never checks",
     "created_at": "2026-12-17T06:18:10Z",
-    "last_save_at": "2026-12-17T08:59:43.812Z",
+    "last_save_at": "2026-12-17T10:26:49.589Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -204,13 +204,13 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:f8c4782e0d382629c6162b21e2f4c050267c27796c5c977287164abf8d95646b",
+    "source_fingerprint": "sha256:f3197461678b4395e684cb02542f0ddc18e945beeab40b6dd093dde11d8f36da",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "b85a3e55b26c2cae5cd0618df1bd2be94c0aeb5a462e5a2e57b04893632a0d4b",
+      "spec.md": "eec686f5ea9393eeefe82ef60da5f35525f0e64ed86ba07c101d440bc90b3def",
       "decision-record.md": "edbef9c65462acee2a15af826b09ff530a1671d2393cfdb8182d6fee73f01b28"
     },
-    "last_active_child_id": "system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/002-evidence-state-fingerprint",
-    "last_active_at": "2026-12-17T08:59:43.812Z"
+    "last_active_child_id": "system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/003-cli-fanout-output-audit",
+    "last_active_at": "2026-12-17T10:26:49.589Z"
   }
 }

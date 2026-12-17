@@ -1,11 +1,12 @@
 {
+  "level": "2",
   "specFolder": "system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/003-cli-fanout-output-audit",
   "description": "Phase 3: cli-fanout-output-audit",
   "keywords": [
     "phase",
     "cli-fanout-output-audit"
   ],
-  "lastUpdated": "2026-12-17T06:18:19.948Z",
+  "lastUpdated": "2026-12-17T10:26:49.562Z",
   "specId": "003",
   "folderSlug": "cli-fanout-output-audit",
   "parentChain": [
@@ -13,7 +14,12 @@
     "spec-authoring-and-continuity",
     "010-hapimatic-learnings"
   ],
-  "memorySequence": 0,
-  "memoryNameHistory": [],
-  "level": "2"
+  "memorySequence": 5,
+  "memoryNameHistory": [
+    "17-12-26_10-13__cli-fanout-output-audit-fanout-record-admission.md",
+    "17-12-26_10-55__cli-fanout-output-audit-wired-frame-based-record.md",
+    "17-12-26_10-55__cli-fanout-output-audit-wired-frame-based-record.md",
+    "17-12-26_11-26__closed-phase-003-admission-wired-and-tested-full.md",
+    "17-12-26_11-26__cli-fanout-output-audit-closed-fanout-record.md"
+  ]
 }
