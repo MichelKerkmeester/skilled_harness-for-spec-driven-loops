@@ -19,7 +19,7 @@ beforeAll(setupSandbox, 180_000);
 afterAll(teardownSandbox);
 
 describe('upgrade-legacy', () => {
-  afterEach(resetSandbox);
+  afterEach(resetSandbox, 60_000);
 
   it('records a detail the validator repeats once per copy', () => {
     clearUpgradeManifest();

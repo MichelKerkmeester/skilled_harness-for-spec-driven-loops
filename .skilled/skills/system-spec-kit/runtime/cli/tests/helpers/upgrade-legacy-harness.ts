@@ -241,7 +241,10 @@ export function setupSandbox(): void {
 }
 
 export function teardownSandbox(): void {
-  fs.rmSync(sandbox, { recursive: true, force: true });
+  // A child process a case started can still be writing into the sandbox when the
+  // walk reaches its folder, which fails the removal with ENOTEMPTY. Retrying gives
+  // that writer time to finish instead of failing the whole file on cleanup.
+  fs.rmSync(sandbox, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 }
 
 // ───────────────────────────────────────────────────────────────────
