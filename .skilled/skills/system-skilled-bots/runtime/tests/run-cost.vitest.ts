@@ -55,7 +55,7 @@ describe('a zero printed beside real tokens is not a known cost', () => {
 
   it('prices that run from its tokens when the table holds the model', () => {
     // 115,473 fresh input at $5, 212,992 cache reads at $0.50 and 1,163 output plus 357 reasoning at $30 per million tokens.
-    expect(costFor('cli-opencode', fixture('opencode-real-unpriced.jsonl'), 'openai/gpt-5.6-sol#high')).toEqual({ costUsd: 0.729461, costSource: `${TOKENS}@unknown` });
+    expect(costFor('cli-opencode', fixture('opencode-real-unpriced.jsonl'), 'openai/gpt-5.6-sol#high')).toEqual({ costUsd: 0.729461, costSource: `${TOKENS}@unknown`, pricingModel: 'openai/gpt-5.6-sol#high' });
   });
 
   it('reads a claude zero beside real usage as unreported', () => {
@@ -97,7 +97,13 @@ describe('a cost priced from token counts', () => {
   it('prices the codex turn at the dated table rate', () => {
     // 16,000 fresh input at $2, 8,000 cached at $0.20 and 1,200 output at $10 per million tokens.
     const cost = costFor('cli-codex', fixture('codex-exec.jsonl'), 'gpt-6-sol', 'subscription');
-    expect(cost).toEqual({ costUsd: 0.0456, costSource: 'tokens@2026-12-12@subscription' });
+    expect(cost).toEqual({ costUsd: 0.0456, costSource: 'tokens@2026-12-12@subscription', pricingModel: 'gpt-6-sol' });
+  });
+
+  it('names the model a parser read from the output over the model the run was given', () => {
+    // The vibe record names the model it ran, so that model's rate prices the counts and is the one recorded.
+    const record = '{"cost_usd":0,"usage":{"input_tokens":24000,"cached_input_tokens":8000,"output_tokens":1200},"config":{"active_model":"gpt-6-sol"}}';
+    expect(costFor('cli-mistral-vibe', record, 'gpt-6-luna', 'metered')).toEqual({ costUsd: 0.0456, costSource: 'tokens@2026-12-12@metered', pricingModel: 'gpt-6-sol' });
   });
 
   it('sums the token counts of several usage events before pricing them', () => {

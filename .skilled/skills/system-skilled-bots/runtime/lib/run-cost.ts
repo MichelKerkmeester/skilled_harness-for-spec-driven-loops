@@ -39,6 +39,8 @@ export interface RunCost {
    * `unpriced:<model>` or `parse-error`.
    */
   costSource: string;
+  /** The model id whose table rate priced the figure; present only on a cost priced from token counts. */
+  pricingModel?: string;
 }
 
 /**
@@ -412,7 +414,7 @@ export function costFor(kind: ExecutorKind, output: string, model: string | null
       const given = usage.model ?? model;
       const usd = priceUsage(given, usage.tokens);
       if (usd === null) return { costUsd: null, costSource: unpricedSource(given) as string };
-      return { costUsd: usd, costSource: `tokens@${PRICE_TABLE.pricedAt}@${basis}` };
+      return { costUsd: usd, costSource: `tokens@${PRICE_TABLE.pricedAt}@${basis}`, pricingModel: modelName(given) };
     }
     case 'parse-error':
       return { costUsd: null, costSource: 'parse-error' };
