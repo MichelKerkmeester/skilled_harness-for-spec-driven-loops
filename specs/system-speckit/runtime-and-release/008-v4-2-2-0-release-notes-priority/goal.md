@@ -43,6 +43,7 @@ Frozen choices. Changing one is an amendment.
 |----|----------|
 | D1 | Order: loops first, then command-only mode, then handover and spec kit, with CLI removals and Obsidian after them. |
 | D2 | Publish by pushing Skilled main and replacing the release body. The tag `v4.2.2.0` does not move. |
+| D3 | Barter's v4.2.2.0 notes keep command-only mode first, then loops, and are republished. The root README drops internals that belong in the detailed READMEs. |
 
 <!-- /ANCHOR:directive -->
 
@@ -71,6 +72,7 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Changelog rewrite | Done | Shape check PASS, body built at 69,654 bytes |
+| Barter notes and README trim | In Progress | Shape PASS, README checks PASS |
 | Publish | Done | `da767f652d0` pushed to origin/main, `gh release edit v4.2.2.0` exit 0, live body leads with `## Dynamic Deep Loops`, tag still on `22456f53aa0` |
 
 ### Deviations and findings

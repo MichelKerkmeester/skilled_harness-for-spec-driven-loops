@@ -60,12 +60,18 @@ The v4.2.2.0 changelog now opens with `/deep:loop` and the command-only spec aut
 
 The title is now "v4.2.2.0, /deep:loop Arrives and Spec Automation Can Turn Off Outside Commands". The opening has four leads in priority order, Why This Release follows the same order, and the command-only switch has its own H2 with one added bullet saying the Skilled source keeps it off while a sandbox or vendoring project turns it on in its own flag file. The H2 sections and the 45 glance rows run Dynamic Deep Loops, Cost Tracking, Spec Automation Can Turn Off Outside Commands, Spec Gate, Session Handover, Spec Validation, Runtime Hooks, Skill Advisor and Environment Settings, then the runtime, CLI, Obsidian, style, browser, code quality and benchmark sections. The breaking-changes box and Upgrade Notes are unchanged.
 
+### Follow-up: Barter notes and README trim
+
+Barter's `skilled-coder` v4.2.2.0 notes keep command-only mode first, because Barter turns it on, and then lead with `/deep:loop`, handover and spec kit ahead of the CLI removals. The root README loses about 350 words of benchmark, loop runner and advisor routing detail, and each cut links the README that already holds it.
+
 ### Files Changed
 
 | File | Action | Purpose |
 |------|--------|---------|
 | `.skilled/changelog/skilled/v4.2.2.0.md` | Modified | New title, description, opening and section order |
 | `specs/system-speckit/runtime-and-release/graph-metadata.json` | Modified | Lists the new child packet |
+| `barter/ai-speckit/overlays/framework/changelog/skilled-coder/v4.2.2.0.md` | Modified | Barter notes reordered |
+| `README.md` | Modified | Front-page internals trimmed |
 <!-- /ANCHOR:what-built -->
 
 ---

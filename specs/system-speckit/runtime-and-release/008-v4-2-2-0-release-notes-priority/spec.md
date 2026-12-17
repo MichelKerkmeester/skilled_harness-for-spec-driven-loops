@@ -65,6 +65,8 @@ $ grep -n '^title' v4.2.2.0.before.md
 - Add an H2 "Spec Automation Can Turn Off Outside Commands" holding the existing command-only H4.
 - Reorder the H2 sections and the glance rows to the agreed priority.
 - Commit, push Skilled main and replace the body of the GitHub release `v4.2.2.0`.
+- Reorder the Barter `skilled-coder` v4.2.2.0 changelog the same way, keeping command-only mode first because Barter turns it on, and republish the Barter release.
+- Trim the root README's recent additions that carry internals, linking the detailed READMEs instead.
 
 ### Out of Scope
 - Changing any shipped code or the release tag - the tag stays where it is, only the release body changes.
@@ -76,6 +78,8 @@ $ grep -n '^title' v4.2.2.0.before.md
 |-----------|-------------|-------------|
 | `.skilled/changelog/skilled/v4.2.2.0.md` | Modify | Title, description, opening, section and glance order |
 | `specs/system-speckit/runtime-and-release/graph-metadata.json` | Modify | Track metadata lists the new child |
+| `barter/ai-speckit/overlays/framework/changelog/skilled-coder/v4.2.2.0.md` | Modify | Barter notes: loops and handover move ahead of the CLI removals |
+| `README.md` | Modify | Cut benchmark, loop and advisor internals from the front page |
 <!-- /ANCHOR:scope -->
 
 ---
@@ -96,6 +100,8 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | ID | Requirement | Acceptance Criteria |
 |----|-------------|---------------------|
 | REQ-003 | The published release body matches the rebuilt changelog | `gh release view v4.2.2.0 --json body` equals the `build_release_notes.py` output |
+| REQ-004 | The Barter changelog keeps its shape and puts Dynamic Deep Loops second | `check_changelog_shape.py` prints `PASS` and `grep -n '^## '` lists Spec Gate then Dynamic Deep Loops |
+| REQ-005 | The README trim keeps every reference resolvable | `check_readme_references.py README.md` prints `unresolved=0` |
 <!-- /ANCHOR:requirements -->
 
 ---

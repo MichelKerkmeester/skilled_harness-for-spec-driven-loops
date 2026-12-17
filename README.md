@@ -28,7 +28,7 @@ Built for Claude Code, Codex, OpenCode, Pi Agent and Mistral Vibe.
 - **Skill Advisor** - routes every prompt to the right skill and workflow using lane fusion and a live skill graph, so you never need to remember a command
 - **Spec Kit Framework** - spec folders with plans, tasks and a 45-rule validator, grouped into tracks, sub-tracks and phases, with progress saved into each folder and found again by keyword search after any reset or compaction
 - **Session Handover** - endless sessions: near the context limit, the work moves to a fresh session in the same terminal, which keeps the goal, the session name, the running command, the launch flags and, except on Vibe, the model
-- **Autonomous Deep Loops** - dynamic loops that `/deep:loop` builds on demand for the packet that owns the work, then research and review loops that run unattended and stop only when their own evidence says done
+- **Autonomous Deep Loops** - `/deep:loop` builds bounded, verified loops on demand, and research and review loops run unattended until their own evidence says done
 - **CLI Orchestration** - hand work to another AI CLI on its own subscription, with any provider and model you have set up
 - **14 On-Demand Skills** - eight parent hubs with 43 modes, plus standalone skills for specs, git and prompts
 - **26 Shared Hooks** - session handover, goals, routing, quality checks, git and secret guards, running in all five runtimes through one thin adapter each
@@ -249,7 +249,7 @@ The commands below are what runs underneath. Type one yourself only when you wan
 
 ### Deep Loops
 
-`/deep:loop` is the dynamic loop mode. It builds a bounded, verified list, rotation or graph loop on demand inside the packet that owns the work. A `Loop:` row in that packet's `goal.md` declares the shape, an explicit cap and a no-progress exit. `loop.md` holds a six-column item table carrying each item's id, dependencies, executor, whether it mutates files, evidence bar and verify command. Its `loop.cjs` runner checks that contract, returns ready work, records each result in `loop-state.jsonl` and reports the stop status, while the assistant dispatches the items and runs their verification. A loop ends on `done`, `blocked`, `no_progress` or `capped`, and it keeps its own runner instead of the shared runtime.
+`/deep:loop` builds a loop on demand inside the packet that owns the work. It runs a list, a rotation or a graph of items, and an item counts as done only when its verify command exits 0. The packet's goal sets a round cap and a no-progress exit, so every loop stops on its own: done, blocked, capped or out of progress.
 
 Research and review are the other two deep loops. `/deep:research` investigates a question one focused pass at a time. Results grow in one research document inside the spec folder. `/deep:review` audits code in passes, ranks every finding P0, P1 or P2 and never edits the code it reviews.
 
@@ -259,11 +259,7 @@ Two opt-in flags let a loop reach further. `--depth-mode=expansive` keeps a fron
 
 A loop can also spread across several AI CLIs at once. Each executor runs its own lineage, and for a review the strictest verdict wins the merge. A pool caps how many lineages run at once. A stall watchdog stops a lineage that stops making progress. The [Deep Loop README](.skilled/skills/system-deep-loop/README.md) describes all three modes and the shared runtime.
 
-Research and review also share a behavior benchmark that scores a live run on a review, research or loop fixture. It runs eight executor legs, including three DeepSeek V4.1 Flash routes: `opencode-go-flash`, `vibe-flash` and `pi-opencode-go-flash`. `--effort max|high` sets the reasoning effort for `opencode-go-flash` and `pi-opencode-go-flash`, default `max`, while `vibe-flash` stays max-only, and every result records its command start: `prompt`, `prompt-slash` on Claude Code or `inline-command-body` elsewhere.
-
-Before a keyed run spawns, the runner snapshots its fixture into a private temp copy and restores it exactly in the same cleanup path that restores the key vault, rewriting changed files, deleting run-created files and recreating deleted ones. A keyed run refuses a fixture that is not pristine with exit code 4: in a git checkout `git status --porcelain -- <fixture>` must be empty, outside git the previous run's snapshot is the comparison, and a failed git probe also refuses. A disposable staged copy is deleted after that restore and writes no fixture baseline.
-
-A keyed benchmark run stages its sealed answer keys out of the checkout into a runner-private vault and restores them after scoring. A run that writes outside its fixture and output folder is voided as an isolation violation, its stray paths move to `--out-dir/quarantine/`, and changed files are restored. Setting `BEHAVIOR_BENCH_PRIVATE_DIR` to an absolute path outside the repository keeps an unredacted transcript and raw stdout copy of a voided run there for diagnosis.
+A behavior benchmark scores live research, review and loop runs across eight executor legs, three of them DeepSeek V4.1 Flash routes. Each scored run is sealed off from its answer keys and voided if it writes outside its fixture. The [behavior benchmark README](.skilled/skills/system-deep-loop/shared/behavior-benchmark/README.md) has the legs, flags and exit codes.
 
 ### CLI Orchestration
 
@@ -291,13 +287,13 @@ Fourteen skills ship with Skilled. Gate 2 loads one when the advisor matches it 
 
 ### Parent Hubs
 
-**[sk-code](.skilled/skills/sk-code/README.md)** writes, reviews and verifies code in the stack you are in. Its quality mode checks Swift comments. Its five modes are quality, for the checks after implementation, and review, for findings-first code review. CI covers GitHub Actions workflows and frontend covers CSS, HTML and browser work. The skilled mode holds the standards for this repository's own TypeScript, Python, shell, Rust and config code, Rust CLIs and terminal apps included.
+**[sk-code](.skilled/skills/sk-code/README.md)** writes, reviews and verifies code in the stack you are in. Its five modes are quality, for the checks after implementation, and review, for findings-first code review. CI covers GitHub Actions workflows and frontend covers CSS, HTML and browser work. The skilled mode holds the standards for this repository's own TypeScript, Python, shell, Rust and config code, Rust CLIs and terminal apps included.
 
 **[sk-doc](.skilled/skills/sk-doc/README.md)** authors documentation and components. Its fifteen modes create skills, parent hubs, READMEs, agents, commands, feature catalogs, manual testing playbooks, benchmarks, changelogs, diffs, frontmatter, repo rules and goals. Two more run quality control and apply the human voice rules.
 
 **[sk-design](.skilled/skills/sk-design/SKILL.md)** turns one design identity into an artifact. Its three modes extract a measured style reference from a live site, draw a diagram and build a chart.
 
-**[system-deep-loop](.skilled/skills/system-deep-loop/README.md)** runs the autonomous loops. Its three modes lead with the dynamic loop that `/deep:loop` builds on demand in the packet that owns the work, as a bounded, verified list, rotation or graph loop with its own runner. Deep research and deep review follow, and those two share one runtime and a behavior benchmark across eight executor legs, three of them DeepSeek V4.1 Flash routes.
+**[system-deep-loop](.skilled/skills/system-deep-loop/README.md)** runs the autonomous loops. Its three modes are the dynamic loop that `/deep:loop` builds on demand, deep research and deep review. Research and review share one runtime.
 
 **[system-cli-orchestration](.skilled/skills/system-cli-orchestration/README.md)** hands work to another AI CLI. Its five modes are bridges to OpenCode, Claude Code, Codex, Pi and Mistral Vibe.
 
@@ -311,7 +307,7 @@ Fourteen skills ship with Skilled. Gate 2 loads one when the advisor matches it 
 
 **[system-spec-kit](.skilled/skills/system-spec-kit/README.md)** owns spec folders, documentation levels, the validator, continuity and lexical search. Every file change goes through it.
 
-**[system-skilled-advisor](.skilled/skills/system-skilled-advisor/README.md)** routes each prompt to the skill that fits, through a daemon-backed CLI. A list or show prompt now reaches any skill whose own intent signal of three or more words it matches at phrase boundaries. A request that opens by asking to improve a prompt routes to `sk-prompt` even when the prompt targets a CLI executor, while a request that opens by naming the executor stays a handoff to `system-cli-orchestration`. A doctor prompt about the spec gate or a setting change reaches `system-skilled-doctor`, with `/doctor:env` behind a setting change, and a read-only question about the spec gate stays with `system-spec-kit`.
+**[system-skilled-advisor](.skilled/skills/system-skilled-advisor/README.md)** routes each prompt to the skill that fits, through a daemon-backed CLI. You describe the task, and the advisor picks the skill and the command.
 
 **[system-skilled-doctor](.skilled/skills/system-skilled-doctor/README.md)** gets Skilled into your own project and keeps it working there. It owns all seventeen doctor commands: eleven for installing, linking, updating and checking a project, including the overlays that carry a copied project's own changes through each update, and six that check one skill's own setup.
 
