@@ -36,7 +36,7 @@
       "acceptance"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -44,13 +44,15 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
-      "runtime/lib/README.md",
-      "runtime/tests/README.md",
-      ".skilled/bin/bots.cjs",
+      ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts",
       ".skilled/skills/system-skilled-bots/runtime/tests/chain.vitest.ts",
+      ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
       ".skilled/skills/system-skilled-bots/runtime/lib/README.md",
       ".skilled/skills/system-skilled-bots/runtime/tests/README.md",
-      ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts"
+      "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/001-chain-step-loss-notice/tasks.md",
+      "runtime/lib/README.md",
+      "runtime/tests/README.md",
+      ".skilled/bin/bots.cjs"
     ],
     "entities": [
       {
@@ -68,7 +70,7 @@
       {
         "name": "tasks.md",
         "kind": "doc",
-        "path": "tasks.md",
+        "path": "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/001-chain-step-loss-notice/tasks.md",
         "source": "derived"
       },
       {
@@ -90,15 +92,9 @@
         "source": "derived"
       },
       {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "runtime/lib/README.md",
-        "source": "derived"
-      },
-      {
-        "name": "bots.cjs",
-        "kind": "file",
-        "path": ".skilled/bin/bots.cjs",
+        "name": "request-drain.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts",
         "source": "derived"
       },
       {
@@ -108,9 +104,21 @@
         "source": "derived"
       },
       {
-        "name": "request-drain.ts",
-        "kind": "code",
-        "path": ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts",
+        "name": "USER-GUIDE.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "bots.cjs",
+        "kind": "file",
+        "path": ".skilled/bin/bots.cjs",
         "source": "derived"
       },
       {
@@ -190,17 +198,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "When an approved workflow chain queues its next ready step, `queueReadySteps` calls `enqueueRequest` and discards a refused result with the bare `if (!sent.ok) continue` at `.skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:574-575`",
     "created_at": "2026-12-17T06:14:04Z",
-    "last_save_at": "2026-12-17T06:38:53.608Z",
+    "last_save_at": "2026-12-17T22:36:45.157Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -211,13 +213,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:d8af1c0a235bf9453d5f0e0f270e2df3d2ef4f22537b39c944305bb4895d6088",
+    "source_fingerprint": "sha256:a0ba12020591ab85441e6d5d58cf4575bef4009c5b4fc9e714d2bb58b9db1b9b",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "8c22e1fe320b4d45a94231a32065aa534fdd2067e9e40cb79084f87a55500092",
+      "spec.md": "87b8a3e97bb1a616d7d19b132cb91677ca771eed696678119f6d641400efd42f",
       "plan.md": "0a65d557587bca9c951f486920820d73fd5a15c328796cb4c741c9a276debb34",
-      "tasks.md": "5d899e699fbb3e3f7026ad5d7b88c3c57b8969d4cf42661104cb318a4f3ba017",
-      "implementation-summary.md": "baef55fc89a010d70431ec9fbf62e2738e5534c8539871ef890b2b46df4db7e2"
+      "tasks.md": "a8e443ca92f4e5908344572e4efdbd7c44bcd09c8cb610c59c9dc3edd501da17",
+      "implementation-summary.md": "a82cd0d1742814df84b2a0c566f4b639dc6a097d0afe1831fb96503f04d1f69d"
     },
     "last_active_at": null
   }
