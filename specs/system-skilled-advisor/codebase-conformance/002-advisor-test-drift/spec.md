@@ -97,6 +97,7 @@ The rows below identify each child packet and the change it covers.
 | 1 | `001-code-graph-retirement-drift/` | Guard scorer inputs and triage residual failures | Complete |
 | 2 | `002-advisor-suite-drift-reconciliation/` | Reconcile suite fixtures and baselines to confirmed behavior | Complete |
 | 3 | `003-playbook-inventory-reconciliation/` | Align playbook links and inventory checks with live scenarios | Complete |
+| 4 | `004-vitest-suites-green-on-main/` | Clear clone setup gaps, stale slice rows and load-dependent timing checks | Complete |
 
 ### Phase Transition Rules
 
@@ -111,6 +112,7 @@ The rows below identify each child packet and the change it covers.
 |------|-----|----------|--------------|
 | 001-code-graph-retirement-drift | 002-advisor-suite-drift-reconciliation | 001-code-graph-retirement-drift validates on its own | validate.sh --strict on 001-code-graph-retirement-drift |
 | 002-advisor-suite-drift-reconciliation | 003-playbook-inventory-reconciliation | 002-advisor-suite-drift-reconciliation validates on its own | validate.sh --strict on 002-advisor-suite-drift-reconciliation |
+| 003-playbook-inventory-reconciliation | 004-vitest-suites-green-on-main | 003-playbook-inventory-reconciliation validates on its own | validate.sh --strict on 003-playbook-inventory-reconciliation |
 <!-- /ANCHOR:phase-map -->
 
 ---

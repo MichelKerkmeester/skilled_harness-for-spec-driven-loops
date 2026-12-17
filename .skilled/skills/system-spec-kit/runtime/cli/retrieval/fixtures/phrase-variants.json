@@ -1,5 +1,5 @@
 {
-  "manifestHash": "79ac9545519042d81099ea753539041429b8ebd140714d74da4d314aaebb490c",
+  "manifestHash": "c9806a703ca9241c98885b0bc84b8d9ded9651f969efb2fa3cad1373f17681c1",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -89789,6 +89789,9 @@
     "phase 4 vibe contract pin": [
       "phase 4 vibe contract pin"
     ],
+    "phase 4 vitest suites green on main": [
+      "phase 4 vitest suites green on main"
+    ],
     "phase 4 vocabulary single source": [
       "phase 4 vocabulary single source"
     ],
@@ -143530,6 +143533,18 @@
     ],
     "vitest suite triage 009 phase 011": [
       "vitest suite triage 009 phase 011"
+    ],
+    "vitest suites green on main": [
+      "vitest suites green on main"
+    ],
+    "vitest suites green on main implementation summary": [
+      "vitest suites green on main implementation summary"
+    ],
+    "vitest suites green on main plan": [
+      "vitest suites green on main plan"
+    ],
+    "vitest suites green on main tasks": [
+      "vitest suites green on main tasks"
     ],
     "vitest triage ledger": [
       "vitest triage ledger"

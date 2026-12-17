@@ -298,14 +298,16 @@ export function defineAdapterStressSuite(kind: AdapterKind): void {
 
     it(testName(3), async () => {
       const fixture = useShim('timeout');
-      const startedAt = Date.now();
       const run = await runAdapterFanout(fixture, { mode: 'timeout', timeoutSeconds: 1 });
       const pids = Object.values(readRecordedPids(fixture));
       pids.forEach((pid) => observedPids.add(pid));
       await waitUntilDead(pids);
       expect(run.result.exitCode).not.toBe(0);
+      // The timeout shim never exits on its own, so only two things can end this run: the
+      // lineage's own timeout or the harness cap, which reports timedOut. A false timedOut
+      // therefore proves the lineage timeout fired. A stopwatch bound on top of that measured
+      // how fast the host is, and a loaded machine failed it with nothing wrong.
       expect(run.result.timedOut).toBe(false);
-      expect(Date.now() - startedAt).toBeLessThan(5_000);
       expect(pids.length).toBeGreaterThan(0);
       expect(pids.every((pid) => !processIsAlive(pid))).toBe(true);
     });

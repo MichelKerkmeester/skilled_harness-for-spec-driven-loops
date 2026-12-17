@@ -1,0 +1,19 @@
+{
+  "specFolder": "system-skilled-advisor/codebase-conformance/002-advisor-test-drift/004-vitest-suites-green-on-main",
+  "description": "Phase 4: vitest-suites-green-on-main",
+  "keywords": [
+    "phase",
+    "vitest-suites-green-on-main"
+  ],
+  "lastUpdated": "2026-12-17T05:23:46.605Z",
+  "specId": "004",
+  "folderSlug": "vitest-suites-green-on-main",
+  "parentChain": [
+    "system-skilled-advisor",
+    "codebase-conformance",
+    "002-advisor-test-drift"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

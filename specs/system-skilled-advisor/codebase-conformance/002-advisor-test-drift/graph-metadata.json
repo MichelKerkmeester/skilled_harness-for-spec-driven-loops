@@ -6,7 +6,8 @@
   "children_ids": [
     "system-skilled-advisor/codebase-conformance/002-advisor-test-drift/001-code-graph-retirement-drift",
     "system-skilled-advisor/codebase-conformance/002-advisor-test-drift/002-advisor-suite-drift-reconciliation",
-    "system-skilled-advisor/codebase-conformance/002-advisor-test-drift/003-playbook-inventory-reconciliation"
+    "system-skilled-advisor/codebase-conformance/002-advisor-test-drift/003-playbook-inventory-reconciliation",
+    "system-skilled-advisor/codebase-conformance/002-advisor-test-drift/004-vitest-suites-green-on-main"
   ],
   "manual": {
     "depends_on": [],
@@ -85,16 +86,16 @@
     ],
     "causal_summary": "Retired or malformed skill projections could crash the advisor scorer",
     "created_at": "2026-10-31T13:41:25.761Z",
-    "last_save_at": "2026-11-29T20:03:10.117Z",
+    "last_save_at": "2026-12-17T06:01:44.020Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md"
     ],
-    "source_fingerprint": "sha256:f437162c10f78e6cbbf45f5be4074d8ebb30a67c6d34fbe21fb9a8597de82fe1",
+    "source_fingerprint": "sha256:3bee8f0846e471a8e4aee965e4b0dfc76d4c8bff79859c2b73ae00c93f4d7996",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "83ef277f3405f03cb2d1a5e1c538c71ced420e006f49a0c8ba74793d322e202b"
+      "spec.md": "eb1c88e2ac2ce45a61ff47915c3b1696a88d49751af551303c3c360d05ea951c"
     },
     "last_active_child_id": "system-skilled-advisor/codebase-conformance/002-advisor-test-drift/002-advisor-suite-drift-reconciliation",
     "last_active_at": null

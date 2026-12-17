@@ -193,6 +193,11 @@ function factsErrors(result: SpawnResult): string[] {
 }
 
 function checksPayload(result: SpawnResult): ChecksPayload {
+  // An uncaught throw in the script also exits 1, with its stack on stderr and nothing
+  // on stdout. Naming that case keeps the failure from reading as a bare JSON error.
+  if (result.stdout.trim() === '') {
+    throw new Error(`check-documentation-drift.cjs printed no JSON (status ${result.status}): ${result.stderr}`);
+  }
   return JSON.parse(result.stdout.trim()) as ChecksPayload;
 }
 

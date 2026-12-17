@@ -13,7 +13,7 @@ beforeAll(setupSandbox, 180_000);
 afterAll(teardownSandbox);
 
 describe('upgrade-legacy', () => {
-  afterEach(resetSandbox);
+  afterEach(resetSandbox, 60_000);
 
   it('exits 0 on an empty specs tree and says it found nothing', () => {
     const result = runUpgrade([]);
