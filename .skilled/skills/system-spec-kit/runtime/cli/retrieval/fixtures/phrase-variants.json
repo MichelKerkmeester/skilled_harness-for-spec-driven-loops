@@ -1,5 +1,5 @@
 {
-  "manifestHash": "2516d23598b77147d246eeab76308dcb914193d665094d5d97135a094f82ae1b",
+  "manifestHash": "6e91d94f71ac6f653fd5873a1267077109f12fb63a49c4765d0f95e0d3b08385",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -205,6 +205,9 @@
     ],
     "001 peck teachings adoption rollup": [
       "001-peck-teachings-adoption rollup"
+    ],
+    "001 phase map status drift operator decisions": [
+      "001-phase-map-status-drift operator decisions"
     ],
     "001 plan flag routing": [
       "001 plan flag routing"
@@ -565,6 +568,9 @@
     ],
     "002 doctor update orchestrator rollup": [
       "002-doctor-update-orchestrator rollup"
+    ],
+    "002 evidence state fingerprint operator decisions": [
+      "002-evidence-state-fingerprint operator decisions"
     ],
     "002 fix additional release readiness findings": [
       "002-fix-additional-release-readiness-findings"
@@ -1713,6 +1719,9 @@
     ],
     "005 resource leaks tasks": [
       "005 resource leaks tasks"
+    ],
+    "005 retry loop stall detector operator decisions": [
+      "005-retry-loop-stall-detector operator decisions"
     ],
     "005 review 015 pt 01": [
       "005 review 015 pt 01"
@@ -2965,6 +2974,9 @@
     ],
     "010 half auto upgrade doc alignment resource map": [
       "010-half-auto-upgrade-doc-alignment resource map"
+    ],
+    "010 hapimatic learnings operator decisions": [
+      "010-hapimatic-learnings operator decisions"
     ],
     "010 history secret redaction operator decisions": [
       "010-history-secret-redaction operator decisions"
@@ -8966,11 +8978,17 @@
     "add gpt 6 1 terra to cli codex": [
       "add gpt 6 1 terra to cli codex"
     ],
+    "add gpt 6 3 astra to cli codex": [
+      "add gpt 6 3 astra to cli codex"
+    ],
     "add hy4 flash free to the cli opencode": [
       "add hy4 flash free to the cli opencode"
     ],
     "add manual testing scenarios checkpoint enrichment frontproxy worktree": [
       "add manual testing scenarios checkpoint enrichment frontproxy worktree"
+    ],
+    "add muse ember to cli pi": [
+      "add muse ember to cli pi"
     ],
     "add natural language change setting triggers for doctor": [
       "add natural language change setting triggers for doctor"
@@ -25144,6 +25162,9 @@
     "cli codex 1 9 16 0": [
       "cli-codex 1.9.16.0"
     ],
+    "cli codex 1 9 17 0": [
+      "cli-codex 1.9.17.0"
+    ],
     "cli codex 1 9 2 0": [
       "cli-codex 1.9.2.0"
     ],
@@ -25371,6 +25392,9 @@
     ],
     "cli codex v1 9 16 0": [
       "cli-codex v1.9.16.0"
+    ],
+    "cli codex v1 9 17 0": [
+      "cli-codex v1.9.17.0"
     ],
     "cli codex v1 9 2 0": [
       "cli-codex v1.9.2.0"
@@ -26243,6 +26267,12 @@
     "cli opencode 2 0 6 0": [
       "cli-opencode 2.0.6.0"
     ],
+    "cli opencode 2 0 7 0": [
+      "cli-opencode 2.0.7.0"
+    ],
+    "cli opencode 2 0 8 0": [
+      "cli-opencode 2.0.8.0"
+    ],
     "cli opencode authoring complete": [
       "cli-opencode authoring complete"
     ],
@@ -26531,6 +26561,12 @@
     "cli opencode v2 0 6 0": [
       "cli-opencode v2.0.6.0"
     ],
+    "cli opencode v2 0 7 0": [
+      "cli-opencode v2.0.7.0"
+    ],
+    "cli opencode v2 0 8 0": [
+      "cli-opencode v2.0.8.0"
+    ],
     "cli opencode version detection": [
       "cli-opencode version detection"
     ],
@@ -26659,6 +26695,12 @@
     ],
     "cli pi 1 5 25 0": [
       "cli-pi 1.5.25.0"
+    ],
+    "cli pi 1 5 26 0": [
+      "cli-pi 1.5.26.0"
+    ],
+    "cli pi 1 5 27 0": [
+      "cli-pi 1.5.27.0"
     ],
     "cli pi 1 5 3 0": [
       "cli-pi 1.5.3.0"
@@ -26888,6 +26930,12 @@
     ],
     "cli pi v1 5 25 0": [
       "cli-pi v1.5.25.0"
+    ],
+    "cli pi v1 5 26 0": [
+      "cli-pi v1.5.26.0"
+    ],
+    "cli pi v1 5 27 0": [
+      "cli-pi v1.5.27.0"
     ],
     "cli pi v1 5 3 0": [
       "cli-pi v1.5.3.0"
@@ -39208,6 +39256,9 @@
     ],
     "deep loop modes and commands tasks": [
       "deep loop modes and commands tasks"
+    ],
+    "deep loop muse ember": [
+      "deep loop muse ember"
     ],
     "deep loop offer in hint": [
       "deep loop offer in hint"
@@ -60517,6 +60568,24 @@
     "gpt 6 1 terra roster tasks": [
       "gpt 6 1 terra roster tasks"
     ],
+    "gpt 6 2 sol roster": [
+      "gpt 6 2 sol roster"
+    ],
+    "gpt 6 3 astra 6 2 sol roster implementation summary": [
+      "gpt 6 3 astra 6 2 sol roster implementation summary"
+    ],
+    "gpt 6 3 astra codex roster": [
+      "gpt 6.3 astra codex roster"
+    ],
+    "gpt 6 3 astra roster": [
+      "gpt 6 3 astra roster"
+    ],
+    "gpt 6 3 astra roster plan": [
+      "gpt 6 3 astra roster plan"
+    ],
+    "gpt 6 3 astra roster tasks": [
+      "gpt 6 3 astra roster tasks"
+    ],
     "gpt 6 astra roster": [
       "gpt-6-astra roster"
     ],
@@ -79125,6 +79194,21 @@
     "multiplexed validator rule split": [
       "multiplexed validator rule split"
     ],
+    "muse ember 1 1 roster": [
+      "muse ember 1 1 roster"
+    ],
+    "muse ember 1 1 roster implementation summary": [
+      "muse ember 1 1 roster implementation summary"
+    ],
+    "muse ember 1 1 roster on cli opencode": [
+      "muse ember 1 1 roster on cli opencode"
+    ],
+    "muse ember 1 1 roster plan": [
+      "muse ember 1 1 roster plan"
+    ],
+    "muse ember 1 1 roster tasks": [
+      "muse ember 1 1 roster tasks"
+    ],
     "must carry may carry": [
       "MUST carry MAY carry"
     ],
@@ -82482,6 +82566,9 @@
     "opencode goal wall clock cap": [
       "opencode goal wall clock cap"
     ],
+    "opencode gpt 6 3 astra": [
+      "opencode gpt 6.3 astra"
+    ],
     "opencode handover parity phase parent spec": [
       "opencode handover parity phase parent spec"
     ],
@@ -82571,6 +82658,9 @@
     ],
     "opencode multi agent workflow": [
       "opencode multi-agent workflow"
+    ],
+    "opencode muse ember 1 1": [
+      "opencode muse ember 1.1"
     ],
     "opencode native surfaces": [
       "opencode native surfaces"
@@ -89930,6 +90020,9 @@
     "phase 4 regeneration changelog and sweep": [
       "phase 4 regeneration changelog and sweep"
     ],
+    "phase 4 residue and machine cleanup": [
+      "phase 4 residue and machine cleanup"
+    ],
     "phase 4 review second opinion": [
       "phase 4 review second opinion"
     ],
@@ -92552,6 +92645,9 @@
     "pi goal symlink plan": [
       "pi goal symlink plan"
     ],
+    "pi gpt 6 3 astra": [
+      "pi gpt 6.3 astra"
+    ],
     "pi guard classification": [
       "pi guard classification"
     ],
@@ -92689,6 +92785,9 @@
     ],
     "pi models json overlay": [
       "pi models.json overlay"
+    ],
+    "pi muse ember 1 1": [
+      "pi muse ember 1.1"
     ],
     "pi native skills": [
       "pi native skills"
@@ -102743,6 +102842,9 @@
     "remove hermes from docs": [
       "remove hermes from docs"
     ],
+    "remove hermes from macbook": [
+      "remove hermes from macbook"
+    ],
     "remove huggingface transformers dependency": [
       "remove huggingface transformers dependency"
     ],
@@ -105227,6 +105329,18 @@
     ],
     "residual routing failures": [
       "residual routing failures"
+    ],
+    "residue and machine cleanup": [
+      "residue and machine cleanup"
+    ],
+    "residue and machine cleanup implementation summary": [
+      "residue and machine cleanup implementation summary"
+    ],
+    "residue and machine cleanup plan": [
+      "residue and machine cleanup plan"
+    ],
+    "residue and machine cleanup tasks": [
+      "residue and machine cleanup tasks"
     ],
     "residue baseline": [
       "residue baseline"
@@ -133107,6 +133221,9 @@
     "system deep loop 2 3 2 0": [
       "system-deep-loop 2.3.2.0"
     ],
+    "system deep loop 2 3 3 0": [
+      "system-deep-loop 2.3.3.0"
+    ],
     "system deep loop advisor": [
       "system-deep-loop advisor"
     ],
@@ -133403,6 +133520,9 @@
     ],
     "system deep loop v2 3 2 0": [
       "system-deep-loop v2.3.2.0"
+    ],
+    "system deep loop v2 3 3 0": [
+      "system-deep-loop v2.3.3.0"
     ],
     "system deep research bugs": [
       "system deep research bugs"

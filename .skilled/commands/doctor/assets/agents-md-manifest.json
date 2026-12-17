@@ -681,7 +681,7 @@
         "symlink",
         "pointer"
       ],
-      "why": "Claude reads the root document directly, and Hermes loads both files, so a full copy either double-loads or drifts."
+      "why": "Claude reads the root document directly, so a full copy either double-loads or drifts."
     },
     {
       "path": ".codex/AGENTS.md",

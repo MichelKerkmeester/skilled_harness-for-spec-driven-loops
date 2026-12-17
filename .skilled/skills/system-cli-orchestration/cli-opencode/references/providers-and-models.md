@@ -62,21 +62,24 @@ OpenCode resolves models through configured providers. The model string passed t
 
 ### openai
 
-GPT-6 via the `openai` provider: three personas (sol/luna/terra) × two speed tiers (base / fast) = 6 slugs. `gpt-6-sol` is the flagship default persona, and Terra is GPT-6.1 Terra. No dispatch on a Terra slug is recorded on 2.3.2. The older `gpt-5.6-terra` slugs stay off this roster, and the roster carries no Pro tier. On 2026-11-19 `opencode models --standalone` on OpenCode 2.3.2 listed 22 `openai/` ids, including all six roster slugs below, `openai/gpt-6-astra` and `openai/gpt-6-astra-fast`, and no `-pro` slug. The astra slugs and the other listed ids are not on this roster: a listed slug outside the table stays forbidden under the closed-roster rule.
+GPT-6 via the `openai` provider: five models (sol, sol 6.2, luna, terra, astra 6.3) × two speed tiers (base / fast) = 10 slugs. `gpt-6-sol` is the flagship default persona, Terra is GPT-6.1 Terra, and the two newest models are GPT-6.2 Sol and GPT-6.3 Astra. No dispatch on a Terra slug is recorded on 2.3.2. The older `gpt-5.6-terra` slugs stay off this roster, and the roster carries no Pro tier. On 2026-11-19 `opencode models --standalone` on OpenCode 2.3.2 listed 22 `openai/` ids, including all six roster slugs below, `openai/gpt-6-astra` and `openai/gpt-6-astra-fast`, and no `-pro` slug. On 2026-12-17 `opencode models` on OpenCode 2.5.1 listed `openai/gpt-6.3-astra`, `openai/gpt-6.3-astra-fast`, `openai/gpt-6.2-sol` and `openai/gpt-6.2-sol-fast`, which joined the roster that day. The older `gpt-6-astra` slugs and the other listed ids are not on this roster: a listed slug outside the table stays forbidden under the closed-roster rule.
 
 | Persona | Base | Fast (low-latency) |
 |---------|------|--------------------|
 | sol | `openai/gpt-6-sol` | `openai/gpt-6-sol-fast` |
 | luna | `openai/gpt-6-luna` | `openai/gpt-6-luna-fast` |
 | terra | `openai/gpt-6.1-terra` | `openai/gpt-6.1-terra-fast` |
+| sol 6.2 | `openai/gpt-6.2-sol` | `openai/gpt-6.2-sol-fast` |
+| astra 6.3 | `openai/gpt-6.3-astra` | `openai/gpt-6.3-astra-fast` |
 
 ### opencode-go
 
-opencode-go gateway (subsidized "2x usage" rate). It hosts this mode's **default model**, `opencode-go/deepseek-v4.1-flash`, and it is the only opencode-go id on this roster. The id serves the DeepSeek V4.1 Flash 1214 release. opencode-go fronts other families too, and every other id it lists is forbidden under the closed-roster rule. Authenticate with `opencode auth login opencode-go`, because OpenCode 2.0.32 listed no `opencode-go` provider otherwise. Confirm the listing with `opencode models --standalone` filtered for the `opencode-go/` prefix.
+opencode-go gateway (subsidized "2x usage" rate). It hosts this mode's **default model**, `opencode-go/deepseek-v4.1-flash`, which serves the DeepSeek V4.1 Flash 1214 release, and Meta's Muse Ember 1.1 as `opencode-go/muse-ember-1.1`. Those two are the only opencode-go ids on this roster. opencode-go fronts other families too, and every other id it lists is forbidden under the closed-roster rule. That includes `opencode-go/muse-ember-1.1-free`, which OpenCode 2.5.1 answers with `Model unavailable`, and the Zen id `opencode/muse-ember-1.1-free`, which sits on a provider this roster does not carry. Authenticate with `opencode auth login opencode-go`, because OpenCode 2.0.32 listed no `opencode-go` provider otherwise. Confirm the listing with `opencode models --standalone` filtered for the `opencode-go/` prefix.
 
 | Model id | Default? | Notes |
 |----------|----------|-------|
 | `opencode-go/deepseek-v4.1-flash` | ✓ | **The mode default**, and the deep-loop fan-out default for unpinned cli-opencode lineages. DeepSeek V4.1 Flash, the 1214 release, reasoning **and images**, so a dispatch that needs a screenshot or diagram does not have to leave this route. Dispatch it as `-m opencode-go/deepseek-v4.1-flash#max`. Context 1M, output 384K, catalog cost $0.15 in and $0.60 out per million tokens, cached reads $0.003. On 2026-11-19 `opencode models --standalone` on OpenCode 2.3.2 listed this id, and a live `opencode run` turn returned its token on 2026-09-11 |
+| `opencode-go/muse-ember-1.1` | no | Meta's Muse Ember 1.1, reasoning and images. Context 1M, output 270K. It takes all six effort levels, `#minimal`, `#low`, `#medium`, `#high`, `#xhigh` and `#max`, and refuses `#ultra` with `Variant unavailable for opencode-go/muse-ember-1.1: ultra`. On 2026-12-17 `opencode models` on OpenCode 2.5.1 listed the id, and one `opencode run` turn at each of the six levels replied `OK`. Meta's list price is $0.07 in and $0.35 out per million tokens, cached reads $0.002 |
 
 ### mistral
 
@@ -119,11 +122,12 @@ If the default provider is not configured, the mode ASKS the operator before sub
 
 ## 4. REASONING-EFFORT / THINKING LEVER
 
-cli-opencode expresses reasoning effort through the model id (`-m provider/model#<level>`), which maps to a provider-specific effort scale. Default skill behavior is `#high` for non-pinned models, and the default model is pinned to its max tier by policy: `opencode-go/deepseek-v4.1-flash` at `#max`. No effort ladder is recorded on OpenCode 2 except the `mistral` row, observed on OpenCode 2.3.0, so pass the level explicitly and confirm it with a one-turn run before relying on it.
+cli-opencode expresses reasoning effort through the model id (`-m provider/model#<level>`), which maps to a provider-specific effort scale. Default skill behavior is `#high` for non-pinned models, and the default model is pinned to its max tier by policy: `opencode-go/deepseek-v4.1-flash` at `#max`. No effort ladder is recorded on OpenCode 2 except the `mistral` row, observed on OpenCode 2.3.0, and the Muse Ember row, observed on OpenCode 2.5.1, so pass the level explicitly and confirm it with a one-turn run before relying on it.
 
 | Provider | Effort ladder |
 |----------|----------------------|
 | `opencode-go` (`deepseek-v4.1-flash`) | dispatch it as `-m opencode-go/deepseek-v4.1-flash#max`, which needs its own opencode-go login (`opencode auth login opencode-go`). It is a reasoning model pinned to the max thinking tier by policy. The fan-out builder upgrades a lower requested effort automatically |
+| `opencode-go` (`muse-ember-1.1`) | `#minimal`, `#low`, `#medium`, `#high`, `#xhigh` and `#max`, each answered on 2026-12-17. `#ultra` is refused as an unavailable variant, so a deep-loop lineage on this model must not request `ultra`. The fan-out builder passes the requested level through unchanged |
 | `minimax` (MiniMax-M3) | behavior unverified, omitted by default. Confirm before relying |
 | `openai` GPT-6 | not recorded on OpenCode 2. The `-fast` slugs are the low-latency Fast tier. The Codex catalog lists GPT-6.1 Terra's efforts as `low` through `ultra` |
 | `mistral` | The roster id accepts `#max` and refuses `#ultra`. The rest of its ladder is not measured, so pass `#max` explicitly |

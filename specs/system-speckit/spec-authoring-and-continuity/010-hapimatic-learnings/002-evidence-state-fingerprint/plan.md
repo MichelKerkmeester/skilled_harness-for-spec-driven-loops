@@ -69,6 +69,40 @@ Standalone registry rule. One file owns the whole decision and the orchestrator 
 ### Why the ceiling stays at `error`
 `mapShellRuleStatus` passes `warn` through unchanged and only clamps `fail` down to a lower severity (`orchestrator.ts:329-333`). So registering the rule with `severity: "error"` does not make it blocking while it reports `warn`, and a later enforce flag can escalate to `fail` without a second registry edit. Setting the ceiling to `warn` instead would silently cap that escalation, which is the trap the `CONTINUITY_FRESHNESS` entry already documents at `validator-registry.json:410-417`.
 
+### Which rows the rule reads
+- A `tasks.md` line that starts with `- [x]` (any indent). Its marker is the last `[VERIFIED_AT:...]` token on the line, because the marker is appended and an earlier token is the row quoting the convention.
+- An `acceptance-criteria.md` table row under the `| AC-ID |` header whose `Status` cell reads `Met`. Its marker is the `Verified-At` cell, located by header name. A cell of `-` or empty is no marker.
+- A marker value is `<sha>` or `<sha>:<digest12>`. The sha is 7 to 40 hex characters, and the digest is exactly 12. Any other value is malformed and counts as `missing_verified_at` for that row, with the raw value in a detail line.
+
+### How the row digest reuses the docs fingerprint
+The digest is `buildContinuityFingerprint(rowText)` with the `sha256:` prefix dropped and cut to its first 12 hex characters. For a task line, `rowText` is the line with its marker token removed and runs of spaces collapsed to one. For an acceptance row, it is the cells before `Verified-At`, trimmed and joined with ` | `. Removing the marker first is what lets a row record its own digest.
+
+The rule never writes. A row with no marker gets its own detail line carrying `expected_digest=<digest12>`. Fresh rows whose marker has no digest are only hints, so by default they collapse to one summary detail line, and `--digests` lists `<row-id> expected_digest=<digest12>` for each of them so the author can append it. This is the reason the field can be optional: a commit-only marker keeps its REQ-002 meaning, and the digest is an upgrade the rule itself hands out.
+
+The digest is not `implementation-summary.md`'s `session_dedup.fingerprint`. That stored value covers one file and no task or acceptance row, so comparing it would repeat `CONTINUITY_FRESHNESS`'s `content_stale` check and catch no row edit.
+
+### Per-row outcome, in the order the rule decides it
+1. No marker, or a malformed one: `missing_verified_at`.
+2. Digest `000000000000`: `zero_fingerprint`. The row is skipped, not compared.
+3. Sha that `git cat-file -e <sha>^{commit}` cannot resolve: `unknown_commit`.
+4. Digest present and different from the recomputed one: `stale`.
+5. Any watched path with `git rev-list --count <sha>..HEAD -- <path>` above zero: `stale`.
+6. Otherwise: `fresh`.
+
+### Packet-level code precedence
+Guards run first and return at once, before any row is read: `not_opted_in`, then `missing_watch_set` (no git call), then `malformed_watch_set` (an opened fence never closed, or a block with no path), then `not_a_git_repo`.
+
+A watch-set path that is absolute or resolves outside the repository root is dropped from the comparison and reported in a detail line. When every path is dropped, the packet code is `path_outside_repo` and no row is compared.
+
+Then the packet code is the highest-ranked row outcome: `stale` (warn), `unknown_commit`, `zero_fingerprint`, `missing_verified_at`, `fresh`. A packet with no `[x]` task and no `Met` acceptance row reports `missing_verified_at`, because nothing was verified, never `fresh`. Every row outcome other than `fresh` also gets a detail line naming the row.
+
+### Flags
+- `SPECKIT_EVIDENCE_STATE_FINGERPRINT` turns the rule off when set to `0`, `false`, `no` or `off`. Any other value, unset included, leaves it on, so a malformed value cannot disable it by accident. Off reports `pass` with code `not_opted_in`. The rule is opt-out, unlike `CONTINUITY_FRESHNESS`, because it is warn-only and costs nothing on a packet with no watch set.
+- `SPECKIT_EVIDENCE_STATE_FINGERPRINT_ENFORCE` is reserved for the later phase that escalates `stale` to `fail`. This phase does not read it, which keeps D3 true, and the registry description names it so the later phase needs no second registry edit.
+
+### Exit codes
+`pass` exits 0. `warn` exits 1, with or without `--strict`. The rule never prints `fail` in this phase.
+
 ### The one way the rule could masquerade as a failure
 `runRegistryNodeRule` turns a non-zero exit carrying `status pass` into an error (`orchestrator.ts:374-382`). The rule must therefore print `status	warn` and exit 1, or print `status	pass` and exit 0. It must never print `pass` and exit non-zero.
 <!-- /ANCHOR:architecture -->
@@ -94,7 +128,7 @@ This change touches a shared policy surface (the validator registry), a schema b
 Required inventories:
 - Same-class producers: `rg -n 'SPECKIT_[A-Z_]+_ENFORCE' .skilled/skills/system-spec-kit/runtime/cli/validation .skilled/skills/system-spec-kit/runtime/cli/rules` to list every flag pair that already follows the opt-in/enforce shape.
 - Consumers of the changed contract: `rg -n 'awk -F' .skilled/skills/system-spec-kit/runtime/cli/spec/check-completion.sh .skilled/skills/system-spec-kit/runtime/cli/rules/check-ac-closure.sh` to prove which reader is positional and which is header-located.
-- Matrix axes: row state (no marker, unknown sha, stale sha, fresh sha) crossed with declaration state (watch set absent, present, naming an outside path) gives twelve rows; every one is required before completion is claimed.
+- Matrix axes: row state (no marker, unknown sha, stale sha, fresh sha) crossed with declaration state (watch set absent, present, naming an outside path) gives twelve rows; every one is required before completion is claimed. Six named cases sit outside the matrix: digest match, digest mismatch, zero digest, `not_opted_in`, `not_a_git_repo` and `malformed_watch_set`.
 - Algorithm invariant: a row is `fresh` only when every watched path answers zero commits since its `verified_at`. Any non-zero count is `stale`, and any unresolvable input is a `pass` with its own code, never a silent `fresh`.
 <!-- /ANCHOR:affected-surfaces -->
 
@@ -116,7 +150,7 @@ Follow the ordered tasks in `tasks.md`. It owns the Setup, Implementation and Ve
 
 | Test Type | Scope | Tools |
 |-----------|-------|-------|
-| Unit | `validateEvidenceStateFingerprint` over fixture Markdown plus a fixture git history: fresh, stale, missing marker, zero fingerprint, unknown sha, no watch set, outside-repo path | `npx vitest run runtime/cli/tests/evidence-state-fingerprint.vitest.ts --config vitest.config.ts` |
+| Unit | `validateEvidenceStateFingerprint` over fixture Markdown plus a fixture git history: the twelve-row matrix, then digest match, digest mismatch, zero digest, opted out, non-repository folder and malformed watch set | `npx vitest run runtime/cli/tests/evidence-state-fingerprint.vitest.ts --config vitest.config.ts` |
 | Integration | Registry dispatch: the orchestrator resolves the `.ts` name to the compiled `.js` and reports one entry for `EVIDENCE_STATE_FINGERPRINT` | `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh <packet> --strict` prints the rule line |
 | Manual | None: every criterion is an exit code or a printed bridge line, so no manual pass is required | N/A |
 <!-- /ANCHOR:testing -->

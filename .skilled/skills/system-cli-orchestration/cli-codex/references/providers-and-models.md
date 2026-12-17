@@ -34,7 +34,7 @@ One place to answer "which model, which effort, how to dispatch" for cli-codex.
 
 ### Core Principle
 
-This mode is single-provider (OpenAI via ChatGPT OAuth); the choice space is one provider, five models, and one effort ladder capped per model.
+This mode is single-provider (OpenAI via ChatGPT OAuth); the choice space is one provider, seven models, and one effort ladder capped per model.
 
 ### Scope
 This file enumerates the provider/model/effort facts and the dispatch envelope. It does NOT own: the full `codex exec` flag surface, sandbox modes, auth pre-flight, or troubleshooting (see [cli-reference.md](./cli-reference.md)), the cross-AI orchestration patterns (see [integration-patterns.md](./integration-patterns.md)), per-model prompt-craft (see [../SKILL.md](../SKILL.md) §4 Rule 10), or the fan-out / model-enforcement runtime (see §6).
@@ -49,7 +49,7 @@ This file enumerates the provider/model/effort facts and the dispatch envelope. 
 
 ## 2. PROVIDERS & MODELS
 
-cli-codex is backed by a single provider — **OpenAI**, authenticated through ChatGPT OAuth only (`codex login`; no API key). The model string passed to `--model` / `-m` is a bare OpenAI slug. All five models run on the `fast` service tier (`-c service_tier="fast"`); each caps at a different reasoning-effort ceiling.
+cli-codex is backed by a single provider — **OpenAI**, authenticated through ChatGPT OAuth only (`codex login`; no API key). The model string passed to `--model` / `-m` is a bare OpenAI slug. All seven models run on the `fast` service tier (`-c service_tier="fast"`); each caps at a different reasoning-effort ceiling.
 
 ### OpenAI
 
@@ -60,6 +60,8 @@ cli-codex is backed by a single provider — **OpenAI**, authenticated through C
 | `gpt-5.6-terra` | — | Ceiling `ultra`. GPT-5.6 fast sibling; no dedicated config profile — call directly via `-m gpt-5.6-terra` |
 | `gpt-6.1-terra` | — | Ceiling `ultra`. The newest Terra model, which the Codex catalog lists as GPT-6.1 Terra with efforts `low` through `ultra`. No dedicated config profile, so call it directly via `-m gpt-6.1-terra` |
 | `gpt-6-sol` | — | Ceiling `ultra`. Verification / review and the hardest planning; shares the `ultra` ceiling with Terra; the `sol-verify` profile pins `xhigh` |
+| `gpt-6.2-sol` | — | Ceiling `ultra`. The newest Sol model, which the Codex catalog lists as GPT-6.2-Sol with efforts `low` through `ultra`. No dedicated config profile, so call it directly via `-m gpt-6.2-sol` |
+| `gpt-6.3-astra` | — | Ceiling `ultra`. The newest Astra model, which the Codex catalog lists as GPT-6.3-Astra with efforts `low` through `ultra` plus `persistent`, a mode for long-running tasks that sits outside the depth ladder. No dedicated config profile, so call it directly via `-m gpt-6.3-astra` |
 
 `--oss` (local Ollama models) exists as an escape hatch for local experimentation only — not a production dispatch target. See [cli-reference.md](./cli-reference.md) §4.
 
@@ -94,7 +96,7 @@ Honor explicit user phrasing verbatim ("Use gpt 6 luna high fast", "Use gpt 6 so
 
 cli-codex expresses reasoning effort through the config override **`-c model_reasoning_effort="<level>"`**. There is **no `--reasoning-effort`, `--reasoning`, or `--quiet` flag** — the config override is the only lever. The `fast` service tier is a separate axis set with `-c service_tier="fast"`.
 
-**Effort ladder** (ascending, 8 levels): `none` · `minimal` · `low` · `medium` · `high` · `xhigh` · `max` · `ultra`.
+**Effort ladder** (ascending, 8 levels): `none` · `minimal` · `low` · `medium` · `high` · `xhigh` · `max` · `ultra`. `gpt-6.3-astra` adds `persistent`, which the catalog describes as keeping work going on long-running tasks. It is a mode, not a ninth depth tier.
 
 Per-model ceilings — set the effort within the chosen model's cap:
 
@@ -105,6 +107,8 @@ Per-model ceilings — set the effort within the chosen model's cap:
 | `gpt-5.6-terra` | `ultra` | Callable directly; no dedicated profile |
 | `gpt-6.1-terra` | `ultra` | Callable directly; no dedicated profile |
 | `gpt-6-sol` | `ultra` | `sol-verify` profile pins `xhigh` |
+| `gpt-6.2-sol` | `ultra` | Callable directly; no dedicated profile |
+| `gpt-6.3-astra` | `ultra` | Callable directly; no dedicated profile. Also accepts `persistent` for long-running tasks |
 
 Selection heuristic:
 

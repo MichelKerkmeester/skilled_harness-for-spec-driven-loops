@@ -4604,10 +4604,15 @@ const PI_ALLOWED_MODELS = new Set([
   // DeepSeek V4.1 Flash through opencode-go, the default pi model. The literal names its
   // provider, so it maps to exactly one route.
   'opencode-go/deepseek-v4.1-flash',
+  // Muse Ember 1.1 through opencode-go, declared in .pi/models.json because Pi's shipped
+  // catalog lists only a deprecated free id for it.
+  'opencode-go/muse-ember-1.1',
   'minimax-m3',
   'gpt-6-luna',
   'gpt-6-sol',
   'gpt-6.1-terra',
+  'gpt-6.2-sol',
+  'gpt-6.3-astra',
   // OpenRouter carries exactly one model; the id keeps its upstream provider path so
   // `${provider}/${model}` composes the full openrouter/<upstream>/<model> selector.
   'deepseek/deepseek-v4-flash-vision-exp',
@@ -4625,10 +4630,13 @@ const PI_DEFAULT_MODEL = 'opencode-go/deepseek-v4.1-flash';
 // synchronous and unit-testable, matching this file's per-kind convention.
 const PI_MODEL_PROVIDERS = new Map([
   ['opencode-go/deepseek-v4.1-flash', 'opencode-go'],
+  ['opencode-go/muse-ember-1.1', 'opencode-go'],
   ['minimax-m3', 'minimax'],
   ['gpt-6-luna', 'openai'],
   ['gpt-6-sol', 'openai'],
   ['gpt-6.1-terra', 'openai'],
+  ['gpt-6.2-sol', 'openai'],
+  ['gpt-6.3-astra', 'openai'],
   // The model id already carries its upstream provider path, so `${provider}/${model}` yields
   // the 3-segment openrouter/<upstream>/<model> selector Pi's OpenRouter roster expects.
   ['deepseek/deepseek-v4-flash-vision-exp', 'openrouter'],
@@ -4638,6 +4646,7 @@ const PI_MODEL_PROVIDERS = new Map([
 // exact selector Pi lists for it instead: opencode-go names the model bare.
 const PI_MODEL_SELECTORS = new Map([
   ['opencode-go/deepseek-v4.1-flash', 'opencode-go/deepseek-v4.1-flash'],
+  ['opencode-go/muse-ember-1.1', 'opencode-go/muse-ember-1.1'],
 ]);
 // Map each shared reasoningEffort level to the name Pi's `--thinking` uses (from the
 // installed `pi --help`): the config's 'none' is Pi's 'off', and the config's 'ultra'

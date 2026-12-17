@@ -1,0 +1,29 @@
+{
+  "specFolder": "system-cli-orchestration/model-rosters/013-muse-ember-1-1-roster",
+  "description": "OpenCode 2.5.1 lists `opencode-go/muse-ember-1.1`, Meta's Muse Ember 1.1, but the closed cli-opencode roster forbids it",
+  "keywords": [
+    "opencode",
+    "lists",
+    "opencode-go",
+    "muse-ember-1",
+    "meta",
+    "muse",
+    "ember",
+    "closed",
+    "cli-opencode",
+    "roster",
+    "forbids"
+  ],
+  "lastUpdated": "2026-12-17T09:45:18.603Z",
+  "specId": "013",
+  "folderSlug": "muse-ember-1-1-roster",
+  "parentChain": [
+    "system-cli-orchestration",
+    "model-rosters"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "17-12-26_10-45__added-muse-ember-1-1-to-cli-opencode-cli-pi-the.md"
+  ],
+  "level": "1"
+}

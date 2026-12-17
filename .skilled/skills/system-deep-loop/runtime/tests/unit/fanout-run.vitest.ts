@@ -1948,10 +1948,13 @@ describe('fanout-run.cjs — cli-pi adapter', () => {
       // opencode-go fronts DeepSeek V4.1 Flash through its provider-qualified literal, which
       // carries an exact selector rather than composing one.
       'opencode-go/deepseek-v4.1-flash': 'opencode-go',
+      'opencode-go/muse-ember-1.1': 'opencode-go',
       'minimax-m3': 'minimax',
       'gpt-6-luna': 'openai',
       'gpt-6-sol': 'openai',
       'gpt-6.1-terra': 'openai',
+      'gpt-6.2-sol': 'openai',
+      'gpt-6.3-astra': 'openai',
       // OpenRouter routes exactly DeepSeek V4 Flash Vision, dispatched as
       // openrouter/<upstream>/<id> on the max thinking pin.
       'deepseek/deepseek-v4-flash-vision-exp': 'openrouter',
@@ -1960,6 +1963,7 @@ describe('fanout-run.cjs — cli-pi adapter', () => {
     // exact id Pi lists for that provider instead of `${provider}/${model}`.
     const selectorByModel: Record<string, string> = {
       'opencode-go/deepseek-v4.1-flash': 'opencode-go/deepseek-v4.1-flash',
+      'opencode-go/muse-ember-1.1': 'opencode-go/muse-ember-1.1',
     };
     for (const [model, provider] of Object.entries(providerByModel)) {
       const command = buildLineageCommand(
@@ -1980,6 +1984,24 @@ describe('fanout-run.cjs — cli-pi adapter', () => {
         : ['-p', '--offline', '--model', modelSelector, 'bounded prompt'];
       expect(command.args).toEqual(expectedArgs);
       expect(command.effectiveConfig.model).toBe(model);
+    }
+  });
+
+  it('keeps the requested thinking level for Muse Ember instead of pinning it to max', () => {
+    const binDir = makeTempDir('fanout-run-pi-muse-ember-effort-');
+    writeStubBinary(binDir, 'pi');
+    const opts = { env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` } };
+    for (const [effort, thinking] of [['minimal', 'minimal'], ['xhigh', 'xhigh'], ['ultra', 'max']]) {
+      const command = buildLineageCommand(
+        { kind: 'cli-pi', model: 'opencode-go/muse-ember-1.1', reasoningEffort: effort },
+        'bounded prompt',
+        'workspace-write',
+        'default',
+        opts,
+      ) as { args: string[] };
+      expect(command.args).toEqual([
+        '-p', '--offline', '--model', 'opencode-go/muse-ember-1.1', '--thinking', thinking, 'bounded prompt',
+      ]);
     }
   });
 

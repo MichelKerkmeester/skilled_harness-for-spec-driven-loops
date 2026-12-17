@@ -96,6 +96,8 @@ export const PRICE_TABLE = {
     'gpt-6-sol': { input: 2, cachedInput: 0.2, output: 10 },
     'gpt-6.1-sol': { input: 2, cachedInput: 0.1, output: 10 },
     'gpt-6.2-sol': { input: 2, cachedInput: 0.1, output: 10 },
+    // Read from the same page on 2026-12-17, after the rest of the table was priced.
+    'gpt-6.3-astra': { input: 8, cachedInput: 0.4, output: 40 },
     'gpt-6.1-terra': { input: 1, cachedInput: 0.05, output: 5 },
     'gpt-5.6-sol': { input: 5, cachedInput: 0.5, output: 30 },
     'gpt-5.6-terra': { input: 2, cachedInput: 0.2, output: 12 },

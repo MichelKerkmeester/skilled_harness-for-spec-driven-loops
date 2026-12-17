@@ -1027,6 +1027,12 @@ workflow:
     - Generate implementation-summary.md
     - Update all task status to completed
     - Verify staging if environment provided
+    - Repair the parent phase map when the completed folder is a phase child (see parent_phase_map_sync)
+    parent_phase_map_sync:
+      applies_when: "[SPEC_FOLDER] is a phase child: its parent folder's spec.md carries a PHASE DOCUMENTATION MAP table. A leaf packet or a top-level packet runs nothing."
+      command: "node .skilled/skills/system-spec-kit/runtime/cli/dist/spec/sync-phase-map-status.js \"$(dirname [SPEC_FOLDER])\""
+      mode: "Write mode, after this child's spec.md Status reads Complete. The sync rewrites every row of the parent's phase map that disagrees with its child, so rows for other phases can change in the same closeout; report each changed row."
+      on_fail: "Report the sync output and continue: the parent map stays as it was, and the PHASE_MAP_STATUS_DRIFT validator rule warns on the parent's next validation for any row whose status bucket differs from its child's."
     summary_document:
       location: "[SPEC_FOLDER]/implementation-summary.md"
       required_sections: [files_modified_created, verification_steps_taken, deviations_from_plan, skill_updates, recommended_next_steps, browser_testing_results]

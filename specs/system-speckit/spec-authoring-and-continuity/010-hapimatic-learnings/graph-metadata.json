@@ -23,7 +23,8 @@
       "packet goal",
       "durable directive",
       "completion criteria",
-      "goal binding"
+      "goal binding",
+      "010-hapimatic-learnings operator decisions"
     ],
     "key_topics": [
       "hapimatic",
@@ -39,11 +40,12 @@
       "evidence",
       "fingerprint"
     ],
-    "importance_tier": "important",
-    "status": "draft",
+    "importance_tier": "normal",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "goal.md",
+      "decision-record.md",
       ".skilled/commands/speckit/complete.md",
       ".skilled/commands/speckit/implement.md",
       "001-phase-map-status-drift/goal.md",
@@ -63,6 +65,12 @@
         "name": "goal.md",
         "kind": "doc",
         "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
         "source": "derived"
       },
       {
@@ -148,22 +156,61 @@
         "kind": "heading",
         "path": "goal.md",
         "source": "derived"
+      },
+      {
+        "name": "Decision Record",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "Operator Decisions",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verbatim Operator Answers Each",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "text",
+        "kind": "technology",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "Appendix: Verbatim Operator Answers",
+        "kind": "heading",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "Q001",
+        "kind": "heading",
+        "path": "decision-record.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "Spec-kit trusts several claims it never checks",
     "created_at": "2026-12-17T06:18:10Z",
-    "last_save_at": "2026-12-17T07:13:41.940Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-17T08:59:43.812Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
-      "goal.md"
+      "goal.md",
+      "decision-record.md"
     ],
-    "source_fingerprint": "sha256:6ffe73133517fd85fd64d01f42919f420ec44ff08df9118ac30bc9512b002333",
+    "source_fingerprint": "sha256:f8c4782e0d382629c6162b21e2f4c050267c27796c5c977287164abf8d95646b",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "2bd125ae739ea37fb4d63e2533da4a13d2ac76357941fb7c285975ee2116d6d0"
+      "spec.md": "b85a3e55b26c2cae5cd0618df1bd2be94c0aeb5a462e5a2e57b04893632a0d4b",
+      "decision-record.md": "edbef9c65462acee2a15af826b09ff530a1671d2393cfdb8182d6fee73f01b28"
     },
-    "last_active_at": null
+    "last_active_child_id": "system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/002-evidence-state-fingerprint",
+    "last_active_at": "2026-12-17T08:59:43.812Z"
   }
 }

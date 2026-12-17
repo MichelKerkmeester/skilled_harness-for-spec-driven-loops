@@ -1,5 +1,5 @@
 {
-  "corpusHash": "6ae395509bd1c2bdc7e45e3d83238835351218d9b6cde5e0437bcfc334f73862",
+  "corpusHash": "fe2d7698e0b0d50b92d59f3e19791762ff7d01d969917c18054e8b6703cfb220",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31329,
+  "includedPathCount": 31351,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -6257,6 +6257,7 @@
     ".skilled/skills/system-cli-orchestration/cli-codex/changelog/v1.9.15.0.md",
     ".skilled/skills/system-cli-orchestration/cli-codex/changelog/v1.9.15.1.md",
     ".skilled/skills/system-cli-orchestration/cli-codex/changelog/v1.9.16.0.md",
+    ".skilled/skills/system-cli-orchestration/cli-codex/changelog/v1.9.17.0.md",
     ".skilled/skills/system-cli-orchestration/cli-codex/changelog/v1.9.2.0.md",
     ".skilled/skills/system-cli-orchestration/cli-codex/changelog/v1.9.3.0.md",
     ".skilled/skills/system-cli-orchestration/cli-codex/changelog/v1.9.4.0.md",
@@ -6688,6 +6689,8 @@
     ".skilled/skills/system-cli-orchestration/cli-opencode/changelog/v2.0.4.0.md",
     ".skilled/skills/system-cli-orchestration/cli-opencode/changelog/v2.0.5.0.md",
     ".skilled/skills/system-cli-orchestration/cli-opencode/changelog/v2.0.6.0.md",
+    ".skilled/skills/system-cli-orchestration/cli-opencode/changelog/v2.0.7.0.md",
+    ".skilled/skills/system-cli-orchestration/cli-opencode/changelog/v2.0.8.0.md",
     ".skilled/skills/system-cli-orchestration/cli-opencode/manual-testing-playbook/agent-routing/context-leaf-agent.md",
     ".skilled/skills/system-cli-orchestration/cli-opencode/manual-testing-playbook/agent-routing/deep-research-agent-iterations.md",
     ".skilled/skills/system-cli-orchestration/cli-opencode/manual-testing-playbook/agent-routing/deep-review-agent-audit.md",
@@ -6950,6 +6953,8 @@
     ".skilled/skills/system-cli-orchestration/cli-pi/changelog/v1.5.23.0.md",
     ".skilled/skills/system-cli-orchestration/cli-pi/changelog/v1.5.24.0.md",
     ".skilled/skills/system-cli-orchestration/cli-pi/changelog/v1.5.25.0.md",
+    ".skilled/skills/system-cli-orchestration/cli-pi/changelog/v1.5.26.0.md",
+    ".skilled/skills/system-cli-orchestration/cli-pi/changelog/v1.5.27.0.md",
     ".skilled/skills/system-cli-orchestration/cli-pi/changelog/v1.5.3.0.md",
     ".skilled/skills/system-cli-orchestration/cli-pi/changelog/v1.5.4.0.md",
     ".skilled/skills/system-cli-orchestration/cli-pi/changelog/v1.5.5.0.md",
@@ -7144,6 +7149,7 @@
     ".skilled/skills/system-deep-loop/changelog/v2.3.0.3.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.1.0.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.2.0.md",
+    ".skilled/skills/system-deep-loop/changelog/v2.3.3.0.md",
     ".skilled/skills/system-deep-loop/deep-loop/README.md",
     ".skilled/skills/system-deep-loop/deep-loop/ROUTER.md",
     ".skilled/skills/system-deep-loop/deep-loop/SKILL.md",
@@ -16325,6 +16331,14 @@
     "specs/system-cli-orchestration/model-rosters/011-devin-swe-2-1-only-roster/plan.md",
     "specs/system-cli-orchestration/model-rosters/011-devin-swe-2-1-only-roster/spec.md",
     "specs/system-cli-orchestration/model-rosters/011-devin-swe-2-1-only-roster/tasks.md",
+    "specs/system-cli-orchestration/model-rosters/012-gpt-6-3-astra-6-2-sol-roster/implementation-summary.md",
+    "specs/system-cli-orchestration/model-rosters/012-gpt-6-3-astra-6-2-sol-roster/plan.md",
+    "specs/system-cli-orchestration/model-rosters/012-gpt-6-3-astra-6-2-sol-roster/spec.md",
+    "specs/system-cli-orchestration/model-rosters/012-gpt-6-3-astra-6-2-sol-roster/tasks.md",
+    "specs/system-cli-orchestration/model-rosters/013-muse-ember-1-1-roster/implementation-summary.md",
+    "specs/system-cli-orchestration/model-rosters/013-muse-ember-1-1-roster/plan.md",
+    "specs/system-cli-orchestration/model-rosters/013-muse-ember-1-1-roster/spec.md",
+    "specs/system-cli-orchestration/model-rosters/013-muse-ember-1-1-roster/tasks.md",
     "specs/system-cli-orchestration/opencode-platform/001-layer-3-own-paths-baseline/implementation-summary.md",
     "specs/system-cli-orchestration/opencode-platform/001-layer-3-own-paths-baseline/plan.md",
     "specs/system-cli-orchestration/opencode-platform/001-layer-3-own-paths-baseline/spec.md",
@@ -17038,6 +17052,10 @@
     "specs/system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/003-regeneration-and-alignment-sweep/plan.md",
     "specs/system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/003-regeneration-and-alignment-sweep/spec.md",
     "specs/system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/003-regeneration-and-alignment-sweep/tasks.md",
+    "specs/system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/004-residue-and-machine-cleanup/implementation-summary.md",
+    "specs/system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/004-residue-and-machine-cleanup/plan.md",
+    "specs/system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/004-residue-and-machine-cleanup/spec.md",
+    "specs/system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/004-residue-and-machine-cleanup/tasks.md",
     "specs/system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/decision-record.md",
     "specs/system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/spec.md",
     "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/001-deep-research/decision-record.md",
@@ -30840,12 +30858,14 @@
     "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/research/research.md",
     "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/spec.md",
     "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/001-phase-map-status-drift/acceptance-criteria.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/001-phase-map-status-drift/decision-record.md",
     "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/001-phase-map-status-drift/goal.md",
     "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/001-phase-map-status-drift/implementation-summary.md",
     "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/001-phase-map-status-drift/plan.md",
     "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/001-phase-map-status-drift/spec.md",
     "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/001-phase-map-status-drift/tasks.md",
     "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/002-evidence-state-fingerprint/acceptance-criteria.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/002-evidence-state-fingerprint/decision-record.md",
     "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/002-evidence-state-fingerprint/goal.md",
     "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/002-evidence-state-fingerprint/implementation-summary.md",
     "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/002-evidence-state-fingerprint/plan.md",
@@ -30864,11 +30884,13 @@
     "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/004-parallel-task-overlap-check/spec.md",
     "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/004-parallel-task-overlap-check/tasks.md",
     "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/005-retry-loop-stall-detector/acceptance-criteria.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/005-retry-loop-stall-detector/decision-record.md",
     "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/005-retry-loop-stall-detector/goal.md",
     "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/005-retry-loop-stall-detector/implementation-summary.md",
     "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/005-retry-loop-stall-detector/plan.md",
     "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/005-retry-loop-stall-detector/spec.md",
     "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/005-retry-loop-stall-detector/tasks.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/decision-record.md",
     "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/goal.md",
     "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/spec.md",
     "specs/system-speckit/spec-folder-tooling/001-spec-folder-lifecycle/001-spec-root-resolution-hardening/001-resolver-registry-and-preflight/plan.md",
@@ -31353,7 +31375,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "2516d23598b77147d246eeab76308dcb914193d665094d5d97135a094f82ae1b",
+  "manifestHash": "6e91d94f71ac6f653fd5873a1267077109f12fb63a49c4765d0f95e0d3b08385",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -37648,6 +37670,14 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/system-cli-orchestration/model-rosters/012-gpt-6-3-astra-6-2-sol-roster/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-cli-orchestration/model-rosters/013-muse-ember-1-1-roster/scratch",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/system-cli-orchestration/model-rosters/z_archive",
       "reason": "excluded directory"
     },
@@ -38425,6 +38455,10 @@
     },
     {
       "path": "specs/system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/003-regeneration-and-alignment-sweep/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/004-residue-and-machine-cleanup/scratch",
       "reason": "excluded directory"
     },
     {
