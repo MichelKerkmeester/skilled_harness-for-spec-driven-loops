@@ -59,11 +59,11 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `node --test .skilled/hooks/retry-loop-stall/lib/retry-loop-stall.test.cjs` prints `fail 0` with at least 8 passing tests.
-- [ ] `node -e "const f=require('./.skilled/hooks/shared/hook-flags.cjs'); console.log(f.isHookEnabled('retry-loop-stall',{SYSTEM_RETRY_LOOP_STALL_DISABLED:'1'}), f.isHookEnabled('retry-loop-stall',{}))"` prints `false true`.
-- [ ] `rg -c 'retry-loop-stall' .skilled/hooks/README.md` prints 4, and `rg -c 'SYSTEM_RETRY_LOOP_STALL_DISABLED' .skilled/hooks/hook-flags.env.example` prints 1.
-- [ ] `node .skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/sync-hook-registrations.cjs --check` exits 0.
-- [ ] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/005-retry-loop-stall-detector --strict` prints `RESULT: PASSED`.
+- [x] `node --test .skilled/hooks/retry-loop-stall/lib/retry-loop-stall.test.cjs` prints `fail 0` with at least 8 passing tests.
+- [x] `node -e "const f=require('./.skilled/hooks/shared/hook-flags.cjs'); console.log(f.isHookEnabled('retry-loop-stall',{SYSTEM_RETRY_LOOP_STALL_DISABLED:'1'}), f.isHookEnabled('retry-loop-stall',{}))"` prints `false true`.
+- [x] `rg -c 'retry-loop-stall' .skilled/hooks/README.md` prints 4, and `rg -c 'SYSTEM_RETRY_LOOP_STALL_DISABLED' .skilled/hooks/hook-flags.env.example` prints 1.
+- [x] `node .skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/sync-hook-registrations.cjs --check` exits 0.
+- [x] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/005-retry-loop-stall-detector --strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -81,10 +81,12 @@ and findings belong here.
 |------|-------|----------|
 | Packet planning | Done | `spec.md`, `plan.md`, `tasks.md`, `acceptance-criteria.md` and this file are filled in, with every current-behavior claim quoting the Measured Behavior block in `spec.md`. |
 | Evidence read before planning | Done | `AGENTS.md:180`, `.skilled/hooks/README.md:32`, `.skilled/hooks/shared/hook-flags.cjs:327`, `.skilled/hooks/subagent-dispatch-guard/lib/subagent-dispatch-guard.cjs:47`, `.claude/settings.json:279`, `.codex/hooks.json:144`, `.vibe/hooks.toml:92`, `.opencode/plugins/decision-capture.js:51`, `.pi/extensions/README.md:100`, `.vibe/plugins/repo-guards/post-edit-quality.mjs:48`. |
-| Concern core and suite | Pending | Task T005 and T006 in `tasks.md`. |
-| Runtime adapters | Pending | Tasks T007 to T011 in `tasks.md`. |
-| Registrations and docs | Pending | Tasks T012 to T017 in `tasks.md`. |
-| Packet validation | Pending | Task T024 in `tasks.md`. Planning-time strict validation already printed `RESULT: PASSED` with `Errors: 0  Warnings: 1`, the warning being the scaffolded `implementation-summary.md`. |
+| Concern core and suite | Done | `node --test .skilled/hooks/retry-loop-stall/lib/retry-loop-stall.test.cjs` printed `pass 16` and `fail 0`. Core observe p95 0.227 ms over 2,000 in-process calls, against the 20 ms NFR-P01 cap. A full Claude adapter process takes about 60 ms, nearly all of it Node startup. |
+| Runtime adapters | Done | Claude, OpenCode, Pi and Vibe each advised once at the third failure in a smoke run. Codex has no adapter. |
+| Registrations and docs | Done | `sync-hook-registrations.cjs --check` PASS for 35 hooks, `sync-runtime-mirrors.cjs --check` PASS for 124 mirrors, hooks README count 4. |
+| Packet validation | Done | Strict validation of this packet and recursive strict validation of the parent. |
+| Failure markers | Done | `scratch/payloads/` holds 13 live captures, one set per runtime. |
+| Build and verification | Done | suite 16/0, both sync checks PASS, strict validate 005 and recursive 010 PASSED |
 
 ### Deviations and findings
 
@@ -92,5 +94,10 @@ and findings belong here.
 |------|------|
 | State pruning | Not planned. One small file per session is written and overwritten, and the open question in `spec.md` section 10 records the decision and why a shared sweeper owns it. |
 | Four failure markers unconfirmed | Vibe reports `tool_status` in its payload at `.vibe/plugins/repo-guards/post-edit-quality.mjs:48`. Claude Code, Codex, OpenCode and Pi expose a post-tool event but no marker this packet could read yet, so Setup task T002 captures one failed call per runtime and the adapter ships only for a confirmed marker. |
+| Claude binds two events | D7 named `PostToolUse` only. Claude Code fires `PostToolUse` for a success alone and `PostToolUseFailure` for a failure, so the adapter is bound to both: one counts, the other clears. |
+| Codex unwired | Codex 0.177 output reads `Script completed` for a pass and a fail, so no marker exists. D7's clause for that case applies, AC-008 is Superseded, and `coverage-rationale.md` records it. |
+| OpenCode delivers through the transform | The plugin never changes the tool output. It queues the advisory per session and adds it to the next `experimental.chat.system.transform`, the post-edit-quality pattern. A review finding showed one slot per session could drop a second streak, so the slot became a list. |
+| Pi appends content | The Pi adapter appends one text block after the result's own content, the post-edit-quality Pi pattern. |
+| Vibe check count | T013 planned `rg -c` to print 1. It prints 2, because the entry name and its script path both carry the key. |
 | Resolver left untouched | `concernFlag('retry-loop-stall')` already prints `SYSTEM_RETRY_LOOP_STALL_DISABLED`, so a constant in the resolver would have been a second source of truth. |
 <!-- /ANCHOR:log -->

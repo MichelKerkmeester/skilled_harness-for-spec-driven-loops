@@ -1,0 +1,24 @@
+{
+  "session_id": "391efddb-ada7-091f-8a60-f7979ec0bedb",
+  "cwd": "/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/rls-capture/vibe",
+  "parent_session_id": null,
+  "hook_event_name": "post_tool",
+  "tool_name": "file_system.bash",
+  "tool_call_id": "CFpIZK2Lb",
+  "tool_input": {
+    "timeout": 120,
+    "command": "echo ok"
+  },
+  "tool_status": "success",
+  "tool_output": {
+    "command": "echo ok",
+    "returncode": 0,
+    "stderr": "",
+    "stdout": "ok\n",
+    "timed_out": false,
+    "was_truncated": false
+  },
+  "tool_output_text": "command: echo ok\nreturncode: 0\nstderr: \nstdout: ok\n\ntimed_out: False\nwas_truncated: False",
+  "tool_error": null,
+  "duration_ms": 119
+}

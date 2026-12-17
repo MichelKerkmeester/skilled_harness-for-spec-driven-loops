@@ -113,7 +113,7 @@ Audit trail only. Each child's plan.md carries the per-phase detail.
 | 2 | 002-evidence-state-fingerprint/ | Watch set and `verified_at` commit on evidence rows, warn when watched files change after it | Complete |
 | 3 | 003-cli-fanout-output-audit/ | Audit where cli fan-out accepts child results, then plan validation on write | Complete |
 | 4 | 004-parallel-task-overlap-check/ | Pure overlap check over `[P]` task files before implement fans out | Complete |
-| 5 | 005-retry-loop-stall-detector/ | Advisory hook concern for the same tool failing three times in a session | Draft |
+| 5 | 005-retry-loop-stall-detector/ | Advisory hook concern for the same tool failing three times in a session | Complete |
 
 ### Phase Transition Rules
 

@@ -20,7 +20,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-17 |
 | **Branch** | `scaffold/005-retry-loop-stall-detector` |
 | **Parent Spec** | ../spec.md |
@@ -235,7 +235,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 <!-- ANCHOR:questions -->
 ## 10. OPEN QUESTIONS
 
-- Does each runtime's payload mark a failed call? UNKNOWN for Claude Code, Codex, OpenCode and Pi until Setup captures one failed call per runtime. Vibe already answers with `tool_status` at `.vibe/plugins/repo-guards/post-edit-quality.mjs:48`. A runtime whose payload carries no marker ships no adapter, and `.skilled/hooks/coverage-rationale.md` records why.
+- Does each runtime's payload mark a failed call? Answered by live captures in `scratch/payloads/`: Claude Code fires `PostToolUseFailure`, OpenCode sets `metadata.error` or a non-zero `metadata.exit`, Pi sets `isError`, and Codex shows no marker, so it ships no adapter. Before the captures this read UNKNOWN for Claude Code, Codex, OpenCode and Pi. Vibe already answers with `tool_status` at `.vibe/plugins/repo-guards/post-edit-quality.mjs:48`. A runtime whose payload carries no marker ships no adapter, and `.skilled/hooks/coverage-rationale.md` records why.
 - Should this packet prune `.skilled/skills/.state/retry-loop-stall/`? Decision: no. The state is one small file per session, overwritten in place, and a shared sweeper is a separate change.
 <!-- /ANCHOR:questions -->
 

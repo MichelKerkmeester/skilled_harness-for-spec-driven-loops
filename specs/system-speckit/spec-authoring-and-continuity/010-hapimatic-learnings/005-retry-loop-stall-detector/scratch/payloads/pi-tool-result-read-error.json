@@ -1,0 +1,19 @@
+{
+  "event": {
+    "type": "tool_result",
+    "toolName": "read",
+    "toolCallId": "chatcmpl-tool-bd65fdd8c34c86c0",
+    "input": {
+      "path": "/nonexistent/file.txt"
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "ENOENT: no such file or directory, access '/nonexistent/file.txt'"
+      }
+    ],
+    "details": {},
+    "isError": true
+  },
+  "sid": "01a28405-a396-77f6-8ed1-a21d758c838b"
+}

@@ -77,6 +77,8 @@ One row per link. The event and matcher come from `.codex/hooks.json`, and the f
 | `user-prompt-submit.js` | `UserPromptSubmit` | compiled adapter | `.skilled/skills/system-spec-kit/runtime/dist/hooks/codex/user-prompt-submit.js` | An advisor brief in the envelope. |
 | `worktree-guard.sh` | `SessionStart` | full script | `.skilled/bin/worktree-guard.sh` | A warning on the shared checkout and at most one worktree sweep per six hours. |
 
+The `retry-loop-stall` concern has no Codex entry. Codex runs the shell as a code-mode `exec` script, and its `PostToolUse` payload reads the same for a failed and a successful call, so no hook can count a failure. [`coverage-rationale.md`](../../.skilled/hooks/coverage-rationale.md) records why.
+
 ---
 
 ## 4. BOUNDARIES AND FLOW

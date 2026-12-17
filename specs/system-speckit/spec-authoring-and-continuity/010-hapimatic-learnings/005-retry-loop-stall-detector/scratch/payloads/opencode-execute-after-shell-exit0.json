@@ -1,0 +1,30 @@
+{
+  "tool": "shell",
+  "codemode": false,
+  "sessionID": "ses_d7bfab1b6ffeF16jFfQ02z9rmi",
+  "agent": "build",
+  "messageID": "msg_284054f7f001ZYZZrggrbI9yKD",
+  "id": "1j0npadv5",
+  "input": {
+    "command": "echo ok"
+  },
+  "status": "completed",
+  "result": {
+    "output": {
+      "exitCode": 0,
+      "wallTimeSeconds": 0.024,
+      "output": "ok\n"
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "ok\n"
+      }
+    ],
+    "metadata": {
+      "status": "completed",
+      "truncated": false,
+      "exit": 0
+    }
+  }
+}

@@ -89,6 +89,7 @@ One row per link. The Event column names the Claude Code event and matcher that 
 | `post-edit-quality.cjs` | PostToolUse Write, Edit | `.skilled/hooks/post-edit-quality/claude/post-edit-quality.cjs` | Adds the quality warning for the edited file. |
 | `dispatch-audit-posttooluse.mjs` | PostToolUse Bash | `.skilled/hooks/cli-dispatch/claude/dispatch-audit-posttooluse.mjs` | Appends a redacted audit line for a completed dispatch. |
 | `decision-capture-posttooluse.mjs` | PostToolUse AskUserQuestion | `.skilled/hooks/decision-capture/claude/decision-capture-posttooluse.mjs` | Queues the answered question for the capture log. |
+| `retry-loop-stall.cjs` | PostToolUse, PostToolUseFailure (every tool) | `.skilled/hooks/retry-loop-stall/claude/retry-loop-stall.cjs` | Adds one advisory when the same tool fails three times in a row, and clears the count on a success. |
 | `env-secret-guard-after.cjs` | PostToolUse Bash | `.skilled/hooks/env-secret-guard/command-hook/env-secret-guard-after.cjs` | Runs the after-call branch of the guard, undoing a dotenv write and reporting a leaked value. |
 | `session-stop.js` | Stop | `.skilled/skills/system-spec-kit/runtime/dist/hooks/claude/session-stop.js` | Stores the token snapshot and updates session state. |
 | `completion-evidence-stop.cjs` | Stop | `.skilled/skills/system-spec-kit/runtime/hooks/claude/completion-evidence-stop.cjs` | Advises when a completion claim carries no packet evidence. |

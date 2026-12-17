@@ -35,7 +35,7 @@
       "operator"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -44,19 +44,19 @@
       "goal.md",
       "decision-record.md",
       "implementation-summary.md",
-      ".skilled/hooks/README.md",
+      ".skilled/hooks/retry-loop-stall/lib/retry-loop-stall.cjs",
+      ".skilled/hooks/retry-loop-stall/lib/retry-loop-stall.test.cjs",
+      ".skilled/hooks/retry-loop-stall/claude/retry-loop-stall.cjs",
+      ".skilled/hooks/retry-loop-stall/pi/retry-loop-stall.ts",
+      ".opencode/plugins/retry-loop-stall.js",
+      ".vibe/plugins/repo-guards/retry-loop-stall.mjs",
+      ".claude/hooks/retry-loop-stall.cjs",
+      ".pi/extensions/retry-loop-stall.ts",
       ".skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/hook-registry.json",
-      ".vibe/hooks.toml",
-      ".skilled/hooks/shared/hook-flags.cjs",
-      ".skilled/hooks/hook-flags.env.example",
-      ".skilled/hooks/coverage-rationale.md",
       ".claude/settings.json",
-      ".codex/hooks.json",
-      ".skilled/hooks/shared/hook-flags.test.cjs",
-      ".claude/hooks/README.md",
-      ".codex/hooks/README.md",
-      ".pi/extensions/README.md",
-      ".opencode/plugins/README.md"
+      ".vibe/hooks.toml",
+      ".skilled/hooks/retry-loop-stall/README.md",
+      ".skilled/skills/.state/retry-loop-stall/README.md"
     ],
     "entities": [
       {
@@ -102,9 +102,33 @@
         "source": "derived"
       },
       {
-        "name": "README.md",
-        "kind": "doc",
-        "path": ".skilled/hooks/README.md",
+        "name": "retry-loop-stall.cjs",
+        "kind": "file",
+        "path": ".skilled/hooks/retry-loop-stall/lib/retry-loop-stall.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "retry-loop-stall.test.cjs",
+        "kind": "file",
+        "path": ".skilled/hooks/retry-loop-stall/lib/retry-loop-stall.test.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "retry-loop-stall.ts",
+        "kind": "code",
+        "path": ".skilled/hooks/retry-loop-stall/pi/retry-loop-stall.ts",
+        "source": "derived"
+      },
+      {
+        "name": "retry-loop-stall.js",
+        "kind": "code",
+        "path": ".opencode/plugins/retry-loop-stall.js",
+        "source": "derived"
+      },
+      {
+        "name": "retry-loop-stall.mjs",
+        "kind": "file",
+        "path": ".vibe/plugins/repo-guards/retry-loop-stall.mjs",
         "source": "derived"
       },
       {
@@ -114,45 +138,21 @@
         "source": "derived"
       },
       {
-        "name": "hooks.toml",
-        "kind": "file",
-        "path": ".vibe/hooks.toml",
-        "source": "derived"
-      },
-      {
-        "name": "hook-flags.cjs",
-        "kind": "file",
-        "path": ".skilled/hooks/shared/hook-flags.cjs",
-        "source": "derived"
-      },
-      {
-        "name": "hook-flags.env.example",
-        "kind": "file",
-        "path": ".skilled/hooks/hook-flags.env.example",
-        "source": "derived"
-      },
-      {
-        "name": "coverage-rationale.md",
-        "kind": "doc",
-        "path": ".skilled/hooks/coverage-rationale.md",
-        "source": "derived"
-      },
-      {
         "name": "settings.json",
         "kind": "config",
         "path": ".claude/settings.json",
         "source": "derived"
       },
       {
-        "name": "hooks.json",
-        "kind": "config",
-        "path": ".codex/hooks.json",
+        "name": "hooks.toml",
+        "kind": "file",
+        "path": ".vibe/hooks.toml",
         "source": "derived"
       },
       {
-        "name": "hook-flags.test.cjs",
-        "kind": "file",
-        "path": ".skilled/hooks/shared/hook-flags.test.cjs",
+        "name": "README.md",
+        "kind": "doc",
+        "path": ".skilled/hooks/retry-loop-stall/README.md",
         "source": "derived"
       },
       {
@@ -206,7 +206,7 @@
     ],
     "causal_summary": "`AGENTS.md:180` tells an agent to stop local retries after three failed fixes for the same symptom, and names that count as the one that governs the debugging loop",
     "created_at": "2026-12-17T06:18:22Z",
-    "last_save_at": "2026-12-17T07:19:04.532Z",
+    "last_save_at": "2026-12-17T13:00:36.486Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -218,14 +218,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:1b77d1b608a701f54b5cdd6322cc11d614fcbda7f635ce37af06ea52c9c07c70",
+    "source_fingerprint": "sha256:9a0361bd738c64bbbe4f11dbe43c6c25caf25856d1fca8b95d18abab3ea99439",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "10688bc67e31b182de8325173ed4a62acaa6191beff1ccc740d3d1b6c9e0d1de",
+      "spec.md": "d154bacad3f9ef37e51e54538e6703730bdde90ec2679caa5af1d0bfd8d0c3df",
       "plan.md": "84932df67763ca82022887fc5281125fcd9de2b11733502674230f42d6a3ab4d",
-      "tasks.md": "6fa90be55b12532459fa06d64686172097dd73a7c039d822d832d87d94c792f0",
-      "decision-record.md": "38b9042a5baa47ca3722a126181599e082de3b2b25818f9dccf20a0f03fdc2c6",
-      "implementation-summary.md": "9dc791fe20003bb67a000605f9c70f0c06a8aaffdad0f33388b88baed4bc958a"
+      "tasks.md": "d0eccd84b0abf9e27c1ceb51ad2accfb82f2e2a45853da31cf80f3b57ea6e04d",
+      "decision-record.md": "ac79ff2eec049171d19386e4b8e250cebc3d6d7eb7036eda1659889ad597f965",
+      "implementation-summary.md": "2ae2a4343b52a73f40063266c6bc51a732333b17f86494f58ebeedc7db9b9ab8"
     },
     "last_active_at": null
   }

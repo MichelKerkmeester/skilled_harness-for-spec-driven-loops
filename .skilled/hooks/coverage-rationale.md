@@ -102,6 +102,10 @@ Claude and Codex wire each script at SessionStart. Pi runs both inside `session-
 
 Each runtime can prepare and resume a hand-off through its supported session entry. The wrapper's runtime list in `.skilled/bin/skilled-loop` names Claude, Pi, OpenCode, Codex and Vibe, and the per-runtime enable switch list in `shared/hook-flags.cjs` follows the same roster.
 
+### `retry-loop-stall`: covered on all but Codex
+
+The concern needs to tell a failed tool call from a successful one. Claude Code fires `PostToolUseFailure` for a failure, OpenCode reports `metadata.error` or a non-zero `metadata.exit`, Pi sets `isError` and Vibe reports `tool_status` or a non-zero `returncode`. A live codex 0.177 capture shows `PostToolUse` firing for both a failed and a successful shell call, but the shell runs as a code-mode `exec` script and its output reads `Script completed` either way, so no field marks the failure. Codex stays n/a until a payload carries a failure marker. Codex project hooks also need an interactive trust approval before they fire, which an adapter would need too.
+
 ---
 
 ## 4. RELATED

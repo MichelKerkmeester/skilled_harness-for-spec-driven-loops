@@ -1,0 +1,25 @@
+{
+  "event": {
+    "type": "tool_result",
+    "toolName": "bash",
+    "toolCallId": "chatcmpl-tool-a464d2c1d8ad5713",
+    "input": {
+      "command": "echo ok",
+      "displaySummary": "Echoing ok"
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "ok\n"
+      }
+    ],
+    "structuredContent": {
+      "output": "ok\n",
+      "truncated": false,
+      "exit_code": 0,
+      "wall_time_seconds": 0
+    },
+    "isError": false
+  },
+  "sid": "01a28405-a396-77f6-8ed1-a21d758c838b"
+}

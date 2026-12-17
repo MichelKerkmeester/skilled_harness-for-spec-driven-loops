@@ -1,0 +1,23 @@
+{
+  "session_id": "4f12f6df-d724-488b-8141-01ce6991375b",
+  "cwd": "/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/rls-capture/claude",
+  "prompt_id": "621be254-39a2-4994-8e59-a9c195ef0965",
+  "permission_mode": "default",
+  "effort": {
+    "level": "medium"
+  },
+  "model": "claude-haiku-5-5",
+  "context_window": {
+    "context_window_size": 1000000
+  },
+  "hook_event_name": "PostToolUseFailure",
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "ls /nonexistent-dir-xyz",
+    "description": "List a nonexistent directory (expect error)"
+  },
+  "tool_use_id": "toolu_016SrSPmac296GdXvWvnoe1j",
+  "error": "Exit code 1\nls: /nonexistent-dir-xyz: No such file or directory",
+  "is_interrupt": false,
+  "duration_ms": 291
+}
