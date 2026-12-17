@@ -61,6 +61,7 @@ import {
   notDueYet,
   requestConversation,
   orphanedClaimDetail,
+  PROVIDER_RESET_MAX_MS,
   PROVIDER_UNAVAILABLE,
   PROVIDER_WAIT_MIN_MS,
   queueFolders,
@@ -234,6 +235,8 @@ const EXECUTOR_TIMEOUT = 'timeout';
 export interface RouteOptions {
   /** Whether a timed-out run is retried within the attempt bound. Absent reads as false. */
   retryTimeout?: boolean;
+  /** The clock a provider reset time is compared against. Absent reads as the current time. */
+  now?: Date;
 }
 
 /**
@@ -267,7 +270,17 @@ export function routeOutcome(outcome: RunOutcome, options: RouteOptions = {}): R
       return { kind: 'done' };
     case 'failed':
       // A provider outage is not the request's failure: it waits long, with no attempt counted.
-      if (outcome.reason === PROVIDER_UNAVAILABLE) return { kind: 'defer', cause: PROVIDER_UNAVAILABLE, minDelayMs: PROVIDER_WAIT_MIN_MS };
+      if (outcome.reason === PROVIDER_UNAVAILABLE) {
+        const nowMs = (options.now ?? new Date()).getTime();
+        const resetAt = outcome.resetAt;
+        const resetDelay = typeof resetAt === 'number'
+          && Number.isSafeInteger(resetAt)
+          && resetAt > nowMs
+          && resetAt - nowMs <= PROVIDER_RESET_MAX_MS
+          ? resetAt - nowMs
+          : 0;
+        return { kind: 'defer', cause: PROVIDER_UNAVAILABLE, minDelayMs: Math.max(PROVIDER_WAIT_MIN_MS, resetDelay) };
+      }
       // A gateway that did not answer is the host's fault, and its kept-alive job brings it back, so the request waits with no attempt counted.
       if (outcome.reason === GATEWAY_UNAVAILABLE) return { kind: 'defer', cause: GATEWAY_UNAVAILABLE };
       if (ENVIRONMENT_FAILURES.has(outcome.reason)) return { kind: 'stop', detail: outcome.reason };
@@ -823,6 +836,7 @@ export async function drainQueue(input: DrainInput): Promise<Result<DrainReport>
     let route: Route = outcome === null ? { kind: 'retry' } : routeOutcome(outcome, {
       // The definition is read only for a timed-out run, the one route it changes.
       retryTimeout: outcome.kind === 'failed' && outcome.reason === EXECUTOR_TIMEOUT && botRetriesTimeout(input.checkoutRoot, request.workflowId),
+      now: now(),
     });
     // A chat message is answered once. A second dispatch would answer a conversation the person has already moved on in, so a chat request that would retry is quarantined under its own cause.
     if (route.kind === 'retry' && request.source === CHAT_SOURCE) route = { kind: 'quarantine', reason: lastCause(outcome), detail: null };

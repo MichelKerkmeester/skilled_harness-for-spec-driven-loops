@@ -828,6 +828,7 @@ export type DispatchFailureData = JsonObject & {
   readonly detail?: string;
   readonly executorUnavailable?: boolean;
   readonly matchedMarker?: string;
+  readonly resetAt?: number;
   readonly sessionId?: string;
 };
 
