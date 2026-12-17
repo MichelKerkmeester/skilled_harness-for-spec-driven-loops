@@ -9,7 +9,7 @@ trigger_phrases:
   - "stall watchdog"
   - "runs show"
   - "activity explain"
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # Run control and recovery

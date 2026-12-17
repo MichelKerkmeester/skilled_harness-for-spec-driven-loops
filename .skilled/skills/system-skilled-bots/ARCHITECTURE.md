@@ -8,7 +8,7 @@ trigger_phrases:
   - "child-write bar"
   - "bots request queue and drain"
 importance_tier: "important"
-version: 1.0.117.0
+version: 1.0.118.0
 ---
 
 # Architecture: system-skilled-bots

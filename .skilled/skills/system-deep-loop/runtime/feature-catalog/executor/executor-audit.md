@@ -8,7 +8,7 @@ trigger_phrases:
   - "recursion guard"
   - "dispatch-failure emission"
   - "dispatch env grant"
-version: 1.4.7.0
+version: 1.4.8.0
 ---
 
 # Executor audit
