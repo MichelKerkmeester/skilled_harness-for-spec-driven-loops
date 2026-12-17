@@ -1,5 +1,5 @@
 {
-  "manifestHash": "170603fc115674ac70e84ea4047e68acf3c26a05c40f8f519e41c3642e846738",
+  "manifestHash": "2a39968aa2249b48bab7c3e36092d7857618a67b0bd0178915b27b57dd08a0d0",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -89981,6 +89981,9 @@
     "phase 4 regeneration changelog and sweep": [
       "phase 4 regeneration changelog and sweep"
     ],
+    "phase 4 residue and machine cleanup": [
+      "phase 4 residue and machine cleanup"
+    ],
     "phase 4 review second opinion": [
       "phase 4 review second opinion"
     ],
@@ -102797,6 +102800,9 @@
     "remove hermes from docs": [
       "remove hermes from docs"
     ],
+    "remove hermes from macbook": [
+      "remove hermes from macbook"
+    ],
     "remove huggingface transformers dependency": [
       "remove huggingface transformers dependency"
     ],
@@ -105281,6 +105287,18 @@
     ],
     "residual routing failures": [
       "residual routing failures"
+    ],
+    "residue and machine cleanup": [
+      "residue and machine cleanup"
+    ],
+    "residue and machine cleanup implementation summary": [
+      "residue and machine cleanup implementation summary"
+    ],
+    "residue and machine cleanup plan": [
+      "residue and machine cleanup plan"
+    ],
+    "residue and machine cleanup tasks": [
+      "residue and machine cleanup tasks"
     ],
     "residue baseline": [
       "residue baseline"

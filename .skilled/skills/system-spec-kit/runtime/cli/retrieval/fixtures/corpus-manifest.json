@@ -1,5 +1,5 @@
 {
-  "corpusHash": "c55f1c1aa15c0423f4f788aa191d73a718a230d6469f191ce85e08be8e529153",
+  "corpusHash": "fc86bd22c68da625d77db83f5bfa22b7e442ce44a0231aed9fb193ad12bbd70e",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31339,
+  "includedPathCount": 31343,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -17045,6 +17045,10 @@
     "specs/system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/003-regeneration-and-alignment-sweep/plan.md",
     "specs/system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/003-regeneration-and-alignment-sweep/spec.md",
     "specs/system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/003-regeneration-and-alignment-sweep/tasks.md",
+    "specs/system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/004-residue-and-machine-cleanup/implementation-summary.md",
+    "specs/system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/004-residue-and-machine-cleanup/plan.md",
+    "specs/system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/004-residue-and-machine-cleanup/spec.md",
+    "specs/system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/004-residue-and-machine-cleanup/tasks.md",
     "specs/system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/decision-record.md",
     "specs/system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/spec.md",
     "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/001-deep-research/decision-record.md",
@@ -31363,7 +31367,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "170603fc115674ac70e84ea4047e68acf3c26a05c40f8f519e41c3642e846738",
+  "manifestHash": "2a39968aa2249b48bab7c3e36092d7857618a67b0bd0178915b27b57dd08a0d0",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -38439,6 +38443,10 @@
     },
     {
       "path": "specs/system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/003-regeneration-and-alignment-sweep/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/004-residue-and-machine-cleanup/scratch",
       "reason": "excluded directory"
     },
     {
