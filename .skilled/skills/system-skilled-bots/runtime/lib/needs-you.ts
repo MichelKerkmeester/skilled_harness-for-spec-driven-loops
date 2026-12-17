@@ -919,6 +919,8 @@ function answerByGrantLocked(input: {
   if (!read.ok) return read;
   const item = read.value;
   if (item.answer !== null) return { ok: false, reason: 'item-answered-differently', detail: `answered at ${normalizeAnswer(item.answer).answeredAt}` };
+  const cause = withdrawnCause({ stateRoot: input.stateRoot, identity: item.identity, item, checkoutRoot: input.checkoutRoot });
+  if (cause !== null) return { ok: false, reason: 'item-withdrawn', detail: cause };
   const answered: NeedsYouItem = { ...item, answer: { text: 'approve', answeredAt, by: grant.grantedBy, scope: 'once', grantId: grant.grantId }, grants: item.grants === undefined || item.grants === null ? null : { ...item.grants, scope: 'once', grantedBy: grant.grantedBy, grantedAt: answeredAt } };
   const written = writeNeedsYouItem(input.stateRoot, answered);
   if (!written.ok) return written;

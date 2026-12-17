@@ -135,6 +135,13 @@ export interface ActivitySources {
   fires: ScheduleFire[];
   now: Date;
   describe?: DescribeStart;
+  /** Keys of snapshot items a derived read says are withdrawn, so they draw no needs_you row. */
+  withdrawn?: ReadonlySet<string>;
+}
+
+/** The key an item row and the withdrawn set share. */
+export function withdrawnKey(identityKey: string, itemId: string): string {
+  return `${identityKey}\u0000${itemId}`;
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -287,6 +294,7 @@ export function buildActivity(sources: ActivitySources): ActivityPayload {
 
   for (const item of sources.snapshot.items) {
     if (retired.has(item.identityKey)) continue;
+    if (sources.withdrawn?.has(withdrawnKey(item.identityKey, item.itemId)) === true) continue;
     if (item.answeredAt !== null) continue;
     if (!(sources.now.getTime() < Date.parse(item.expiresAt))) continue;
     rows.push({

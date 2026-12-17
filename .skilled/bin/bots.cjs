@@ -4426,7 +4426,7 @@ async function activityVerb(rt, parsed, checkoutRoot, resolveEnv, io = { stdout:
   }
   // The state root the installed jobs use, resolved under the job's environment like every other verb.
   const stateRoot = stateRootModule.userStateRoot(config.value, resolveEnv);
-  const report = status.activityReport({ stateRoot, env: process.env, readOnly: parsed.readOnly === true });
+  const report = status.activityReport({ stateRoot, env: process.env, readOnly: parsed.readOnly === true, checkoutRoot });
   if (!report.ok) {
     writeRefusal(io.stderr, rt, report, options.json === true);
     return rt.runner.EXIT_CODES.runFailure;

@@ -30,9 +30,10 @@ import {
   validateNeedsYouItem,
   writeNeedsYouItem,
 } from '../lib/needs-you.js';
+import { enqueueRequest } from '../lib/request-queue.js';
 import { defaultRepoConfig } from '../lib/repo-config.js';
 import { writeRunRecord } from '../lib/run-record.js';
-import { identityStatePaths, userStateRoot } from '../lib/state-root.js';
+import { identityStatePaths, userStateRoot, writeStandingGrant } from '../lib/state-root.js';
 import { clearSwitch, setSwitch } from '../lib/switches.js';
 import { cleanupTemp, REAL_CHECKOUT, tempDir } from './support.js';
 
@@ -683,6 +684,33 @@ describe('withdrawn needs-you state', () => {
     expect(byId.get('open1')).toMatchObject({ state: 'withdrawn', withdrawnCause: 'bot-disabled' });
     expect(byId.get('proposal1')).toMatchObject({ state: 'open', withdrawnCause: null });
     expect(byId.get('notice1')).toMatchObject({ state: 'open', withdrawnCause: null });
+  });
+
+  it('a standing grant cannot answer a withdrawn item', () => {
+    const root = stateRoot();
+    const checkoutRoot = tempDir('bots-grant-checkout-');
+    writeBotFile(checkoutRoot, 'weekday-deep-review', 'Definition.\n');
+    const parked = openItem('weekday-deep-review');
+    const written = writeNeedsYouItem(root, parked);
+    if (!written.ok) throw new Error(written.reason);
+    expect(setSwitch(root, IDENTITY, 'weekday-deep-review', 'disabled').ok).toBe(true);
+    const grant = writeStandingGrant(root, IDENTITY, { botId: 'weekday-deep-review', kind: 'send', grantedBy: 'ada', hours: 1, now: CREATED });
+    if (!grant.ok) throw new Error(grant.reason);
+    const at = new Date(CREATED.getTime() + 60_000);
+    const refused = needsYou.answerByGrant({
+      stateRoot: root,
+      item: parked,
+      grant: grant.value,
+      checkoutRoot,
+      enqueue: enqueueRequest,
+      now: at,
+    });
+    expect(refused).toEqual({ ok: false, reason: 'item-withdrawn', detail: 'bot-disabled' });
+    const read = readNeedsYouItem(root, IDENTITY, 'weekday-deep-review');
+    if (!read.ok) throw new Error(read.reason);
+    expect(read.value.answer).toBeNull();
+    expect(read.value.resumeRequestId).toBeNull();
+    expect(itemAwaitingResume(root, IDENTITY, 'weekday-deep-review', at)).toBeNull();
   });
 
   it('does not judge removal without a checkout root and falls back to the definition digest for a keyless record', () => {

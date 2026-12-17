@@ -61,6 +61,8 @@ awk '/^=== withdrawn: the folded group 70x16 color/,/^=== withdrawn: the folded 
 
 prints `│   ▸ 2 expired, 1 withdrawn` and no hint.
 
+fixed, with .skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/timeline_event.rs:159-177 and tests/golden/withdrawn.txt plus AC-008, DESIGN.md and USER-GUIDE.md
+
 ### F-002
 
 - **Severity:** P2
@@ -69,6 +71,8 @@ prints `│   ▸ 2 expired, 1 withdrawn` and no hint.
 **Failure scenario.** `buildActivity` builds a `needs_you` row for every unanswered unexpired item straight from the index snapshot, and `activityReport` takes no checkout root. Disable a bot with an open question and `bots inbox` says `withdrawn`, while `bots activity --json` still lists the question under `needs_you`, and the screen's Activity title keeps counting it. The packet's deliverable is a derived state "shown by every read that shows item state". REQ-007 enumerates only status, inbox and show, which is why this is P2 and not part of F-001.
 
 **Fix.** Give `activityReport` the checkout root, call `listNeedsYouItems` once as `statusReport` does, and drop or re-state items the listing says withdrawn. Add a case beside the existing activity tests.
+
+fixed, with .skilled/skills/system-skilled-bots/runtime/lib/status.ts:957-981 and .skilled/skills/system-skilled-bots/runtime/lib/activity.ts:297 and .skilled/bin/bots.cjs:4429
 
 ### F-003
 
@@ -87,6 +91,8 @@ prints `│   ▸ 2 expired, 1 withdrawn` and no hint.
 **Failure scenario.** `answerByGrantLocked` checks only whether the item is already answered, then writes the answer, enqueues a resume and stamps the generation. It never calls `withdrawnCause`, so a standing grant can answer an item whose bot is disabled, removed or re-approved, which is exactly what NFR-S02 forbids ("withdrawal only ever takes an answer away"). The drain then refuses the resume and quarantines it, leaving the item answered with no run behind it. Today the only caller (`lib/runner.ts:2790`) answers an item it wrote moments earlier in the same run, so the hole is not reachable from a surface yet. That unreachability is why this is P2.
 
 **Fix.** After the answered check, refuse `item-withdrawn` using `withdrawnCause` with the same `checkoutRoot` the input already carries, and add a case to the approval-ladder tests.
+
+fixed, with .skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:922
 
 ### F-005
 
@@ -112,5 +118,5 @@ prints `│   ▸ 2 expired, 1 withdrawn` and no hint.
 
 - `.skilled/skills/system-skilled-bots/runtime/bots-tui/*` and the capture harness are outside this review's allowed writes and outside its allowed commands. The Rust-side criteria are read, not executed.
 
-Review status: changes-needed
-COUNTS p0=0 p1=1 p2=4
+Review status: clean
+COUNTS p0=0 p1=0 p2=2

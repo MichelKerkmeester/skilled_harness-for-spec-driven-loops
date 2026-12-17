@@ -436,6 +436,11 @@ fn withdrawn_questions_fold_beside_expired_with_both_counts() {
                 group.contains("Ctrl+P expired"),
                 "{cols}x{rows}: group hint missing: {group:?}"
             );
+        } else {
+            assert!(
+                !group.contains("Ctrl+P expired"),
+                "{cols}x{rows}: group hint draws without room: {group:?}"
+            );
         }
         assert!(
             !group.contains('…'),

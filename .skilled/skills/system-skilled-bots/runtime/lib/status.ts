@@ -24,7 +24,7 @@ import { accessSync, constants, existsSync, lstatSync, readdirSync, readFileSync
 import { join } from 'node:path';
 
 import { ownerAlive } from '../../../system-deep-loop/runtime/lib/deep-loop/loop-lock.js';
-import { buildActivity, formatSinceApproval, sinceApprovalOf } from './activity.js';
+import { buildActivity, formatSinceApproval, sinceApprovalOf, withdrawnKey } from './activity.js';
 import { approvalKeyOf, readApproval } from './approval.js';
 import { listNeedsYouItems } from './needs-you.js';
 import { leaseStartToken, leftoverChildOf, readRunProgress } from './run-control.js';
@@ -959,18 +959,27 @@ export function activityReport(input: ActivityInput): Result<ActivityPayload> {
   const read = openSnapshot(input, now);
   if (!read.ok) return read;
   const { snapshot } = read.value;
+  const scopeIdentity = input.checkoutRoot === undefined ? null : (() => {
+    const resolved = identityGuard(input.checkoutRoot, input.env ?? process.env);
+    return resolved.ok ? resolved.value.identity : null;
+  })();
   const live: LiveRun[] = [];
   const queued: ActivityQueuedRequest[] = [];
   const fires: ScheduleFire[] = [];
+  const withdrawn = new Set<string>();
   for (const key of snapshotKeys(input.stateRoot, snapshot)) {
     const identity = identityForKey(snapshot, key);
     if (!IDENTITY_PATTERN.test(identity)) continue;
     if (snapshot.retired.some((row) => row.identityKey === key)) continue;
+    const checkoutRoot = scopeIdentity === identity ? input.checkoutRoot : undefined;
+    for (const listing of listNeedsYouItems(input.stateRoot, identity, now, checkoutRoot).items) {
+      if (listing.state === 'withdrawn') withdrawn.add(withdrawnKey(key, listing.item.id));
+    }
     live.push(...liveRunsFor(input, identity));
     queued.push(...queuedRequestsFor(input, identity));
     fires.push(...scheduleFiresFor(input, identity, key, snapshot, now));
   }
-  return { ok: true, value: buildActivity({ snapshot, live, queued, fires, now, describe: input.describe ?? describeStart }) };
+  return { ok: true, value: buildActivity({ snapshot, live, queued, fires, now, describe: input.describe ?? describeStart, withdrawn }) };
 }
 
 /** Drop the index and build it again from the run records and needs-you items. */

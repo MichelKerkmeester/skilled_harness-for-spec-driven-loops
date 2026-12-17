@@ -51,7 +51,7 @@ A decision item whose bot was removed, disabled or re-approved under other files
 
 `withdrawnCause()` derives the state on every read from the existing checkout's missing `BOT.md`, the disabled switch, or the approval key against the parked record's key, with the documented fallbacks for a missing checkout root, a keyless record and an unreadable record. `listNeedsYouItems` applies it once per item with per-bot and per-record caches, so the holds, board, inbox and show reads all see the new state without storing it. `answer.ts` and the resume path refuse `item-withdrawn`, and the drain quarantines the refused resume with that cause.
 
-`approvalKeyOf()` hashes the pinned definition, config, AGENTS digests and sorted reference pins, ignoring `approvedAt` and `approvedBy`. The runner stamps it after the approval step and `summarizeRecord` carries it into the index. The status bot row and the run detail count summaries whose key equals the current approval's key, grouping done and failed through the exported activity `runGroup()`, and print `since approval <approvedAt>: <done> of <n> runs done` or `no runs yet`.
+`approvalKeyOf()` hashes the pinned definition, config, AGENTS digests and sorted reference pins, ignoring `approvedAt` and `approvedBy`. The runner stamps it after the approval step and `summarizeRecord` carries it into the index. The status bot row and the run detail count summaries whose key equals the current approval's key, grouping done and failed through the exported activity `runGroup()`, and print `since approval <approvedAt>: <done> of <n> runs done` or `no runs yet`. The activity read drops items the listing derives as withdrawn from its Needs you group, and a standing grant refuses a withdrawn item as `item-withdrawn` rather than answering it.
 
 On the screen, `ItemState::Withdrawn` parses the word, the folded group counts expired and withdrawn kinds separately, the palette `expired` command opens both, the withdrawn card shows `Withdrawn` and its cause in words with only `Esc leaves the card`, an `item-withdrawn` refusal moves a card to gone, and the run-detail sheet draws a `since approval` row. Golden frames were added at 80x24, 70x16 and 60x14 in the colour tiers and mono, and the affected published pictures were retaken headlessly.
 
@@ -63,10 +63,10 @@ On the screen, `ItemState::Withdrawn` parses the word, the folded group counts e
 | `.skilled/skills/system-skilled-bots/runtime/lib/run-record.ts` | Modified | Optional `identity.approvalKey` with record validation |
 | `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts` | Modified | Stamp the approval key after approval; refuse withdrawn resumes |
 | `.skilled/skills/system-skilled-bots/runtime/lib/run-context.ts` | Modified | `item-withdrawn` refusal cause, class null |
-| `.skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts` | Modified | `withdrawnCause`, listing derivation and caching, holds skip it |
+| `.skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts` | Modified | `withdrawnCause`, listing derivation and caching, holds skip it; standing grant refuses a withdrawn item |
 | `.skilled/skills/system-skilled-bots/runtime/lib/answer.ts` | Modified | Refuse `item-withdrawn` after the expiry check |
 | `.skilled/skills/system-skilled-bots/runtime/lib/status-index.ts` | Modified | `approvalKey` in the summary |
-| `.skilled/skills/system-skilled-bots/runtime/lib/activity.ts` | Modified | Export `runGroup`, `SinceApproval`, counting and line formatter |
+| `.skilled/skills/system-skilled-bots/runtime/lib/activity.ts` | Modified | Export `runGroup`, `SinceApproval`, counting and line formatter; drop withdrawn items from Needs you |
 | `.skilled/skills/system-skilled-bots/runtime/lib/status.ts` | Modified | Withdrawn item rows, hold clearing, success line, checkout scope guard |
 | `.skilled/skills/system-skilled-bots/runtime/lib/run-history.ts` | Modified | `sinceApproval` on the run detail and one text line |
 | `.skilled/skills/system-skilled-bots/runtime/lib/timeline.ts` | Modified | Carry `withdrawnCause` on item entries |
@@ -89,7 +89,7 @@ On the screen, `ItemState::Withdrawn` parses the word, the folded group counts e
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Built test-first in worktree `761-r024-007` on the 020/014 base. New vitest cases were run on the unchanged code first and all failed (15 failing cases); new Rust cases failed to compile absent the new model fields and then failed on the old fold line before implementation. After implementation: named vitest files plus `tests/command-assets.vitest.ts` and `tests/cli-golden-output.vitest.ts` passed 11 files / 270 tests; `npm run typecheck` exit 0; `cargo test --locked` 1191 passed, 0 failed; `cargo clippy --locked --all-targets -- -D warnings` exit 0; `cargo fmt --check` exit 0. Golden CLI output was regenerated with `BOTS_GOLDEN_UPDATE=1` and only the three status lines changed. The copied harness in `scratch/capture/` retook desktop 118/119/127/128 and phone 05/12 with `--no-window`, both runs exit 0.
+Built test-first in worktree `761-r024-007` on the 020/014 base. New vitest cases were run on the unchanged code first and all failed (15 failing cases); new Rust cases failed to compile absent the new model fields and then failed on the old fold line before implementation. After implementation: named vitest files plus `tests/approval-ladder.vitest.ts`, `tests/activity.vitest.ts`, `tests/runner.vitest.ts`, `tests/command-assets.vitest.ts` and `tests/cli-golden-output.vitest.ts` passed 14 files / 396 tests; `npm run typecheck` exit 0; `cargo test --locked` 1191 passed, 0 failed; `cargo clippy --locked --all-targets -- -D warnings` exit 0; `cargo fmt --check` exit 0. Golden CLI output was regenerated with `BOTS_GOLDEN_UPDATE=1` and only the three status lines changed. The copied harness in `scratch/capture/` retook desktop 118/119/127/128 and phone 05/12 with `--no-window`, both runs exit 0.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -102,7 +102,7 @@ Built test-first in worktree `761-r024-007` on the 020/014 base. New vitest case
 | Key the success window on every pinned approval digest, not BOT.md alone | A config, AGENTS.md or skill change changes the approved setup, so those runs must not share the old window; the same key drives `approval-changed` |
 | Derive withdrawal on every read, never store it | Re-enabling a bot or restoring its approval turns its unexpired items open without repairing files |
 | Keep the status multi-identity read scoped to the checkout's own identity for removal | Another identity's bot cannot be judged against this checkout root; only the own identity's missing `BOT.md` withdraws its items |
-| Drop the group hint and shorten it only when the page cannot hold it | 60x14 and 70x16 pages clip the full hint; the count stays whole and no row ends in an ellipsis |
+| Draw the group hint only when the chat pane can hold it | The 80x24 frame keeps the short `· Ctrl+P expired` hint; the 70x16 and 60x14 frames draw the counts alone so no row ends in an ellipsis |
 | Wrap long setting rows in the health sheet | The `since approval` row must draw whole at 60x14 instead of clipping mid-word |
 <!-- /ANCHOR:decisions -->
 
@@ -113,7 +113,7 @@ Built test-first in worktree `761-r024-007` on the 020/014 base. New vitest case
 
 | Check | Result |
 |-------|--------|
-| Named vitest files + command-assets + cli-golden-output | 11 files, 270 passed, 0 failed, exit 0 |
+| Named vitest files + approval-ladder + activity + runner + command-assets + cli-golden-output | 14 files, 396 passed, 0 failed, exit 0 |
 | `npm run typecheck` | exit 0 |
 | `cargo test --locked` | 1191 passed across targets, 0 failed, exit 0 |
 | `cargo clippy --locked --all-targets -- -D warnings` | exit 0 |

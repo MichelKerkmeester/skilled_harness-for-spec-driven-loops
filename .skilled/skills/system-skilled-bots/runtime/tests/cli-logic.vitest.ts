@@ -10,7 +10,9 @@
 // <verb>` and `bots <verb> --help` print that verb's lines of the full help.
 
 import { spawn, spawnSync } from 'node:child_process';
+import { rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -110,6 +112,25 @@ describe('bots activity --explain', () => {
     const run = runCli(world, ['activity', '--explain', 'manual-ok']);
     expect(run.status).toBe(0);
     expect(run.stdout).toContain('bots: no activity for manual-ok');
+  });
+
+  it('leaves a withdrawn question out of the needs-you group', () => {
+    const now = new Date('2026-11-25T21:14:04.000Z');
+    const created = new Date('2026-11-25T21:12:04.000Z');
+
+    const disabled = botWorld();
+    writeItem(disabled, 'manual-ok', { createdAt: created });
+    expect(setSwitch(disabled.stateRoot, IDENTITY, 'manual-ok', 'disabled').ok).toBe(true);
+    const afterDisable = activityReport({ stateRoot: disabled.stateRoot, now });
+    if (!afterDisable.ok) throw new Error(`${afterDisable.reason} ${afterDisable.detail ?? ''}`);
+    expect(afterDisable.value.groups.find((group) => group.id === 'needs_you')).toBeUndefined();
+
+    const removed = botWorld();
+    writeItem(removed, 'manual-ok', { createdAt: created });
+    rmSync(join(removed.checkoutRoot, 'bots', 'manual-ok', 'BOT.md'));
+    const afterRemoval = activityReport({ stateRoot: removed.stateRoot, checkoutRoot: removed.checkoutRoot, env: removed.env, now });
+    if (!afterRemoval.ok) throw new Error(`${afterRemoval.reason} ${afterRemoval.detail ?? ''}`);
+    expect(afterRemoval.value.groups.find((group) => group.id === 'needs_you')).toBeUndefined();
   });
 });
 

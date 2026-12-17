@@ -156,6 +156,7 @@ pub fn expired_line(
     let heading_width = UnicodeWidthStr::width(mark_word.as_str());
     let full_hint = format!(" {separator} Ctrl+P expired {verb} them");
     let short_hint = format!(" {separator} Ctrl+P expired");
+    let command_hint = " Ctrl+P expired".to_string();
     if heading_width + UnicodeWidthStr::width(full_hint.as_str()) <= width {
         return Line::from(vec![
             Span::styled(mark_word, heading),
@@ -166,6 +167,12 @@ pub fn expired_line(
         return Line::from(vec![
             Span::styled(mark_word, heading),
             Span::styled(short_hint, look.role(|roles| roles.hint)),
+        ]);
+    }
+    if heading_width + UnicodeWidthStr::width(command_hint.as_str()) <= width {
+        return Line::from(vec![
+            Span::styled(mark_word, heading),
+            Span::styled(command_hint, look.role(|roles| roles.hint)),
         ]);
     }
     clip_spans(
@@ -305,6 +312,12 @@ mod tests {
         let narrow = text(&expired_line(&look, 30, 0, false, 24));
         assert!(narrow.starts_with("▸ 30 expired questions"), "{narrow:?}");
         assert!(UnicodeWidthStr::width(narrow.as_str()) <= 24, "{narrow:?}");
+        let tight = text(&expired_line(&look, 2, 1, false, 39));
+        assert_eq!(tight, "▸ 2 expired, 1 withdrawn Ctrl+P expired");
+        let without_room = text(&expired_line(&look, 2, 1, false, 38));
+        assert_eq!(without_room, "▸ 2 expired, 1 withdrawn");
+        let narrowest = text(&expired_line(&look, 2, 1, false, 28));
+        assert_eq!(narrowest, "▸ 2 expired, 1 withdrawn");
     }
 
     /// The day line names today, yesterday, a recent day and an older date.
