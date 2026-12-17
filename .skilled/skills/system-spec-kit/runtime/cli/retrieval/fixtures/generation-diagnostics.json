@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 51,
     "missing-frontmatter": 7466,
-    "ok": 22243,
+    "ok": 22250,
     "valid-empty-list": 1583
   },
-  "documentsScanned": 31343,
+  "documentsScanned": 31350,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "2a39968aa2249b48bab7c3e36092d7857618a67b0bd0178915b27b57dd08a0d0",
+  "manifestHash": "fcdfcfd4c830f393124674ebe1239f43b5f4610e32db0abc1a67bbb1f00b8ed4",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 48497,
+      "ok": 48512,
       "prose-sentence": 24,
       "single-token": 152,
       "stop-word-only": 1,
@@ -62565,6 +62565,10 @@
     },
     {
       "path": "specs/system-cli-orchestration/model-rosters/012-gpt-6-3-astra-6-2-sol-roster/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-cli-orchestration/model-rosters/013-muse-ember-1-1-roster/scratch",
       "reason": "excluded directory"
     },
     {

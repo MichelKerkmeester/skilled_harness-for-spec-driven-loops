@@ -1,5 +1,5 @@
 {
-  "manifestHash": "2a39968aa2249b48bab7c3e36092d7857618a67b0bd0178915b27b57dd08a0d0",
+  "manifestHash": "fcdfcfd4c830f393124674ebe1239f43b5f4610e32db0abc1a67bbb1f00b8ed4",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -8983,6 +8983,9 @@
     ],
     "add manual testing scenarios checkpoint enrichment frontproxy worktree": [
       "add manual testing scenarios checkpoint enrichment frontproxy worktree"
+    ],
+    "add muse ember to cli pi": [
+      "add muse ember to cli pi"
     ],
     "add natural language change setting triggers for doctor": [
       "add natural language change setting triggers for doctor"
@@ -26264,6 +26267,9 @@
     "cli opencode 2 0 7 0": [
       "cli-opencode 2.0.7.0"
     ],
+    "cli opencode 2 0 8 0": [
+      "cli-opencode 2.0.8.0"
+    ],
     "cli opencode authoring complete": [
       "cli-opencode authoring complete"
     ],
@@ -26555,6 +26561,9 @@
     "cli opencode v2 0 7 0": [
       "cli-opencode v2.0.7.0"
     ],
+    "cli opencode v2 0 8 0": [
+      "cli-opencode v2.0.8.0"
+    ],
     "cli opencode version detection": [
       "cli-opencode version detection"
     ],
@@ -26686,6 +26695,9 @@
     ],
     "cli pi 1 5 26 0": [
       "cli-pi 1.5.26.0"
+    ],
+    "cli pi 1 5 27 0": [
+      "cli-pi 1.5.27.0"
     ],
     "cli pi 1 5 3 0": [
       "cli-pi 1.5.3.0"
@@ -26918,6 +26930,9 @@
     ],
     "cli pi v1 5 26 0": [
       "cli-pi v1.5.26.0"
+    ],
+    "cli pi v1 5 27 0": [
+      "cli-pi v1.5.27.0"
     ],
     "cli pi v1 5 3 0": [
       "cli-pi v1.5.3.0"
@@ -39238,6 +39253,9 @@
     ],
     "deep loop modes and commands tasks": [
       "deep loop modes and commands tasks"
+    ],
+    "deep loop muse ember": [
+      "deep loop muse ember"
     ],
     "deep loop offer in hint": [
       "deep loop offer in hint"
@@ -79173,6 +79191,21 @@
     "multiplexed validator rule split": [
       "multiplexed validator rule split"
     ],
+    "muse ember 1 1 roster": [
+      "muse ember 1 1 roster"
+    ],
+    "muse ember 1 1 roster implementation summary": [
+      "muse ember 1 1 roster implementation summary"
+    ],
+    "muse ember 1 1 roster on cli opencode": [
+      "muse ember 1 1 roster on cli opencode"
+    ],
+    "muse ember 1 1 roster plan": [
+      "muse ember 1 1 roster plan"
+    ],
+    "muse ember 1 1 roster tasks": [
+      "muse ember 1 1 roster tasks"
+    ],
     "must carry may carry": [
       "MUST carry MAY carry"
     ],
@@ -82622,6 +82655,9 @@
     ],
     "opencode multi agent workflow": [
       "opencode multi-agent workflow"
+    ],
+    "opencode muse ember 1 1": [
+      "opencode muse ember 1.1"
     ],
     "opencode native surfaces": [
       "opencode native surfaces"
@@ -92746,6 +92782,9 @@
     ],
     "pi models json overlay": [
       "pi models.json overlay"
+    ],
+    "pi muse ember 1 1": [
+      "pi muse ember 1.1"
     ],
     "pi native skills": [
       "pi native skills"
@@ -133179,6 +133218,9 @@
     "system deep loop 2 3 2 0": [
       "system-deep-loop 2.3.2.0"
     ],
+    "system deep loop 2 3 3 0": [
+      "system-deep-loop 2.3.3.0"
+    ],
     "system deep loop advisor": [
       "system-deep-loop advisor"
     ],
@@ -133475,6 +133517,9 @@
     ],
     "system deep loop v2 3 2 0": [
       "system-deep-loop v2.3.2.0"
+    ],
+    "system deep loop v2 3 3 0": [
+      "system-deep-loop v2.3.3.0"
     ],
     "system deep research bugs": [
       "system deep research bugs"

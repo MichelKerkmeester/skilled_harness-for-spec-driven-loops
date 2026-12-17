@@ -1,5 +1,5 @@
 {
-  "corpusHash": "fc86bd22c68da625d77db83f5bfa22b7e442ce44a0231aed9fb193ad12bbd70e",
+  "corpusHash": "8c9b51d037ba03a4cd020e27a6a56b4ef839e42e91cdf50f861cf3da84908d25",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31343,
+  "includedPathCount": 31350,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -6690,6 +6690,7 @@
     ".skilled/skills/system-cli-orchestration/cli-opencode/changelog/v2.0.5.0.md",
     ".skilled/skills/system-cli-orchestration/cli-opencode/changelog/v2.0.6.0.md",
     ".skilled/skills/system-cli-orchestration/cli-opencode/changelog/v2.0.7.0.md",
+    ".skilled/skills/system-cli-orchestration/cli-opencode/changelog/v2.0.8.0.md",
     ".skilled/skills/system-cli-orchestration/cli-opencode/manual-testing-playbook/agent-routing/context-leaf-agent.md",
     ".skilled/skills/system-cli-orchestration/cli-opencode/manual-testing-playbook/agent-routing/deep-research-agent-iterations.md",
     ".skilled/skills/system-cli-orchestration/cli-opencode/manual-testing-playbook/agent-routing/deep-review-agent-audit.md",
@@ -6953,6 +6954,7 @@
     ".skilled/skills/system-cli-orchestration/cli-pi/changelog/v1.5.24.0.md",
     ".skilled/skills/system-cli-orchestration/cli-pi/changelog/v1.5.25.0.md",
     ".skilled/skills/system-cli-orchestration/cli-pi/changelog/v1.5.26.0.md",
+    ".skilled/skills/system-cli-orchestration/cli-pi/changelog/v1.5.27.0.md",
     ".skilled/skills/system-cli-orchestration/cli-pi/changelog/v1.5.3.0.md",
     ".skilled/skills/system-cli-orchestration/cli-pi/changelog/v1.5.4.0.md",
     ".skilled/skills/system-cli-orchestration/cli-pi/changelog/v1.5.5.0.md",
@@ -7147,6 +7149,7 @@
     ".skilled/skills/system-deep-loop/changelog/v2.3.0.3.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.1.0.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.2.0.md",
+    ".skilled/skills/system-deep-loop/changelog/v2.3.3.0.md",
     ".skilled/skills/system-deep-loop/deep-loop/README.md",
     ".skilled/skills/system-deep-loop/deep-loop/ROUTER.md",
     ".skilled/skills/system-deep-loop/deep-loop/SKILL.md",
@@ -16332,6 +16335,10 @@
     "specs/system-cli-orchestration/model-rosters/012-gpt-6-3-astra-6-2-sol-roster/plan.md",
     "specs/system-cli-orchestration/model-rosters/012-gpt-6-3-astra-6-2-sol-roster/spec.md",
     "specs/system-cli-orchestration/model-rosters/012-gpt-6-3-astra-6-2-sol-roster/tasks.md",
+    "specs/system-cli-orchestration/model-rosters/013-muse-ember-1-1-roster/implementation-summary.md",
+    "specs/system-cli-orchestration/model-rosters/013-muse-ember-1-1-roster/plan.md",
+    "specs/system-cli-orchestration/model-rosters/013-muse-ember-1-1-roster/spec.md",
+    "specs/system-cli-orchestration/model-rosters/013-muse-ember-1-1-roster/tasks.md",
     "specs/system-cli-orchestration/opencode-platform/001-layer-3-own-paths-baseline/implementation-summary.md",
     "specs/system-cli-orchestration/opencode-platform/001-layer-3-own-paths-baseline/plan.md",
     "specs/system-cli-orchestration/opencode-platform/001-layer-3-own-paths-baseline/spec.md",
@@ -31367,7 +31374,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "2a39968aa2249b48bab7c3e36092d7857618a67b0bd0178915b27b57dd08a0d0",
+  "manifestHash": "fcdfcfd4c830f393124674ebe1239f43b5f4610e32db0abc1a67bbb1f00b8ed4",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -37663,6 +37670,10 @@
     },
     {
       "path": "specs/system-cli-orchestration/model-rosters/012-gpt-6-3-astra-6-2-sol-roster/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-cli-orchestration/model-rosters/013-muse-ember-1-1-roster/scratch",
       "reason": "excluded directory"
     },
     {
