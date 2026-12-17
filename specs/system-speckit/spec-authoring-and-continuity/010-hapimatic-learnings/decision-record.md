@@ -36,6 +36,10 @@ _memory:
 |----|---------|-----|------------|------------|
 | Q001 | Commit and push the 010 planning packet. | Not stated. | none | ../goal.md log |
 | Q002 | Build phase 001 first. | Not stated. | none | tasks.md, plan.md |
+| Q003 | Run /speckit:plan for the 010 phases in autonomous mode. | Not stated. | None | spec.md phase map |
+| Q004 | Plan all five 010 phases fully, one planning pass per child. | Not stated. | None | 001 to 005 child folders |
+| Q005 | Set a session goal to plan all 010 phases to strict-valid. | Not stated. | None | goal.md |
+| Q006 | After phase 001 was pushed as 6780ca3ed31, build phase 002 next. | Not stated. | None | 002-evidence-state-fingerprint |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -84,6 +88,83 @@ None yet
 Answer:
 ```text
 001 phase-map drift (Recommended)
+```
+
+### Q003
+<!-- source: claude:b7094504-91e9-4ba4-9bf1-31600fac7984:toolu_01CHzEby7SoK64b856QZ2p4i:1 -->
+
+Question:
+```text
+Execution mode for /speckit:plan?
+```
+
+Options:
+```text
+Autonomous (Recommended)
+Interactive
+```
+
+Answer:
+```text
+Autonomous (Recommended)
+```
+
+### Q004
+<!-- source: claude:b7094504-91e9-4ba4-9bf1-31600fac7984:toolu_01CHzEby7SoK64b856QZ2p4i:2 -->
+
+Question:
+```text
+Which phases to plan? The flag that splits the packet into phases plans only the first child, so planning all five means one more pass per child.
+```
+
+Options:
+```text
+All five, planned fully (Recommended)
+Scaffold all five, plan only 001
+```
+
+Answer:
+```text
+All five, planned fully (Recommended)
+```
+
+### Q005
+<!-- source: claude:b7094504-91e9-4ba4-9bf1-31600fac7984:toolu_01CHzEby7SoK64b856QZ2p4i:3 -->
+
+Question:
+```text
+Set a session goal for this planning run?
+```
+
+Options:
+```text
+Set goal: plan all phases to strict-valid (Recommended)
+Skip
+```
+
+Answer:
+```text
+Set goal: plan all phases to strict-valid (Recommended)
+```
+
+### Q006
+<!-- source: claude:6384882a-c9d5-412e-8d9f-08870c8cb23f:toolu_01Wp4myjyCHAT55B9TUeBNDn:0 -->
+
+Question:
+```text
+Phase 001 (phase-map drift rule) is pushed as 6780ca3ed31. What next for the 010-hapimatic-learnings packet?
+```
+
+Options:
+```text
+Build phase 002 (Recommended)
+Sweep the drift backlog
+Stop here
+```
+
+Answer:
+```text
+Build phase 002 (Recommended)
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->

@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/002-evidence-state-fingerprint"
-    last_updated_at: "2026-12-17T08:56:06Z"
+    last_updated_at: "2026-12-17T08:59:43Z"
     last_updated_by: "generate-context"
-    recent_action: "Recorded the route-gate and follow-up decisions for evidence state fingerprint"
-    next_safe_action: "Review orphan decision sessions, then trim the expected_digest detail noise"
+    recent_action: "Collapsed evidence state fingerprint digest hints behind --digests"
+    next_safe_action: "Await the operator push decision for the follow-up commits"
     packet_purpose: "Purpose: Make a green row carry the commit it was green at, and have one validator rule say so when a watched file moved past that commit."
     blockers: []
     key_files:
@@ -21,14 +21,14 @@ _memory:
       - "tasks.md"
       - "acceptance-criteria.md"
     session_dedup:
-      fingerprint: "sha256:0e8cab6c66fde24457f82940a4feb89af04a7ee741f743ec9f8f8632b49432dd"
+      fingerprint: "sha256:a7fa38a4ea60e259726ba4a37b34660685811d75b2b078ac6b636de2b87f444e"
       session_id: "scaffold-002-evidence-state-fingerprint"
       parent_session_id: null
     session_ref:
       runtime: "claude"
       sessionId: "3f06532c-4784-4512-ad46-660a01c7cd5e"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-17T08:56:06Z"
+      savedAt: "2026-12-17T08:59:43Z"
       locatorKind: "transcript_path"
       version: 1
     completion_pct: 100

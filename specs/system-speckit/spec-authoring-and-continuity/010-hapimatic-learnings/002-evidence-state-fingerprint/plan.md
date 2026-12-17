@@ -77,7 +77,7 @@ Standalone registry rule. One file owns the whole decision and the orchestrator 
 ### How the row digest reuses the docs fingerprint
 The digest is `buildContinuityFingerprint(rowText)` with the `sha256:` prefix dropped and cut to its first 12 hex characters. For a task line, `rowText` is the line with its marker token removed and runs of spaces collapsed to one. For an acceptance row, it is the cells before `Verified-At`, trimmed and joined with ` | `. Removing the marker first is what lets a row record its own digest.
 
-The rule never writes. When a row's marker has no digest, the rule adds `detail	<row-id> expected_digest=<digest12>` so the author can append it. This is the reason the field can be optional: a commit-only marker keeps its REQ-002 meaning, and the digest is an upgrade the rule itself hands out.
+The rule never writes. A row with no marker gets its own detail line carrying `expected_digest=<digest12>`. Fresh rows whose marker has no digest are only hints, so by default they collapse to one summary detail line, and `--digests` lists `<row-id> expected_digest=<digest12>` for each of them so the author can append it. This is the reason the field can be optional: a commit-only marker keeps its REQ-002 meaning, and the digest is an upgrade the rule itself hands out.
 
 The digest is not `implementation-summary.md`'s `session_dedup.fingerprint`. That stored value covers one file and no task or acceptance row, so comparing it would repeat `CONTINUITY_FRESHNESS`'s `content_stale` check and catch no row edit.
 

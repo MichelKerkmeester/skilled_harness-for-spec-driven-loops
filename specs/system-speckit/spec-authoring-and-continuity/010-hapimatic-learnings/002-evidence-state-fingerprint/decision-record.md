@@ -38,6 +38,8 @@ _memory:
 | Q002 | Stop the build and replan so plan.md records how the row digest works before any code is written. | Not stated. | None | REQ-007 |
 | Q003 | Re-mint the stale system-cli-orchestration route manifest in its own commit, then push phase 002. | Not stated. | None | commit ae4931885f7, goal.md section 4 |
 | Q004 | After the push, record these decisions, review the 99 orphan decision sessions, and trim the expected_digest detail noise. | Not stated. | None | decision-record.md, runtime/cli/validation/evidence-state-fingerprint.ts |
+| Q005 | Adopt only the two 010-lineage orphan sessions (b7094504, 6384882a) into the 010 parent record, and leave the other 97 sessions for their owners. | Not stated. | None | 010 parent decision-record.md Q003 to Q006 |
+| Q006 | Collapse fresh-row expected_digest hints to one summary line by default, with a --digests flag that lists every row. | Not stated. | None | plan.md section 3, runtime/cli/validation/evidence-state-fingerprint.ts |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -120,6 +122,46 @@ Nothing more
 Answer:
 ```text
 Record the decisions (Recommended), Review 99 orphan sessions, Trim the digest noise
+```
+
+### Q005
+<!-- source: claude:3f06532c-4784-4512-ad46-660a01c7cd5e:toolu_01EFxuDvmreyKTBDR5DR13YZ:0 -->
+
+Question:
+```text
+The orphan scan found 99 ended sessions holding 418 unsaved operator answers (145 from November, 273 from December). Two belong to the 010-hapimatic-learnings lineage: b7094504 (3 answers: plan mode, all five phases, session goal) and 6384882a (1 answer: build phase 002 next). The other 97 sessions belong to packets other sessions own. Which should I adopt?
+```
+
+Options:
+```text
+Adopt the 010 pair (Recommended)
+Adopt none
+Map all by packet
+```
+
+Answer:
+```text
+Adopt the 010 pair (Recommended)
+```
+
+### Q006
+<!-- source: claude:3f06532c-4784-4512-ad46-660a01c7cd5e:toolu_01EFxuDvmreyKTBDR5DR13YZ:1 -->
+
+Question:
+```text
+On a fresh packet, EVIDENCE_STATE_FINGERPRINT prints one `expected_digest=` line per pinned row that has no digest (60 lines for 002), and validate.sh shows every one. How should that be trimmed?
+```
+
+Options:
+```text
+Summary line + --digests (Recommended)
+Cap at 10 lines
+Only on --json
+```
+
+Answer:
+```text
+Summary line + --digests (Recommended)
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->

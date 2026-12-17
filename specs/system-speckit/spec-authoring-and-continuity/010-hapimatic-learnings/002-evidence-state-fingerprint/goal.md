@@ -81,6 +81,7 @@ and findings belong here.
 | Rule, registry entry, templates, tests | Done | The rule shipped in `de94eedbd52`, and the marker fix in `27a882874a0`. The tests passed 18 of 18, and strict validate printed `RESULT: PASSED`. |
 | Review | Done | DeepSeek Flash through Mistral Vibe print mode, `export.json` `exit_code` 0, `outcome` finished. It reported 1 P1 and 3 P2; all four are fixed before the commit |
 | Build session save | Done | rule de94eedbd52 + fix 27a882874a0; 18/18 tests; strict PASSED; packet reads fresh over 60 rows |
+| Digest hint trim | Done | 491055c7d4d; 18/18 tests; fresh packet prints 1 summary line, --digests lists 60 |
 
 ### Deviations and findings
 
