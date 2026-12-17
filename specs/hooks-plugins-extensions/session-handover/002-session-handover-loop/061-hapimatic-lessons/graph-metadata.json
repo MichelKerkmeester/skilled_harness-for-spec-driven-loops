@@ -16,7 +16,8 @@
   },
   "derived": {
     "trigger_phrases": [
-      "hapimatic lessons phase parent spec"
+      "hapimatic lessons phase parent spec",
+      "061-hapimatic-lessons operator decisions"
     ],
     "key_topics": [
       "hapimatic",
@@ -24,18 +25,19 @@
       "phase",
       "parent",
       "spec",
+      "061-hapimatic-lessons",
+      "operator",
+      "decisions",
       "one",
       "hops",
-      "operator",
       "original",
-      "instruction",
-      "survives",
-      "only"
+      "instruction"
     ],
-    "importance_tier": "important",
+    "importance_tier": "normal",
     "status": "complete",
     "key_files": [
       "spec.md",
+      "decision-record.md",
       ".skilled/hooks/session-handover/bin/session-handover.cjs",
       ".skilled/hooks/session-handover/lib/relaunch-core.cjs",
       "003-rate-limit-signal-research/research.md",
@@ -46,6 +48,12 @@
         "name": "spec.md",
         "kind": "doc",
         "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
         "source": "derived"
       },
       {
@@ -95,21 +103,60 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Decision Record",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "Operator Decisions",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verbatim Operator Answers Each",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Stop",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "text",
+        "kind": "technology",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "a",
+        "kind": "key_phrase",
+        "path": "decision-record.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "After one or more hops, the operator's original instruction survives only as the agent's own paraphrase in the handoff note, and History Lookup can recover it for only 30 minutes after a claim",
     "created_at": "2026-12-17T06:16:25Z",
-    "last_save_at": "2026-12-17T12:07:39.844Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-17T12:50:08.214Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
-      "spec.md"
+      "spec.md",
+      "decision-record.md"
     ],
-    "source_fingerprint": "sha256:71d4a88072d71cbd6f7dee89c4855b38194e20c1a3534b6acbb6f109403b3bd4",
+    "source_fingerprint": "sha256:12c204756f1f85d4f52a7c7fbf74799a68cec5d392c24b05542a0472ecc7d85f",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "5c2556f4932b36101e2ea5e84f605e455eecd989745d6988b030022acb38522e"
+      "spec.md": "5c2556f4932b36101e2ea5e84f605e455eecd989745d6988b030022acb38522e",
+      "decision-record.md": "322f6e23aaddf14d0cc5fd716ef46d57efaf84b2e9659c7748a92bb3ff25d898"
     },
-    "last_active_at": null
+    "last_active_at": "2026-12-17T12:50:08.214Z",
+    "last_active_child_id": "hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/001-carry-operator-instruction"
   }
 }

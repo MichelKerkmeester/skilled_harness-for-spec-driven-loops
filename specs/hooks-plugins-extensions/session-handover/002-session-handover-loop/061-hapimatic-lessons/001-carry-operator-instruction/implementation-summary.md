@@ -8,16 +8,28 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/001-carry-operator-instruction"
-    last_updated_at: "2026-12-17T11:19:11Z"
-    last_updated_by: "implementer"
-    recent_action: "Wrote the carry, its tests and the packet evidence"
-    next_safe_action: "Review the carry on a real hop, or start the sibling arm-decision phase"
+    last_updated_at: "2026-12-17T12:50:08Z"
+    last_updated_by: "generate-context"
+    recent_action: "Built, verified, merged and pushed (48b783b0096, docs c07c334b4b4, merge 4fc71447ec2)"
+    next_safe_action: "None; phase complete"
+    packet_purpose: "Purpose: Every hop claim prints the operator's own hop-0 instruction verbatim, framed as history from the first session rather than a standing instruction, bounded by a character budget."
     blockers: []
-    key_files: []
+    key_files:
+      - ".skilled/hooks/session-handover/lib/relaunch-core.cjs"
+      - ".skilled/hooks/session-handover/bin/session-handover.cjs"
+      - ".skilled/hooks/session-handover/handoff-protocol.md"
+      - ".skilled/commands/speckit/handoff.md"
     session_dedup:
-      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      fingerprint: "sha256:d98e427f825f6b8c700537f5d0556ecac0f75abe981b3cdd56098044799ff7c1"
       session_id: "implement-001-carry-operator-instruction"
       parent_session_id: null
+    session_ref:
+      runtime: "claude"
+      sessionId: "804dc005-f014-40d1-9c3f-76948b4f591e"
+      workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
+      savedAt: "2026-12-17T12:50:08Z"
+      locatorKind: "transcript_path"
+      version: 1
     completion_pct: 100
     open_questions: []
     answered_questions: []
