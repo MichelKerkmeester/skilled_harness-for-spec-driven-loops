@@ -14,7 +14,8 @@
   },
   "derived": {
     "trigger_phrases": [
-      "opencode handover parity phase parent spec"
+      "opencode handover parity phase parent spec",
+      "060-opencode-handover-parity operator decisions"
     ],
     "key_topics": [
       "opencode",
@@ -23,17 +24,18 @@
       "phase",
       "parent",
       "spec",
+      "060-opencode-handover-parity",
+      "operator",
+      "decisions",
       "claude",
       "code",
-      "nudge",
-      "reaches",
-      "model",
-      "request"
+      "nudge"
     ],
-    "importance_tier": "important",
+    "importance_tier": "normal",
     "status": "complete",
     "key_files": [
       "spec.md",
+      "decision-record.md",
       ".opencode/plugins/lib/v2-bridge.js",
       ".opencode/plugins/session-handover.js",
       ".skilled/hooks/session-handover/lib/nudge.cjs",
@@ -50,6 +52,12 @@
         "name": "spec.md",
         "kind": "doc",
         "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
         "source": "derived"
       },
       {
@@ -135,22 +143,54 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Decision Record",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "Operator Decisions",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verbatim Operator Answers Each",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "text",
+        "kind": "technology",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "the",
+        "kind": "key_phrase",
+        "path": "decision-record.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "On Claude Code the handover nudge reaches the model in the request right after the step that crossed the context threshold",
     "created_at": "2026-12-16T09:59:42Z",
-    "last_save_at": "2026-12-16T15:12:34.879Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-17T12:55:20.265Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
-      "spec.md"
+      "spec.md",
+      "decision-record.md"
     ],
-    "source_fingerprint": "sha256:dd8e78646f579327e048157718c55eb89647326182381405bf6f51cae269f8c3",
+    "source_fingerprint": "sha256:093d25ab93c8ff5a90c39261cadcb8e9b3de539a0df032d80d13f72c9724fee0",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "215f6c9279023babfe390db0fb9cde1d6d0a367c836b5603ea92875e198674ad"
+      "spec.md": "215f6c9279023babfe390db0fb9cde1d6d0a367c836b5603ea92875e198674ad",
+      "decision-record.md": "fa2dc9337b1684ca4c8795841fd2c9e020d91e58347663778feab2735476e552"
     },
     "last_active_child_id": "hooks-plugins-extensions/session-handover/002-session-handover-loop/060-opencode-handover-parity/002-idle-continuation",
-    "last_active_at": "2026-12-16T11:23:47.432Z"
+    "last_active_at": "2026-12-17T12:54:06.902Z"
   }
 }
