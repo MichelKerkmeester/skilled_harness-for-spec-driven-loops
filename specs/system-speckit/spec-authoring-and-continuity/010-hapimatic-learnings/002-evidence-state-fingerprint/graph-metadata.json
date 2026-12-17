@@ -206,7 +206,7 @@
     ],
     "causal_summary": "A `[x]` task row asserts that a `Verify:` command printed something, and an `Acceptance` row asserts a `Met` status, but neither records the repo state it was observed at",
     "created_at": "2026-12-17T06:18:14Z",
-    "last_save_at": "2026-12-17T08:42:50.251Z",
+    "last_save_at": "2026-12-17T08:56:06.923Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -218,14 +218,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:93fe8173d58247fcadce90f729cfd3156d1af9b00ec89b6ed85035b1e8a42361",
+    "source_fingerprint": "sha256:7ec772d005c78d41f16cc08060a5e32ae07d05f28bd0624b657be622f70c2ea9",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "99b930938f23395d16af26bf2fceeb2b54f43e124db7b75c2914449fb5382d31",
       "plan.md": "e82360d2120d63b31bc4cd7a0f87c7264604165b9bf46d244f307456acd95850",
       "tasks.md": "ff884af36cf68158edc182dc55e4e2138fc6e4817eebba043fdafa6949391067",
-      "decision-record.md": "430be30c7660214eaf5452d599205adfab214d975061455e60e7260e9d6b3c54",
-      "implementation-summary.md": "7b21ffbf6dc1091cbe21d6ab8b07983b92e590c55e76e8795a9edd7f0c68c7ea"
+      "decision-record.md": "1da8f29d3cdd7a8abbc6737a93ddfc1d753c5105ded780ebe02be08567900ed2",
+      "implementation-summary.md": "9b13bef4496c60474c49f5aa8dd4e6d76089917975adfaf10bcf341a47638e17"
     },
     "last_active_at": null
   }

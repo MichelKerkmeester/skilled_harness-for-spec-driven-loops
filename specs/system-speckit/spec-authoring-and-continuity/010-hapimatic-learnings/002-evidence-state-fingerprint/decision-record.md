@@ -36,6 +36,8 @@ _memory:
 |----|---------|-----|------------|------------|
 | Q001 | Keep the rule's vitest in runtime/cli/tests/ only, with no mirror under runtime/tests/. | Not stated. | none | spec.md open questions, tasks.md |
 | Q002 | Stop the build and replan so plan.md records how the row digest works before any code is written. | Not stated. | None | REQ-007 |
+| Q003 | Re-mint the stale system-cli-orchestration route manifest in its own commit, then push phase 002. | Not stated. | None | commit ae4931885f7, goal.md section 4 |
+| Q004 | After the push, record these decisions, review the 99 orphan decision sessions, and trim the expected_digest detail noise. | Not stated. | None | decision-record.md, runtime/cli/validation/evidence-state-fingerprint.ts |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -77,6 +79,47 @@ Options: none
 Answer:
 ```text
 Back to /speckit:plan
+```
+
+### Q003
+<!-- source: claude:3f06532c-4784-4512-ad46-660a01c7cd5e:toolu_011U6eMNXhr5LsRKTcJZq6kx:0 -->
+
+Question:
+```text
+The pre-push route gate blocks the 002 push because system-cli-orchestration's compiled manifest is stale. None of the three 002 commits touch that hub. The staleness came from c7ceefd881a (another session's roster change, already on origin/main). How should the push proceed?
+```
+
+Options:
+```text
+Re-mint, then push (Recommended)
+Override once
+Hold the push
+```
+
+Answer:
+```text
+Re-mint, then push (Recommended)
+```
+
+### Q004
+<!-- source: claude:3f06532c-4784-4512-ad46-660a01c7cd5e:toolu_01UhQxk1vuzKj58kCFVJykZt:0 -->
+
+Question:
+```text
+Phase 002 is pushed (origin/main ae4931885f7). The stop hook reports that your two push answers from this session (push now, and re-mint then push) are not yet in 002's decision-record.md. Which follow-ups should I do next?
+```
+
+Options:
+```text
+Record the decisions (Recommended)
+Review 99 orphan sessions
+Trim the digest noise
+Nothing more
+```
+
+Answer:
+```text
+Record the decisions (Recommended), Review 99 orphan sessions, Trim the digest noise
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->
