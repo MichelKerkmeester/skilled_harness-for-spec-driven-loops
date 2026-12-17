@@ -207,7 +207,7 @@
     ],
     "causal_summary": "The bots guides hold zero doc-truth markers",
     "created_at": "2026-12-13T08:27:45Z",
-    "last_save_at": "2026-12-17T00:16:43.618Z",
+    "last_save_at": "2026-12-17T05:15:41.931Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -218,13 +218,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:4d5644234a04dcb02775e0a81e1511f16dd2ee469c5cd3fc40c0e37a45c6c202",
+    "source_fingerprint": "sha256:e8d7c2d2cd163bc888388e43368757a561225108bb23b9b670fc4d71e26e3a08",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "4fb96d722b4d881114e38722ad7f5f6e6a615a66a32e8110889e68c1e6532198",
       "plan.md": "f0ca74c913c3faedc5add03e4044c6204f3cf636c922eace41fa39ea71a1474c",
-      "tasks.md": "128762bbcb942fb1b08049e47a8bc9229df252a74caec620915a8fefe15afd3e",
-      "implementation-summary.md": "6e9ec0f3de6d1a13252d0caad423e363d26515581eca24dd9d5b76ae80ee77ab"
+      "tasks.md": "2227cd9b2414f0f4ee5f3f33702bf2bd4b5439a18ebc46277280dd730a5e1b9e",
+      "implementation-summary.md": "27655f71215017f97a62b294f941c87a672739fe6730df098247adb66670d5cc"
     },
     "last_active_at": null
   }

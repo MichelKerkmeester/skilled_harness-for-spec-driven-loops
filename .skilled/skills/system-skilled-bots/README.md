@@ -101,7 +101,7 @@ Releases live in `changelog/` with one file per release, named `v[version].md`.
 
 Run the parent-skill check on the hub and read the subject line before the verdict:
 
-<!-- verified-by: .skilled/commands/doctor/scripts/tests/parent-skill-check-invariants.test.cjs -->
+<!-- verified-by: .skilled/skills/system-skilled-bots/runtime/tests/doc-truth-markers.vitest.ts -->
 ```bash
 node .skilled/commands/doctor/scripts/parent-skill-check.cjs .skilled/skills/system-skilled-bots
 ```

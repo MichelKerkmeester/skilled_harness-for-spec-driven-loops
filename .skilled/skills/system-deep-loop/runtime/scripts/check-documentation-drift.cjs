@@ -742,13 +742,19 @@ function factsVerifiedByErrors(root) {
 
 /**
  * Runs the verified-by rule over named files, so another skill's guides are held to the same marker
- * rule rather than to a copy of it. Marker paths resolve against the repository root.
+ * rule rather than to a copy of it. Marker paths resolve against the repository root, and a named
+ * path that is missing or a directory fails as an error rather than escaping as a read fault.
  */
 function verifiedByErrors(paths, root = REPO_ROOT) {
   const errors = [];
   for (const filePath of paths) {
     const absolute = path.resolve(root, filePath);
-    errors.push(...verifiedByFileErrors(root, absolute, path.relative(root, absolute)));
+    const relativeFile = path.relative(root, absolute) || filePath;
+    if (!isExistingFile(absolute)) {
+      errors.push(`facts: ${relativeFile}: not a file`);
+      continue;
+    }
+    errors.push(...verifiedByFileErrors(root, absolute, relativeFile));
   }
   return errors;
 }

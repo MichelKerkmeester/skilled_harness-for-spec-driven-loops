@@ -222,7 +222,7 @@ tests/
 
 | File | Responsibility |
 |---|---|
-| `doc-truth-markers.vitest.ts` | The `verified-by` markers on the three guides: counted through the deep-loop marker parser, then handed to the deep-loop marker rule, with a missing target and a target that never names the fence script failing by file and line. The benchmark recording section, its marked fence and one recorder run with `--grader operator --evidence-class fake-executor` into a temp reports folder, which has to write both rows into `source.md` and add a six-cell index row. The playbook completion line and this index naming the same labels. |
+| `doc-truth-markers.vitest.ts` | The `verified-by` markers on the three guides: counted through the deep-loop marker parser, then handed to the deep-loop marker rule, with a missing target, a target that never names the fence script and a named guide path that is not a file failing by file and line, plus the parent-skill check run over this hub. The benchmark recording section, its marked fence whose flag set is run through the recorder, and one recorder run with `--grader operator --evidence-class fake-executor` into a temp reports folder with a synthetic index, which has to write both rows into `source.md` and add a six-cell index row. The playbook completion line and this index naming the same labels. |
 
 ---
 

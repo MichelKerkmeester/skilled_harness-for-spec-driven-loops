@@ -14,7 +14,7 @@
 // the guide prints is one that has actually written a run.
 
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 
@@ -26,7 +26,7 @@ const SKILL = resolve(import.meta.dirname, '..', '..');
 const REPO = resolve(SKILL, '..', '..', '..');
 const CHECKER = join(REPO, '.skilled', 'skills', 'system-deep-loop', 'runtime', 'scripts', 'check-documentation-drift.cjs');
 const RECORDER = join(REPO, '.skilled', 'skills', 'sk-doc', 'sk-create-manual-testing-playbook', 'scripts', 'record-playbook-run.cjs');
-const REPORTS_INDEX = join(SKILL, 'benchmark', 'reports', 'README.md');
+const PARENT_SKILL_CHECK = join(REPO, '.skilled', 'commands', 'doctor', 'scripts', 'parent-skill-check.cjs');
 const BENCHMARK_README = join(SKILL, 'benchmark', 'README.md');
 const PLAYBOOK = join(SKILL, 'manual-testing-playbook', 'manual-testing-playbook.md');
 const TESTS_README = join(SKILL, 'runtime', 'tests', 'README.md');
@@ -106,6 +106,59 @@ const GUIDES: { name: string; markers: number }[] = [
   { name: 'USER-GUIDE.md', markers: 6 },
 ];
 
+interface RecorderFixture {
+  playbookRoot: string;
+  reportsDir: string;
+  results: string;
+}
+
+/**
+ * A temp skill tree holding a playbook, two scenarios, a synthetic reports index and a
+ * two-row results CSV. The index is written here rather than copied from the repository
+ * so the case proves the recorder adds a row, not that the repository has one row.
+ */
+function recorderFixture(prefix: string): RecorderFixture {
+  const root = tempDir(prefix);
+  const skillRoot = join(root, 'system-skilled-bots');
+  const playbookRoot = join(skillRoot, 'manual-testing-playbook');
+  const reportsDir = join(skillRoot, 'benchmark', 'reports');
+  const scenarios = join(playbookRoot, 'scenarios');
+  mkdirSync(scenarios, { recursive: true });
+  mkdirSync(reportsDir, { recursive: true });
+  writeFileSync(join(playbookRoot, 'manual-testing-playbook.md'), '# Fixture Playbook\n');
+  for (const id of ['BOT-901', 'BOT-902']) {
+    writeFileSync(join(scenarios, `${id}-fixture.md`), [
+      '---',
+      `id: ${id}`,
+      'title: "Fixture scenario"',
+      '---',
+      '',
+      `# ${id}: Fixture scenario`,
+      '',
+    ].join('\n'));
+  }
+  writeFileSync(join(reportsDir, 'README.md'), [
+    '---',
+    'title: "Fixture Benchmark Reports"',
+    '---',
+    '',
+    '# Fixture Benchmark Reports',
+    '',
+    '| Executed | Folder | Runtime | Result | Verdict | Source |',
+    '|---|---|---|---|---|---|',
+    '| 2026-01-01 | [`2026-01-01--fixture--seed/`](./2026-01-01--fixture--seed/README.md) | fixture runtime | 1 PASS | **PASS** | `source.md` in the run folder |',
+    '',
+  ].join('\n'));
+  const results = join(root, 'results.csv');
+  writeFileSync(results, [
+    'scenario_id,verdict,reason,evidence',
+    'BOT-901,PASS,,proof/bot-901',
+    'BOT-902,FAIL,no routing row,proof/bot-902',
+    '',
+  ].join('\n'));
+  return { playbookRoot, reportsDir, results };
+}
+
 afterEach(cleanupTemp);
 
 describe('bots guide doc truth', () => {
@@ -117,6 +170,21 @@ describe('bots guide doc truth', () => {
   it('passes the deep-loop rule over the three guides', () => {
     const errors = markerRule()(GUIDES.map((guide) => join(SKILL, guide.name)));
     expect(errors).toEqual([]);
+  });
+
+  it('passes the parent-skill check on the bots hub', () => {
+    const run = spawnSync(process.execPath, [
+      PARENT_SKILL_CHECK,
+      '.skilled/skills/system-skilled-bots',
+    ], {
+      cwd: REPO,
+      encoding: 'utf8',
+      env: isolatedEnv(),
+      timeout: 60_000,
+    });
+    expect(run.stderr).toBe('');
+    expect(run.status).toBe(0);
+    expect(run.stdout).toContain('OK: parent-skill-check');
   });
 
   it('reports a broken marker whose target file is missing', () => {
@@ -136,6 +204,20 @@ describe('bots guide doc truth', () => {
     expect(errors[0]).toContain('USER-GUIDE.md:1:');
     expect(errors[0]).toContain(FENCE_SCRIPT);
   });
+
+  it('reports a named guide path that is not a file', () => {
+    const missing = '.skilled/skills/system-skilled-bots/runtime/tests/absent-guide.md';
+    const missingErrors = markerRule()([missing]);
+    expect(missingErrors).toHaveLength(1);
+    expect(missingErrors[0]).toContain(missing);
+    expect(missingErrors[0]).toContain('not a file');
+
+    const directory = '.skilled/skills/system-skilled-bots/runtime/tests';
+    const directoryErrors = markerRule()([directory]);
+    expect(directoryErrors).toHaveLength(1);
+    expect(directoryErrors[0]).toContain(directory);
+    expect(directoryErrors[0]).toContain('not a file');
+  });
 });
 
 describe('bots benchmark recording', () => {
@@ -147,41 +229,44 @@ describe('bots benchmark recording', () => {
     const { bodyStart, bodyEnd } = marked[0].fence as MarkerFence;
     const fence = text.split(/\r?\n/u).slice(bodyStart - 1, bodyEnd).join('\n');
     expect(fence).toContain('record-playbook-run.cjs');
-    expect(fence).toContain('--grader');
-    expect(fence).toContain('--evidence-class');
+    expect(fence).toMatch(/(^|\s)--grader(\s|$)/m);
+    expect(fence).toMatch(/(^|\s)--evidence-class(\s|$)/m);
     expect(text).toContain('fake-executor');
     expect(text).toContain('live-provider');
     expect(text).toContain('two run folders');
+
+    // Every flag the fence prints is handed to the recorder, so a misspelt or dropped
+    // option fails here instead of reaching a reader who copies the command.
+    const fenceFlags = [...new Set(
+      [...fence.matchAll(/(?:^|\s)(--[a-z][a-z-]*)(?=\s|$)/gm)].map((match) => match[1]),
+    )];
+    const fixture = recorderFixture('bots-fence-');
+    const values: Record<string, string> = {
+      '--playbook': fixture.playbookRoot,
+      '--results': fixture.results,
+      '--label': 'system-skilled-bots--fence',
+      '--date': '2026-12-13',
+      '--executor': 'stub-executor',
+      '--grader': 'operator',
+      '--evidence-class': 'fake-executor',
+      '--base': 'deadbeef',
+      '--reports': fixture.reportsDir,
+    };
+    const argv = [RECORDER];
+    for (const flag of fenceFlags) argv.push(flag, values[flag] ?? `unsupported-${flag.slice(2)}`);
+    if (!fenceFlags.includes('--reports')) argv.push('--reports', fixture.reportsDir);
+    const run = spawnSync(process.execPath, argv, {
+      encoding: 'utf8',
+      env: isolatedEnv(),
+      timeout: 60_000,
+    });
+    expect(run.stderr).toBe('');
+    expect(run.status).toBe(0);
   });
 
   it('records the recorder labels in source.md and the index row', () => {
-    const root = tempDir('bots-benchmark-');
-    const skillRoot = join(root, 'system-skilled-bots');
-    const playbookRoot = join(skillRoot, 'manual-testing-playbook');
-    const reportsDir = join(skillRoot, 'benchmark', 'reports');
-    const scenarios = join(playbookRoot, 'scenarios');
-    mkdirSync(scenarios, { recursive: true });
-    mkdirSync(reportsDir, { recursive: true });
-    writeFileSync(join(playbookRoot, 'manual-testing-playbook.md'), '# Fixture Playbook\n');
-    for (const id of ['BOT-901', 'BOT-902']) {
-      writeFileSync(join(scenarios, `${id}-fixture.md`), [
-        '---',
-        `id: ${id}`,
-        'title: "Fixture scenario"',
-        '---',
-        '',
-        `# ${id}: Fixture scenario`,
-        '',
-      ].join('\n'));
-    }
-    copyFileSync(REPORTS_INDEX, join(reportsDir, 'README.md'));
-    const results = join(root, 'results.csv');
-    writeFileSync(results, [
-      'scenario_id,verdict,reason,evidence',
-      'BOT-901,PASS,,proof/bot-901',
-      'BOT-902,FAIL,no routing row,proof/bot-902',
-      '',
-    ].join('\n'));
+    const fixture = recorderFixture('bots-benchmark-');
+    const { playbookRoot, reportsDir, results } = fixture;
     const run = spawnSync(process.execPath, [
       RECORDER,
       '--playbook', playbookRoot,
