@@ -36,7 +36,7 @@
       "acceptance"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -44,7 +44,20 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
-      ".skilled/bin/bots.cjs"
+      ".skilled/skills/system-skilled-bots/runtime/lib/fixture-candidate.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/label.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts",
+      ".skilled/bin/bots.cjs",
+      ".skilled/skills/system-skilled-bots/runtime/tests/fixture-candidate.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/fixtures/golden/cli-plain-output.txt",
+      ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+      ".skilled/skills/system-skilled-bots/runtime/tests/recipe-gate.vitest.ts",
+      ".skilled/skills/system-deep-loop/deep-loop/scripts/trial-stats.cjs",
+      ".skilled/skills/system-deep-loop/shared/behavior-benchmark/compare-variants.cjs",
+      ".skilled/skills/system-skilled-bots/runtime/lib/acceptance.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/acceptance.vitest.ts",
+      "scratch/.gitkeep"
     ],
     "entities": [
       {
@@ -84,9 +97,87 @@
         "source": "derived"
       },
       {
+        "name": "fixture-candidate.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/fixture-candidate.ts",
+        "source": "derived"
+      },
+      {
+        "name": "needs-you.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts",
+        "source": "derived"
+      },
+      {
+        "name": "label.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/label.ts",
+        "source": "derived"
+      },
+      {
+        "name": "answer.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts",
+        "source": "derived"
+      },
+      {
         "name": "bots.cjs",
         "kind": "file",
         "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "fixture-candidate.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/fixture-candidate.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "cli-plain-output.txt",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/fixtures/golden/cli-plain-output.txt",
+        "source": "derived"
+      },
+      {
+        "name": "USER-GUIDE.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+        "source": "derived"
+      },
+      {
+        "name": "recipe-gate.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/recipe-gate.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "trial-stats.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/deep-loop/scripts/trial-stats.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "compare-variants.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/shared/behavior-benchmark/compare-variants.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/acceptance.ts",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/acceptance.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": ".gitkeep",
+        "kind": "file",
+        "path": "scratch/.gitkeep",
         "source": "derived"
       },
       {
@@ -112,89 +203,11 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Problem Statement Bots",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview One",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Pattern Propose",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Data Flow Run",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Checklist",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "Bots keeps a record of every finished run but has no path that turns one into a regression fixture",
     "created_at": "2026-12-13T08:27:47Z",
-    "last_save_at": "2026-12-13T08:48:44.415Z",
+    "last_save_at": "2026-12-17T00:11:40.855Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -205,13 +218,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:4a0b7dadc9e1522d17dbc555aa144c9005ba175cf04f4afdba850f5c0348c6f3",
+    "source_fingerprint": "sha256:20be35e5e61c4dc08a3d567b0bb0816404d7aaaef6b2dd21805d9cda3b8646ed",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "d9761e1f38e15a7185a874ccab81f7a6f7fb9532ecd040305ceed4ba1246384a",
+      "spec.md": "34a6870b28a7ea8968608b5920259344f2009d2dc16e254840b8438f31087e56",
       "plan.md": "7ec49914cff5be3942bcdb474411e34e171eaf592c0eba07a59a778585a1e9db",
-      "tasks.md": "56f73f9c17c23e07c9869df76933280387a807015ad7342fef8f1ca1c3973a2d",
-      "implementation-summary.md": "524b8e17b132ed1b7be017e2554fe0dac41d7c3c553ab5c366d0b9b6eec7cdd4"
+      "tasks.md": "ef15d2f6a8f3d868fb4a6fdb469aad7969186437e769c23ebc945e05f0cc389b",
+      "implementation-summary.md": "e7c96401d7746587facdd02f1ab209934d2fd1ede148e966ac14fa1292c23656"
     },
     "last_active_at": null
   }

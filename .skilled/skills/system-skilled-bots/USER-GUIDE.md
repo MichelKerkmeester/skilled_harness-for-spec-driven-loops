@@ -3146,3 +3146,37 @@ broken	definition	definition-unreadable	missing-frontmatter; run /doctor:bots (s
 The gap kinds are `secret` (missing from the vault index or keychain-unreadable), `approval` (the definition has no approval or drifted, or the approval check cannot read `bots/config.json` as `approval-check-unreadable` with fix `make bots/config.json readable, then run bots enable <id>`; a manual bot needs approval too because a queued request can target it), `executor-login` (the recorded `bots setup` proof does not name the bot's executor), `channel` (a delivery target has no channel setup, an SMS number is unlinked, an empty address has no conversation, an unreadable links file is invalid, or an ntfy reply path is not ready; the reply path checks only whether its secret names are in the vault index and never reads a value), `schedule` (an enabled cron bot has no install, needs a reinstall, holds its job or its install check cannot read), `host` (a host check item is unsettled, which makes every bot unready) and `definition` (BOT.md does not parse, its id disagrees with its folder, or the `bots/` folder or its folder cannot be read, so the report names `/doctor:bots` and stops there for that bot).
 
 Known limitation: the reply path decides only from the vault index names, so a stored topic or answer key that is missing, unreadable or wrong is not caught by the report. It looks for rows named `<secret>-reply` and `<secret>-answer-key` and never resolves their values, so it cannot detect a stored reply topic that is missing, unreadable, wrong or different from the linked chat id, a keychain-backed row on a host without the keychain program, or an answer key that is missing, unreadable, wrong or shorter than the minimum. Such a bot can report ready here while a real reply refuses.
+
+---
+
+## 14. REGRESSION FIXTURES
+
+A fixture keeps one finished run as a regression check for its bot, and the check shows whether a change made a pass that held at the last baseline fail. Fixtures live under the state root, never in your checkout, so confirming a fixture writes nothing to the repository.
+
+### 14.1 Propose and review a fixture
+
+```bash
+bots fixture propose <run-id>
+bots answer <item-id> confirm
+```
+
+`bots fixture propose <run-id>` reads one finished run record and refuses a refused run (`fixture-source-refused`), a run still awaiting a decision (`fixture-source-parked`), an unknown run (`run-record-missing`) or an unsafe run id (`run-id-invalid`). It writes `candidate.json` under the identity's `fixtures/<bot-id>/candidates/<run-id>/` folder with the bot id, source run id, definition digest, the request prompt an acceptance run would carry (or null) and `state: "candidate"`, and raises one needs-you item of kind `fixture-candidate` in the `fixture-candidates` review queue. A prompt holding a hidden character is refused `fixture-hidden-character`, a prompt holding a known secret literal is refused `fixture-secret` naming only the secret's name, a run that already carries a review item is refused `review-already-exists`, and a bot that already holds 50 candidate or promoted fixtures is refused `fixture-limit`.
+
+Answer the item with `bots answer <item-id> confirm` to promote the candidate or `bots answer <item-id> reject` to retire it. Both record `reviewedBy` and `reviewedAt` on the candidate, and a rejected candidate is never run by the check.
+
+### 14.2 Run the stub-only check
+
+```bash
+bots fixture check <bot-id>
+bots fixture check <bot-id> --repeats 5 --json
+```
+
+`bots fixture check <bot-id>` runs every promoted fixture of one bot `--repeats` times (default 3, a whole number from 1 to 10; anything else exits 2) through the on-request acceptance run used by `bots run <id> --acceptance`, with the codex stub executor. It is stub-only: a stub run shows the plumbing still works and checks no prompt behaviour, and no live model run is ever started, so a pass is no promise about how the bot would answer a model. The check writes its results under the bot's fixture folder, prints one line per fixture and a verdict line, and exits 0 on `no-lost-pass` or `baseline-recorded` and 1 on `lost-pass`. A bot with no promoted fixture prints `no fixtures` and exits 0 with no baseline written; a removed bot is refused `bot-missing` and leaves the baseline in place.
+
+Each sample is paired with the baseline sample of the same fixture and index. `b` counts pairs that failed at the baseline and pass now, `c` counts pairs that passed at the baseline and fail now, and a baseline pass with no current sample, including a sample whose run was refused, counts as a lost pass. The verdict is one of:
+
+- `baseline-recorded`: no baseline existed yet, so this run records the first baseline and exits 0.
+- `no-lost-pass`: every pair that passed at the baseline still passes (`c` is 0), so this run becomes the new baseline and exits 0. A newly promoted fixture with no baseline sample is listed `new`, adds nothing to `b` or `c`, and joins the baseline here.
+- `lost-pass`: at least one pair that passed at the baseline fails now (`c` is above the cap of 0). The check exits 1 and leaves the previous baseline in place, so the lost pass is reported again until it is fixed.
+
+The report prints the Wilson interval of `b / (b + c)` from the shared deep-loop `trial-stats.cjs` function, and the bot's current definition digest beside each fixture's source digest, so a changed `BOT.md` is visible without hiding the run history. Neither a report nor a result file carries a fixture's prompt text or a secret value.
