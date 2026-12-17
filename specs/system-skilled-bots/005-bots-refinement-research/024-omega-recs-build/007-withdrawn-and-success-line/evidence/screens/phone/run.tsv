@@ -1,0 +1,2 @@
+05	phone-approval	-	-	wait Message archive ; key Escape ; wait Enter to type ; key M-n ; wait hello asks ; pause 1	46x36	settled	emulated/05-phone-approval.png	-
+12	wide-approval	-	-	wait Message archive ; key Escape ; wait Enter to type ; key M-n ; wait hello asks ; pause 1	92x12	settled	emulated/12-wide-approval.png	-

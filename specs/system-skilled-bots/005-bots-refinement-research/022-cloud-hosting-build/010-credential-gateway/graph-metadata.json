@@ -18,7 +18,9 @@
       "credential gateway plan",
       "credential gateway tasks",
       "credential gateway acceptance criteria",
-      "credential gateway goal"
+      "credential gateway goal",
+      "credential gateway summary",
+      "gateway cost-capped maxCostUsd"
     ],
     "key_topics": [
       "credential",
@@ -35,14 +37,28 @@
       "criteria"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
-      ".skilled/bin/bots.cjs"
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/runtime/lib/gateway.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/run-cost.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/label.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/plist-render.ts",
+      ".skilled/bin/bots.cjs",
+      ".skilled/skills/system-skilled-bots/scripts/bot-check.cjs",
+      ".skilled/skills/system-skilled-bots/runtime/tests/gateway.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/fixtures/systemd/gateway.plist"
     ],
     "entities": [
       {
@@ -76,9 +92,93 @@
         "source": "derived"
       },
       {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "gateway.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/gateway.ts",
+        "source": "derived"
+      },
+      {
+        "name": "dispatch.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts",
+        "source": "derived"
+      },
+      {
+        "name": "definition.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts",
+        "source": "derived"
+      },
+      {
+        "name": "request-drain.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts",
+        "source": "derived"
+      },
+      {
+        "name": "run-cost.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/run-cost.ts",
+        "source": "derived"
+      },
+      {
+        "name": "run-record.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts",
+        "source": "derived"
+      },
+      {
+        "name": "runner.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
+        "source": "derived"
+      },
+      {
+        "name": "installer.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts",
+        "source": "derived"
+      },
+      {
+        "name": "label.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/label.ts",
+        "source": "derived"
+      },
+      {
+        "name": "plist-render.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/plist-render.ts",
+        "source": "derived"
+      },
+      {
         "name": "bots.cjs",
         "kind": "file",
         "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "bot-check.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/scripts/bot-check.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "gateway.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/gateway.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "gateway.plist",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/fixtures/systemd/gateway.plist",
         "source": "derived"
       },
       {
@@ -104,95 +204,11 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Handoff Criteria",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Phase Context This",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview The",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Data Flow Dispatch",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Current Role",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Remote Control",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Checklist",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "When an executor runs on an API key, that key sits in the child's environment, where any tool the agent runs can read and send it",
     "created_at": "2026-12-12T19:16:33Z",
-    "last_save_at": "2026-12-12T19:37:48.939Z",
+    "last_save_at": "2026-12-13T13:25:26.671Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -200,14 +216,16 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "goal.md"
+      "goal.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:dad815e7c0769f99c335b5858e5e3a3e0fcafc885ca330cb35f5524bb8ea351b",
+    "source_fingerprint": "sha256:d7444add039212f568d21fbe3521dddb4dcb1bcc0bd30e957d1af614319cda1d",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "cf45c0c6cbaefa30cfe14050bd58ae9a4872a232541f8dfa628de8019f497ef2",
-      "plan.md": "d8423f885c70e51fcac51e42b28bc35193518674a24db8c0b9372d101333d53c",
-      "tasks.md": "d94971582b2392f5d0cc487826fb93c40973fc652c9978b9e020723c4e629002"
+      "spec.md": "fc2b12cd0bec6c72d6c59e496fc859583b417b6df12c323230ac1be1c8325b40",
+      "plan.md": "a72207c562d32d2fcb23741d7e084283974392e2b819049001f13c1ad96b816f",
+      "tasks.md": "26a3018c407e2ca2521f2b270c68db434e0731ac18089b917f8dd4c7976954dc",
+      "implementation-summary.md": "553bb4b4727ad9df5d5d5a7db47e5dfba9a6747955e87a9f07a89f22986ef1c9"
     },
     "last_active_at": null
   }

@@ -36,7 +36,7 @@ import { newRunId } from '../lib/runner.js';
 import { setSecret } from '../lib/secrets.js';
 import { decryptPushPayload, deriveKeys, encryptPushPayload, fromBase64Url, toBase64Url, vapidAuthorization, vapidPublicKey } from '../lib/webpush-crypto.js';
 import { CONFORMANCE_WEBPUSH_DEVICE, seedWebPushDevice } from './channel-support.js';
-import { botWorld, IDENTITY } from './runner-support.js';
+import { approveBots, botWorld, IDENTITY } from './runner-support.js';
 import { cleanupTemp } from './support.js';
 
 import type { IncomingHttpHeaders } from 'node:http';
@@ -103,6 +103,7 @@ async function pushService(): Promise<{ origin: string; taken: Taken[]; statuses
 /** A world whose roster names ada and whose vault holds the three web push values. */
 function world(): BotWorld {
   const made = botWorld();
+  approveBots(made);
   expect(rosterAdd(made.stateRoot, IDENTITY, 'ada', 'owner').ok).toBe(true);
   for (const [name, value] of [['webpush', TOKEN_KEY], ['webpush-vapid', VECTORS.applicationServerPrivateKey], ['webpush-origin', 'https://bots.example.com']]) {
     const stored = setSecret({ stateRoot: made.stateRoot, identity: IDENTITY, name, value, store: 'file', setBy: null });

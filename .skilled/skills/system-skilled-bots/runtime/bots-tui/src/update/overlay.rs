@@ -88,11 +88,12 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
                 return Vec::new();
             };
             let id = overlay.item_id.clone();
-            // An item whose expiry has passed takes no answer, even while a list read that
-            // predates the expiry still shows it open, so nothing on it arms or sends.
+            // An item whose expiry has passed or that is withdrawn takes no answer, even while a
+            // list read that predates it still shows it open, so nothing on it arms or sends.
             let expired = crate::model::parse_utc(&overlay.item.expires_at)
                 .is_some_and(|until| until <= state.now);
             let answerable = matches!(overlay.phase, Phase::Idle | Phase::Refused(_))
+                && overlay.item.state == ItemState::Open
                 && !state.pending_answers.contains(&id)
                 && !expired;
             // While the confirm line is open the list keys rest, so only Enter and Esc act.
@@ -162,6 +163,8 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
                             Some((index, _)) => {
                                 state.overlay_view.cursor = Some(index);
                                 state.overlay_view.armed = Some(id.clone());
+                                state.overlay_view.follows_cursor = true;
+                                follow = true;
                             }
                             None => {}
                         }
@@ -199,7 +202,10 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
                         _ => {}
                     }
                 }
-                Action::Disarm => state.overlay_view.armed = None,
+                Action::Disarm => {
+                    state.overlay_view.armed = None;
+                    follow = state.overlay_view.follows_cursor;
+                }
                 // The typed words stay in the buffer, so picking the typed row again resumes them.
                 Action::StopTyping if on_card && overlay.phase == Phase::Typing => {
                     overlay.phase = Phase::Idle;
@@ -474,11 +480,14 @@ pub(super) fn reveal_card(state: &mut State) {
 /// window would otherwise leave the cursor on a reply the operator cannot see, which an `Enter`
 /// would then arm or try to send.
 pub(super) fn reveal_cursor(state: &mut State) {
-    if card_shows(state, state.overlay_view.cursor, false) {
+    let desired = crate::layout::chat::cursor_scroll(state);
+    if card_shows(state, state.overlay_view.cursor, false)
+        && desired.is_none_or(|scroll| scroll == state.chat_view.scroll_from_bottom)
+    {
         return;
     }
     state.overlay_view.follows_cursor = true;
-    if let Some(scroll) = crate::layout::chat::cursor_scroll(state) {
+    if let Some(scroll) = desired {
         let most = crate::layout::chat::chat_max_scroll(state);
         state.chat_view.scroll_from_bottom = scroll.min(most);
     }
@@ -653,6 +662,17 @@ pub fn reconcile_overlay(state: &mut State) {
         if !listed {
             // The item is kept as it stood, because the gone panel draws it, and nothing stays
             // armed on an item that can no longer take the answer.
+            if let Some(row) = state
+                .inbox
+                .rows
+                .iter()
+                .find(|item| item.id == overlay.item_id && item.state == ItemState::Withdrawn)
+            {
+                overlay.item.state = ItemState::Withdrawn;
+                overlay.item.withdrawn_cause = row.withdrawn_cause.clone();
+            } else if overlay.item.state == ItemState::Withdrawn {
+                overlay.item.state = ItemState::Open;
+            }
             overlay.phase = Phase::Gone;
             state.overlay_view.confirm = false;
             state.overlay_view.armed = None;
@@ -696,9 +716,27 @@ pub fn overlay_on_answered(
             state.overlay_view.armed = None;
             let gone_class = matches!(
                 error.refusal.as_deref(),
-                Some("item-unknown") | Some("item-expired") | Some("item-answered-differently")
+                Some("item-unknown")
+                    | Some("item-expired")
+                    | Some("item-withdrawn")
+                    | Some("item-answered-differently")
             );
             if gone_class {
+                if error.refusal.as_deref() == Some("item-withdrawn") {
+                    overlay.item.state = ItemState::Withdrawn;
+                    if overlay.item.withdrawn_cause.is_none() {
+                        let cause = error
+                            .line
+                            .split_once("item-withdrawn")
+                            .map(|(_, rest)| rest.trim_start_matches(':').trim())
+                            .and_then(|rest| rest.split_whitespace().next())
+                            .filter(|word| {
+                                matches!(*word, "bot-removed" | "bot-disabled" | "approval-changed")
+                            })
+                            .map(str::to_string);
+                        overlay.item.withdrawn_cause = cause;
+                    }
+                }
                 overlay.phase = Phase::Gone;
             } else {
                 let listed = state

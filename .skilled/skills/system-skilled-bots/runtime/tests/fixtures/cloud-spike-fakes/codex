@@ -1,0 +1,118 @@
+#!/bin/sh
+# Fake `codex` for the cloud delegate tests. It answers only the current
+# `codex exec --cloud [--env=<id>] -- <task>` surface: the retired `cloud`
+# subcommand is refused. It prints the cloud task URL and a `[STATE]` line.
+#
+# Like the real parser, exec reads an argument that starts with `-` as a flag
+# unless it follows `--` or is bound to its flag (`--env=<id>`).
+# FAKE_PROBE_FILE=<path> records the task, env id, argv and whether the trigger
+# token reached it as JSON.
+# FAKE_CODEX_USAGE=1 exits 2 with no task; FAKE_CODEX_BAD_URL=1 prints a URL
+# that does not parse; FAKE_CODEX_EXIT=<code> prints the URL then exits that
+# code; FAKE_CODEX_STUCK=1 prints a pending status then sleeps; FAKE_CODEX_FINAL
+# names the final label (READY by default, ERROR or APPLIED or any other value).
+# FAKE_CODEX_BACKGROUND=1 leaves a helper holding stdout open after the fake
+# exits, so only a process-group kill closes the pipe.
+# FAKE_CHILD_PID_FILE=<path> records the fake's own pid.
+# FAKE_CODEX_FINAL=PENDING prints a pending status and exits 0 without a
+# reply, so the delegate polls to its bound. FAKE_CODEX_NO_REPLY=1 suppresses
+# the Stop-hook stand-in file a start writes into BOTS_SPIKE_REPLY_DIR.
+set -eu
+
+if [ -n "${FAKE_CHILD_PID_FILE:-}" ]; then
+  printf '%s\n' "$$" > "$FAKE_CHILD_PID_FILE"
+fi
+if [ -n "${FAKE_CODEX_BACKGROUND:-}" ]; then
+  # The helper inherits stdout and outlives this script unless its group is killed.
+  sleep 30 &
+fi
+
+task_id="task_e_fakecloudspike0001"
+
+[ "${1:-}" = "exec" ] || { echo "error: this fake answers only 'codex exec --cloud'" >&2; exit 2; }
+shift
+
+cloud=""
+env_id=""
+query=""
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --cloud)
+      cloud="1"
+      shift
+      ;;
+    --env=*)
+      env_id="${1#--env=}"
+      shift
+      ;;
+    --env)
+      [ "$#" -ge 2 ] || { echo "error: a value is required for '--env <ENV_ID>' but none was supplied" >&2; exit 2; }
+      case "$2" in
+        -*) echo "error: a value is required for '--env <ENV_ID>' but none was supplied" >&2; exit 2 ;;
+      esac
+      env_id="$2"
+      shift 2
+      ;;
+    --)
+      shift
+      query="$*"
+      break
+      ;;
+    -*)
+      echo "error: unexpected argument '$1' found" >&2
+      exit 2
+      ;;
+    *)
+      query="$1"
+      shift
+      ;;
+  esac
+done
+[ -n "$cloud" ] || { echo "error: unexpected argument '$query' found" >&2; exit 2; }
+[ -n "$query" ] || { echo "error: the following required arguments were not provided: <PROMPT>" >&2; exit 2; }
+if [ -n "${env_id:-}" ]; then
+  case "$env_id" in
+    *[!A-Za-z0-9_-]*|"") echo "error: invalid value '$env_id' for '--env <ENV_ID>'" >&2; exit 2 ;;
+  esac
+fi
+
+if [ -n "${FAKE_PROBE_FILE:-}" ]; then
+  if command -v node >/dev/null 2>&1; then
+    node -e 'const fs=require("node:fs"); fs.writeFileSync(process.env.FAKE_PROBE_FILE, JSON.stringify({ task: process.argv[1], env: process.argv[2] || null, argv: process.argv.slice(1), token: process.env.BOTS_SPIKE_ROUTINE_TOKEN ? "present" : "" }));' -- "$query" "$env_id" "$@"
+  else
+    printf 'task=%s\nenv=%s\ntoken=%s\n' "$query" "$env_id" "${BOTS_SPIKE_ROUTINE_TOKEN:+present}" > "$FAKE_PROBE_FILE"
+  fi
+fi
+if [ -n "${FAKE_CODEX_USAGE:-}" ]; then
+  echo "error: unexpected argument '--fake-usage' found" >&2
+  exit 2
+fi
+if [ -n "${FAKE_CODEX_BAD_URL:-}" ]; then
+  printf 'https://[fake-not-a-host/codex/tasks/%s\n' "$task_id"
+  exit 0
+fi
+printf 'https://chatgpt.com/codex/tasks/%s\n' "$task_id"
+if [ -n "${BOTS_SPIKE_REPLY_DIR:-}" ] && [ -z "${FAKE_CODEX_NO_REPLY:-}" ]; then
+  printf 'done\n' > "$BOTS_SPIKE_REPLY_DIR/$task_id.txt"
+fi
+if [ -n "${FAKE_CODEX_EXIT:-}" ]; then
+  exit "$FAKE_CODEX_EXIT"
+fi
+
+final="${FAKE_CODEX_FINAL:-READY}"
+if [ -n "${FAKE_CODEX_STUCK:-}" ]; then
+  final="PENDING"
+fi
+if [ "$final" = "PENDING" ]; then
+  printf '[PENDING] Fake task\nenv-fake  •  0s ago\nno diff\n'
+  if [ -n "${FAKE_CODEX_STUCK:-}" ]; then
+    exec sleep 30
+  fi
+  exit 0
+fi
+if [ "$final" = "ERROR" ]; then
+  printf '[ERROR] Fake task\nenv-fake  •  0s ago\nno diff\n'
+  exit 1
+fi
+printf '[%s] Fake task\nenv-fake  •  0s ago\n+5/-2  •  3 files\n' "$final"
+exit 0

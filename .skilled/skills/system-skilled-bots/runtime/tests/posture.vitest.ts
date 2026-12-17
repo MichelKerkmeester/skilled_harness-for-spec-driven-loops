@@ -8,7 +8,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { EXECUTOR_KINDS } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
-import { DEFAULT_BUDGET } from '../lib/definition.js';
+import { DEFAULT_BUDGET, parseDefinition } from '../lib/definition.js';
 import { validatePosture } from '../lib/posture.js';
 import { defaultRepoConfig } from '../lib/repo-config.js';
 
@@ -112,5 +112,100 @@ describe('posture matrix', () => {
       .toMatchObject({ ok: false, reason: 'executor-runtime-mismatch' });
     expect(validatePosture(withBody('Run /deep:research with --executor=cli-codex.'), defaultRepoConfig()).ok).toBe(true);
     expect(validatePosture(withBody('Compare runs where --executor=cli-claude-code was used.'), defaultRepoConfig()).ok).toBe(true);
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────
+// THE SEATBELT KEY
+// ───────────────────────────────────────────────────────────────────
+
+describe('seatbelt key', () => {
+  const REQUIRED = { ...defaultRepoConfig(), seatbelt: 'required' as const };
+  const OFF = { ...defaultRepoConfig(), seatbelt: 'off' as const };
+
+  it('seatbelt off: the key absent or off leaves every kind and sandbox class exactly as it was', () => {
+    for (const config of [defaultRepoConfig(), OFF]) {
+      for (const kind of EXECUTOR_KINDS) {
+        for (const sandbox of ['read-only', 'workspace-write', 'danger-full-access']) {
+          const before = validatePosture(definition(kind, sandbox), defaultRepoConfig(), { fullAccess: true });
+          const after = validatePosture(definition(kind, sandbox), config, { fullAccess: true }, 'darwin');
+          const label = `${kind} ${sandbox}`;
+          expect(after.ok, label).toBe(before.ok);
+          if (after.ok) expect(after.value.posture.confinement, label).toBeUndefined();
+        }
+      }
+    }
+  });
+
+  it('seatbelt required: each gate-only kind writes on darwin under confinement, and no other kind is confined', () => {
+    for (const kind of ['cli-claude-code', 'cli-opencode', 'cli-pi']) {
+      expect(validatePosture(definition(kind, 'workspace-write'), REQUIRED, { fullAccess: false }, 'darwin')).toMatchObject({
+        ok: true,
+        value: { posture: { sandbox: 'workspace-write', executorKind: kind, confinement: 'seatbelt' } },
+      });
+      // A read-only run already passes on its tool gate, so it gets no wrapper.
+      const readOnly = validatePosture(definition(kind, 'read-only'), REQUIRED, { fullAccess: false }, 'darwin');
+      expect(readOnly.ok && readOnly.value.posture.confinement, kind).toBeUndefined();
+    }
+
+    // A kind that applies its own OS sandbox is never wrapped, and Vibe has no write mode at all.
+    for (const kind of ['cli-codex']) {
+      const result = validatePosture(definition(kind, 'workspace-write'), REQUIRED, { fullAccess: false }, 'darwin');
+      expect(result.ok, kind).toBe(true);
+      expect(result.ok && result.value.posture.confinement, kind).toBeUndefined();
+    }
+    expect(validatePosture(definition('cli-mistral-vibe', 'workspace-write'), REQUIRED, { fullAccess: false }, 'darwin'))
+      .toMatchObject({ ok: false, reason: 'posture-unhonorable' });
+  });
+
+  it('seatbelt required: a gate-only write is refused seatbelt-unavailable off macOS, never run unconfined', () => {
+    const refused = validatePosture(definition('cli-claude-code', 'workspace-write'), REQUIRED, { fullAccess: false }, 'linux');
+    expect(refused).toMatchObject({ ok: false, reason: 'seatbelt-unavailable' });
+    if (!refused.ok) expect(refused.detail).toContain('cli-claude-code');
+
+    // Read-only still needs no wrapper, and a preventive kind still honors its own sandbox.
+    expect(validatePosture(definition('cli-claude-code', 'read-only'), REQUIRED, { fullAccess: false }, 'linux').ok).toBe(true);
+    expect(validatePosture(definition('cli-codex', 'workspace-write'), REQUIRED, { fullAccess: false }, 'linux').ok).toBe(true);
+
+    // A declaration of full access is still capped, and then confined like any other write.
+    expect(validatePosture(definition('cli-claude-code', 'danger-full-access'), REQUIRED, { fullAccess: false }, 'darwin')).toMatchObject({
+      ok: true,
+      value: { posture: { sandbox: 'workspace-write', confinement: 'seatbelt' } },
+    });
+  });
+});
+
+describe('delegated runtime kind', () => {
+  it('refuses a declared runtime kind that is not native or the delegate base kind', () => {
+    const refused = validatePosture({ ...definition('cli-codex', 'read-only'), delegate: 'claude-cloud' }, defaultRepoConfig());
+    expect(refused).toMatchObject({ ok: false, reason: 'delegate-runtime-mismatch' });
+    if (!refused.ok) expect(refused.detail).toContain('cli-claude-code');
+  });
+
+  it('uses the delegate base kind for a matching, native or missing runtime block', () => {
+    for (const kind of ['cli-claude-code', 'native']) {
+      expect(validatePosture({ ...definition(kind, 'read-only'), delegate: 'claude-cloud' }, defaultRepoConfig())).toMatchObject({
+        ok: true,
+        value: { posture: { executorKind: 'cli-claude-code' } },
+      });
+    }
+
+    const parsed = parseDefinition([
+      '---',
+      'id: b',
+      'trigger: {kind: manual}',
+      'delegate: claude-cloud',
+      'sandbox: read-only',
+      'isolation: shared',
+      '---',
+      'body',
+      '',
+    ].join('\n'));
+    if (!parsed.ok) throw new Error(parsed.reason);
+    expect(parsed.value.runtime).toEqual({ kind: 'cli-claude-code', delegate: 'claude-cloud' });
+    expect(validatePosture(parsed.value, defaultRepoConfig())).toMatchObject({
+      ok: true,
+      value: { posture: { executorKind: 'cli-claude-code', sandbox: 'read-only' }, executor: { kind: 'cli-claude-code' } },
+    });
   });
 });

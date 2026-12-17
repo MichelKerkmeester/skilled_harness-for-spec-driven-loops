@@ -1,7 +1,7 @@
 ---
 title: "BOT-080 -- A send to a disabled bot draws the refused run's turn and the send's exit line, and the next send after enable works"
 description: "This scenario proves that a chat send to a bot a disabled switch holds is refused by the run and not by the verb, so the line lands and the refusal comes back as the turn `✗ failed: disabled` with the send's exit line beside `Enter sends it again` on the notice row, and that after `pbots enable` and a refresh the next send lands `● stub done` while the file after exit holds four messages."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # BOT-080 -- A send to a disabled bot draws the refused run's turn and the send's exit line, and the next send after enable works
@@ -46,7 +46,7 @@ A disabled bot is the state an operator creates on purpose and then forgets, and
 
 > **Executor stand-in.** `pui` and `pbots` put the shipped test executor first on `PATH`, so `runtime: {kind: cli-codex}` resolves to a stub that never calls a model. The stub answers every send with the one line `stub done`. The refused first send never reaches it, because the disabled switch is read before any executor starts, so no audit note runs for that send.
 
-> **The size matters.** Open the screen at 80 columns by 24 rows. The tab strip, the status bar, the pane's caption row and one blank row take four rows, so the pane holds 20 text rows, terminal rows minus 4. The pane's caption stands on its first row. With 8 text rows or fewer the composer is one bare row with no rules, so a failure has no row of its own above the composer and its line moves to the status bar's right end. A terminal under 24 columns or 8 rows draws `Too small · Ctrl+D exit` alone. The longest row this scenario reads is the notice row, and at 80 columns it draws its sentence and its key label without a `…`.
+> **The size matters.** Open the screen at 80 columns by 24 rows. The header line, the rule under it, the open-bot tab row and the status bar take four rows, so the pane holds 20 text rows, terminal rows minus 4. The open-bot tab row stands on the page's first row. With 8 text rows or fewer the composer is one bare row with no rules, so a failure has no row of its own above the composer and its line moves to the status bar's right end. A terminal under 24 columns or 8 rows draws `Too small · Ctrl+D exit` alone. The longest row this scenario reads is the notice row, and at 80 columns it draws its sentence and its key label without a `…`.
 
 > **A send is fast.** The refusal reads a switch under the run's lease and the stub answers in well under a second, so the working line and the working word in the pane's title are drawn for a frame at most and a slow eye may never catch them. The turns, the pane's title and the notice row are the pass; the working line is read from the frame that catches it.
 

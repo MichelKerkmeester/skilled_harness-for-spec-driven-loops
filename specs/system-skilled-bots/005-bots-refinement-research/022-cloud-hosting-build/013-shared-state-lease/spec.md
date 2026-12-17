@@ -34,7 +34,7 @@ Leases are pid-local and state never syncs, so two hosts cannot share a bot. An 
 |-------|-------|
 | **Level** | 3 |
 | **Priority** | P2 |
-| **Status** | Draft |
+| **Status** | Implemented |
 | **Created** | 2026-12-12 |
 | **Branch** | `worktrees/679-bots-claude-code-dark-match` |
 | **Parent Spec** | ../spec.md |
@@ -174,7 +174,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 ## 7. NON-FUNCTIONAL REQUIREMENTS
 
 ### Performance
-- **NFR-P01**: Acquire and renew answer in under 50 ms on loopback, measured over 1,000 calls.
+- **NFR-P01**: Acquire and renew answer in under 50 ms on loopback at the 99th percentile, measured over 1,000 calls.
 
 ### Security
 - **NFR-S01**: The service authenticates each host by its own bearer token and binds loopback unless the operator sets a tunnel address.

@@ -28,8 +28,10 @@ pub const TITLE_ROW_FROM_ROWS: u16 = 24;
 pub const BODY_MARGIN: u16 = 1;
 
 /// The width from which the frame draws the bots column beside the pane, read by the key logic so a
-/// key measures the pane the column leaves rather than the whole terminal.
-pub const RULED_SIDEBAR_FROM: u16 = 100;
+/// key measures the pane the column leaves rather than the whole terminal. From here the page
+/// beside the column still holds a tab strip and a conversation, and a narrower terminal stacks
+/// the panel above the page instead.
+pub const RULED_SIDEBAR_FROM: u16 = 60;
 
 /// The fewest columns the bots column takes, its rule included.
 pub const RULED_SIDEBAR_MIN: u16 = 25;
@@ -99,12 +101,6 @@ pub const PANEL_PADDING: u16 = 1;
 /// A landscape phone's pane holds eight text rows, and the three a framed composer takes would cut
 /// a two-turn conversation, so the rules start one row higher.
 pub const COMPOSER_FRAMED_ROWS: usize = 9;
-
-/// The body rows from which the chat pane folds its bot's open ask above the composer: the page of
-/// an 80x24 terminal and up, and not a landscape phone or the page under an 80x24 stacked panel,
-/// whose few rows the transcript keeps and whose panel names the question. The key logic reads it
-/// through the transcript's rows and the pane through the row it takes.
-pub const CHAT_ASK_ROWS: usize = 16;
 
 /// The rows the composer grows to at most, read by the key logic to size the transcript window.
 pub const COMPOSER_MAX_ROWS: usize = 6;

@@ -15,7 +15,7 @@ import fc from 'fast-check';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { executorConfigSchema } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
-import { DEFAULT_BUDGET, DEFAULT_RUNTIME, EVENT_SOURCES, TRIGGER_KINDS, checkExecutorBounds, checkSpecFolder, collectDefinition, parseDefinition, parseTrigger, readDefinition, readDefinitionCollecting, resolveIsolation } from '../lib/definition.js';
+import { DEFAULT_BUDGET, DEFAULT_RUNTIME, EVENT_SOURCES, TRIGGER_KINDS, checkCostCap, checkExecutorBounds, checkSpecFolder, collectDefinition, parseDefinition, parseTrigger, readDefinition, readDefinitionCollecting, resolveIsolation } from '../lib/definition.js';
 import { validatePosture } from '../lib/posture.js';
 import { defaultRepoConfig } from '../lib/repo-config.js';
 import { cleanupTemp, tempDir } from './support.js';
@@ -60,6 +60,7 @@ describe('worked shapes', () => {
       cursor: false,
       recovery: false,
       metered: false,
+      gateway: false,
       retryTimeout: false,
       skills: [],
       skillReferences: [],
@@ -157,6 +158,67 @@ describe('rejected definitions', () => {
     expect(parseDefinition(bot('enabled: "no"'))).toMatchObject({ reason: 'enabled-invalid' });
     expect(parseDefinition(bot('version: 1.0.0.0'))).toMatchObject({ ok: true });
     expect(parseDefinition(bot('version: 2'))).toMatchObject({ reason: 'version-invalid' });
+  });
+
+  it('takes a spend cap in dollars only on a metered bot routed through the gateway', () => {
+    const bot = (extra: string) => `---\nid: b\ntrigger: {kind: manual}\n${extra}\n---\nbody\n`;
+    const routed = 'runtime: {kind: cli-codex, model: gpt-6-sol}\nmetered: true\ngateway: true';
+    expect(parseDefinition(bot(`${routed}\nbudget: {maxCostUsd: 0.25}`))).toMatchObject({ ok: true, value: { gateway: true, budget: { ...DEFAULT_BUDGET, maxCostUsd: 0.25 } } });
+    expect(parseDefinition(bot(`${routed}\nbudget: {maxCostUsd: 0}`))).toMatchObject({ reason: 'budget.maxCostUsd-invalid' });
+    expect(parseDefinition(bot(`${routed}\nbudget: {maxCostUsd: "5"}`))).toMatchObject({ reason: 'budget.maxCostUsd-invalid' });
+    // The cap is counted at the gateway, so a bot that bypasses it cannot declare one.
+    expect(parseDefinition(bot('runtime: {kind: cli-codex}\nbudget: {maxCostUsd: 1}'))).toMatchObject({ reason: 'max-cost-needs-gateway' });
+    expect(parseDefinition(bot('runtime: {kind: cli-codex}\ngateway: true'))).toMatchObject({ reason: 'gateway-needs-metered' });
+    expect(parseDefinition(bot('runtime: {kind: cli-opencode}\nmetered: true\ngateway: true'))).toMatchObject({ reason: 'gateway-kind-unsupported' });
+    expect(parseDefinition(bot('gateway: "yes"'))).toMatchObject({ reason: 'gateway-invalid' });
+  });
+
+  it('spend window: parses maxWindowCostUsd with a 24 hour default and a windowHours choice', () => {
+    const bot = (budget: string) => `---\nid: b\ntrigger: {kind: manual}\nbudget: ${budget}\n---\nbody\n`;
+    expect(parseDefinition(bot('{maxWindowCostUsd: 5}'))).toMatchObject({
+      ok: true,
+      value: { budget: { ...DEFAULT_BUDGET, maxWindowCostUsd: 5, windowHours: 24 } },
+    });
+    expect(parseDefinition(bot('{maxWindowCostUsd: 5, windowHours: 1}'))).toMatchObject({
+      ok: true,
+      value: { budget: { maxWindowCostUsd: 5, windowHours: 1 } },
+    });
+    expect(parseDefinition(bot('{maxWindowCostUsd: 0.25, windowHours: 720}'))).toMatchObject({
+      ok: true,
+      value: { budget: { maxWindowCostUsd: 0.25, windowHours: 720 } },
+    });
+    // A bot with neither key parses as it always did, with no extra budget fields.
+    const plain = parseDefinition(bot('{maxIterations: 2}'));
+    if (!plain.ok) throw new Error(plain.reason);
+    expect(plain.value.budget).toEqual({ ...DEFAULT_BUDGET, maxIterations: 2 });
+    expect('windowHours' in plain.value.budget).toBe(false);
+  });
+
+  it('spend window: refuses bad maxWindowCostUsd, bad windowHours and windowHours without a window', () => {
+    const bot = (budget: string) => `---\nid: b\ntrigger: {kind: manual}\nbudget: ${budget}\n---\nbody\n`;
+    for (const value of ['0', '-1', '"5"', '.inf', '.nan', 'null']) {
+      expect(parseDefinition(bot(`{maxWindowCostUsd: ${value}}`)), value).toMatchObject({
+        ok: false,
+        reason: 'budget.maxWindowCostUsd-invalid',
+      });
+    }
+    for (const value of ['0', '721', '1.5', '"24"', 'null']) {
+      expect(parseDefinition(bot(`{maxWindowCostUsd: 5, windowHours: ${value}}`)), value).toMatchObject({
+        ok: false,
+        reason: 'budget.windowHours-invalid',
+      });
+    }
+    expect(parseDefinition(bot('{windowHours: 24}'))).toMatchObject({ ok: false, reason: 'budget.windowHours-without-window' });
+    expect(parseDefinition(bot('{windowHours: 0}'))).toMatchObject({ ok: false, reason: 'budget.windowHours-invalid' });
+  });
+
+  it('refuses a cap the price table cannot count, in the words the run ends on', () => {
+    const capped = (model: string | null) => ({ runtime: { kind: 'cli-codex', ...(model === null ? {} : { model }) }, budget: { ...DEFAULT_BUDGET, maxCostUsd: 1 } });
+    expect(checkCostCap(capped('gpt-6-sol'))).toEqual({ ok: true, value: null });
+    expect(checkCostCap(capped('claude-test-model'))).toEqual({ ok: false, reason: 'cost-capped', detail: 'unpriced:claude-test-model' });
+    expect(checkCostCap(capped(null))).toEqual({ ok: false, reason: 'cost-capped', detail: 'unpriced:unknown' });
+    // With no cap an unpriced model runs as it always has.
+    expect(checkCostCap({ runtime: { kind: 'cli-codex', model: 'claude-test-model' }, budget: DEFAULT_BUDGET })).toEqual({ ok: true, value: null });
   });
 });
 
@@ -683,5 +745,37 @@ describe('max_output_mib', () => {
   it('max_output_mib: refuses the key on a kind that writes nothing until it ends', () => {
     expect(parseDefinition(bot('runtime: {kind: cli-pi}', 'max_output_mib: 8')))
       .toMatchObject({ ok: false, reason: 'max_output_mib-unsupported' });
+  });
+});
+
+describe('delegate declarations', () => {
+  const bot = (runtime: string, ...lines: string[]) => parseDefinition(
+    ['---', 'id: b', 'trigger: {kind: manual}', `runtime: ${runtime}`, ...lines, '---', 'body', ''].join('\n'),
+  );
+
+  it('refuses an executor block with no delegate or a null delegate', () => {
+    expect(bot('{kind: cli-claude-code}', 'executor: {}')).toMatchObject({ ok: false, reason: 'executor-invalid' });
+    expect(bot('{kind: cli-claude-code}', 'executor: {delegate: null}')).toMatchObject({ ok: false, reason: 'executor-invalid' });
+  });
+
+  it('accepts one delegate value across every key and refuses disagreeing declarations', () => {
+    expect(bot('{kind: cli-codex, delegate: codex-cloud}', 'delegate: codex-cloud', 'executor: {delegate: codex-cloud}'))
+      .toMatchObject({ ok: true, value: { delegate: 'codex-cloud' } });
+
+    const conflicts = [
+      bot('{kind: cli-claude-code, delegate: claude-cloud}', 'delegate: codex-cloud'),
+      bot('{kind: cli-claude-code}', 'delegate: claude-cloud', 'executor: {delegate: codex-cloud}'),
+      bot('{kind: cli-claude-code, delegate: claude-cloud}', 'executor: {delegate: codex-cloud}'),
+    ];
+    for (const conflict of conflicts) {
+      expect(conflict).toMatchObject({ ok: false, reason: 'delegate-invalid' });
+    }
+  });
+
+  it('refuses gateway: true and metered: true beside a delegate', () => {
+    expect(bot('{kind: cli-claude-code}', 'delegate: claude-cloud', 'gateway: true'))
+      .toMatchObject({ ok: false, reason: 'delegate-gateway-conflict' });
+    expect(bot('{kind: cli-claude-code}', 'delegate: claude-cloud', 'metered: true'))
+      .toMatchObject({ ok: false, reason: 'delegate-metered-conflict' });
   });
 });

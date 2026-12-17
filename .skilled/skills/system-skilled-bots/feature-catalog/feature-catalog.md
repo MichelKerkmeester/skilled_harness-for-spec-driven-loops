@@ -10,7 +10,7 @@ trigger_phrases:
   - "recipe gallery"
   - "first-run setup"
 last_updated: "2026-12-10"
-version: 1.0.37.0
+version: 1.0.38.0
 ---
 
 # system-skilled-bots: Feature Catalog
@@ -397,7 +397,7 @@ Announces each run's outcome to its declared targets at most once, after the ter
 
 #### Current Reality
 
-Delivery runs after the terminal record and sends to the bot's targets, or its failure targets on a failed run. A failed run tells its declared targets only on the first failure in a row, and later failures declare nothing, so a run with no asking chat records the no-send entry with the evidence `failure-streak`. A local-only bot's first failure lands in the inbox as a `failure-notice` item. The shipped channels are `desktop`, `telegram`, `slack`, `signal` and `whatsapp`. `local-only` is a delivery mode that sends nothing to a channel. A desktop notice is recorded `attempted` and never `delivered`, and a chat channel queues its notice. A desktop send is claimed before it is made, a chat notice is keyed by its run and channel, and an uncertain result is `unknown` and never retried. No notice carries a command line or an environment value, and a body holding a known secret literal is withheld rather than sent.
+Delivery runs after the terminal record and sends to the bot's targets, or its failure targets on a failed run. A failed run tells its declared targets only on the first failure in a row, and later failures declare nothing, so a run with no asking chat records the no-send entry with the evidence `failure-streak`. A local-only bot's first failure lands in the inbox as a `failure-notice` item. The shipped channels are `desktop` plus every network channel in `CHANNEL_NAMES` (every entry except `terminal`; [messaging channels](../skilled-bot-execution/references/messaging-channels.md) names them all). `local-only` is a delivery mode that sends nothing to a channel. A desktop notice is recorded `attempted` and never `delivered`, and a chat channel queues its notice. A desktop send is claimed before it is made, a chat notice is keyed by its run and channel, and an uncertain result is `unknown` and never retried. No notice carries a command line or an environment value, and a body holding a known secret literal is withheld rather than sent.
 
 #### Source Files
 
@@ -409,15 +409,15 @@ See [`operator-loop/run-delivery.md`](operator-loop/run-delivery.md) for targets
 
 #### Description
 
-Lets a roster member answer a bot's needs-you question from Telegram, Slack, Signal, WhatsApp or the terminal, with every prompt indexed, every send queued before it goes out and each channel's listener kept alive and shown as up or down.
+Lets a roster member answer a bot's needs-you question from any configured network channel or the terminal, with every prompt indexed, every send queued before it goes out and each channel's listener kept alive and shown as up or down.
 
 #### Current Reality
 
-`bots channel link` pairs a chat to an actor by a one-time code and `bots channel roster` names who may answer. `bots channel setup <channel>` takes a channel from nothing to a linked chat in one command, installs and enables its jobs and asks for one typed yes before any install, and a rerun re-checks every step from the top and resumes at the first that is not done. Every prompt has an approval index entry before it is sent and every outbound message is a queue file before it is sent. An uncertain send is `unknown` and never retried, and an operation a transport does not declare reaches no provider. `bots schedule install listen:<channel>` keeps each channel's listener alive, and `bots channel list` and `bots status` say whether it is up, both reading that state from the channel's listen lease. `bots channel list` also prints one `held <channel> <conversation> <count>` line per chat holding a prompt and one `notApprover <actor> <count>` line per actor a chat refused, and `--json` carries `held`, `listener`, `listenerSince` and a top-level `notApprover` list. It also prints one `window whatsapp <chatId> ...` line per linked WhatsApp chat, and `--json` carries a top-level `windows` list. Slack and Telegram rewrite an answered prompt in place, a Slack run's later messages post in its thread, and a WhatsApp send to a chat silent for 24 hours ends `failed` with `whatsapp-window-closed` before any call. A message that starts a run gets one `Received, run started.` line before the run's reply, with a typing action on Telegram and a typing notice on Signal. A link made from a group can carry one warning line, a path each chat transport is wired for and no reply carries today because a group message is dropped before pairing.
+`bots channel link` pairs a chat to an actor by a one-time code and `bots channel roster` names who may answer. `bots channel setup <channel>` takes a channel from nothing to a linked chat in one command, installs and enables its jobs and asks for one typed yes before any install, and a rerun re-checks every step from the top and resumes at the first that is not done. Every prompt has an approval index entry before it is sent and every outbound message is a queue file before it is sent. An uncertain send is `unknown` and never retried, and an operation a transport does not declare reaches no provider. `bots schedule install listen:<channel>` keeps each channel's listener alive, and `bots channel list` and `bots status` say whether it is up, both reading that state from the channel's listen lease. `bots channel list` also prints one `held <channel> <conversation> <count>` line per chat holding a prompt and one `notApprover <actor> <count>` line per actor a chat refused, and `--json` carries `held`, `listener`, `listenerSince` and a top-level `notApprover` list. It also prints one `window whatsapp <chatId> ...` line per linked WhatsApp chat, and `--json` carries a top-level `windows` list. Every channel whose `CAPABILITY_MATRIX` row declares edit (Telegram, Slack, Discord, Teams and Matrix) rewrites an answered prompt in place, a Slack run's later messages post in its thread, and a WhatsApp send to a chat silent for 24 hours ends `failed` with `whatsapp-window-closed` before any call. A message that starts a run gets one `Received, run started.` line before the run's reply, with a typing action on Telegram and a typing notice on Signal. A link made from a group can carry one warning line, a path each chat transport is wired for and no reply carries today because a group message is dropped before pairing.
 
 #### Source Files
 
-See [`operator-loop/messaging-channels.md`](operator-loop/messaging-channels.md) for the link, the roster, the index, the queue and the five transports, with full implementation and test file listings.
+See [`operator-loop/messaging-channels.md`](operator-loop/messaging-channels.md) for the link, the roster, the index, the queue and every transport, with full implementation and test file listings.
 
 ---
 
@@ -565,15 +565,15 @@ See [`activity/activity-report.md`](activity/activity-report.md) for the seven g
 
 #### Description
 
-Draws the bots runtime as one terminal screen with four tabs, reads the CLI's JSON verbs and answers a needs-you item without leaving the screen.
+Draws the bots runtime as one terminal screen with a grouped bots panel and an open-bot tab row, reads the CLI's JSON verbs and answers a needs-you item without leaving the screen.
 
 #### Current Reality
 
-`bots ui` resolves the screen binary at `.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui` and refuses `ui-unavailable`, `ui-not-built` or `ui-contract-mismatch` before it touches the terminal. At a terminal and outside a bot run, a missing binary is first offered a `cargo build --release --locked` that only a typed `yes` runs. The screen reads `status`, `activity`, `inbox` and `routines` through `--json` and opens no state file of its own. The header carries one flag on the right, `status failed`, then the stale label, then `listener down: <channels>` in the error colour, and it draws no listener flag while every listener is up. Four tabs read `1 Activity`, `2 Inbox`, `3 Routines` and `4 Chat`, and each data pane draws one of five states: loading, error, empty, rows and stale. The Routines tab's state line reads `state   <switch> · streak <n> · next <instant|-> · last <outcome|->`, and its detail column names `nextFire`, `lastRun`, `lastFire` and `missed`. `Enter` on the Inbox tab opens an overlay that captures the item id, so a refresh that reorders rows cannot retarget the answer, and the answer is recorded through `bots answer`. The screen draws in a terminal of at least 24 columns and 8 rows, and below either bound it draws one line naming the exit key and nothing else.
+`bots ui` resolves the screen binary at `.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui` and refuses `ui-unavailable`, `ui-not-built` or `ui-contract-mismatch` before it touches the terminal. At a terminal and outside a bot run, a missing binary is first offered a `cargo build --release --locked` that only a typed `yes` runs. The screen reads the board with `bots list --json`, the shown bot's timeline with `bots show --json`, the chat with `bots chat --transcript --json` and the status, activity, inbox and routines surfaces through `--json`; it opens no state file of its own. The header carries the brand `bots` at the left and either the read age or one flag at the right: `status failed`, then the stale label, then `listener down: <channels>` in the error colour, and `<n> waiting elsewhere` when other identities hold waits. From 60 columns the grouped bots panel stands at the left beside the bot page, with Needs you, Failed and Working open and Scheduled, Done and Idle folded to headings with counts; below 60 columns it stacks above the page. The page carries a row of open-bot tabs above the conversation: one tab per open bot in opening order with its state glyph, shown name and `×` close mark, the shown tab in reverse video. The bot page draws its schedule line, one timeline of messages, replies, run events and question cards, a pinned question card above the composer and the composer itself. `Enter` on the question card arms a reply and a second `Enter` sends it, and the answer is recorded through `bots answer`. The screen draws in a terminal of at least 24 columns and 8 rows, and below either bound it draws one line naming the exit key and nothing else.
 
 #### Source Files
 
-See [`terminal-screen/terminal-screen.md`](terminal-screen/terminal-screen.md) for the verb, the four tabs, the answer path and the size floor, with full implementation and test file listings.
+See [`terminal-screen/terminal-screen.md`](terminal-screen/terminal-screen.md) for the verb, the open-bot tab row, the answer path and the size floor, with full implementation and test file listings.
 
 ---
 

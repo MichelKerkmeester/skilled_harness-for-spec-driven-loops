@@ -154,29 +154,24 @@ fn short_turns(count: usize) -> Transcript {
     }
 }
 
-/// The row the input frame's top edge draws, which names the bot after its corner. The ruled page
-/// draws a plain rule where the boxed one draws the corner, and the pane's own title higher up
-/// names the bot too, so the last row that names it is the composer's.
+/// The row the composer's plain top rule draws, directly above the input row that holds the
+/// prompt mark.
 fn top_rule_row(frame: &[String]) -> usize {
-    let boxed = format!("\u{256d}\u{2500} {} ", support::HELLO);
-    let ruled = format!("\u{2500}\u{2500} {} ", support::HELLO);
-    frame
-        .iter()
-        .rposition(|row| {
-            let inside = support::inner(row);
-            inside.starts_with(&boxed) || inside.starts_with(&ruled)
-        })
-        .expect("the input frame's top edge is drawn")
+    let footer = frame.len().saturating_sub(1);
+    let input = (0..footer)
+        .rev()
+        .find(|&row| frame[row].contains('\u{276f}'))
+        .expect("the composer's input row is drawn");
+    assert!(
+        input > 0 && frame[input - 1].contains('\u{2500}'),
+        "no composer top rule: {frame:#?}"
+    );
+    input - 1
 }
 
-/// The last row above the composer's block that draws something inside the pane, which is the
-/// newest turn's facts line wherever the transcript is anchored. The row above the rule names the
-/// ask when a body folds one, so that row is stepped over first.
+/// The last row above the composer's block that draws something inside the pane.
 fn newest_turn_row(state: &State, frame: &[String]) -> usize {
-    let mut stop = top_rule_row(frame);
-    if frame[stop - 1].contains("asks:") {
-        stop -= 1;
-    }
+    let stop = top_rule_row(frame);
     (0..stop)
         .rev()
         .find(|row| !pane_row(state, frame, *row).trim().is_empty())
@@ -208,7 +203,8 @@ fn vr_09_the_dark_operator_turn_stands_on_the_band() {
         let width = u16::try_from(line.width()).expect("a line fits a frame row");
         if band != Color::Reset {
             assert_eq!(
-                width, 74,
+                width,
+                u16::try_from(bots_tui::layout::chat::chat_width(&state)).expect("fits"),
                 "the banded turn at {tier:?} stops short of the pane"
             );
         }
@@ -228,7 +224,7 @@ fn vr_09_the_dark_operator_turn_stands_on_the_band() {
 /// conversation, and one that lost its ink would stop telling a reply from the facts it carries.
 #[test]
 fn vr_09_reply_metadata_is_one_muted_line_after_the_text() {
-    let state = chat_state_at(80, 24, fresh_transcript());
+    let state = chat_state_at(140, 40, fresh_transcript());
     let look = Look::new(&SHEET, Tier::C256, false, false);
     let lines = body_lines(&state, &look);
     let reply = lines
@@ -320,8 +316,8 @@ fn vr_09_composer_mark_turns_bold_while_typing() {
 fn vr_09_composer_is_one_bare_row_under_nine_body_rows() {
     let look = Look::new(&SHEET, Tier::C256, false, false);
 
-    let short = chat_state_at(80, 12, fresh_transcript());
-    assert_eq!(short.body_rows(), 8, "80x12 leaves a body of eight rows");
+    let short = chat_state_at(59, 12, fresh_transcript());
+    assert_eq!(short.body_rows(), 8, "59x12 leaves a body of eight rows");
     let composer = composer_at(&short, &look);
     assert!(
         composer.top.is_none(),
@@ -337,10 +333,10 @@ fn vr_09_composer_is_one_bare_row_under_nine_body_rows() {
         "the short composer takes more than its one row"
     );
 
-    // The opened page keeps the strip and the rule it shares above it from 15 rows, so 80x15
-    // leaves the nine body rows 80x13 left before the bots panel stacked.
-    let tall = chat_state_at(80, 15, fresh_transcript());
-    assert_eq!(tall.body_rows(), 9, "80x15 leaves a body of nine rows");
+    // The opened page keeps the strip and the rule it shares above it from 15 rows, so 59x15
+    // leaves the nine body rows 59x13 left before the bots panel stacked.
+    let tall = chat_state_at(59, 15, fresh_transcript());
+    assert_eq!(tall.body_rows(), 9, "59x15 leaves a body of nine rows");
     let composer = composer_at(&tall, &look);
     assert!(
         composer.top.is_some(),
@@ -357,28 +353,47 @@ fn vr_09_composer_is_one_bare_row_under_nine_body_rows() {
     );
 }
 
-/// The folded ask stands on the row above the composer's top rule in a body of 16 rows or more, at
-/// every width: beside the sidebar and on the opened page under the stacked panel alike, because no
-/// other row of the page names the question. A body too short to spare the row folds none, and the
-/// header line still counts the bot that waits.
+/// The open question draws as one pinned card at the foot of the page, never as a separate ask
+/// line, and the header repeats none of the counts.
 #[test]
 fn vr_09_folded_ask_draws_from_16_body_rows() {
     for (cols, rows) in [(140u16, 39u16), (46, 38), (80, 24)] {
         let state = chat_state_at(cols, rows, fresh_transcript());
-        assert!(
-            state.body_rows() >= 16,
-            "{cols}x{rows}: {}",
-            state.body_rows()
-        );
         let drawn = draw_frame(&state, cols, rows);
-        let above = &drawn[top_rule_row(&drawn) - 1];
+        let text = drawn.join("\n");
+        let split = bots_tui::layout::frame::state_split(&state);
+        let page: Vec<String> = drawn
+            [usize::from(split.main.y)..usize::from(split.main.y + split.main.height)]
+            .iter()
+            .map(|row| {
+                row.chars()
+                    .skip(usize::from(split.main.x))
+                    .take(usize::from(split.main.width))
+                    .collect()
+            })
+            .collect();
+        let page = page.join("\n");
         assert!(
-            above.contains("asks:") && above.contains("Alt+N"),
-            "{cols}x{rows}: the folded ask is not drawn above the rule: {above:?}"
+            !text.contains("asks:"),
+            "{cols}x{rows}: the old folded ask is drawn:\n{text}"
+        );
+        assert!(
+            !text.contains("Alt+N"),
+            "{cols}x{rows}: the old ask row key is drawn:\n{text}"
+        );
+        assert_eq!(
+            page.matches("? hello asks \u{b7} Decision").count(),
+            1,
+            "{cols}x{rows}: the pinned card is not drawn once:\n{text}"
+        );
+        assert_eq!(
+            page.matches("Ship the release?").count(),
+            1,
+            "{cols}x{rows}: the pinned question is not drawn once:\n{text}"
         );
     }
 
-    // A landscape phone's body keeps its rows for the transcript.
+    // A landscape phone's short body keeps the same card and repeats no count in the header.
     let state = chat_state_at(92, 12, fresh_transcript());
     assert!(state.body_rows() < 16, "92x12 leaves a short body");
     let drawn = draw_frame(&state, 92, 12);
@@ -389,12 +404,11 @@ fn vr_09_folded_ask_draws_from_16_body_rows() {
         );
     }
     assert!(
-        drawn[0].contains("? 2 need you"),
-        "the header line counts no waiting bot: {:?}",
+        !drawn[0].contains("need you"),
+        "the header line counts a waiting bot: {:?}",
         drawn[0]
     );
 }
-
 /// Every body keeps its newest turn above the input, a desktop one as much as a phone one, so the
 /// conversation meets the place the reader types and the air stands above the first turn. A window
 /// that fills up keeps that same bottom edge.
@@ -404,7 +418,8 @@ fn vr_09_newest_turn_meets_the_input_at_every_size() {
     let caption_of = |state: &State| usize::from(bots_tui::layout::frame::body_rect(state).y);
 
     for (cols, rows) in [(140u16, 40u16), (80u16, 24u16), (46u16, 36u16)] {
-        let state = chat_state_at(cols, rows, fresh_transcript());
+        let mut state = chat_state_at(cols, rows, fresh_transcript());
+        state.inbox.rows.clear();
         let drawn = draw_frame(&state, cols, rows);
         let caption = caption_of(&state);
         assert!(
@@ -419,7 +434,8 @@ fn vr_09_newest_turn_meets_the_input_at_every_size() {
         );
     }
 
-    let state = chat_state_at(140, 40, short_turns(14));
+    let mut state = chat_state_at(140, 40, short_turns(14));
+    state.inbox.rows.clear();
     let drawn = draw_frame(&state, 140, 40);
     assert_eq!(
         pane_row(&state, &drawn, newest_turn_row(&state, &drawn)).trim(),
@@ -1060,14 +1076,9 @@ fn tx_11_enter_still_sends_without_a_backslash_and_elsewhere() {
     assert_eq!(shifted.chat_view.mode, plain.chat_view.mode);
 }
 
-/// The row of a drawn frame that holds the input frame's top edge, the one that names the bot.
+/// The row of a drawn frame that holds the composer's plain top rule.
 fn composer_top_rule(frame: &[String]) -> String {
-    frame
-        .iter()
-        .rev()
-        .find(|row| row.contains("╭─ hello ") || row.trim_start().starts_with("── hello "))
-        .cloned()
-        .unwrap_or_else(|| panic!("no input frame names the bot: {frame:#?}"))
+    frame[top_rule_row(frame)].clone()
 }
 
 /// Ctrl+S sets the draft aside and draws the stash mark in the composer's top rule, and a second
@@ -3014,8 +3025,9 @@ fn tx_26_a_drag_over_wrapped_turns_copies_the_message_text() {
     transcript
         .messages
         .push(message(Role::Bot, &format!("See {url} now."), "bot"));
-    let mut state = chat_state_at(80, 24, transcript);
+    let mut state = chat_state_at(120, 40, transcript);
     state.chat_view.bot = Some(BotId(support::HELLO.to_string()));
+    state.inbox.rows.clear();
     state.mouse = true;
     let (x, y) = cell_of(&state, "Three merges");
     let (ex, ey) = cell_of(&state, "index.html now.");
@@ -3087,6 +3099,8 @@ fn numbered_transcript(n: usize) -> Transcript {
 fn chat_at_rest(cols: u16, rows: u16, transcript: Transcript) -> State {
     let mut state = chat_state_at(cols, rows, transcript);
     state.chat_view.bot = Some(BotId(support::HELLO.to_string()));
+    // These cases read the transcript's own rows, not the question pinned from the inbox.
+    state.inbox.rows.clear();
     state
 }
 
@@ -4023,10 +4037,14 @@ fn tx_06_a_click_on_the_queued_line_focuses_the_composer_and_the_notice_keeps_it
         .iter()
         .position(|line| line.contains("waiting") && !line.contains("next waiting"))
         .expect("the queued line is drawn");
+    let column = frame[row]
+        .find("waiting")
+        .map(|at| frame[row][..at].chars().count())
+        .expect("the queued line names its words") as u16;
     update(
         &mut state,
         Msg::Click {
-            column: 6,
+            column,
             row: row as u16,
         },
     );
@@ -4043,7 +4061,9 @@ fn tx_06_a_click_on_the_queued_line_focuses_the_composer_and_the_notice_keeps_it
     let frame = draw_frame(&state, 80, 24);
     let notice = frame
         .iter()
-        .position(|line| line.contains("Enter type") && line.contains("refused"))
+        .position(|line| {
+            line.contains("Enter type") && line.contains("bots: chat --message exited 2:")
+        })
         .unwrap_or_else(|| panic!("no notice:\n{}", frame.join("\n")));
     assert!(
         frame[notice + 1].contains("waiting"),

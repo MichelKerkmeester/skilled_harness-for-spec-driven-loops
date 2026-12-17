@@ -14,6 +14,8 @@ import { createRequire } from 'node:module';
 import { isIP } from 'node:net';
 import { isAbsolute, join } from 'node:path';
 
+import { isValidEgressEntry } from './egress.js';
+
 // ───────────────────────────────────────────────────────────────────
 // 1. TYPES & CONSTANTS
 // ───────────────────────────────────────────────────────────────────
@@ -28,6 +30,16 @@ export type Isolation = 'worktree' | 'shared';
 
 /** The isolation values a repository config may declare. */
 export const ISOLATION_VALUES: readonly Isolation[] = ['worktree', 'shared'];
+
+/**
+ * How a repository asks for the macOS seatbelt wrapper around a run that may
+ * write: absent or `off` leaves every run as it was, and `required` confines a
+ * gate-only kind's write run or refuses it where no seatbelt exists.
+ */
+export type SeatbeltMode = 'off' | 'required';
+
+/** The values the `seatbelt` key may hold. */
+export const SEATBELT_MODES: readonly SeatbeltMode[] = ['off', 'required'];
 
 /** Bounds that keep user-level state from growing without limit. */
 export interface RetentionConfig {
@@ -50,6 +62,38 @@ export interface ChannelsConfig {
 /** The needs-you expiry, in days. */
 export interface NeedsYouConfig {
   expiryDays: number;
+}
+
+/** The repository's vendor delegation switch. */
+export interface DelegateConfig {
+  /** Whether a bot in this repository may hand its task to a vendor cloud sandbox. Absent reads as false. */
+  enabled: boolean;
+}
+
+/** The repository's executor egress policy: whether children route through the proxy, and the hosts they may reach. */
+export interface EgressConfig {
+  /** Whether every executor child gets the loopback proxy variables. Absent reads as false. */
+  enforce: boolean;
+  /** Host names (or host:port entries, or `*.example.com` wildcards) the proxy lets through. */
+  allow: string[];
+}
+
+/** The sandbox providers a repository may select for one-run sandboxes. */
+export const SANDBOX_PROVIDERS = ['off', 'fake', 'e2b', 'daytona'] as const;
+
+/** One sandbox provider value. Absent means off. */
+export type SandboxProviderName = (typeof SANDBOX_PROVIDERS)[number];
+
+/** The per-run sandbox provider block. Absent leaves every run local. */
+export interface SandboxConfig {
+  /** Which provider runs a bot run; `off` keeps every run local. */
+  provider: SandboxProviderName;
+  /** The vendor REST API root; only tests or a private deployment point it at a loopback fake. */
+  apiBase?: string;
+  /** The vault secret that holds the provider API key; each adapter has its own default name. */
+  keySecret?: string;
+  /** The vendor template or snapshot name a fresh sandbox starts from. */
+  template?: string;
 }
 
 /** The GitHub App a run pushes as: which App, which installation, and where its key and API live. */
@@ -90,6 +134,14 @@ export interface RepoConfig {
   drainLanes?: number;
   /** The GitHub App a run may mint a push token from. Absent means no run gets one. */
   github?: GithubConfig;
+  /** The seatbelt wrapper's mode. Absent means `off`, so every run behaves as it did before the key. */
+  seatbelt?: SeatbeltMode;
+  /** The delegate switch. Absent is off, so no delegated bot runs until the operator turns it on. */
+  delegate?: DelegateConfig;
+  /** The executor egress policy. Absent is off, so no child is routed through the proxy. */
+  egress?: EgressConfig;
+  /** The per-run sandbox provider. Absent is off, so every run stays local. */
+  sandbox?: SandboxConfig;
 }
 
 /** The shape of sk-code's repository-identity.cjs, imported and never copied. */
@@ -150,6 +202,10 @@ const TOP_LEVEL_KEYS = new Set([
   'skilledTree',
   'drainLanes',
   'github',
+  'seatbelt',
+  'delegate',
+  'egress',
+  'sandbox',
 ]);
 
 /** The most bots one drain pass may run side by side. */
@@ -225,6 +281,72 @@ function isApiBase(value: unknown): value is string {
   if (url.protocol === 'https:') return true;
   const host = url.hostname;
   return url.protocol === 'http:' && (host === '[::1]' || (isIP(host) === 4 && host.startsWith('127.')));
+}
+
+/** Whether the repository config lets a bot delegate its run to a vendor sandbox. */
+export function delegateEnabled(config: Pick<RepoConfig, 'delegate'>): boolean {
+  return config.delegate?.enabled === true;
+}
+
+function readDelegateBlock(raw: unknown): Result<DelegateConfig> {
+  if (!isPlainObject(raw)) return invalid('delegate', 'expected an object');
+  for (const key of Object.keys(raw)) {
+    if (key !== 'enabled') return { ok: false, reason: 'unknown-key', detail: `delegate.${key}` };
+  }
+  if (typeof raw.enabled !== 'boolean') return invalid('delegate.enabled', 'expected true or false');
+  return { ok: true, value: { enabled: raw.enabled } };
+}
+
+function readEgressBlock(raw: unknown): Result<EgressConfig> {
+  if (!isPlainObject(raw)) return invalid('egress', 'expected an object');
+  for (const key of Object.keys(raw)) {
+    if (key !== 'enforce' && key !== 'allow') return { ok: false, reason: 'unknown-key', detail: `egress.${key}` };
+  }
+  let enforce = false;
+  if ('enforce' in raw) {
+    if (typeof raw.enforce !== 'boolean') return invalid('egress.enforce', 'expected true or false');
+    enforce = raw.enforce;
+  }
+  let allow: string[] = [];
+  if ('allow' in raw) {
+    const list = raw.allow;
+    if (!Array.isArray(list) || list.some((entry) => !isValidEgressEntry(entry))) {
+      return invalid('egress.allow', 'expected a list of host names, optional :port and *. wildcard');
+    }
+    allow = [...(list as string[])];
+  }
+  return { ok: true, value: { enforce, allow } };
+}
+
+function readSandboxBlock(raw: unknown): Result<SandboxConfig> {
+  if (!isPlainObject(raw)) return invalid('sandbox', 'expected an object');
+  for (const key of Object.keys(raw)) {
+    if (!['provider', 'apiBase', 'keySecret', 'template'].includes(key)) {
+      return { ok: false, reason: 'unknown-key', detail: `sandbox.${key}` };
+    }
+  }
+  const provider = raw.provider;
+  if (!SANDBOX_PROVIDERS.includes(provider as SandboxProviderName)) {
+    return invalid('sandbox.provider', `expected one of ${SANDBOX_PROVIDERS.join(', ')}`);
+  }
+  const out: SandboxConfig = { provider: provider as SandboxProviderName };
+  if ('apiBase' in raw) {
+    if (!isApiBase(raw.apiBase)) return invalid('sandbox.apiBase', 'expected an https URL, or http to a loopback host');
+    out.apiBase = raw.apiBase.replace(/\/+$/, '');
+  }
+  if ('keySecret' in raw) {
+    if (typeof raw.keySecret !== 'string' || raw.keySecret.trim() === '') {
+      return invalid('sandbox.keySecret', 'expected a vault secret name');
+    }
+    out.keySecret = raw.keySecret;
+  }
+  if ('template' in raw) {
+    if (typeof raw.template !== 'string' || raw.template.trim() === '') {
+      return invalid('sandbox.template', 'expected a non-empty template name');
+    }
+    out.template = raw.template;
+  }
+  return { ok: true, value: out };
 }
 
 function readGithubBlock(raw: unknown): Result<GithubConfig> {
@@ -346,6 +468,32 @@ export function parseRepoConfig(raw: unknown): Result<RepoConfig> {
     const block = readGithubBlock(raw.github);
     if (!block.ok) return block;
     config.github = block.value;
+  }
+
+  if ('seatbelt' in raw) {
+    const mode = raw.seatbelt;
+    if (!SEATBELT_MODES.includes(mode as SeatbeltMode)) {
+      return invalid('seatbelt', `expected one of ${SEATBELT_MODES.join(', ')}`);
+    }
+    config.seatbelt = mode as SeatbeltMode;
+  }
+
+  if ('delegate' in raw) {
+    const block = readDelegateBlock(raw.delegate);
+    if (!block.ok) return block;
+    config.delegate = block.value;
+  }
+
+  if ('egress' in raw) {
+    const block = readEgressBlock(raw.egress);
+    if (!block.ok) return block;
+    config.egress = block.value;
+  }
+
+  if ('sandbox' in raw) {
+    const block = readSandboxBlock(raw.sandbox);
+    if (!block.ok) return block;
+    config.sandbox = block.value;
   }
 
   if ('skilledTree' in raw) {

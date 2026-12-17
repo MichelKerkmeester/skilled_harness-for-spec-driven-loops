@@ -1,7 +1,7 @@
 ---
 title: "BOT-187 -- The chat's working line names the step its run reached beside the seconds"
 description: "This scenario proves that while a chat send is out the working line reads the bot, the step its run reached, the seconds since the send and the stop key, that the step moves from working through starting, writing and finishing as the run's events arrive, that a run whose log carries no event word stays on working, and that no progress line reaches a notice or the transcript."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BOT-187 -- The chat's working line names the step its run reached beside the seconds
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-187`. It names the world, the r
 
 ## 1. OVERVIEW
 
-The operator builds the release binary and a throwaway world with one chat bot, opens the screen at 100 columns by 30 rows in a private tmux server and sends `hello steps`. While the run works they read the working line every two seconds. With the stub executor, whose three events each hold four seconds, the line moves through `starting`, `writing` and `finishing` beside rising seconds. With a real `cli-pi` bot, whose log is plain text, it stays on `working`. Once the reply lands no row holds a `· pb-step ·` progress line.
+The operator builds the release binary and a throwaway world with one chat bot, opens the screen at 60 columns by 30 rows in a private tmux server and sends `hello steps`. While the run works they read the working line every two seconds. With the stub executor, whose three events each hold four seconds, the line moves through `starting`, `writing` and `finishing` beside rising seconds. With a real `cli-pi` bot, whose log is plain text, it stays on `working`. Once the reply lands no row holds a `· pb-step ·` progress line.
 
 The scenario runs twice, once per executor variant: the stub variant with the shipped stub executor, and the external variant with a real `cli-pi` bot on opencode-go `deepseek-v4.1-flash`.
 

@@ -17,7 +17,7 @@ import { join, resolve } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { billingBasis, costFor, PRICE_TABLE, readRunCost, STDOUT_READ_BYTES, VIBE_EXPORT_FILE } from '../lib/run-cost.js';
+import { billingBasis, costFor, costSourceBasis, PRICE_TABLE, priceUsage, readRunCost, STDOUT_READ_BYTES, unpricedSource, VIBE_EXPORT_FILE } from '../lib/run-cost.js';
 import { cleanupTemp, tempDir } from './support.js';
 
 afterEach(cleanupTemp);
@@ -72,6 +72,27 @@ describe('a zero printed beside real tokens is not a known cost', () => {
   });
 });
 
+describe('basis of a cost source', () => {
+  it('names metered, subscription, unknown or gateway from every producer form and null for a missing figure', () => {
+    expect(costSourceBasis('executor@metered')).toBe('metered');
+    expect(costSourceBasis('executor@subscription')).toBe('subscription');
+    expect(costSourceBasis('executor@unknown')).toBe('unknown');
+    expect(costSourceBasis(`tokens@${PRICE_TABLE.pricedAt}@metered`)).toBe('metered');
+    expect(costSourceBasis(`tokens@${PRICE_TABLE.pricedAt}@subscription`)).toBe('subscription');
+    expect(costSourceBasis(`tokens@${PRICE_TABLE.pricedAt}@unknown`)).toBe('unknown');
+    expect(costSourceBasis('gateway')).toBe('gateway');
+    expect(costSourceBasis('unreported')).toBeNull();
+    expect(costSourceBasis('unpriced:claude-test-model')).toBeNull();
+    expect(costSourceBasis('parse-error')).toBeNull();
+    expect(costSourceBasis(null)).toBeNull();
+    expect(costSourceBasis(undefined)).toBeNull();
+    expect(costSourceBasis('')).toBeNull();
+    expect(costSourceBasis('executor@other')).toBeNull();
+    expect(costSourceBasis('tokens@not-a-date@metered')).toBeNull();
+    expect(costSourceBasis('executor')).toBeNull();
+  });
+});
+
 describe('a cost priced from token counts', () => {
   it('prices the codex turn at the dated table rate', () => {
     // 16,000 fresh input at $2, 8,000 cached at $0.20 and 1,200 output at $10 per million tokens.
@@ -91,6 +112,19 @@ describe('a cost priced from token counts', () => {
   it('names the page and the date its prices were read from', () => {
     expect(PRICE_TABLE.sourceUrl).toMatch(/^https:\/\//);
     expect(PRICE_TABLE.pricedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+});
+
+describe('the one price lookup the gateway and the checker share', () => {
+  it('prices a table model past its effort suffix and provider prefix, and names any other model unpriced', () => {
+    expect(unpricedSource('gpt-6-sol')).toBeNull();
+    expect(unpricedSource('openai/gpt-6-sol#high')).toBeNull();
+    expect(priceUsage('gpt-6-sol', { input: 2_000, cachedInput: 1_000, output: 500 })).toBe(0.0092);
+    expect(unpricedSource('claude-test-model')).toBe('unpriced:claude-test-model');
+    expect(priceUsage('claude-test-model', { input: 1, cachedInput: 0, output: 1 })).toBeNull();
+    // No model at all reads as unknown, the same word the post-run capture writes.
+    expect(unpricedSource(null)).toBe('unpriced:unknown');
+    expect(unpricedSource('  ')).toBe('unpriced:unknown');
   });
 });
 

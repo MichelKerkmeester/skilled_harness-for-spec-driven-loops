@@ -446,6 +446,17 @@ fn title(overlay: &Overlay) -> &'static str {
     }
 }
 
+/// Why a withdrawn item can no longer be answered, in the words a reader meets it as.
+pub fn withdrawn_cause_words(cause: Option<&str>) -> String {
+    match cause {
+        Some("bot-removed") => "bot removed".to_string(),
+        Some("bot-disabled") => "bot disabled".to_string(),
+        Some("approval-changed") => "approval changed".to_string(),
+        Some(other) => printable(other),
+        None => "withdrawn".to_string(),
+    }
+}
+
 /// The item's facts: the bot and the age of the timestamp that matters, with the state word only
 /// where the state is not open.
 fn facts(state: &State, item: &InboxItem) -> String {
@@ -462,7 +473,12 @@ fn facts(state: &State, item: &InboxItem) -> String {
         printable(&crate::state::bot_name_with_id(state, &item.bot_id)),
         age,
     ];
-    if item.state != ItemState::Open {
+    if item.state == ItemState::Withdrawn {
+        parts.push(format!(
+            "Withdrawn {SEPARATOR} {}",
+            withdrawn_cause_words(item.withdrawn_cause.as_deref())
+        ));
+    } else if item.state != ItemState::Open {
         parts.push(printable(item.state.as_str()));
     }
     parts.join(&format!(" {SEPARATOR} "))
@@ -671,11 +687,35 @@ pub fn card_gone_words(state: &State, overlay: &Overlay) -> &'static str {
     // A listed answer says who closed it; an item that left the list unanswered after its time
     // ran out expired.
     match listed.unwrap_or_else(|| overlay.item.state.clone()) {
+        ItemState::Withdrawn => "Withdrawn",
         ItemState::Expired => "Expired",
         ItemState::Answered => "Answered elsewhere",
         _ if ran_out => "Expired",
         _ => "Answered elsewhere",
     }
+}
+
+/// The cause of a withdrawn card, from the item itself or the list read that named it.
+fn withdrawn_cause_of(state: &State, overlay: &Overlay) -> Option<String> {
+    overlay.item.withdrawn_cause.clone().or_else(|| {
+        state
+            .inbox
+            .rows
+            .iter()
+            .find(|item| item.id == overlay.item_id)
+            .and_then(|item| item.withdrawn_cause.clone())
+    })
+}
+
+/// Whether the overlay's item is withdrawn, by its own state or the list read's.
+fn item_withdrawn(state: &State, overlay: &Overlay) -> bool {
+    overlay.item.state == ItemState::Withdrawn
+        || state
+            .inbox
+            .rows
+            .iter()
+            .find(|item| item.id == overlay.item_id)
+            .is_some_and(|item| item.state == ItemState::Withdrawn)
 }
 
 /// The card's status line and its ink: what the next `Enter` does, what is armed, or why the card
@@ -684,6 +724,15 @@ fn card_status(state: &State, overlay: &Overlay) -> Option<(String, Ink)> {
     if grant_confirm_text(state, overlay).is_some() {
         return Some((
             format!("Enter confirms {SEPARATOR} Esc back {SEPARATOR} nothing is written yet"),
+            Ink::Quiet,
+        ));
+    }
+    if item_withdrawn(state, overlay) {
+        let cause = withdrawn_cause_words(withdrawn_cause_of(state, overlay).as_deref());
+        return Some((
+            format!(
+                "Withdrawn {SEPARATOR} {cause} {SEPARATOR} takes no answer {SEPARATOR} Esc leaves the card"
+            ),
             Ink::Quiet,
         ));
     }

@@ -114,9 +114,14 @@ fn all_entries(state: &State) -> Vec<Entry> {
         if !open {
             continue;
         }
+        // The open bot's question and state stand in its tab and its conversation, so its row
+        // takes one line; every other bot keeps the line that says what it asks for now.
+        let shown = shown_bot(state);
         for row in rows {
             entries.push(Entry::Name(row.bot_id.clone()));
-            entries.push(Entry::News(row.bot_id.clone()));
+            if shown != Some(row.bot_id.as_str()) {
+                entries.push(Entry::News(row.bot_id.clone()));
+            }
         }
     }
     entries
@@ -137,7 +142,7 @@ fn bots_in(entries: &[Entry]) -> usize {
 }
 
 /// The rows the panel draws in a region `rows` tall: every entry while they fit, else a window
-/// that keeps the shown bot's two lines in view, with a count of the bots above it on its first
+/// that keeps the shown bot's line in view, with a count of the bots above it on its first
 /// row and of the bots below it on its last.
 pub fn entries(state: &State, rows: usize) -> Vec<Entry> {
     let all = all_entries(state);
@@ -164,10 +169,12 @@ pub fn entries(state: &State, rows: usize) -> Vec<Entry> {
             let mut end = (start + cap).min(all.len());
             while end < all.len()
                 && end > start + 1
-                && matches!(
-                    all[end - 1],
-                    Entry::Name(_) | Entry::Blank | Entry::Heading { open: true, .. }
-                )
+                && match &all[end - 1] {
+                    // A one-line row, the open bot's, stands whole on its own.
+                    Entry::Name(id) => all[end] == Entry::News(id.clone()),
+                    Entry::Blank | Entry::Heading { open: true, .. } => true,
+                    _ => false,
+                }
             {
                 end -= 1;
             }
@@ -188,6 +195,23 @@ pub fn entries(state: &State, rows: usize) -> Vec<Entry> {
         }
         start += 1;
     }
+}
+
+/// The rows the panel's list draws in, inside the column's pane: from the pane's first row on a
+/// titled frame, where no title stands above the groups since the brand names the screen and the
+/// headings carry the counts, and under the pane's top rule on a shorter frame. The draw and the
+/// click read this one rectangle.
+pub fn list_rect(pane: ratatui::layout::Rect, titled: bool) -> ratatui::layout::Rect {
+    let inset = crate::layout::pane::inset(pane);
+    if titled && pane.height >= crate::layout::pane::RULED_FROM_ROWS {
+        return ratatui::layout::Rect::new(
+            inset.x,
+            pane.y,
+            inset.width,
+            inset.height.saturating_add(1),
+        );
+    }
+    inset
 }
 
 /// What a click on the row at `index` of a region `rows` tall reaches.
@@ -410,7 +434,16 @@ mod tests {
         assert!(matches!(window.first(), Some(Entry::Above(n)) if *n > 0));
         assert!(matches!(window.last(), Some(Entry::Below(n)) if *n > 0));
         assert!(window.contains(&Entry::Name("b40".to_string())));
-        assert!(window.contains(&Entry::News("b40".to_string())));
+        assert!(
+            !window.contains(&Entry::News("b40".to_string())),
+            "the shown bot's row drops its subtitle"
+        );
+        assert!(
+            window
+                .iter()
+                .any(|entry| matches!(entry, Entry::News(id) if id != "b40")),
+            "background rows keep their subtitles"
+        );
     }
 
     /// A click on a quiet heading names its group, and a click on a bot's line names the bot.

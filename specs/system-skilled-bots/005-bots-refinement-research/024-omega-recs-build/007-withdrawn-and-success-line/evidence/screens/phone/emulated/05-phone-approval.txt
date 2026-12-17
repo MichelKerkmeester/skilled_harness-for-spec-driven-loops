@@ -1,0 +1,37 @@
+ bots                             read 1s ago
+──────────────────────────────────────────────
+    ? hello                         21d ago
+      Needs you · Ship the release?
+──────────────────────────────────────────────
+    ✓ archive ×   ? hello ×
+   ↻ no schedule · runs when you ask
+
+
+
+
+
+
+
+
+
+
+
+   ❯ what changed on main since yesterday?
+     ada → hello · 21d ago
+
+   ● Three merges: the lint fix, the
+     changelog and the CI cache bump.
+     hello · 21d ago
+
+   ? hello asks · Decision
+     Ship the release?
+       1. Approve once
+       2. Deny
+       3. Type an answer…
+     Enter arms Approve once
+
+   ────────────────────────────────────────
+     ❯ Enter to type
+──────────────────────────────────────────────
+ Enter arm  Esc close  Tab bots  Ctrl+D exit
+cursor 40 0 0

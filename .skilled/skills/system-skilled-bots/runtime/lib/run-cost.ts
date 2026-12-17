@@ -49,7 +49,7 @@ export interface RunCost {
 export type BillingBasis = 'subscription' | 'metered' | 'unknown';
 
 /** Token counts summed over a run: fresh input, input read from a cache, and output with reasoning. */
-interface TokenUsage {
+export interface TokenUsage {
   input: number;
   cachedInput: number;
   output: number;
@@ -356,6 +356,36 @@ function rateFor(model: string): ModelRate | null {
   return Object.hasOwn(rates, name) ? (rates[name] as ModelRate) : null;
 }
 
+/** The name a model is priced and reported under: its trimmed id, or `unknown` when none is known. */
+function modelName(model: string | null | undefined): string {
+  return model === null || model === undefined || model.trim() === '' ? 'unknown' : model.trim();
+}
+
+/**
+ * Why a model cannot be priced, in the words a cost source uses, or null when the table prices it.
+ * The credential gateway and the definition checker read this one rule, so a model the post-run
+ * capture would name `unpriced:<model>` is the model a spend cap refuses.
+ *
+ * @param model - The model id, possibly with an effort suffix or the table's provider prefix; null when none is known.
+ * @returns `unpriced:<model>`, `unpriced:unknown` for no model, or null when the model has a price.
+ */
+export function unpricedSource(model: string | null | undefined): string | null {
+  const name = modelName(model);
+  return rateFor(name) === null ? `unpriced:${name}` : null;
+}
+
+/**
+ * What a model's token counts cost at its table rate.
+ *
+ * @param model - The model id the counts were produced by.
+ * @param tokens - Fresh input, cached input and output counts.
+ * @returns US dollars rounded to six places, or null when the model has no price.
+ */
+export function priceUsage(model: string | null | undefined, tokens: TokenUsage): number | null {
+  const rate = rateFor(modelName(model));
+  return rate === null ? null : priceTokens(tokens, rate);
+}
+
 /**
  * What one run cost, read from its executor's output.
  *
@@ -380,16 +410,37 @@ export function costFor(kind: ExecutorKind, output: string, model: string | null
       return { costUsd: roundUsd(usage.usd), costSource: `executor@${basis}` };
     case 'tokens': {
       const given = usage.model ?? model;
-      const name = given === null || given === undefined || given.trim() === '' ? 'unknown' : given.trim();
-      const rate = rateFor(name);
-      if (rate === null) return { costUsd: null, costSource: `unpriced:${name}` };
-      return { costUsd: priceTokens(usage.tokens, rate), costSource: `tokens@${PRICE_TABLE.pricedAt}@${basis}` };
+      const usd = priceUsage(given, usage.tokens);
+      if (usd === null) return { costUsd: null, costSource: unpricedSource(given) as string };
+      return { costUsd: usd, costSource: `tokens@${PRICE_TABLE.pricedAt}@${basis}` };
     }
     case 'parse-error':
       return { costUsd: null, costSource: 'parse-error' };
     case 'none':
       return { costUsd: null, costSource: 'unreported' };
   }
+}
+
+/** The billing basis a `costSource` names, or `gateway` for the credential gateway's own figure. */
+export type CostSourceBasis = BillingBasis | 'gateway';
+
+/**
+ * Name the billing basis of one `costSource` string, beside the producer that writes its forms.
+ * A figure the executor reported reads `executor@<basis>`, one priced from tokens reads
+ * `tokens@<date>@<basis>`, and the gateway's settled figure reads `gateway`. A source naming
+ * why the cost is null has no basis.
+ *
+ * @param source - The record's `costSource`, or null when the run started no child.
+ * @returns The basis, or null for a null-cost source or an unrecognised form.
+ */
+export function costSourceBasis(source: string | null | undefined): CostSourceBasis | null {
+  if (typeof source !== 'string') return null;
+  if (source === 'gateway') return 'gateway';
+  const isBasis = (value: string | undefined): value is BillingBasis => value === 'subscription' || value === 'metered' || value === 'unknown';
+  const parts = source.split('@');
+  if (parts.length === 2 && parts[0] === 'executor' && isBasis(parts[1])) return parts[1];
+  if (parts.length === 3 && parts[0] === 'tokens' && /^\d{4}-\d{2}-\d{2}$/.test(parts[1] ?? '') && isBasis(parts[2])) return parts[2];
+  return null;
 }
 
 /**

@@ -7,7 +7,7 @@ trigger_phrases:
   - "80x24 120x40 frames"
 importance_tier: "important"
 contextType: "implementation"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Terminal screen mockups
@@ -24,15 +24,16 @@ The frames are ours. openhuman's client is the design reference and is GPL-3.0-o
 
 | Row | 80x24 | 120x40 | Content |
 |-----|-------|--------|---------|
-| 1 | 1 | 1 | Header line: the brand, the bots that need you, work and failed, each only above zero, then a flag, the count waiting elsewhere or the read age at its right |
-| 2 | 2-23 | 2-39 | Body band, 22 rows at 80x24 and 38 at 120x40: the pane inside it, or the overlay panel over it |
-| 3 | 2 | 2 | Pane top rule, the title drawn into it |
-| 4 | 3-22 | 3-38 | Pane text, 20 rows at 80x24 and 36 at 120x40 |
-| 5 | 23 | 39 | Pane bottom rule |
-| 6 | 24 | 40 | Status bar left: the bound keys of the current context, the selected row's action first |
-| 7 | 24 | 40 | Status bar right: one status line, the exit hint, a toast, the newest failure, a flag the strip could not hold or a finished run, and blank when none stands |
+| 1 | 1 | 1 | Header line: the brand `bots` at its left and nothing else until a flag, the count waiting elsewhere or the read age at its right. It repeats no count, because the panel's group headings carry them |
+| 2 | 2 | 2 | The rule under the header line, on its own row from 24 rows and set on that rule below 24 |
+| 3 | 3-23 | 3-39 | Body band, 21 rows at 80x24 and 37 at 120x40: the panel and the page at once, or a sheet over them |
+| 4 | 3 | 3 | Pane top rule, the pane's title drawn into it on a short frame |
+| 5 | 4-22 | 4-38 | Pane text, 19 rows at 80x24 and 35 at 120x40 |
+| 6 | 23 | 39 | Pane bottom rule |
+| 7 | 24 | 40 | Status bar left: the bound keys of the current context, the selected row's action first |
+| 8 | 24 | 40 | Status bar right: one status line, the exit hint, a toast, the newest failure, a flag the header could not hold or a finished run, and blank when none stands |
 
-The body is 22 rows at 80x24 and 38 rows at 120x40, and the pane's own rule takes two of them, so a list draws 20 lines at 80x24 and 36 at 120x40, which is what `body_rows()` gives. A list body splits once the main region is `DETAIL_FROM`, 98 columns, wide: the list and the detail of the selected row each take half the region, one column apart, and beside the bots column the list keeps its fixed width and the detail takes the rest. A narrower list docks four lines of the same detail inside its own pane when the body has rows to spare. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/pane.rs:120-127] The split is the one openhuman draws for its transcript and composer, narrowed to a list and a detail pane. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/render.rs:20-40]
+The body is 21 rows at 80x24 and 37 at 120x40, and the page's own rules take two of them, so the page draws 19 text rows at 80x24 and 35 at 120x40, which is what `body_rows()` gives. From 60 columns the body is two regions: the bots panel at its left, a quarter of the terminal's width between 25 and 40 columns including its right rule, and the bot page beside it. Below 60 columns the panel stacks above the page instead, sharing the body's rows. There is no list body and no detail region: a page holds one bot's timeline, and the conversation's fields dock under the transcript when `d` asks for them. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/frame.rs:63-83] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs:510-561]
 
 One status bar row holds the keys at its left and one status line at its right, because the packet requires every bound key to be drawn in the frame that binds it and the bar is the one row the frame gives it. The keys are generated from the key table in context order, so a key with no label cannot be bound and the selected row's action leads the line. A key that does not fit is dropped whole by priority rather than wrapped, and the bar narrows its three-column gap to two before it drops one. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/footer_keys.rs:129-194]
 
@@ -72,28 +73,28 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **80x24**
 
 ```text
- bots  ? 2 need you · ◐ 1 working · ✗ 1 failed                      read 0s ago
+ bots                                                               read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-   Bots 4
-    ↑ 2 more
-    ✗ nightly-report                                                      24s
-      Failed · rerun working
-
-   ▾ Done 1
-    ✓ archive                                                          1h ago
-      Done
-────────────────────────────────────────────────────────────────────────────────
-   archive  Done · ran 1h ago                              Alt+N next waiting
-   ↻ no schedule · runs when you ask                         e edit · p pause
-                             archive · 4 bots ready
-                            ✓ Last run ended 1h ago
-
-                         type + Enter   send to archive
-                         Tab            bots panel
-                         ?              every key
-                         / Ctrl+P       commands
-   ── archive ───────────────────────────────────────────────────────────────
-     ❯   Message archive
+   Needs you 2           │    ✓ archive ×
+    ? hello       2m ago │   ↻ no schedule · runs when you ask
+      Needs you · Ship … │
+    ? digest      9m ago │
+      Needs you · Which… │
+                         │
+   Failed 1              │                archive · 4 bots ready
+    ✗ nightly-report 24s │               ✓ Last run ended 1h ago
+      Failed · rerun wo… │
+                         │            type + Enter   send to archive
+   ▾ Done 1              │            Tab            bots panel
+    ✓ archive     1h ago │            ?              every key
+                         │            / Ctrl+P       commands
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │   ────────────────────────────────────────────────
+                         │     ❯   Message archive
 ────────────────────────────────────────────────────────────────────────────────
  Enter send  Ctrl+J new line  Esc leave  ? every key  Tab bots  Ctrl+D exit
 ```
@@ -101,11 +102,10 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **120x40**
 
 ```text
- bots  ? 2 need you · ◐ 1 working · ✗ 1 failed                                                              read 0s ago
+ bots                                                                                                       read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Bots 4                     │   archive  Done · ran 1h ago                                       Alt+N next waiting
-   Needs you 2                │   ↻ no schedule · runs when you ask                                  e edit · p pause
-    ? hello            2m ago │
+   Needs you 2                │    ✓ archive ×
+    ? hello            2m ago │   ↻ no schedule · runs when you ask                                  e edit · p pause
       Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
@@ -116,7 +116,8 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │
    ▾ Done 1                   │
     ✓ archive          1h ago │
-      Done                    │
+                              │
+                              │
                               │                                 archive · 4 bots ready
                               │                                 ✓ Last run ended 1h ago
                               │
@@ -137,7 +138,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │
                               │
                               │
-                              │   ── archive ────────────────────────────────────────────────────────────────────────
+                              │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯   Message archive
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  Enter send   Ctrl+J new line   Esc leave   ? every key   Tab bots   Ctrl+D exit
@@ -148,28 +149,28 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **80x24**
 
 ```text
- bots  ? 2 need you · ◐ 1 working · ✗ 1 failed                    status failed
+ bots                                                             status failed
 ────────────────────────────────────────────────────────────────────────────────
-   Bots 4
-   Needs you 2
-    ? hello                                                            2m ago
-      Needs you · Ship the release?
-    ? digest                                                           9m ago
-      Needs you · Which channel?
-
-    ↓ 2 more
-────────────────────────────────────────────────────────────────────────────────
-
-
-
-                                 No bot chosen.
-                    Press Tab and pick one in the bots list.
-
-                           Tab            bots panel
-                           ?              every key
-                           / Ctrl+P       commands
-
-
+   Needs you 2           │
+    ? hello       2m ago │
+      Needs you · Ship … │
+    ? digest      9m ago │
+      Needs you · Which… │
+                         │
+   Failed 1              │
+    ✗ nightly-report 24s │                    No bot chosen.
+      Failed · rerun wo… │       Press Tab and pick one in the bots list.
+                         │
+   ▸ Done 1              │              Tab            bots panel
+                         │              ?              every key
+                         │              / Ctrl+P       commands
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
 ────────────────────────────────────────────────────────────────────────────────
  Enter type  ? help  Ctrl+D exit   ✗ bots: status --json exited 1: index locked
 ```
@@ -177,9 +178,8 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **120x40**
 
 ```text
- bots  ? 2 need you · ◐ 1 working · ✗ 1 failed                                                            status failed
+ bots                                                                                                     status failed
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Bots 4                     │
    Needs you 2                │
     ? hello            2m ago │
       Needs you · Ship the r… │
@@ -191,6 +191,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
       Failed · rerun working  │
                               │
    ▸ Done 1                   │
+                              │
                               │
                               │
                               │
@@ -224,28 +225,28 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **80x24**
 
 ```text
- bots  ? 2 need you · ◐ 1 working · ✗ 1 failed
+ bots
 ────────────────────────────────────────────────────────────────────────────────
-    ? hello                                                            2m ago
-      Needs you · Ship the release?
-────────────────────────────────────────────────────────────────────────────────
-   hello  Needs you · asked 2m ago                         Alt+N next waiting
-
-
-
-
-
-
-
-   ? hello asks · Decision                                   expires in 23h
-     Ship the release?
-       1. Approve once
-       2. Deny
-       3. Type an answer…
-     Enter arms Approve once
-
-   ── hello ─────────────────────────────────────────────────────────────────
-     ❯ Enter to type
+   Needs you 2           │    ? hello ×
+    ? hello       2m ago │
+    ? digest      9m ago │
+      Needs you · Which… │
+                         │
+   Failed 1              │
+    ✗ nightly-report 24s │
+      Failed · rerun wo… │
+                         │
+   ▸ Done 1              │
+                         │
+                         │   ? hello asks · Decision         expires in 23h
+                         │     Ship the release?
+                         │       1. Approve once
+                         │       2. Deny
+                         │       3. Type an answer…
+                         │     Enter arms Approve once
+                         │
+                         │   ────────────────────────────────────────────────
+                         │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
  Enter arm  ↑↓ move  1-9 pick  t type  n deny  Esc close  Tab bots  Ctrl+D exit
 ```
@@ -253,12 +254,10 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **120x40**
 
 ```text
- bots  ? 2 need you · ◐ 1 working · ✗ 1 failed
+ bots
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Bots 4                     │   hello  Needs you · asked 2m ago                                  Alt+N next waiting
-   Needs you 2                │
+   Needs you 2                │    ? hello ×
     ? hello            2m ago │
-      Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
@@ -267,6 +266,8 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
       Failed · rerun working  │
                               │
    ▸ Done 1                   │
+                              │
+                              │
                               │
                               │
                               │
@@ -289,7 +290,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │       3. Type an answer…
                               │     Enter arms Approve once
                               │
-                              │   ── hello ──────────────────────────────────────────────────────────────────────────
+                              │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  Enter arm   ↑↓ move   1-9 pick   t type   n deny   y approve once   Esc close   Tab bots   Ctrl+D exit
@@ -300,28 +301,28 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **80x24**
 
 ```text
- bots  ? 2 need you · ◐ 1 working · ✗ 1 failed
+ bots
 ────────────────────────────────────────────────────────────────────────────────
-    ? hello                                                            2m ago
-      Needs you · Ship the release?
-────────────────────────────────────────────────────────────────────────────────
-   hello  Needs you · asked 2m ago                         Alt+N next waiting
-
-
-
-
-
-
-   ? hello asks · Decision                                   expires in 23h
-     Ship the release?
-       1. Approve once
-       2. Deny
-       3. Type an answer…
-     typing · Enter arms your answer
-     > ship it after the freeze
-
-   ── hello ─────────────────────────────────────────────────────────────────
-     ❯ Enter to type
+   Needs you 2           │    ? hello ×
+    ? hello       2m ago │
+    ? digest      9m ago │
+      Needs you · Which… │
+                         │
+   Failed 1              │
+    ✗ nightly-report 24s │
+      Failed · rerun wo… │
+                         │
+   ▸ Done 1              │
+                         │   ? hello asks · Decision         expires in 23h
+                         │     Ship the release?
+                         │       1. Approve once
+                         │       2. Deny
+                         │       3. Type an answer…
+                         │     typing · Enter arms your answer
+                         │     > ship it after the freeze
+                         │
+                         │   ────────────────────────────────────────────────
+                         │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
  Enter arm  type answer  Esc replies  Tab bots  Ctrl+C close  Ctrl+D exit
 ```
@@ -329,12 +330,10 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **120x40**
 
 ```text
- bots  ? 2 need you · ◐ 1 working · ✗ 1 failed
+ bots
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Bots 4                     │   hello  Needs you · asked 2m ago                                  Alt+N next waiting
-   Needs you 2                │
+   Needs you 2                │    ? hello ×
     ? hello            2m ago │
-      Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
@@ -343,6 +342,8 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
       Failed · rerun working  │
                               │
    ▸ Done 1                   │
+                              │
+                              │
                               │
                               │
                               │
@@ -365,7 +366,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │     typing · Enter arms your answer
                               │     > ship it after the freeze
                               │
-                              │   ── hello ──────────────────────────────────────────────────────────────────────────
+                              │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  Enter arm   type answer   Bksp delete   Esc replies   Tab bots   ←→ Home End move   Ctrl+C close   Ctrl+D exit
@@ -376,28 +377,28 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **80x24**
 
 ```text
- bots  ? 2 need you · ◐ 1 working · ✗ 1 failed
+ bots
 ────────────────────────────────────────────────────────────────────────────────
-    ? hello                                                            2m ago
-      Needs you · Ship the release?
-────────────────────────────────────────────────────────────────────────────────
-   hello  Needs you · asked 2m ago                         Alt+N next waiting
-
-
-
-
-
-
-
-   ? hello asks · Decision                                   expires in 23h
-     Ship the release?
-       1. Approve once
-       2. Deny
-       3. Type an answer…
-     sending…  keys locked
-
-   ── hello ─────────────────────────────────────────────────────────────────
-     ❯ Enter to type
+   Needs you 2           │    ? hello ×
+    ? hello       2m ago │
+    ? digest      9m ago │
+      Needs you · Which… │
+                         │
+   Failed 1              │
+    ✗ nightly-report 24s │
+      Failed · rerun wo… │
+                         │
+   ▸ Done 1              │
+                         │
+                         │   ? hello asks · Decision         expires in 23h
+                         │     Ship the release?
+                         │       1. Approve once
+                         │       2. Deny
+                         │       3. Type an answer…
+                         │     sending…  keys locked
+                         │
+                         │   ────────────────────────────────────────────────
+                         │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
  Esc close   Tab bots   Ctrl+D exit
 ```
@@ -405,12 +406,10 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **120x40**
 
 ```text
- bots  ? 2 need you · ◐ 1 working · ✗ 1 failed
+ bots
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Bots 4                     │   hello  Needs you · asked 2m ago                                  Alt+N next waiting
-   Needs you 2                │
+   Needs you 2                │    ? hello ×
     ? hello            2m ago │
-      Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
@@ -419,6 +418,8 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
       Failed · rerun working  │
                               │
    ▸ Done 1                   │
+                              │
+                              │
                               │
                               │
                               │
@@ -441,7 +442,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │       3. Type an answer…
                               │     sending…  keys locked
                               │
-                              │   ── hello ──────────────────────────────────────────────────────────────────────────
+                              │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  Esc close   Tab bots   Ctrl+D exit
@@ -452,28 +453,28 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **80x24**
 
 ```text
- bots  ? 2 need you · ◐ 1 working · ✗ 1 failed                      read 0s ago
+ bots                                                               read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-    ? hello                                                            2m ago
-      Needs you · Ship the release?
-────────────────────────────────────────────────────────────────────────────────
-   hello  Needs you · asked 2m ago                         Alt+N next waiting
-   ↻ no schedule · runs when you ask                         e edit · p pause
-   ❯ what changed on main since yesterday?
-     ada → hello · 11m ago
-
-   ● Three merges: the lint fix, the changelog and the CI cache bump.
-     hello · 10m ago
-
-   ? hello asks · Decision                                   expires in 23h
-     Ship the release?
-       1. Approve once
-       2. Deny
-       3. Type an answer…
-     bots: answer-not-approver
-
-   ── hello ─────────────────────────────────────────────────────────────────
-     ❯ Enter to type
+   Needs you 2           │    ? hello ×
+    ? hello       2m ago │   ↻ no schedule · runs when you ask
+    ? digest      9m ago │
+      Needs you · Which… │
+                         │   ❯ what changed on main since yesterday?
+   Failed 1              │     ada → hello · 11m ago
+    ✗ nightly-report 24s │
+      Failed · rerun wo… │   ● Three merges: the lint fix, the changelog and
+                         │     the CI cache bump.
+   ▸ Done 1              │     hello · 10m ago
+                         │
+                         │   ? hello asks · Decision         expires in 23h
+                         │     Ship the release?
+                         │       1. Approve once
+                         │       2. Deny
+                         │       3. Type an answer…
+                         │     bots: answer-not-approver
+                         │
+                         │   ────────────────────────────────────────────────
+                         │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
  Enter arm  Esc close  Tab bots  Ctrl+D exit        ✗ bots: answer-not-approver
 ```
@@ -481,12 +482,10 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **120x40**
 
 ```text
- bots  ? 2 need you · ◐ 1 working · ✗ 1 failed                                                              read 0s ago
+ bots                                                                                                       read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Bots 4                     │   hello  Needs you · asked 2m ago                                  Alt+N next waiting
-   Needs you 2                │   ↻ no schedule · runs when you ask                                  e edit · p pause
-    ? hello            2m ago │
-      Needs you · Ship the r… │
+   Needs you 2                │    ? hello ×
+    ? hello            2m ago │   ↻ no schedule · runs when you ask                                  e edit · p pause
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
@@ -495,6 +494,8 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
       Failed · rerun working  │
                               │
    ▸ Done 1                   │
+                              │
+                              │
                               │
                               │
                               │
@@ -517,7 +518,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │       3. Type an answer…
                               │     bots: answer-not-approver
                               │
-                              │   ── hello ──────────────────────────────────────────────────────────────────────────
+                              │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  Enter arm  ↑↓ move  1-9 pick  t type  n deny  Esc close  Tab bots  Ctrl+D exit             ✗ bots: answer-not-approver
@@ -528,28 +529,28 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **80x24**
 
 ```text
- bots  ? 1 need you · ◐ 1 working · ✗ 1 failed
+ bots
 ────────────────────────────────────────────────────────────────────────────────
-    ✓ hello                                                            2m ago
-      Done
-────────────────────────────────────────────────────────────────────────────────
-   hello  Done · ran 2m ago                                Alt+N next waiting
-
-
-
-
-
-
-
-
-
-   ? hello asks · Decision                                   expires in 23h
-     Ship the release?
-     none
-     Answered elsewhere · Esc leaves the card
-
-   ── hello ─────────────────────────────────────────────────────────────────
-     ❯ Enter to type
+   Needs you 1           │    ✓ hello ×
+    ? digest      9m ago │
+      Needs you · Which… │
+                         │
+   Failed 1              │
+    ✗ nightly-report 24s │
+      Failed · rerun wo… │
+                         │
+   ▾ Done 2              │
+    ✓ hello       2m ago │
+    ✓ archive     1h ago │
+      Done               │
+                         │
+                         │   ? hello asks · Decision         expires in 23h
+                         │     Ship the release?
+                         │     none
+                         │     Answered elsewhere · Esc leaves the card
+                         │
+                         │   ────────────────────────────────────────────────
+                         │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
  Esc close   Tab bots   Ctrl+D exit
 ```
@@ -557,12 +558,10 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **120x40**
 
 ```text
- bots  ? 2 need you · ◐ 1 working · ✗ 1 failed                                                              read 0s ago
+ bots                                                                                                       read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Bots 4                     │   hello  Needs you · asked 2m ago                                  Alt+N next waiting
-   Needs you 2                │   ↻ no schedule · runs when you ask                                  e edit · p pause
-    ? hello            2m ago │
-      Needs you · Ship the r… │
+   Needs you 2                │    ? hello ×
+    ? hello            2m ago │   ↻ no schedule · runs when you ask                                  e edit · p pause
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
@@ -571,6 +570,8 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
       Failed · rerun working  │
                               │
    ▸ Done 1                   │
+                              │
+                              │
                               │
                               │
                               │
@@ -593,7 +594,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │     none
                               │     Answered elsewhere · Esc leaves the card
                               │
-                              │   ── hello ──────────────────────────────────────────────────────────────────────────
+                              │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  Esc close   Tab bots   Ctrl+D exit                                                   ✗ bots: item-answered-differently
@@ -604,28 +605,28 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **80x24**
 
 ```text
- bots  ? 2 need you · ◐ 1 working · ✗ 1 failed
+ bots
 ────────────────────────────────────────────────────────────────────────────────
-    ? hello                                                            2m ago
-      Needs you · Ship the release?
-────────────────────────────────────────────────────────────────────────────────
-   hello  Needs you · asked 2m ago                         Alt+N next waiting
-
-
-
-
-
-
-   ? hello asks · Decision                                   expires in 23h
-     Ship the release?
-       1. Approve once
-       2. Approve and stop asking for send from hello until 22:14
-       3. Deny
-       4. Type an answer…
-     Enter arms Approve once
-
-   ── hello ─────────────────────────────────────────────────────────────────
-     ❯ Enter to type
+   Needs you 2           │    ? hello ×
+    ? hello       2m ago │
+    ? digest      9m ago │
+      Needs you · Which… │
+                         │
+   Failed 1              │
+    ✗ nightly-report 24s │
+      Failed · rerun wo… │
+                         │
+   ▸ Done 1              │   ? hello asks · Decision         expires in 23h
+                         │     Ship the release?
+                         │       1. Approve once
+                         │       2. Approve and stop asking for send from
+                         │          hello until 22:14
+                         │       3. Deny
+                         │       4. Type an answer…
+                         │     Enter arms Approve once
+                         │
+                         │   ────────────────────────────────────────────────
+                         │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
  Enter arm  ↑↓ move  1-9 pick  t type  n deny  Esc close  Tab bots  Ctrl+D exit
 ```
@@ -633,12 +634,10 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **120x40**
 
 ```text
- bots  ? 2 need you · ◐ 1 working · ✗ 1 failed
+ bots
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Bots 4                     │   hello  Needs you · asked 2m ago                                  Alt+N next waiting
-   Needs you 2                │
+   Needs you 2                │    ? hello ×
     ? hello            2m ago │
-      Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
@@ -647,6 +646,8 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
       Failed · rerun working  │
                               │
    ▸ Done 1                   │
+                              │
+                              │
                               │
                               │
                               │
@@ -669,7 +670,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │       4. Type an answer…
                               │     Enter arms Approve once
                               │
-                              │   ── hello ──────────────────────────────────────────────────────────────────────────
+                              │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  Enter arm   ↑↓ move   1-9 pick   t type   n deny   y approve once   Esc close   Tab bots   Ctrl+D exit
@@ -680,28 +681,28 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **80x24**
 
 ```text
- bots  ? 2 need you · ◐ 1 working · ✗ 1 failed
+ bots
 ────────────────────────────────────────────────────────────────────────────────
-    ? digest                                                           9m ago
-      Needs you · Which channel?
-────────────────────────────────────────────────────────────────────────────────
-   digest  Needs you · asked 9m ago                        Alt+N next waiting
-
-
-
-
-
-
-   ? digest asks · Choice                                    expires in 23h
-     Which channel?
-       1. email
-       2. chat
-       3. Deny
-       4. Type an answer…
-     1-4 picks a reply · Enter sends it
-
-   ── digest ────────────────────────────────────────────────────────────────
-     ❯ Enter to type
+   Needs you 2           │    ? hello ×   ? digest ×
+    ? hello       2m ago │
+      Needs you · Ship … │
+    ? digest      9m ago │
+                         │
+   Failed 1              │
+    ✗ nightly-report 24s │
+      Failed · rerun wo… │
+                         │
+   ▸ Done 1              │
+                         │   ? digest asks · Choice          expires in 23h
+                         │     Which channel?
+                         │       1. email
+                         │       2. chat
+                         │       3. Deny
+                         │       4. Type an answer…
+                         │     1-4 picks a reply · Enter sends it
+                         │
+                         │   ────────────────────────────────────────────────
+                         │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
  Enter arm  ↑↓ move  1-9 pick  t type  n deny  Esc close  Tab bots  Ctrl+D exit
 ```
@@ -709,20 +710,20 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **120x40**
 
 ```text
- bots  ? 2 need you · ◐ 1 working · ✗ 1 failed
+ bots
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Bots 4                     │   digest  Needs you · asked 9m ago                                 Alt+N next waiting
-   Needs you 2                │
+   Needs you 2                │    ? hello ×   ? digest ×
     ? hello            2m ago │
       Needs you · Ship the r… │
     ? digest           9m ago │
-      Needs you · Which chan… │
                               │
    Failed 1                   │
     ✗ nightly-report      24s │
       Failed · rerun working  │
                               │
    ▸ Done 1                   │
+                              │
+                              │
                               │
                               │
                               │
@@ -745,7 +746,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │       4. Type an answer…
                               │     1-4 picks a reply · Enter sends it
                               │
-                              │   ── digest ─────────────────────────────────────────────────────────────────────────
+                              │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  Enter arm   ↑↓ move   1-9 pick   t type   n deny   Esc close   Tab bots   Ctrl+D exit
@@ -756,28 +757,28 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **80x24**
 
 ```text
- bots  ? 2 need you · ✗ 1 failed
+ bots
 ────────────────────────────────────────────────────────────────────────────────
-
-
-
-
-                                 No bot chosen.
-                    Press Tab and pick one in the bots list.
-
-                           Tab            bots panel
-                           ?              every key
-                           / Ctrl+P       commands
-
-
-
-
-  ────────────────────────────────────────────────────────────────────────────
-  Commands                                                              0 of 0
-
-  /able
-
-  Nothing matches able.
+   Needs you 2           │
+    ? hello       2m ago │
+      Needs you · Ship … │
+    ? digest      9m ago │
+      Needs you · Which… │                    No bot chosen.
+                         │       Press Tab and pick one in the bots list.
+   Failed 1              │
+    ✗ nightly-report 4m… │              Tab            bots panel
+      Failed · error · … │              ?              every key
+                         │              / Ctrl+P       commands
+   ▸ Done 1              │
+                         │
+                         │
+                         │
+                         │  ──────────────────────────────────────────────────
+                         │  Commands                                    0 of 0
+                         │
+                         │  /able
+                         │
+                         │  Nothing matches able.
 ────────────────────────────────────────────────────────────────────────────────
  ↑↓ select  type to filter  Bksp delete  Enter select  Esc close  Ctrl+D exit
 ```
@@ -785,9 +786,8 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **120x40**
 
 ```text
- bots  ? 2 need you · ✗ 1 failed
+ bots
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Bots 4                     │
    Needs you 2                │
     ? hello            2m ago │
       Needs you · Ship the r… │
@@ -799,6 +799,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
+                              │
                               │                                     No bot chosen.
                               │                        Press Tab and pick one in the bots list.
                               │
@@ -846,40 +847,39 @@ Too small · Ctrl+D exit
 **80x24**
 
 ```text
- bots  ? 1 need you · ◐ 1 working · ✗ 1 failed                      read 0s ago
+ bots                                                               read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-    ✓ hello                                             2m ago  Esc all bots
-      Done · Ship the release?
+   Needs you 1           │    ✓ hello ×
+    ? digest      9m ago │   ↻ no schedule · runs when you ask
+      Needs you · Which… │
+                         │
+   Failed 1              │
+    ✗ nightly-report 24s │
+      Failed · rerun wo… │
+                         │
+   ▾ Done 2              │
+    ✓ hello       2m ago │   ❯ what changed on main since yesterday?
+    ✓ archive     1h ago │     ada → hello · 11m ago
+      Done               │
+                         │   ● Three merges: the lint fix, the changelog and
+                         │     the CI cache bump.
+                         │     hello · 10m ago
+                         │
+                         │     ✓ Approved once · next: digest asks Which cha…
+                         │
+                         │   ────────────────────────────────────────────────
+                         │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
-   hello  Done                                             Alt+N next waiting
-   ↻ no schedule · runs when you ask                         e edit · p pause
-
-
-
-
-
-   ❯ what changed on main since yesterday?
-     ada → hello · 11m ago
-
-   ● Three merges: the lint fix, the changelog and the CI cache bump.
-     hello · 10m ago
-
-     ✓ Approved once · next: digest asks Which channel? · Alt+N
-
-   ── hello ─────────────────────────────────────────────────────────────────
-     ❯ Enter to type
-────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  Esc list  / commands  ? help  Ctrl+D exit
+ Enter type  Tab bots  ↑↓ scroll  Ctrl+W close  / commands  ? help  Ctrl+D exit
 ```
 
 **120x40**
 
 ```text
- bots  ? 1 need you · ◐ 1 working · ✗ 1 failed                                                              read 0s ago
+ bots                                                                                                       read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Bots 4                     │   hello  Done                                                      Alt+N next waiting
-   Needs you 1                │   ↻ no schedule · runs when you ask                                  e edit · p pause
-    ? digest           9m ago │
+   Needs you 1                │    ✓ hello ×
+    ? digest           9m ago │   ↻ no schedule · runs when you ask                                  e edit · p pause
       Needs you · Which chan… │
                               │
    Failed 1                   │
@@ -888,9 +888,10 @@ Too small · Ctrl+D exit
                               │
    ▾ Done 2                   │
     ✓ hello            2m ago │
-      Done · Ship the releas… │
     ✓ archive          1h ago │
       Done                    │
+                              │
+                              │
                               │
                               │
                               │
@@ -909,12 +910,12 @@ Too small · Ctrl+D exit
                               │   ● Three merges: the lint fix, the changelog and the CI cache bump.
                               │     hello · 10m ago
                               │
-                              │     ✓ Approved once · next: digest asks Which channel? · Alt+N
+                              │     ✓ Approved once · next: digest asks Which channel?
                               │
-                              │   ── hello ──────────────────────────────────────────────────────────────────────────
+                              │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
+ Enter type   Tab bots   ↑↓ scroll   Ctrl+W close   / commands   ? help   t title   Ctrl+D exit
 ```
 
 ---

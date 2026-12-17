@@ -1,11 +1,12 @@
 {
+  "level": "2",
   "specFolder": "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/012-team-roles",
   "description": "Phase 12: team-roles",
   "keywords": [
     "phase",
     "team-roles"
   ],
-  "lastUpdated": "2026-12-12T19:16:39.264Z",
+  "lastUpdated": "2026-12-16T20:48:50.812Z",
   "specId": "012",
   "folderSlug": "team-roles",
   "parentChain": [
@@ -13,7 +14,8 @@
     "005-bots-refinement-research",
     "022-cloud-hosting-build"
   ],
-  "memorySequence": 0,
-  "memoryNameHistory": [],
-  "level": "2"
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "16-12-26_21-48__022-012-team-roles-built-on-deepseek-in-worktree.md"
+  ]
 }

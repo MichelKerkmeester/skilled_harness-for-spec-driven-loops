@@ -12,13 +12,13 @@ use unicode_width::UnicodeWidthStr;
 
 use crate::ids::Surface;
 use crate::layout::overlay::{card_content, card_width};
-use crate::model::{InboxItem, ItemEntry, Role};
+use crate::model::{ItemEntry, Role};
 use crate::state::{
     chat_held_step_words, chat_queued_line, file_list_matches, history_matches, is_notice,
     local_day, page_item_at, page_items, page_schedule, page_unread, ChatFailed, ChatMode,
     NoticeKey, Overlay, PageItem, PaneState, Source, State, StatusLine,
 };
-use crate::style::metrics::{CHAT_ASK_ROWS, COMPOSER_FRAMED_ROWS, COMPOSER_MAX_ROWS};
+use crate::style::metrics::{COMPOSER_FRAMED_ROWS, COMPOSER_MAX_ROWS};
 use crate::text::draft::wrap_draft;
 use crate::text::wrap_joined;
 
@@ -122,36 +122,6 @@ pub fn chat_width(state: &State) -> usize {
 /// included, so a key that types always types into a row the screen shows.
 pub fn chat_composer_framed(state: &State) -> bool {
     state.body_rows() >= COMPOSER_FRAMED_ROWS && state.chat_view.bot.is_some()
-}
-
-/// The open Inbox item the chat's bot waits on, which the chat pane folds above its composer.
-///
-/// The row costs no read, because it comes from the inbox read the app already makes on every screen.
-/// It draws at every width, the stacked layout included, because no other row of the page names the
-/// question. It stays away on a body too short to spare the row, where the transcript's few rows
-/// matter more: a landscape phone, and the page under an 80x24 stacked panel, whose own line for
-/// the bot names the question.
-pub fn chat_ask_item(state: &State) -> Option<&InboxItem> {
-    if !chat_composer_framed(state) || state.body_rows() < CHAT_ASK_ROWS {
-        return None;
-    }
-    let bot = state.chat_view.bot.as_ref()?;
-    // A question the page already draws as a card is said there, so the row never says it twice.
-    let carded: Vec<String> = page_items(state)
-        .into_iter()
-        .filter_map(|item| match item {
-            PageItem::Card(card) => Some(card.id.0),
-            _ => None,
-        })
-        .collect();
-    state
-        .inbox
-        .rows
-        .iter()
-        // An ask answered from this screen stops waiting before the next inbox read drops it, so
-        // the row reads the same waiting predicate as the counts and the bots panel.
-        .find(|item| crate::state::waiting(state, item) && item.bot_id == bot.0)
-        .filter(|item| !carded.contains(&item.id.0))
 }
 
 /// The rows the page draws above its timeline: the schedule line once the bot's timeline has read,
@@ -305,11 +275,10 @@ pub fn chat_search_line(state: &State) -> Option<String> {
     ))
 }
 
-/// The rows above the transcript's window: the row the folded ask takes and the rows of the lines
-/// that dock above the composer. The caption stands on the pane's first row and takes none.
+/// The rows above the transcript's window: the rows of the lines that dock above the composer.
+/// The tab strip stands on the pane's first row and takes none.
 pub(super) fn chat_head_rows(state: &State) -> usize {
     chat_top_rows(state)
-        + usize::from(chat_ask_item(state).is_some())
         + usize::from(chat_notice_row(state))
         + usize::from(chat_held_step(state).is_some())
         + usize::from(chat_search_line(state).is_some())

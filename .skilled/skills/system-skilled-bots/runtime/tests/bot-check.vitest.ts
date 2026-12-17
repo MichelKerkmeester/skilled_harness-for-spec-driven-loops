@@ -32,6 +32,7 @@ const { HARD_INVARIANTS, ADVISORY_INVARIANTS } = createRequire(import.meta.url)(
 
 /** Each defect fixture and the hard invariant it must fail. */
 const DEFECTS: Record<string, string> = {
+  'acceptance-invalid': 'acceptance-invalid',
   'missing-id': 'definition.missing-id',
   'duplicate-id': 'duplicate-id',
   'missing-trigger': 'definition.missing-trigger',
@@ -227,6 +228,21 @@ describe('bot-check.cjs', () => {
     const declared = run(repo);
     expect(declared.status).toBe(0);
     expect(declared.lines.some((line) => line.includes('identity-missing'))).toBe(false);
+  });
+
+  it('fails a capped bot whose model has no price as cost-capped, the refusal its runs would end on, and passes a priced one', () => {
+    const repo = copyFixture('clean');
+    const capped = (model: string) => ['---', 'id: capped', 'trigger: {kind: manual}', `runtime: {kind: cli-codex, model: ${model}}`, 'isolation: shared', 'metered: true', 'gateway: true', 'budget: {maxCostUsd: 0.5}', '---', 'Answer.', ''].join('\n');
+    mkdirSync(join(repo, 'bots', 'capped'));
+    writeFileSync(join(repo, 'bots', 'capped', 'BOT.md'), capped('claude-test-model'));
+    const unpriced = run(repo);
+    expect(unpriced.status).toBe(1);
+    expect(unpriced.lines).toContain('FAIL: cost-capped: bots/capped/BOT.md: cost-capped (unpriced:claude-test-model)');
+
+    writeFileSync(join(repo, 'bots', 'capped', 'BOT.md'), capped('gpt-6-sol'));
+    const priced = run(repo);
+    expect(priced.lines.some((line) => line.startsWith('FAIL:')), priced.lines.join('\n')).toBe(false);
+    expect(priced.lines).toContain('PASS: cost-cap: bots/capped/BOT.md: each request spends at most $0.5 through the gateway');
   });
 
   it('exits 2 when the target or its bots folder is missing', () => {
@@ -678,5 +694,26 @@ describe('IO-37 the checker accepts several cron starts', () => {
       expect(result.status, source).toBe(1);
       expect(result.lines.some((line) => line.startsWith('FAIL: ') && line.includes('routine-event-source-unknown')), source).toBe(true);
     }
+  });
+});
+
+describe('the acceptance stub', () => {
+  it('acceptance: passes a bot whose stub reads, and prints its own line', () => {
+    const repo = copyFixture('clean');
+    writeFileSync(
+      join(repo, 'bots', 'nightly-digest', 'acceptance.json'),
+      JSON.stringify({ prompt: 'Review the change.', expect: { outcome: 'completed', answerContains: ['stub done'] } }),
+    );
+
+    const result = run(repo);
+    expect(result.status).toBe(0);
+    expect(result.lines).toContain('PASS: acceptance: bots/nightly-digest/acceptance.json states what one run of nightly-digest should produce');
+    expect(result.lines.some((line) => line.startsWith('FAIL:'))).toBe(false);
+  });
+
+  it('acceptance-invalid: names the file and the first thing that did not read', () => {
+    const result = run(copyFixture('acceptance-invalid'));
+    expect(result.status).toBe(1);
+    expect(result.lines).toContain('FAIL: acceptance-invalid: bots/nightly-digest/acceptance.json: unknown key: expects');
   });
 });

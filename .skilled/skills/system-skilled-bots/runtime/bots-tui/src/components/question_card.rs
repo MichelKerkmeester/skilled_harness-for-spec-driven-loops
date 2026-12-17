@@ -16,8 +16,8 @@ use ratatui::text::{Line, Span};
 use crate::components::clip_spans;
 use crate::components::timeline_event::split_line;
 use crate::layout::chat::card_overlay;
-use crate::layout::overlay::{card_content, card_width, Ink, CARD_INDENT};
-use crate::model::{parse_utc, ItemEntry};
+use crate::layout::overlay::{card_content, card_width, withdrawn_cause_words, Ink, CARD_INDENT};
+use crate::model::{parse_utc, ItemEntry, ItemState};
 use crate::state::{bot_name, Overlay, Receipt, State};
 use crate::style::look::Look;
 use crate::text::age::age_label;
@@ -45,6 +45,9 @@ pub fn kind_word(card: &ItemEntry) -> String {
 
 /// How long the question stays answerable, or that it no longer is.
 fn expiry(state: &State, card: &ItemEntry) -> Option<(String, bool)> {
+    if card.state == ItemState::Expired {
+        return Some(("expired".to_string(), false));
+    }
     let until = parse_utc(&card.expires_at)?;
     if until <= state.now {
         return Some(("expired".to_string(), false));
@@ -88,14 +91,24 @@ pub fn card_line(
                 Span::styled(format!(" {separator} "), look.role(|roles| roles.row_meta)),
                 Span::styled(kind_word(card), look.role(|roles| roles.mark_needs_you)),
             ];
-            let right = match expiry(state, card) {
-                Some((words, true)) => {
-                    vec![Span::styled(words, look.role(|roles| roles.flag_stale))]
+            let right = if card.state == ItemState::Withdrawn {
+                vec![Span::styled(
+                    format!(
+                        "Withdrawn {separator} {}",
+                        withdrawn_cause_words(card.withdrawn_cause.as_deref())
+                    ),
+                    look.role(|roles| roles.row_meta),
+                )]
+            } else {
+                match expiry(state, card) {
+                    Some((words, true)) => {
+                        vec![Span::styled(words, look.role(|roles| roles.flag_stale))]
+                    }
+                    Some((words, false)) => {
+                        vec![Span::styled(words, look.role(|roles| roles.row_meta))]
+                    }
+                    None => Vec::new(),
                 }
-                Some((words, false)) => {
-                    vec![Span::styled(words, look.role(|roles| roles.row_meta))]
-                }
-                None => Vec::new(),
             };
             split_line(left, right, width, ellipsis)
         }
@@ -129,18 +142,9 @@ pub fn card_line(
                     ));
                 }
             }
-            // An expired item takes no answer, so its card names the choices it offered and no
-            // key that would open it to answer.
-            let expired = parse_utc(&card.expires_at).is_some_and(|until| until <= state.now);
-            let arrow = look.glyph(|glyphs| glyphs.arrow_to);
-            let right = match expired {
-                true => Vec::new(),
-                false => vec![Span::styled(
-                    format!("{} {arrow} answer", crate::keys::next_waiting_key()),
-                    look.role(|roles| roles.hint),
-                )],
-            };
-            split_line(left, right, width, ellipsis)
+            // The answers stand alone on the row: the key that reaches the card is the help
+            // panel's to name, so no line repeats it.
+            split_line(left, Vec::new(), width, ellipsis)
         }
     }
 }
@@ -193,7 +197,7 @@ fn answer_line(
 }
 
 /// The receipt a landed card answer leaves on its bot's page: the decision in words, then the
-/// next item that waits on the operator and the key that goes there, or that nothing else waits.
+/// next item that waits on the operator, or that nothing else waits.
 pub fn receipt_line(state: &State, look: &Look, receipt: &Receipt, width: usize) -> Line<'static> {
     let separator = look.glyph(|glyphs| glyphs.separator);
     let (mark, role) = match receipt.denied {
@@ -224,10 +228,6 @@ pub fn receipt_line(state: &State, look: &Look, receipt: &Receipt, width: usize)
                     printable(question)
                 ),
                 look.role(|roles| roles.row),
-            ));
-            spans.push(Span::styled(
-                format!(" {separator} {}", crate::keys::next_waiting_key()),
-                look.role(|roles| roles.hint),
             ));
         }
         None => spans.push(Span::styled(
@@ -285,15 +285,16 @@ mod tests {
             .collect()
     }
 
-    /// A decision names its kind, its question, its two answers and its expiry.
+    /// A decision names its kind, its question, its two answers and its expiry, with no key
+    /// repeated on the answer row.
     #[test]
     fn question_card_draws_a_decision() {
         let drawn = lines(&card(&[], "2026-11-25T21:54:04.000Z"), 70);
         assert!(drawn[0].starts_with("? hello asks · Decision"), "{drawn:?}");
         assert!(drawn[0].ends_with("expires in 40m"), "{drawn:?}");
         assert_eq!(drawn[1], "  Ship the release?");
-        assert!(drawn[2].starts_with("  approve once · deny"), "{drawn:?}");
-        assert!(drawn[2].ends_with("Alt+N \u{2192} answer"), "{drawn:?}");
+        assert_eq!(drawn[2], "  approve once · deny");
+        assert!(!drawn[2].contains("Alt+N"), "{drawn:?}");
     }
 
     /// A choice numbers its options, and a question past its expiry says it expired and offers no
@@ -331,6 +332,7 @@ mod tests {
             at: card.at.clone(),
             options: card.options.clone(),
             expires_at: card.expires_at.clone(),
+            withdrawn_cause: card.withdrawn_cause.clone(),
             ..InboxItem::default()
         };
         state.overlay = Some(Overlay {
@@ -417,7 +419,7 @@ mod tests {
         assert_eq!(card_text(&gone, &other, 70).len(), CARD_LINES);
     }
 
-    /// The receipt says what was decided and names the next waiting question and its key, or says
+    /// The receipt says what was decided and names the next waiting question, or says
     /// nothing else waits; a denial takes the stopped mark.
     #[test]
     fn receipt_line_names_the_next_question() {
@@ -431,8 +433,9 @@ mod tests {
         };
         assert_eq!(
             text(&receipt_line(&state(), &look, &receipt, 90)).trim_end(),
-            "  ✓ Approved once · next: digest asks Which channel? · Alt+N"
+            "  ✓ Approved once · next: digest asks Which channel?"
         );
+        assert!(!text(&receipt_line(&state(), &look, &receipt, 90)).contains("Alt+N"));
         receipt.words = "Denied".to_string();
         receipt.denied = true;
         receipt.next = None;

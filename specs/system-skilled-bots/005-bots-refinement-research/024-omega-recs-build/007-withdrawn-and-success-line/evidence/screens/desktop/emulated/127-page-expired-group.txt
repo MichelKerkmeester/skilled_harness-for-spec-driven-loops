@@ -1,0 +1,25 @@
+ bots                                                               read 1s ago
+────────────────────────────────────────────────────────────────────────────────
+   Needs you 2           │    ✓ archive ×   ? hello ×
+    ? hello      21d ago │   ↻ every day at 09:00 · next run 20d ago
+    ? digest     21d ago │
+      Needs you · Which… │
+                         │
+   Failed 1              │     ↑ 11 lines above · PgUp · what changed on mai…
+    ✗ nightly-report 21d │
+      Failed · rerun wo… │   ▸ 30 expired questions · Ctrl+P expired
+                         │
+   ▸ Done 1              │   ◐ run working                          21d ago
+                         │
+                         │   ? hello asks · Decision         expires in 40m
+                         │     Ship the release?
+                         │       1. Approve once
+                         │       2. Deny
+                         │       3. Type an answer…
+                         │     Enter arms Approve once
+                         │
+                         │   ────────────────────────────────────────────────
+                         │     ❯ Enter to type
+────────────────────────────────────────────────────────────────────────────────
+ Enter arm  ↑↓ move  1-9 pick  t type  n deny  Esc close  Tab bots  Ctrl+D exit
+cursor 74 0 0

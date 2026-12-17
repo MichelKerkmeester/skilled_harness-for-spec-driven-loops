@@ -608,6 +608,7 @@ mod tests {
             options: Vec::new(),
             expires_at: String::new(),
             grants: None::<Grant>,
+            withdrawn_cause: None,
         }
     }
 

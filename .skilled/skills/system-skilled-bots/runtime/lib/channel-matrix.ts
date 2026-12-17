@@ -52,7 +52,7 @@ import { CHANNEL_OFFLINE, errorCodeOf, isPreConnectCode, SEND_TIMEOUT_MS } from 
 import { LINK_CODE_TTL_MS, linkKey, MAX_PAIR_ATTEMPTS, mayStartFromChat, PAIR_LOCKOUT_SECS, pairChat, readLinks, resolveLink, spendPendingCode } from './channel-link.js';
 import { chatTarget, enqueueChannel, listQueueEntries, readQueueEntry, replyKey } from './channel-queue.js';
 import { fitUtf8Head, splitUtf8Bytes } from './channel-telegram.js';
-import { ATTACHMENTS_REPLY, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, claimAttachmentNotice, createChatPacer, cursorParts, landedUnrecorded, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, verbRefusedReply, writeSeenRecord } from './channel.js';
+import { ATTACHMENTS_REPLY, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, claimAttachmentNotice, createChatPacer, createListenerHealthWriter, cursorParts, landedUnrecorded, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, verbRefusedReply, writeSeenRecord } from './channel.js';
 import { addressedBot, channelConversationId, CHAT_SOURCE, cleanMessageText, removeConversation, RESET_REPLY, resetCommand, storeChannelMessage } from './conversation.js';
 import { createListenerBackoff } from './listener-backoff.js';
 import { raiseListenerRejection } from './needs-you.js';
@@ -739,6 +739,7 @@ export function createMatrixTransport(options: MatrixTransportOptions): MatrixTr
   const syncTimeoutMs = options.syncTimeoutMs ?? MATRIX_SYNC_TIMEOUT_MS;
   // One pacer per transport, so the parts of one message and the next message to the same room share one spacing.
   const pacer = createChatPacer(CHANNEL_DESCRIPTORS.matrix, { sleep, now });
+  const health = createListenerHealthWriter({ stateRoot: options.stateRoot, identity: options.identity, channel: CHANNEL, log, now });
 
   let running = false;
   let startedAt: string | null = null;
@@ -1862,6 +1863,7 @@ export function createMatrixTransport(options: MatrixTransportOptions): MatrixTr
     while (running) {
       const result = await syncOnce();
       if (result.ok) {
+        health.ok();
         const failures = backoff.succeed();
         if (failures > 0) log(`bots: ${CHANNEL} recovered after ${failures} failed syncs`);
         continue;
@@ -1869,6 +1871,7 @@ export function createMatrixTransport(options: MatrixTransportOptions): MatrixTr
 
       // A rejected token never heals on its own, so the loop ends with one notice instead of syncing forever.
       if (result.reason === 'sync-rejected') {
+        health.rejected();
         const raised = raiseListenerRejection({
           stateRoot: options.stateRoot,
           identity: options.identity,
@@ -1885,6 +1888,7 @@ export function createMatrixTransport(options: MatrixTransportOptions): MatrixTr
       }
 
       if (!running) break;
+      health.failed();
       // Only the fault that opens a row is logged, so a homeserver that stays down writes one line, not one a minute.
       const step = backoff.fail();
       if (step.first) log(`bots: ${CHANNEL} ${result.detail}`);

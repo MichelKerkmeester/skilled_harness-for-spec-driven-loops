@@ -1,0 +1,4 @@
+118	card-armed	-	-	wait Message archive ; key Escape ; wait Enter to type ; key M-n ; wait hello asks ; pause 1 ; key Enter ; wait armed	140x40	settled	emulated/118-card-armed.png	-
+119	card-receipt	-	-	wait Message archive ; key Escape ; wait Enter to type ; key M-n ; wait hello asks ; pause 1 ; key Enter ; wait armed ; key Enter ; wait Approved once	140x40	settled	emulated/119-card-receipt.png	-
+127	page-expired-group	-	-	wait Message archive ; key Escape ; wait Enter to type ; key M-n ; wait hello asks ; pause 1 ; wait 30 expired questions	80x24	settled	emulated/127-page-expired-group.png	-
+128	run-detail-sheet	-	-	wait Message archive ; key Escape ; wait Enter to type ; key M-n ; wait hello asks ; pause 1 ; wait 30 expired questions ; key C-p ; wait Commands ; type f ; wait /f ; type a ; wait /fa ; type i ; wait /fai ; type l ; wait /fail ; key Enter ; wait since approval	80x24	settled	emulated/128-run-detail-sheet.png	-

@@ -1,6 +1,6 @@
 {
   "specFolder": "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/014-executor-bridge",
-  "description": "Phase 14: executor-bridge",
+  "description": "Shared leases let two hosts agree who runs a bot, but a run still starts only on the machine whose schedule fired it",
   "keywords": [
     "phase",
     "executor-bridge"

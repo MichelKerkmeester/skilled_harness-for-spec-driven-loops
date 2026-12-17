@@ -94,6 +94,7 @@ const HARD_INVARIANTS = Object.freeze([
   'trigger.git-hook-disabled',
   'spec-folder-missing',
   'deliver-github-unconfigured',
+  'acceptance-invalid',
 ]);
 
 /**
@@ -138,7 +139,7 @@ async function loadRuntime() {
   const loader = register({ namespace: 'bot-check' });
   const lib = (name) => loader.import(join(RUNTIME_DIR, 'lib', `${name}.ts`), __filename);
   try {
-    const [definition, repoConfig, identity, translator, label, isolation, delivery, posture, routine, slotAccounting, apps, skills, workflow, chain, stateRoot, dispatch] = await Promise.all([
+    const [definition, repoConfig, identity, translator, label, isolation, delivery, posture, routine, slotAccounting, apps, skills, workflow, chain, stateRoot, dispatch, acceptance] = await Promise.all([
       lib('definition'),
       lib('repo-config'),
       lib('identity'),
@@ -155,8 +156,9 @@ async function loadRuntime() {
       lib('chain'),
       lib('state-root'),
       lib('dispatch'),
+      lib('acceptance'),
     ]);
-    return { definition, repoConfig, identity, translator, label, isolation, delivery, posture, routine, slotAccounting, apps, skills, workflow, chain, stateRoot, dispatch };
+    return { definition, repoConfig, identity, translator, label, isolation, delivery, posture, routine, slotAccounting, apps, skills, workflow, chain, stateRoot, dispatch, acceptance };
   } finally {
     await loader.unregister();
   }
@@ -354,6 +356,17 @@ async function runCheck(checkoutRoot, options = {}) {
     if (folder !== bot.id) fail('folder-id-mismatch', `${shown}: folder ${folder} differs from id ${bot.id}`);
     if (bot.alias !== null) aliases.push({ shown, id: bot.id, alias: bot.alias });
 
+    // An author's acceptance stub states what one run should produce. A stub
+    // that does not read would fail only when an operator asked for the check,
+    // so it is checked here with the rest. Checking runs no executor.
+    const stubPath = join(botsDir, folder, runtime.acceptance.ACCEPTANCE_FILE);
+    if (existsSync(stubPath)) {
+      const stubShown = relative(root, stubPath);
+      const stub = runtime.acceptance.readAcceptance(join(botsDir, folder));
+      if (stub.ok) pass('acceptance', `${stubShown} states what one run of ${bot.id} should produce`);
+      else fail('acceptance-invalid', `${stubShown}: ${stub.detail ?? stub.reason}`);
+    }
+
     // The runner's own reader, so a file the runner would refuse fails here first. The checker reads no
     // vault, so its secret scan is the token prefixes; the runner adds every stored value.
     const agents = runtime.definition.readAgentsFile(root, folder);
@@ -369,6 +382,11 @@ async function runCheck(checkoutRoot, options = {}) {
     const bounds = runtime.definition.checkExecutorBounds(bot);
     if (bounds.ok) pass('executor-bounds', `${shown}: runtime ${bot.runtime.kind} within the executor's bounds`);
     else fail(bounds.reason, describe(shown, bounds));
+
+    // The run's own cap check, so a capped bot whose model has no price fails here in the words its runs would end on.
+    const cap = runtime.definition.checkCostCap(bot);
+    if (!cap.ok) fail(cap.reason, describe(shown, cap));
+    else if (bot.budget.maxCostUsd !== undefined) pass('cost-cap', `${shown}: each request spends at most $${bot.budget.maxCostUsd} through the gateway`);
 
     if (config.ok) {
       const isolation = runtime.definition.resolveIsolation(bot, config.value);

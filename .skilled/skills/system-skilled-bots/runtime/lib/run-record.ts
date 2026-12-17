@@ -21,6 +21,7 @@ import { ensureIdentityState, isSafeSegment, recordFile, writeGenerationStamp } 
 
 import type { ActionKind } from './action-kind.js';
 import type { Budget } from './definition.js';
+import type { EgressRefusal } from './egress.js';
 import type { InjectionWarning } from './injection-scan.js';
 import type { Isolation, Result } from './repo-config.js';
 
@@ -80,6 +81,20 @@ export const OUTPUT_CAPPED = 'output-capped';
 export const RUNNER_KILLED = 'runner-killed';
 
 /**
+ * The exit of a run stopped by its spend cap: the credential gateway refused a call once the
+ * run's request had spent its declared `maxCostUsd`, or refused the run before it started because
+ * its request was already at the cap or its model has no price to count against one. The detail
+ * names which. A capped run is final, because another attempt would draw on the same spent cap.
+ */
+export const COST_CAPPED = 'cost-capped';
+
+/**
+ * The exit of a run routed through the credential gateway when no gateway answered. No child
+ * started: a routed run never falls back to a direct provider key.
+ */
+export const GATEWAY_UNAVAILABLE = 'gateway-unavailable';
+
+/**
  * Failed exits that say nothing about the bot itself: an operator ended the run,
  * its child went silent, or its own process was told to end. The failure streak
  * passes over them, so none can switch a routine off.
@@ -126,6 +141,8 @@ export interface RecordIdentity {
   botId: string;
   runId: string;
   definitionDigest: string;
+  /** The key of the approval in force when the run passed its approval step, or null when none read. Absent on older records. */
+  approvalKey?: string | null;
 }
 
 /** The grant a resumed run continues under: the item it answered, the kind of action, the scope granted and who granted it. */
@@ -217,6 +234,11 @@ export interface HonoredPosture {
   skills?: Array<{ name: string; digest: string }>;
   /** Each skill reference the run's prompt named, by reference and the SHA-256 hex of the bytes the run read, in list order. A record written before the field, or a run that named none, reads as none. */
   skillReferences?: Array<{ ref: string; digest: string }>;
+  /**
+   * The OS boundary a gate-only kind's write run was wrapped in. Absent on a
+   * record written before the field, and on every run the wrapper did not face.
+   */
+  confinement?: 'seatbelt';
 }
 
 /** How a run ended: its raw reason, its failure class, the item it parked and any refusal. */
@@ -252,12 +274,24 @@ export interface EvidenceLocations {
   branch: string | null;
   /** What became of the bot worktree; present only for a run that made one. */
   worktree?: WorktreeEvidence | null;
-  /** What the pull request step did; present only for a bot that declares `deliver: pull-request`. */
+  /** What the pull request step did; present only for a bot that declares `deliver: pull-request`, or a delegated run awaiting its vendor pull request. */
   pullRequest?: PullRequestEvidence;
+  /** The vendor cloud task the delegated run started; absent on a local run. */
+  vendorTaskId?: string | null;
+  /** The vendor cloud task page; absent on a local run. */
+  vendorUrl?: string | null;
+  /** The branch the vendor reported for the task, which intake matches a pull_request event against. */
+  vendorBranch?: string | null;
+  /** The delegated vendor's last state (`finished`, `failed`, `timeout`, `started-unknown` or `unavailable`). */
+  vendorState?: string | null;
+  /** Every CONNECT the egress proxy refused for this run, each with its host, port and time. Absent when none was refused. */
+  egressRefusals?: EgressRefusal[];
+  /** True when the run's refusal evidence path was a symlink or non-regular file instead of a readable file. */
+  egressRefusalsTampered?: boolean;
 }
 
 /** The ends a pull request step can reach. */
-export const PULL_REQUEST_STATES = ['opened', 'updated', 'none', 'skipped', 'refused', 'failed'] as const;
+export const PULL_REQUEST_STATES = ['pending', 'opened', 'updated', 'none', 'skipped', 'refused', 'failed'] as const;
 
 /** One of the ends a pull request step can reach. */
 export type PullRequestState = (typeof PULL_REQUEST_STATES)[number];
@@ -290,6 +324,7 @@ export interface PullRequestEvidence {
  */
 export function pullRequestLine(pull: PullRequestEvidence): string {
   const cause = `${pull.reason ?? 'unknown'}${pull.detail !== null && pull.detail !== '' ? `: ${pull.detail}` : ''}`;
+  if (pull.state === 'pending') return 'pr: pending';
   if (pull.state === 'opened' || pull.state === 'updated') return `pr: ${pull.state} #${pull.number ?? '?'} ${pull.url ?? ''}`.trimEnd();
   if (pull.state === 'none') return `pr: none (${(pull.reason ?? 'nothing to push').replace(/-/g, ' ')})`;
   return `pr-${pull.state}${pull.pushed ? ' (branch pushed)' : ''}: ${cause}`;
@@ -347,6 +382,29 @@ export interface PostRunCause {
   detail: string | null;
 }
 
+/** Why a dispatched run's tool results were not scanned. */
+export const CONTENT_SCAN_REASONS = ['no-tool-results-in-stream', 'stream-unreadable', 'scan-error'] as const;
+
+/** One reason a run's contentScan is unavailable. */
+export type ContentScanUnavailableReason = (typeof CONTENT_SCAN_REASONS)[number];
+
+/** The scan read the kind's stream and holds only rule ids, severities and a count, never result text. */
+export interface ContentScanScanned {
+  status: 'scanned';
+  scope: 'web';
+  results: number;
+  warnings: InjectionWarning[];
+}
+
+/** The scan could not read this run's tool results. */
+export interface ContentScanUnavailable {
+  status: 'unavailable';
+  reason: ContentScanUnavailableReason;
+}
+
+/** Whether a dispatched run's tool results could be scanned, and the rules a scan tripped. */
+export type ContentScan = ContentScanScanned | ContentScanUnavailable;
+
 /** The harness session a run's child ran in. */
 export interface HarnessSession {
   kind: string;
@@ -380,6 +438,8 @@ export interface RunRecord {
   until?: UntilObservation | null;
   /** Findings after the child ran. Absent on a record written before the field, which reads as none. */
   postRunCauses?: PostRunCause[];
+  /** Whether the run's tool results could be scanned and the rules they tripped. Absent on a record written before the field and on a run that dispatched no child. */
+  contentScan?: ContentScan;
   /** The workflow step that produced the run. Null for a run no workflow started, and absent on a record written before the field. */
   workflow?: RunWorkflow | null;
   /** True for a completed run whose answer said it found nothing worth telling. Absent on any other run. */
@@ -425,6 +485,26 @@ function isOptionalReferenceList(value: unknown): boolean {
     && /^[0-9a-f]{64}$/.test(entry.digest)));
 }
 
+/** True for a scanned or unavailable contentScan read back from disk. */
+function isContentScan(value: unknown): value is ContentScan {
+  if (!isPlainObject(value)) return false;
+  if (value.status === 'scanned') {
+    return Object.keys(value).length === 4
+      && value.scope === 'web'
+      && typeof value.results === 'number'
+      && Number.isSafeInteger(value.results)
+      && value.results >= 0
+      && Array.isArray(value.warnings)
+      && isInjectionWarningList(value.warnings);
+  }
+  if (value.status === 'unavailable') {
+    return Object.keys(value).length === 2
+      && typeof value.reason === 'string'
+      && (CONTENT_SCAN_REASONS as readonly string[]).includes(value.reason);
+  }
+  return false;
+}
+
 /** True for an absent list or an array of name and digest pairs, each digest a lower-case SHA-256 hex. */
 function isOptionalSkillList(value: unknown): boolean {
   return value === undefined || (Array.isArray(value) && value.every((entry) => isPlainObject(entry)
@@ -450,6 +530,10 @@ export function validateRunRecord(raw: unknown): Result<RunRecord> {
   if (!isOptionalNameList((record.posture as unknown as Record<string, unknown>).secretsUsed)) return { ok: false, reason: 'record-field-invalid', detail: 'posture.secretsUsed' };
   if (!isOptionalSkillList((record.posture as unknown as Record<string, unknown>).skills)) return { ok: false, reason: 'record-field-invalid', detail: 'posture.skills' };
   if (!isOptionalReferenceList((record.posture as unknown as Record<string, unknown>).skillReferences)) return { ok: false, reason: 'record-field-invalid', detail: 'posture.skillReferences' };
+  const confinement = (record.posture as unknown as Record<string, unknown>).confinement;
+  if (confinement !== undefined && confinement !== 'seatbelt') {
+    return { ok: false, reason: 'record-field-invalid', detail: 'posture.confinement' };
+  }
   if (!isInjectionWarningList((record.request as unknown as Record<string, unknown>).injectionWarnings)) return { ok: false, reason: 'record-field-invalid', detail: 'request.injectionWarnings' };
 
   if (typeof record.identity.runId !== 'string' || record.identity.runId === '') {
@@ -458,6 +542,10 @@ export function validateRunRecord(raw: unknown): Result<RunRecord> {
   if (!isSafeSegment(record.identity.runId)) return { ok: false, reason: 'run-id-invalid' };
   if (typeof record.identity.repository !== 'string' || !IDENTITY_PATTERN.test(record.identity.repository)) {
     return { ok: false, reason: 'identity-invalid' };
+  }
+  const approvalKey = (record.identity as unknown as Record<string, unknown>).approvalKey;
+  if (approvalKey !== undefined && approvalKey !== null && (typeof approvalKey !== 'string' || !/^sha256:[0-9a-f]{64}$/.test(approvalKey))) {
+    return { ok: false, reason: 'record-field-invalid', detail: 'identity.approvalKey' };
   }
   if (typeof record.evidence.runFolder !== 'string' || record.evidence.runFolder === '') {
     return { ok: false, reason: 'record-field-missing', detail: 'evidence.runFolder' };
@@ -599,6 +687,10 @@ export function validateRunRecord(raw: unknown): Result<RunRecord> {
       return { ok: false, reason: 'record-field-invalid', detail: 'postRunCauses' };
     }
   }
+  const contentScan = raw.contentScan as unknown;
+  if (contentScan !== undefined && !isContentScan(contentScan)) {
+    return { ok: false, reason: 'record-field-invalid', detail: 'contentScan' };
+  }
 
   const worktree = record.evidence.worktree as unknown;
   if (worktree !== undefined && worktree !== null) {
@@ -634,6 +726,36 @@ export function validateRunRecord(raw: unknown): Result<RunRecord> {
     ) {
       return { ok: false, reason: 'record-field-invalid', detail: 'evidence.pullRequest' };
     }
+  }
+
+  for (const key of ['vendorTaskId', 'vendorUrl', 'vendorBranch', 'vendorState'] as const) {
+    const value = (record.evidence as unknown as Record<string, unknown>)[key];
+    if (value !== undefined && !isNullableString(value)) {
+      return { ok: false, reason: 'record-field-invalid', detail: `evidence.${key}` };
+    }
+  }
+
+  const egressRefusals = record.evidence.egressRefusals as unknown;
+  if (egressRefusals !== undefined) {
+    if (
+      !Array.isArray(egressRefusals)
+      || !egressRefusals.every((entry) => isPlainObject(entry)
+        && typeof entry.host === 'string'
+        && entry.host !== ''
+        && typeof entry.port === 'number'
+        && Number.isInteger(entry.port)
+        && entry.port >= 1
+        && entry.port <= 65535
+        && typeof entry.at === 'string'
+        && entry.at !== ''
+        && (entry.runId === undefined || typeof entry.runId === 'string'))
+    ) {
+      return { ok: false, reason: 'record-field-invalid', detail: 'evidence.egressRefusals' };
+    }
+  }
+  const egressRefusalsTampered = (record.evidence as unknown as Record<string, unknown>).egressRefusalsTampered;
+  if (egressRefusalsTampered !== undefined && typeof egressRefusalsTampered !== 'boolean') {
+    return { ok: false, reason: 'record-field-invalid', detail: 'evidence.egressRefusalsTampered' };
   }
 
   for (const [index, entry] of record.delivery.entries()) {

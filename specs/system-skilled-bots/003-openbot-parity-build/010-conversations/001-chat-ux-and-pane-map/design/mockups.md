@@ -7,14 +7,14 @@ trigger_phrases:
   - "chat tab 80x24 120x40"
 importance_tier: "important"
 contextType: "implementation"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Chat pane mockups
 
 ## 1. OVERVIEW
 
-Every frame below is a state the Chat tab can be in, drawn at the two sizes the terminal screen fixes. The frames replace the one placeholder frame the screen draws today. [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/001-ux-and-component-map/design/mockups.md:311-386] A frame is a contract in the same sense the screen's frames are: the build draws cells and decides no layout.
+Every frame below is a state the bot page can be in, drawn at the two sizes the terminal screen fixes. The frames replace the one placeholder frame the screen draws today. [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/001-ux-and-component-map/design/mockups.md:311-386] A frame is a contract in the same sense the screen's frames are: the build draws cells and decides no layout.
 
 The frames are ours. openhuman's composer is a design reference for the draft line and its history, and its client is GPL-3.0-only, so no frame reproduces its text or code. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/composer.rs:45-53] [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:1-2]
 
@@ -22,26 +22,24 @@ The frames are ours. openhuman's composer is a design reference for the draft li
 
 ## 2. THE FRAME GRAMMAR
 
-The frame is three bands: the header line, the body and the status bar. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/frame.rs:59-77] The body is 22 rows at 80x24 and 38 rows at 120x40. The two rows a ruled pane spends on its own edges leave 20 text rows at 80x24 and 36 at 120x40, which is what the screen's `body_rows()` gives. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs:515-521] The Chat pane draws no box: its caption stands on the row a top edge would take and the row a bottom edge would take stays blank. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/body.rs:60-66] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/pane_frame.rs:317-329] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/chat.rs:605-609] The Chat tab only decides what the body holds.
+The frame is three bands: the header line, the body and the status bar, with the rule under the header line on a row of its own from 24 rows. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/frame.rs:63-83] The body is 21 rows at 80x24 and 37 at 120x40. The two rows a ruled page spends on its own edges leave 19 text rows at 80x24 and 35 at 120x40, which is what the screen's `body_rows()` gives. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs:483-492] The page draws no box: its open-bot tab row stands on the row a top edge would take, above the conversation. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs:656-757] A tab only decides which bot the page shows.
 
-| Body row | 80x24 | 120x40 | Content |
+| Page text row | 80x24 | 120x40 | Content |
 |----------|-------|--------|---------|
-| Caption | 1 | 1 | Plain text, no rule: the bot's shown name, then the conversation's title when the last list read gave one, then its message count, `hello · 4 messages` or `hello · hello there · 4 messages`, then `· working` while a send is out, or `· stale <t>` after a failed read |
-| Transcript window | 2 to 16 | 2 to 32 | The newest turns that fit, bottom aligned, with the working line and the notice row under them when they draw |
-| Blank | 17 | 33 | Sets the transcript off from the composer |
-| Composer's top edge | 18 | 34 | `── <name> ───`, a plain grey rule filled to the column width, titled with the bot's shown name, its alias or else its id. Every look draws the name alone: the Nerd Font faces draw a bot icon two cells wide in a one-cell slot, which cut its right half off, so no look draws one. |
-| Composer | 19 | 35 | `  ❯ ` and the draft, or `  ❯ Enter to type` while the pane is not in text entry, over the rows the draft wraps to, with its side cells blank |
-| Composer's bottom edge | 20 | 36 | `────`, a plain grey rule filled to the column width |
-| Status line | 21 | 37 | The message count at its left and `● <n> waiting on you` at its right, with the context's keys between them where the width allows |
-| Blank | 22 | 38 | The row a bottom edge would take |
+| Open-bot tab row | 1 | 1 | One tab per open bot in the order opened: its state glyph, the bot's shown name and a `×` close mark, the shown tab in reverse video. A narrow row windows whole tabs around the shown one and counts the hidden ones `‹N` and `N›` at its ends |
+| Schedule line | 2 | 2 | `↻ <schedule>`, or `↻ no schedule · runs when you ask`, with `e edit · p pause` at its right, once the timeline read lets it draw |
+| Transcript window | 3 to 17 | 3 to 33 | The newest turns that fit, bottom aligned, with the working line and the notice row under them when they draw |
+| Composer's top edge | 18 | 34 | A plain grey rule filled to the column width. It carries only the hidden-row counts of a long draft and names no bot. |
+| Composer | 19 | 35 | `❯ ` and the draft, or `❯ Enter to type` at rest, over the rows the draft wraps to, with its side cells blank |
+| Composer's bottom edge | 20 | 36 | `────`, a plain grey rule filled to the column width, drawn only in a tall body |
 
-Each draft row past the first takes one row from the transcript window, up to six draft rows (`COMPOSER_MAX_ROWS`), and only while the window keeps three rows. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs:352-365] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs:102] A body under nine rows (`COMPOSER_FRAMED_ROWS`) keeps the bare `❯` row, with no frame and no bot name. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs:107-115]
+Each draft row past the first takes one row from the transcript window, up to six draft rows (`COMPOSER_MAX_ROWS`), and only while the window keeps three rows. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs:352-365] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs:102] A body under nine rows (`COMPOSER_FRAMED_ROWS`) keeps the bare `❯` row, with no frame and no bot name. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs:123-125]
 
-At 120x40 the bots column, drawn from 100 columns (`RULED_SIDEBAR_FROM`) and 30 columns wide at that width, stands left of the pane behind a `│` divider, and the pane keeps the same rows beside it. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs:30-39]
+At 120x40 the bots panel, drawn from 60 columns (`RULED_SIDEBAR_FROM`) and 30 columns wide at that width because it takes a quarter of the terminal clamped to 25 through 40, stands left of the page behind a `│` divider, and the page keeps the same rows beside it. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs:34-41] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs:548-561]
 
-The Chat body never splits: the transcript and the composer take the whole pane at every width, and only a list body draws a detail pane beside it. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/pane.rs:120-127] The facts about the conversation and its newest bot message are a panel the `d` key docks under the transcript, because the transcript has no selected row.
+The page never splits: the tab row, the schedule line, the timeline and the composer take the whole page at every width, and no detail region stands beside them. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs:677-757] The facts about the conversation and its newest bot message are a panel the `d` key docks under the transcript, because the transcript has no selected row.
 
-The status bar keeps the frame's last row and counts nothing: it draws the bound keys at its left and one status line at its right. The waiting count is drawn on the Inbox tab's label and on the Chat pane's status line under the composer, because a parked chat message is an inbox item like any other.
+The status bar keeps the frame's last row and counts nothing: it draws the bound keys at its left and one status line at its right. The counts stand on the bots panel's group headings, and the page draws no status line under its composer, because the keys live on that one bar.
 
 Trailing blanks are trimmed, as in the screen's mockups. [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/001-ux-and-component-map/design/mockups.md:39] Each frame is exactly 24 or 40 lines and no line is wider than its width, which is what the frame loader checks. Since the pane draws no full-width rule, a frame's longest line can fall short of its width.
 
@@ -103,41 +101,39 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **80x24**
 
 ```text
- bots  ? 2 need you · ✗ 1 failed
+ bots
 ────────────────────────────────────────────────────────────────────────────────
-    ? hello                                             2m ago  Esc all bots
-      Needs you · Ship the release?
+   Needs you 2           │    ? hello ×
+    ? hello       2m ago │
+    ? digest      9m ago │
+      Needs you · Which… │
+                         │
+   Failed 1              │
+    ✗ nightly-report 4m… │                 hello · 4 bots ready
+      Failed · error · … │              Loading the conversation.
+                         │
+   ▸ Done 1              │             type + Enter   send to hello
+                         │             Tab            bots panel
+                         │             ?              every key
+                         │             / Ctrl+P       commands
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │   ────────────────────────────────────────────────
+                         │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
-   hello  Needs you · asked 2m ago                         Alt+N next waiting
-
-
-
-                              hello · 4 bots ready
-                           Loading the conversation.
-
-                          type + Enter   send to hello
-                          Tab            bots panel
-                          ?              every key
-                          / Ctrl+P       commands
-
-
-
-   ? hello asks: Ship the release? · Alt+N → answer
-   ── hello ─────────────────────────────────────────────────────────────────
-     ❯ Enter to type
-────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  Esc list  / commands  ? help  Ctrl+D exit
+ Enter type  Tab bots  ↑↓ scroll  Ctrl+W close  / commands  ? help  Ctrl+D exit
 ```
 
 **120x40**
 
 ```text
- bots  ? 2 need you · ✗ 1 failed
+ bots
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Bots 4                     │   hello  Needs you · asked 2m ago                                  Alt+N next waiting
-   Needs you 2                │
+   Needs you 2                │    ? hello ×
     ? hello            2m ago │
-      Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
@@ -146,6 +142,9 @@ Each section names the state, then draws it at 80x24 and at 120x40.
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
+                              │
+                              │
+                              │
                               │
                               │                                  hello · 4 bots ready
                               │                                Loading the conversation.
@@ -167,11 +166,10 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │
                               │
                               │
-                              │   ? hello asks: Ship the release? · Alt+N → answer
-                              │   ── hello ──────────────────────────────────────────────────────────────────────────
+                              │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
+ Enter type   Tab bots   ↑↓ scroll   Ctrl+W close   / commands   ? help   t title   Ctrl+D exit
 ```
 
 ### Chat, empty
@@ -179,41 +177,39 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **80x24**
 
 ```text
- bots  ? 2 need you · ✗ 1 failed                                    read 0s ago
+ bots                                                               read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-    ? hello                                             2m ago  Esc all bots
-      Needs you · Ship the release?
+   Needs you 2           │    ? hello ×
+    ? hello       2m ago │
+    ? digest      9m ago │
+      Needs you · Which… │
+                         │
+   Failed 1              │
+    ✗ nightly-report 4m… │
+      Failed · error · … │
+                         │
+   ▸ Done 1              │
+                         │
+                         │
+                         │
+                         │
+                         │   ? hello asks · Decision         expires in 23h
+                         │     Ship the release?
+                         │     approve once · deny
+                         │
+                         │   ────────────────────────────────────────────────
+                         │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
-   hello  Needs you · asked 2m ago                         Alt+N next waiting
-
-
-
-                              hello · 4 bots ready
-                            ✓ Last run ended 2m ago
-
-                          type + Enter   send to hello
-                          Tab            bots panel
-                          ?              every key
-                          / Ctrl+P       commands
-
-
-
-   ? hello asks: Ship the release? · Alt+N → answer
-   ── hello ─────────────────────────────────────────────────────────────────
-     ❯ Enter to type
-────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  Esc list  / commands  ? help  Ctrl+D exit
+ Enter type  Tab bots  ↑↓ scroll  Ctrl+W close  / commands  ? help  Ctrl+D exit
 ```
 
 **120x40**
 
 ```text
- bots  ? 2 need you · ✗ 1 failed                                                                            read 0s ago
+ bots                                                                                                       read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Bots 4                     │   hello  Needs you · asked 2m ago                                  Alt+N next waiting
-   Needs you 2                │
+   Needs you 2                │    ? hello ×
     ? hello            2m ago │
-      Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
@@ -223,13 +219,6 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │
    ▸ Done 1                   │
                               │
-                              │                                  hello · 4 bots ready
-                              │                                 ✓ Last run ended 2m ago
-                              │
-                              │                              type + Enter   send to hello
-                              │                              Tab            bots panel
-                              │                              ?              every key
-                              │                              / Ctrl+P       commands
                               │
                               │
                               │
@@ -243,11 +232,20 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │
                               │
                               │
-                              │   ? hello asks: Ship the release? · Alt+N → answer
-                              │   ── hello ──────────────────────────────────────────────────────────────────────────
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │   ? hello asks · Decision                                            expires in 23h
+                              │     Ship the release?
+                              │     approve once · deny
+                              │
+                              │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
+ Enter type   Tab bots   ↑↓ scroll   Ctrl+W close   / commands   ? help   t title   Ctrl+D exit
 ```
 
 ### Chat, loaded
@@ -255,41 +253,39 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **80x24**
 
 ```text
- bots  ? 2 need you · ✗ 1 failed                                    read 0s ago
+ bots                                                               read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-    ? hello                                             2m ago  Esc all bots
-      Needs you · Ship the release?
+   Needs you 2           │    ? hello ×
+    ? hello       2m ago │
+    ? digest      9m ago │
+      Needs you · Which… │
+                         │
+   Failed 1              │
+    ✗ nightly-report 4m… │
+      Failed · error · … │   ❯ what changed on main since yesterday?
+                         │     ada → hello · 11m ago
+   ▸ Done 1              │
+                         │   ● Three merges: the lint fix, the changelog and
+                         │     the CI cache bump.
+                         │     hello · 10m ago
+                         │
+                         │   ? hello asks · Decision         expires in 23h
+                         │     Ship the release?
+                         │     approve once · deny
+                         │
+                         │   ────────────────────────────────────────────────
+                         │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
-   hello  Needs you · asked 2m ago                         Alt+N next waiting
-
-
-
-
-
-
-
-   ❯ what changed on main since yesterday?
-     ada → hello · 11m ago
-
-   ● Three merges: the lint fix, the changelog and the CI cache bump.
-     hello · 10m ago
-
-   ? hello asks: Ship the release? · Alt+N → answer
-   ── hello ─────────────────────────────────────────────────────────────────
-     ❯ Enter to type
-────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  Esc list  / commands  ? help  Ctrl+D exit
+ Enter type  Tab bots  ↑↓ scroll  Ctrl+W close  / commands  ? help  Ctrl+D exit
 ```
 
 **120x40**
 
 ```text
- bots  ? 2 need you · ✗ 1 failed                                                                            read 0s ago
+ bots                                                                                                       read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Bots 4                     │   hello  Needs you · asked 2m ago                                  Alt+N next waiting
-   Needs you 2                │
+   Needs you 2                │    ? hello ×
     ? hello            2m ago │
-      Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
@@ -312,18 +308,20 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │
                               │
                               │
-                              │
                               │   ❯ what changed on main since yesterday?
                               │     ada → hello · 11m ago
                               │
                               │   ● Three merges: the lint fix, the changelog and the CI cache bump.
                               │     hello · 10m ago
                               │
-                              │   ? hello asks: Ship the release? · Alt+N → answer
-                              │   ── hello ──────────────────────────────────────────────────────────────────────────
+                              │   ? hello asks · Decision                                            expires in 23h
+                              │     Ship the release?
+                              │     approve once · deny
+                              │
+                              │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
+ Enter type   Tab bots   ↑↓ scroll   Ctrl+W close   / commands   ? help   t title   Ctrl+D exit
 ```
 
 ### Chat, composing
@@ -331,28 +329,28 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **80x24**
 
 ```text
- bots  ? 2 need you · ✗ 1 failed                                    read 0s ago
+ bots                                                               read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-    ? hello                                                            2m ago
-      Needs you · Ship the release?
-────────────────────────────────────────────────────────────────────────────────
-   hello  Needs you · asked 2m ago                         Alt+N next waiting
-
-
-
-
-
-
-
-   ❯ what changed on main since yesterday?
-     ada → hello · 11m ago
-
-   ● Three merges: the lint fix, the changelog and the CI cache bump.
-     hello · 10m ago
-
-   ? hello asks: Ship the release? · Alt+N → answer
-   ── hello ─────────────────────────────────────────────────────────────────
-     ❯ is the release ready?
+   Needs you 2           │    ? hello ×
+    ? hello       2m ago │
+    ? digest      9m ago │
+      Needs you · Which… │
+                         │
+   Failed 1              │
+    ✗ nightly-report 4m… │
+      Failed · error · … │   ❯ what changed on main since yesterday?
+                         │     ada → hello · 11m ago
+   ▸ Done 1              │
+                         │   ● Three merges: the lint fix, the changelog and
+                         │     the CI cache bump.
+                         │     hello · 10m ago
+                         │
+                         │   ? hello asks · Decision         expires in 23h
+                         │     Ship the release?
+                         │     approve once · deny
+                         │
+                         │   ────────────────────────────────────────────────
+                         │     ❯ is the release ready?
 ────────────────────────────────────────────────────────────────────────────────
  Enter send   Ctrl+J new line   Esc leave   Tab bots   Ctrl+D exit
 ```
@@ -360,12 +358,10 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **120x40**
 
 ```text
- bots  ? 2 need you · ✗ 1 failed                                                                            read 0s ago
+ bots                                                                                                       read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Bots 4                     │   hello  Needs you · asked 2m ago                                  Alt+N next waiting
-   Needs you 2                │
+   Needs you 2                │    ? hello ×
     ? hello            2m ago │
-      Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
@@ -388,15 +384,17 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │
                               │
                               │
-                              │
                               │   ❯ what changed on main since yesterday?
                               │     ada → hello · 11m ago
                               │
                               │   ● Three merges: the lint fix, the changelog and the CI cache bump.
                               │     hello · 10m ago
                               │
-                              │   ? hello asks: Ship the release? · Alt+N → answer
-                              │   ── hello ──────────────────────────────────────────────────────────────────────────
+                              │   ? hello asks · Decision                                            expires in 23h
+                              │     Ship the release?
+                              │     approve once · deny
+                              │
+                              │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ is the release ready?
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  Enter send   Ctrl+J new line   Esc leave   Tab bots   Ctrl+D exit
@@ -407,28 +405,28 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **80x24**
 
 ```text
- bots  ? 2 need you · ✗ 1 failed                                    read 0s ago
+ bots                                                               read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-    ? hello                                                            2m ago
-      Needs you · Ship the release?
-────────────────────────────────────────────────────────────────────────────────
-   hello  Needs you · asked 2m ago                         Alt+N next waiting
-
-
-   ❯ what changed on main since yesterday?
-     ada → hello · 11m ago
-
-   ● Three merges: the lint fix, the changelog and the CI cache bump.
-     hello · 10m ago
-
-   ❯ is the release ready?
-     ada → hello · 2m ago
-
-   ⠦ hello · working… 3s · Esc to stop
-
-   ? hello asks: Ship the release? · Alt+N → answer
-   ── hello ─────────────────────────────────────────────────────────────────
-     ❯
+   Needs you 2           │    ? hello ×
+    ? hello       2m ago │
+    ? digest      9m ago │   ❯ what changed on main since yesterday?
+      Needs you · Which… │     ada → hello · 11m ago
+                         │
+   Failed 1              │   ● Three merges: the lint fix, the changelog and
+    ✗ nightly-report 4m… │     the CI cache bump.
+      Failed · error · … │     hello · 10m ago
+                         │
+   ▸ Done 1              │   ❯ is the release ready?
+                         │     ada → hello · 2m ago
+                         │
+                         │   ? hello asks · Decision         expires in 23h
+                         │     Ship the release?
+                         │     approve once · deny
+                         │
+                         │   ⠦ hello · working… 3s · Esc to stop
+                         │
+                         │   ────────────────────────────────────────────────
+                         │     ❯
 ────────────────────────────────────────────────────────────────────────────────
  Enter queue  Ctrl+J new line  Esc stop  ? every key  Tab bots  Ctrl+D exit
 ```
@@ -436,12 +434,10 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **120x40**
 
 ```text
- bots  ? 2 need you · ✗ 1 failed                                                                            read 0s ago
+ bots                                                                                                       read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Bots 4                     │   hello  Needs you · asked 2m ago                                  Alt+N next waiting
-   Needs you 2                │
+   Needs you 2                │    ? hello ×
     ? hello            2m ago │
-      Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
@@ -450,7 +446,6 @@ Each section names the state, then draws it at 80x24 and at 120x40.
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
-                              │
                               │
                               │
                               │
@@ -469,10 +464,13 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │   ❯ is the release ready?
                               │     ada → hello · 2m ago
                               │
+                              │   ? hello asks · Decision                                            expires in 23h
+                              │     Ship the release?
+                              │     approve once · deny
+                              │
                               │   ⠦ hello · working… 3s · Esc to stop
                               │
-                              │   ? hello asks: Ship the release? · Alt+N → answer
-                              │   ── hello ──────────────────────────────────────────────────────────────────────────
+                              │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  Enter queue   Ctrl+J new line   Esc stop   ? every key   Tab bots   Ctrl+D exit
@@ -483,41 +481,39 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **80x24**
 
 ```text
- bots  ? 2 need you · ✗ 1 failed                                    read 0s ago
+ bots                                                               read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-    ? hello                                             2m ago  Esc all bots
-      Needs you · Ship the release?
+   Needs you 2           │    ? hello ×
+    ? hello       2m ago │   ❯ what changed on main since yesterday?
+    ? digest      9m ago │     ada → hello · 11m ago
+      Needs you · Which… │
+                         │   ● Three merges: the lint fix, the changelog and
+   Failed 1              │     the CI cache bump.
+    ✗ nightly-report 4m… │     hello · 10m ago
+      Failed · error · … │
+                         │   ❯ is the release ready?
+   ▸ Done 1              │     ada → hello · 2m ago
+                         │
+                         │   ● Yes. CI is green and the changelog is merged.
+                         │     hello · now
+                         │
+                         │   ? hello asks · Decision         expires in 23h
+                         │     Ship the release?
+                         │     approve once · deny
+                         │
+                         │   ────────────────────────────────────────────────
+                         │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
-   hello  Needs you · asked 2m ago                         Alt+N next waiting
-
-   ❯ what changed on main since yesterday?
-     ada → hello · 11m ago
-
-   ● Three merges: the lint fix, the changelog and the CI cache bump.
-     hello · 10m ago
-
-   ❯ is the release ready?
-     ada → hello · 2m ago
-
-   ● Yes. CI is green and the changelog is merged.
-     hello · now
-
-   ? hello asks: Ship the release? · Alt+N → answer
-   ── hello ─────────────────────────────────────────────────────────────────
-     ❯ Enter to type
-────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  Esc list  / commands  ? help  Ctrl+D exit
+ Enter type  Tab bots  ↑↓ scroll  Ctrl+W close  / commands  ? help  Ctrl+D exit
 ```
 
 **120x40**
 
 ```text
- bots  ? 2 need you · ✗ 1 failed                                                                            read 0s ago
+ bots                                                                                                       read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Bots 4                     │   hello  Needs you · asked 2m ago                                  Alt+N next waiting
-   Needs you 2                │
+   Needs you 2                │    ? hello ×
     ? hello            2m ago │
-      Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
@@ -526,7 +522,6 @@ Each section names the state, then draws it at 80x24 and at 120x40.
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
-                              │
                               │
                               │
                               │
@@ -547,11 +542,14 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │   ● Yes. CI is green and the changelog is merged.
                               │     hello · now
                               │
-                              │   ? hello asks: Ship the release? · Alt+N → answer
-                              │   ── hello ──────────────────────────────────────────────────────────────────────────
+                              │   ? hello asks · Decision                                            expires in 23h
+                              │     Ship the release?
+                              │     approve once · deny
+                              │
+                              │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
+ Enter type   Tab bots   ↑↓ scroll   Ctrl+W close   / commands   ? help   t title   Ctrl+D exit
 ```
 
 ### Chat, parked with its item id
@@ -559,41 +557,39 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **80x24**
 
 ```text
- bots  ? 2 need you · ✗ 1 failed                                    read 0s ago
+ bots                                                               read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-    ? hello                                             2m ago  Esc all bots
-      Needs you · Ship the release?
+   Needs you 2           │    ? hello ×
+    ? hello       2m ago │
+    ? digest      9m ago │
+      Needs you · Which… │
+                         │   ❯ what changed on main since yesterday?
+   Failed 1              │     ada → hello · 11m ago
+    ✗ nightly-report 4m… │
+      Failed · error · … │   ● Three merges: the lint fix, the changelog and
+                         │     the CI cache bump.
+   ▸ Done 1              │     hello · 10m ago
+                         │
+                         │   ❯ is the release ready?
+                         │     ada → hello · 2m ago
+                         │
+                         │   ? hello asks · Decision         expires in 23h
+                         │     Ship the release?
+                         │     approve once · deny
+                         │
+                         │   ────────────────────────────────────────────────
+                         │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
-   hello  Needs you · asked 2m ago                         Alt+N next waiting
-
-   ❯ what changed on main since yesterday?
-     ada → hello · 11m ago
-
-   ● Three merges: the lint fix, the changelog and the CI cache bump.
-     hello · 10m ago
-
-   ❯ is the release ready?
-     ada → hello · 2m ago
-
-   ? needs you: Ship the release? (item 20261125T211204Z-7c1e9a40)
-     hello · 1m ago
-
-   ? hello asks: Ship the release? · Alt+N → answer
-   ── hello ─────────────────────────────────────────────────────────────────
-     ❯ Enter to type
-────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  Esc list  / commands  ? help  Ctrl+D exit
+ Enter type  Tab bots  ↑↓ scroll  Ctrl+W close  / commands  ? help  Ctrl+D exit
 ```
 
 **120x40**
 
 ```text
- bots  ? 2 need you · ✗ 1 failed                                                                            read 0s ago
+ bots                                                                                                       read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Bots 4                     │   hello  Needs you · asked 2m ago                                  Alt+N next waiting
-   Needs you 2                │
+   Needs you 2                │    ? hello ×
     ? hello            2m ago │
-      Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
@@ -602,6 +598,8 @@ Each section names the state, then draws it at 80x24 and at 120x40.
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
+                              │
+                              │
                               │
                               │
                               │
@@ -620,14 +618,14 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │   ❯ is the release ready?
                               │     ada → hello · 2m ago
                               │
-                              │   ? needs you: Ship the release? (item 20261125T211204Z-7c1e9a40)
-                              │     hello · 1m ago
+                              │   ? hello asks · Decision                                            expires in 23h
+                              │     Ship the release?
+                              │     approve once · deny
                               │
-                              │   ? hello asks: Ship the release? · Alt+N → answer
-                              │   ── hello ──────────────────────────────────────────────────────────────────────────
+                              │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
+ Enter type   Tab bots   ↑↓ scroll   Ctrl+W close   / commands   ? help   t title   Ctrl+D exit
 ```
 
 ### Chat, failed with its reason
@@ -635,41 +633,39 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **80x24**
 
 ```text
- bots  ? 2 need you · ✗ 1 failed                                    read 0s ago
+ bots                                                               read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-    ? hello                                             2m ago  Esc all bots
-      Needs you · Ship the release?
+   Needs you 2           │    ? hello ×
+    ? hello       2m ago │     ↑ 3 lines above · PgUp · what changed on main…
+    ? digest      9m ago │
+      Needs you · Which… │   ● Three merges: the lint fix, the changelog and
+                         │     the CI cache bump.
+   Failed 1              │     hello · 10m ago
+    ✗ nightly-report 4m… │
+      Failed · error · … │   ❯ is the release ready?
+                         │     ada → hello · 2m ago
+   ▸ Done 1              │
+                         │   ✗ failed: executor exited 1
+                         │     hello · 1m ago
+                         │
+                         │   ? hello asks · Decision         expires in 23h
+                         │     Ship the release?
+                         │     approve once · deny
+                         │
+                         │   ✗ bots: chat --message exited 1: … · Enter type
+                         │   ────────────────────────────────────────────────
+                         │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
-   hello  Needs you · asked 2m ago                         Alt+N next waiting
-   ❯ what changed on main since yesterday?
-     ada → hello · 11m ago
-
-   ● Three merges: the lint fix, the changelog and the CI cache bump.
-     hello · 10m ago
-
-   ❯ is the release ready?
-     ada → hello · 2m ago
-
-   ✗ failed: executor exited 1
-     hello · 1m ago
-
-   ? hello asks: Ship the release? · Alt+N → answer
-   ✗ bots: chat --message exited 1: executor exited 1 · Enter type
-   ── hello ─────────────────────────────────────────────────────────────────
-     ❯ Enter to type
-────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  Esc list  / commands  ? help  Ctrl+D exit
+ Enter type  Tab bots  ↑↓ scroll  Ctrl+W close  / commands  ? help  Ctrl+D exit
 ```
 
 **120x40**
 
 ```text
- bots  ? 2 need you · ✗ 1 failed                                                                            read 0s ago
+ bots                                                                                                       read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Bots 4                     │   hello  Needs you · asked 2m ago                                  Alt+N next waiting
-   Needs you 2                │
+   Needs you 2                │    ? hello ×
     ? hello            2m ago │
-      Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
@@ -678,7 +674,6 @@ Each section names the state, then draws it at 80x24 and at 120x40.
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
-                              │
                               │
                               │
                               │
@@ -698,12 +693,15 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │   ✗ failed: executor exited 1
                               │     hello · 1m ago
                               │
-                              │   ? hello asks: Ship the release? · Alt+N → answer
+                              │   ? hello asks · Decision                                            expires in 23h
+                              │     Ship the release?
+                              │     approve once · deny
+                              │
                               │   ✗ bots: chat --message exited 1: executor exited 1 · Enter type
-                              │   ── hello ──────────────────────────────────────────────────────────────────────────
+                              │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
+ Enter type   Tab bots   ↑↓ scroll   Ctrl+W close   / commands   ? help   t title   Ctrl+D exit
 ```
 
 ### Chat, redacted reply
@@ -711,41 +709,39 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **80x24**
 
 ```text
- bots  ? 2 need you · ✗ 1 failed                                    read 0s ago
+ bots                                                               read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-    ? hello                                             2m ago  Esc all bots
-      Needs you · Ship the release?
+   Needs you 2           │    ? hello ×
+    ? hello       2m ago │     ↑ 3 lines above · PgUp · what changed on main…
+    ? digest      9m ago │
+      Needs you · Which… │   ● Three merges: the lint fix, the changelog and
+                         │     the CI cache bump.
+   Failed 1              │     hello · 10m ago
+    ✗ nightly-report 4m… │
+      Failed · error · … │   ❯ where is the release token kept?
+                         │     ada → hello · 1m ago
+   ▸ Done 1              │
+                         │   ● It is [redacted: release-token], kept in the
+                         │     vault.
+                         │     hello · now
+                         │
+                         │   ? hello asks · Decision         expires in 23h
+                         │     Ship the release?
+                         │     approve once · deny
+                         │
+                         │   ────────────────────────────────────────────────
+                         │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
-   hello  Needs you · asked 2m ago                         Alt+N next waiting
-
-   ❯ what changed on main since yesterday?
-     ada → hello · 11m ago
-
-   ● Three merges: the lint fix, the changelog and the CI cache bump.
-     hello · 10m ago
-
-   ❯ where is the release token kept?
-     ada → hello · 1m ago
-
-   ● It is [redacted: release-token], kept in the vault.
-     hello · now
-
-   ? hello asks: Ship the release? · Alt+N → answer
-   ── hello ─────────────────────────────────────────────────────────────────
-     ❯ Enter to type
-────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  Esc list  / commands  ? help  Ctrl+D exit
+ Enter type  Tab bots  ↑↓ scroll  Ctrl+W close  / commands  ? help  Ctrl+D exit
 ```
 
 **120x40**
 
 ```text
- bots  ? 2 need you · ✗ 1 failed                                                                            read 0s ago
+ bots                                                                                                       read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Bots 4                     │   hello  Needs you · asked 2m ago                                  Alt+N next waiting
-   Needs you 2                │
+   Needs you 2                │    ? hello ×
     ? hello            2m ago │
-      Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
@@ -754,7 +750,6 @@ Each section names the state, then draws it at 80x24 and at 120x40.
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
-                              │
                               │
                               │
                               │
@@ -775,11 +770,14 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │   ● It is [redacted: release-token], kept in the vault.
                               │     hello · now
                               │
-                              │   ? hello asks: Ship the release? · Alt+N → answer
-                              │   ── hello ──────────────────────────────────────────────────────────────────────────
+                              │   ? hello asks · Decision                                            expires in 23h
+                              │     Ship the release?
+                              │     approve once · deny
+                              │
+                              │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
+ Enter type   Tab bots   ↑↓ scroll   Ctrl+W close   / commands   ? help   t title   Ctrl+D exit
 ```
 
 ### Chat, unanswered message
@@ -787,41 +785,39 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **80x24**
 
 ```text
- bots  ? 2 need you · ✗ 1 failed                                    read 0s ago
+ bots                                                               read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-    ? hello                                             2m ago  Esc all bots
-      Needs you · Ship the release?
+   Needs you 2           │    ? hello ×
+    ? hello       2m ago │
+    ? digest      9m ago │
+      Needs you · Which… │
+                         │   ❯ what changed on main since yesterday?
+   Failed 1              │     ada → hello · 11m ago
+    ✗ nightly-report 4m… │
+      Failed · error · … │   ● Three merges: the lint fix, the changelog and
+                         │     the CI cache bump.
+   ▸ Done 1              │     hello · 10m ago
+                         │
+                         │   ❯ is the release ready?
+                         │     ada → hello · 2m ago · no reply yet
+                         │
+                         │   ? hello asks · Decision         expires in 23h
+                         │     Ship the release?
+                         │     approve once · deny
+                         │
+                         │   ────────────────────────────────────────────────
+                         │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
-   hello  Needs you · asked 2m ago                         Alt+N next waiting
-
-
-
-
-   ❯ what changed on main since yesterday?
-     ada → hello · 11m ago
-
-   ● Three merges: the lint fix, the changelog and the CI cache bump.
-     hello · 10m ago
-
-   ❯ is the release ready?
-     ada → hello · 2m ago · no reply yet
-
-   ? hello asks: Ship the release? · Alt+N → answer
-   ── hello ─────────────────────────────────────────────────────────────────
-     ❯ Enter to type
-────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  Esc list  / commands  ? help  Ctrl+D exit
+ Enter type  Tab bots  ↑↓ scroll  Ctrl+W close  / commands  ? help  Ctrl+D exit
 ```
 
 **120x40**
 
 ```text
- bots  ? 2 need you · ✗ 1 failed                                                                            read 0s ago
+ bots                                                                                                       read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Bots 4                     │   hello  Needs you · asked 2m ago                                  Alt+N next waiting
-   Needs you 2                │
+   Needs you 2                │    ? hello ×
     ? hello            2m ago │
-      Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
@@ -830,7 +826,6 @@ Each section names the state, then draws it at 80x24 and at 120x40.
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
-                              │
                               │
                               │
                               │
@@ -851,11 +846,14 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │   ❯ is the release ready?
                               │     ada → hello · 2m ago · no reply yet
                               │
-                              │   ? hello asks: Ship the release? · Alt+N → answer
-                              │   ── hello ──────────────────────────────────────────────────────────────────────────
+                              │   ? hello asks · Decision                                            expires in 23h
+                              │     Ship the release?
+                              │     approve once · deny
+                              │
+                              │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
+ Enter type   Tab bots   ↑↓ scroll   Ctrl+W close   / commands   ? help   t title   Ctrl+D exit
 ```
 
 ### Chat, stale with the rows kept
@@ -863,41 +861,39 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **80x24**
 
 ```text
- bots  ? 2 need you · ✗ 1 failed                                    read 2m ago
+ bots                                                               read 2m ago
 ────────────────────────────────────────────────────────────────────────────────
-    ? hello                                             2m ago  Esc all bots
-      Needs you · Ship the release?
+   Needs you 2           │    ? hello ×
+    ? hello       2m ago │
+    ? digest      9m ago │
+      Needs you · Which… │
+                         │   ❯ what changed on main since yesterday?
+   Failed 1              │     ada → hello · 11m ago
+    ✗ nightly-report 4m… │
+      Failed · error · … │   ● Three merges: the lint fix, the changelog and
+                         │     the CI cache bump.
+   ▸ Done 1              │     hello · 10m ago
+                         │
+                         │   ? hello asks · Decision         expires in 23h
+                         │     Ship the release?
+                         │     approve once · deny
+                         │
+                         │     Messages from the last successful read stay o…
+                         │
+                         │   ✗ bots: chat --transcript --json exi… · r retry
+                         │   ────────────────────────────────────────────────
+                         │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
-   hello  Needs you · asked 2m ago                         Alt+N next waiting
-
-
-
-
-   ❯ what changed on main since yesterday?
-     ada → hello · 11m ago
-
-   ● Three merges: the lint fix, the changelog and the CI cache bump.
-     hello · 10m ago
-
-     Messages from the last successful read stay on screen.
-
-   ? hello asks: Ship the release? · Alt+N → answer
-   ✗ bots: chat --transcript --json exited 1: conversation file u… · r retry
-   ── hello ─────────────────────────────────────────────────────────────────
-     ❯ Enter to type
-────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  Esc list  / commands  ? help  Ctrl+D exit
+ Enter type  Tab bots  ↑↓ scroll  Ctrl+W close  / commands  ? help  Ctrl+D exit
 ```
 
 **120x40**
 
 ```text
- bots  ? 2 need you · ✗ 1 failed                                                                            read 2m ago
+ bots                                                                                                       read 2m ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Bots 4                     │   hello  Needs you · asked 2m ago                                  Alt+N next waiting
-   Needs you 2                │
+   Needs you 2                │    ? hello ×
     ? hello            2m ago │
-      Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
@@ -906,7 +902,6 @@ Each section names the state, then draws it at 80x24 and at 120x40.
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
-                              │
                               │
                               │
                               │
@@ -924,14 +919,17 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │   ● Three merges: the lint fix, the changelog and the CI cache bump.
                               │     hello · 10m ago
                               │
+                              │   ? hello asks · Decision                                            expires in 23h
+                              │     Ship the release?
+                              │     approve once · deny
+                              │
                               │     Messages from the last successful read stay on screen.
                               │
-                              │   ? hello asks: Ship the release? · Alt+N → answer
                               │   ✗ bots: chat --transcript --json exited 1: conversation file unreadable · r retry
-                              │   ── hello ──────────────────────────────────────────────────────────────────────────
+                              │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
+ Enter type   Tab bots   ↑↓ scroll   Ctrl+W close   / commands   ? help   t title   Ctrl+D exit
 ```
 
 ### Chat, load error with no rows
@@ -939,41 +937,39 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **80x24**
 
 ```text
- bots  ? 2 need you · ✗ 1 failed
+ bots
 ────────────────────────────────────────────────────────────────────────────────
-    ? hello                                             2m ago  Esc all bots
-      Needs you · Ship the release?
+   Needs you 2           │    ? hello ×
+    ? hello       2m ago │
+    ? digest      9m ago │
+      Needs you · Which… │
+                         │
+   Failed 1              │
+    ✗ nightly-report 4m… │        No messages yet. The last read failed.
+      Failed · error · … │
+                         │              Tab            bots panel
+   ▸ Done 1              │              ?              every key
+                         │              / Ctrl+P       commands
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │   ✗ bots: chat --transcript --json exi… · r retry
+                         │   ────────────────────────────────────────────────
+                         │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
-   hello  Needs you · asked 2m ago                         Alt+N next waiting
-
-
-
-                     No messages yet. The last read failed.
-
-                           Tab            bots panel
-                           ?              every key
-                           / Ctrl+P       commands
-
-
-
-
-   ? hello asks: Ship the release? · Alt+N → answer
-   ✗ bots: chat --transcript --json exited 1: conversation file u… · r retry
-   ── hello ─────────────────────────────────────────────────────────────────
-     ❯ Enter to type
-────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  Esc list  / commands  ? help  Ctrl+D exit
+ Enter type  Tab bots  ↑↓ scroll  Ctrl+W close  / commands  ? help  Ctrl+D exit
 ```
 
 **120x40**
 
 ```text
- bots  ? 2 need you · ✗ 1 failed
+ bots
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Bots 4                     │   hello  Needs you · asked 2m ago                                  Alt+N next waiting
-   Needs you 2                │
+   Needs you 2                │    ? hello ×
     ? hello            2m ago │
-      Needs you · Ship the r… │
     ? digest           9m ago │
       Needs you · Which chan… │
                               │
@@ -982,6 +978,8 @@ Each section names the state, then draws it at 80x24 and at 120x40.
       Failed · error · envir… │
                               │
    ▸ Done 1                   │
+                              │
+                              │
                               │
                               │
                               │                         No messages yet. The last read failed.
@@ -1002,12 +1000,12 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │
                               │
                               │
-                              │   ? hello asks: Ship the release? · Alt+N → answer
+                              │
                               │   ✗ bots: chat --transcript --json exited 1: conversation file unreadable · r retry
-                              │   ── hello ──────────────────────────────────────────────────────────────────────────
+                              │   ───────────────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
+ Enter type   Tab bots   ↑↓ scroll   Ctrl+W close   / commands   ? help   t title   Ctrl+D exit
 ```
 
 ---
@@ -1019,7 +1017,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 | Colour | As in the screen: meaning is in the glyph and the label, so a Mono frame is the same frame with every colour reset. [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/001-ux-and-component-map/design/mockups.md:2002] |
 | The cursor in the composer | Drawn as `❯ ` before the draft, the composer's prompt glyph. The real cursor sits after the last character. [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/001-ux-and-component-map/design/mockups.md:2004] |
 | A scrolled transcript | `↑` and `↓` move the window one line and `PgUp` and `PgDn` one window less a line, so the first line the window drew stays in view, in the `main` context. Both count from the line the window at rest ends on, which under a turn too tall for the window is not the transcript's last line, and neither rests on the lines that marker hides. A new message moves the window back to the bottom only when it was already at the bottom, so reading an older message is never interrupted |
-| The palette over the Chat tab | The screen's palette frame, unchanged, because the palette is reached from `main` only. [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/001-ux-and-component-map/design/mockups.md:1830] |
+| The palette over the bot page | The screen's palette frame, unchanged, because the palette is reached from `main` only. [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/001-ux-and-component-map/design/mockups.md:1830] |
 | A send refused before anything was appended | The refused words stand as a failed turn behind the operator's turn mark with the reason and `Enter sends it again` under them, and the text is back in the input. `key-map-delta.md` section 4 has the rule |
 | Quitting while a send is out | The screen exits at once and draws nothing more. The run goes on and its reply lands in the file, as `pane-contract.md` section 5 says, and the next open draws C6, C7 or C8 |
 | The too-small screen | The screen's own frame, unchanged |

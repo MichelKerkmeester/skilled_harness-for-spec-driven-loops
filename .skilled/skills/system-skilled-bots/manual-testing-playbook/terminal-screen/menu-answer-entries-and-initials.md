@@ -1,7 +1,7 @@
 ---
 title: "BOT-193 -- The command menu offers each waiting question as an answer entry and finds a key by its first letters"
-description: "This scenario proves that a waiting item draws in the command menu as `answer` beside `<bot>: <question>`, after the commands and before the keys, that choosing the entry lands on the Inbox prompt `Alt+N` opens with nothing sent, and that typing `nw` lists an answer whose question holds the letters in a run above `Alt+N next waiting`, whose matched letters draw bold, with `Enter` armed only once an arrow picks the row."
-version: 1.0.0.0
+description: "This scenario proves that a waiting item draws in the command menu as `answer` beside `<bot>: <question>`, after the commands and before the keys, that choosing the entry lands on the same question-card prompt `Alt+N` opens with nothing sent, and that typing `nw` lists an answer whose question holds the letters in a run above `Alt+N next waiting`, whose matched letters draw bold, with `Enter` armed only once an arrow picks the row."
+version: 1.0.1.0
 ---
 
 # BOT-193 -- The command menu offers each waiting question as an answer entry and finds a key by its first letters
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-193`. It names the world, the k
 
 ## 1. OVERVIEW
 
-The operator builds a throwaway world with one bot, `pb-digest`, and its shipped stand-in executor, which parks the decision `Can you unwrap it?`. They open the screen at 140 columns by 40 rows in a private tmux server and press `Esc` then `/`, and the command menu lists the waiting item as the `answer` entry `pb-digest: Can you unwrap it?`, standing after the command rows and before the keys. Typing `answer` narrows the menu to that entry and `Enter` lands where `Alt+N` lands: the Inbox tab, its row selected and its prompt open, with nothing sent. Typing `nw` lists the same answer because its question holds the letters inside `unwrap`, above `Alt+N next waiting`, whose `n` and `w` draw bold. `Enter` alone runs nothing until an arrow picks a row.
+The operator builds a throwaway world with one bot, `pb-digest`, and its shipped stand-in executor, which parks the decision `Can you unwrap it?`. They open the screen at 140 columns by 40 rows in a private tmux server and press `Esc` then `/`, and the command menu lists the waiting item as the `answer` entry `pb-digest: Can you unwrap it?`, standing after the command rows and before the keys. Typing `answer` narrows the menu to that entry and `Enter` lands where `Alt+N` lands: the question card, its row selected and its prompt open, with nothing sent. Typing `nw` lists the same answer because its question holds the letters inside `unwrap`, above `Alt+N next waiting`, whose `n` and `w` draw bold. `Enter` alone runs nothing until an arrow picks a row.
 
 The scenario runs once, with the shipped stand-in executor: the bot parks its question, so no model is called.
 
@@ -28,7 +28,7 @@ The scenario runs once, with the shipped stand-in executor: the bot parks its qu
 - Real user request: `Show me which question my bot is waiting on, and let me pick it from the command menu instead of pressing Alt+N until I reach it.`
 - Prompt: `Show me which question my bot is waiting on, and let me pick it from the command menu instead of pressing Alt+N until I reach it.`
 - Expected execution process: build the world with one bot whose stand-in parks `Can you unwrap it?`, park it, open the screen at 140x40 in a private tmux server, press `Esc` and `/`, read the menu, type `answer` and press `Enter`, read the prompt, press `Esc` and `Alt+N` and compare the two, read the inbox, press `Esc`, `/` and `nw`, read the list plain and with escapes, press `Enter`, press `Down` twice and `Enter`, then `Esc` and `Ctrl+D` twice.
-- Expected signals: the `answer` row reads `pb-digest: Can you unwrap it?` directly under `bot` with `go to pb-digest on the Chat tab` and directly over `? help` with `Open this list of keys for the tab you are on`. `/answer` leaves `1 of 1` and an armed `❯ answer`. `Enter` lands on `2 Inbox (1)` with the prompt `Permission needed  pb-digest · <age>` and `Can you unwrap it?`. `Alt+N` opens the same prompt and the inbox line still starts `open`. `/nw` lists `answer` above `Alt+N next waiting` with `1 of 2`, the `n` of `next` and the `w` of `waiting` opening `\x1b[1m`, and `Enter` changes nothing. Two `Down` presses mark `Alt+N next waiting` under `2 of 2`, and `Enter` opens the same prompt.
+- Expected signals: the `answer` row reads `pb-digest: Can you unwrap it?`, standing among the command rows ahead of the key rows, with `? help` carrying `Open this list of keys for what you are on`. `/answer` leaves `1 of 1` and an armed `❯ answer`. `Enter` opens the question card on `pb-digest`'s page with the head `? pb-digest asks · Decision`, the question `Can you unwrap it?`, and the rows `1. Approve once`, `2. Deny` and `3. Type an answer…`, with the footer naming `Enter arm` and `Esc close`, and the bots panel's `Needs you 1` heading counts the item. `Alt+N` opens the same prompt and the inbox line still starts `open`. `/nw` lists `answer` above `Alt+N next waiting` with `1 of 2`, the `n` of `next` and the `w` of `waiting` opening `\x1b[1m`, and `Enter` changes nothing. Two `Down` presses mark `Alt+N next waiting` under `2 of 2`, and `Enter` opens the same prompt.
 - Desired user-visible outcome: the operator picks a waiting question by name from the menu, sees the same prompt the walking key opens, and sees why a first-letters guess is listed without being run by `Enter`.
 - Pass/fail: PASS if every expected line holds in both the plain and the styled capture. FAIL if the `answer` entry is missing or draws among the keys, choosing it answers or lands anywhere `Alt+N` would not, `/nw` misses the answer row or ranks it below the key, a matched letter draws plain, `Enter` runs a row, or an arrow cannot arm the entry.
 
@@ -122,13 +122,13 @@ rm -rf "$W" && unset -f wait_for shot
 ### Turn 1 -- the menu offers the waiting question as an answer entry
 
 - Action: press `Esc`, then `/`.
-- Expected: the menu docks at the bottom of the pane under one rule, its title line reading `Commands` at the panel's first column. The `answer` row reads `pb-digest: Can you unwrap it?`, directly under the `bot` row with `go to pb-digest on the Chat tab` and directly over the `? help` row with `Open this list of keys for the tab you are on`. The empty filter arms the menu's first row, so `run` is the only menu entry that carries the mark.
+- Expected: the menu docks at the bottom of the pane under one rule, its title line reading `Commands` at the panel's first column. The `answer` row reads `pb-digest: Can you unwrap it?`, directly under the `bot` row with `go to pb-digest on the bot page` and directly over the `? help` row with `Open this list of keys for the tab you are on`. The empty filter arms the menu's first row, so `run` is the only menu entry that carries the mark.
 
 ### Turn 2 -- choosing the entry lands where Alt+N would and sends nothing
 
 - Action: type `answer`, then press `Enter`.
 - Expected: while typing, the filter line reads `/answer`, the title line's right end reads `1 of 1`, and the row reads `❯ answer` beside `pb-digest: Can you unwrap it?`, armed because the filter starts the entry's own name.
-- Expected: after `Enter` the menu is gone, the tab strip reads `2 Inbox (1)`, the Inbox pane's title reads `Inbox · 1 needs you`, and the answer prompt docks at the bottom: `Permission needed  pb-digest · <age>`, a blank row, `Can you unwrap it?`, then `1. Approve once`, `2. Deny` and `3. Type an answer…`, with the footer naming `Enter pick` and `Esc close`. Nothing is sent.
+- Expected: after `Enter` the menu is gone, the open-bot tab row draws the `pb-digest` tab with its state glyph, name and `×` close mark, and the question card on `pb-digest`'s page holds the prompt: the head `? pb-digest asks · Decision`, the question `Can you unwrap it?`, then `1. Approve once`, `2. Deny` and `3. Type an answer…`, with the footer naming `Enter arm` and `Esc close`. Nothing is sent.
 
 ### Turn 3 -- Alt+N opens the same prompt, and the item still waits
 
@@ -151,8 +151,8 @@ rm -rf "$W" && unset -f wait_for shot
 
 ### Expected
 
-- `answer` beside `pb-digest: Can you unwrap it?`, directly under `bot` with `go to pb-digest on the Chat tab` and directly over `? help` with `Open this list of keys for the tab you are on`.
-- `/answer` with `1 of 1` and `❯ answer`, and `Enter` opening `Permission needed  pb-digest` / `Can you unwrap it?` on `2 Inbox (1)` with nothing sent.
+- `answer` beside `pb-digest: Can you unwrap it?`, standing among the command rows ahead of the key rows, with `? help` carrying `Open this list of keys for what you are on`.
+- `/answer` with `1 of 1` and `❯ answer`, and `Enter` opening the `? pb-digest asks · Decision` card with `Can you unwrap it?` on the bot page with nothing sent.
 - `Alt+N` opening the same prompt, and the inbox line still starting `open` with `exit=0`.
 - `/nw` listing `answer` above `Alt+N next waiting`, the `n` of `next` and the `w` of `waiting` inside `\x1b[1m`, and `Enter` running nothing.
 - Two `Down` presses marking `❯ Alt+N next waiting` under `2 of 2`, and `Enter` opening the same prompt.
@@ -195,7 +195,7 @@ Copy the menu frame of turn 1, the `/answer` frame and the prompt after its `Ent
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/palette_panel.rs` | `matched_letters` returns every matched position and the entry line bolds each one |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/attention.rs` | `waiting_items` orders the entries oldest first and skips answered and pending items |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/shell.rs` | Choosing an `answer` entry closes the menu and calls `open_waiting`. The first arrow with no row armed arms the first row |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/lists.rs` | `open_waiting` clears the filters and selection, shows the Inbox tab and opens the item's prompt |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/lists.rs` | `open_waiting` clears the filters and selection, shows the question card and opens the item's prompt |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/shell.rs` | The `bot`, `? help`, `Alt+N next waiting` and other labels and descriptions the menu lists |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/render_keys.rs` | `the_menu_ranks_an_initials_hit_after_every_run_of_letters` and `an_initials_hit_waits_for_an_arrow_before_enter_runs_it` |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/attention_tests.rs` | `the_menu_lists_each_waiting_item_oldest_first` and `a_menu_answer_lands_where_alt_n_would` |

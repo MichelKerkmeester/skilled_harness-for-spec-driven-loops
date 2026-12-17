@@ -8,10 +8,10 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/009-approval-narrowing"
-    last_updated_at: "2026-12-12T20:30:00Z"
-    last_updated_by: "claude-opus-5-5"
-    recent_action: "Authored the durable directive"
-    next_safe_action: "Build the phase in its own worktree against the completion criteria"
+    last_updated_at: "2026-12-16T11:55:00Z"
+    last_updated_by: "opencode"
+    recent_action: "Built approval narrowing and recorded the baseline and evidence"
+    next_safe_action: "Review and merge into the integration branch, then run the coordinator's full gate"
     blockers: []
     key_files: []
     session_dedup:
@@ -53,8 +53,8 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/approval-narrowing.vitest.ts)` prints 0 failed.
-- [ ] A reused approval is refused `approval-reused` and a mismatched one `approval-args-mismatch`, each pinned by a passing test.
+- [x] `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/approval-narrowing.vitest.ts)` prints 0 failed.
+- [x] A reused approval is refused `approval-reused` and a mismatched one `approval-args-mismatch`, each pinned by a passing test.
 - [ ] `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/answer.vitest.ts tests/channel-approval.vitest.ts)` prints 0 failed.
 - [ ] The whole bots vitest suite reports 0 failed.
 <!-- /ANCHOR:completion -->
@@ -73,12 +73,17 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Phase planned | Done | Spec docs written 2026-12-12 |
-| Baseline | Pending | Recorded by the first setup task before any edit |
-| Build | Pending | Built in worktree `*-r022-009` |
+| Baseline | Done | Baseline before any edit, named files only per the builder brief: `answer`, `needs-you`, `approval-ladder` and `action-kind` vitest files 140 passed (140); `approval-narrowing.vitest.ts` did not exist yet |
+| Ungated kinds | Done | Ungated kinds: `send` (external send), `merge`, `deploy`, `credentials` (secret use); `UNGATED_ACTION_KINDS` in `lib/action-kind.ts` |
+| Build | Done | Built in worktree `754-r022-009`; `tests/approval-narrowing.vitest.ts` 12 passed (12); named five-file run 152 passed (152) and `npm run typecheck` exit 0 |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| None yet | The builder records any deviation from the directive here |
+| Whole suite | The builder brief bars the whole vitest suite and `channel-approval.vitest.ts`, so the baseline and final run cover the named files (`approval-narrowing`, `answer`, `needs-you`, `approval-ladder`, `action-kind`); the whole suite and the channel approval suite are left to the coordinator's merge gate |
+| User guide | `CHK-041` asks for a `USER-GUIDE.md` line, but the dispatch's allowed write paths exclude it and `spec.md`'s Files to Change does not name it, so the guide was left untouched |
+| Merge and deploy kinds | The six classification kinds stay in `ACTION_KINDS`; `merge` and `deploy` are added as extra kinds in `ALL_ACTION_KINDS` with words for classification, and `send` and `credentials` cover external send and secret use |
+| Binding fields | Items carry `argsDigest` and `nonce`; a spent nonce is marked by `nonceSpentAt` in the same atomic item write |
+| Use-time seam | `useApproval` in `needs-you.ts` holds the item lock and writes the spent item atomically through `checkApprovalUse` in `approval-ladder.ts`; the runner does not call it yet because `runner.ts` is outside this phase's Files to Change |
 <!-- /ANCHOR:log -->

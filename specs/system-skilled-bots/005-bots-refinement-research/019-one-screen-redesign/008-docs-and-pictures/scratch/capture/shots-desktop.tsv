@@ -1,0 +1,125 @@
+01	activity-loading	140	40	list=slow refresh=slow	-	-	no	bots	wait bots ; nosettle
+02	activity-error	140	40	list=fail	-	-	no	bots	wait bots
+03	activity-stale	140	40	status=file:status-stale.json	-	-	no	stale	wait stale
+04	activity-empty	140	40	status=empty activity=empty inbox=empty routines=empty list=empty	-	-	no	No bot in this repository yet.	wait No bot in this repository yet.
+05	activity-rows	140	40	-	-	-	no	Needs you 2	wait Needs you 2
+06	inbox-loading	140	40	list=slow refresh=slow	-	-	no	bots	wait bots ; nosettle
+07	inbox-error	140	40	list=fail	-	-	no	bots	wait bots
+08	inbox-stale	140	40	status=file:status-stale.json	-	-	no	stale	wait stale
+09	inbox-empty	140	40	chat-transcript=chat-empty	-	-	no	Message archive	wait Message archive
+10	inbox-rows	140	40	-	-	-	no	Message archive	wait Message archive
+100	chat-sticky-header	140	24	status=file:status-one-bot.json	-	-	no	what changed on main since yesterday?	wait what changed on main since yesterday?
+101	chat-queued	140	40	chat-message=chat-slow	-	-	no	archive	wait Message archive ; pause 1 ; type h ; wait ❯ h ; type i ; wait ❯ hi ; key Enter ; nosettle
+102	chat-file-list	140	40	status=file:status-one-bot.json	-	-	no	Enter insert	wait Message hello ; key Escape ; wait Enter type ; key Enter ; wait ❯ ; pause 1 ; type @ ; wait Enter insert
+103	chat-file-list-narrowed	140	40	status=file:status-one-bot.json	-	-	no	payloads	wait Message hello ; key Escape ; wait Enter type ; key Enter ; wait ❯ ; pause 1 ; type @ ; wait Enter insert ; type s ; wait @s ; type t ; wait @st ; type a ; wait @sta ; type t ; wait @stat
+105	chat-fixture-markdown-every-block	140	40	chat-transcript=file:conv-markdown-every-block.json	-	-	no	Message archive	wait Message archive
+106	chat-fixture-code-languages	140	40	chat-transcript=file:conv-code-languages.json	-	-	no	Message archive	wait Message archive
+107	chat-fixture-long-wrapped	140	40	chat-transcript=file:conv-long-wrapped.json	-	-	no	Message archive	wait Message archive
+108	chat-fixture-cjk-and-emoji	140	40	chat-transcript=file:conv-cjk-and-emoji.json	-	-	no	Message archive	wait Message archive
+109	chat-fixture-failed-turn	140	40	chat-transcript=file:conv-failed-turn.json	-	-	no	Message archive	wait Message archive
+11	routines-loading	140	40	list=slow refresh=slow	-	-	no	bots	wait bots ; nosettle
+110	chat-fixture-empty-reply	140	40	chat-transcript=file:conv-empty-reply.json	-	-	no	Message archive	wait Message archive
+111	chat-fixture-markdown-earlier	140	40	chat-transcript=file:conv-markdown-every-block.json	-	-	no	Retro theme of the sprint	wait Message archive ; key Escape ; key PPage ; key PPage ; wait Retro theme of the sprint
+112	activity-aliases	140	40	status=file:status-aliases.json	-	-	no	night-owl	wait Message archive ; pause 1 ; wait night-owl
+113	chat-rename-prompt	140	40	-	-	-	no	title:	wait Message archive ; key Escape ; key t ; wait title:
+114	health-page	140	40	-	-	-	no	Health	wait Message archive ; key Escape ; key M-s ; wait Health
+115	palette-answer-entry	140	40	-	-	-	no	answer	wait Message archive ; key Escape ; key / ; wait Commands ; type a ; wait /a ; type n ; wait /an ; type s ; wait /ans ; type w ; wait /answ ; type e ; wait /answe ; type r ; wait /answer
+116	chat-failed-ask-footer	140	40	status=file:status-failed-ask.json refresh=file:refresh-failed-ask.json	-	-	no	a ask	wait Message archive ; key Escape ; key M-j ; wait hello ; pause 2 ; wait a ask
+117	chat-failed-ask-draft	140	40	status=file:status-failed-ask.json refresh=file:refresh-failed-ask.json	-	-	no	What went wrong?	wait Message archive ; key Escape ; key M-j ; wait hello ; pause 2 ; wait a ask ; key a ; wait What went wrong?
+118	card-armed	140	40	inbox=fresh-expiry	-	-	no	Approve once	wait Message archive ; key M-n ; wait Ship the release? ; pause 1 ; key Enter ; wait armed
+119	card-receipt	140	40	inbox=fresh-expiry	-	-	no	Approved once	wait Message archive ; key M-n ; wait Ship the release? ; pause 1 ; key Enter ; wait armed ; key Enter ; wait Approved once
+12	routines-error	140	40	list=fail	-	-	no	bots	wait bots
+120	stacked-list	80	24	-	-	-	no	Message archive	wait Message archive
+121	stacked-page	80	24	-	-	-	no	Message archive	wait Message archive
+122	bot-page-digest	140	40	-	-	-	no	digest	wait Message archive ; key Escape ; key M-j ; wait hello ; key M-j ; wait digest
+123	settings-sheet	140	40	-	-	-	no	Settings	wait Message archive ; key Escape ; key / ; wait Commands ; type s ; wait /s ; type e ; wait /se ; type t ; wait /set ; key Enter ; wait Settings
+124	panel-filter-needs	140	40	-	-	-	no	Esc clear filter	wait Message archive ; key Escape ; key / ; wait Commands ; type i ; wait /i ; type s ; wait /is ; type : ; wait /is: ; type n ; wait /is:n ; key Enter ; wait Esc clear filter
+125	ask-refusal	140	40	-	-	-	no	no bot named	wait Message archive ; key Escape ; key / ; wait Commands ; type a ; wait /a ; type s ; wait /as ; type k ; wait /ask ; key Space ; type @ ; wait /ask @ ; type z ; wait /ask @z ; type z ; wait /ask @zz ; key Space ; type x ; wait /ask @zz x ; key Enter ; wait no bot named
+126	stacked-page-ask	80	24	inbox=fresh-expiry	-	-	no	Ship the release?	wait Message archive ; pause 1 ; key M-n ; wait Ship the release?
+127	page-expired-group	80	24	show=fresh-file:show-hello-expired.json inbox=fresh-expiry	-	-	no	30 expired questions	wait Message archive ; pause 1 ; key M-n ; wait hello asks ; pause 1 ; wait 30 expired questions
+128	run-detail-sheet	80	24	show=fresh-file:show-hello-expired.json inbox=fresh-expiry	-	-	no	since approval	wait Message archive ; pause 1 ; key M-n ; wait hello asks ; pause 1 ; wait 30 expired questions ; pause 1 ; key C-p ; wait Commands ; type f ; wait /f ; type a ; wait /fa ; type i ; wait /fai ; type l ; wait /fail ; key Enter ; wait since approval
+129	revoke-confirm	80	24	grants=fresh-file:grants.json	-	-	no	Revoke grant	wait Message archive ; key Escape ; key / ; wait Commands ; type r ; wait /r ; type e ; wait /re ; type v ; wait /rev ; key Enter ; wait Revoke grant
+13	routines-stale	140	40	status=file:status-stale.json	-	-	no	stale	wait stale
+14	routines-empty	140	40	status=empty activity=empty inbox=empty routines=empty list=empty	-	-	no	No bot in this repository yet.	wait No bot in this repository yet.
+15	routines-rows	140	40	-	-	-	no	Needs you 2	wait Needs you 2
+16	first-run	140	40	status=empty activity=empty inbox=empty routines=empty list=empty	-	-	no	No bot in this repository yet.	wait No bot in this repository yet.
+17	header	140	40	-	-	-	no	Message archive	wait Message archive
+18	header-status-failed	140	40	status=fail	-	-	no	status failed	wait status failed
+19	header-stale	140	40	status=file:status-stale.json	-	-	no	stale	wait stale
+20	header-listener-down	140	40	status=file:status-listener-down.json	-	-	no	listener down	wait listener down
+22	banner	140	40	-	-	-	no	4 bots ready	wait 4 bots ready
+23	chat-loading	140	40	chat-transcript=slow	-	-	no	Loading the conversation.	wait Loading the conversation. ; nosettle
+24	chat-error	140	40	chat-transcript=fail	-	-	no	No messages yet. The last read failed.	wait No messages yet. The last read failed.
+25	chat-stale	140	40	chat-transcript=fail	-	-	no	No messages yet. The last read failed.	wait No messages yet. The last read failed.
+26	chat-empty	140	40	chat-transcript=chat-empty	-	-	no	Message archive	wait Message archive
+27	chat-rows	140	40	status=file:status-one-bot.json	-	-	no	what changed on main since yesterday?	wait what changed on main since yesterday?
+28	chat-no-bots	140	40	status=empty activity=empty inbox=empty routines=empty list=empty	-	-	no	No bot in this repository yet.	wait No bot in this repository yet.
+30	chat-bots-panel	140	40	-	-	-	no	Tab page	wait Message archive ; key Escape ; wait Enter type ; key Tab ; wait Tab page
+31	chat-menu-conversations	140	40	status=file:status-one-bot.json	-	-	no	standup	wait Message hello ; key Escape ; wait Enter type ; key C-p ; wait Commands ; type c ; wait /c ; type o ; wait /co ; type n ; wait /con ; type v ; wait standup
+32	chat-typing	140	40	-	-	-	no	❯ h	wait Message archive ; type h ; wait ❯ h
+33	chat-sending	140	40	chat-message=chat-slow	-	-	no	archive	wait Message archive ; pause 1 ; type h ; wait ❯ h ; type i ; wait ❯ hi ; key Enter ; nosettle
+34	chat-working	140	40	chat-message=chat-slow	-	-	no	archive	wait Message archive ; pause 1 ; type h ; wait ❯ h ; type i ; wait ❯ hi ; key Enter ; nosettle
+35	chat-unanswered	140	40	status=file:status-one-bot.json chat-transcript=file:chat-unanswered.json	-	-	no	no reply yet	wait no reply yet
+36	chat-parked	140	40	status=file:status-one-bot.json chat-transcript=file:chat-parked.json	-	-	no	Ship the release?	wait Ship the release?
+37	chat-failed	140	40	status=file:status-one-bot.json chat-transcript=file:chat-failed.json	-	-	no	failed: executor exited 1	wait failed: executor exited 1
+38	chat-redacted	140	40	status=file:status-one-bot.json chat-transcript=file:chat-redacted.json	-	-	no	[redacted	wait [redacted
+39	chat-earlier-newer	140	40	chat-transcript=file:conv-markdown-every-block.json	-	-	no	Retro theme of the sprint	wait Message archive ; key Escape ; key PPage ; key PPage ; wait Retro theme of the sprint
+40	overlay-approval	140	40	inbox=fresh-expiry	-	-	no	Ship the release?	wait Message archive ; pause 1 ; key M-n ; wait Ship the release?
+41	overlay-question	140	40	inbox=fresh-expiry	-	-	no	Ship the release?	wait Message archive ; pause 1 ; key M-n ; wait Ship the release?
+42	overlay-typing	140	40	inbox=fresh-expiry	-	-	no	Sent your answer	wait Message archive ; pause 1 ; key M-n ; wait Ship the release? ; pause 1 ; key t ; wait type answer ; type yes ; wait > yes ; pause 1 ; key Enter ; wait armed ; pause 1 ; key Enter ; wait Sent your answer
+43	overlay-sending	140	40	inbox=fresh-expiry answer=hold-answer	-	-	no	keys locked	wait Message archive ; pause 1 ; key M-n ; wait Ship the release? ; pause 1 ; key Enter ; wait armed ; key Enter ; wait keys locked
+44	overlay-refused	140	40	inbox=fresh-expiry answer=refuse-not-approved	-	-	no	not-approved	wait Message archive ; pause 1 ; key M-n ; wait Ship the release? ; pause 1 ; key Enter ; wait armed ; key Enter ; wait not-approved
+45	overlay-gone	80	24	show=fresh-file:show-hello-expired.json inbox=fresh-expiry	-	-	no	30 expired questions	wait Message archive ; key M-n ; wait hello asks ; pause 1 ; wait 30 expired questions
+46	overlay-grant-row	140	40	inbox=fresh-file:inbox.grant.json	-	-	no	Approve and stop asking for post	wait Message archive ; pause 1 ; key M-n ; wait Ship the release? ; pause 1 ; wait Approve and stop asking for post
+47	overlay-grant-confirm	140	40	inbox=fresh-file:inbox.grant.json	-	-	no	Enter confirms	wait Message archive ; pause 1 ; key M-n ; wait Ship the release? ; pause 1 ; wait Approve and stop asking for post ; pause 1 ; key 2 ; wait armed: Approve and stop asking ; pause 1 ; key Enter ; wait Enter confirms
+48	inbox-approved	140	40	inbox=fresh-expiry	-	-	no	Approved once	wait Message archive ; key M-n ; wait Ship the release? ; pause 1 ; key Enter ; wait armed ; key Enter ; wait Approved once
+49	inbox-denied	140	40	inbox=fresh-expiry	-	-	no	Denied	wait Message archive ; pause 1 ; key M-n ; wait Ship the release? ; pause 1 ; key n ; wait Denied
+50	inbox-answered	140	40	inbox=fresh-expiry	-	-	no	Sent your answer	wait Message archive ; pause 1 ; key M-n ; wait Ship the release? ; pause 1 ; key t ; wait type answer ; type yes ; wait > yes ; pause 1 ; key Enter ; wait armed ; pause 1 ; key Enter ; wait Sent your answer
+51	inbox-expired-note	80	24	show=fresh-file:show-hello-expired.json inbox=fresh-expiry	-	-	no	30 expired questions	wait Message archive ; key M-n ; wait hello asks ; pause 1 ; wait 30 expired questions
+52	palette	140	40	-	-	-	no	Commands	wait Message archive ; key Escape ; key / ; wait Commands
+53	palette-filter	140	40	-	-	-	no	Send bots run	wait Message archive ; key Escape ; key / ; wait Commands ; type r ; wait /r ; type u ; wait /ru ; type n ; wait /run ; key Enter ; wait Send bots run
+54	palette-confirm-panel	140	40	-	-	-	no	Send bots run	wait Message archive ; key Escape ; key / ; wait Commands ; type r ; wait /r ; type u ; wait /ru ; type n ; wait /run ; key Enter ; wait Send bots run
+55	palette-confirm-compact	140	12	-	-	-	no	Send bots run	wait Message archive ; key Escape ; key / ; wait Commands ; type r ; wait /r ; type u ; wait /ru ; type n ; wait /run ; key Enter ; wait Send bots run
+56	help-panel	140	40	-	-	-	no	Alt+N next waiting	wait Message archive ; key Escape ; wait Enter type ; key ? ; wait Alt+N next waiting
+57	row-filter	140	40	-	-	-	no	Esc clear filter	wait Message archive ; key Escape ; key / ; wait Commands ; type i ; wait /i ; type s ; wait /is ; type : ; wait /is: ; type n ; wait /is:n ; key Enter ; wait Esc clear filter
+58	row-filter-miss	140	40	-	-	-	no	Nothing matches	wait Message archive ; key Escape ; key / ; wait Commands ; type filter ; wait /filter ; type   ; type zzz ; wait Nothing matches
+59	detail-wide	140	40	-	-	-	no	Detail	wait Message archive ; key Escape ; key d ; wait Detail
+60	no-row-selected	140	40	status=empty activity=empty inbox=empty routines=empty list=empty	-	-	no	No bot in this repository yet.	wait No bot in this repository yet.
+61	status-working	140	40	-	-	-	no	Needs you 2	wait Needs you 2
+62	status-failure-line	140	40	status=fail	-	-	no	status failed	wait status failed
+63	status-rerun	260	40	inbox=fresh-expiry	-	-	no	Approved once	wait Message archive ; key M-n ; wait Ship the release? ; pause 1 ; key Enter ; wait armed ; key Enter ; wait Approved once
+64	status-notice	140	40	-	-	-	no	Removed	wait Message archive ; type h ; wait ❯ h ; type i ; wait ❯ hi ; type ​ ; wait ❯ hi ; pause 1 ; key Enter ; wait Removed
+65	status-exit-hint	140	40	-	-	-	no	Ctrl+C	wait Message archive ; key Escape ; key C-c ; wait Second Ctrl+C quits ; nosettle
+66	footer-main	140	40	-	-	-	no	Tab page	wait Message archive ; key Escape ; wait Enter type ; key Tab ; wait Tab page
+67	footer-inbox	140	40	-	-	-	no	Tab page	wait Message archive ; key Escape ; wait Enter type ; key Tab ; wait Tab page
+68	footer-list	140	40	-	-	-	no	Enter open	wait Message archive ; key Escape ; wait Enter type ; key Tab ; wait Enter open
+69	footer-overlay	140	40	inbox=fresh-expiry	-	-	no	Ship the release?	wait Message archive ; pause 1 ; key M-n ; wait Ship the release?
+70	footer-palette	140	40	-	-	-	no	Commands	wait Message archive ; key Escape ; key / ; wait Commands
+71	footer-too-small	24	7	-	-	-	no	Too small	-
+72	footer-chat	140	40	-	-	-	no	Message archive	wait Message archive
+73	footer-help	140	40	-	-	-	no	Alt+N next waiting	wait Message archive ; key Escape ; wait Enter type ; key ? ; wait Alt+N next waiting
+74	narrow	100	30	-	-	-	no	Message archive	wait Message archive
+75	wide	140	40	-	-	-	no	Needs you 2	wait Needs you 2
+76	floor-too-small	23	8	-	-	-	no	Too small	-
+77	tight-activity	24	8	-	-	-	no	bots	wait bots
+78	tight-inbox	24	8	-	-	-	no	bots	wait bots
+79	tight-routines	24	8	-	-	-	no	bots	wait bots
+80	tight-chat	24	8	-	-	-	no	bots	wait bots
+81	no-color	140	40	-	NO_COLOR=1	-	no	Message archive	wait Message archive
+82	term-dumb	140	40	-	TERM=dumb	-	no	Message archive	wait Message archive
+83	ascii-activity	140	40	-	-	--ascii	no	Message archive	wait Message archive
+84	ascii-inbox	140	40	-	-	--ascii	no	Message archive	wait Message archive
+85	ascii-routines	140	40	-	-	--ascii	no	Message archive	wait Message archive
+86	ascii-chat	140	40	-	-	--ascii	no	Message archive	wait Message archive
+87	ascii-overlay	140	40	inbox=fresh-expiry	-	--ascii	no	Ship the release?	wait Message archive ; pause 1 ; key M-n ; wait Ship the release?
+88	welcome-one-bot	140	40	status=file:status-one-bot.json chat-transcript=chat-empty	-	-	no	1 bot ready	wait 1 bot ready
+89	chat-held	140	40	status=file:status-one-bot.json chat-transcript=chat-read-refuse-bot-unknown	-	-	no	not a bot in this repository	wait not a bot in this repository
+90	chat-notice-row	140	40	status=file:status-one-bot.json chat-message=chat-refuse-busy	-	-	no	Enter sends it again	wait Message hello ; pause 1 ; type h ; wait ❯ h ; type i ; wait ❯ hi ; pause 1 ; key Enter ; wait Enter sends it again
+91	chat-start	140	40	-	-	-	no	Message archive	wait Message archive
+93	chat-markdown	140	40	status=file:status-one-bot.json chat-transcript=file:chat-markdown.json	-	-	no	fn cache_key	wait fn cache_key
+94	chat-selection	140	40	status=file:status-one-bot.json	-	-	no	what changed on main since yesterday?	wait what changed on main since yesterday?
+95	chat-jump-to-bottom	140	40	chat-transcript=file:conv-long-wrapped.json	-	-	no	Jump to bottom	wait Message archive ; key Escape ; wait Enter type ; pause 1 ; key PgUp ; wait Jump to bottom
+96	chat-fields-docked	140	40	-	-	-	no	Detail	wait Message archive ; key Escape ; key d ; wait Detail
+97	chat-history-search	140	40	status=file:status-one-bot.json	-	-	no	history: main	wait Message hello ; key Escape ; wait Enter type ; key Enter ; wait ❯ ; pause 1 ; key C-r ; wait history: ; type m ; wait history: m ; type a ; wait history: ma ; type i ; wait history: mai ; type n ; wait history: main
+98	chat-transcript-search	140	40	status=file:status-one-bot.json	-	-	no	search: main	wait Message hello ; key Escape ; wait Enter type ; pause 1 ; key C-f ; wait search: ; type m ; wait search: m ; type a ; wait search: ma ; type i ; wait search: mai ; type n ; wait search: main
+99	chat-transcript-viewer	140	40	status=file:status-one-bot.json	-	-	no	Esc/Ctrl+O close	wait Message hello ; key Escape ; wait Enter type ; pause 1 ; key C-o ; wait Esc/Ctrl+O close

@@ -71,6 +71,8 @@ export interface ItemEntry {
   expiresAt: string;
   answer: unknown;
   grants: unknown;
+  /** Why a withdrawn item can no longer be answered, absent on every other item. */
+  withdrawnCause?: string | null;
 }
 
 /** One entry of the timeline. */
@@ -100,6 +102,7 @@ export interface TimelineItem {
   expiresAt: string;
   answer: unknown;
   grants: unknown;
+  withdrawnCause?: string | null;
 }
 
 /** One routine row as the routines read prints it; only the fields the schedule line shows. */
@@ -202,6 +205,7 @@ export function buildTimeline(sources: TimelineSources): TimelinePayload {
       expiresAt: item.expiresAt,
       answer: item.answer,
       grants: item.grants,
+      ...(typeof item.withdrawnCause === 'string' ? { withdrawnCause: item.withdrawnCause } : {}),
     }));
   const shownItems = new Set(items.map((item) => item.id));
 
@@ -242,7 +246,7 @@ export function formatTimeline(payload: TimelinePayload): string[] {
     if (entry.kind === 'schedule') lines.push(`schedule\t${entry.summary ?? '-'}\tnext ${entry.nextFireAt ?? '-'}`);
     else if (entry.kind === 'message') lines.push(`${entry.at}\t${entry.role === 'human' ? entry.by : payload.botId}\t${entry.text.split('\n')[0]}`);
     else if (entry.kind === 'run') lines.push(`${entry.at}\trun ${entry.state}\t${entry.runId ?? '-'}${entry.reason === null ? '' : `\treason ${entry.reason}`}`);
-    else lines.push(`${entry.at}\titem ${entry.state}\t${entry.id}\t${entry.question}`);
+    else lines.push(`${entry.at}\titem ${entry.state}\t${entry.id}\t${entry.question}${typeof entry.withdrawnCause === 'string' ? `\twithdrawn ${entry.withdrawnCause}` : ''}`);
   }
   return lines;
 }

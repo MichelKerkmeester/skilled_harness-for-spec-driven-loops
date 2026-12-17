@@ -40,13 +40,14 @@
 import { unlinkSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { classifyAction, clipAction } from './action-kind.js';
+import { classifyAction, clipAction, isUngatedActionKind } from './action-kind.js';
 import { resolveActor } from './actor.js';
 import { decideApproval, grantScopeFor } from './approval-ladder.js';
 import { isApprover } from './channel-link.js';
 import { collectAllKnownSecrets, findSecretLiteral } from './dispatch.js';
+import { checkCandidateAnswer, settleCandidateAnswer } from './fixture-candidate.js';
 import { appendMemoryEntry, botMemoryFile, checkMemoryAppend, readMemoryFile } from './memory.js';
-import { acquireItemLock, ANSWER_SCOPES, isAnswerOrigin, itemKind, needsYouState, normalizeAnswer, readNeedsYouItem, releaseItemLock, writeNeedsYouItem } from './needs-you.js';
+import { acquireItemLock, ANSWER_SCOPES, approvalKindOf, isAnswerOrigin, itemKind, needsYouState, normalizeAnswer, readNeedsYouItem, releaseItemLock, withdrawnCause, writeNeedsYouItem } from './needs-you.js';
 import { ANSWER_SOURCE, buildRequest, requestIdFor } from './request-record.js';
 import { enqueueRequest, forgetSeenMarker, listInbox, queueContext, queueFolders, requestAwaitingRequeue } from './request-queue.js';
 import { isFatigueQuestion } from './routine-state.js';
@@ -54,6 +55,7 @@ import { readRunRecord, writeRunRecord } from './run-record.js';
 import { checkProposalDraft, claimProposalAnswer, DEFAULT_SKILLED_TREE, installProposalDraft, settleProposalAnswer } from './skill-proposal.js';
 import { GRANT_MAX_HOURS, identityStatePaths, isSafeSegment, parseGrantTarget, writeGenerationStamp, writeStandingGrant } from './state-root.js';
 
+import type { ActionKind } from './action-kind.js';
 import type { KnownSecrets } from './dispatch.js';
 import type { MemoryEntryInput } from './memory.js';
 import type { AnswerOrigin, AnswerScope, NeedsYouGrant, NeedsYouItem } from './needs-you.js';
@@ -255,6 +257,30 @@ const SKILL_PROPOSAL_REVIEW: ReviewKind = {
 };
 
 /**
+ * A fixture candidate: the answer promotes or retires the candidate and queues no run. A damaged
+ * candidate refuses before the answer is written so the item stays open and the file is reported.
+ */
+const FIXTURE_CANDIDATE_REVIEW: ReviewKind = {
+  kind: 'fixture-candidate',
+  claim(item, text) {
+    const t = text.trim().toLowerCase();
+    if (t === 'confirm') return { ok: true, value: { verdict: 'confirm', scope: 'once' } };
+    if (REVIEW_NO.has(t)) return { ok: true, value: { verdict: 'reject', scope: 'deny' } };
+    return { ok: false, reason: 'review-answer-invalid', detail: text };
+  },
+  precheck(context, item) {
+    const checked = checkCandidateAnswer({ stateRoot: context.stateRoot, identity: context.identity, item });
+    if (!checked.ok) return checked;
+    return { ok: true, value: null };
+  },
+  settle(context, item, verdict) {
+    const settled = settleCandidateAnswer({ stateRoot: context.stateRoot, identity: context.identity, item, decision: verdict });
+    if (!settled.ok) return settled;
+    return { ok: true, value: null };
+  },
+};
+
+/**
  * A failure notice: dismiss records that the operator has seen it, and settles nothing. It names a
  * failed run that is already closed, so no answer resumes anything.
  */
@@ -268,7 +294,7 @@ const FAILURE_NOTICE_REVIEW: ReviewKind = {
   settle() { return { ok: true, value: null }; },
 };
 
-const REVIEW_KINDS: readonly ReviewKind[] = [MEMORY_PROPOSAL_REVIEW, SKILL_PROPOSAL_REVIEW, FAILURE_NOTICE_REVIEW];
+const REVIEW_KINDS: readonly ReviewKind[] = [MEMORY_PROPOSAL_REVIEW, SKILL_PROPOSAL_REVIEW, FIXTURE_CANDIDATE_REVIEW, FAILURE_NOTICE_REVIEW];
 
 /** The review kind that claims an item by its kind, asked in order, or null for a plain decision. */
 function reviewFor(item: NeedsYouItem): ReviewKind | null {
@@ -299,11 +325,20 @@ function resolveSurface(value: unknown): { kind: AnswerSurface; origin: AnswerOr
  * built from its question, and a question the classifier refuses keeps no grant.
  */
 function answeredGrant(item: NeedsYouItem, scope: AnswerScope, by: string, at: string): NeedsYouGrant | null {
+  const approvalKind = item.approvalKind ?? null;
   let born = item.grants ?? null;
   if (born === null) {
-    const classified = classifyAction(item.question);
-    if (!classified.ok) return null;
-    born = { kind: classified.value, action: clipAction(item.question), rung: decideApproval({ kind: classified.value }).rung, scope: null, grantedBy: null, grantedAt: null };
+    let kind: ActionKind;
+    if (approvalKind !== null) {
+      kind = approvalKind;
+    } else {
+      const classified = classifyAction(item.question);
+      if (!classified.ok) return null;
+      kind = classified.value;
+    }
+    born = { kind, action: clipAction(item.question), rung: decideApproval({ kind }).rung, scope: null, grantedBy: null, grantedAt: null };
+  } else if (approvalKind !== null) {
+    born = { ...born, kind: approvalKind };
   }
   return { ...born, scope, grantedBy: by, grantedAt: at };
 }
@@ -326,7 +361,8 @@ function answeredGrant(item: NeedsYouItem, scope: AnswerScope, by: string, at: s
  *   with the request id the item names. The no-resume option returns
  *   `reviewed` instead, with the request id the resume would have carried. A
  *   refusal is `answer-empty`, `scope-invalid`, `actor-invalid`,
- *   `surface-invalid`, `answer-not-approver`, `channel-roster-missing`,
+ *   `surface-invalid`, `answer-not-approver`, `not-approver-for-kind`,
+ *   `roster-unreadable`, `channel-roster-missing`,
  *   `item-unknown`, `item-busy`, `item-expired`,
  *   `item-answered-differently`, `answer-secret` (named by key, never by
  *   value), `review-answer-invalid`, `memory-full`, `memory-secret`,
@@ -381,14 +417,15 @@ export function answerItem(input: AnswerInput): Result<AnswerResult> {
   // The roster is read before the lock and before any write, so a refused answerer never holds the lock a second answerer waits on.
   const approver = isApprover(stateRoot, identity, actor.value);
   if (approver === 'roster-missing' && surface === 'channel') return { ok: false, reason: 'channel-roster-missing', detail: 'a chat answer needs a roster that names an owner' };
-  if (approver === 'not-approver') return { ok: false, reason: 'answer-not-approver', detail: actor.value ?? 'unknown' };
+  if (approver === 'roster-unreadable') return { ok: false, reason: 'roster-unreadable', detail: 'the roster file cannot be read' };
+  if (approver === 'not-approver' || approver === 'not-approver-for-kind') return { ok: false, reason: 'answer-not-approver', detail: actor.value ?? 'unknown' };
 
   if (!isSafeSegment(input.itemId)) return { ok: false, reason: 'item-unknown', detail: input.itemId };
 
   const lock = acquireItemLock(stateRoot, identity, input.itemId);
   if (!lock.ok) return lock;
   try {
-    return answerLocked(input, { env, now, enqueue, noResume, scope, actor: actor.value, identity, stateRoot, origin, standing });
+    return answerLocked(input, { env, now, enqueue, noResume, scope, actor: actor.value, identity, stateRoot, origin, surface, standing });
   } finally {
     releaseItemLock(lock.value);
   }
@@ -413,6 +450,18 @@ function standingRefusal(item: NeedsYouItem): string | null {
   return null;
 }
 
+/** The ungated kind an item's approval covers, or null for a gated kind. */
+function ungatedKindOf(item: NeedsYouItem): string | null {
+  if (item.approvalKind !== undefined && item.approvalKind !== null) {
+    return isUngatedActionKind(item.approvalKind) ? item.approvalKind : null;
+  }
+  if (item.grants !== null && item.grants !== undefined) {
+    return isUngatedActionKind(item.grants.kind) ? item.grants.kind : null;
+  }
+  const classified = classifyAction(item.question);
+  return classified.ok && isUngatedActionKind(classified.value) ? classified.value : null;
+}
+
 /** What answerItem resolved before it took the lock, so the locked half reads it from one place. */
 interface LockedContext {
   env: NodeJS.ProcessEnv;
@@ -425,6 +474,8 @@ interface LockedContext {
   stateRoot: string;
   /** The surface the answer came from, or null when the caller named a bare channel that stores none. */
   origin: AnswerOrigin | null;
+  /** The surface class the answer came from, so a channel refusal holds even when it stores no origin. */
+  surface: AnswerSurface;
   /** The standing grant the answer asked for, or null for every answer but the scope always. */
   standing: StandingAsk | null;
 }
@@ -439,10 +490,27 @@ function answerLocked(input: AnswerInput, ctx: LockedContext): Result<AnswerResu
   if (!read.ok) {
     return read.reason === 'item-missing' ? { ok: false, reason: 'item-unknown', detail: input.itemId } : read;
   }
+  // A schema 2 roster narrows an answer to the bot's approvers for the item's action kind; schema 1 stays permissive.
+  const kind = approvalKindOf(read.value);
+  const kindCheck = isApprover(stateRoot, identity, ctx.actor, { botId: read.value.botId, kind });
+  if (kindCheck === 'roster-unreadable') return { ok: false, reason: 'roster-unreadable', detail: 'the roster file cannot be read' };
+  if (kindCheck === 'not-approver-for-kind') {
+    return {
+      ok: false,
+      reason: 'not-approver-for-kind',
+      detail: `${ctx.actor ?? 'unknown'} is not listed as an approver for ${kind} on ${read.value.botId}`,
+    };
+  }
+  if (kindCheck === 'not-approver') return { ok: false, reason: 'answer-not-approver', detail: ctx.actor ?? 'unknown' };
   let item: NeedsYouItem = read.value;
   if (standing !== null) {
     const unsupported = standingRefusal(item);
     if (unsupported !== null) return { ok: false, reason: 'grant-item-unsupported', detail: unsupported };
+    // An ungated action has no later gate, so a standing grant for it comes only from the terminal.
+    if (ctx.surface === 'channel') {
+      const ungated = ungatedKindOf(item);
+      if (ungated !== null) return { ok: false, reason: 'grant-terminal-only', detail: ungated };
+    }
   }
   const review = reviewFor(item);
   const claimed = review !== null ? review.claim(item, input.text) : null;
@@ -451,6 +519,10 @@ function answerLocked(input: AnswerInput, ctx: LockedContext): Result<AnswerResu
 
   const state = needsYouState(item, now);
   if (state === 'expired') return { ok: false, reason: 'item-expired', detail: `expired at ${item.expiresAt}` };
+  if (state === 'open') {
+    const cause = withdrawnCause({ stateRoot, identity, item, checkoutRoot: input.checkoutRoot });
+    if (cause !== null) return { ok: false, reason: 'item-withdrawn', detail: cause };
+  }
   // A grant is written only beside the answer that settles an open item, so asking for one on an answered item would
   // report success and write nothing.
   if (standing !== null && state !== 'open') return { ok: false, reason: 'grant-item-unsupported', detail: 'answered' };

@@ -8,17 +8,19 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/009-bot-readiness-report"
-    last_updated_at: "2026-12-13T08:27:42Z"
-    last_updated_by: "scaffold"
-    recent_action: "Authored the durable directive"
-    next_safe_action: "Execute against the completion criteria"
+    last_updated_at: "2026-12-16T15:45:00Z"
+    last_updated_by: "deepseek-v4.1-flash"
+    recent_action: "Built and verified the phase; all criteria Met"
+    next_safe_action: "Review the diff and let the coordinator commit the phase"
     blockers: []
-    key_files: []
+    key_files:
+      - ".skilled/skills/system-skilled-bots/runtime/lib/readiness.ts"
+      - ".skilled/skills/system-skilled-bots/runtime/tests/readiness.vitest.ts"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "[SESSION-ID]"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -55,10 +57,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run --no-coverage tests/readiness.vitest.ts)` prints 0 failed, with one case per gap kind.
-- [ ] A stored fake secret value appears in no readiness output, and the state root is unchanged after a read, both pinned by passing tests.
-- [ ] `bots status --ready` exits 1 while any gap is open and 0 once none is, pinned by a passing CLI test.
-- [ ] The targeted suites in `plan.md` section 2 print 0 failed and typecheck exits 0.
+- [x] `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run --no-coverage tests/readiness.vitest.ts)` prints 0 failed, with one case per gap kind.
+- [x] A stored fake secret value appears in no readiness output, and the state root is unchanged after a read, both pinned by passing tests.
+- [x] `bots status --ready` exits 1 while any gap is open and 0 once none is, pinned by a passing CLI test.
+- [x] The targeted suites in `plan.md` section 2 print 0 failed and typecheck exits 0.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -75,9 +77,11 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Phase planned | Done | Spec docs written 2026-12-13 from HEAD `3dde91c9091` |
-| 022/004 merged | Pending | T001 checks it and records the host check's name |
-| Baseline | Pending | Recorded by T002 before any edit |
-| Build | Pending | Built in its own numbered worktree off `worktrees/679-bots-claude-code-dark-match` |
+| 022/004 merged | Done | Checked with `rg -n -i 'linger' .skilled/skills/system-skilled-bots/runtime/lib/setup-steps.ts`: `hostCheckSteps(probes: HostProbes): SetupStep[]` exists in `HOST_STEP_IDS` order (`host:linger`, `host:state-root`, `host:loopback`, `host:unit-env`) |
+| Baseline | Done | T002, before any edit: `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run --no-coverage tests/status.vitest.ts tests/setup-steps.vitest.ts tests/delivery.vitest.ts tests/cli-golden-output.vitest.ts)` printed `Test Files 4 passed (4)`, `Tests 110 passed (110)`, exit 0 |
+| Build | Done | `lib/readiness.ts` created; `targetLinkedWhereRequired` exported unchanged; `provenKinds` added; `bots status --ready [--bot <id>]` wired; doctor assets and USER-GUIDE updated |
+| Phase 3 verification | Done | Targeted 5-file run printed `Test Files 5 passed (5)`, `Tests 124 passed (124)`, exit 0; `npm run typecheck` exit 0; `validate.sh --strict` passed |
+| 024/009 closeout and merge into 679 | done | re-review 5 clean, validate PASSED, merge c53f6543c0e, suite 3283 passed |
 
 ### Deviations and findings
 

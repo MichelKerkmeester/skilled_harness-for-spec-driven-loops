@@ -1,7 +1,7 @@
 ---
 title: "BOT-191 -- The screen keeps a run new while you look away, and rings only when you are not looking"
 description: "This scenario proves that the screen asks its terminal for focus reports, that a run of the shown bot ending while the screen's pane has lost focus stays marked `new` until the pane is focused again, that a question parked while the pane is focused posts no notice, and that one parked while it is not posts one, by reading the screen inside tmux with `focus-events on` and counting the bytes the pane wrote."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # BOT-191 -- The screen keeps a run new while you look away, and rings only when you are not looking
@@ -28,7 +28,7 @@ A run that ended while the operator worked in another window was counted as seen
 - Real user request: `Only ping me about my bots when I'm not already looking at the screen, and don't mark things seen while I'm away.`
 - Prompt: `Only ping me about my bots when I'm not already looking at the screen, and don't mark things seen while I'm away.`
 - Expected execution process: build the binary, make the world, turn `focus-events` on and copy the pane's bytes, open the screen with `--bell`, show `pb-note`, split a second pane, run `pb-note` from it, focus the screen's pane, park `pb-ask-a` with a delay and focus the screen's pane before it lands, park `pb-ask-b` with the second pane focused, leave with `Ctrl+D` twice, then count the bytes.
-- Expected signals: the `pb-note` run prints `exit=0`, and with the second pane focused the `pb-note` line ends with `new` and the tab strip reads `1 Activity (1)`. Once the screen's pane is focused both clear. Both parks print `exit=5`. The count prints `focus-on=1 focus-off=1 asks-a=0 asks-b=1`.
+- Expected signals: the `pb-note` run prints `exit=0`, and with the second pane focused the `pb-note` line ends with `new` while the open-bot tab row still draws the `pb-note` tab with no count. Once the screen's pane is focused the mark clears. Both parks print `exit=5`. The count prints `focus-on=1 focus-off=1 asks-a=0 asks-b=1`.
 - Desired user-visible outcome: the operator sees news kept for them while they were away, and hears from the screen only when they are not looking at it.
 - Pass/fail: PASS if the mark holds while the second pane is focused and clears once the screen's pane is, and the count line reads as named. FAIL if the mark clears while the second pane is focused, stays after the screen's pane is focused, `asks-a` is not 0, `asks-b` is not 1, or either focus count is 0.
 
@@ -109,38 +109,38 @@ rm -rf "$W" && unset -f bot
 ### Turn 1 -- the screen opens on `pb-note` with nothing new
 
 - Action: run the first block and wait for the first reads to land. Press `Esc`, then `Alt+J` until the caption on the chat pane's first row names `pb-note`.
-- Expected: the tab strip reads `1 Activity` with no count, and no line of the Bots pane ends with `new`.
+- Expected: the open-bot tab row draws a tab for each bot shown so far, each with its state glyph, name and `×` close mark and no count, and no line of the bots panel ends with `new`.
 
 ### Turn 2 -- a run of the shown bot while you look away stays new
 
 - Action: press `Ctrl+B` then `:`, type `split-window -v -l 6` and press `Enter`. The new pane has the focus. In it set `W` to the world path step 1 printed and run `"$W/pbots" run pb-note; echo "exit=$?"`, then wait up to fifteen seconds without leaving the pane.
-- Expected: the second pane prints `exit=0`. In the screen above it the `pb-note` line ends with `new` and the tab strip reads `1 Activity (1)`, although the chat still shows `pb-note`.
+- Expected: the second pane prints `exit=0`. In the screen above it the `pb-note` line ends with `new` while the open-bot tab row still draws the `pb-note` tab with no count, although the page still shows `pb-note`.
 
 ### Turn 3 -- focusing the screen clears the mark
 
 - Action: press `Ctrl+B o` to focus the screen's pane.
-- Expected: within a second the `pb-note` line no longer ends with `new` and the tab strip reads `1 Activity` with no count.
+- Expected: within a second the `pb-note` line no longer ends with `new` and the open-bot tab row still draws the `pb-note` tab with no count.
 
 ### Turn 4 -- a question parked while you look posts no notice
 
 - Action: press `Ctrl+B o` to go to the second pane, run `sleep 10; "$W/pbots" run pb-ask-a; echo "exit=$?"`, and at once press `Ctrl+B o` to go back to the screen's pane. Stay there for twenty-five seconds.
-- Expected: the tab strip's Inbox count rises to `(1)`, and no notification shows.
+- Expected: the bots panel's `Needs you` heading counts one item, and no notification shows.
 
 ### Turn 5 -- a question parked while you look away posts one
 
 - Action: press `Ctrl+B o` to go to the second pane, read that the park printed `exit=5`, run `"$W/pbots" run pb-ask-b; echo "exit=$?"`, and wait fifteen seconds without leaving the pane. Then press `Ctrl+B o` and `Ctrl+D` twice in the screen, and run the count block.
-- Expected: the second park prints `exit=5`, the Inbox count reads `(2)`, and the count block prints `focus-on=1 focus-off=1 asks-a=0 asks-b=1`.
+- Expected: the second park prints `exit=5`, the bots panel's `Needs you` heading counts two items, and the count block prints `focus-on=1 focus-off=1 asks-a=0 asks-b=1`.
 
 ### Expected
 
-- No `new` and no Activity count on the first frame.
-- `new` on the `pb-note` line and `1 Activity (1)` after the run while the second pane has the focus, both gone once the screen's pane has it.
+- No `new` mark and no count on the open-bot tab row on the first frame.
+- `new` on the `pb-note` line after the run while the second pane has the focus, gone once the screen's pane has it; the open-bot tab row carries no count throughout.
 - `asks-a=0` for the question parked while the screen's pane had the focus, `asks-b=1` for the one parked while it did not.
 - `focus-on=1` and `focus-off=1`: the screen asked for focus reports once and turned them off when it left.
 
 ### Evidence
 
-Copy the frame of Turns 2 and 3 with the Bots pane and the tab strip. Copy the second pane's output with its exits and the count line. Name the variant, the tmux version, and for the external variant the model the dispatch receipt names.
+Copy the frame of Turns 2 and 3 with the bots panel and the open-bot tab row. Copy the second pane's output with its exits and the count line. Name the variant, the tmux version, and for the external variant the model the dispatch receipt names.
 
 ### Pass / Fail
 

@@ -439,6 +439,33 @@ pub const SHELL_ROWS: &[Row] = &[
         description: "Pause or resume the shown bot, after a confirm",
         line: FooterLine::Help,
     },
+    Row {
+        context: Context::Main,
+        key: KeyMatch::Exact(Key::CtrlRight),
+        when: &[When::TabsMany],
+        action: Action::NextTab,
+        label: "Ctrl+←→ tabs",
+        description: "Show the bot in the next or the previous tab",
+        line: FooterLine::One,
+    },
+    Row {
+        context: Context::Main,
+        key: KeyMatch::Exact(Key::CtrlLeft),
+        when: &[When::TabsMany],
+        action: Action::PrevTab,
+        label: "Ctrl+←→ tabs",
+        description: "Show the bot in the next or the previous tab",
+        line: FooterLine::One,
+    },
+    Row {
+        context: Context::Main,
+        key: KeyMatch::Exact(Key::Ctrl('w')),
+        when: &[When::TabOpen],
+        action: Action::CloseTab,
+        label: "Ctrl+W close",
+        description: "Close the shown bot's tab",
+        line: FooterLine::One,
+    },
 ];
 
 /// The stacked panel's `Enter`, which comes before every other table so it wins over the pane's

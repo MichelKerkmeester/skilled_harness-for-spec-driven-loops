@@ -1,7 +1,7 @@
 ---
 title: "BOT-121 -- The Activity list folds its quiet groups when it outgrows the pane"
 description: "This scenario proves that the Activity list folds Scheduled, Done, Stopped and Recurring to one heading line each when the whole list is taller than its pane, that a folded heading opens while it or one of its rows is selected, that a list that fits draws every group open, and that ASCII draws the fold marks as plus and minus."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-121 -- The Activity list folds its quiet groups when it outgrows the pane
@@ -102,7 +102,7 @@ rm -rf "$W" && unset -f bot
 
 ### Turn 1 -- the quiet group folds at 80x12
 
-- Action: press `Alt+1` and read the Activity pane.
+- Action: press `Tab` and read the bots panel.
 - Expected: `Needs you 1` draws open with the `pb-ask` row and its question, then a blank row, then `▸ Done 4` on one line.
 - Expected: no `✓ pb-note` row draws while the selection is on the question.
 
@@ -139,7 +139,7 @@ rm -rf "$W" && unset -f bot
 
 ### Evidence
 
-Copy the Activity pane rows at 80x12 with the selection on the question, on the heading and on the first `✓` row, the pane at 120x40, and the ASCII pane. Copy the run lines with their exits. Name the variant, and for the external variant the model the dispatch receipt names.
+Copy the bots panel rows at 80x12 with the selection on the question, on the heading and on the first `✓` row, the pane at 120x40, and the ASCII pane. Copy the run lines with their exits. Name the variant, and for the external variant the model the dispatch receipt names.
 
 ### Pass / Fail
 

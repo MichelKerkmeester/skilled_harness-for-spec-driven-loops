@@ -30,7 +30,7 @@ import {
 import { DEFAULT_GITHUB_API_BASE, DEFAULT_GITHUB_KEY_SECRET_NAME, parseRepoConfig } from '../lib/repo-config.js';
 import { runBot } from '../lib/runner.js';
 import { setSecret } from '../lib/secrets.js';
-import { BOTS_CLI, botWorld, IDENTITY as WORLD_IDENTITY } from './runner-support.js';
+import { BOTS_CLI, botWorld, deadPid, IDENTITY as WORLD_IDENTITY } from './runner-support.js';
 import { cleanupTemp, isolatedEnv, tempDir, tempRepo, writeConfig } from './support.js';
 import { generateTestKeyPair, startFakeGithub } from './support/fake-github.js';
 
@@ -150,12 +150,6 @@ async function holdInChild(stateRoot: string, apiBase: string, prelude = ''): Pr
     child.on('close', () => fail(new Error(`holder ended early: ${err}`)));
   });
   return child;
-}
-
-/** The pid of a process that has already exited. */
-function deadPid(): number {
-  const gone = spawnSync(process.execPath, ['-e', '']);
-  return Number(gone.pid);
 }
 
 /** Every file under a folder, recursively. */

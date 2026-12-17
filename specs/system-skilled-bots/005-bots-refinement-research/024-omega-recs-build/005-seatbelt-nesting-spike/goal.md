@@ -78,8 +78,8 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Phase planned | Done | Spec docs written 2026-12-13. A planning probe in a temp folder showed confinement, exit 71 on nesting, equal pids and the `/tmp` symlink trap (spec Measured Behavior) |
-| Baseline | Pending | Recorded by T001 and T002 before any edit |
-| Build | Pending | Built in its own numbered worktree off this branch |
+| Baseline | Done | Before any edit, from the worktree root with a throwaway HOME and state root: `(cd $R && npx vitest run tests/posture.vitest.ts tests/dispatch.vitest.ts tests/repo-config.vitest.ts)` printed `Test Files 3 passed (3)` and `Tests 77 passed (77)`, 0 failed, exit 0. `npm --prefix $R run typecheck` exited 0 on Node v26.13.0. Host: `sw_vers -productName` printed `macOS` and `/usr/bin/sandbox-exec` is executable |
+| Build | Done | Built in its own numbered worktree off this branch: the wrapper, the `seatbelt` key, the posture and dispatch wiring, and ADR-001's ship verdict with the spike cases recorded there. The live per-kind run is the row below |
 | Operator probe | Pending | Spec section 11, outside the gate |
 
 ### Deviations and findings

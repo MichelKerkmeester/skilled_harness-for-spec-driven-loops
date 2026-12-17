@@ -16,7 +16,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { classifyAction, clipAction } from '../lib/action-kind.js';
 import { answerItem } from '../lib/answer.js';
+import { approveDefinition, readApproval } from '../lib/approval.js';
 import { decideApproval } from '../lib/approval-ladder.js';
+import { CHANNEL_NAMES } from '../lib/channel.js';
 import { rosterAdd } from '../lib/channel-link.js';
 import { createTerminalTransport } from '../lib/channel-terminal.js';
 import { appendMemoryEntry, botMemoryFile, forgetMemoryEntry, MEMORY_LIMITS, readMemoryFile } from '../lib/memory.js';
@@ -29,7 +31,8 @@ import { generationStampFile, newRunId, runBot } from '../lib/runner.js';
 import { proposalFile, writeProposal } from '../lib/skill-proposal.js';
 import { loadSkills } from '../lib/skills.js';
 import { grantCoversQuestion, grantsFolder, identityStatePaths, needsYouFile, parseGrantTarget, readLiveGrant } from '../lib/state-root.js';
-import { approveBots, botWorld, IDENTITY, runCli, writeBot } from './runner-support.js';
+import { setSwitch } from '../lib/switches.js';
+import { approveBots, botWorld, filesUnder, IDENTITY, runCli, writeBot } from './runner-support.js';
 import { entries, queueOf, records, writeItem } from './queue-support.js';
 import { cleanupTemp, REAL_CHECKOUT, tempDir, writeConfig } from './support.js';
 
@@ -926,6 +929,41 @@ describe('memory proposal answer', () => {
     expect(cli.stdout).toContain(`bots: item ${second.id} answered; memory-proposal review recorded`);
   }, 120_000);
 
+  it('confirm on a counted proposal writes one entry naming the first run', () => {
+    const world = botWorld();
+    const counted = proposal(world, { sightings: 3, lastSightingRunId: 'run-later', lastSightingSource: 'schedule' });
+    const path = botMemoryFile(world.stateRoot, IDENTITY, 'manual-ok');
+    if (!path.ok) throw new Error(path.reason);
+
+    const answered = answerItem({ checkoutRoot: world.checkoutRoot, itemId: counted.id, text: 'confirm', env: world.env, surface: 'terminal', actor: 'ada' });
+    expect(answered).toMatchObject({ ok: true, value: { status: 'reviewed', kind: 'memory-proposal', itemId: counted.id } });
+    // The repeats only counted: the fact lands once, under the run that first proposed it.
+    const appended = readMemoryFile(path.value).entries;
+    expect(appended).toHaveLength(1);
+    expect(appended[0]).toMatchObject({
+      type: 'user',
+      actor: 'ada',
+      text: 'Prefers ISO dates.',
+      source: `bot:manual-ok (run ${counted.runId})`,
+    });
+
+    // A second confirm appends nothing, because the entry already names the item's first run.
+    const again = answerItem({ checkoutRoot: world.checkoutRoot, itemId: counted.id, text: 'confirm', env: world.env, surface: 'terminal', actor: 'ada' });
+    expect(again).toMatchObject({ ok: true, value: { status: 'reviewed' } });
+    expect(readMemoryFile(path.value).entries).toHaveLength(1);
+    expect(appended[0]?.source).not.toContain('run-later');
+
+    // The count stays on the answered item, so a reader still learns how often the fact came back.
+    const stored = readNeedsYouItem(world.stateRoot, IDENTITY, counted.id);
+    if (!stored.ok) throw new Error(stored.reason);
+    expect(stored.value).toMatchObject({
+      answer: { text: 'confirm' },
+      sightings: 3,
+      lastSightingRunId: 'run-later',
+      lastSightingSource: 'schedule',
+    });
+  }, 60_000);
+
   it('reject', () => {
     const world = botWorld();
     const path = botMemoryFile(world.stateRoot, IDENTITY, 'manual-ok');
@@ -1260,7 +1298,15 @@ describe('IO-29 a confirmed skill proposal lands as a skill', () => {
 
   it('passes the resolved tree to the answer call of every chat transport', () => {
     // Each transport answers a proposal itself, so each forwards the tree bots channel listen resolved.
-    for (const name of ['terminal', 'telegram', 'slack', 'signal', 'whatsapp']) {
+    const transports = CHANNEL_NAMES.filter((name) => {
+      const source = readFileSync(resolve(import.meta.dirname, '..', 'lib', `channel-${name}.ts`), 'utf8');
+      return source.includes('answerItem({');
+    });
+    expect(transports).toContain('email');
+    expect(transports).toContain('matrix');
+    expect(transports).toContain('discord');
+    expect(transports).toContain('teams');
+    for (const name of transports) {
       const source = readFileSync(resolve(import.meta.dirname, '..', 'lib', `channel-${name}.ts`), 'utf8');
       const call = source.slice(source.indexOf('answerItem({'));
       expect(call.slice(0, call.indexOf('});')), name).toContain('skilledTree: options.skilledTree,');
@@ -1516,6 +1562,9 @@ function questionItem(world: BotWorld, overrides: Partial<NeedsYouItem> = {}): N
   };
   const written = writeNeedsYouItem(world.stateRoot, item);
   if (!written.ok) throw new Error(written.reason);
+  if (readApproval(world.stateRoot, IDENTITY, 'manual-ok') === null) {
+    approveDefinition({ stateRoot: world.stateRoot, identity: IDENTITY, checkoutRoot: '/nonexistent-bots-checkout', botId: 'manual-ok', definitionDigest: 'sha256:abc', by: 'enable' });
+  }
   return item;
 }
 
@@ -1757,4 +1806,29 @@ describe('a standing grant narrowed to one target', () => {
     expect(history.status).toBe(0);
     expect(history.stdout).toMatch(/^\S+Z\tissue\tmanual-ok\.send\tchannel:#ops\tby \S+\tuntil \S+Z\n$/);
   }, 120_000);
+});
+
+describe('a withdrawn item takes no answer', () => {
+  it('refuses an answer to a withdrawn item and writes nothing', () => {
+    const world = botWorld();
+    const item = writeItem(world, 'manual-ok');
+    expect(setSwitch(world.stateRoot, IDENTITY, 'manual-ok', 'disabled').ok).toBe(true);
+    const fingerprint = () => filesUnder(world.stateRoot).sort().map((file) => [file, readFileSync(file, 'utf8')] as const);
+    const before = fingerprint();
+    const refused = answerItem({ checkoutRoot: world.checkoutRoot, itemId: item.id, text: 'merge', env: world.env, surface: 'terminal' });
+    expect(refused).toEqual({ ok: false, reason: 'item-withdrawn', detail: 'bot-disabled' });
+    expect(fingerprint()).toEqual(before);
+    const cli = runCli(world, ['answer', item.id, 'merge']);
+    expect(cli.status).toBe(4);
+    expect(cli.stderr).toContain('item-withdrawn: bot-disabled');
+    expect(fingerprint()).toEqual(before);
+  }, 60_000);
+
+  it('still refuses an expired item as item-expired when it is also withdrawn', () => {
+    const world = botWorld();
+    const item = writeItem(world, 'manual-ok', { createdAt: new Date(Date.now() - 3 * DAY_MS), expiryDays: 1 });
+    expect(setSwitch(world.stateRoot, IDENTITY, 'manual-ok', 'disabled').ok).toBe(true);
+    expect(answerItem({ checkoutRoot: world.checkoutRoot, itemId: item.id, text: 'merge', env: world.env, surface: 'terminal' })).toMatchObject({ ok: false, reason: 'item-expired' });
+    expect((JSON.parse(readFileSync(needsYouFile(world.stateRoot, IDENTITY, item.id), 'utf8')) as { answer: unknown }).answer).toBeNull();
+  });
 });

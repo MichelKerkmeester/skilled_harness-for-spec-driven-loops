@@ -1,7 +1,7 @@
 ---
 title: "BOT-123 -- The bots column lists every defined bot and a bot that never ran stands last"
 description: "This scenario proves that the bots column lists every bot the checkout defines, including one that has never run and was never enabled, and that such a bot stands last with the idle mark after its name and No run yet under it."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-123 -- The bots column lists every defined bot and a bot that never ran stands last
@@ -102,29 +102,29 @@ rm -rf "$W" && unset -f bot
 
 ### Turn 1 -- every defined bot is listed
 
-- Action: press `Alt+1` and read the bots column.
-- Expected: its caption on its first row reads `Bots 3`, with no box around the column.
-- Expected: `pb-ask` stands first, with `●` and its question under it, then `pb-note` with `Run ended <age> ago`, then `pb-zeta ○` with `No run yet` under it.
+- Action: press `Tab` and read the bots panel.
+- Expected: the bots panel lists every defined bot under its group headings with no box around it: `pb-ask` first under `Needs you 1` with its question, the quiet `Done 1` and `Idle 1` groups folded to their headings, and `pb-zeta` last when the `Idle` group is opened, with `no run yet` under it.
+- Expected: the side-by-side bots panel carries no `Bots N` title row.
 
-### Turn 2 -- the walk passes the never-run bot on a list and reaches it on Chat
+### Turn 2 -- the walk reaches the never-run bot and opens its tab
 
-- Action: on the Activity tab press `Alt+J` three times, reading the detail pane's title after each press.
-- Expected: the titles name `pb-note`, then `pb-ask`, then `pb-note`: the Activity list holds no row for `pb-zeta`, so the walk passes it instead of stalling.
-- Action: press `Alt+4`, then `Alt+J` until the chat pane's title names `pb-zeta`, then press `Ctrl+D` twice, quickly.
-- Expected: on Chat the walk reaches `pb-zeta` after `pb-note`, and the chat pane's title names `pb-zeta`.
+- Action: on the bots panel press `Alt+J` three times, reading the shown bot and the open-bot tab row after each press.
+- Expected: the open-bot tab row opens a tab for each bot the walk shows, in opening order, with the shown bot's tab in reverse video; the walk reaches `pb-note`, `pb-ask` and `pb-zeta` like every other defined bot, because the panel lists every one.
+- Action: press `Tab`, then `Ctrl+W` three times, then press `Ctrl+D` twice, quickly.
+- Expected: each `Ctrl+W` closes the active tab and hands the page to its neighbour; the third closes the last tab and leaves `No bot chosen.` with an empty open-bot tab row.
 
 ### Turn 3 -- ASCII marks
 
-- Action: open the screen under `--ascii` from step 3, read the column, then press `Ctrl+D` twice.
-- Expected: the last bot reads `pb-zeta .` with `No run yet` under it.
+- Action: open the screen under `--ascii` from step 3, open the `Idle` group and read the last bot, then press `Ctrl+D` twice.
+- Expected: the last bot opens on the ASCII idle mark and reads `pb-zeta` with `no run yet` under it.
 
 
 ### Expected
 
 - `exit=5` for the park, `exit=0` for the run.
-- The column titles `Bots 3` and lists `pb-zeta` last with `○` and `No run yet`.
-- `Alt+J` passes `pb-zeta` on Activity and reaches it last on Chat.
-- ASCII draws `.` as the idle mark.
+- The bots panel counts every defined bot, and opening the quiet group shows `pb-zeta` last with `No run yet` under it.
+- `Alt+J` reaches `pb-zeta` last and opens its tab.
+- ASCII draws the idle mark over `pb-zeta` as its stand-in.
 
 ### Evidence
 

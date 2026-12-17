@@ -21,7 +21,7 @@ import { needsYouExpiry, writeNeedsYouItem } from '../lib/needs-you.js';
 import { queuePaths } from '../lib/request-queue.js';
 import { newRunId } from '../lib/runner.js';
 import { needsYouFile, operatorsFile } from '../lib/state-root.js';
-import { fakePlatform, keyedAdapter, storeConformanceSecrets, telegramConformanceTransport, temporaryStateRoot } from './channel-support.js';
+import { approveChannelBot, fakePlatform, keyedAdapter, storeConformanceSecrets, telegramConformanceTransport, temporaryStateRoot } from './channel-support.js';
 import { botWorld, IDENTITY, writeBot } from './runner-support.js';
 import { cleanupTemp, tempDir } from './support.js';
 
@@ -69,6 +69,7 @@ function linksOf(world: TemporaryStateRoot): LinksFile {
 
 /** An open decision item, written the way a parked run writes one. */
 function openItem(world: TemporaryStateRoot): NeedsYouItem {
+  approveChannelBot(world, 'digest');
   const now = new Date();
   const id = newRunId(now);
   const item: NeedsYouItem = {

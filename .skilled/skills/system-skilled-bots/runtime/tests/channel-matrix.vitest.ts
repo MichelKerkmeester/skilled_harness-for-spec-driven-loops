@@ -42,7 +42,7 @@ import { readSeenRecord, REPLIES } from '../lib/channel.js';
 import { needsYouExpiry, readNeedsYouItem, writeNeedsYouItem } from '../lib/needs-you.js';
 import { newRunId } from '../lib/runner.js';
 import { setSecret } from '../lib/secrets.js';
-import { temporaryStateRoot } from './channel-support.js';
+import { approveChannelBot, temporaryStateRoot } from './channel-support.js';
 import { cleanupTemp } from './support.js';
 
 import type { IncomingHttpHeaders, Server } from 'node:http';
@@ -286,6 +286,7 @@ function roomLines(world: TemporaryStateRoot, room = ROOM): string[] {
 
 /** An open needs-you item with two named options, so a reply picks one by its number. */
 function openItem(world: TemporaryStateRoot): NeedsYouItem {
+  approveChannelBot(world, 'digest');
   const now = new Date();
   const id = newRunId(now);
   const item: NeedsYouItem = {
@@ -329,10 +330,10 @@ function putTxns(fake: FakeHomeserver): string[] {
 }
 
 /** Queue one prompt for an open item to the operator's room. */
-function queuePrompt(world: TemporaryStateRoot, item: NeedsYouItem, room = ROOM): string {
+function queuePrompt(world: TemporaryStateRoot, item: NeedsYouItem, room = ROOM, now?: Date): string {
   const key = noticeKey(item.runId, 'matrix');
   const prompt = `Skilled bot digest: needs your decision\n${item.question}\n\n1  merge\n2  open a PR`;
-  const queued = enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key, channel: 'matrix', conversationId: room, text: prompt, itemId: item.id, runId: null });
+  const queued = enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key, channel: 'matrix', conversationId: room, text: prompt, itemId: item.id, runId: null, now });
   if (!queued.ok) throw new Error(queued.reason);
   return key;
 }
@@ -1205,8 +1206,11 @@ describe('reply target: a reply answers the prompt it replies to and no other', 
 
     const first = openItem(world);
     const second = openItem(world);
-    queuePrompt(world, first);
-    queuePrompt(world, second);
+    // Two entries queued in the same millisecond drain in their random key order, so the
+    // second is queued a millisecond later to keep the posting order the test names.
+    const queuedAt = Date.now();
+    queuePrompt(world, first, ROOM, new Date(queuedAt));
+    queuePrompt(world, second, ROOM, new Date(queuedAt + 1));
     const hooks = promptHooks(world);
     await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { matrix: transport }, hooks, now: soon() });
     expect(fake.posted.map((event) => event.eventId)).toEqual(['$event1', '$event2']);

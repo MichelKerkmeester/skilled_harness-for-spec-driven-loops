@@ -45,7 +45,7 @@ import { forgetSecret } from '../lib/secrets.js';
 import { ensureChannelState, needsYouFile, writeStateFile } from '../lib/state-root.js';
 import { fakeTransport } from './channel-support.js';
 import { entries, queueOf } from './queue-support.js';
-import { botWorld, IDENTITY } from './runner-support.js';
+import { approveBots, botWorld, IDENTITY } from './runner-support.js';
 import { cleanupTemp } from './support.js';
 
 import type { ApprovalPrompt, ChannelAnswerFn, ChatAnswerOutcome, EscalationTarget } from '../lib/channel-approval.js';
@@ -69,6 +69,7 @@ afterEach(cleanupTemp);
 /** A temp world whose roster names ada as an owner, so a chat answer is an approver's. */
 function world(): BotWorld {
   const made = botWorld();
+  approveBots(made);
   expect(rosterAdd(made.stateRoot, IDENTITY, 'ada', 'owner').ok).toBe(true);
   return made;
 }

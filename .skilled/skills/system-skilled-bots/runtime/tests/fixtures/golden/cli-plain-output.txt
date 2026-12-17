@@ -55,11 +55,13 @@ usage: bots <verb> [id] [--repo <path>] [--skilled-tree <path>]
        bots with no verb opens the screen on a terminal and prints bots list otherwise
 
 verbs:
-  run <id> [--schedule-index <n>] [--as <name>] [--json]
+  run <id> [--schedule-index <n>] [--as <name>] [--json] [--acceptance [--yes]]
                  run one bot now, in the shared checkout or, for a worktree
                  bot, in its own worktree; only the installed schedule passes
                  --schedule-index, so the run records the slot it fired for; --json prints
-                 the outcome as one document
+                 the outcome as one document; --acceptance runs the bot's own
+                 acceptance.json once, after naming what the run costs, and
+                 --yes is the confirmation only an operator can give
   disable <id>   stop every run of a bot until enabled, and its installed schedule
   enable <id>    lift a disable; for an installed schedule, recheck it and let it fire
   pause <id>     hold a bot's runs after the lease until resumed
@@ -95,6 +97,7 @@ verbs:
                  install a cron bot's schedule, held disabled until bots enable;
                  the id drain installs this repository's queue-drain job
                  the id listen:<channel> a kept-alive listener for that channel
+                 the id gateway the kept-alive credential gateway,
                  and the id intake:<provider> a kept-alive webhook listener
                  that binds --port, from 1024 to 65535, else the port its last install
                  recorded, else 47800; a port another installed intake holds is refused
@@ -115,6 +118,23 @@ verbs:
   schedule preview <id> [--json]
                  print a cron bot's next five fire times in the local zone; writes nothing;
                  --json prints them as one document
+  host status [--json]
+                 print this host's name and whether it is active or standby; --json
+                 prints both keys as one document
+  host role active|standby
+                 set whether this host fires schedules and drains; a standby host
+                 refuses an unattended fire or drain with host-not-active or host-file-invalid, while a
+                 manual bots run still runs
+  host redeploy [--dry-run] [--json]
+                 reinstall every installed bot whose approval or skill pins no longer
+                 match the checkout, re-approving and re-pinning it; --dry-run lists
+                 each bot and why and writes nothing; --json prints one document
+  bridge register <service-url>
+                 pair this machine with the shared state service, reading the one-time
+                 pairing token from stdin and storing the machine token in the vault
+  bridge run [--once]
+                 long-poll the shared state service, claim one ready run at a time, run
+                 it with this machine's executors and report its record back
   answer <item-id> <text> [--as <name>] [--scope once|deny|always] [--expires <hours>] [--target <type>:<value>] [--json]
                  answer a needs-you item and queue the run that continues it, or
                  confirm or reject a memory or skill proposal, or dismiss a failure
@@ -138,6 +158,12 @@ verbs:
                  into the state root and raise one review item to answer with
                  confirm or reject; --name defaults to the run's bot id, and a
                  confirm installs the draft as .skilled/bot-skills/<name>/SKILL.md
+  fixture propose <run-id>
+                 write a regression fixture candidate from one finished run and
+                 raise one review item to confirm or reject
+  fixture check <bot-id> [--repeats <n>] [--json]
+                 run each promoted fixture through the stub acceptance run and
+                 report any baseline pass that is now lost
   chat <id> [--message <text> | --transcript [--json] | --list [--json]] [--conversation <name>]
                  talk to a bot: each message is one run, and its reply is the next
                  line of the conversation file. With neither option it opens a loop
@@ -168,8 +194,9 @@ verbs:
   channel link <channel> [--secret <name>] [--as <name>]
                  print a one-time code that a chat sends back to link itself to
                  you, or with --as to a roster member, which needs a tty unless
-                 it is you; the channel is telegram, slack, signal, whatsapp, discord,
-                 sms, email or matrix and --secret names the vault secret it reads, the channel name by default
+                 it is you; the channel is telegram, slack, signal, whatsapp, ntfy, discord, teams,
+                 webpush, imessage, sms, email or matrix and --secret names the vault secret it
+                 reads, the channel name by default
   channel unlink <channel>
                  switch a channel off and remove its linked chats
   channel roster add <name> [--role owner|member]
@@ -215,6 +242,10 @@ verbs:
                  or linear; --port defaults to 47800 and --secret names the vault secret
                  that signs each event, <provider>-webhook by default
                  --team, for clickup only, polls that team on the slots of each bot's poll start
+  gateway serve
+                 run the credential gateway on 127.0.0.1 until stopped: it holds the
+                 anthropic-api-key and openai-api-key vault secrets, and a bot with
+                 gateway: true reaches its model only through it, with a run token
   secret set <name> [--store keychain|file]
                  store one secret in the vault, read from a prompt with echo off,
                  or one piped line, and never from an argument; --store picks
@@ -227,7 +258,7 @@ verbs:
                  only for https://github.com and the one repository it was minted for, and
                  nothing otherwise. store and erase keep nothing. The state root and identity
                  come only from SKILLED_BOTS_STATE_ROOT and SKILLED_BOTS_IDENTITY. Refused inside a bot run
-  status [--json] [--rebuild] [--all] [--unregister <owner/name>]
+  status [--json] [--ready [--bot <id>]] [--rebuild] [--all] [--unregister <owner/name>]
                  show every installed bot, its last run and delivery, and open
                  needs-you items, from the status index; --rebuild rebuilds the
                  index from run records, --unregister hides an identity's rows
@@ -286,11 +317,13 @@ rungs 2 to 4 are not implemented, because no store supplies them.
 
 $ bots help run
 --- stdout
-  run <id> [--schedule-index <n>] [--as <name>] [--json]
+  run <id> [--schedule-index <n>] [--as <name>] [--json] [--acceptance [--yes]]
                  run one bot now, in the shared checkout or, for a worktree
                  bot, in its own worktree; only the installed schedule passes
                  --schedule-index, so the run records the slot it fired for; --json prints
-                 the outcome as one document
+                 the outcome as one document; --acceptance runs the bot's own
+                 acceptance.json once, after naming what the run costs, and
+                 --yes is the confirmation only an operator can give
 --- stderr
 --- exit 0
 
@@ -562,8 +595,9 @@ bots: needs-decision run <RUN> is waiting on a decision: item <RUN>. See bots in
 
 $ bots inbox
 --- stdout
-open	<RUN>	needs-decision	other	bot	-	created <TS>	expires <TS>
+open	<RUN>	needs-decision	merge	kind	-	created <TS>	expires <TS>
 	Merge the fix branch or open a PR?
+Arguments: {}
 	- merge
 	- open a PR
 --- stderr
@@ -572,8 +606,9 @@ bots: 'inbox' is now 'bots list'; the old name keeps working
 
 $ bots inbox --all
 --- stdout
-open	<RUN>	needs-decision	other	bot	-	created <TS>	expires <TS>
+open	<RUN>	needs-decision	merge	kind	-	created <TS>	expires <TS>
 	Merge the fix branch or open a PR?
+Arguments: {}
 	- merge
 	- open a PR
 --- stderr
@@ -610,15 +645,16 @@ $ bots show manual-ok
 $ bots show needs-decision
 --- stdout
 <TS>	item open	<RUN>	Merge the fix branch or open a PR?
+Arguments: {}
 --- stderr
 --- exit 0
 
 $ bots status
 --- stdout
 index built <TS> (<STATE>/index/status.sqlite)
-ok	acme/tool	crash	<CHECKOUT>	last <RUN> crash	delivery local-only:not-attempted	branch <DEFAULT>	duration <DUR>
-ok	acme/tool	manual-ok	<CHECKOUT>	last <RUN> converged	delivery local-only:not-attempted	branch <DEFAULT>	duration <DUR>
-held	acme/tool	needs-decision	<CHECKOUT>	last <RUN> awaiting-decision	delivery local-only:not-attempted	held by <RUN>	branch <DEFAULT>	duration <DUR>
+ok	acme/tool	crash	<CHECKOUT>	last <RUN> crash	delivery local-only:not-attempted	branch <DEFAULT>	duration <DUR>	since approval <TS>: 0 of 1 runs done
+ok	acme/tool	manual-ok	<CHECKOUT>	last <RUN> converged	delivery local-only:not-attempted	branch <DEFAULT>	duration <DUR>	since approval <TS>: 1 of 1 runs done
+held	acme/tool	needs-decision	<CHECKOUT>	last <RUN> awaiting-decision	delivery local-only:not-attempted	held by <RUN>	branch <DEFAULT>	duration <DUR>	since approval <TS>: no runs yet
 needs-you	acme/tool	needs-decision	item <RUN>	run <RUN>	expires <TS>	see bots inbox	delivery local-only:not-attempted
 --- stderr
 bots: 'status' is now 'bots list'; the old name keeps working

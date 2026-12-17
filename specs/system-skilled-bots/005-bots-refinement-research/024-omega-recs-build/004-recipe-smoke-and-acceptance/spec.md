@@ -22,7 +22,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P2 |
-| **Status** | Draft |
+| **Status** | Implemented |
 | **Created** | 2026-12-13 |
 | **Branch** | `worktrees/679-bots-claude-code-dark-match` |
 | **Parent Spec** | ../spec.md |
@@ -154,7 +154,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | ID | Requirement |
 |----|-------------|
 | REQ-001 | Each folder under `assets/recipes/` that holds `bot.txt` and `recipe.json`, read from disk and never from a hard-coded list, is filled with its samples in a temp bot world and run once as a manual run through the codex stub. Each run ends `completed`, its run record exists at `recordPath` with `posture.executorKind` `cli-codex`, and a stub receipt exists for its run id. |
-| REQ-002 | Every smoke run happens in a run child under a network-off mode. Before the runs, a probe in that same mode fails to connect to a listener the test opens on 127.0.0.1, and the same connect without the mode succeeds. The test prints `network-off: <mode>`. It never skips: when no stronger mode passes its probe it uses the Node preload guard and prints `network-off: node-guard (node children only)`. |
+| REQ-002 | Every smoke run happens in a run child under a network-off mode. Before the runs, a probe in that same mode fails to connect to a listener the test opens on 127.0.0.1, and the same connect without the mode succeeds. The test prints `network-off: <mode>`. It never skips: when no stronger mode passes its probe it uses the Node preload guard and prints `network-off: node-guard (the process it wraps only)`. |
 | REQ-003 | A recipe whose filled body matches the gate's deep-loop pattern (`.skilled/commands/deep/` or `/deep:review`, `/deep:research`, `/deep:loop`) is smoked for admission only: the record is written, the posture is admitted, and the stub receipt's prompt holds the workflow line. No assertion is made on its answer. |
 | REQ-004 | The fake `github-token` value the smoke stores for `commit-reviewer` appears in no file under the state root's run folders, in no run record and in no line the smoke or the CLI prints. |
 | REQ-005 | `bots run <id> --acceptance` with no `--yes` prints one cost line naming the executor kind and its billing basis from `billingBasis` (`subscription`, `metered` or `unknown`), prints `REFUSED: acceptance-needs-yes`, exits 2 and starts no executor (stub receipt count 0). |
@@ -192,7 +192,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | Dependency | 010/012 in the deep-loop track adds a `deep-loop-sweep` recipe and edits `recipe-gate.vitest.ts` (research open question 7) | A new recipe could break the smoke on merge | The smoke reads the folder, so the new recipe is smoked with no edit. Its `/deep:` body falls under REQ-003. This phase never edits `recipe-gate.vitest.ts` |
 | Risk | Sibling phases edit `runner.ts`, `bots.cjs`, the usage golden and `tests/README.md` | Med | Each edit here is additive and small. `plan.md` names the seams and the merge order |
 | Risk | A live acceptance run bills | Med | The run needs `--yes`, the cost line comes first, and tests use only the stub on `PATH` |
-| Risk | The Node guard only covers Node processes | Low | It is labelled weaker in the output. The codex stub and the run child are Node, so the smoke itself stays covered |
+| Risk | The Node guard only covers the one process it wraps | Low | It is labelled weaker in the output, so the smoke never claims more containment than it measured |
 <!-- /ANCHOR:risks -->
 
 ---

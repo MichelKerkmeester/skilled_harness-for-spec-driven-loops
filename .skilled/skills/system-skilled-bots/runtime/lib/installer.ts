@@ -62,11 +62,13 @@ import { DEFAULT_INTAKE_PORT, pollStartExpressions } from './event-intake.js';
 import { CLICKUP_TEAM_ID_PATTERN } from './event-poll-clickup.js';
 import { findOnPath, HOST_TOOLS } from './host-tools.js';
 import { identityGuard, identityKey, PINNED_IDENTITY_ENV, shellIdentityGuard } from './identity.js';
-import { buildBotLabel, buildDaemonLabel, buildDrainLabel, buildIntakeLabel, buildListenLabel, buildTunnelLabel, LABEL_PREFIX, parseLabel, RESERVED_BOT_IDS } from './label.js';
-import { FULL_ACCESS_ENV, pinnedFromPlist, QUICK_TUNNEL_WARNING, renderBotPlist, renderDaemonPlist, renderDrainPlist, renderIntakePlist, renderListenPlist, renderTunnelPlist, sameSchedule, scheduleFromPlist, SIGNAL_DAEMON_ADDRESS, stateHomeFromPlist, SMS_LISTEN_PORT, TEAMS_LISTEN_PORT, TUNNEL_NAME, TUNNEL_NAME_PATTERN, WEBPUSH_LISTEN_PORT, WHATSAPP_LISTEN_PORT } from './plist-render.js';
+import { buildBotLabel, buildDaemonLabel, buildDrainLabel, buildGatewayLabel, buildIntakeLabel, buildListenLabel, buildTunnelLabel, GATEWAY_SUFFIX, identityFromSlug, identitySlug, LABEL_PREFIX, parseLabel, RESERVED_BOT_IDS } from './label.js';
+import { renderBridgePlist } from './bridge.js';
+import { FULL_ACCESS_ENV, pinnedFromPlist, QUICK_TUNNEL_WARNING, renderBotPlist, renderDaemonPlist, renderDrainPlist, renderGatewayPlist, renderIntakePlist, renderListenPlist, renderTunnelPlist, sameSchedule, scheduleFromPlist, SIGNAL_DAEMON_ADDRESS, stateHomeFromPlist, SMS_LISTEN_PORT, TEAMS_LISTEN_PORT, TUNNEL_NAME, TUNNEL_NAME_PATTERN, WEBPUSH_LISTEN_PORT, WHATSAPP_LISTEN_PORT } from './plist-render.js';
+import { GATEWAY_PORT } from './gateway.js';
 import { validatePosture } from './posture.js';
 import { processStopping } from './process-stop.js';
-import { readRepoConfig } from './repo-config.js';
+import { IDENTITY_PATTERN, readRepoConfig } from './repo-config.js';
 import { listClaimed, listInbox, queueFolders } from './request-queue.js';
 import { checkStartsFloor, cronExpressions } from './routine.js';
 import { resolveBotContext } from './run-context.js';
@@ -80,6 +82,7 @@ import {
   identityStatePaths,
   installFile,
   PINNED_STATE_ROOT_ENV,
+  readHostResult,
   readRegisteredRoots,
   registerRoot,
   REQUEST_FOLDERS,
@@ -107,6 +110,39 @@ import type { DrainInput, DrainReport } from './request-drain.js';
 
 /** The id an install, enable or uninstall uses for the repository's queue-drain job. */
 export const DRAIN_ID = RESERVED_BOT_IDS[0] as string;
+
+/** The id an install, enable or uninstall uses for the repository's kept-alive credential gateway job. */
+export const GATEWAY_ID = GATEWAY_SUFFIX;
+
+/** The id an install, enable or uninstall uses for the repository's kept-alive executor bridge job. */
+export const BRIDGE_ID = 'bridge';
+
+/** The label parts of a bridge job, kept beside the shared label parser so a bridge job needs no label change. */
+interface BridgeLabelParts {
+  kind: 'bridge';
+  identity: string;
+}
+
+type HubLabel = ParsedLabel | BridgeLabelParts;
+
+function buildBridgeLabel(identity: string): Result<string> {
+  if (!IDENTITY_PATTERN.test(identity)) return { ok: false, reason: 'identity-invalid', detail: 'expected owner/name' };
+  return { ok: true, value: `${LABEL_PREFIX}${identitySlug(identity)}.${BRIDGE_ID}` };
+}
+
+function parseBridgeLabel(label: string): BridgeLabelParts | null {
+  if (!label.startsWith(LABEL_PREFIX)) return null;
+  const parts = label.slice(LABEL_PREFIX.length).split('.');
+  if (parts.length !== 2 || parts[1] !== BRIDGE_ID) return null;
+  const identity = identityFromSlug(parts[0] ?? '');
+  return identity !== null && IDENTITY_PATTERN.test(identity) ? { kind: 'bridge', identity } : null;
+}
+
+function parseHubLabel(label: string): Result<HubLabel> {
+  const bridge = parseBridgeLabel(label);
+  if (bridge !== null) return { ok: true, value: bridge };
+  return parseLabel(label);
+}
 
 /** The prefix of the id an install, enable or uninstall uses for one channel listener's kept-alive job, as in `listen:telegram`. */
 export const LISTEN_ID_PREFIX = 'listen:';
@@ -147,6 +183,7 @@ export const SERVICE_PORTS: ReadonlyArray<readonly [number, string]> = Object.fr
   [SMS_LISTEN_PORT, 'the SMS listener'],
   [WEBPUSH_LISTEN_PORT, 'the web push page server'],
   [TEAMS_LISTEN_PORT, 'the Teams listener'],
+  [GATEWAY_PORT, 'the credential gateway'],
 ] as const);
 
 /** The same ports as a lookup. A list feeds it, so a duplicate port stays visible to a test instead of being folded into one key. */
@@ -182,7 +219,7 @@ export type { TunnelSpec } from './plist-render.js';
  * ids are bots, so a new job kind is added here and nowhere else.
  */
 export function isBotId(botId: string): boolean {
-  return botId !== DRAIN_ID && listenChannel(botId) === null && serviceJob(botId) === null && intakeProvider(botId) === null;
+  return botId !== DRAIN_ID && botId !== GATEWAY_ID && botId !== BRIDGE_ID && listenChannel(botId) === null && serviceJob(botId) === null && intakeProvider(botId) === null;
 }
 
 /**
@@ -199,9 +236,11 @@ function recordKey(botId: string): string {
   return service === null ? botId : `${service.kind}.${service.channel}`;
 }
 
-/** The id a parsed hub label stands for: a bot id, `drain`, `listen:<channel>`, `daemon:<channel>`, `tunnel:<channel>` or `intake:<provider>`. */
-function idOfLabel(parsed: ParsedLabel): string {
+/** The id a parsed hub label stands for: a bot id, `drain`, `listen:<channel>`, `daemon:<channel>`, `tunnel:<channel>`, `intake:<provider>` or `bridge`. */
+function idOfLabel(parsed: HubLabel): string {
   if (parsed.kind === 'drain') return DRAIN_ID;
+  if (parsed.kind === 'gateway') return GATEWAY_ID;
+  if (parsed.kind === 'bridge') return BRIDGE_ID;
   if (parsed.kind === 'listen') return `${LISTEN_ID_PREFIX}${parsed.channel}`;
   if (parsed.kind === 'daemon') return `${DAEMON_ID_PREFIX}${parsed.channel}`;
   if (parsed.kind === 'tunnel') return `${TUNNEL_ID_PREFIX}${parsed.channel}`;
@@ -212,6 +251,8 @@ function idOfLabel(parsed: ParsedLabel): string {
 /** The label an id is installed under for one identity: a bot's first schedule, the drain job, a listener job, a service job or an event intake job. */
 function labelFor(identity: string, botId: string): Result<string> {
   if (botId === DRAIN_ID) return buildDrainLabel(identity);
+  if (botId === GATEWAY_ID) return buildGatewayLabel(identity);
+  if (botId === BRIDGE_ID) return buildBridgeLabel(identity);
   const channel = listenChannel(botId);
   if (channel !== null) return buildListenLabel(identity, channel);
   const provider = intakeProvider(botId);
@@ -318,8 +359,8 @@ export interface InstallerSeams {
   domain: string;
   launchctl(args: string[]): CommandResult;
   plutil(args: string[]): CommandResult;
-  /** Runs the definition checker over a checkout. */
-  checker(checkoutRoot: string, env: NodeJS.ProcessEnv): { exitCode: number; lines: string[] };
+  /** Runs the definition checker over a checkout, or over one bot when a bot id is given. */
+  checker(checkoutRoot: string, env: NodeJS.ProcessEnv, botId?: string): { exitCode: number; lines: string[] };
   /**
    * The variables the scheduler gives every job it starts beside the job file's own, or null when they
    * cannot be read. systemd's user manager hands its whole environment to every user unit. launchd hands
@@ -345,7 +386,7 @@ export interface SkilledTreeInfo {
 /** One install record per bot, one for the drain job, one per channel listener job, one per service job and one per event intake job. */
 export interface InstallRecord {
   schemaVersion: 1;
-  agent: 'bot' | 'drain' | 'listen' | 'daemon' | 'tunnel' | 'intake';
+  agent: 'bot' | 'drain' | 'gateway' | 'bridge' | 'listen' | 'daemon' | 'tunnel' | 'intake';
   botId: string;
   identity: string;
   labels: string[];
@@ -398,6 +439,8 @@ export interface InstallRecord {
   operator?: string | null;
   /** True only when the operator installed the bot with full access. Absent reads as false, so a declared danger-full-access is capped. */
   fullAccess?: boolean;
+  /** True when the operator chose metered billing at install. Preserved on reinstall so the consent is not lost. */
+  metered?: boolean;
   /** The SHA-256 hex of every skill body the definition names, read at install, keyed by skill name. A run whose body differs refuses skill-changed. Absent on the drain job and on a record written before the field. */
   skillDigests?: Record<string, string>;
 }
@@ -467,7 +510,7 @@ export interface InstallCheck {
 }
 
 interface Preflight {
-  agent: 'bot' | 'drain' | 'listen' | 'daemon' | 'tunnel' | 'intake';
+  agent: 'bot' | 'drain' | 'gateway' | 'bridge' | 'listen' | 'daemon' | 'tunnel' | 'intake';
   identity: string;
   stateRoot: string;
   /**
@@ -503,8 +546,9 @@ function runCommand(file: string, args: string[]): CommandResult {
   };
 }
 
-function runChecker(checkoutRoot: string, env: NodeJS.ProcessEnv): { exitCode: number; lines: string[] } {
-  const run = spawnSync(process.execPath, [CHECKER_PATH, checkoutRoot], { env, encoding: 'utf8', timeout: CHECKER_TIMEOUT_MS });
+export function runChecker(checkoutRoot: string, env: NodeJS.ProcessEnv, botId?: string): { exitCode: number; lines: string[] } {
+  const args = botId === undefined ? [CHECKER_PATH, checkoutRoot] : [CHECKER_PATH, checkoutRoot, '--bot', botId];
+  const run = spawnSync(process.execPath, args, { env, encoding: 'utf8', timeout: CHECKER_TIMEOUT_MS });
   const lines = (typeof run.stdout === 'string' ? run.stdout : '').split('\n').filter((line) => line !== '');
   return { exitCode: run.status ?? 2, lines };
 }
@@ -697,7 +741,7 @@ function preflight(input: InstallInput, seams: InstallerSeams): Result<Preflight
   const env = input.env ?? process.env;
   const checkoutRoot = resolve(input.checkoutRoot);
   const service = serviceJob(input.botId);
-  const agent: Preflight['agent'] = input.botId === DRAIN_ID ? 'drain' : listenChannel(input.botId) !== null ? 'listen' : intakeProvider(input.botId) !== null ? 'intake' : service !== null ? service.kind : 'bot';
+  const agent: Preflight['agent'] = input.botId === DRAIN_ID ? 'drain' : input.botId === GATEWAY_ID ? 'gateway' : input.botId === BRIDGE_ID ? 'bridge' : listenChannel(input.botId) !== null ? 'listen' : intakeProvider(input.botId) !== null ? 'intake' : service !== null ? service.kind : 'bot';
 
   const config = readRepoConfig(checkoutRoot);
   if (!config.ok) return config;
@@ -830,6 +874,16 @@ function preflight(input: InstallInput, seams: InstallerSeams): Result<Preflight
     if (listenChannel(input.botId) === 'imessage' && seams.domain === SYSTEMD_DOMAIN) {
       return { ok: false, reason: 'listen-platform-refused', detail: 'listen:imessage runs only under launchd on a Mac signed in to Messages, never on a Linux host. Nothing changed' };
     }
+    return { ok: true, value: { ...base, definition: null, definitionDigest: null, skillDigests: null, translation: null, label: label.value } };
+  }
+  if (agent === 'gateway') {
+    const label = buildGatewayLabel(identity.value.identity);
+    if (!label.ok) return label;
+    return { ok: true, value: { ...base, definition: null, definitionDigest: null, skillDigests: null, translation: null, label: label.value } };
+  }
+  if (agent === 'bridge') {
+    const label = buildBridgeLabel(identity.value.identity);
+    if (!label.ok) return label;
     return { ok: true, value: { ...base, definition: null, definitionDigest: null, skillDigests: null, translation: null, label: label.value } };
   }
   if (agent === 'intake') {
@@ -1004,7 +1058,7 @@ export function readInstallRecord(stateRoot: string, identity: string, botId: st
     if (parsed.schemaVersion !== 1) return null;
     // The record is plain JSON on disk, and its labels name the job files that enable bootstraps and
     // uninstall deletes, so a label that is not a hub label would reach outside the agents folder.
-    return Array.isArray(parsed.labels) && parsed.labels.every((label) => typeof label === 'string' && parseLabel(label).ok) ? parsed : null;
+    return Array.isArray(parsed.labels) && parsed.labels.every((label) => typeof label === 'string' && parseHubLabel(label).ok) ? parsed : null;
   } catch {
     return null;
   }
@@ -1073,7 +1127,7 @@ interface CheckoutJob {
   label: string;
   plistPath: string;
   job: Record<string, unknown>;
-  parsed: ParsedLabel;
+  parsed: HubLabel;
   /** The bot id, `drain` for the queue-drain job, `listen:<channel>` for a listener job or a service job's own id. */
   botId: string;
 }
@@ -1096,7 +1150,7 @@ function checkoutJobs(seams: InstallerSeams, checkoutRoot: string): CheckoutJob[
   }
   const jobs: CheckoutJob[] = [];
   for (const label of hubJobLabels(seams.agentsDir)) {
-    const parsed = parseLabel(label);
+    const parsed = parseHubLabel(label);
     if (!parsed.ok) continue;
     const plistPath = plistPathFor(seams, label);
     const job = readJobFile(seams, plistPath);
@@ -1307,6 +1361,9 @@ export function installSchedule(input: InstallInput): Result<InstallReport> {
   const checked = preflight(input, seams);
   if (!checked.ok) return checked;
   const pre = checked.value;
+  const previousRecord = readInstallRecord(pre.stateRoot, pre.identity, input.botId);
+  // Only the operator's flag grants metered billing; redeploy carries a recorded consent forward by passing it.
+  const meteredConsent = input.metered === true;
   // Both service jobs run a host tool the job file pins by absolute path: launchd starts a job with
   // a bare PATH, so a bare name would resolve another version, or nothing at all. A verb that names
   // no path pins the tool the installing shell finds, and a tunnel that names no spec keeps the kind
@@ -1399,11 +1456,12 @@ export function installSchedule(input: InstallInput): Result<InstallReport> {
       enabledAt: null,
       operator,
       fullAccess: true,
+      metered: meteredConsent,
       skillDigests: pre.skillDigests ?? {},
     };
     writeStateAtomic(installFile(pre.stateRoot, pre.identity, recordKey(input.botId)), record);
     if (pre.definitionDigest !== null) {
-      approveDefinition({ stateRoot: pre.stateRoot, identity: pre.identity, checkoutRoot: pre.checkoutRoot, skilledTree: pre.skilledTree, botId: input.botId, definitionDigest: pre.definitionDigest, by: 'install', now, skillReferences: pre.definition?.skillReferences ?? [] });
+      approveDefinition({ stateRoot: pre.stateRoot, identity: pre.identity, checkoutRoot: pre.checkoutRoot, skilledTree: pre.skilledTree, botId: input.botId, definitionDigest: pre.definitionDigest, by: 'install', actor: operator, now, skillReferences: pre.definition?.skillReferences ?? [] });
     }
     return {
       ok: true,
@@ -1463,6 +1521,32 @@ export function installSchedule(input: InstallInput): Result<InstallReport> {
       stateHome: pre.stateHome,
       pinned,
     });
+  } else if (pre.agent === 'gateway') {
+    // The gateway is the same kept-alive job as a listener, and it names no key: it reads its keys from the vault by name.
+    rendered = renderGatewayPlist({
+      label: pre.label,
+      interpreter: pre.interpreter,
+      runnerPath,
+      checkoutRoot: pre.checkoutRoot,
+      skilledTree: pre.skilledTree,
+      logPath,
+      throttleSeconds: LISTEN_THROTTLE_SECONDS,
+      stateHome: pre.stateHome,
+      pinned,
+    });
+  } else if (pre.agent === 'bridge') {
+    // The bridge is a kept-alive outbound worker; it reads its machine token from the vault, never from its job file.
+    rendered = renderBridgePlist({
+      label: pre.label,
+      interpreter: pre.interpreter,
+      runnerPath,
+      checkoutRoot: pre.checkoutRoot,
+      skilledTree: pre.skilledTree,
+      logPath,
+      throttleSeconds: LISTEN_THROTTLE_SECONDS,
+      stateHome: pre.stateHome,
+      pinned,
+    });
   } else if (pre.agent === 'intake') {
     // The intake reuses the listener's throttle, since it is the same kept-alive job.
     rendered = renderIntakePlist({
@@ -1508,8 +1592,8 @@ export function installSchedule(input: InstallInput): Result<InstallReport> {
   }
   if (!rendered.ok) return rendered;
   // A job that runs bots must never move them to metered billing unless the operator said so, and
-  // the refusal lands before any file is written. A host tool's job runs no executor, so it is not read.
-  if (pre.agent !== 'daemon' && pre.agent !== 'tunnel' && input.metered !== true) {
+  // the refusal lands before any file is written. A host tool's job and the gateway's run no executor, so they are not read.
+  if (pre.agent !== 'daemon' && pre.agent !== 'tunnel' && pre.agent !== 'gateway' && !meteredConsent) {
     const scheduler = seams.schedulerEnvironment === undefined ? {} : seams.schedulerEnvironment();
     if (scheduler === null) {
       return {
@@ -1543,7 +1627,7 @@ export function installSchedule(input: InstallInput): Result<InstallReport> {
 
   const disabled = disabledLabels(seams);
   if (!disabled.ok) return disabled;
-  const previous = readInstallRecord(pre.stateRoot, pre.identity, input.botId);
+  const previous = previousRecord;
   // A record with no labels is a grant recorded for a bot with no job file, so it answers like no record at all.
   const previousJob = previous !== null && previous.labels.length > 0 ? previous : null;
   const labelDisabled = disabled.value.get(pre.label) === true;
@@ -1665,11 +1749,12 @@ export function installSchedule(input: InstallInput): Result<InstallReport> {
     enabledAt: previous?.enabledAt ?? null,
     operator,
     fullAccess,
+    metered: meteredConsent,
     ...(pre.agent === 'bot' ? { skillDigests: pre.skillDigests ?? {} } : {}),
   };
   writeStateAtomic(installFile(pre.stateRoot, pre.identity, recordKey(input.botId)), record);
   if (pre.definitionDigest !== null) {
-    approveDefinition({ stateRoot: pre.stateRoot, identity: pre.identity, checkoutRoot: pre.checkoutRoot, skilledTree: pre.skilledTree, botId: input.botId, definitionDigest: pre.definitionDigest, by: 'install', now, skillReferences: pre.definition?.skillReferences ?? [] });
+    approveDefinition({ stateRoot: pre.stateRoot, identity: pre.identity, checkoutRoot: pre.checkoutRoot, skilledTree: pre.skilledTree, botId: input.botId, definitionDigest: pre.definitionDigest, by: 'install', actor: operator, now, skillReferences: pre.definition?.skillReferences ?? [] });
   }
   mkdirSync(dirname(logPath), { recursive: true, mode: STATE_DIR_MODE });
 
@@ -1727,6 +1812,8 @@ export function enableSchedule(input: InstallInput): Result<SwitchReport> {
   const env = jobEnv(input);
   const context = installContext(input.checkoutRoot, env);
   if (!context.ok) return context;
+  const resolvedOperator = resolveActor({ env: input.env ?? process.env, scheduled: false });
+  const operator = resolvedOperator.ok ? resolvedOperator.value : null;
   const record = readInstallRecord(context.value.stateRoot, context.value.identity, input.botId);
   const approvalTarget = { stateRoot: context.value.stateRoot, identity: context.value.identity, checkoutRoot: input.checkoutRoot, botId: input.botId };
   // A record with no labels is a grant recorded for a bot with no job file, so it answers like no record at all.
@@ -1755,7 +1842,7 @@ export function enableSchedule(input: InstallInput): Result<SwitchReport> {
         } catch {
           return { ok: false, reason: 'skilled-tree-refused', detail: `skilled-tree-missing: ${drainTree}; pass --skilled-tree <primary checkout> or set "skilledTree" in bots/config.json` };
         }
-        approveDefinition({ ...approvalTarget, skilledTree, definitionDigest: digestOf(bytes), by: 'enable', skillReferences: parsed.value.skillReferences, ...(input.now !== undefined ? { now: input.now } : {}) });
+        approveDefinition({ ...approvalTarget, skilledTree, definitionDigest: digestOf(bytes), by: 'enable', actor: operator, skillReferences: parsed.value.skillReferences, ...(input.now !== undefined ? { now: input.now } : {}) });
       }
     }
     return { ok: true, value: { installed: false, labels: [], steps: [] } };
@@ -1768,7 +1855,7 @@ export function enableSchedule(input: InstallInput): Result<SwitchReport> {
     return { ok: false, reason: 'definition-disabled', detail: `${input.botId}'s BOT.md says enabled: false` };
   }
   if (checked.value.definitionDigest !== null) {
-    approveDefinition({ ...approvalTarget, skilledTree: checked.value.skilledTree, definitionDigest: checked.value.definitionDigest, by: 'enable', skillReferences: checked.value.definition?.skillReferences ?? [], ...(input.now !== undefined ? { now: input.now } : {}) });
+    approveDefinition({ ...approvalTarget, skilledTree: checked.value.skilledTree, definitionDigest: checked.value.definitionDigest, by: 'enable', actor: operator, skillReferences: checked.value.definition?.skillReferences ?? [], ...(input.now !== undefined ? { now: input.now } : {}) });
   }
 
   const steps: StepRecord[] = [];
@@ -1945,7 +2032,7 @@ export function uninstallSchedule(input: Omit<InstallInput, 'skilledTree'>): Res
   // Sweep candidates: this identity's bot labels, and this checkout's bot jobs under any identity.
   const sweepable = new Map<string, { botId: string; identity: string; root: string | null }>();
   for (const label of hubJobLabels(seams.agentsDir)) {
-    const parsed = parseLabel(label);
+    const parsed = parseHubLabel(label);
     if (!parsed.ok || parsed.value.kind !== 'bot') continue;
     // Another repository's bots have no definition here, so only this identity's labels are swept.
     if (identityKey(parsed.value.identity) !== identityKey(identity)) continue;
@@ -2077,7 +2164,7 @@ export function checkInstalls(input: { stateRoot: string; identity: string; agen
   }
   for (const label of hubJobLabels(input.agentsDir)) {
     if (recorded.has(label)) continue;
-    const parsed = parseLabel(label);
+    const parsed = parseHubLabel(label);
     if (!parsed.ok || identityKey(parsed.value.identity) !== identityKey(input.identity)) continue;
     const botId = idOfLabel(parsed.value);
     rows.push({ botId, labels: [label], status: 'needs-reinstall', reasons: ['record-missing'] });
@@ -2164,6 +2251,20 @@ export async function scheduledDrain(input: DrainInput & { now?: Date; drain?: (
   // resolves under the job's environment; the runs it dispatches keep the caller's.
   const resolveEnv = jobEnv({ checkoutRoot: input.checkoutRoot, botId: DRAIN_ID, env: input.env });
   const context = installContext(input.checkoutRoot, resolveEnv);
+  if (context.ok) {
+    const host = readHostResult(context.value.stateRoot);
+    if (!host.ok) {
+      return { kind: 'refused', reason: host.reason, detail: host.detail ?? null, backoffUntil: null };
+    }
+    if (host.value.role === 'standby') {
+      return {
+        kind: 'refused',
+        reason: 'host-not-active',
+        detail: "this host's role is standby; set it active with bots host role active to drain queued requests",
+        backoffUntil: null,
+      };
+    }
+  }
   if (context.ok) {
     const current = readDrainBackoff(context.value.stateRoot, context.value.identity);
     if (current !== null && Date.parse(current.until) > now.getTime()) {

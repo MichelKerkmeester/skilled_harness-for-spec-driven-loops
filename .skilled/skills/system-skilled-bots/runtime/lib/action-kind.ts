@@ -15,17 +15,39 @@ import type { Result } from './repo-config.js';
 // ───────────────────────────────────────────────────────────────────
 
 // The order is the rule that ranks them: the first kind found wins.
-/** The six kinds a question can name, in the order that ranks them. */
+/** The six classification kinds, in the order that ranks them. */
 export const ACTION_KINDS = ['pay', 'credentials', 'delete', 'send', 'share', 'post'] as const;
+
+/** The two extra kinds an action with no later gate may name. */
+const EXTRA_ACTION_KINDS = ['merge', 'deploy'] as const;
 
 /** The kind a question with no recognisable word falls back to. */
 export const ACTION_KIND_FALLBACK = 'other' as const;
 
-/** Every kind a grant may hold, with the fallback last. */
-export const ALL_ACTION_KINDS = [...ACTION_KINDS, ACTION_KIND_FALLBACK] as const;
+/** Every kind classification may return, the extra ungated kinds included, with the fallback last. */
+export const ALL_ACTION_KINDS = [...ACTION_KINDS, ...EXTRA_ACTION_KINDS, ACTION_KIND_FALLBACK] as const;
+
+/** Every kind the classifier scans, in its fixed order. */
+const CLASSIFIER_KINDS = [...ACTION_KINDS, ...EXTRA_ACTION_KINDS] as const;
 
 /** One kind of action a parked question asks for. */
 export type ActionKind = (typeof ALL_ACTION_KINDS)[number];
+
+/**
+ * Ungated kinds: the action kinds with no gate after them, an external send,
+ * a merge, a deploy or a secret use. An approval for one of these is bound to
+ * its exact arguments and to a single use, and its standing grant comes only
+ * from the terminal.
+ */
+export const UNGATED_ACTION_KINDS = ['send', 'merge', 'deploy', 'credentials'] as const;
+
+/** One action kind with no later gate. */
+export type UngatedActionKind = (typeof UNGATED_ACTION_KINDS)[number];
+
+/** Whether a kind has no later gate and so needs an argument-bound, single-use approval. */
+export function isUngatedActionKind(kind: string): kind is UngatedActionKind {
+  return (UNGATED_ACTION_KINDS as readonly string[]).includes(kind);
+}
 
 /** The longest `action` a grant stores. */
 export const ACTION_MAX = 120;
@@ -49,6 +71,17 @@ export const ACTION_WORDS: Readonly<Record<(typeof ACTION_KINDS)[number], readon
   ],
   post: ['post', 'publish', 'tweet', 'repost', 'release', 'go live'],
 };
+
+/** The words that name the two ungated kinds with no entry in the six-kind table. */
+const EXTRA_ACTION_WORDS: Readonly<Record<(typeof EXTRA_ACTION_KINDS)[number], readonly string[]>> = {
+  merge: ['merge'],
+  deploy: ['deploy'],
+};
+
+/** Every word that may name a scanned kind. */
+function wordsOf(kind: (typeof CLASSIFIER_KINDS)[number]): readonly string[] {
+  return (ACTION_WORDS as Readonly<Record<string, readonly string[]>>)[kind] ?? EXTRA_ACTION_WORDS[kind as (typeof EXTRA_ACTION_KINDS)[number]];
+}
 
 // ───────────────────────────────────────────────────────────────────
 // 2. PATTERNS
@@ -153,22 +186,22 @@ const MENTION_ONLY_WORDS: Readonly<Partial<Record<(typeof ACTION_KINDS)[number],
   post: ['publication'],
 };
 
-const MENTION_PATTERNS = new Map<(typeof ACTION_KINDS)[number], readonly RegExp[]>(
-  ACTION_KINDS.map(
+const MENTION_PATTERNS = new Map<ActionKind, readonly RegExp[]>(
+  CLASSIFIER_KINDS.map(
     (kind) =>
       [
         kind,
         [
-          ...ACTION_WORDS[kind].map(mentionPattern),
-          ...(MENTION_ONLY_WORDS[kind] ?? []).map(mentionPattern),
-          ...(MENTION_ONLY_FORMS[kind] ?? []).map(wordPattern),
+          ...wordsOf(kind).map(mentionPattern),
+          ...((MENTION_ONLY_WORDS as Readonly<Record<string, readonly string[]>>)[kind] ?? []).map(mentionPattern),
+          ...((MENTION_ONLY_FORMS as Readonly<Record<string, readonly string[]>>)[kind] ?? []).map(wordPattern),
         ],
       ] as const,
   ),
 );
 
-const ACTION_PATTERNS = new Map<(typeof ACTION_KINDS)[number], readonly RegExp[]>(
-  ACTION_KINDS.map((kind) => [kind, ACTION_WORDS[kind].map(wordPattern)] as const),
+const ACTION_PATTERNS = new Map<ActionKind, readonly RegExp[]>(
+  CLASSIFIER_KINDS.map((kind) => [kind, wordsOf(kind).map(wordPattern)] as const),
 );
 
 /**
@@ -178,8 +211,8 @@ const ACTION_PATTERNS = new Map<(typeof ACTION_KINDS)[number], readonly RegExp[]
  */
 export const GRANT_EXCLUDED_WORDS: readonly string[] = ['order', 'transfer', 'charge', 'upgrade', 'release'];
 
-const GRANT_PATTERNS = new Map<(typeof ACTION_KINDS)[number], readonly RegExp[]>(
-  ACTION_KINDS.map((kind) => [kind, ACTION_WORDS[kind].filter((entry) => !GRANT_EXCLUDED_WORDS.includes(entry)).map(wordPattern)] as const),
+const GRANT_PATTERNS = new Map<ActionKind, readonly RegExp[]>(
+  CLASSIFIER_KINDS.map((kind) => [kind, wordsOf(kind).filter((entry) => !GRANT_EXCLUDED_WORDS.includes(entry)).map(wordPattern)] as const),
 );
 
 // ───────────────────────────────────────────────────────────────────
@@ -206,7 +239,7 @@ export function stricterKind(a: ActionKind, b: ActionKind): ActionKind {
  */
 export function matchedKinds(question: string): ActionKind[] {
   const text = question.replace(ACTION_TOKEN, ' ').toLowerCase();
-  return ACTION_KINDS.filter((kind) => (ACTION_PATTERNS.get(kind) ?? []).some((pattern) => pattern.test(text)));
+  return CLASSIFIER_KINDS.filter((kind) => (ACTION_PATTERNS.get(kind) ?? []).some((pattern) => pattern.test(text)));
 }
 
 /**
@@ -220,7 +253,7 @@ export function matchedKinds(question: string): ActionKind[] {
  */
 export function mentionedKinds(question: string): ActionKind[] {
   const text = question.replace(ACTION_TOKEN, ' ').toLowerCase();
-  return ACTION_KINDS.filter((kind) => (MENTION_PATTERNS.get(kind) ?? []).some((pattern) => pattern.test(text)));
+  return CLASSIFIER_KINDS.filter((kind) => (MENTION_PATTERNS.get(kind) ?? []).some((pattern) => pattern.test(text)));
 }
 
 /**
@@ -232,7 +265,7 @@ export function mentionedKinds(question: string): ActionKind[] {
  */
 export function grantKinds(question: string): ActionKind[] {
   const text = question.replace(ACTION_TOKEN, ' ').toLowerCase();
-  return ACTION_KINDS.filter((kind) => (GRANT_PATTERNS.get(kind) ?? []).some((pattern) => pattern.test(text)));
+  return CLASSIFIER_KINDS.filter((kind) => (GRANT_PATTERNS.get(kind) ?? []).some((pattern) => pattern.test(text)));
 }
 
 /**

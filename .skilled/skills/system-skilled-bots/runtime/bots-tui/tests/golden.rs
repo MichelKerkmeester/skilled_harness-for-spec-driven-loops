@@ -34,13 +34,15 @@ use ratatui::Terminal;
 use bots_tui::ids::{BotId, ItemId, Surface};
 use bots_tui::keys::Key;
 use bots_tui::model::{
-    parse_utc, ActivityGroup, ActivityRow, ConversationSummary, Grant, InboxItem, ItemState,
-    ListenerRow, Message, Role, Routine, RunState, StatusPayload, StatusRow, Transcript,
+    parse_utc, ActivityGroup, ActivityRow, ConversationSummary, Grant, InboxItem, ItemEntry,
+    ItemState, ListenerRow, Message, Role, Routine, RunDetail, RunExit, RunState, SinceApproval,
+    StatusPayload, StatusRow, TimelineEntry, Transcript,
 };
 use bots_tui::screens;
 use bots_tui::state::{
-    AnswerError, AnsweredRow, ChatError, ChatMode, ChatSending, FailKind, Msg, Outcome, Overlay,
-    Palette, Payload, Phase, Read, ReadError, Remote, Scope, Size, Source, State, StatusLine,
+    AnswerError, AnsweredRow, ChatError, ChatMode, ChatSending, FailKind, Health, Msg, Outcome,
+    Overlay, Palette, Payload, Phase, Read, ReadError, Remote, RunRead, Scope, Size, Source, State,
+    StatusLine,
 };
 use bots_tui::style::look::{Colour, Surface as Plane, Tier};
 use bots_tui::style::sheet::SHEET;
@@ -2467,6 +2469,168 @@ fn panels_entries() -> Vec<Entry> {
     ]
 }
 
+/// The three sizes every withdrawn state is recorded at, in the dark colour tiers and in mono.
+fn withdrawn_shots() -> Vec<(u16, u16, Mode)> {
+    let mut shots = Vec::new();
+    for (cols, rows) in [(80u16, 24u16), (70, 16), (60, 14)] {
+        for mode in [Mode::Color, Mode::C256, Mode::Rgb, Mode::Mono] {
+            shots.push((cols, rows, mode));
+        }
+    }
+    shots
+}
+
+/// A shell with one short bot listed and an empty transcript, so the page draws no clipped sidebar
+/// or scroll marker beside the withdrawn state under review.
+fn withdrawn_base(cols: u16, rows: u16) -> State {
+    let mut status = chat_support::status_fixture();
+    status.rows = vec![StatusRow {
+        kind: "bot".to_string(),
+        identity: "skilled-scratch/hello".to_string(),
+        bot_id: "hello".to_string(),
+        state: "ok".to_string(),
+        flags: vec!["ok".to_string()],
+        ..StatusRow::default()
+    }];
+    let mut state = State {
+        size: Size { cols, rows },
+        now: chat_support::now(),
+        ..State::default()
+    };
+    state.status = Remote {
+        rows: status,
+        last_ok_at: Some(state.now),
+        ..Remote::default()
+    };
+    state.chat_view.bot = Some(BotId("hello".to_string()));
+    state.chat.last_ok_at = Some(state.now);
+    state.chat.rows = Transcript {
+        version: 1,
+        conversation_id: "hello".to_string(),
+        messages: Vec::new(),
+    };
+    state
+}
+
+/// A page showing a folded group of two expired and one withdrawn question.
+fn withdrawn_fold(cols: u16, rows: u16) -> State {
+    let mut state = withdrawn_base(cols, rows);
+    let mut payload = chat_support::timeline("show-hello-expired.json");
+    payload.entries.clear();
+    payload
+        .entries
+        .push(TimelineEntry::Schedule(bots_tui::model::ScheduleEntry {
+            summary: Some("daily".to_string()),
+            next_fire_at: None,
+        }));
+    for (at, id, state_kind, cause) in [
+        (1u8, "expired-1", ItemState::Expired, None),
+        (2, "expired-2", ItemState::Expired, None),
+        (
+            3,
+            "withdrawn-1",
+            ItemState::Withdrawn,
+            Some("approval-changed"),
+        ),
+    ] {
+        payload.entries.push(TimelineEntry::Item(ItemEntry {
+            id: ItemId(id.to_string()),
+            at: format!("2026-11-25T21:05:0{at}.000Z"),
+            question: format!("Question {id}?"),
+            state: state_kind,
+            expires_at: "2026-11-25T21:10:00.000Z".to_string(),
+            withdrawn_cause: cause.map(str::to_string),
+            ..ItemEntry::default()
+        }));
+    }
+    chat_support::land_show(&mut state, Ok(payload));
+    state
+}
+
+/// A withdrawn question card on the page, drawing its state word, cause and Esc-only hint.
+fn withdrawn_card(cols: u16, rows: u16) -> State {
+    let item = InboxItem {
+        id: ItemId("20261125T211204Z-7c1e9a40".to_string()),
+        bot_id: "hello".to_string(),
+        question: "Ship the withdrawn release?".to_string(),
+        state: ItemState::Withdrawn,
+        withdrawn_cause: Some("approval-changed".to_string()),
+        at: "2026-11-25T21:12:04.000Z".to_string(),
+        expires_at: "2026-11-26T21:12:04.000Z".to_string(),
+        ..InboxItem::default()
+    };
+    let mut state = withdrawn_base(cols, rows);
+    state.overlay_view.on_card = true;
+    state.overlay = Some(Overlay {
+        item_id: item.id.clone(),
+        options: item.options.clone(),
+        item,
+        phase: Phase::Gone,
+        buffer: String::new(),
+        caret: 0,
+        rerun: None,
+    });
+    state
+}
+
+/// The run detail sheet of a failed run with the since-approval success line.
+fn withdrawn_success_sheet(cols: u16, rows: u16) -> State {
+    let mut state = withdrawn_base(cols, rows);
+    let detail = RunDetail {
+        run_id: "20261125T210404Z-e7d1c0a5".to_string(),
+        bot_id: "hello".to_string(),
+        source: "schedule".to_string(),
+        dispatched_at: "2026-11-25T21:04:04.000Z".to_string(),
+        exit: RunExit {
+            reason: "timeout".to_string(),
+            class: Some("budget".to_string()),
+            detail: Some("ran past 30 minutes".to_string()),
+            refusal: None,
+        },
+        duration_minutes: Some(30.0),
+        cost_usd: Some(0.0123),
+        delivery: vec![bots_tui::model::RunDelivery {
+            channel: "telegram".to_string(),
+            target: "ops".to_string(),
+            state: "sent".to_string(),
+            evidence: None,
+        }],
+        run_folder: "/state/runs/20261125T210404Z-e7d1c0a5".to_string(),
+        worktree: None,
+        answer: Some("Partial notes before the timeout.".to_string()),
+        since_approval: Some(SinceApproval {
+            approved_at: "2026-11-25T20:00:00.000Z".to_string(),
+            done: 2,
+            failed: 0,
+        }),
+        ..RunDetail::default()
+    };
+    state.health = Some(Health {
+        scroll: 0,
+        settings: false,
+        run: Some(RunRead {
+            run_id: "20261125T210404Z-e7d1c0a5".to_string(),
+            detail: Some(detail),
+            error: None,
+        }),
+    });
+    state
+}
+
+/// The withdrawn states: the fold, the card and the sheet with a success line.
+fn withdrawn_entries() -> Vec<Entry> {
+    let shots = withdrawn_shots();
+    vec![
+        state_entry("withdrawn: the folded group", &shots, withdrawn_fold),
+        state_entry("withdrawn: the card", &shots, withdrawn_card),
+        state_entry(
+            "withdrawn: the run detail success line",
+            &shots,
+            withdrawn_success_sheet,
+        ),
+    ]
+}
+
 /// The tier entries: the states a background fill would reach, drawn at the 256-colour and the
 /// truecolor tier because every other golden file draws at 16 colours where a fill is invisible.
 fn tiers_entries() -> Vec<Entry> {
@@ -2495,6 +2659,7 @@ fn golden_files() -> Vec<(&'static str, Vec<Entry>)> {
         ("chat.txt", chat_entries()),
         ("panels.txt", panels_entries()),
         ("tiers.txt", tiers_entries()),
+        ("withdrawn.txt", withdrawn_entries()),
     ]
 }
 
@@ -2525,6 +2690,12 @@ fn golden_panels() {
 #[test]
 fn golden_tiers() {
     check("tiers.txt", &tiers_entries());
+}
+
+/// Every withdrawn frame draws cell for cell as the golden file records it.
+#[test]
+fn golden_withdrawn_states() {
+    check("withdrawn.txt", &withdrawn_entries());
 }
 
 /// Whatever a later change puts on a surface, the text over it must stay readable and no glyph may

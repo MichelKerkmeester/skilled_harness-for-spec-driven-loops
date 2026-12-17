@@ -1,10 +1,10 @@
 ---
-title: "BOT-185 -- The chat draws as an open transcript with a ruled input, a status line and no fill on the tab strip"
-description: "This scenario proves that the chat tab draws in Claude Code's dark look with no box, your line behind a grey prompt mark on a grey band and a reply behind a white dot, the input between two grey rules naming the bot with a status line under it that names the branch and the message count, the tab strip and the key row with no fill, the keys dropping from the status line below width 90, a ten-line draft held to six rows with a count of the rest, Nerd Font icons only under --nerd-font and the ASCII stand-ins under --ascii."
-version: 1.0.5.0
+title: "BOT-185 -- The chat draws as an open transcript with a ruled input, a status line and no fill on the open-bot tab row"
+description: "This scenario proves that the bot page draws in Claude Code's dark look with no box, your line behind a grey prompt mark on a grey band and a reply behind a white dot, the composer between two plain rules with its placeholder `Message <bot>`, the open-bot tab row and the key row with no fill, a ten-line draft held to six rows with a count of the rest, Nerd Font icons only under --nerd-font and the ASCII stand-ins under --ascii."
+version: 1.0.6.0
 ---
 
-# BOT-185 -- The chat draws as an open transcript with a ruled input, a status line and no fill on the tab strip
+# BOT-185 -- The chat draws as an open transcript with a ruled input, a status line and no fill on the open-bot tab row
 
 This document is the execution contract for `BOT-185`. It names the world, the sizes and the rows the screen must draw, and it gives one bash block that reads every frame headless from a private tmux server.
 
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-185`. It names the world, the s
 
 ## 1. OVERVIEW
 
-The operator builds the release binary and a throwaway world with one chat bot in a checkout on branch `main`, then opens the screen at 132 columns by 30 rows in a private tmux server. They send `hello look`, and once the reply lands they read the frame in the dark theme the screen draws: the transcript stands open on the page, the input stands between two grey rules naming the bot, and the status line under it names the branch and the count. The tab strip and the key row carry no fill, because the dark page marks the active tab with the periwinkle accent rather than a chip. The only fill on the frame is the grey band behind your own line. The window then shrinks to 80 by 24, where the status line keeps the branch and the count and drops the keys. A ten-line draft shows six rows and counts the rest. Two more starts read the icons under `--nerd-font` and the stand-ins under `--ascii`.
+The operator builds the release binary and a throwaway world with one chat bot in a checkout on branch `main`, then opens the screen at 132 columns by 30 rows in a private tmux server. They send `hello look`, and once the reply lands they read the frame in the dark theme the screen draws: the transcript stands open on the bot page, the composer stands between two plain rules with its `Message <bot>` placeholder, and the open-bot tab row holds the single `✓ pb-look ×` tab in reverse video. The open-bot tab row and the key row carry no fill; the dark page marks the shown open-bot tab in reverse video rather than with a chip. The only fill on the frame is the grey band behind your own line. The window then shrinks to 80 by 24. A ten-line draft shows six rows and counts the rest. Two more starts read the icons under `--nerd-font` and the stand-ins under `--ascii`.
 
 The scenario runs twice, once per executor variant: the stub variant with a stand-in executor, and the external variant with a real `cli-pi` bot on opencode-go `deepseek-v4.1-flash`.
 
@@ -24,12 +24,12 @@ The chat drew as a box inside a box, so it read like a form rather than a conver
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Prove the chat draws in the open-transcript look at two sizes and in both glyph tiers, with the tab strip and the key row on the page.
+- Objective: Prove the chat draws in the open-transcript look at two sizes and in both glyph tiers, with the open-bot tab row and the key row on the page.
 - Real user request: `Show me the chat screen and prove it looks like Claude Code: no boxes, a ruled input and a status line.`
 - Prompt: `Show me the chat screen and prove it looks like Claude Code: no boxes, a ruled input and a status line.`
 - Expected execution process: build the binary, make the world, open the screen at 132x30 in a private tmux server, send one line, read the frame with and without escapes, shrink to 80x24 and read again, type a ten-line draft and read the frame, then start again under `--nerd-font` and under `--ascii` and read the first frame of each.
 - Expected signals: at 132x30 the row holding `hello look` has `❯` before it, the row holding the reply has `●` before it, a row reads `── pb-look ─` as the input's top rule, the row under the input's bottom rule holds `main`, `2 messages` and `Enter send`, since the input stays in typing after a send, and no row holds `┌`, `└`, `╭` or `╰`. Row 1 read with escapes carries no background escape, and neither does the last row. The row holding `hello look` carries the band's background escape. At 80x24 the status row holds `main` and `2 messages` and no `Enter`. A ten-line draft leaves the input's top edge reading `↑ 4 more lines`. Under `--nerd-font` the input's top edge carries U+F06A9 before `pb-look` and the status row carries U+E0A0 before `main`. Under `--ascii` the reply row starts its mark with `+`, your line with `>` and the input's top rule reads `-- pb-look -`.
-- Desired user-visible outcome: the operator sees an open conversation with one ruled input and a status line, and a tab strip with no fill, the tab they are on drawn in periwinkle.
+- Desired user-visible outcome: the operator sees an open conversation with one ruled input and a status line, and a open-bot tab row with no fill, the tab they are on drawn in periwinkle.
 - Pass/fail: PASS if every expected signal holds in both variants. FAIL if any box corner, chip or fill other than the band behind your line draws, the status line names no branch, the keys stay at 80 columns, the draft grows past six rows, or an icon draws without `--nerd-font`.
 
 ---
@@ -170,7 +170,7 @@ tmux -L pb185 kill-server 2>/dev/null; rm -rf "$W" && unset -f wait_for shot
 
 - The transcript draws with no box: a grey `❯` and a grey band before and behind your line, and a `●` before a reply.
 - The input stands between two grey rules, the top one naming the bot, with a status line under it naming the branch and the count, and the keys only from width 90 up.
-- The tab strip and the key row hold no fill.
+- The open-bot tab row and the key row hold no fill.
 - A draft taller than six rows shows six and counts the rest.
 - Icons draw only under `--nerd-font`, and `--ascii` draws plain ASCII.
 

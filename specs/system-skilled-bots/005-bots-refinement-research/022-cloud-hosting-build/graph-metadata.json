@@ -210,7 +210,7 @@
     ],
     "causal_summary": "system-skilled-bots has the triggers, chat approvals and inbox of a hosted coding agent, but it runs only on one laptop, stops when the lid closes, never pushes a branch or opens a pull request, and logs three of its executors in through the macOS Keychain",
     "created_at": "2026-12-12T19:15:58Z",
-    "last_save_at": "2026-12-13T07:07:42.463Z",
+    "last_save_at": "2026-12-16T20:48:50.833Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -224,6 +224,7 @@
       "spec.md": "533f73fabf062160cb3955f64f553dd4a5ddb05222bb8d12c01bb9eaa2a8db4c",
       "decision-record.md": "24e00197c9760c0de519c09f177b11e72f0dd85f9d8a5065934925a6cbf09bb0"
     },
-    "last_active_at": null
+    "last_active_child_id": "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/012-team-roles",
+    "last_active_at": "2026-12-16T20:48:50.833Z"
   }
 }

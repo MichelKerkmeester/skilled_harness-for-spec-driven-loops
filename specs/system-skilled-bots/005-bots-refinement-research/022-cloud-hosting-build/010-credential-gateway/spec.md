@@ -34,7 +34,7 @@ On the API-key path a real model key sits in the executor's environment and no r
 |-------|-------|
 | **Level** | 3 |
 | **Priority** | P2 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-12 |
 | **Branch** | `worktrees/679-bots-claude-code-dark-match` |
 | **Parent Spec** | ../spec.md |
@@ -95,6 +95,13 @@ exit 1
 - Mint a per-run bearer token at dispatch, valid until the run ends plus a short grace, and set `ANTHROPIC_BASE_URL` with `ANTHROPIC_AUTH_TOKEN` (or the OpenAI equivalents) on the child, removing the real key variables.
 - Add `maxCostUsd` to the declared budget; the gateway sums usage per run with the 003 price table and refuses further calls once the cap is reached, ending the run `cost-capped`.
 - Add a kept-alive `gateway` job for launchd and systemd with golden units; if the gateway is down, a gateway-routed run is refused, never sent direct.
+- Make a spend-capped run final: `cost-capped` joins the drain's never-retry set (`NO_RETRY_FAILURES` in `request-drain.ts`), so the default retry arm cannot give each attempt a fresh cap.
+- Key the spend ledger by request id, not run id, so a retry, a resume and a recovery run of the same request all draw from one cap. A run with no request id, a direct `bots run` or a scheduled fire, is keyed by its own run id, so it has a cap of its own and nothing runs it again.
+- Refuse a capped run whose model has no price entry before it starts: it ends `cost-capped` with the reason `unpriced:<model>`, and the definition checker reports the same refusal. Without a cap, an unpriced model runs as today. The price lookup is the one in `run-cost.ts`, which run cost capture already uses, so the gateway and post-run capture price a model the same way.
+
+### Amendment From the Omega Research
+
+The coordinator added the last three scope items, REQ-008 to REQ-010, their criteria and their edge cases on 2026-12-13, from the verified Omega research (`specs/system-skilled-bots/005-bots-refinement-research/023-omega-research/research/research.md`, sections 2.1 and 2.2, ranks 1 and 2). The research found that the never-retry set holds no cost reason, so the default retry arm would give each of a request's three attempts a fresh cap, and that this plan said nothing about an unpriced model under a cap. Run cost capture has merged since this spec was written, so `extra.cost.costUsd` is a real figure now and this phase builds on `run-cost.ts` rather than repeating it.
 
 ### Out of Scope
 - Proxying a Claude subscription or `setup-token` credential - eliminated, since the terms forbid making an account available to anyone else.
@@ -114,6 +121,11 @@ exit 1
 | .skilled/skills/system-skilled-bots/runtime/tests/gateway.vitest.ts | Create | Forwarding, token expiry, cap, fail closed |
 | .skilled/skills/system-skilled-bots/runtime/tests/fixtures/systemd/ | Create | Golden gateway units |
 | .skilled/skills/system-skilled-bots/INSTALL-GUIDE.md | Modify | Running the gateway on the API-key path |
+| .skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts | Modify | `cost-capped` in the never-retry set |
+| .skilled/skills/system-skilled-bots/runtime/lib/run-cost.ts | Modify | Export the one price lookup the gateway and the checker read |
+| .skilled/skills/system-skilled-bots/runtime/lib/runner.ts | Modify | Hand dispatch the request the ledger is keyed by, and record the gateway's figure |
+| .skilled/skills/system-skilled-bots/scripts/bot-check.cjs | Modify | Report the unpriced-model refusal for a capped bot |
+| .skilled/skills/system-skilled-bots/runtime/tests/request-queue.vitest.ts | Modify | The `cost-capped` routing row |
 <!-- /ANCHOR:scope -->
 
 ---
@@ -131,6 +143,9 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | REQ-003 | A run whose summed spend reaches `maxCostUsd` gets a refusal on its next call, ends `cost-capped`, and its record shows `costSource: "gateway"`. |
 | REQ-004 | With the gateway down, a gateway-routed run is refused `gateway-unavailable` and no call goes direct to the upstream. |
 | REQ-005 | The gateway binds only 127.0.0.1 and refuses to start on any other address. |
+| REQ-008 | A spend-capped run is final: a queued run that ends `cost-capped` is quarantined under `cost-capped` on its first attempt and never routed to retry, because `cost-capped` is in the drain's never-retry set. |
+| REQ-009 | The spend ledger is keyed by request id. A retry, a resume and a recovery run of one request draw from one ledger, so once that request's spend reaches `maxCostUsd` its next run is refused `cost-capped` before any child starts. A resume finds its request through the run it resumes. A run with no request id, a direct `bots run` or a scheduled fire, is keyed by its own run id. |
+| REQ-010 | With `maxCostUsd` set and the run's model missing from the price table, or no model pinned, the run is refused before any child starts and ends `cost-capped` with the reason `unpriced:<model>`; the definition checker reports the same refusal for that bot. Without `maxCostUsd`, an unpriced model runs as today and post-run capture still names it `unpriced:<model>`. |
 
 ### P1 - Required (complete OR user-approved deferral)
 
@@ -184,6 +199,9 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 - Empty input: A run with no `maxCostUsd`: calls are forwarded and spend recorded with no cap.
 - Maximum input: A streaming response: usage is read from the final event and the cap applies from the next call.
 - Failure path: The upstream is down: the gateway answers 502 with the upstream error and the run records it.
+- Retried after a cap: A request whose run ended `cost-capped` is quarantined at once; a resume or recovery run of the same request finds the ledger at its cap and is refused `cost-capped` before any child starts.
+- No request id: A direct `bots run` or a scheduled fire is keyed by its own run id, so its spend never joins another run's ledger.
+- Unpriced model: With a cap, a model missing from the price table, or no pinned model (`unpriced:unknown`), is refused before the run; with no cap the same bot runs and its record names `unpriced:<model>`.
 
 ---
 
@@ -205,7 +223,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | Risk ID | Description | Impact | Likelihood | Mitigation |
 |---------|-------------|--------|------------|------------|
 | R-001 | A key leaks through a log line | H | L | No request body or header is logged; a test greps written files for the fake key |
-| R-002 | The cap is passed by one call in flight | M | M | The cap applies from the next call; the declared cap is a ceiling the docs describe as approximate by one call |
+| R-002 | The cap is passed by one call in flight | M | M | A call reserves its own estimate on the ledger before it is forwarded, so overlapping calls are counted and a fan-out cannot all pass the same settled figure. The declared cap is still a ceiling passed by one call: the one in flight when the settled figure crossed it, or one that costs more than it reserved |
 | R-003 | The gateway dies mid-run | M | L | Kept-alive job; the run gets connection errors and ends failed, never falls back direct |
 
 ---

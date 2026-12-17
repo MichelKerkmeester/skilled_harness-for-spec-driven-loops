@@ -1,7 +1,7 @@
 ---
 title: "BOT-073 -- Every selection the body marks is copied, and the status bar names the path it took"
 description: "This scenario proves that a drag across a reply reverses its cells and on release leaves `Copied 9 characters with pbcopy` on the status bar while `pbpaste` prints `stub done`, that a double click takes the word and a triple click the whole drawn line, that `Ctrl+Shift+C` copies the held selection again and does nothing with nothing selected, that an arrow key, `Enter`, a typed character, a wheel step, a click, a tab change and a resize each clear the selection, and that the copy names `pbcopy and tmux`, `OSC 52` or `Copy failed: pbcopy not found` as the environment says."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-073 -- Every selection the body marks is copied, and the status bar names the path it took
@@ -52,7 +52,7 @@ The clearing rules keep the mark honest. A selection that outlived a scroll, a r
 
 > **The copies are real.** The plain, tmux and SSH launches replace the contents of the operator's own clipboard, because that is the only way to prove the text arrived. The failing launch replaces nothing, which is the point of it.
 
-> **The size matters.** Resize the terminal to 100 columns by 30 rows before the first turn, so the tab strip, the transcript and the status bar all draw, and the reply's row holds `● stub done` whole.
+> **The size matters.** Resize the terminal to 60 columns by 30 rows before the first turn, so the open-bot tab row, the transcript and the status bar all draw, and the reply's row holds `● stub done` whole.
 
 ### Commands
 
@@ -107,7 +107,7 @@ rm -rf "$W" && unset -f penv pbots pui
 
 - Action: press on the `s` of `stub done`, drag to the `e`, then release.
 - Expected: while the button is held every cell from the press to the pointer draws reversed, with its glyphs and its ink kept, because the selection role patches the cells it covers rather than repainting them.
-- Expected: the pointer stops at the body's edge, so a drag past the reply row cannot reach the tab strip or the status bar.
+- Expected: the pointer stops at the body's edge, so a drag past the reply row cannot reach the open-bot tab row or the status bar.
 - Expected: on release the right end of the status bar reads `Copied 9 characters with pbcopy` on macOS, and on Linux it names the first tool that took the copy, one of `wl-copy`, `xclip` and `xsel`.
 - Expected: `pbpaste` in a second shell prints `stub done`, and the text stays on the clipboard after the row's three seconds are gone.
 
@@ -153,7 +153,7 @@ rm -rf "$W" && unset -f penv pbots pui
 - Expected: the mark drops at the notch, and the transcript does not move, because its two turns come to five lines and the window holds twenty-two rows at 100 by 30, so a transcript that fits its window whole takes no scroll and keeps the cut it drew: `❯ hello` with its facts line, the blank row, then `● stub done` with its facts line, and no row naming `lines above` or `newer messages`, because a transcript that fits its window draws neither marker.
 - Action: drag again, then click a blank row of the transcript.
 - Expected: the mark drops and the click selects nothing, because a blank row is no target.
-- Action: drag again, then press `Alt+2` and `Alt+1`.
+- Action: drag again, then press `Alt+N` and `Ctrl+Left`.
 - Expected: the mark is gone when Chat draws again, because a tab change clears the selection.
 - Action: drag again, then resize the terminal window.
 - Expected: the mark is gone after the redraw, because a resize clears the selection and the press it came from.

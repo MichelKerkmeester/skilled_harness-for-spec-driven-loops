@@ -13,20 +13,33 @@ import { chmodSync, closeSync, existsSync, linkSync, openSync, readdirSync, read
 import { join } from 'node:path';
 
 import { writeStateAtomic } from '../../../system-deep-loop/runtime/lib/deep-loop/atomic-state.js';
-import { ACTION_MAX, ALL_ACTION_KINDS, classifyAction, clipAction } from './action-kind.js';
+import { ACTION_MAX, ALL_ACTION_KINDS, classifyAction, clipAction, isUngatedActionKind } from './action-kind.js';
 import { ACTOR_PATTERN } from './actor.js';
-import { decideApproval, GRANT_RUNGS } from './approval-ladder.js';
+import { approvalKeyOf, readApproval } from './approval.js';
+import {
+  argsDigestOfCanonicalText,
+  CanonicalArgumentsError,
+  canonicalArguments,
+  checkApprovalUse,
+  decideApproval,
+  GRANT_RUNGS,
+  newApprovalNonce,
+} from './approval-ladder.js';
 import { CHANNEL_NAMES } from './channel.js';
 import { DEFAULT_NEEDS_YOU, IDENTITY_PATTERN } from './repo-config.js';
 import { ANSWER_SOURCE, buildRequest } from './request-record.js';
+import { readRunRecord } from './run-record.js';
 import { ensureIdentityState, identityStatePaths, isSafeSegment, needsYouFile, readLiveGrant, writeGenerationStamp } from './state-root.js';
+import { readSwitch } from './switches.js';
 
 import type { ActionKind } from './action-kind.js';
+import type { DefinitionApproval } from './approval.js';
 import type { ApprovalDecision, GrantRung } from './approval-ladder.js';
 import type { ChannelName } from './channel.js';
 import type { Result } from './repo-config.js';
 import type { QueuedRequest } from './request-record.js';
 import type { EnqueueResult } from './request-queue.js';
+import type { RunRecord } from './run-record.js';
 import type { StandingGrant } from './state-root.js';
 
 // ───────────────────────────────────────────────────────────────────
@@ -57,13 +70,17 @@ export function isAnswerOrigin(value: unknown): value is AnswerOrigin {
  * The review kinds an item may carry. An absent or null kind reads as decision.
  * A failure notice tells the operator a bot's run failed, holds no bot and is answered only by dismissing it.
  */
-export const ITEM_KINDS = ['decision', 'memory-proposal', 'skill-proposal', 'failure-notice'] as const;
+export const ITEM_KINDS = ['decision', 'memory-proposal', 'skill-proposal', 'failure-notice', 'fixture-candidate'] as const;
 /** One of the review kinds an item may carry. */
 export type ItemKind = (typeof ITEM_KINDS)[number];
 /** The four types a memory proposal may name, the same four a memory entry carries. */
 export const PROPOSAL_TYPES = ['user', 'general', 'feedback', 'reference'] as const;
 /** The longest fact a memory proposal may carry, the memory entry's own text bound. */
 export const PROPOSAL_FACT_MAX = 400;
+/** The longest source a sighting may record, so request text cannot reach the item through it. */
+const SIGHTING_SOURCE_MAX = 64;
+/** A lower-case word, the shape a queued request's source is held to. */
+const SIGHTING_SOURCE_PATTERN = /^[a-z][a-z0-9-]*$/;
 
 /** An operator's answer to an item, with who gave it and the scope it carries. */
 export interface NeedsYouAnswer {
@@ -126,8 +143,24 @@ export interface NeedsYouItem {
   proposalFact?: string | null;
   /** The bot whose memory file a confirmed proposal appends to. Null or absent on every other kind. */
   proposalBotId?: string | null;
+  /** How many runs have named this fact, the run that raised the item included. Absent until the first repeat, then 2 or more, so an absent count reads as one. */
+  sightings?: number | null;
+  /** The last run whose repeat raised the count. Null or absent while no repeat has counted. */
+  lastSightingRunId?: string | null;
+  /** The last counting run's requesting source, so a reader learns what kind of run keeps asking. Null or absent while no repeat has counted. */
+  lastSightingSource?: string | null;
   /** What the item asks approval for. Absent or null on an item written before items carried one. */
   grants?: NeedsYouGrant | null;
+  /** The sha256 digest of the canonical arguments an ungated-kind approval covers. Absent on gated kinds and older items. */
+  argsDigest?: string | null;
+  /** The ungated action kind captured before the question was rendered with its arguments. Absent on gated kinds and older items. */
+  approvalKind?: ActionKind | null;
+  /** The full canonical argument JSON text the digest covers. Absent on gated kinds and older items. */
+  approvedArgs?: string | null;
+  /** The 128-bit one-time nonce binding an ungated-kind approval to one use. Absent on gated kinds and older items. */
+  nonce?: string | null;
+  /** When the nonce was spent by its one use. Absent or null until then. */
+  nonceSpentAt?: string | null;
   /** The conversation the parked run came from, so its resumed answer is appended there. Absent or null on a run from no conversation. */
   conversationId?: string | null;
   /** The chat the parked run answers, `<channel>:<chat>[#<thread>]`, so the resumed run tells that chat alone. Absent or null on a run no chat started. */
@@ -136,8 +169,11 @@ export interface NeedsYouItem {
   askedMessageId?: string | null;
 }
 
-/** The state an item derives from its fields: open, answered or expired. */
-export type NeedsYouState = 'open' | 'answered' | 'expired';
+/** The state an item derives from its fields and its bot: open, answered, expired or withdrawn. */
+export type NeedsYouState = 'open' | 'answered' | 'expired' | 'withdrawn';
+
+/** Why a decision item can no longer be answered. */
+export type WithdrawnCause = 'bot-removed' | 'bot-disabled' | 'approval-changed';
 
 const ITEM_KEYS = [
   'id',
@@ -157,7 +193,15 @@ const ITEM_KEYS = [
   'proposalType',
   'proposalFact',
   'proposalBotId',
+  'sightings',
+  'lastSightingRunId',
+  'lastSightingSource',
   'grants',
+  'argsDigest',
+  'approvalKind',
+  'approvedArgs',
+  'nonce',
+  'nonceSpentAt',
   'conversationId',
   'replyTarget',
   'askedMessageId',
@@ -288,6 +332,30 @@ export function validateNeedsYouItem(raw: unknown): Result<NeedsYouItem> {
       }
     }
   }
+  const sightings = raw.sightings ?? null;
+  const lastSightingRunId = raw.lastSightingRunId ?? null;
+  const lastSightingSource = raw.lastSightingSource ?? null;
+  if (sightings !== null || lastSightingRunId !== null || lastSightingSource !== null) {
+    // A count is a fact of what may be counted, so no other kind carries one at all.
+    if (raw.kind !== 'memory-proposal') {
+      const named = sightings !== null ? 'sightings' : lastSightingRunId !== null ? 'lastSightingRunId' : 'lastSightingSource';
+      return { ok: false, reason: 'item-field-invalid', detail: named };
+    }
+    // The three travel together: a count with no run, or a run with no source, reads as half a sighting.
+    for (const [key, value] of [['sightings', sightings], ['lastSightingRunId', lastSightingRunId], ['lastSightingSource', lastSightingSource]] as const) {
+      if (value === null) return { ok: false, reason: 'item-field-invalid', detail: key };
+    }
+    // The first proposal is the item itself, so a stored count is always the second sighting or later.
+    if (typeof sightings !== 'number' || !Number.isSafeInteger(sightings) || sightings < 2) {
+      return { ok: false, reason: 'item-field-invalid', detail: 'sightings' };
+    }
+    if (typeof lastSightingRunId !== 'string' || !isSafeSegment(lastSightingRunId)) {
+      return { ok: false, reason: 'item-field-invalid', detail: 'lastSightingRunId' };
+    }
+    if (typeof lastSightingSource !== 'string' || lastSightingSource.length > SIGHTING_SOURCE_MAX || !SIGHTING_SOURCE_PATTERN.test(lastSightingSource)) {
+      return { ok: false, reason: 'item-field-invalid', detail: 'lastSightingSource' };
+    }
+  }
   if (raw.conversationId !== undefined && raw.conversationId !== null && !(typeof raw.conversationId === 'string' && isSafeSegment(raw.conversationId))) {
     return { ok: false, reason: 'item-field-invalid', detail: 'conversationId' };
   }
@@ -299,6 +367,47 @@ export function validateNeedsYouItem(raw: unknown): Result<NeedsYouItem> {
   if (raw.grants !== undefined && !validGrant(raw.grants, raw.answer)) {
     return { ok: false, reason: 'item-field-invalid', detail: 'grants' };
   }
+  if (raw.argsDigest !== undefined && raw.argsDigest !== null) {
+    if (typeof raw.argsDigest !== 'string' || !/^sha256:[0-9a-f]{64}$/.test(raw.argsDigest)) {
+      return { ok: false, reason: 'item-field-invalid', detail: 'argsDigest' };
+    }
+  }
+  if (raw.nonce !== undefined && raw.nonce !== null) {
+    if (typeof raw.nonce !== 'string' || !/^[0-9a-f]{32}$/.test(raw.nonce)) {
+      return { ok: false, reason: 'item-field-invalid', detail: 'nonce' };
+    }
+  }
+  if (raw.nonceSpentAt !== undefined && raw.nonceSpentAt !== null && !isInstant(raw.nonceSpentAt)) {
+    return { ok: false, reason: 'item-field-invalid', detail: 'nonceSpentAt' };
+  }
+  const boundDigest = raw.argsDigest !== undefined && raw.argsDigest !== null;
+  const boundNonce = raw.nonce !== undefined && raw.nonce !== null;
+  if (boundDigest !== boundNonce) {
+    return { ok: false, reason: 'item-field-invalid', detail: boundDigest ? 'nonce' : 'argsDigest' };
+  }
+  if ((raw.nonceSpentAt !== undefined && raw.nonceSpentAt !== null) && !boundNonce) {
+    return { ok: false, reason: 'item-field-invalid', detail: 'nonceSpentAt' };
+  }
+  if (raw.approvalKind !== undefined && raw.approvalKind !== null) {
+    if (!boundDigest || typeof raw.approvalKind !== 'string' || !isUngatedActionKind(raw.approvalKind)) {
+      return { ok: false, reason: 'item-field-invalid', detail: 'approvalKind' };
+    }
+  }
+  if (raw.approvedArgs !== undefined && raw.approvedArgs !== null) {
+    const approvedArgs = raw.approvedArgs;
+    if (!boundDigest || typeof approvedArgs !== 'string') {
+      return { ok: false, reason: 'item-field-invalid', detail: 'approvedArgs' };
+    }
+    let canonical: string | null = null;
+    try {
+      canonical = canonicalArguments(JSON.parse(approvedArgs));
+    } catch {
+      canonical = null;
+    }
+    if (canonical === null || canonical !== approvedArgs || argsDigestOfCanonicalText(approvedArgs) !== raw.argsDigest) {
+      return { ok: false, reason: 'item-field-invalid', detail: 'approvedArgs' };
+    }
+  }
   return { ok: true, value: raw as unknown as NeedsYouItem };
 }
 
@@ -308,6 +417,20 @@ export function validateNeedsYouItem(raw: unknown): Result<NeedsYouItem> {
  */
 export function itemKind(item: Pick<NeedsYouItem, 'kind'>): ItemKind {
   return item.kind ?? 'decision';
+}
+
+/**
+ * The sentence a fatigue notice asks at a threshold, naming the reason the
+ * bot failed most often when one is known.
+ */
+export function fatigueQuestion(threshold: number, reason: string | null): string {
+  if (reason === null) return `This bot failed ${threshold} runs in a row. Enable it again?`;
+  return `This bot failed ${threshold} runs in a row, most often ${reason}. Enable it again?`;
+}
+
+/** True for a question fatigueQuestion writes, at any threshold and with or without a reason. */
+export function isFatigueQuestion(question: string): boolean {
+  return /^This bot failed \d+ runs in a row(, most often .+)?\. Enable it again\?$/.test(question);
 }
 
 /**
@@ -329,6 +452,96 @@ export function needsYouState(item: Pick<NeedsYouItem, 'answer' | 'expiresAt'>, 
  */
 export function needsYouExpiry(createdAt: Date, expiryDays: number): string {
   return new Date(createdAt.getTime() + expiryDays * DAY_MS).toISOString();
+}
+
+/**
+ * The kind an item's approval covers: the kind captured before the question
+ * was rendered with arguments, else the grant written beside its answer, else
+ * the kind the question classifies to.
+ */
+export function approvalKindOf(item: Pick<NeedsYouItem, 'approvalKind' | 'grants' | 'question'>): ActionKind {
+  if (item.approvalKind !== undefined && item.approvalKind !== null) return item.approvalKind;
+  if (item.grants !== null && item.grants !== undefined) return item.grants.kind;
+  const classified = classifyAction(item.question);
+  return classified.ok ? classified.value : 'other';
+}
+
+/** The most argument text a question shows for chat, in UTF-8 bytes. */
+export const APPROVAL_ARGS_PREVIEW_BYTES = 2048;
+
+/** The first whole characters of a string that fit in a byte bound. */
+function previewOf(text: string, maxBytes: number): string {
+  let out = '';
+  let used = 0;
+  for (const character of text) {
+    const size = Buffer.byteLength(character, 'utf8');
+    if (used + size > maxBytes) break;
+    out += character;
+    used += size;
+  }
+  return out;
+}
+
+/**
+ * Render a question with canonical arguments that were already serialized, so
+ * the shown text and the digest cover one canonical text.
+ */
+function renderQuestionWithCanonical(question: string, text: string): string {
+  const bytes = Buffer.byteLength(text, 'utf8');
+  if (bytes <= APPROVAL_ARGS_PREVIEW_BYTES) return `${question}\nArguments: ${text}`;
+  return `${question}\nArguments (first 2 KB of ${bytes} bytes, truncated): ${previewOf(text, APPROVAL_ARGS_PREVIEW_BYTES)}…`;
+}
+
+/**
+ * Render a question with the canonical arguments an ungated approval covers,
+ * so the operator reads exactly what the digest binds. Arguments larger than
+ * 2 KB show their first 2 KB with a count and a truncation note; the digest
+ * still covers every byte.
+ *
+ * @param question - The question as the bot asked it.
+ * @param args - The action's arguments.
+ * @returns The chat text showing both.
+ */
+export function renderApprovalQuestion(question: string, ...given: [args?: unknown]): string {
+  const text = given.length === 0 ? canonicalArguments() : canonicalArguments(given[0]);
+  return renderQuestionWithCanonical(question, text);
+}
+
+/**
+ * Bind an ungated-kind item at ask time to a digest of its arguments and a
+ * fresh one-time nonce, and show the arguments in its question. A gated kind
+ * is returned unchanged, and only an open, unbound, unspent item is bound.
+ *
+ * @param item - The item a parked run raised.
+ * @param args - The arguments the action will run with.
+ * @returns The bound item, or a refusal naming why the item or arguments were refused.
+ */
+export function prepareApprovalItem(item: NeedsYouItem, ...given: [args?: unknown]): Result<NeedsYouItem> {
+  const kind = approvalKindOf(item);
+  if (!isUngatedActionKind(kind)) return { ok: true, value: item };
+  if (item.answer !== null) return { ok: false, reason: 'item-answered' };
+  if (item.nonceSpentAt !== undefined && item.nonceSpentAt !== null) return { ok: false, reason: 'approval-reused' };
+  if ((item.argsDigest ?? null) !== null || (item.nonce ?? null) !== null) return { ok: false, reason: 'approval-already-bound' };
+  if (needsYouState(item) !== 'open') return { ok: false, reason: 'item-expired' };
+  let canonical: string;
+  try {
+    canonical = given.length === 0 ? canonicalArguments() : canonicalArguments(given[0]);
+  } catch (error: unknown) {
+    if (error instanceof CanonicalArgumentsError) return { ok: false, reason: 'args-invalid', detail: error.message };
+    throw error;
+  }
+  return {
+    ok: true,
+    value: {
+      ...item,
+      question: renderQuestionWithCanonical(item.question, canonical),
+      approvalKind: kind,
+      approvedArgs: canonical,
+      argsDigest: argsDigestOfCanonicalText(canonical),
+      nonce: newApprovalNonce(),
+      nonceSpentAt: null,
+    },
+  };
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -413,6 +626,66 @@ export function readNeedsYouItem(stateRoot: string, identity: string, itemId: st
 export interface NeedsYouListing {
   item: NeedsYouItem;
   state: NeedsYouState;
+  /** Why a withdrawn item can no longer be answered, else null. */
+  withdrawnCause: WithdrawnCause | null;
+}
+
+/** Per-listing caches, so one read touches each bot's approval and switch and each parked record once. */
+interface WithdrawnCache {
+  disabled: Map<string, boolean>;
+  approvals: Map<string, DefinitionApproval | null>;
+  records: Map<string, RunRecord | null>;
+}
+
+function emptyCache(): WithdrawnCache {
+  return { disabled: new Map(), approvals: new Map(), records: new Map() };
+}
+
+/**
+ * Why a decision item can no longer be answered, in a fixed order: the bot's
+ * BOT.md is gone from an existing checkout, its disabled switch is set, or the
+ * approval now in force differs from the one its parked run ran under. A
+ * missing checkout root judges no removal, an unreadable parked record falls
+ * back to whether an approval reads, and a keyless record compares the
+ * definition digest alone.
+ */
+export function withdrawnCause(
+  input: { stateRoot: string; identity: string; item: Pick<NeedsYouItem, 'kind' | 'botId' | 'runId' | 'question'>; checkoutRoot?: string | null },
+  cache: WithdrawnCache = emptyCache(),
+): WithdrawnCause | null {
+  const { stateRoot, identity, item } = input;
+  if (itemKind(item) !== 'decision') return null;
+  if (!isSafeSegment(item.botId)) return null;
+  if (typeof input.checkoutRoot === 'string' && input.checkoutRoot !== '' && existsSync(input.checkoutRoot) && !existsSync(join(input.checkoutRoot, 'bots', item.botId, 'BOT.md'))) {
+    return 'bot-removed';
+  }
+  let disabled = cache.disabled.get(item.botId);
+  if (disabled === undefined) {
+    disabled = readSwitch(stateRoot, identity, item.botId, 'disabled') !== null;
+    cache.disabled.set(item.botId, disabled);
+  }
+  // The fatigue question is the runtime's own stop notice, which the enable verb and the operator answer
+  // while the bot is still disabled; its switch must not withdraw the one question that asks to lift it.
+  if (disabled && !isFatigueQuestion(item.question)) return 'bot-disabled';
+  let approval = cache.approvals.get(item.botId);
+  if (approval === undefined) {
+    approval = readApproval(stateRoot, identity, item.botId);
+    cache.approvals.set(item.botId, approval);
+  }
+  if (approval === null) return 'approval-changed';
+  const recordKey = `${identity}\u0000${item.runId}`;
+  let record = cache.records.get(recordKey);
+  if (record === undefined) {
+    const read = readRunRecord(stateRoot, identity, item.runId);
+    record = read.ok ? read.value.record : null;
+    cache.records.set(recordKey, record);
+  }
+  // A parked record that does not read falls back to the approval's existence alone.
+  if (record === null) return null;
+  if (typeof record.identity.approvalKey === 'string') {
+    return record.identity.approvalKey === approvalKeyOf(approval) ? null : 'approval-changed';
+  }
+  return approval.definitionDigest === record.identity.definitionDigest ? null : 'approval-changed';
 }
 
 /**
@@ -429,6 +702,7 @@ export function listNeedsYouItems(
   stateRoot: string,
   identity: string,
   now: Date = new Date(),
+  checkoutRoot?: string | null,
 ): { items: NeedsYouListing[]; unreadable: string[]; listError: string | null } {
   const folder = identityStatePaths(stateRoot, identity).needsYou;
   let names: string[];
@@ -439,6 +713,7 @@ export function listNeedsYouItems(
     if (code === 'ENOENT') return { items: [], unreadable: [], listError: null };
     return { items: [], unreadable: [], listError: typeof code === 'string' ? code : 'unknown error' };
   }
+  const cache = emptyCache();
   const items: NeedsYouListing[] = [];
   const unreadable: string[] = [];
   for (const name of names) {
@@ -450,7 +725,14 @@ export function listNeedsYouItems(
       unreadable.push(id);
       continue;
     }
-    items.push({ item: read.value, state: needsYouState(read.value, now) });
+    const base = needsYouState(read.value, now);
+    let state: NeedsYouState = base;
+    let cause: WithdrawnCause | null = null;
+    if (base === 'open' && itemKind(read.value) === 'decision') {
+      cause = withdrawnCause({ stateRoot, identity, item: read.value, checkoutRoot }, cache);
+      if (cause !== null) state = 'withdrawn';
+    }
+    items.push({ item: read.value, state, withdrawnCause: cause });
   }
   items.sort((a, b) => Date.parse(a.item.createdAt) - Date.parse(b.item.createdAt));
   return { items, unreadable, listError: null };
@@ -467,8 +749,9 @@ export function openItemForBot(
   identity: string,
   botId: string,
   now: Date = new Date(),
+  checkoutRoot?: string | null,
 ): NeedsYouItem | null {
-  const open = listNeedsYouItems(stateRoot, identity, now).items.find(
+  const open = listNeedsYouItems(stateRoot, identity, now, checkoutRoot).items.find(
     (listing) => listing.item.botId === botId && listing.state === 'open',
   );
   return open?.item ?? null;
@@ -500,8 +783,8 @@ function peekBotId(stateRoot: string, identity: string, itemId: string): string 
  *
  * @returns The hold, or null when nothing holds the bot.
  */
-export function holdForBot(stateRoot: string, identity: string, botId: string, now: Date = new Date()): BotHold | null {
-  const { items, unreadable, listError } = listNeedsYouItems(stateRoot, identity, now);
+export function holdForBot(stateRoot: string, identity: string, botId: string, now: Date = new Date(), checkoutRoot?: string | null): BotHold | null {
+  const { items, unreadable, listError } = listNeedsYouItems(stateRoot, identity, now, checkoutRoot);
   // Any item in a folder that cannot be listed may be this bot's open question.
   if (listError !== null) return { kind: 'unlistable', code: listError };
   const open = items.find((listing) => {
@@ -574,6 +857,9 @@ export function buildResumedPrompt(item: NeedsYouItem): Result<string> {
   ];
   if (item.options !== null && item.options.length > 0) lines.push(`Options offered: ${item.options.join(' | ')}`);
   lines.push(`Answer: ${item.answer.text}`);
+  if (item.argsDigest !== undefined && item.argsDigest !== null && typeof item.approvedArgs === 'string') {
+    lines.push(`Approved arguments (use exactly these): ${item.approvedArgs}`);
+  }
   const grant = item.grants ?? null;
   if (grant !== null && grant.scope !== null) lines.push(`Granted scope: ${grant.scope}`);
   if (grant !== null && grant.scope === 'deny') {
@@ -649,6 +935,8 @@ function answerByGrantLocked(input: {
   if (!read.ok) return read;
   const item = read.value;
   if (item.answer !== null) return { ok: false, reason: 'item-answered-differently', detail: `answered at ${normalizeAnswer(item.answer).answeredAt}` };
+  const cause = withdrawnCause({ stateRoot: input.stateRoot, identity: item.identity, item, checkoutRoot: input.checkoutRoot });
+  if (cause !== null) return { ok: false, reason: 'item-withdrawn', detail: cause };
   const answered: NeedsYouItem = { ...item, answer: { text: 'approve', answeredAt, by: grant.grantedBy, scope: 'once', grantId: grant.grantId }, grants: item.grants === undefined || item.grants === null ? null : { ...item.grants, scope: 'once', grantedBy: grant.grantedBy, grantedAt: answeredAt } };
   const written = writeNeedsYouItem(input.stateRoot, answered);
   if (!written.ok) return written;
@@ -662,6 +950,99 @@ function answerByGrantLocked(input: {
   if (!again.ok) return again;
   writeGenerationStamp(input.stateRoot, item.identity, now);
   return { ok: true, value: resumed };
+}
+
+/** The arguments one use of an approval presents at the point of use. */
+export interface ApprovalUseInput {
+  stateRoot: string;
+  identity: string;
+  itemId: string;
+  /** The action's current arguments; their digest must equal the approved one. */
+  args: unknown;
+  /** The one-time nonce issued with the item. Ignored for a gated kind. */
+  nonce?: string;
+  now?: Date;
+}
+
+/**
+ * Use an approval at the point of use. A gated kind passes unchanged. For an
+ * ungated kind the item is read under its lock, checked against the presented
+ * nonce and the digest of the current arguments, and marked spent in one
+ * atomic write before the action may run. A second use or any refusal writes
+ * nothing, so the nonce stays unspent until a matching use claims it.
+ *
+ * @returns The item with its nonce marked spent, or the refusal.
+ */
+export function useApproval(input: ApprovalUseInput): Result<NeedsYouItem> {
+  if (!isSafeSegment(input.itemId)) return { ok: false, reason: 'approval-unreadable', detail: 'item id' };
+  const lock = acquireItemLock(input.stateRoot, input.identity, input.itemId);
+  if (!lock.ok) {
+    return lock.reason === 'item-unknown' ? { ok: false, reason: 'approval-unreadable', detail: lock.detail ?? input.itemId } : lock;
+  }
+  try {
+    const read = readNeedsYouItem(input.stateRoot, input.identity, input.itemId);
+    if (!read.ok) return { ok: false, reason: 'approval-unreadable', detail: read.reason };
+    const item = read.value;
+    const check = checkApprovalUse({
+      item,
+      kind: approvalKindOf(item),
+      args: input.args,
+      ...(input.nonce !== undefined ? { nonce: input.nonce } : {}),
+    });
+    if (!check.ok) return check;
+    if (!check.value.checked) return { ok: true, value: item };
+    const now = input.now ?? new Date();
+    const spent: NeedsYouItem = { ...item, nonceSpentAt: now.toISOString() };
+    const written = writeNeedsYouItem(input.stateRoot, spent);
+    if (!written.ok) return { ok: false, reason: 'approval-unreadable', detail: written.reason };
+    return { ok: true, value: spent };
+  } finally {
+    releaseItemLock(lock.value);
+  }
+}
+
+/** The arguments one release presents to clear a spend that started no child. */
+export interface ApprovalReleaseInput {
+  stateRoot: string;
+  identity: string;
+  itemId: string;
+  /** The exact instant the calling run wrote into nonceSpentAt when it spent the approval. */
+  spentAt: string;
+}
+
+/**
+ * Release one approval spend whose dispatch started no child. Runs under the
+ * same item lock useApproval takes, reads the item, and clears nonceSpentAt
+ * only when the stored instant is still the exact one the calling run wrote;
+ * any other stored instant belongs to another use and is left unchanged, and
+ * a mismatch writes nothing.
+ *
+ * @returns The item after the release, or the lock, read or write refusal.
+ */
+export function releaseApproval(input: ApprovalReleaseInput): Result<NeedsYouItem> {
+  // A release is a best-effort rollback after a dispatch that started no child, so a filesystem
+  // error at the lock, read, write or unlock is a refusal the caller keeps with its own outcome.
+  try {
+    if (!isSafeSegment(input.itemId)) return { ok: false, reason: 'approval-unreadable', detail: 'item id' };
+    const lock = acquireItemLock(input.stateRoot, input.identity, input.itemId);
+    if (!lock.ok) {
+      return lock.reason === 'item-unknown' ? { ok: false, reason: 'approval-unreadable', detail: lock.detail ?? input.itemId } : lock;
+    }
+    try {
+      const read = readNeedsYouItem(input.stateRoot, input.identity, input.itemId);
+      if (!read.ok) return { ok: false, reason: 'approval-unreadable', detail: read.reason };
+      const item = read.value;
+      if (item.nonceSpentAt !== input.spentAt) return { ok: true, value: item };
+      const released: NeedsYouItem = { ...item, nonceSpentAt: null };
+      const written = writeNeedsYouItem(input.stateRoot, released);
+      if (!written.ok) return { ok: false, reason: 'approval-unreadable', detail: written.reason };
+      return { ok: true, value: released };
+    } finally {
+      releaseItemLock(lock.value);
+    }
+  } catch (error: unknown) {
+    return { ok: false, reason: 'approval-unreadable', detail: error instanceof Error ? error.message : String(error) };
+  }
 }
 
 /** Write the open item back after a refused resume and return that refusal, whatever the write-back did. */
@@ -862,7 +1243,65 @@ export function releaseItemLock(lock: ItemLock): void {
 }
 
 // ───────────────────────────────────────────────────────────────────
-// 6. LISTENER CREDENTIAL NOTICE
+// 6. MEMORY PROPOSAL SIGHTINGS
+// ───────────────────────────────────────────────────────────────────
+
+/**
+ * Count one repeat of a memory proposal on its open item.
+ *
+ * A repeat is a sighting, never an answer: the count, the run that raised it and that run's
+ * requesting source are the only fields written, so the question, the options, the grant and the
+ * expiry stay exactly as they were and nothing is ever promoted. The item is re-read under the
+ * item lock every answer takes, because an operator may have answered it between the caller's
+ * check and this write, and a count must never overwrite their answer.
+ *
+ * @returns The new count, or the source, lock (`item-busy`), read, state or write refusal that stopped it.
+ */
+export function recordProposalSighting(
+  stateRoot: string,
+  identity: string,
+  itemId: string,
+  runId: string,
+  source: string,
+): Result<number> {
+  // The item validator bounds the source, but refusing it here keeps an out-of-shape source from
+  // taking the lock only to fail the write as a field error the caller cannot tell from the item.
+  if (source.length > SIGHTING_SOURCE_MAX || !SIGHTING_SOURCE_PATTERN.test(source)) {
+    return { ok: false, reason: 'source-invalid', detail: 'expected a lower-case word of at most 64 characters' };
+  }
+  let lock: Result<ItemLock>;
+  try {
+    lock = acquireItemLock(stateRoot, identity, itemId);
+  } catch (error: unknown) {
+    return { ok: false, reason: 'item-unwritable', detail: error instanceof Error ? error.message : String(error) };
+  }
+  if (!lock.ok) return lock;
+  try {
+    const read = readNeedsYouItem(stateRoot, identity, itemId);
+    if (!read.ok) return read;
+    const item = read.value;
+    if (needsYouState(item) !== 'open') return { ok: false, reason: 'item-closed' };
+    if (itemKind(item) !== 'memory-proposal') return { ok: false, reason: 'not-a-proposal' };
+    // The same run counted twice would inflate the count on a re-entry that proposed nothing new.
+    if (item.lastSightingRunId === runId) return { ok: false, reason: 'already-counted' };
+    const sightings = (item.sightings ?? 1) + 1;
+    const written = writeNeedsYouItem(stateRoot, { ...item, sightings, lastSightingRunId: runId, lastSightingSource: source });
+    if (!written.ok) return written;
+    return { ok: true, value: sightings };
+  } catch (error: unknown) {
+    // A sighting is evidence on an item, not the item itself, so a failed write is a refusal and never a throw.
+    return { ok: false, reason: 'item-unwritable', detail: error instanceof Error ? error.message : String(error) };
+  } finally {
+    try {
+      releaseItemLock(lock.value);
+    } catch {
+      // A lock that cannot be read or removed is reclaimed by the stale rule, so it never escapes a finished write.
+    }
+  }
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 7. LISTENER CREDENTIAL NOTICE
 // ───────────────────────────────────────────────────────────────────
 
 /**

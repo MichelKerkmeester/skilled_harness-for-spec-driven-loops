@@ -21,7 +21,7 @@ import { PINNED_IDENTITY_ENV } from '../lib/identity.js';
 import { defaultSeams, installSchedule, readInstallRecord } from '../lib/installer.js';
 import { buildBotLabel } from '../lib/label.js';
 import { botMemoryFile, readMemoryFile, sharedMemoryFile } from '../lib/memory.js';
-import { needsYouExpiry, needsYouState, readNeedsYouItem, writeNeedsYouItem } from '../lib/needs-you.js';
+import { listNeedsYouItems, needsYouExpiry, needsYouState, readNeedsYouItem, writeNeedsYouItem } from '../lib/needs-you.js';
 import { renderBotPlist, SCHEDULED_FIRE_ENV } from '../lib/plist-render.js';
 import { requestIdFor } from '../lib/request-record.js';
 import { EMPTY_ROUTINE_STATE, FATIGUE_QUESTION, readRoutineState, recordLastRun, routineStateFile, writeRoutineState } from '../lib/routine-state.js';
@@ -30,6 +30,7 @@ import { EXIT_CODES, newRunId, REFUSAL_CAUSES, runBot } from '../lib/runner.js';
 import { proposalFile } from '../lib/skill-proposal.js';
 import { recordScheduledFire } from '../lib/slot-accounting.js';
 import { drainBackoffFile, identityStatePaths, installFile, PINNED_STATE_ROOT_ENV, slotSnapshotFile, writeStateFile } from '../lib/state-root.js';
+import { evaluateSpendWindow, readSpendWindowState, windowSpend } from '../lib/spend-window.js';
 import { activityReport } from '../lib/status.js';
 import { readSwitch, setSwitch } from '../lib/switches.js';
 import { drain, entries, queueOf, records, writeItem } from './queue-support.js';
@@ -57,6 +58,18 @@ import type { BotWorld } from './runner-support.js';
 afterEach(cleanupTemp);
 
 const RUN_REFERENCE = resolve(import.meta.dirname, '..', '..', 'skilled-bot-execution', 'references', 'run-queue-and-answer.md');
+
+/** Write a metered fixture record for one bot into a world's state root. */
+function writeMeteredRecord(world: BotWorld, botId: string, runId: string, dispatchedAt: string, costUsd: number): RunRecord {
+  const base = writeRecord(world.stateRoot, { identity: IDENTITY, botId, runId, dispatchedAt, repositoryPath: world.checkoutRoot });
+  const record: RunRecord = {
+    ...base,
+    budget: { ...base.budget, measured: { ...base.budget.measured, costUsd, costSource: 'executor@metered' } },
+  };
+  const written = writeRunRecord(world.stateRoot, record);
+  if (!written.ok) throw new Error(`${written.reason} ${written.detail ?? ''}`);
+  return record;
+}
 
 describe('bots run refusal output', () => {
   const { describeOutcome } = createRequire(import.meta.url)(BOTS_CLI) as {
@@ -362,6 +375,12 @@ function shiftedPayload(payload: FixturePayload): FixturePayload {
 
 /** Write the fixture's three items into a world, under the world's own identity. */
 function writeInboxFixture(world: BotWorld): void {
+  for (const botId of new Set(INBOX_FIXTURE.items.map((item) => item.botId))) {
+    if (!existsSync(join(world.checkoutRoot, 'bots', botId, 'BOT.md'))) {
+      writeBot(world, botId, `---\nid: ${botId}\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: shared\n---\nInbox fixture bot.\n`);
+    }
+  }
+  approveBots(world);
   for (const item of INBOX_FIXTURE.items) {
     const written = writeNeedsYouItem(world.stateRoot, shiftedItem(item));
     if (!written.ok) throw new Error(written.reason);
@@ -417,6 +436,35 @@ function writeGrantedItem(world: BotWorld, botId: string, question: string, gran
   return item;
 }
 
+/** Write one open memory proposal, so the count a repeat leaves on it can be read back. */
+function writeProposalItem(world: BotWorld, overrides: Partial<NeedsYouItem> = {}): NeedsYouItem {
+  const created = new Date();
+  const id = newRunId(created);
+  const item: NeedsYouItem = {
+    id,
+    runId: id,
+    botId: 'memory-proposals',
+    identity: IDENTITY,
+    question: 'Remember this fact for manual-ok: Prefers ISO dates.',
+    options: ['confirm', 'reject'],
+    createdAt: created.toISOString(),
+    expiresAt: needsYouExpiry(created, 7),
+    evidence: [],
+    prompt: 'The parked prompt.',
+    specFolder: null,
+    answer: null,
+    resumeRequestId: null,
+    kind: 'memory-proposal',
+    proposalType: 'user',
+    proposalFact: 'Prefers ISO dates.',
+    proposalBotId: 'manual-ok',
+    ...overrides,
+  };
+  const written = writeNeedsYouItem(world.stateRoot, item);
+  if (!written.ok) throw new Error(written.reason);
+  return item;
+}
+
 describe('bots activity', () => {
   it('refuses an id and an unknown option', () => {
     const world = botWorld();
@@ -462,6 +510,7 @@ describe('bots inbox', () => {
 
   it('prints the grant on the item line and its json row', () => {
     const world = botWorld();
+    approveBots(world);
     const born: NeedsYouGrant = { kind: 'post', action: 'Ship the release?', rung: 'kind', scope: null, grantedBy: null, grantedAt: null };
     const granted = writeGrantedItem(world, 'manual-ok', 'Ship the release?', born);
     const bare = writeGrantedItem(world, 'manual-ok', 'Ship the release?', null);
@@ -484,6 +533,56 @@ describe('bots inbox', () => {
     const all = runCli(world, ['inbox', '--all']);
     expect(all.status).toBe(0);
     expect(all.stdout.split('\n').some((line) => line.startsWith(`answered\t${granted.id}\tmanual-ok\tpost\tkind\tdeny\t`))).toBe(true);
+  }, 60_000);
+
+  it('prints the count of a repeated proposal and none of its keys on an item that has no count', () => {
+    const world = botWorld();
+    const counted = writeProposalItem(world, { sightings: 3, lastSightingRunId: 'run-second', lastSightingSource: 'schedule' });
+    const bare = writeProposalItem(world, { question: 'Remember this fact for manual-ok: Keep replies short.', proposalFact: 'Keep replies short.' });
+
+    const json = runCli(world, ['inbox', '--json']);
+    expect(json.status).toBe(0);
+    const payload = JSON.parse(json.stdout) as { version: number; items: Record<string, unknown>[] };
+    const countedRow = payload.items.find((row) => row.id === counted.id);
+    expect(countedRow).toMatchObject({
+      kind: 'memory-proposal',
+      sightings: 3,
+      lastSightingRunId: 'run-second',
+      lastSightingSource: 'schedule',
+    });
+    // A counted row adds the three sighting keys and nothing else to the uncounted row shape.
+    expect(Object.keys(countedRow ?? {}).sort()).toEqual([
+      'answer',
+      'at',
+      'botId',
+      'createdAt',
+      'expiresAt',
+      'grants',
+      'id',
+      'kind',
+      'lastSightingRunId',
+      'lastSightingSource',
+      'options',
+      'question',
+      'sightings',
+      'state',
+    ]);
+    // An item with no count keeps the row shape the screen already read, so no key is added.
+    const uncounted = payload.items.find((row) => row.id === bare.id);
+    expect(uncounted).not.toHaveProperty('sightings');
+    expect(uncounted).not.toHaveProperty('lastSightingRunId');
+    expect(uncounted).not.toHaveProperty('lastSightingSource');
+
+    // The text form says the count under the question, before the options it leaves alone.
+    const text = runCli(world, ['inbox']);
+    expect(text.status).toBe(0);
+    const lines = text.stdout.split('\n');
+    const at = lines.findIndex((line) => line === `\t${counted.question}`);
+    expect(lines[at + 1]).toBe('\tproposed 3 times, last by run run-second from schedule');
+    expect(lines[at + 2]).toBe('\t- confirm');
+    // The uncounted proposal prints its question with no count line.
+    const bareAt = lines.findIndex((line) => line === `\t${bare.question}`);
+    expect(lines[bareAt + 1]).toBe('\t- confirm');
   }, 60_000);
 });
 
@@ -784,6 +883,7 @@ function fatigueGrant(): NeedsYouGrant {
 
 /** Write the fatigue item a stopped routine bot leaves, and stop the bot the way the streak did. */
 function writeFatiguedCrash(world: BotWorld, now: Date): NeedsYouItem {
+  approveBots(world);
   const item: NeedsYouItem = {
     id: 'fatigue-1',
     runId: 'fatigue-1',
@@ -1064,6 +1164,7 @@ describe('bots answer', () => {
 describe('bots answer --scope', () => {
   it('grant-scope-unsupported', () => {
     const world = botWorld();
+    approveBots(world);
     const born: NeedsYouGrant = { kind: 'post', action: 'Ship the release?', rung: 'kind', scope: null, grantedBy: null, grantedAt: null };
     const item = writeGrantedItem(world, 'manual-ok', 'Ship the release?', born);
 
@@ -2053,6 +2154,153 @@ describe('the write verbs under --json', () => {
     expect(stop.status, stop.stderr).toBe(0);
     expect(oneDocument(stop, 'stop')).toEqual({ version: 1, botId: 'manual-ok', leftovers: [], runs: [{ runId: outcome.runId, ended: true, reason: 'stopped-by-operator' }] });
   }, 60_000);
+
+  it('resume after a spend window lifts the pause, dismisses the notice, sets the floor and the next run under the cap is not paused', () => {
+    const world = botWorld();
+    writeBot(
+      world,
+      'spender',
+      ['---', 'id: spender', 'trigger: {kind: manual}', 'runtime: {kind: cli-codex}', 'isolation: shared', 'budget: {maxWindowCostUsd: 1, windowHours: 24}', '---', 'Tidy the notes.', ''].join('\n'),
+    );
+    const now = new Date();
+    const inside = new Date(now.getTime() - 60 * 60 * 1000).toISOString();
+    writeMeteredRecord(world, 'spender', 'spend-1', inside, 1);
+    writeMeteredRecord(world, 'spender', 'spend-2', inside, 0.2);
+    const paused = evaluateSpendWindow({
+      stateRoot: world.stateRoot,
+      identity: IDENTITY,
+      botId: 'spender',
+      budget: { maxWindowCostUsd: 1, windowHours: 24 },
+      expiryDays: 7,
+      runId: 'spend-2',
+      now,
+    });
+    expect(paused).toMatchObject({ ok: true, value: { paused: true, spentUsd: 1.2 } });
+    if (!paused.ok || paused.value.itemId === null) throw new Error('expected a paused bot');
+    const itemId = paused.value.itemId;
+    expect(readSwitch(world.stateRoot, IDENTITY, 'spender', 'paused')).not.toBeNull();
+
+    const resumed = runCli(world, ['resume', 'spender']);
+    expect(resumed.status, resumed.stderr).toBe(0);
+    expect(resumed.stdout).toContain('bots: spender no longer paused');
+
+    const item = readNeedsYouItem(world.stateRoot, IDENTITY, itemId);
+    if (!item.ok) throw new Error(item.reason);
+    expect(item.value.answer).not.toBeNull();
+    expect(item.value.answer?.text).toBe('dismiss');
+    const state = readSpendWindowState(world.stateRoot, IDENTITY, 'spender').state;
+    expect(state.pausedAt).toBeNull();
+    expect(state.floorAt).not.toBeNull();
+    expect(readSwitch(world.stateRoot, IDENTITY, 'spender', 'paused')).toBeNull();
+
+    // A $0.10 metered run follows after the floor and stays under the $1 cap.
+    const floorMs = Date.parse(state.floorAt as string);
+    writeMeteredRecord(world, 'spender', 'spend-3', new Date(floorMs + 1_000).toISOString(), 0.1);
+    const next = evaluateSpendWindow({
+      stateRoot: world.stateRoot,
+      identity: IDENTITY,
+      botId: 'spender',
+      budget: { maxWindowCostUsd: 1, windowHours: 24 },
+      expiryDays: 7,
+      runId: 'spend-3',
+      now: new Date(floorMs + 2_000),
+    });
+    expect(next).toMatchObject({ ok: true, value: { paused: false, spentUsd: 0.1 } });
+    expect(readSwitch(world.stateRoot, IDENTITY, 'spender', 'paused')).toBeNull();
+    const openSpendNotices = listNeedsYouItems(world.stateRoot, IDENTITY, new Date(floorMs + 2_000)).items.filter(
+      (entry) => entry.item.botId === 'spender' && entry.state === 'open',
+    );
+    expect(openSpendNotices).toHaveLength(0);
+  }, 120_000);
+
+  it('manual pause and resume after a window resume leaves the floor and counted spend unchanged', async () => {
+    const world = botWorld();
+    writeBot(
+      world,
+      'spender',
+      ['---', 'id: spender', 'trigger: {kind: manual}', 'runtime: {kind: cli-codex}', 'isolation: shared', 'budget: {maxWindowCostUsd: 1, windowHours: 24}', '---', 'Tidy the notes.', ''].join('\n'),
+    );
+    const now = new Date();
+    writeMeteredRecord(world, 'spender', 'spend-1', new Date(now.getTime() - 60 * 60 * 1000).toISOString(), 1.2);
+    const paused = evaluateSpendWindow({
+      stateRoot: world.stateRoot,
+      identity: IDENTITY,
+      botId: 'spender',
+      budget: { maxWindowCostUsd: 1, windowHours: 24 },
+      expiryDays: 7,
+      runId: 'spend-1',
+      now,
+    });
+    expect(paused).toMatchObject({ ok: true, value: { paused: true } });
+
+    const resumed = runCli(world, ['resume', 'spender']);
+    expect(resumed.status, resumed.stderr).toBe(0);
+    const floorState = readSpendWindowState(world.stateRoot, IDENTITY, 'spender').state;
+    expect(floorState.floorAt).not.toBeNull();
+    const floorMs = Date.parse(floorState.floorAt as string);
+    writeMeteredRecord(world, 'spender', 'spend-2', new Date(floorMs + 1).toISOString(), 1.2);
+    const beforeSum = windowSpend({
+      stateRoot: world.stateRoot,
+      identity: IDENTITY,
+      botId: 'spender',
+      windowHours: 24,
+      now: new Date(floorMs + 2_000),
+    });
+    expect(beforeSum).toEqual({ ok: true, value: 1.2 });
+
+    // Let the clock pass the recorded spend so the later manual resume can only keep the old floor
+    // if it leaves the spend-window state alone.
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    const pause = runCli(world, ['pause', 'spender']);
+    expect(pause.status, pause.stderr).toBe(0);
+    const manualResume = runCli(world, ['resume', 'spender']);
+    expect(manualResume.status, manualResume.stderr).toBe(0);
+
+    expect(readSpendWindowState(world.stateRoot, IDENTITY, 'spender').state.floorAt).toBe(floorState.floorAt);
+    const afterNow = new Date();
+    expect(windowSpend({ stateRoot: world.stateRoot, identity: IDENTITY, botId: 'spender', windowHours: 24, now: afterNow })).toEqual(beforeSum);
+    const next = evaluateSpendWindow({
+      stateRoot: world.stateRoot,
+      identity: IDENTITY,
+      botId: 'spender',
+      budget: { maxWindowCostUsd: 1, windowHours: 24 },
+      expiryDays: 7,
+      runId: 'spend-2',
+      now: afterNow,
+    });
+    expect(next).toMatchObject({ ok: true, value: { paused: true, spentUsd: 1.2 } });
+    expect(readSwitch(world.stateRoot, IDENTITY, 'spender', 'paused')).not.toBeNull();
+  }, 120_000);
+
+  it('resume also lifts an operator pause set beside a passed window with one command', () => {
+    const world = botWorld();
+    writeBot(
+      world,
+      'spender',
+      ['---', 'id: spender', 'trigger: {kind: manual}', 'runtime: {kind: cli-codex}', 'isolation: shared', 'budget: {maxWindowCostUsd: 1}', '---', 'Tidy the notes.', ''].join('\n'),
+    );
+    const now = new Date();
+    writeMeteredRecord(world, 'spender', 'beside-1', new Date(now.getTime() - 60 * 60 * 1000).toISOString(), 1.2);
+    evaluateSpendWindow({
+      stateRoot: world.stateRoot,
+      identity: IDENTITY,
+      botId: 'spender',
+      budget: { maxWindowCostUsd: 1 },
+      expiryDays: 7,
+      runId: 'beside-1',
+      now,
+    });
+    // The operator runs bots pause as well, and later the window passes.
+    const pause = runCli(world, ['pause', 'spender']);
+    expect(pause.status).toBe(0);
+    const later = new Date(now.getTime() + 25 * 60 * 60 * 1000);
+    expect(readSpendWindowState(world.stateRoot, IDENTITY, 'spender').state.pausedAt).not.toBeNull();
+    const resumed = runCli(world, ['resume', 'spender']);
+    expect(resumed.status, resumed.stderr).toBe(0);
+    expect(readSwitch(world.stateRoot, IDENTITY, 'spender', 'paused')).toBeNull();
+    expect(readSpendWindowState(world.stateRoot, IDENTITY, 'spender').state.pausedAt).toBeNull();
+    expect(later.getTime()).toBeGreaterThan(now.getTime());
+  }, 120_000);
 
   it('schedule preview --json prints the slots as one document, and refuses --json on install', () => {
     const world = botWorld();

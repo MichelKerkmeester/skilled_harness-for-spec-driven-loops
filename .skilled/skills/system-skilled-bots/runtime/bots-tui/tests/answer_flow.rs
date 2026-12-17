@@ -54,8 +54,38 @@ use unicode_width::UnicodeWidthStr;
 fn card_row(drawn: &[String], line: &str) -> usize {
     drawn
         .iter()
-        .position(|row| row.trim().trim_start_matches('\u{276f}').trim() == line)
+        .position(|row| {
+            support::pane_part(row)
+                .trim()
+                .trim_start_matches('\u{276f}')
+                .trim()
+                == line
+        })
         .unwrap_or_else(|| panic!("no card row draws {line:?}: {drawn:#?}"))
+}
+
+/// The page's rows folded into one text, sidebar and wrapped rows joined with one space.
+fn page_flat(drawn: &[String]) -> String {
+    let joined: String = drawn
+        .iter()
+        .map(|row| support::pane_part(row).to_string())
+        .collect::<Vec<_>>()
+        .join(" ");
+    joined.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+/// The first page row whose trimmed text opens with `prefix`.
+fn card_row_start(drawn: &[String], prefix: &str) -> usize {
+    drawn
+        .iter()
+        .position(|row| {
+            support::pane_part(row)
+                .trim()
+                .trim_start_matches('\u{276f}')
+                .trim()
+                .starts_with(prefix)
+        })
+        .unwrap_or_else(|| panic!("no card row opens with {prefix:?}: {drawn:#?}"))
 }
 
 /// The generation of the fetch the effects hold for one surface, absent when none is issued.
@@ -480,22 +510,25 @@ fn io_31_the_prompt_offers_the_grant_as_row_two_and_waits_on_a_confirm_line() {
 
         let drawn = draw(app);
         let approve = card_row(&drawn, "1. Approve once");
+        let grant = card_row_start(&drawn, "2. Approve and stop asking for send from");
         assert_eq!(
-            card_row(
-                &drawn,
-                "2. Approve and stop asking for send from hello until 22:14"
-            ),
+            grant,
             approve + 1,
             "the grant does not stand as row two: {drawn:#?}"
         );
-        assert_eq!(
-            card_row(&drawn, "3. Deny"),
-            approve + 2,
+        assert!(
+            page_flat(&drawn)
+                .contains("2. Approve and stop asking for send from hello until 22:14"),
+            "the granted reply is not drawn whole: {drawn:#?}"
+        );
+        let deny = card_row(&drawn, "3. Deny");
+        assert!(
+            deny > grant,
             "the deny row does not follow the grant: {drawn:#?}"
         );
-        assert_eq!(
-            card_row(&drawn, "4. Type an answer\u{2026}"),
-            approve + 3,
+        let typed = card_row(&drawn, "4. Type an answer\u{2026}");
+        assert!(
+            typed > deny,
             "the typed row does not end the list: {drawn:#?}"
         );
         assert_frame("Decision overlay, grant present", &drawn, &[]);
@@ -518,9 +551,9 @@ fn io_31_the_prompt_offers_the_grant_as_row_two_and_waits_on_a_confirm_line() {
         assert!(app.state.overlay_view.confirm);
 
         let drawn = draw(app);
-        let text = drawn.join("\n");
         assert!(
-            text.contains("Approve this and stop asking for send from hello until 22:14?"),
+            page_flat(&drawn)
+                .contains("Approve this and stop asking for send from hello until 22:14?"),
             "{drawn:?}"
         );
         for label in ["Enter confirm", "Esc back", "Ctrl+D exit"] {
@@ -567,9 +600,11 @@ fn ui_30_only_a_decision_item_with_a_grant_draws_the_grant_row() {
 
         open(app, HELLO);
         let drawn = draw(app);
-        card_row(
-            &drawn,
-            "2. Approve and stop asking for send from hello until 22:14",
+        card_row_start(&drawn, "2. Approve and stop asking for send from");
+        assert!(
+            page_flat(&drawn)
+                .contains("2. Approve and stop asking for send from hello until 22:14"),
+            "{drawn:#?}"
         );
 
         press(app, Key::Char('t'));

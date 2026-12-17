@@ -8,8 +8,8 @@
 use bots_tui::ids::{BotId, ItemId};
 use bots_tui::keys::Key;
 use bots_tui::model::{
-    ItemEntry, ItemState, KeptTree, RunDelivery, RunDetail, RunEntry, RunExit, TimelineEntry,
-    TimelinePayload,
+    ItemEntry, ItemState, KeptTree, RunDelivery, RunDetail, RunEntry, RunExit, SinceApproval,
+    TimelineEntry, TimelinePayload,
 };
 use bots_tui::state::{Effect, Msg, Payload, Read, State};
 use bots_tui::update::update;
@@ -141,9 +141,21 @@ fn run_detail_opens_from_the_menu_and_draws_reason_times_and_steps() {
             }],
             "{cols}x{rows}"
         );
-        let waiting = draw_frame(&state, cols, rows, Options::default()).join("\n");
+        let waiting_drawn = draw_frame(&state, cols, rows, Options::default());
+        let main = bots_tui::layout::frame::body_rect(&state);
+        let waiting: String = waiting_drawn
+            .iter()
+            .map(|row| {
+                row.chars()
+                    .skip(usize::from(main.x))
+                    .take(usize::from(main.width))
+                    .collect::<String>()
+            })
+            .collect::<Vec<_>>()
+            .join(" ");
+        let waiting_flat = waiting.split_whitespace().collect::<Vec<_>>().join(" ");
         assert!(
-            waiting.contains("Reading run 20261125T210404Z-e7d1c0a5."),
+            waiting_flat.contains("Reading run 20261125T210404Z-e7d1c0a5."),
             "{cols}x{rows}: the sheet does not say it is reading:\n{waiting}"
         );
 
@@ -158,28 +170,44 @@ fn run_detail_opens_from_the_menu_and_draws_reason_times_and_steps() {
             },
         );
         let mut seen = String::new();
-        // The sheet pages through its rows, so every row is read by walking it down.
+        // The sheet pages through its rows, so every row is read by walking it down. Only the
+        // page's own columns are kept, and wrapped rows are joined so a phrase reads whole.
         for _ in 0..12 {
-            seen.push_str(&draw_frame(&state, cols, rows, Options::default()).join("\n"));
+            let drawn = draw_frame(&state, cols, rows, Options::default());
+            let page: String = drawn
+                .iter()
+                .map(|row| {
+                    row.chars()
+                        .skip(usize::from(main.x))
+                        .take(usize::from(main.width))
+                        .collect::<String>()
+                })
+                .collect::<Vec<_>>()
+                .join(" ");
+            seen.push_str(&page);
+            seen.push(' ');
             press(&mut state, Key::PageDown);
         }
+        let flat = seen.split_whitespace().collect::<Vec<_>>().join(" ");
         for text in [
             "Run 20261125T210404Z-e7d1c0a5",
             "reason · timeout (budget)",
-            "  ran past 30 minutes",
+            "ran past 30 minutes",
             "started",
             "10m ago",
             "ran 30.0 min, cost $0.0123",
             "steps · 4",
             "started from schedule",
             "delivery to ops on telegram sent",
-            "kept its tree at /trees/hello-1 on bots/hello-1",
+            "kept its tree at",
+            "/trees/hello-1",
+            "bots/hello-1",
             "ended timeout (budget)",
             "answer · 1 line",
             "Partial notes before the timeout.",
         ] {
             assert!(
-                seen.contains(text),
+                flat.contains(text),
                 "{cols}x{rows}: the sheet never drew {text:?}:\n{seen}"
             );
         }
@@ -375,6 +403,169 @@ fn expired_group_leaves_open_questions_and_takes_their_parked_turns() {
     assert!(frame.contains("2 expired questions"), "{frame}");
     assert!(frame.contains("Ship the release?"), "{frame}");
     assert!(!frame.contains("needs you: Old question 1?"), "{frame}");
+}
+
+/// A page with two expired and one withdrawn question folds all three into one group whose line
+/// counts both kinds, and the `expired` command opens all three as cards again at every size.
+#[test]
+fn withdrawn_questions_fold_beside_expired_with_both_counts() {
+    for (cols, rows) in SIZES {
+        let mut entries = expired_items(2);
+        entries.push(TimelineEntry::Item(ItemEntry {
+            id: ItemId("w1".to_string()),
+            at: "2026-11-25T21:11:00.000Z".to_string(),
+            question: "Ship the withdrawn release?".to_string(),
+            state: ItemState::Withdrawn,
+            expires_at: "2026-11-26T21:12:04.000Z".to_string(),
+            withdrawn_cause: Some("approval-changed".to_string()),
+            ..ItemEntry::default()
+        }));
+        let mut state = page_with(cols, rows, entries);
+        let frame = draw_frame(&state, cols, rows, Options::default());
+        let group = frame
+            .iter()
+            .find(|row| row.contains("2 expired, 1 withdrawn"))
+            .unwrap_or_else(|| {
+                panic!(
+                    "{cols}x{rows}: no both-counts group line:\n{}",
+                    frame.join("\n")
+                )
+            });
+        if cols >= 80 {
+            assert!(
+                group.contains("Ctrl+P expired"),
+                "{cols}x{rows}: group hint missing: {group:?}"
+            );
+        } else {
+            assert!(
+                !group.contains("Ctrl+P expired"),
+                "{cols}x{rows}: group hint draws without room: {group:?}"
+            );
+        }
+        assert!(
+            !group.contains('…'),
+            "{cols}x{rows}: the group line was clipped: {group:?}"
+        );
+        assert!(
+            !frame
+                .iter()
+                .any(|row| row.contains("Ship the withdrawn release?")),
+            "{cols}x{rows}: a folded withdrawn question drew as a card:\n{}",
+            frame.join("\n")
+        );
+        assert!(
+            !frame.iter().any(|row| row.contains("expired questions")),
+            "{cols}x{rows}: the expired-only wording drew beside the withdrawn count:\n{}",
+            frame.join("\n")
+        );
+
+        type_in_menu(&mut state, "expired");
+        press(&mut state, Key::Enter);
+        assert!(state.timelines.expired_open.contains("hello"));
+        let cards: Vec<String> = bots_tui::state::page_items(&state)
+            .iter()
+            .filter_map(|item| match item {
+                bots_tui::state::PageItem::Card(card) => Some(card.question.clone()),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(
+            cards.len(),
+            3,
+            "{cols}x{rows}: the opened group shows {cards:?}"
+        );
+        for question in [
+            "Old question 0?",
+            "Old question 1?",
+            "Ship the withdrawn release?",
+        ] {
+            assert!(
+                cards.contains(&question.to_string()),
+                "{cols}x{rows}: the opened group misses {question:?}: {cards:?}"
+            );
+        }
+
+        type_in_menu(&mut state, "expired");
+        press(&mut state, Key::Enter);
+        assert!(state.timelines.expired_open.is_empty());
+    }
+
+    let entries = {
+        let mut entries = expired_items(2);
+        entries.push(TimelineEntry::Item(ItemEntry {
+            id: ItemId("w1".to_string()),
+            at: "2026-11-25T21:11:00.000Z".to_string(),
+            question: "Ship the withdrawn release?".to_string(),
+            state: ItemState::Withdrawn,
+            expires_at: "2026-11-26T21:12:04.000Z".to_string(),
+            withdrawn_cause: Some("approval-changed".to_string()),
+            ..ItemEntry::default()
+        }));
+        entries
+    };
+    let wide = page_with(140, 40, entries);
+    let frame = draw_frame(&wide, 140, 40, Options::default()).join("\n");
+    assert!(
+        frame.contains("2 expired, 1 withdrawn · Ctrl+P expired shows them"),
+        "{frame}"
+    );
+}
+
+/// The run detail sheet draws the since-approval success row with nothing clipped at every size.
+#[test]
+fn run_detail_draws_the_success_line_since_approval() {
+    let detail = RunDetail {
+        since_approval: Some(SinceApproval {
+            approved_at: "2026-11-25T20:00:00.000Z".to_string(),
+            done: 2,
+            failed: 0,
+        }),
+        ..failed_detail()
+    };
+    for (cols, rows) in SIZES {
+        let mut state = page_with(cols, rows, vec![failed_run()]);
+        state.timelines.in_flight = false;
+        type_in_menu(&mut state, "detail");
+        press(&mut state, Key::Enter);
+        update(
+            &mut state,
+            Msg::RunShown {
+                run_id: "20261125T210404Z-e7d1c0a5".to_string(),
+                outcome: Ok(Read {
+                    payload: Payload::Run(Box::new(detail.clone())),
+                    warning: None,
+                }),
+            },
+        );
+        let main = bots_tui::layout::frame::body_rect(&state);
+        let mut seen = String::new();
+        for _ in 0..12 {
+            let drawn = draw_frame(&state, cols, rows, Options::default());
+            let page: String = drawn
+                .iter()
+                .map(|row| {
+                    row.chars()
+                        .skip(usize::from(main.x))
+                        .take(usize::from(main.width))
+                        .collect::<String>()
+                })
+                .collect::<Vec<_>>()
+                .join(" ");
+            seen.push_str(&page);
+            seen.push(' ');
+            press(&mut state, Key::PageDown);
+        }
+        let flat = seen.split_whitespace().collect::<Vec<_>>().join(" ");
+        assert!(
+            flat.contains("since approval"),
+            "{cols}x{rows}: the sheet never drew since approval:\n{seen}"
+        );
+        assert!(
+            flat.contains("2 of 2 runs done"),
+            "{cols}x{rows}: the sheet never drew the success line:\n{seen}"
+        );
+        assert!(!seen.contains('…'), "{cols}x{rows}: a row was cut:\n{seen}");
+    }
 }
 
 /// The sample timeline the pictures are taken from parses and draws its thirty expired questions

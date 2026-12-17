@@ -2362,15 +2362,16 @@ function getReadyItems(contract, rows, status) {
 }
 
 const DEFAULT_VERIFY_TIMEOUT_MS = 120000;
+const MAX_VERIFY_TIMEOUT_MS = 1800000;
 const OUTPUT_TAIL_LIMIT = 2000;
 
-// The ceiling is fixed so a verify cannot hang a loop. The environment can only
-// lower it, which keeps the suite able to prove the timeout path quickly.
+// The environment can lower the timeout so the suite proves the timeout path
+// quickly, or raise it for a verify that runs a whole test suite. The fixed
+// ceiling still keeps a hung verify from holding a loop open indefinitely.
 function verifyTimeoutMs() {
   const override = Number(process.env.LOOP_VERIFY_TIMEOUT_MS);
-  return Number.isSafeInteger(override) && override > 0 && override < DEFAULT_VERIFY_TIMEOUT_MS
-    ? override
-    : DEFAULT_VERIFY_TIMEOUT_MS;
+  if (!Number.isSafeInteger(override) || override <= 0) return DEFAULT_VERIFY_TIMEOUT_MS;
+  return Math.min(override, MAX_VERIFY_TIMEOUT_MS);
 }
 
 function outputTail(text) {
@@ -3295,7 +3296,7 @@ function main(args) {
   }
 }
 
-module.exports = { parseGoal, parseLoop, parseVerifyReview, checkPacket, main };
+module.exports = { parseGoal, parseLoop, parseVerifyReview, checkPacket, verifyTimeoutMs, main };
 
 if (require.main === module) {
   process.exitCode = main(process.argv.slice(2));

@@ -16,6 +16,7 @@ const path = require('node:path');
 
 const LOG = process.env.BOTS_TEST_LAUNCHCTL_LOG;
 if (!LOG) throw new Error('launchctl-intercept needs BOTS_TEST_LAUNCHCTL_LOG');
+const FAIL_BOOTSTRAP = process.env.BOTS_TEST_LAUNCHCTL_FAIL_BOOTSTRAP === '1';
 
 const isLaunchctl = (file) => path.basename(String(file)) === 'launchctl';
 
@@ -23,9 +24,14 @@ function answer(args) {
   appendFileSync(LOG, `${JSON.stringify(args)}\n`);
   const verb = args[0];
   // Nothing is ever loaded here: print finds no job and bootout has nothing to stop.
-  const status = verb === 'print' ? 113 : verb === 'bootout' ? 3 : 0;
+  let status = verb === 'print' ? 113 : verb === 'bootout' ? 3 : 0;
+  let stderr = '';
+  if (verb === 'bootstrap' && FAIL_BOOTSTRAP) {
+    status = 5;
+    stderr = 'Bootstrap failed: 5: Input/output error';
+  }
   const stdout = verb === 'print-disabled' ? 'disabled services = {\n}\n' : '';
-  return { pid: 0, output: [null, stdout, ''], stdout, stderr: '', status, signal: null };
+  return { pid: 0, output: [null, stdout, stderr], stdout, stderr, status, signal: null };
 }
 
 const originalSpawnSync = childProcess.spawnSync;

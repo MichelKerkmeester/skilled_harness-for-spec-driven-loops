@@ -1,7 +1,7 @@
 ---
 title: "BOT-034 -- A chat whose actor left the roster cannot answer an item"
 description: "This scenario proves that `bots channel roster` is the only writer of `operators.json`, that removing the last owner is refused `channel-roster-owner`, and that a terminal chat whose actor is no longer on the roster is refused `answer-not-approver` with reply M14, the item unchanged and no resume queued."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-034 -- A chat whose actor left the roster cannot answer an item
@@ -44,7 +44,7 @@ The terminal transport answers with the OS user as its actor, because a stdin li
 
 > **Executor stand-in.** `pbots` puts the shipped test executor first on PATH, so `runtime: {kind: cli-codex}` resolves to a stub that never calls a model. `STUB:decide=` makes it print the decision marker, and each `STUB:option=` adds one choice.
 
-> **No real account.** The terminal transport needs no account, so this scenario runs on the fake transport. A scenario that names a real Telegram, Slack, Signal or WhatsApp account records `SKIP` with the missing account as its blocker.
+> **No real account.** The terminal transport needs no account, so this scenario runs on the fake transport. A scenario that names a real provider account on any network channel (Telegram, Slack, Signal, WhatsApp, Discord, Teams, ntfy, webpush, iMessage, SMS, email or Matrix) records `SKIP` with the missing account as its blocker.
 
 ### Commands
 

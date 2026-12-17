@@ -6,7 +6,7 @@ trigger_phrases:
   - "loop.cjs record"
   - "record loop result"
   - "verified record"
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # Record command (loop.cjs record)
@@ -33,7 +33,7 @@ If the baseline has `verify.exit` 0 and `verify.timed_out` is false, a later ver
 
 ### Verified And Repaired Records
 
-`record --run` runs the declared verify, or the latest repaired row's `repair.new_cmd`, in the project root, or in the item's throwaway copy when the item is on the `isolate:` line, under a 120-second timeout per run. An isolated item with no open `started` row, or whose copy no longer exists, is refused with `isolated item <id> has no open workspace; run start first`, so its verify never runs in the live tree in the copy's place. That repaired command must match the item's declared `verify`. Exit zero writes `verified` for an item that runs once. A nonzero exit, timeout or signal kill writes `failed` with the observed exit, `timed_out` and an `output_tail` of at most 2000 characters. An item on the `trials:` line runs the verify n times instead and is `verified` only when the Wilson lower bound of its passes is strictly above the Wilson upper bound of the baseline's passes at z 1.96, so one lucky run cannot record a pass and one unlucky run cannot lose one; a timed-out run counts as a failure. `LOOP_VERIFY_TIMEOUT_MS` can lower the 120-second timeout for a test run but cannot raise it. The command exits 0 when it appends a row, so a failed verify is recorded output rather than a command failure. Read the row's `status` for the outcome.
+`record --run` runs the declared verify, or the latest repaired row's `repair.new_cmd`, in the project root, or in the item's throwaway copy when the item is on the `isolate:` line, under a 120-second timeout per run. An isolated item with no open `started` row, or whose copy no longer exists, is refused with `isolated item <id> has no open workspace; run start first`, so its verify never runs in the live tree in the copy's place. That repaired command must match the item's declared `verify`. Exit zero writes `verified` for an item that runs once. A nonzero exit, timeout or signal kill writes `failed` with the observed exit, `timed_out` and an `output_tail` of at most 2000 characters. An item on the `trials:` line runs the verify n times instead and is `verified` only when the Wilson lower bound of its passes is strictly above the Wilson upper bound of the baseline's passes at z 1.96, so one lucky run cannot record a pass and one unlucky run cannot lose one; a timed-out run counts as a failure. `LOOP_VERIFY_TIMEOUT_MS` can lower the 120-second timeout for a test run, or raise it up to 30 minutes for a verify that runs a whole suite. The command exits 0 when it appends a row, so a failed verify is recorded output rather than a command failure. Read the row's `status` for the outcome.
 
 A failed run row also stores `verify.failure_signature`, a 16-character SHA-256 prefix of the whole normalized output tail. Lowercasing, replacing hex and integer runs and collapsing whitespace makes a repeat failure with only changed addresses or counts hash the same, while a timeout is hashed apart from a plain failure. `status` reports two consecutive failures with the same signature in `stalls`; the signature refuses nothing and changes no stop. A failed row recorded without a tail gets no signature.
 

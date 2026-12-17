@@ -105,6 +105,23 @@ fn draw(state: &State, cols: u16, rows: u16) -> Vec<String> {
         .collect()
 }
 
+/// The page pane's own text at one state's main region, wrapped rows joined with one space, so a
+/// phrase that wraps at a narrow page reads whole.
+fn page_text(state: &State, frame: &[String]) -> String {
+    let area = bots_tui::layout::frame::body_rect(state);
+    let joined: String = frame
+        .iter()
+        .map(|row| {
+            row.chars()
+                .skip(usize::from(area.x))
+                .take(usize::from(area.width))
+                .collect::<String>()
+        })
+        .collect::<Vec<_>>()
+        .join(" ");
+    joined.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
 /// Draws one frame at the given size and returns the buffer, so a test can read cell colours.
 fn drawn_buffer(state: &State, cols: u16, rows: u16) -> ratatui::buffer::Buffer {
     let mut terminal =
@@ -231,7 +248,7 @@ fn every_bound_label_is_drawn() {
         }
         let mut state = shell(80, 24);
         state.chat_view.bot = Some(BotId("hello".to_string()));
-        let (cols, rows) = match row.context {
+        let (mut cols, mut rows) = match row.context {
             Context::Main | Context::Page => (80, 24),
             Context::Panel => {
                 state.zone = bots_tui::state::Zone::Panel;
@@ -330,6 +347,17 @@ fn every_bound_label_is_drawn() {
         if row.when.contains(&When::FailedRun) {
             state = with_failed_audit(activity_two_rows(80, 24));
         }
+        // The stacked panel's keys bind only below 60 columns, and the tab keys only with two
+        // open tabs.
+        if row.when.contains(&When::StackedPanel) || row.when.contains(&When::Expanded) {
+            cols = 59;
+            rows = 24;
+            state.size = Size { cols, rows };
+        }
+        if row.when.contains(&When::TabsMany) {
+            state.tabs.open_tab(&BotId("hello".to_string()));
+            state.tabs.open_tab(&BotId("other".to_string()));
+        }
         let drawn = draw(&state, cols, rows).join("\n");
         // The status bar draws one key per action and gives way by priority, so a label it leaves
         // out is still found in the help list for the same place.
@@ -386,7 +414,10 @@ fn footer_names_alt_1_4_brackets_help_ctrl_d() {
                 "{zone:?} does not draw {label:?}:\n{footer}"
             );
         }
-        for gone in ["Alt+1..4", "tabs", "[ ]"] {
+        if zone == bots_tui::state::Zone::Pane {
+            assert!(footer.contains("Ctrl+W close"), "{footer}");
+        }
+        for gone in ["Alt+1..4", "[ ]"] {
             assert!(!footer.contains(gone), "{zone:?} draws {gone:?}:\n{footer}");
         }
     }
@@ -398,7 +429,8 @@ fn footer_names_alt_1_4_brackets_help_ctrl_d() {
 #[test]
 fn the_panel_footer_names_only_the_enter_that_runs() {
     for (cols, rows, label, gone, action) in [
-        (80u16, 24u16, "Enter expand", "Enter open", "expand"),
+        (59u16, 24u16, "Enter expand", "Enter open", "expand"),
+        (60, 24, "Enter open", "Enter expand", "open"),
         (120, 40, "Enter open", "Enter expand", "open"),
     ] {
         let mut state = shell(cols, rows);
@@ -444,10 +476,16 @@ fn ui_02_question_mark_on_chat_opens_help_and_a_second_closes_it() {
             "the panel does not draw {text:?}:\n{drawn}"
         );
     }
-    // The composer's own theme, health and menu keys sit in the first group, so the group that
-    // closes the list takes a page of its own.
-    assert!(press(&mut state, Key::PageDown).is_empty());
-    let paged = draw(&state, 80, 70).join("\n");
+    // The composer's own theme, health and menu keys follow the page's groups, so paging down
+    // reaches the group that closes the list.
+    let mut paged = String::new();
+    for _ in 0..8 {
+        assert!(press(&mut state, Key::PageDown).is_empty());
+        paged = draw(&state, 80, 70).join("\n");
+        if paged.contains("Command menu") {
+            break;
+        }
+    }
     assert!(
         paged.contains("Command menu"),
         "the panel does not draw the last group:\n{paged}"
@@ -468,9 +506,9 @@ fn ui_02_question_mark_on_chat_opens_help_and_a_second_closes_it() {
 fn ui_02_help_lists_the_menu_and_esc_closes() {
     // The page's help names every group the panel and the composer reach, so the body is tall
     // enough to hold the list whole.
-    let mut state = shell(80, 120);
+    let mut state = shell(140, 200);
     assert!(press(&mut state, Key::Char('?')).is_empty());
-    let drawn = draw(&state, 80, 120).join("\n");
+    let drawn = draw(&state, 140, 200).join("\n");
     for text in ["Command menu", "Enter select"] {
         assert!(
             drawn.contains(text),
@@ -493,19 +531,30 @@ fn ui_02_help_scrolls_when_it_does_not_fit() {
     assert_eq!(state.help.as_ref().map(|help| help.scroll), Some(0));
 
     let drawn = draw(&state, 80, 12);
-    // The panel fills the body, so its view is the rows under its rule up to the body's last one.
+    let main = bots_tui::layout::frame::body_rect(&state);
+    // The panel fills the main pane, so its view is the rows under its rule up to the body's
+    // last one.
     let rule = drawn
         .iter()
-        .position(|row| row.trim_end() == format!("  {}", "\u{2500}".repeat(76)))
+        .position(|row| {
+            let page: String = row.chars().skip(usize::from(main.x)).collect();
+            let page = page.trim();
+            page.len() > 10 && page.chars().all(|c| c == '\u{2500}')
+        })
         .expect("the panel draws its rule");
     let floor = 12 - 2;
-    let view: Vec<String> = drawn[rule + 1..=floor].to_vec();
+    let page_row = |frame: &[String], at: usize| -> String {
+        frame[at].chars().skip(usize::from(main.x)).collect()
+    };
+    let view: Vec<String> = (rule + 1..=floor).map(|at| page_row(&drawn, at)).collect();
 
     assert!(press(&mut state, Key::Down).is_empty());
     assert_eq!(state.help.as_ref().map(|help| help.scroll), Some(1));
     // The arrow moves the key list one row, so the view loses its first row and gains the next.
     let scrolled = draw(&state, 80, 12);
-    let moved: Vec<String> = scrolled[rule + 1..=floor].to_vec();
+    let moved: Vec<String> = (rule + 1..=floor)
+        .map(|at| page_row(&scrolled, at))
+        .collect();
     assert_eq!(
         moved[..moved.len() - 1],
         view[1..],
@@ -526,7 +575,7 @@ fn chat_footer_draws_the_three_lines() {
         (
             ChatMode::Main,
             None,
-            " Enter type  Tab bots  \u{2191}\u{2193} scroll  / commands  ? help  t title  Ctrl+D exit",
+            " Enter type  Tab bots  \u{2191}\u{2193} scroll  Ctrl+W close  / commands  ? help  Ctrl+D exit",
         ),
         (
             ChatMode::Typing,
@@ -978,6 +1027,7 @@ fn palette_lists_every_binding() {
             "Alt+S health",
             "e edit",
             "p pause",
+            "Ctrl+W close",
             "Esc bots"
         ]
     );
@@ -993,13 +1043,14 @@ fn palette_lists_every_binding() {
         "{:?}",
         entries[1]
     );
-    let (cols, rows) = (80u16, 24u16);
+    let (cols, rows) = (140u16, 40u16);
+    state.size = Size { cols, rows };
     for entry in &entries {
         let drawn = draw(&state, cols, rows);
         // The panel's own rows start on the line that names it and end on the body's last one.
         let first = drawn
             .iter()
-            .position(|row| row.starts_with("  Commands"))
+            .position(|row| row.contains("  Commands"))
             .unwrap_or_else(|| panic!("the menu names itself: {drawn:#?}"));
         let panel = drawn[first..=usize::from(rows) - 2].join("\n");
         assert!(
@@ -1047,7 +1098,7 @@ fn palette_filters_as_the_operator_types() {
     let drawn = draw(&state, 80, 24);
     let first = drawn
         .iter()
-        .position(|row| row.starts_with("  Commands"))
+        .position(|row| row.contains("  Commands"))
         .expect("the menu names itself");
     let panel = drawn[first..=22].join("\n");
     assert!(panel.contains("bots pause -- digest"), "{panel}");
@@ -1188,14 +1239,14 @@ fn ui_08_the_palette_lists_what_runs_here_and_names_a_miss() {
 #[test]
 fn ui_23_the_palette_fills_the_body_and_counts_the_position() {
     // The page's menu holds the six verbs, the print, health and settings commands, the three panel
-    // filters, the ask and the sixteen keys of the page, so a 44-row window must hold twenty-nine
+    // filters, the ask and the seventeen keys of the page, so a 44-row window must hold thirty
     // rows.
-    let (cols, rows) = (80u16, 44u16);
+    let (cols, rows) = (140u16, 44u16);
     let mut state = with_bot_row(routines_state());
     state.size = Size { cols, rows };
     press(&mut state, Key::Ctrl('p'));
     let matches = bots_tui::state::palette_listed(&state).len();
-    assert_eq!(matches, 29, "the page's menu lists {matches} commands");
+    assert_eq!(matches, 30, "the page's menu lists {matches} commands");
 
     let details: Vec<String> = bots_tui::state::palette_listed(&state)
         .into_iter()
@@ -1204,7 +1255,7 @@ fn ui_23_the_palette_fills_the_body_and_counts_the_position() {
     let drawn = draw(&state, cols, rows);
     let title = drawn
         .iter()
-        .position(|row| row.starts_with("  Commands"))
+        .position(|row| row.contains("  Commands"))
         .expect("the menu names itself");
     assert!(
         drawn[title]
@@ -1229,7 +1280,7 @@ fn ui_23_the_palette_fills_the_body_and_counts_the_position() {
     let drawn = draw(&state, cols, rows);
     let title = drawn
         .iter()
-        .position(|row| row.starts_with("  Commands"))
+        .position(|row| row.contains("  Commands"))
         .expect("the menu names itself");
     assert!(
         drawn[title].trim_end().ends_with("0 of 0"),
@@ -1257,13 +1308,16 @@ fn ui_07_slash_on_routines_pauses_only_after_a_second_enter() {
         Some((Verb::Pause, BotId("digest".to_string())))
     );
 
-    let frame = draw(&state, 80, 24).join("\n");
+    let drawn = draw(&state, 80, 24);
+    let frame = drawn.join("\n");
+    let page = page_text(&state, &drawn);
     for text in [
         "/pause",
-        "confirm  Send bots pause -- digest? Nothing is sent before Enter or y.",
-        "Enter confirm",
-        "Esc back",
+        "confirm Send bots pause -- digest? Nothing is sent before Enter or y.",
     ] {
+        assert!(page.contains(text), "the page holds no {text:?}:\n{frame}");
+    }
+    for text in ["Enter confirm", "Esc back"] {
         assert!(
             frame.contains(text),
             "the frame holds no {text:?}:\n{frame}"
@@ -1294,7 +1348,7 @@ fn ui_07_slash_is_text_inside_the_menu() {
 
     let drawn = draw(&state, 80, 24);
     assert!(
-        drawn.iter().any(|row| row.trim_end() == "  //"),
+        drawn.iter().any(|row| row.ends_with("  //")),
         "the filter line holds no second slash:\n{}",
         drawn.join("\n")
     );
@@ -1321,9 +1375,9 @@ fn ui_07_a_short_panel_gives_the_confirm_line_the_whole_view() {
     );
 
     let drawn = draw(&state, 80, 12);
+    let page = page_text(&state, &drawn);
     assert!(
-        drawn.iter().any(|row| row.trim_end()
-            == "  confirm  Send bots pause -- digest? Nothing is sent before Enter or y."),
+        page.contains("confirm Send bots pause -- digest? Nothing is sent before Enter or y."),
         "the short panel does not draw the whole confirm line: {drawn:#?}"
     );
 }
@@ -1344,10 +1398,12 @@ fn io_12_pause_on_a_routine_waits_for_confirm_then_sends_pause() {
         Some((Verb::Pause, BotId("digest".to_string())))
     );
 
-    let drawn = draw(&state, 80, 24).join("\n");
+    let frame = draw(&state, 80, 24);
+    let page = page_text(&state, &frame);
     assert!(
-        drawn.contains("confirm  Send bots pause -- digest? Nothing is sent before Enter or y."),
-        "{drawn}"
+        page.contains("confirm Send bots pause -- digest? Nothing is sent before Enter or y."),
+        "{}",
+        frame.join("\n")
     );
 
     let effects = press(&mut state, Key::Enter);
@@ -1486,8 +1542,10 @@ fn io_12_a_long_confirm_line_wraps_in_the_full_panel() {
     press(&mut state, Key::Enter);
 
     let drawn = draw(&state, 80, 24);
+    let page = page_text(&state, &drawn);
+    let squeezed: String = page.chars().filter(|c| !c.is_whitespace()).collect();
     assert!(
-        drawn.join("").contains(&"a".repeat(60)),
+        squeezed.contains(&"a".repeat(60)),
         "the panel clips the bot id:\n{}",
         drawn.join("\n")
     );
@@ -1590,7 +1648,7 @@ fn ui_17_an_inside_word_match_arms_no_row_and_enter_sends_nothing() {
     let drawn = draw(&state, 80, 24);
     let title = drawn
         .iter()
-        .position(|row| row.starts_with("  Commands"))
+        .position(|row| row.contains("  Commands"))
         .expect("the menu names itself");
     assert!(
         drawn[title].trim_end().ends_with("1 of 2"),
@@ -1678,7 +1736,8 @@ fn ui_17_word_start_matches_rank_first() {
             "Ctrl+Z suspend",
             "Alt+N next waiting",
             "Alt+S health",
-            "p pause"
+            "p pause",
+            "Ctrl+W close"
         ],
         "the matches inside a word do not follow the word-start match in table order"
     );
@@ -1697,7 +1756,7 @@ fn ui_17_an_empty_filter_arms_the_top_row() {
     let drawn = draw(&state, 80, 24);
     let title = drawn
         .iter()
-        .position(|row| row.starts_with("  Commands"))
+        .position(|row| row.contains("  Commands"))
         .expect("the menu names itself");
     let entries = bots_tui::state::palette_listed(&state).len();
     assert!(
@@ -2295,10 +2354,12 @@ fn routines_with_runs(cols: u16, rows: u16) -> State {
 /// With no drill pending Esc does nothing on Activity, Routines and Inbox.
 #[test]
 fn tx_24_esc_with_no_drill_does_nothing() {
+    let mut inbox = inbox_with_item();
+    inbox.size = Size { cols: 59, rows: 24 };
     for mut state in [
-        activity_two_rows(80, 24),
-        opened(routines_with_runs(80, 24)),
-        inbox_with_item(),
+        activity_two_rows(59, 24),
+        opened(routines_with_runs(59, 24)),
+        inbox,
     ] {
         // On an opened page Esc gives the stacked bots panel its rows back and does nothing else.
         let opened = state.clone();
@@ -2372,17 +2433,17 @@ fn tx_26_the_wheel_rests_under_an_open_detail() {
 /// Help names the wheel and the click only while the flag is on.
 #[test]
 fn tx_26_help_names_the_mouse_only_under_the_flag() {
-    let mut state = shell(80, 120);
+    let mut state = shell(140, 200);
     press(&mut state, Key::Char('?'));
-    assert!(!draw(&state, 80, 120).join("\n").contains("wheel scroll"));
+    assert!(!draw(&state, 140, 200).join("\n").contains("wheel scroll"));
     state.mouse = true;
-    let drawn = draw(&state, 80, 120).join("\n");
+    let drawn = draw(&state, 140, 200).join("\n");
     assert!(drawn.contains("wheel scroll"), "{drawn}");
     assert!(drawn.contains("click select"), "{drawn}");
     // The key that selects text past the capture is the terminal's own.
     assert!(drawn.contains("Shift-drag native select"), "{drawn}");
     state.select = bots_tui::keys::SelectKey::Fn;
-    let drawn = draw(&state, 80, 120).join("\n");
+    let drawn = draw(&state, 140, 200).join("\n");
     assert!(drawn.contains("Fn-drag native select"), "{drawn}");
 }
 
@@ -2790,11 +2851,11 @@ fn tx_26_a_click_on_a_menu_entry_runs_it_through_its_confirm_line() {
 /// included; `Alt+1` to `Alt+4` switch tabs (a terminal sends `Esc` then the digit as that key).
 #[test]
 fn tx_26_the_screen_starts_on_chat_with_the_composer_focused() {
-    let cases: [(Vec<&str>, Option<&str>, &str); 4] = [
-        (vec!["solo"], None, "solo"),
-        (vec!["beta", "alpha"], None, "alpha"),
-        (vec!["beta", "alpha"], Some("beta"), "beta"),
-        (vec!["beta", "alpha"], Some("gone"), "alpha"),
+    let cases: [(Vec<&str>, Option<&str>, Option<&str>); 4] = [
+        (vec!["solo"], None, Some("solo")),
+        (vec!["beta", "alpha"], None, None),
+        (vec!["beta", "alpha"], Some("beta"), Some("beta")),
+        (vec!["beta", "alpha"], Some("gone"), None),
     ];
     for (names, last, first) in cases {
         let mut state = bots_tui::state::start_state(Some("/r/mine".to_string()));
@@ -2828,34 +2889,56 @@ fn tx_26_the_screen_starts_on_chat_with_the_composer_focused() {
                 }),
             },
         );
-        assert_eq!(
-            state.chat_view.bot,
-            Some(BotId(first.to_string())),
-            "{names:?} {last:?}"
-        );
-        assert_eq!(state.chat_view.mode, ChatMode::Typing, "{names:?}");
-        assert!(
-            effects.iter().any(|effect| matches!(
-                effect,
-                Effect::Fetch {
-                    surface: Surface::Chat,
-                    ..
-                }
-            )),
-            "{names:?}: no transcript read"
-        );
-        press(&mut state, Key::Char('2'));
-        assert_eq!(state.chat_view.draft, "2", "{names:?}: 2 was not typed");
-        press(&mut state, Key::Alt('1'));
-        assert_eq!(
-            state.chat_view.draft, "2",
-            "{names:?}: Alt+1 typed or acted"
-        );
-        assert_eq!(
-            state.chat_view.mode,
-            ChatMode::Typing,
-            "the composer lost its focus"
-        );
+        match first {
+            Some(first) => {
+                assert_eq!(
+                    state.chat_view.bot,
+                    Some(BotId(first.to_string())),
+                    "{names:?} {last:?}"
+                );
+                assert_eq!(state.chat_view.mode, ChatMode::Typing, "{names:?}");
+                assert!(
+                    effects.iter().any(|effect| matches!(
+                        effect,
+                        Effect::Fetch {
+                            surface: Surface::Chat,
+                            ..
+                        }
+                    )),
+                    "{names:?}: no transcript read"
+                );
+                press(&mut state, Key::Char('2'));
+                assert_eq!(state.chat_view.draft, "2", "{names:?}: 2 was not typed");
+                press(&mut state, Key::Alt('1'));
+                assert_eq!(
+                    state.chat_view.draft, "2",
+                    "{names:?}: Alt+1 typed or acted"
+                );
+                assert_eq!(
+                    state.chat_view.mode,
+                    ChatMode::Typing,
+                    "the composer lost its focus"
+                );
+            }
+            None => {
+                assert_eq!(
+                    state.chat_view.bot, None,
+                    "{names:?} {last:?}: a first visit opened a tab"
+                );
+                assert!(
+                    !effects.iter().any(|effect| matches!(
+                        effect,
+                        Effect::Fetch {
+                            surface: Surface::Chat,
+                            ..
+                        }
+                    )),
+                    "{names:?}: a first visit read a conversation"
+                );
+                let drawn = draw(&state, 80, 24).join("\n");
+                assert!(drawn.contains("No bot chosen"), "{names:?}: {drawn}");
+            }
+        }
     }
 }
 
@@ -3085,11 +3168,16 @@ fn tx_26_a_click_on_a_welcome_key_line_runs_its_key() {
 
 /// The frame row directly above the composer's top rule, the one the rule names the bot on.
 fn above_composer(frame: &[String]) -> usize {
-    let rule = frame
+    let input = frame
         .iter()
-        .rposition(|row| row.contains(" hello ─"))
-        .unwrap_or_else(|| panic!("no composer rule:\n{}", frame.join("\n")));
-    rule - 1
+        .rposition(|row| row.contains('❯'))
+        .unwrap_or_else(|| panic!("no composer row:\n{}", frame.join("\n")));
+    assert!(
+        input >= 2 && frame[input - 1].contains('─'),
+        "no composer rule:\n{}",
+        frame.join("\n")
+    );
+    input - 2
 }
 
 /// A chat failure draws on its own notice row directly above the composer's top rule: its mark,
@@ -3807,7 +3895,7 @@ fn a_panel_filter_names_itself_and_esc_takes_it_off() {
         Some(bots_tui::state::PanelFilter::Answered)
     );
     let drawn = draw(&state, 120, 40).join("\n");
-    assert!(drawn.contains("is:answered"), "{drawn}");
+    assert!(drawn.contains("Esc clear filter"), "{drawn}");
     assert!(drawn.contains("Nothing answered yet."), "{drawn}");
 
     // On the page the first Esc clears the filter and leaves the keys where they are.
@@ -4004,11 +4092,10 @@ fn hostile_text_never_reaches_the_frame_raw() {
         let text = page.join("\n");
         assert!(text.contains("evil?[2J"), "{cols}x{rows}: {text}");
         assert!(text.contains(CLEAN_QUESTION), "{cols}x{rows}: {text}");
-        // The folded ask row above the composer says the question too, at both widths.
+        // The pinned card names the question once, at both widths.
         assert!(
-            page.iter()
-                .any(|row| row.contains("asks: ") && row.contains(CLEAN_QUESTION)),
-            "{cols}x{rows}: no folded ask row names the question: {text}"
+            page.iter().any(|row| row.contains("evil?[2J asks")),
+            "{cols}x{rows}: no pinned card names the question: {text}"
         );
 
         // With the bot's timeline read, the question draws as the resting card in the timeline.
@@ -4097,6 +4184,8 @@ fn a_click_on_a_card_reply_arms_it_and_a_second_click_sends_it() {
             .iter()
             .position(|row| *row == bots_tui::state::ListRow::Deny);
         assert_eq!(state.overlay_view.cursor, deny, "{cols}x{rows}");
+        let armed_frame = draw(&state, cols, rows);
+        let (column, row) = cell_of(&armed_frame, 0, "Deny");
         let second = click(&mut state, column, row);
         assert!(
             sends_an_answer(&second),
@@ -4303,13 +4392,19 @@ fn revoke_a_grant_waits_on_its_confirm_line_then_reads_again() {
         )
     );
     for (cols, rows) in [(80, 24), (70, 16), (60, 14)] {
-        let frame = draw(&state, cols, rows).join("\n");
-        for text in ["Revoke grant g-7f3a", "before Enter or y.", "Enter confirm"] {
+        let drawn = draw(&state, cols, rows);
+        let frame = drawn.join("\n");
+        let page = page_text(&state, &drawn);
+        for text in ["Revoke grant g-7f3a", "before Enter or y."] {
             assert!(
-                frame.contains(text),
-                "{cols}x{rows}: the frame holds no {text:?}:\n{frame}"
+                page.contains(text),
+                "{cols}x{rows}: the page holds no {text:?}:\n{frame}"
             );
         }
+        assert!(
+            frame.contains("Enter confirm"),
+            "{cols}x{rows}: the frame holds no Enter confirm:\n{frame}"
+        );
     }
 
     let effects = press(&mut state, Key::Enter);
@@ -4377,11 +4472,11 @@ fn a_narrow_menu_cuts_the_revoke_entry_on_a_word() {
         let frame = draw(&state, cols, rows);
         let row = frame
             .iter()
-            .find(|row| row.contains("release-notes: send"))
+            .find(|row| row.contains("release-notes:"))
             .unwrap_or_else(|| panic!("{cols} columns: no revoke entry:\n{}", frame.join("\n")));
         let drawn = row.trim_end().trim_end_matches('│').trim_end();
         let shown = &drawn[drawn
-            .find("release-notes: send")
+            .find("release-notes:")
             .expect("the entry names its grant")..];
         assert_ne!(
             shown, whole,
@@ -4472,4 +4567,162 @@ fn revoke_steps_back_on_esc_and_a_refusal_keeps_the_grant() {
         state.last_error.as_ref().map(|line| line.text.as_str()),
         Some("bots: grant-unknown: g-7f3a")
     );
+}
+
+/// A shell state with three named bots, each opened as a tab in order, the last one shown.
+fn tabs_state(cols: u16, rows: u16) -> State {
+    let mut state = shell(cols, rows);
+    state.status.rows.rows = ["digest", "hello", "nightly-report"]
+        .iter()
+        .map(|id| StatusRow {
+            kind: "bot".to_string(),
+            bot_id: (*id).to_string(),
+            ..StatusRow::default()
+        })
+        .collect();
+    for id in ["digest", "hello", "nightly-report"] {
+        bots_tui::update::tabs::open_or_focus(&mut state, id);
+    }
+    state
+}
+
+/// The id of the bot the page shows.
+fn shown(state: &State) -> Option<String> {
+    state.chat_view.bot.as_ref().map(|bot| bot.0.clone())
+}
+
+/// Ctrl+Right steps through the whole tab order and wraps, Ctrl+Left steps back, and Ctrl+W
+/// outside text entry closes the active tab.
+#[test]
+fn tabs_ctrl_right_wraps_and_ctrl_w_closes_outside_typing() {
+    let mut state = tabs_state(120, 32);
+    assert_eq!(shown(&state).as_deref(), Some("nightly-report"));
+    for expected in ["digest", "hello", "nightly-report"] {
+        press(&mut state, Key::CtrlRight);
+        assert_eq!(shown(&state).as_deref(), Some(expected));
+    }
+    press(&mut state, Key::CtrlLeft);
+    assert_eq!(shown(&state).as_deref(), Some("hello"));
+    press(&mut state, Key::Ctrl('w'));
+    assert_eq!(shown(&state).as_deref(), Some("nightly-report"));
+    let open: Vec<String> = bots_tui::state::tab_order(&state)
+        .into_iter()
+        .map(|bot| bot.0)
+        .collect();
+    assert_eq!(open, vec!["digest", "nightly-report"]);
+    // The panel holding the keys closes the active tab as well.
+    press(&mut state, Key::Tab);
+    assert_eq!(state.zone, bots_tui::state::Zone::Panel);
+    press(&mut state, Key::Ctrl('w'));
+    assert_eq!(shown(&state).as_deref(), Some("digest"));
+}
+
+/// While the message box is typing Ctrl+W deletes the word before the caret and keeps every tab,
+/// and a plain arrow keeps moving the caret.
+#[test]
+fn tabs_ctrl_w_deletes_a_word_while_typing() {
+    let mut state = tabs_state(120, 32);
+    press(&mut state, Key::Enter);
+    assert_eq!(state.chat_view.mode, ChatMode::Typing);
+    for c in "ship the release".chars() {
+        press(&mut state, Key::Char(c));
+    }
+    press(&mut state, Key::Ctrl('w'));
+    assert_eq!(state.chat_view.draft, "ship the ");
+    assert_eq!(bots_tui::state::tab_order(&state).len(), 3);
+    press(&mut state, Key::Left);
+    assert_eq!(state.chat_view.caret, "ship the".chars().count());
+    assert_eq!(shown(&state).as_deref(), Some("nightly-report"));
+}
+
+/// Ctrl+Right and Ctrl+Left move through the whole tab order and wrap while the message box is
+/// typing, and Alt+B keeps stepping the caret by a word.
+#[test]
+fn tabs_ctrl_arrows_switch_while_typing() {
+    let mut state = tabs_state(120, 32);
+    press(&mut state, Key::Enter);
+    for id in ["digest", "hello", "nightly-report"] {
+        bots_tui::update::tabs::open_or_focus(&mut state, id);
+        if state.chat_view.mode != ChatMode::Typing {
+            press(&mut state, Key::Enter);
+        }
+        assert_eq!(shown(&state).as_deref(), Some(id));
+        assert_eq!(state.chat_view.mode, ChatMode::Typing);
+    }
+    for expected in ["digest", "hello", "nightly-report"] {
+        assert_eq!(state.chat_view.mode, ChatMode::Typing);
+        press(&mut state, Key::CtrlRight);
+        assert_eq!(shown(&state).as_deref(), Some(expected));
+    }
+    for expected in ["hello", "digest", "nightly-report"] {
+        assert_eq!(state.chat_view.mode, ChatMode::Typing);
+        press(&mut state, Key::CtrlLeft);
+        assert_eq!(shown(&state).as_deref(), Some(expected));
+    }
+    for c in "one two".chars() {
+        press(&mut state, Key::Char(c));
+    }
+    press(&mut state, Key::Alt('b'));
+    assert_eq!(state.chat_view.caret, 4);
+    assert_eq!(shown(&state).as_deref(), Some("nightly-report"));
+}
+
+/// The footer names the tab keys only where they run: both with two tabs at rest, both with two
+/// tabs while typing, no switch key with one tab, and no close key while the message box is
+/// typing. The help panel lists the tab keys and Alt+B/F word motion, never a Ctrl word move.
+#[test]
+fn tabs_footer_names_only_the_keys_that_run() {
+    let mut state = tabs_state(120, 32);
+    let footer = draw(&state, 120, 32)[31].clone();
+    assert!(footer.contains("Ctrl+\u{2190}\u{2192} tabs"), "{footer}");
+    assert!(footer.contains("Ctrl+W close"), "{footer}");
+    press(&mut state, Key::Enter);
+    let typing = draw(&state, 120, 32)[31].clone();
+    assert!(!typing.contains("Ctrl+W close"), "{typing}");
+    assert!(typing.contains("Ctrl+\u{2190}\u{2192} tabs"), "{typing}");
+    press(&mut state, Key::Char('?'));
+    let shown_help = draw(&state, 120, 32).join("\n");
+    assert!(
+        shown_help.contains("Ctrl+\u{2190}\u{2192} tabs"),
+        "{shown_help}"
+    );
+    let help = bots_tui::state::help_lines(&state).join("\n");
+    assert!(help.contains("Alt+B/F word"), "{help}");
+    assert!(help.contains("Ctrl+\u{2190}\u{2192} tabs"), "{help}");
+    assert!(!help.contains("Ctrl+\u{2190}\u{2192} word"), "{help}");
+    press(&mut state, Key::Esc);
+    press(&mut state, Key::Esc);
+    let mut one = shell(120, 32);
+    one.status.rows.rows = vec![StatusRow {
+        kind: "bot".to_string(),
+        bot_id: "digest".to_string(),
+        ..StatusRow::default()
+    }];
+    bots_tui::update::tabs::open_or_focus(&mut one, "digest");
+    let single = draw(&one, 120, 32)[31].clone();
+    assert!(!single.contains("tabs"), "{single}");
+    assert!(single.contains("Ctrl+W close"), "{single}");
+    press(&mut one, Key::CtrlRight);
+    assert_eq!(
+        shown(&one).as_deref(),
+        Some("digest"),
+        "one tab steps nowhere"
+    );
+}
+
+/// The terminal's Ctrl+arrow reports map to the tab keys, and a plain arrow keeps its own key.
+#[test]
+fn tabs_ctrl_arrows_map_from_the_terminal() {
+    use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+    let map = |code, modifiers| bots_tui::event::map_key(KeyEvent::new(code, modifiers));
+    assert_eq!(
+        map(KeyCode::Left, KeyModifiers::CONTROL),
+        Some(Key::CtrlLeft)
+    );
+    assert_eq!(
+        map(KeyCode::Right, KeyModifiers::CONTROL),
+        Some(Key::CtrlRight)
+    );
+    assert_eq!(map(KeyCode::Left, KeyModifiers::NONE), Some(Key::Left));
+    assert_eq!(map(KeyCode::Right, KeyModifiers::NONE), Some(Key::Right));
 }

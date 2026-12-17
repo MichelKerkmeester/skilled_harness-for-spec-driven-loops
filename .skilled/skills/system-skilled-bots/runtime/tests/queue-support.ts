@@ -10,6 +10,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { approveDefinition, readApproval } from '../lib/approval.js';
 import { needsYouExpiry, writeNeedsYouItem } from '../lib/needs-you.js';
 import { drainQueue } from '../lib/request-drain.js';
 import { queuePaths } from '../lib/request-queue.js';
@@ -55,7 +56,7 @@ export function records(world: BotWorld): RunRecord[] {
 export function writeItem(
   world: BotWorld,
   botId: string,
-  options: { createdAt?: Date; expiryDays?: number; answer?: string; prompt?: string } = {},
+  options: { createdAt?: Date; expiryDays?: number; answer?: string; prompt?: string; question?: string } = {},
 ): NeedsYouItem {
   const created = options.createdAt ?? new Date();
   const id = newRunId(created);
@@ -64,7 +65,9 @@ export function writeItem(
     runId: id,
     botId,
     identity: IDENTITY,
-    question: 'Merge or open a PR?',
+    // A gated question by default so this legacy unbound item can still resume; a test that
+    // needs an ungated one names it explicitly.
+    question: options.question ?? 'Pay the invoice?',
     options: ['merge', 'open a PR'],
     createdAt: created.toISOString(),
     expiresAt: needsYouExpiry(created, options.expiryDays ?? 7),
@@ -76,6 +79,9 @@ export function writeItem(
   };
   const written = writeNeedsYouItem(world.stateRoot, item);
   if (!written.ok) throw new Error(written.reason);
+  if (readApproval(world.stateRoot, IDENTITY, botId) === null) {
+    approveDefinition({ stateRoot: world.stateRoot, identity: IDENTITY, checkoutRoot: '/nonexistent-bots-checkout', botId, definitionDigest: 'sha256:abc', by: 'enable' });
+  }
   return item;
 }
 

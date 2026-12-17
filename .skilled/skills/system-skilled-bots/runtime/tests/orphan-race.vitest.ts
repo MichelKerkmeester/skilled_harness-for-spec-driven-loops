@@ -7,7 +7,6 @@
 // rather than end its whole pass on a request another pass already handled.
 //
 
-import { spawnSync } from 'node:child_process';
 import { renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -16,7 +15,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { enqueueFromCheckout } from '../lib/request-queue.js';
 import { newRunId } from '../lib/runner.js';
 import { drain, entries, plantDispatchEvidence, queueOf } from './queue-support.js';
-import { botWorld } from './runner-support.js';
+import { botWorld, deadPid } from './runner-support.js';
 import { cleanupTemp } from './support.js';
 
 import type { DrainInput } from '../lib/request-drain.js';
@@ -32,13 +31,6 @@ afterEach(() => {
   vi.mocked(renameSync).mockReset();
   cleanupTemp();
 });
-
-/** The pid of a child that has already exited, so no live process holds it. */
-function deadPid(): number {
-  const child = spawnSync(process.execPath, ['-e', '']);
-  if (child.pid === undefined) throw new Error('the exited child reported no pid');
-  return child.pid;
-}
 
 /** A runner that reports every run as completed without spawning anything. */
 const completed: DrainInput['runBot'] = async () => ({ kind: 'completed', runId: newRunId(), recordPath: null, answer: null });

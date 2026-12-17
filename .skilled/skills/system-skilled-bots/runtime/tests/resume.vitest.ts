@@ -5,8 +5,8 @@
 // Resume requests: keyed by the needs-you item, so a second send is a
 // duplicate, and drained like any request.
 
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { dirname } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -107,6 +107,21 @@ describe('resume requests', () => {
     expect(resumed).toHaveLength(1);
     expect(resumed[0]?.posture.sandbox).toBe('danger-full-access');
     expect(resumed[0]?.exit.refusal?.cause).not.toBe('resume-posture-changed');
+  }, 120_000);
+
+  it('refuses an answered legacy unbound merge item approval-unreadable with no child', async () => {
+    const world = botWorld();
+    approveBots(world);
+    const item = writeItem(world, 'manual-ok', { question: 'Merge or open a PR?', answer: 'merge' });
+    const outcome = await runBot(world.input('manual-ok', {
+      request: { kind: 'resume', requestId: 'rq-legacy-unbound', itemId: item.id },
+    }));
+
+    expect(outcome).toMatchObject({ kind: 'refused', cause: 'approval-unreadable', itemId: item.id });
+    expect(stubRunCount(world)).toBe(0);
+    const stored = readNeedsYouItem(world.stateRoot, IDENTITY, item.id);
+    if (!stored.ok) throw new Error(stored.reason);
+    expect(stored.value.nonceSpentAt ?? null).toBeNull();
   }, 120_000);
 
   it('retries a failing resume run to the bound and then quarantines it', async () => {
@@ -249,5 +264,33 @@ describe('resume requests', () => {
       const parkedTimes = endTimes(parkedPrompt);
       if (variant === 'an old line') expect(times[0], variant).toBeGreaterThan(parkedTimes[0] as number);
     }
+  }, 120_000);
+});
+
+describe('a withdrawn resume is refused', () => {
+  it('refuses the resume of an item whose approval changed', async () => {
+    const world = botWorld();
+    const parked = await runBot(world.input('needs-decision'));
+    if (parked.kind !== 'awaiting-decision') throw new Error(`expected a parked run, got ${parked.kind}`);
+    const item = readNeedsYouItem(world.stateRoot, IDENTITY, parked.itemId);
+    if (!item.ok) throw new Error(item.reason);
+    writeNeedsYouItem(world.stateRoot, answeredAs(item.value, 'merge'));
+    const path = join(world.checkoutRoot, 'bots', 'needs-decision', 'BOT.md');
+    writeFileSync(path, `${readFileSync(path, 'utf8')}Also leave a note.\n`);
+    approveBots(world);
+    const sent = enqueueResume(world, 'needs-decision', parked.itemId);
+    if (!sent.ok) throw new Error(sent.reason);
+    const before = stubRunCount(world);
+
+    const report = await drain(world);
+    if (!report.ok) throw new Error(report.reason);
+    expect(report.value.lines).toMatchObject([{ requestId: sent.value.requestId, outcome: 'quarantined', reason: 'item-withdrawn' }]);
+    expect(stubRunCount(world)).toBe(before);
+    expect(readQuarantineReasons(queueOf(world))).toMatchObject([{ requestId: sent.value.requestId, reason: 'item-withdrawn' }]);
+    const resumed = records(world).find((record) => record.request.resumedItemId === parked.itemId && record.exit.refusal !== null);
+    expect(resumed).toMatchObject({
+      identity: { runId: expect.any(String) },
+      exit: { refusal: { cause: 'item-withdrawn', itemId: parked.itemId, detail: 'approval-changed' }, class: null },
+    });
   }, 120_000);
 });

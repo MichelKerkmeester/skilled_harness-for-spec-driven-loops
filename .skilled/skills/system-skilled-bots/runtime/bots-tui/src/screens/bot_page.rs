@@ -12,7 +12,6 @@
 use ratatui::layout::Rect;
 use ratatui::text::{Line, Span};
 
-use crate::components::clip_spans;
 use crate::components::composer::{chat_composer_block, draft_start};
 use crate::components::empty_state::{note_line, CHAT_ERROR_NOTE};
 use crate::components::pane_frame::{list_rect, row_at, Body, Composer};
@@ -25,7 +24,7 @@ use crate::components::welcome::{form_for_no_bot, welcome_rows, Form, Target};
 use crate::components::working_line;
 use crate::ids::BotId;
 use crate::layout::chat::{
-    chat_ask_item, chat_composer_framed, chat_draft_drawn_rows, chat_draft_rows, chat_draft_width,
+    chat_composer_framed, chat_draft_drawn_rows, chat_draft_rows, chat_draft_width,
     chat_failed_turn, chat_file_list_rows, chat_held_step, chat_notice, chat_notice_row,
     chat_search_line, chat_top_rows, chat_transcript_rows, chat_window, chat_window_rows,
     file_list_window, page_holds_card, page_receipt, rename_line, viewer_lines, viewer_max,
@@ -149,51 +148,20 @@ pub fn timeline_line(
             page_receipt(state).map(|receipt| receipt_line(state, look, receipt, width))
         }
         ChatLine::Expired(at) => match items.get(*at)? {
-            PageItem::Expired(group) => Some(expired_line(
-                look,
-                group.len(),
-                state.timelines.expired_open.contains(bot),
-                width,
-            )),
+            PageItem::Expired(group) => {
+                let (expired, withdrawn) = crate::state::folded_counts(group);
+                Some(expired_line(
+                    look,
+                    expired,
+                    withdrawn,
+                    state.timelines.expired_open.contains(bot),
+                    width,
+                ))
+            }
             _ => None,
         },
         _ => None,
     }
-}
-
-/// The first open ask of the chat's bot, folded onto the row above the composer's rule: the
-/// needs-you mark, the question the bot waits on and the key that reaches it.
-///
-/// The question takes the row's own ink and the key the muted one, so the one thing the row asks
-/// the reader to do stands apart from the item it names.
-fn chat_ask(state: &State, look: &Look, bot: &BotId, width: usize) -> Option<Line<'static>> {
-    let item = chat_ask_item(state)?;
-    let mark = look.glyph(|glyphs| glyphs.needs_you);
-    let separator = look.glyph(|glyphs| glyphs.separator);
-    let arrow = look.glyph(|glyphs| glyphs.arrow_to);
-    clip_spans(
-        vec![
-            Span::styled(format!("{mark} "), look.role(|roles| roles.mark_needs_you)),
-            Span::styled(
-                format!(
-                    "{} asks: {}",
-                    printable(&crate::state::bot_name(state, &bot.0)),
-                    printable(&item.question)
-                ),
-                look.role(|roles| roles.row),
-            ),
-            Span::styled(
-                format!(
-                    " {separator} {} {arrow} answer",
-                    crate::keys::next_waiting_key()
-                ),
-                look.role(|roles| roles.hint),
-            ),
-        ],
-        width,
-        look.glyph(|glyphs| glyphs.ellipsis),
-    )
-    .into()
 }
 
 /// The empty rows above the transcript's lines, out of the rows its window draws in and the lines
@@ -673,6 +641,39 @@ pub fn viewer_body(state: &State, look: &Look) -> Vec<Line<'static>> {
         .collect()
 }
 
+/// The cells the tab strip lays out in on a page drawn into `area`: the pane's text columns on a
+/// titled frame, and one fewer where the strip stands on the pane's top rule, which keeps a blank
+/// after it before the rule goes on.
+fn strip_width(look: &Look, area: Rect) -> usize {
+    let width = geometry(area).width;
+    match look.titles_rows() {
+        true => width,
+        false => width.saturating_sub(1),
+    }
+}
+
+/// The tab strip's line for a page drawn into `area`, empty while no bot is open.
+pub fn strip_line(state: &State, look: &Look, area: Rect) -> Line<'static> {
+    crate::components::tab_strip::line(state, look, strip_width(look, area))
+}
+
+/// What a click on one cell reaches on the tab strip of a page drawn into `area`, absent off the
+/// strip's row and between its tabs.
+pub fn strip_at(
+    state: &State,
+    look: &Look,
+    area: Rect,
+    column: u16,
+    row: u16,
+) -> Option<crate::components::tab_strip::TabHit> {
+    let g = geometry(area);
+    if row != g.frame.y || g.frame.height < crate::layout::pane::RULED_FROM_ROWS {
+        return None;
+    }
+    let offset = column.checked_sub(g.list.x)?;
+    crate::components::tab_strip::hit(state, look, strip_width(look, area), usize::from(offset))
+}
+
 pub fn chat_pane(state: &State, look: &Look, area: Rect) -> (Body, Option<Composer>) {
     // The chat holds one column at every width, so beside the bots sidebar it starts at the pane's
     // own first column, where the blank column and the divider in front of the pane are the margin
@@ -684,22 +685,10 @@ pub fn chat_pane(state: &State, look: &Look, area: Rect) -> (Body, Option<Compos
     let framed = chat_composer_framed(state);
     // The transcript's own rows, which the caption, the composer and the ask have already left.
     let rows = chat_transcript_rows(state);
-    // The title names the bot, the state it is in and since when, on the pane's first row, where a
-    // ruled pane's top edge would stand, so it costs the timeline no row.
-    let title = match bot {
-        // The title's key ends on the pane's last text column, the column the schedule line's
-        // keys and the composer's rule end on too. Set into a rule, the title keeps a blank before
-        // the rule goes on, so it is laid out one column narrower and drops its key whole rather
-        // than lose the key's last letters.
-        Some(bot) => {
-            let width = match look.titles_rows() {
-                true => g.width,
-                false => g.width.saturating_sub(1),
-            };
-            crate::components::sidebar::page_title_line(state, look, &bot.0, width)
-        }
-        None => Line::default(),
-    };
+    // The tab strip stands on the pane's first row, where a ruled pane's top edge would stand, so
+    // it costs the timeline no row. It names the open bots and nothing more: the shown bot's state
+    // and question stand in its conversation and in the bots panel.
+    let title = strip_line(state, look, area);
     // The schedule line and the line naming a source that did not read stand above the timeline.
     let top = top_lines(state, look, g.width);
     let head = top.len();
@@ -716,7 +705,7 @@ pub fn chat_pane(state: &State, look: &Look, area: Rect) -> (Body, Option<Compos
                             .map(|(line, _)| line),
                     );
                 }
-                composer = Some(chat_composer_block(state, look, bot, g.width, framed));
+                composer = Some(chat_composer_block(state, look, g.width, framed));
             }
             _ => {
                 lines.extend(transcript_lines(
@@ -726,16 +715,13 @@ pub fn chat_pane(state: &State, look: &Look, area: Rect) -> (Body, Option<Compos
                     g.width,
                     chat_window_rows(state),
                 ));
-                composer = Some(chat_composer_block(state, look, bot, g.width, framed));
+                composer = Some(chat_composer_block(state, look, g.width, framed));
             }
         }
         // Every state that keeps a composer ends on the same rows, so the rule above it and the ask
         // in front of that rule never move when the conversation under them changes.
         if composer.is_some() {
             lines.resize(head + rows, Line::from(""));
-            if let Some(ask) = chat_ask(state, look, bot, g.width) {
-                lines.push(ask);
-            }
             if let Some(notice) = notice_line(state, look, g.width) {
                 lines.push(notice.0);
             }
@@ -905,15 +891,16 @@ mod tests {
         (state, area)
     }
 
-    /// The title names the bot and its state word, with the next-waiting key at its right end while
-    /// a question waits, and counts no messages; the first line under it is the first turn.
+    /// The title is the tab strip for the open bot and names no state or waiting key, and the
+    /// first line under it is the first turn.
     #[test]
     fn the_title_names_the_bot_and_its_state() {
         let (state, area) = state_at(140, 40);
         let body = pane(&state, &look(), area);
         let title = words(&body.title);
-        assert!(title.starts_with("hello  Needs you"), "{title:?}");
-        assert!(title.ends_with("Alt+N next waiting"), "{title:?}");
+        assert_eq!(title, " ? hello \u{d7} ", "{title:?}");
+        assert!(!title.contains("Needs you"), "{title:?}");
+        assert!(!title.contains("Alt+N"), "{title:?}");
         assert!(!title.contains("messages"), "{title:?}");
         let first = rows(&body).into_iter().find(|row| !row.is_empty());
         assert_eq!(
@@ -981,9 +968,17 @@ mod tests {
         let caption = body_rect(&state).y;
         assert_eq!(row(caption - 1), "─".repeat(80), "the rule under the strip");
         assert!(
-            row(caption).trim().starts_with("hello  Needs you"),
-            "the title row: {}",
+            row(caption).contains("? hello \u{d7}"),
+            "the tab strip on the page title row: {}",
             row(caption)
+        );
+        let pane_text: String = row(caption)
+            .chars()
+            .skip(usize::from(body_rect(&state).x))
+            .collect();
+        assert!(
+            !pane_text.contains("Needs you"),
+            "the page title repeats no state: {pane_text:?}"
         );
         // The pane's box stood on columns 1 and 78, the input's own frame stands inside them.
         for y in 1..23 {
@@ -998,9 +993,10 @@ mod tests {
         }
     }
 
-    /// The input's line is the page's last text row: the composer's one rule stands above it and
-    /// the screen's rule over the hint bar closes it, so no status line and no second rule stand
-    /// between them, and a click on the input's text row still lands the caret in the draft.
+    /// The input's line is the page's last text row: the composer's one plain rule stands above it,
+    /// names no bot, and the screen's rule over the hint bar closes it, so no status line and no
+    /// second rule stand between them, and a click on the input's text row still lands the caret
+    /// in the draft.
     #[test]
     fn the_input_line_stands_on_the_screen_rule() {
         let (mut state, area) = state_at(80, 24);
@@ -1016,12 +1012,13 @@ mod tests {
         let buffer = terminal.backend().buffer();
         let row = |y: u16| -> String { (0..80).map(|x| buffer[(x, y)].symbol()).collect() };
         let line = (1..24u16)
-            .find(|y| row(*y).trim() == "\u{276f} hello there")
+            .find(|y| row(*y).contains("\u{276f} hello there"))
             .expect("the input's line draws");
+        let pane_column = usize::from(area.x);
+        let rule_row = &row(line - 1).chars().skip(pane_column).collect::<String>();
         assert!(
-            row(line - 1).trim().starts_with("\u{2500}\u{2500} hello "),
-            "the composer's rule: {}",
-            row(line - 1)
+            rule_row.trim_start().starts_with('\u{2500}') && !rule_row.contains("hello"),
+            "the composer's rule names no bot: {rule_row:?}"
         );
         assert_eq!(line, 21, "the input is the pane's last text row");
         assert_eq!(
@@ -1045,7 +1042,7 @@ mod tests {
     /// its words wait in the input the row's key reads `Enter sends it again`.
     #[test]
     fn a_failed_send_reads_in_the_error_role_and_offers_to_send_it_again() {
-        let (mut state, area) = state_at(80, 24);
+        let (mut state, area) = state_at(140, 40);
         state.chat_view.mode = ChatMode::Typing;
         state.chat_view.draft = "@digest summarize the open review threads".to_string();
         state.last_error = Some(crate::state::StatusLine {
@@ -1077,7 +1074,7 @@ mod tests {
     /// the input does not say it a second time.
     #[test]
     fn a_failed_send_stands_as_a_turn_with_its_reason_and_the_hint() {
-        let (mut state, area) = state_at(80, 24);
+        let (mut state, area) = state_at(140, 40);
         let text = "@digest summarize the open review threads";
         let reason = "Not sent: the bots listener is not running";
         state.chat_view.mode = ChatMode::Typing;
@@ -1158,7 +1155,8 @@ mod tests {
     }
 
     /// A wide and tall body keeps its newest rows on the input too, with the air above the first
-    /// turn, so the conversation sits where the reader types at every size.
+    /// turn, so the conversation sits where the reader types at every size, and the open question
+    /// stands once as a pinned card at the bottom of the conversation.
     #[test]
     fn a_wide_and_tall_body_keeps_the_newest_rows_above_the_input() {
         let (state, area) = state_at(140, 40);
@@ -1166,20 +1164,19 @@ mod tests {
         let drawn = rows(&body);
         // The titled frame's rule under the header takes one row of the body.
         assert_eq!(body.lines.len(), 33, "the rows the composer leaves");
-        for (at, row) in drawn.iter().enumerate().take(26) {
+        for (at, row) in drawn.iter().enumerate().take(23) {
             assert_eq!(row, "", "the empty row at {at}");
         }
-        assert_eq!(drawn[26], "❯ what changed on main since yesterday?");
-        assert_eq!(drawn[27], "  ada → hello · now");
+        assert_eq!(drawn[23], "❯ what changed on main since yesterday?");
+        assert_eq!(drawn[24], "  ada → hello · now");
         assert_eq!(
-            drawn[29],
+            drawn[26],
             "● Three merges: the lint fix, the changelog and the CI cache bump."
         );
-        assert_eq!(drawn[30], "  hello · now");
-        assert_eq!(
-            drawn[32],
-            "? hello asks: Ship the release? · Alt+N → answer"
-        );
+        assert_eq!(drawn[27], "  hello · now");
+        assert_eq!(drawn[29], "? hello asks · Decision");
+        assert_eq!(drawn[30], "  Ship the release?");
+        assert_eq!(drawn[31], "  approve once · deny");
     }
 
     /// A narrow body keeps its newest rows at the bottom, right above the composer, so the reply a
@@ -1191,54 +1188,65 @@ mod tests {
         state.inbox.rows.clear();
         let body = pane(&state, &look(), area);
         let drawn = rows(&body);
-        // The expanded page under the shown bot's strip leaves the composer fourteen rows.
-        assert_eq!(body.lines.len(), 14, "the rows the composer leaves");
-        let first = drawn.len() - 6;
+        // The page beside the 25-column panel leaves seventeen rows under its title strip.
+        assert_eq!(body.lines.len(), 17, "the rows the composer leaves");
+        let first = drawn
+            .iter()
+            .position(|row| !row.is_empty())
+            .expect("the newest turn draws");
+        assert_eq!(first, 10, "{drawn:#?}");
         for (at, row) in drawn.iter().enumerate().take(first) {
             assert_eq!(row, "", "the empty row at {at}");
         }
         assert_eq!(drawn[first], "❯ what changed on main since yesterday?");
-        assert_eq!(drawn[first + 4], "  hello · now");
-        assert_eq!(drawn[first + 5], "", "the blank row above the composer");
+        assert_eq!(drawn[first + 1], "  ada → hello · now");
+        assert_eq!(drawn[first + 2], "");
+        assert!(drawn[first + 3].contains("Three merges"), "{drawn:#?}");
+        assert!(
+            drawn[first + 4].contains("CI cache bump."),
+            "the reply wraps at the narrower page: {drawn:#?}"
+        );
+        assert_eq!(drawn[first + 5], "  hello · now");
+        assert_eq!(drawn[first + 6], "", "the blank row above the composer");
     }
 
-    /// The folded ask draws on the row above the composer's rule at every width, the opened page of
-    /// an 80x24 terminal included, and only in a body that can spare the row.
+    /// The open question draws once as a pinned card above the composer, and no separate ask row
+    /// repeats it or names `Alt+N`.
     #[test]
     fn the_folded_ask_draws_only_above_the_composer_in_a_body_that_spares_the_row() {
-        let ask = |cols: u16, rows: u16| {
-            let (state, area) = state_at(cols, rows);
+        for (cols, height) in [(80u16, 24u16), (140, 40), (140, 16)] {
+            let (state, area) = state_at(cols, height);
             let body = pane(&state, &look(), area);
-            body.lines
-                .last()
-                .map(words)
-                .filter(|last| last.contains("asks:"))
-        };
-        assert_eq!(
-            ask(80, 24),
-            Some("? hello asks: Ship the release? · Alt+N → answer".to_string()),
-            "the opened page of an 80x24 terminal names the ask"
-        );
-        assert_eq!(ask(140, 16), None, "a short body has no row to spend on it");
-        assert_eq!(
-            ask(140, 40),
-            Some("? hello asks: Ship the release? · Alt+N → answer".to_string())
-        );
-
-        // The mark takes the needs-you ink, the items named in the row's own ink and the key in the
-        // muted one, so the one action the row offers stands apart from the ask it names.
-        let (state, area) = state_at(140, 40);
-        let body = pane(&state, &look(), area);
-        let line = body.lines.last().expect("the ask draws");
-        assert_eq!(
-            line.spans[0].style,
-            look().role(|roles| roles.mark_needs_you)
-        );
-        assert_eq!(line.spans[1].style, look().role(|roles| roles.row));
-        assert_eq!(line.spans[2].style, look().role(|roles| roles.hint));
+            let drawn = rows(&body);
+            let at = format!("{cols}x{height}");
+            let heads = drawn
+                .iter()
+                .filter(|row| row.contains("? hello asks · Decision"))
+                .count();
+            assert_eq!(heads, 1, "{at}: {drawn:#?}");
+            let questions = drawn
+                .iter()
+                .filter(|row| row.contains("Ship the release?"))
+                .count();
+            assert_eq!(questions, 1, "{at}: {drawn:#?}");
+            assert!(
+                drawn.iter().all(|row| !row.contains("asks:"))
+                    && drawn.iter().all(|row| !row.contains("Alt+N")),
+                "{at}: {drawn:#?}"
+            );
+            let card = drawn
+                .iter()
+                .position(|row| row.contains("Ship the release?"))
+                .expect("the pinned card question draws");
+            let last = drawn
+                .iter()
+                .rposition(|row| !row.is_empty())
+                .expect("the page draws its card");
+            assert!(card <= last, "{at}: {drawn:#?}");
+        }
     }
 
-    /// An ask answered from this screen leaves the folded row at once, before the next inbox read
+    /// An ask answered from this screen leaves the pinned card at once, before the next inbox read
     /// drops it, as it leaves the counts and the bots panel.
     #[test]
     fn an_answered_ask_leaves_the_folded_row() {
@@ -1256,20 +1264,24 @@ mod tests {
             inbox_generation: 0,
         });
         let body = pane(&state, &look(), area);
-        let last = body.lines.last().map(words).unwrap_or_default();
-        assert!(!last.contains("asks:"), "{last:?}");
+        let drawn = rows(&body);
+        assert!(
+            drawn.iter().all(|row| !row.contains("Ship the release?")),
+            "{drawn:#?}"
+        );
     }
 
-    /// A conversation with no turn yet centres the welcome block in the transcript's rows and keeps
-    /// the composer at the bottom, so the rows the first reply lands on are already the rows it
-    /// will stand in.
+    /// A conversation with no turn yet and no open question centres the welcome block in the
+    /// transcript's rows and keeps the composer at the bottom, so the rows the first reply lands
+    /// on are already the rows it will stand in.
     #[test]
     fn an_empty_conversation_keeps_the_composer_at_the_bottom() {
         let (mut state, area) = state_at(140, 40);
         state.chat.rows.messages.clear();
+        state.inbox.rows.clear();
         let body = pane(&state, &look(), area);
         let drawn = rows(&body);
-        assert!(words(&body.title).starts_with("hello  Needs you"));
+        assert_eq!(words(&body.title), " ○ hello \u{d7} ");
         assert_eq!(drawn[0], "");
         assert_eq!(drawn[2], "", "the block is centred, not at the top");
         let heading = drawn
@@ -1283,11 +1295,8 @@ mod tests {
             ),
             "{drawn:#?}"
         );
-        assert_eq!(drawn[31], "", "the blank row under the empty page");
-        assert_eq!(
-            drawn[32],
-            "? hello asks: Ship the release? · Alt+N → answer"
-        );
+        assert!(drawn.iter().all(|row| !row.contains("Alt+N")));
+        assert!(drawn.iter().all(|row| !row.contains("asks:")));
         assert_eq!(body.lines.len(), 33, "the rows the composer leaves");
         let composer = body_composer(&state, &look(), area);
         assert!(composer.top.is_some(), "the composer keeps its rules");
@@ -1300,10 +1309,16 @@ mod tests {
         let (state, area) = state_at(92, 11);
         let body = pane(&state, &look(), area);
         let drawn = rows(&body);
-        assert_eq!(drawn[0], "❯ what changed on main since yesterday?");
-        assert_eq!(drawn[4], "  hello · now");
-        assert_eq!(drawn[5], "", "the blank row above the composer");
         assert_eq!(body.lines.len(), 6);
+        assert!(
+            drawn[0].starts_with("  ↑ 7 lines above · PgUp"),
+            "{drawn:#?}"
+        );
+        assert_eq!(drawn[1], "");
+        assert_eq!(drawn[2], "? hello asks · Decision");
+        assert_eq!(drawn[3], "  Ship the release?");
+        assert_eq!(drawn[4], "  approve once · deny");
+        assert_eq!(drawn[5], "", "the blank row above the composer");
         let composer = body_composer(&state, &look(), area);
         assert!(
             composer.top.is_none(),

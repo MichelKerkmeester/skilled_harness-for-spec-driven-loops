@@ -1,7 +1,7 @@
 ---
 title: "BOT-102 -- A run that ends while you look elsewhere is marked new until you look at its bot"
-description: "This scenario proves that a run which ends while the screen shows another bot marks its bot `new` in the Bots pane and counts on the Activity tab as `1 Activity (1)`, and that showing that bot clears both."
-version: 1.0.2.0
+description: "This scenario proves that a run which ends while the screen shows another bot marks its bot `new` in the bots panel, and that showing that bot clears the mark."
+version: 1.0.3.0
 ---
 
 # BOT-102 -- A run that ends while you look elsewhere is marked new until you look at its bot
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-102`. It names the world, the k
 
 ## 1. OVERVIEW
 
-The operator builds the release binary and a throwaway world with two bots, opens the screen at 140 columns by 40 rows on the chat of `pb-chat`, and from a second shell runs `pb-note` by hand. Within one poll the `pb-note` line in the Bots pane ends with `new` and the tab strip reads `1 Activity (1)`. Switching the chat to `pb-note` with `Alt+J` clears the mark and the count.
+The operator builds the release binary and a throwaway world with two bots, opens the screen at 140 columns by 40 rows on the chat of `pb-chat`, and from a second shell runs `pb-note` by hand. Within one poll the `pb-note` line in the bots panel ends with `new` while the open-bot tab row still draws only the `pb-chat` tab with no count. Switching the page to `pb-note` with `Alt+J` opens its tab and clears the mark.
 
 The scenario runs twice, once per executor variant: the stub variant with the shipped stand-in executor, and the external variant with real `cli-pi` bots on opencode-go `deepseek-v4.1-flash`.
 
@@ -24,11 +24,11 @@ A run that finished or failed while the operator was in a chat looked the same a
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Prove that a run ending while another bot is shown marks its bot and counts on the Activity tab, and that showing the bot clears both.
+- Objective: Prove that a run ending while another bot is shown marks its bot in the bots panel, and that showing the bot clears the mark.
 - Real user request: `Tell me which bots finished something since I last looked at them.`
 - Prompt: `Tell me which bots finished something since I last looked at them.`
-- Expected execution process: build the binary, make the world, open the screen on `pb-chat`, run `pb-note` from a second shell, read the Bots pane and the tab strip, press `Alt+J` until the caption on the chat pane's first row names `pb-note`, read them again, leave with `Ctrl+D` twice.
-- Expected signals: the second shell prints `exit=0`; within one poll the `pb-note` line ends with `new` and the tab strip reads `1 Activity (1)`; once the chat shows `pb-note` the line has no `new` and the tab strip reads `1 Activity` with no count.
+- Expected execution process: build the binary, make the world, open the screen on `pb-chat`, run `pb-note` from a second shell, read the bots panel and the open-bot tab row, press `Alt+J` until the open-bot tab row marks the `pb-note` tab and the page shows `pb-note`, read them again, leave with `Ctrl+D` twice.
+- Expected signals: the second shell prints `exit=0`; within one poll the `pb-note` line ends with `new` while the open-bot tab row still draws only the `pb-chat` tab with no count; once the page shows `pb-note` the line has no `new`, the open-bot tab row draws the `pb-note` tab in reverse video beside `pb-chat`, and no tab carries a count.
 - Desired user-visible outcome: the operator sees which bot has news and the news clears once read.
 - Pass/fail: PASS if the mark and the count both appear after the run and both clear once `pb-note` is shown. FAIL if either never appears, appears for `pb-chat`, or stays after `pb-note` is shown.
 
@@ -98,28 +98,28 @@ rm -rf "$W" && unset -f bot
 
 ### Turn 1 -- the screen opens on `pb-chat` with nothing new
 
-- Action: run the block and wait for the first reads to land. If the caption on the chat pane's first row does not name `pb-chat`, press `Alt+J` until it does.
-- Expected: the tab strip reads `1 Activity` with no count, and no line of the Bots pane ends with `new`.
+- Action: run the block and wait for the first reads to land. The open-bot tab row draws the single `pb-chat` tab in reverse video and the page shows `pb-chat`.
+- Expected: the open-bot tab row draws the single `pb-chat` tab with its state glyph, name and `×` close mark and no count, and no line of the bots panel ends with `new`.
 
 ### Turn 2 -- a run ends while `pb-chat` is shown
 
 - Action: in a second shell run `"$W/pbots" run pb-note; echo "exit=$?"` with `W` set to the world path, then wait up to fifteen seconds in the screen without pressing anything.
-- Expected: the second shell prints `exit=0`. The `pb-note` line in the Bots pane ends with `new` and the tab strip reads `1 Activity (1)`.
+- Expected: the second shell prints `exit=0`. The `pb-note` line in the bots panel ends with `new` while the open-bot tab row still draws only the `pb-chat` tab with no count.
 
 ### Turn 3 -- showing the bot clears the mark
 
-- Action: press `Alt+J` until the caption on the chat pane's first row names `pb-note`, then press `Ctrl+D` twice.
-- Expected: once `pb-note` is shown its line no longer ends with `new` and the tab strip reads `1 Activity` with no count.
+- Action: press `Alt+J` until the open-bot tab row marks the `pb-note` tab, then press `Ctrl+D` twice.
+- Expected: once `pb-note` is shown its line no longer ends with `new` and the open-bot tab row draws the `pb-note` tab in reverse video beside `pb-chat`, with no count.
 
 ### Expected
 
-- No `new` and no Activity count on the first frame.
-- `new` on the `pb-note` line and `1 Activity (1)` after the run ends.
+- No `new` mark on the first frame and no count on the open-bot tab row.
+- `new` on the `pb-note` line after the run ends, cleared once `pb-note` is shown; the open-bot tab row carries no count throughout.
 - Both gone once `pb-note` is shown.
 
 ### Evidence
 
-Copy the frame of each turn with the Bots pane and the tab strip. Copy the second shell output with its exit. Name the variant, and for the external variant the model the dispatch receipt names.
+Copy the frame of each turn with the bots panel and the open-bot tab row. Copy the second shell output with its exit. Name the variant, and for the external variant the model the dispatch receipt names.
 
 ### Pass / Fail
 
@@ -131,7 +131,7 @@ Copy the frame of each turn with the Bots pane and the tab strip. Copy the secon
 
 1. Nothing shows after the run: the run has not ended yet. Wait one more poll, up to ten seconds.
 2. The count shows on the first frame: a run ended between the first status read and the first draw. Rerun with a fresh world.
-3. `pb-note` never becomes the caption on the chat pane's first row: the Bots pane is not drawn. Resize to 140 by 40.
+3. `pb-note` never opens its tab or becomes the shown bot: the bots panel is not drawn. Resize to 140 by 40.
 
 ---
 
@@ -150,7 +150,7 @@ Copy the frame of each turn with the Bots pane and the tab strip. Copy the secon
 |---|---|
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/attention.rs` | `note_seen` counts every last run as seen on the first read and the shown bot's run as seen, and `unseen` compares run ids |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs` | The bot's first line ends with `new` while its run is unseen |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/tab_bar.rs` | The Activity tab counts the bots with an unseen run |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/tab_strip.rs` | The open-bot tab row: one tab per open bot with its state glyph, shown name and close mark, and no count |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/model.rs` | `StatusLastRun.run_id` reads the status payload's run id |
 
 ---

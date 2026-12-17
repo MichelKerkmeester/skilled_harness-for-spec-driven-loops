@@ -19,6 +19,8 @@
       "memory proposal sightings tasks",
       "memory proposal sightings acceptance criteria",
       "memory proposal sightings goal",
+      "memory proposal sightings decision",
+      "repeat skip event sink allowlist",
       "memory proposal sightings implementation summary"
     ],
     "key_topics": [
@@ -36,16 +38,27 @@
       "acceptance"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
+      ".skilled/bin/bots.cjs",
+      ".skilled/skills/system-skilled-bots/runtime/tests/needs-you.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/runner.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/cli-run.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/answer.vitest.ts",
+      ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+      ".skilled/skills/system-skilled-bots/runtime/lib/README.md",
       "runtime/lib/README.md",
-      ".skilled/bin/bots.cjs"
+      ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/observability-events.cjs",
+      ".skilled/skills/system-skilled-bots/runtime/tests/payload-contract.vitest.ts"
     ],
     "entities": [
       {
@@ -79,21 +92,81 @@
         "source": "derived"
       },
       {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
         "name": "implementation-summary.md",
         "kind": "doc",
         "path": "implementation-summary.md",
         "source": "derived"
       },
       {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "runtime/lib/README.md",
+        "name": "needs-you.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts",
+        "source": "derived"
+      },
+      {
+        "name": "runner.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
         "source": "derived"
       },
       {
         "name": "bots.cjs",
         "kind": "file",
         "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "needs-you.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/needs-you.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "runner.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/runner.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "cli-run.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/cli-run.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "answer.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/answer.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "USER-GUIDE.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "observability-events.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/observability-events.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "payload-contract.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/payload-contract.vitest.ts",
         "source": "derived"
       },
       {
@@ -131,72 +204,12 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview The",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Pattern Locked",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Data Flow Run",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "When a run's reply proposes a fact that an open memory proposal of the same bot already holds, `memoryProposalBlock` returns `fact-proposed` (`runtime/lib/runner.ts:585-588`) and the runner only records a skip event on that run (`runtime/lib/runner.ts:2531-2536`)",
     "created_at": "2026-12-13T08:27:20Z",
-    "last_save_at": "2026-12-13T08:47:59.074Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-16T15:00:36.763Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
@@ -204,15 +217,17 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:858bb90edf54affd9414caf4137fde61c73c5c60414d7cc7679c0d1c6953ac99",
+    "source_fingerprint": "sha256:ebab0f49ce28422acd740f7669521c2775f5fb7535699e5eb2cbd66155f653e6",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "67b51f609f05f23c48df40fe8c97814a4ea0fab06198ee3d750a67b089513085",
-      "plan.md": "806fdac66f87f48803fbf188dbd7943f4362f95b36b09f2c03be162987312126",
-      "tasks.md": "7b71e6b69625c0e24a2d154dbfc6016aa29f860318da5cc092c811daf58706f1",
-      "implementation-summary.md": "c3655f654786279510a01188719a384c1d0372779834cfd09665e6609d9bb641"
+      "spec.md": "33d5a809155a7b32d7c582c15de413f8f359241e7cbb505a25890425a9651ec2",
+      "plan.md": "63d27b8817959962cc202276b760b6151504b64124ecdc2014085a3c591f2d06",
+      "tasks.md": "40d1ae29d7f9dee2fb2cb2612b59b134112794a02928465d7c93a7132bfca407",
+      "decision-record.md": "49111b2c0dcb5e68245f93ff97a4f585617f36d28e783534ef8ec44a2bbd7ca3",
+      "implementation-summary.md": "b3d821238d27d723eb5ba2382b0fc5b0c94a46cd240798229e716afba1ccf42d"
     },
     "last_active_at": null
   }

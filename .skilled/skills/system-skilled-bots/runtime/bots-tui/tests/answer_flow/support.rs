@@ -278,6 +278,11 @@ pub fn draw_wide(app: &mut App<'_, TestBackend>) -> Vec<String> {
     drawn
 }
 
+/// The page pane's part of one drawn row, past the bots column's divider when one stands.
+pub fn pane_part(row: &str) -> &str {
+    row.split_once('\u{2502}').map_or(row, |(_, page)| page)
+}
+
 /// The row that draws this line whole, its trailing cells aside.
 pub fn line_row(drawn: &[String], line: &str) -> usize {
     drawn

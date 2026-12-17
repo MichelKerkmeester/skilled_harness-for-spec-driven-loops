@@ -1,10 +1,10 @@
 ---
-title: "BOT-192 -- A working run says how long it worked, a quiet run says so, and a held bot shows its age"
-description: "This scenario proves that a working run's Activity row and bots-column entry state the span it has worked, that a run whose log has been still past five minutes leads its progress line with `quiet <span>`, and that a run that died while its executor child holds the bot reads `Needs a look` with the run's age on its name line."
-version: 1.0.0.0
+title: "BOT-192 -- A working run's age stands on its panel line and a held bot says it needs a look"
+description: "This scenario proves that the bots panel dates a working bot on the right edge of its name line over the group's own word, that a run that died while its executor child still holds the bot reads `Working · needs a look` in the warning ink, and that the working mark is `◐` in the panel, the tab row and the run's own line on the page."
+version: 1.0.1.0
 ---
 
-# BOT-192 -- A working run says how long it worked, a quiet run says so, and a held bot shows its age
+# BOT-192 -- A working run's age stands on its panel line and a held bot says it needs a look
 
 This document is the execution contract for `BOT-192`. It names the world, the keys and what the screen must show, and it gives one bash block an operator runs from a plain terminal.
 
@@ -12,23 +12,27 @@ This document is the execution contract for `BOT-192`. It names the world, the k
 
 ## 1. OVERVIEW
 
-The operator builds the release binary and a throwaway world with two bots that each run once, so the status read knows them. The world then seeds the runtime's own live-run record: `pb-work` is a run still at work, dispatched 43 minutes ago, whose stdout log last grew six minutes ago. `pb-held` is a run that died while its executor child still works in a process group of its own. The screen reads both through the same `bots activity --json` a live dispatch feeds. With the screen open at 140 columns by 40 rows, the bots column on Chat stands `◑ Working 43m` under `pb-work`, and `◑ Needs a look` under `pb-held` with `43m` at the right end of its name line. `Alt+1` opens the Activity tab's Working group: `pb-work` carries the age `43m` and the line `quiet 6m · last output · 2.0 KB`, and `pb-held` carries `43m` and a `leftover-child` line the list cuts. The detail pane dates the selected run `working · 43m`. Two `Ctrl+D` presses leave the screen.
+The operator builds the release binary and a throwaway world with two bots that each run once, so the status read knows them. The world then seeds the runtime's own live-run record: `pb-work` is a run still at work, dispatched 43 minutes ago, whose stdout log last grew six minutes ago. `pb-held` is a run that died while its executor child still works in a process group of its own. The screen reads both through the same `bots activity --json` a live dispatch feeds.
+
+With the screen open at 140 columns by 40 rows the bots panel stands beside the page in 35 columns and lists both bots under its open `Working 2` heading, which draws no title above it because the column draws none: `pb-work` carries its glyph, its name on one line and the age `43m` at the right edge, with the group's own word `Working` under it, and `pb-held` carries the same glyph, its name and the age `43m`, with `Working · needs a look` under it, the detail in the stale-warning's ink because a dead run's leftover child is the panel's one warning. The bot page under the tab row draws the run's own line, `◐ run working`, with its age at the right edge. Two `Ctrl+D` presses leave the screen.
+
+The quiet word has no surface on this one screen: `components/activity_row.rs` still builds `quiet <span>` for the removed Activity list, and nothing in `screens/` calls it, so neither the panel nor the page prints one. This scenario therefore asserts no quiet word and would fail if one appeared.
 
 ### Why This Matters
 
-A working run's age used to read `now`, and a bot at work read `Working` with no span at all. A run whose output had stopped, and a run whose child outlived it, looked like work that had just begun. The row now counts from the dispatch, names the silence in the runtime's own `quiet` word, and the column says `Needs a look` where a dead run's child still holds the bot.
+A working run's age used to read `now`, and a bot at work read `Working` with no span at all. A run whose output had stopped, and a run whose child outlived it, looked like work that had just begun. The panel's first line now counts the span from the dispatch, and the second line says `needs a look` where a dead run's child still holds the bot.
 
 ---
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Prove a working run's Activity row and bots-column entry state its worked span, a run quiet past five minutes leads its progress line with `quiet <span>`, and a dead run's leftover child reads `Needs a look` with the run's age.
-- Real user request: `Tell me how long each run has worked, whether one has gone quiet, and which one still holds its bot after it died.`
-- Prompt: `Tell me how long each run has worked, whether one has gone quiet, and which one still holds its bot after it died.`
-- Expected execution process: build the binary, make the world, run both bots once, seed one working run and one dead run whose child still works, open the screen at 140x40, read the bots column on Chat, press `Alt+1` and `Down`, read the working row, the quiet line and the detail pane, press `Up`, read the held run's row and age, then leave with `Ctrl+D` twice.
-- Expected signals: the bots column draws `◑ Working 43m` under `pb-work` and `◑ Needs a look` under `pb-held`, whose name line carries `43m`. The Activity title reads `Activity · 2 working`. `pb-work`'s row ends `43m` with `quiet 6m · last output · 2.0 KB` under it, and `pb-held`'s row ends `43m` with a second line starting `leftover-child · child pid <pid> of a run` and cut by `…`. The detail pane reads `<bot> · working` over `working · 43m`. Two `Ctrl+D` presses leave the screen.
-- Desired user-visible outcome: the operator reads at a glance how long each run has worked, which run has gone quiet, and which bot a dead run's child still holds.
-- Pass/fail: PASS if every line above is drawn in its turn. FAIL if a working row or column entry names no span, the quiet line is missing or names no span, the held run's name line carries no age, or the detail pane dates no working run.
+- Objective: Prove the bots panel dates a working bot on its first line, says `needs a look` on the second line of a bot whose dead run still holds it, draws the working mark `◐`, and leaves the quiet word off the screen because nothing draws it.
+- Real user request: `Tell me how long each run has worked and which one still holds its bot after it died.`
+- Prompt: `Tell me how long each run has worked and which one still holds its bot after it died.`
+- Expected execution process: build the binary, make the world, run both bots once, seed one working run and one dead run whose child still works, open the screen at 140x40, read the panel's two bots, press `Alt+J` to read the held bot's page, read its tab row and its run line, then leave with `Ctrl+D` twice.
+- Expected signals: the panel opens with the heading `Working 2` and no title above it, `pb-work` on one line ending `43m` with `Working` under it, and `pb-held` on one line ending `43m` with `Working · needs a look` under it in the warning ink. `Alt+J` moves the shown bot, whose tab then draws in reverse video as ` ◐ pb-held × `, and the page draws `◐ run working` with its age at the right edge. Neither line carries a `quiet` word. Two `Ctrl+D` presses leave the screen.
+- Desired user-visible outcome: the operator reads at a glance how long each run has worked and which bot a dead run's child still holds.
+- Pass/fail: PASS if every line above is drawn in its turn. FAIL if a working bot's first line carries no age, the held bot's second line names no look, the working mark draws as anything but `◐`, a `quiet` word appears on the panel or the page, or the tab row names another glyph.
 
 ---
 
@@ -36,7 +40,7 @@ A working run's age used to read `now`, and a bot at work read `Working` with no
 
 ### Prompt
 
-- Prompt: `Tell me how long each run has worked, whether one has gone quiet, and which one still holds its bot after it died.`
+- Prompt: `Tell me how long each run has worked and which one still holds its bot after it died.`
 
 > **A real terminal only.** Run this from a real interactive terminal or a detached tmux session started with a clean environment, never from inside an AI runtime session, because the recursion guard refuses a run whose ancestry or environment names an executor.
 
@@ -44,9 +48,9 @@ A working run's age used to read `now`, and a bot at work read `Working` with no
 
 > **A seeded record, not a model.** The last step before the screen writes the runtime's own live-run record: one lease side file and stdout log for the working run, and one for a run that died while its child still works. No model is called. `bots activity --json` reads the record exactly as it reads a live dispatch, so the screen draws the same fields it draws from a real run.
 
-> **The spans move with the clock.** The seed stands 43 minutes 5 seconds of work and 6 minutes 5 seconds of silence behind the screen's first read, so the first minute reads `43m` and `6m`. A read a minute later draws the next minute in both places, and the row and the column always state the same span.
+> **The spans move with the clock.** The seed stands 43 minutes 5 seconds of work behind the screen's first read, so the first minute reads `43m`. A read a minute later draws the next minute in both places, and the row and the tab always state the same span.
 
-> **The sizes matter.** Open at 140 columns by 40 rows. The Activity list is narrower than the pane, so it cuts the held run's `leftover-child` detail at `…`. The visible prefix is what the turn checks.
+> **The size keeps the panel beside the page.** Open at 140 columns by 40 rows: over 60 columns the panel takes a column of its own, a quarter of the terminal's width clamped to the 25-to-40 range, so at 140 columns it takes 35 and no title stands above its groups. The panel is narrower than the pane once held a detail dock, so a long `needs a look` line is cut with `…` at its column. The visible prefix is what the turn checks.
 
 ### Commands
 
@@ -79,8 +83,8 @@ WENV="HOME=$W/acct SKILLED_BOTS_STATE_ROOT=$W/state PATH=$STUB_DIR:$(dirname "$N
 printf '#!/bin/sh\nexec env %s "%s" "%s" "$@" --repo "%s"\n' "$WENV" "$NODE" "$BOTS_CLI" "$W/checkout" > "$W/pbots" && chmod +x "$W/pbots"
 printf '#!/bin/sh\nexec env %s TERM="${TERM:-xterm-256color}" "%s" --repo "%s" --skilled-tree "%s" "$@"\n' "$WENV" "$UI" "$W/checkout" "$REPO_ROOT" > "$W/pui" && chmod +x "$W/pui"
 for b in pb-work pb-held; do "$W/pbots" enable "$b" >/dev/null 2>&1; "$W/pbots" run "$b"; echo "exit=$?"; done
-# Seed the runtime's own live-run record: one run at work for 43 minutes with a log still for 6,
-# and one run that died while its executor child still holds the bot.
+# Seed the runtime's own live-run record: one run at work for 43 minutes, and one run that died
+# while its executor child still holds the bot.
 "$NODE" - "$W" <<'NODE'
 const fs = require('node:fs');
 const path = require('node:path');
@@ -137,8 +141,7 @@ const a = JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8"));
 const now = Date.now();
 for (const group of a.groups) for (const row of group.rows) if (group.id === "working") {
   const worked = Math.floor((now - Date.parse(row.at)) / 60000);
-  const idle = row.progress && row.progress.lastOutputAt ? Math.floor((now - Date.parse(row.progress.lastOutputAt)) / 60000) : null;
-  console.log(`working ${row.botId} ${worked}m reason=${row.reason ?? "-"} idle=${idle === null ? "-" : `${idle}m`}`);
+  console.log(`working ${row.botId} ${worked}m reason=${row.reason ?? "-"}`);
 }' "$W/activity.json"; echo "exit=$?"
 # 2. Open the screen at 140 columns by 40 rows. Do the turns below, then press Ctrl+D twice.
 "$W/pui"
@@ -150,51 +153,50 @@ kill "$(sed -n 1p "$W/pids")" "$(sed -n 2p "$W/pids")" 2>/dev/null
 rm -rf "$W" && unset -f bot
 ```
 
-### Turn 1 -- the bots column says a working run's span once
+### Turn 1 -- the panel dates both working bots
 
-- Action: wait for the first reads to land, with the screen on Chat and no key pressed.
-- Expected: the `pb-work` entry draws its name line with no age at its right edge and, under it, `◑ Working 43m`. The `pb-held` entry draws `43m` at the right end of its name line and, under it, `◑ Needs a look`.
-- Expected: the column's title reads `Bots 2`.
+- Action: wait for the first reads to land, with the screen on the page and no key pressed.
+- Expected: the panel draws no title, because the column beside the page draws none, and its first row is the heading `Working 2`, open because a bot at work asks for a look.
+- Expected: the `pb-work` entry stands on its first line as `◐`, its name and `43m` at the panel's right edge, and its second line reads `Working` alone, because a run still working has nothing else to say.
+- Expected: the `pb-held` entry stands on its first line as `◐`, its name and `43m` at the panel's right edge, and its second line reads `Working · needs a look`, the detail in the stale-warning's ink.
 
-### Turn 2 -- the Activity row counts the span and names the silence
+### Turn 2 -- the held bot's page names the working mark and the span
 
-- Action: press `Alt+1`, then `Down` until the detail pane's title names `pb-work`.
-- Expected: the pane title reads `Activity · 2 working`. The `pb-work` row ends `43m`, and under it draws the one line `quiet 6m · last output · 2.0 KB`.
-- Expected: the detail pane's title reads `pb-work · working` and the line under it reads `working · 43m`.
+- Action: press `Alt+J` until the page's tab row names `pb-held`.
+- Expected: the open-bot tab row reads ` ◐ pb-held × ` for the shown bot in reverse video, with ` ◐ pb-work × ` beside it, each tab carrying only its state glyph, its shown name and a `×` close mark.
+- Expected: the page's run line reads `◐ run working` with the run's age at the right edge of the row, and the page's own lines carry no `quiet` word.
+- Expected: the panel keeps `◐ pb-held` and `43m` on one line over `Working · needs a look`.
 
-### Turn 3 -- a dead run's child needs a look, with the run's age
-
-- Action: press `Up` so the detail pane's title names `pb-held`, then read the `pb-held` row and the bots column.
-- Expected: the `pb-held` row ends `43m`, and its second line starts `leftover-child · child pid <pid> of a run`, where `<pid>` is the child the seed printed, and runs to the list's `…`.
-- Expected: the detail pane reads `pb-held · working` over `working · 43m`, and the bots column keeps `43m` on the `pb-held` name line over `◑ Needs a look`.
-
-### Turn 4 -- leave the screen
+### Turn 3 -- leave the screen
 
 - Action: press `Ctrl+D` twice.
 - Expected: the first press leaves the screen open and puts `Second Ctrl+D quits` at the status bar's right end. The second press closes the screen and the shell comes back.
 
 ### Expected
 
-- `◑ Working 43m` under `pb-work` and `◑ Needs a look` under `pb-held`, whose name line carries `43m`.
-- `Activity · 2 working`, `pb-work` with `43m` and `quiet 6m · last output · 2.0 KB`, and `pb-held` with `43m` and `leftover-child · child pid <pid> of a run` cut by `…`.
-- `pb-work · working` and `pb-held · working`, each over `working · 43m`.
+- The panel draws no title and opens on the heading `Working 2`.
+- `◐ pb-work` with `43m` at the right edge over `Working`.
+- `◐ pb-held` with `43m` at the right edge over `Working · needs a look` in the warning ink.
+- The tab row reads ` ◐ pb-held × ` with ` ◐ pb-work × ` beside it, and the page draws `◐ run working` with its age.
+- No `quiet` word stands on the panel or the page.
 
 ### Evidence
 
-Copy the bots column at Turn 1, the whole frame at Turns 2 and 3 with the row, its second line and the detail pane, and the shell after the second `Ctrl+D`. Keep the two `run` lines and their `exit=0`, and the seed line with the owner and child pids.
+Copy the panel at Turn 1, the whole frame at Turn 2 with the tab row, the run line and the two panel entries, and the shell after the second `Ctrl+D`. Keep the two `run` lines and their `exit=0`, and the seed line with the owner and child pids.
 
 ### Pass / Fail
 
 - **Pass**: every expected line above holds.
-- **Fail**: a working row or column entry names no span, the quiet line is missing or names no span, the held run's name line carries no age, the detail pane dates no working run, or the screen stays open after the second `Ctrl+D`.
-- **Skip**: no interactive terminal or tmux, `cargo` missing or the release build failing, or the CLI refusing with `child-write-refused` or exit 3 because the world was built inside an AI session, naming the blocker
+- **Fail**: a working bot's first line carries no age, the held bot's second line names no look, the working mark draws as anything but `◐`, a `quiet` word appears on the panel or the page, or the screen stays open after the second `Ctrl+D`.
+- **Skip**: no interactive terminal or tmux, `cargo` missing or the release build failing, or the CLI refusing with `child-write-refused` or exit 3 because the world was built inside an AI session, naming the blocker.
 
 ### Failure Triage
 
 1. No working row: the seeded lease's owner is no longer alive, so the runtime drops the run. Rerun the seed block and open the screen again.
 2. The span reads `?` or `0s`: the seeded `dispatchedAt` did not parse or stands ahead of the screen's clock. Rerun the seed block.
-3. No `quiet` word: the log's last growth is not older than five minutes. The seed stands it six minutes back, but a clock that has moved on gives the next minute, never a missing word.
-4. No `Needs a look` line: the leftover child's group has ended, so the runtime no longer lists the run. Rerun the seed block and read the screen again.
+3. No `needs a look` on the held bot's second line: the leftover child's group has ended, so the runtime no longer reports the run's reason. Rerun the seed block and read the screen again.
+4. The panel draws a `Bots N` title: the frame stacked the panel above the page, which only happens under 60 columns. Confirm the window is 140 columns wide.
+5. The page's tab row is missing: the tab row stands on the page's first row and costs the transcript no row, so a page with no bot shows no row. Read the status line for a failed read before reading the tab row.
 
 ---
 
@@ -211,14 +213,15 @@ Copy the bots column at Turn 1, the whole frame at Turns 2 and 3 with the row, i
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/activity_row.rs` | `working_age` and `activity_time` date a working row, `quiet` draws the `quiet <span>` word, and `progress` leaves the age out of a quiet line |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs` | `news` chooses `Working <span>` or `Needs a look`, and `first_line` puts the held run's age on its name line |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/attention.rs` | `QUIET_MS`, `quiet_for` and `working_row` judge the silence and the fresh live run |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/detail_block.rs` | Dates a working row through `activity_time` |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs` | `news` chooses `Working <span>` or `NeedsLook`, `panel_age` puts the span on the first line, `panel_name_line` draws that line and `panel_news_line` the group's word with its detail |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/activity_row.rs` | `working_age`, `reason` and `quiet`, read by the panel for the age and the look; `quiet` is drawn nowhere on the one screen |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/attention.rs` | `QUIET_MS`, `quiet_for` and `working_row` judge the silence and the fresh live run, and `Group::title` names `Working` |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_panel.rs` | `lines` groups every bot once and keeps the shown bot on one line |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/timeline_event.rs` | `event_line` at 91 and `run_words` at 66, the page's `◐ run working` line with its age |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/tab_strip.rs` | `line` at 188, the open-bot tab row |
 | `.skilled/skills/system-skilled-bots/runtime/lib/activity.ts` | The live row's `dispatchedAt`, `progress.lastOutputAt` and `leftover-child` reason and detail |
 | `.skilled/skills/system-skilled-bots/runtime/lib/status.ts` | `liveRunsFor` reads the lease side file's seed and progress |
 | `.skilled/skills/system-skilled-bots/runtime/lib/run-control.ts` | `readRunProgress` dates the log's last growth and `leftoverChildOf` finds the child of a dead run |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/panes/activity.rs` | Pins the working row's `24s` cell |
 
 ---
 

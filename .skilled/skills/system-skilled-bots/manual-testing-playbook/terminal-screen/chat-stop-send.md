@@ -1,7 +1,7 @@
 ---
 title: "BOT-186 -- Esc stops the chat's own send, draws it as stopped by you and leaves another bot's run alone"
 description: "This scenario proves that Esc on a chat send that is out stops that send's run, that the working line says stopping and offers no second stop, that the turn then reads stopped by you behind the stopped mark rather than a red failure, that the sent line does not come back into the input, that the run record says stopped-by-operator and that a run of another bot keeps going."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-186 -- Esc stops the chat's own send, draws it as stopped by you and leaves another bot's run alone
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-186`. It names the world, the k
 
 ## 1. OVERVIEW
 
-The operator builds the release binary and a throwaway world with two chat bots, starts a long run of `pb-other` in the background and opens the screen at 100 columns by 30 rows in a private tmux server. They choose `pb-stop`, send `hello stop` and, while the run works, press Esc. The working line turns to `stopping…` and drops its key, a second Esc does nothing, and the turn then reads `stopped by you`. The input comes back empty with `Esc leave` on its status line, `bots status` names the run `stopped-by-operator`, and `pb-other`'s run is still alive.
+The operator builds the release binary and a throwaway world with two chat bots, starts a long run of `pb-other` in the background and opens the screen at 60 columns by 30 rows in a private tmux server. They choose `pb-stop`, send `hello stop` and, while the run works, press Esc. The working line turns to `stopping…` and drops its key, a second Esc does nothing, and the turn then reads `stopped by you`. The input comes back empty with `Esc leave` on its status line, `bots status` names the run `stopped-by-operator`, and `pb-other`'s run is still alive.
 
 The scenario runs twice, once per executor variant: the stub variant with the shipped stub executor, whose events each hold eight seconds, and the external variant with a real `cli-pi` bot on opencode-go `deepseek-v4.1-flash` asked for a long answer.
 
@@ -164,7 +164,7 @@ Keep `working.txt`, `stopping.txt`, `stopped.txt` and every line the block print
 
 ### Failure Triage
 
-1. `missing: Message pb-stop`: the bots panel walk did not show the bot. Read `$T capture-pane -p -t pb` and check both bots are listed in name order.
+1. `missing: Message pb-stop`: the bots panel walk did not show the bot. Read `$T capture-pane -p -t pb` and check both bots are listed in the bots panel.
 2. `missing: stopped by you` in the external variant: the model may have finished before the Esc. Read the transcript for a full reply and record a `SKIP` naming that.
 3. The status line keeps `Esc stop` long after the stopped turn: the CLI did not exit. Check `ps` for a `bots.cjs chat` process; the screen kills its group ten seconds after the signal.
 4. The status row names the run as failed: that row comes from the Activity read, which files an operator stop under failed. It is a known runtime finding and does not fail this scenario, which reads the turn and the record.

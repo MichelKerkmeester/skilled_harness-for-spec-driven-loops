@@ -1,7 +1,7 @@
 ---
 title: "BOT-095 -- The seven main screens captured by hand from a real terminal window"
 description: "This scenario proves that the seven main screens of the terminal screen can be shot by hand from a 140 by 40 macOS Terminal window, that each of the seven frames holds the rows its published picture holds, and that the seven pictures land in the skill's capture set under the window- prefix the set's index gives a real-window shot."
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # BOT-095 -- The seven main screens captured by hand from a real terminal window
@@ -122,7 +122,7 @@ cap_open() { # cap_open <repo> <state-root>: a fresh screen at 140 columns by 40
   tmux -L pb-cap set-option -t cap window-size manual
   tmux -L pb-cap set-option -t cap remain-on-exit on
   tmux -L pb-cap resize-window -t cap -x 140 -y 40
-  cap_wait "1 Activity"
+  cap_wait "bots"
 }
 cap_wait() { # cap_wait <text>: poll the pane until its text shows, so no frame is caught mid-read.
   n=0
@@ -163,7 +163,7 @@ cap_send Enter; cap_wait "Approve once"; cap_send t
 cap_wait "typing · single-key shortcuts paused"; cap_spell "ship it"; cap_wait "ship it"
 cap_save 42-overlay-typing; cap_close
 # Each screen's expected text, its count and its exit. The Routines frame is checked on the pane's
-# own empty title, No routine yet, because the tab word Routines is on every screen's tab bar.
+# own empty title, No routine yet, because the tab word Routines is on every screen's open-bot tab row.
 grep -cF "Needs you" "$SHOTS/05-activity-rows.txt"; echo "exit=$?"
 grep -cF "Ship the release notes now or wait for review?" "$SHOTS/10-inbox-rows.txt"; echo "exit=$?"
 grep -cF "No routine yet" "$SHOTS/15-routines-rows.txt"; echo "exit=$?"
@@ -173,13 +173,13 @@ grep -cF "Approve once" "$SHOTS/40-overlay-approval.txt"; echo "exit=$?"
 grep -cF "ship it" "$SHOTS/42-overlay-typing.txt"; echo "exit=$?"
 # The run sheet the window turns follow: the file, the screen's own command and the keys it takes.
 printf '%s\n' \
-  '05-activity-rows     pui        Alt+1' \
-  '10-inbox-rows        pui        Alt+2' \
-  '15-routines-rows     pui        Alt+3' \
-  '16-first-run         pui_empty  Alt+1' \
+  '05-activity-rows     pui        Ctrl+Left' \
+  '10-inbox-rows        pui        Alt+N' \
+  '15-routines-rows     pui        Ctrl+Left' \
+  '16-first-run         pui_empty  Ctrl+Left' \
   '27-chat-rows         pui        no key, the screen opens on the chat' \
-  '40-overlay-approval   pui        Alt+2, Enter' \
-  '42-overlay-typing     pui        Alt+2, Enter, t then type ship it'
+  '40-overlay-approval   pui        Alt+N, Enter' \
+  '42-overlay-typing     pui        Alt+N, Enter, t then type ship it'
 ```
 
 ```bash
@@ -199,14 +199,15 @@ rm -rf "$W" && unset -f penv penv_empty pbots pui pui_empty
 - Expected: the window draws the frame the headless text file of that name holds, row for row, because both run the same binary against the same world at the same size.
 - Expected: the `screencapture` line prints nothing and writes one PNG of the window alone, with no drop shadow and no shutter sound, because `-o` drops the shadow and `-x` the sound.
 - Expected: the picture needs no crop, because the window draws the frame and the shot is the window.
-- Action: for the two overlay screens, press `Alt+2`, then `Enter`, then the further keys the sheet names, and shoot only once the panel stands.
-- Expected: the approval panel draws under one rule at the bottom of the main pane, and the typing panel adds the typed line `> ship it` under its own rules.
+- Action: for the two card screens, press `Alt+N` and wait for the card's question, then press the further keys the sheet names, and shoot only once the card stands where the sheet says.
+- Expected: the card draws pinned at the foot of the conversation, above the composer, with its head naming the bot and the ask's kind, the question under it and the replies numbered under that. The typing shot adds the answer line under the replies and the card's status line above it, so the two shots differ in the card's own rows and in nothing else on the frame.
 
 ### Turn 3 -- the seven pictures are counted and held against their frames
 
 - Action: run `ls "$SHOTS"/window-*.png | wc -l`, then open each picture beside the text file of the same name.
 - Expected: the count line prints `7`.
-- Expected: each picture holds the same rows as its text file: the tab strip on the top row, the body under it, where each list pane stands between the full-width grey rules with its bold title on the top rule, the bots column stands behind one thin rule and the chat pane stands open with its caption on its first row, and the status bar on the bottom row, with the same words in the same places. The status bar names the keys that act now, with `Enter answer` first on the Activity frame, `Enter open` on Inbox, `Enter send` on the chat frame and `↑↓ move` on the approval panel, and `Ctrl+D exit` last on all seven.
+- Expected: each picture holds the same rows as its text file, because the screen draws one page in every one of them: the header line on row 0 with the brand `bots` at its left and the read age or a flag at its right, the body under the full-width rule, the bots panel behind one thin rule at the left of the body with its group headings and no title above them, the bot page beside it with the open-bot tab row on the page's first row and no caption under it, and the status bar on the last row, with the same words in the same places. No list pane draws a title on a rule, and no Inbox, Activity or Routines pane exists to draw one.
+- Expected: the status bar names the keys of the zone that holds them, taken from the key table rather than from a fixed list, so the page's labels lead on the frames shot on the page, the bots panel's `Enter open` leads on the frame shot after `Tab`, and `Ctrl+D exit` stands last on all seven.
 - Expected: a picture that holds `Loading …` or a frame that moved is the one failure this turn exists to catch, and its screen is taken again.
 
 ### Turn 4 -- the seven are copied into the capture set only if they are to be published
@@ -221,11 +222,11 @@ rm -rf "$W" && unset -f penv penv_empty pbots pui pui_empty
 - The park prints one line that says the run waits on a decision with `exit=5`, and the send prints its reply with `exit=0`, which is `pb-chat › stub done` under stub and a model sentence under pi.
 - The seven greps print a count of 1 or more each with `exit=0`, in the order the sheet lists the screens.
 - `$SHOTS` holds the seven text files `05-activity-rows.txt`, `10-inbox-rows.txt`, `15-routines-rows.txt`, `16-first-run.txt`, `27-chat-rows.txt`, `40-overlay-approval.txt` and `42-overlay-typing.txt`.
-- The Activity frame holds the heading `Needs you 1` and the row of the bot that parked, and the Inbox frame holds the question whole in its detail column.
+- The `05-activity-rows` frame holds the bots panel's heading `Needs you 2` and one row per bot, and the `10-inbox-rows` frame holds the same panel with the waiting bot's row naming its question on the second line.
 - The first-run frame holds `Your AI teammate` and `No bot in this repository yet.`, with a done mark on both checks that passed and the scheduled mark on the bot that is missing.
-- The Routines frame holds `No routine yet`, the pane's empty title, because the throwaway world defines no routine. A frame saved on any other tab prints `0` with `exit=1` there.
-- The chat frame holds the pane's caption `pb-chat · 2 messages` on the pane's first row, over the two turns `❯ hello` and the bot's reply, which reads `● stub done` under stub and is a non-empty model reply under pi.
-- The approval frame holds `Permission needed`, the question and `1. Approve once`, and the typing frame holds the same panel with `> ship it` under `typing · single-key shortcuts paused`.
+- The `15-routines-rows` frame holds the same panel's headings and rows as the world defines, because the one screen has no Routines pane to be empty. A frame shot with no bot read lands on the first-run block instead and its own text file fails the grep.
+- The `27-chat-rows` frame holds the open-bot tab row on the page's first row, over the two turns `❯ hello` and the bot's reply, which reads `● stub done` under stub and is a non-empty model reply under pi.
+- The `40-overlay-approval` frame holds the card's head naming the bot and the ask's kind, the question and its numbered replies, the first of them `1. Approve once`. The `42-overlay-typing` frame holds the same card with the typed answer row added under the replies and the card's status line naming what the next `Enter` does.
 - Turn 1 prints `140` and `40`, turn 3 prints `7`, and each picture holds the rows of its text file.
 - The copy prints `exit=0` and the seven files stand in `terminal-screen/desktop/` with their `window-` prefix.
 
@@ -248,7 +249,7 @@ Copy the seven text files and the count and exit each grep printed. Copy the sev
 4. A grep prints 0 and its text file holds `Loading …`: the frame was saved before its read landed. Run that one screen again and raise the text its `cap_wait` names.
 5. The Activity frame holds no `Needs you` heading: the park wrote no run record. Read `pbots inbox --json` and the park's exit before the frame.
 6. The chat frame counts one message or draws no turn: the send was refused or failed. Read the `exit=` of the send line, then `pbots chat pb-chat --transcript --json`.
-7. `Alt+1` types a character instead of switching the tab: the terminal is not sending Option as Meta. Tick `Use Option as Meta key` in the profile the window runs, or press `]` to cycle to the next tab.
+7. `Ctrl+Left` types a character instead of switching the tab: the terminal is not sending Option as Meta. Tick `Use Option as Meta key` in the profile the window runs, or press `]` to cycle to the next tab.
 8. `screencapture` writes a one-colour picture: Screen Recording permission is missing for the terminal that runs it. Grant it in System Settings and take the shot again.
 9. The `osascript` line answers `-1743` or an empty id: Automation permission for Terminal is refused. Grant it, then run the line again from the same shell.
 10. `tput cols` or `tput lines` prints another number: the window is not 140 by 40. Resize it and take the shot again, because another size draws another layout.
@@ -270,10 +271,12 @@ Copy the seven text files and the count and exit each grep printed. Copy the sev
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/activity.rs` | `activity_pane` at 143 and the group heading drawn at 365, which is where the `Needs you 1` line the frame holds comes from |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/chat.rs` | `chat_pane` at 577, where the pane's title, the transcript, the notice row and the composer are assembled |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_panel.rs` | `lines` at 304 groups every bot once, and its group headings are where the `Needs you 2` line the frame holds comes from |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs` | `strip_line` at 656 draws the open-bot tab row and `chat_pane` at 677 assembles the transcript, the notice row and the composer |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/tab_strip.rs` | `line` at 188 draws each tab's state glyph, shown name and close mark |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/first_run.rs` | `TITLE` at 30, `NO_BOT` at 33, `TAB_ROWS` at 58 and `first_run_body` at 119, the page the empty world draws |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/overlay.rs` | `dock` at 179, `content` at 232, the numbered list at 357 and `title` at 425, where `Permission needed` and `Approve once` come from |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/question_card.rs` | `card_line` at 64 draws the card's head, its question and its replies, and `kind_word` at 31 names the ask's kind |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/overlay.rs` | `card_content` at 629 and `replies` at 360 build the card's numbered reply rows and its status line |
 | `.skilled/skills/system-skilled-bots/assets/screenshots/terminal-screen/index.md` | The seven shot names, the 140x40 grid they were taken at and the `window-` prefix a real-window shot takes |
 
 The seven real-window shots these turns close are waived by [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/008-screen-captures/decision-record.md:133] under [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/decision-record.md:173], which leaves the pictures to the operator's own hands. The `window-` prefix and the folder a real-window shot sits in are [SOURCE: .skilled/skills/system-skilled-bots/assets/screenshots/terminal-screen/index.md:21]. The 140x40 grid of the published set is [SOURCE: .skilled/skills/system-skilled-bots/assets/screenshots/terminal-screen/index.md:37].

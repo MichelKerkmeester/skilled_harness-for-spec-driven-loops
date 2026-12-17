@@ -8,6 +8,7 @@
 // read from each executor's final answer and that a lineage folder is removed
 // even when its nested folders are read-only.
 
+import { execFileSync } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
@@ -26,6 +27,7 @@ import {
   WORKING_PLACE_PREFIX,
   buildBotPrompt,
   checkPromptBudget,
+  dispatchHeadless,
   collectKnownSecrets,
   escapeRequestTags,
   finalAnswerText,
@@ -35,9 +37,10 @@ import {
   removeLineageFolder,
   workingPlaceLine,
 } from '../lib/dispatch.js';
+import { parseExecutorConfig } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
 import { MEMORY_LABEL, parseMemory, renderMemoryBlock } from '../lib/memory.js';
 import { renderSkillsPrompt } from '../lib/skills.js';
-import { cleanupTemp, REAL_CHECKOUT, tempDir } from './support.js';
+import { cleanupTemp, isolatedEnv, REAL_CHECKOUT, tempDir, TEST_MARKER_ENV } from './support.js';
 
 import type { MemoryEntryInput } from '../lib/memory.js';
 
@@ -49,6 +52,14 @@ const FAKE_GITHUB_TOKEN = ['ghp', '_', 'A'.repeat(36)].join('');
 function promptOf(result: ReturnType<typeof buildBotPrompt>): string {
   if (!result.ok) throw new Error(result.reason);
   return result.value;
+}
+
+const LEGACY_DECISION_LINE = 'If you reach a decision only a person can make, print one line that starts with [NEEDS-DECISION] followed by the question, then optionally one [OPTION] line per choice, and stop. Do not guess.';
+const DECISION_LINE = `${LEGACY_DECISION_LINE} Before an action that sends a message, merges, deploys or uses credentials, print one [ARGS] <json> line after the options with the exact arguments.`;
+
+/** A committed golden prompt updated for the ARGS sentence the fixture predates. */
+function withArgsInstruction(text: string): string {
+  return text.replace(LEGACY_DECISION_LINE, DECISION_LINE);
 }
 
 describe('secret-literal detector', () => {
@@ -95,6 +106,7 @@ describe('bot prompt', () => {
     expect(prompt).toContain('autonomous child-dispatch exemption');
     expect(prompt).toContain('Bound spec folder: specs/demo/001-tidy.');
     expect(prompt).toContain('[NEEDS-DECISION]');
+    expect(prompt).toContain('print one [ARGS] <json> line after the options with the exact arguments');
     expect(prompt.endsWith('Tidy the notes.')).toBe(true);
   });
 
@@ -127,6 +139,60 @@ describe('decision marker parser', () => {
       kind: 'question',
       question: 'Merge or PR?',
       options: ['merge', 'open a PR'],
+      args: {},
+    });
+  });
+
+  it('reads one ARGS line after the options as JSON, or an empty object when it is absent', () => {
+    expect(parseDecisionMarker('[NEEDS-DECISION] Email the notes?\n[OPTION] send\n[OPTION] hold\n[ARGS] {"to":"a@example.com","n":2}\n')).toEqual({
+      kind: 'question',
+      question: 'Email the notes?',
+      options: ['send', 'hold'],
+      args: { to: 'a@example.com', n: 2 },
+    });
+    expect(parseDecisionMarker('[NEEDS-DECISION] Email the notes?\n[ARGS] {"to":"a@example.com"}\n')).toEqual({
+      kind: 'question',
+      question: 'Email the notes?',
+      options: null,
+      args: { to: 'a@example.com' },
+    });
+    expect(parseDecisionMarker('[NEEDS-DECISION] Email the notes?\n[ARGS] {"first":true}\n[ARGS] {"second":true}\n')).toMatchObject({
+      kind: 'args-invalid',
+    });
+    expect(parseDecisionMarker('[NEEDS-DECISION] Email the notes?\n')).toEqual({
+      kind: 'question',
+      question: 'Email the notes?',
+      options: null,
+      args: {},
+    });
+  });
+
+  it('reports a malformed ARGS line as args-invalid with a detail', () => {
+    const malformed = parseDecisionMarker('[NEEDS-DECISION] Email the notes?\n[ARGS] {"to":\n');
+    expect(malformed).toMatchObject({ kind: 'args-invalid' });
+    if (malformed.kind !== 'args-invalid') throw new Error('expected args-invalid');
+    expect(malformed.detail.length).toBeGreaterThan(0);
+    expect(parseDecisionMarker('[NEEDS-DECISION] Email the notes?\n[ARGS] \n')).toMatchObject({ kind: 'args-invalid' });
+  });
+
+  it('reports every other ARGS line shape as args-invalid', () => {
+    const cases = [
+      '[NEEDS-DECISION] Email the notes?\n[ARGS]{"to":"a@example.com"}\n',
+      '[NEEDS-DECISION] Email the notes?\n[ARGS]\n',
+      '[NEEDS-DECISION] Email the notes?\n[ARGS]\t{"to":"a@example.com"}\n',
+      '[NEEDS-DECISION] Email the notes?\nSome prose first.\n[ARGS] {"to":"a@example.com"}\n',
+    ];
+    for (const output of cases) {
+      expect(parseDecisionMarker(output), JSON.stringify(output)).toMatchObject({ kind: 'args-invalid' });
+    }
+  });
+
+  it('ignores an ARGS line in a later decision marker block', () => {
+    expect(parseDecisionMarker('[NEEDS-DECISION] First?\nsome prose\n[NEEDS-DECISION] Second?\n[ARGS] {"to":"b@example.com"}\n')).toEqual({
+      kind: 'question',
+      question: 'First?',
+      options: null,
+      args: {},
     });
   });
 
@@ -135,6 +201,7 @@ describe('decision marker parser', () => {
       kind: 'question',
       question: 'first?',
       options: null,
+      args: {},
     });
   });
 
@@ -159,6 +226,7 @@ describe('final answer reader', () => {
       kind: 'question',
       question: 'Delete the stale notes?',
       options: ['delete'],
+      args: {},
     });
   });
 
@@ -239,7 +307,7 @@ const FIXTURES = 'specs/system-skilled-bots/003-openbot-parity-build/004-compute
 /** The lines of a golden prompt. Each golden ends with one newline, which is not a line. */
 function goldenLines(name: string): string[] {
   const text = readFileSync(repoPath(`${FIXTURES}/${name}`), 'utf8');
-  return text.replace(/\n$/, '').split('\n');
+  return withArgsInstruction(text).replace(/\n$/, '').split('\n');
 }
 
 const RF = '/Users/ada/code/hello/.skilled/skills/.state/system-skilled-bots/skilled-scratch%2Fhello/runs/20261125T211204Z-7c1e9a40';
@@ -367,7 +435,7 @@ const CONVERSATION_LABEL = 'These lines are a record of what was said in this co
 
 /** A golden prompt, without the one line feed the file ends on. */
 function golden(name: string): string {
-  return readFileSync(join(MEMORY_FIXTURES, name), 'utf8').replace(/\n$/, '');
+  return withArgsInstruction(readFileSync(join(MEMORY_FIXTURES, name), 'utf8').replace(/\n$/, ''));
 }
 
 /** The block one entry list renders, or a failure when it renders none. */
@@ -495,7 +563,7 @@ describe('memory block', () => {
     expect(cut).toContain(MEMORY_BODY);
 
     const gone = promptOf(buildBotPrompt({
-      body: 'x'.repeat(31_000),
+      body: 'x'.repeat(30_800),
       specFolder: null,
       memoryBlocks: [shared],
       requestPrompt: conversation(2),
@@ -726,7 +794,7 @@ describe('WF-01 the request text of a queued request is wrapped as untrusted dat
     expect(cut.split('\n').at(-1)).toBe(REQUEST_BLOCK_CLOSE);
 
     const gone = promptOf(buildBotPrompt({
-      body: 'x'.repeat(31_000),
+      body: 'x'.repeat(30_800),
       specFolder: null,
       memoryBlocks: [shared],
       requestPrompt: conversation(2),
@@ -821,5 +889,251 @@ describe('commit trailer line', () => {
   it('asks the child to pass the trailer variable only when the run hands it one', () => {
     expect(promptOf(buildBotPrompt({ body: 'x', specFolder: null, commitTrailer: true }))).toContain(COMMIT_TRAILER_LINE);
     expect(promptOf(buildBotPrompt({ body: 'x', specFolder: null }))).not.toContain('--trailer');
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────
+// SEATBELT CONFINEMENT
+// ───────────────────────────────────────────────────────────────────
+
+describe('seatbelt confinement', () => {
+  const SANDBOX_EXEC = '/usr/bin/sandbox-exec';
+  const RUN_ID = 'seatbelt-dispatch-run';
+
+  /** A case that needs the real sandbox-exec, skipped by name on any other platform. */
+  const darwinIt: (name: string, body: () => Promise<void>) => void =
+    process.platform === 'darwin'
+      ? (name, body) => it(name, body)
+      : (name, body) => it.skip(`${name} (needs darwin and ${SANDBOX_EXEC}, this host is ${process.platform})`, body);
+
+  /** One dispatch input over a temp world, with the script the run is told to build in it. */
+  function dispatchInput(buildCommand: () => { command: string; args: string[] }) {
+    const root = tempDir('bots-seatbelt-dispatch-');
+    const cwd = join(root, 'work');
+    const tmp = join(root, 'tmp');
+    const home = join(root, 'home');
+    for (const folder of [cwd, tmp, home]) mkdirSync(folder);
+    const stateLogPath = join(root, 'state.jsonl');
+    writeFileSync(stateLogPath, '');
+    return {
+      root,
+      cwd,
+      receiptDir: join(root, 'receipts'),
+      input: {
+        executor: parseExecutorConfig({ kind: 'cli-pi', sandboxMode: 'workspace-write', timeoutSeconds: 30 }),
+        prompt: 'Write one file.',
+        cwd,
+        runId: RUN_ID,
+        parentEnv: { PATH: '/usr/bin:/bin:/usr/sbin:/sbin', HOME: home, TMPDIR: tmp, ...TEST_MARKER_ENV },
+        boundSeconds: 30,
+        boundIsBudget: false,
+        stateLogPath,
+        receiptDir: join(root, 'receipts'),
+        stdoutLogPath: join(root, 'stdout.log'),
+        guard: { ancestryCmdlines: [], statePaths: [] },
+        buildCommand,
+      },
+    };
+  }
+
+  /** The intent receipt's facts, which name the command line the audited runner really spawned. */
+  function receiptFacts(receiptDir: string): { command: string; args: string[] } {
+    const path = join(receiptDir, `dispatch-${RUN_ID}.intent.json`);
+    return (JSON.parse(readFileSync(path, 'utf8')) as { facts: { command: string; args: string[] } }).facts;
+  }
+
+  /** The absolute git path, so a stub needs no PATH of its own to reach it. */
+  const GIT = (() => {
+    try {
+      return execFileSync('/bin/sh', ['-c', 'command -v git'], { encoding: 'utf8' }).trim();
+    } catch {
+      return 'git';
+    }
+  })();
+
+  /** The identity every commit in this block is made with, never the developer's own. */
+  const GIT_IDENTITY = {
+    GIT_AUTHOR_NAME: 'bots-test',
+    GIT_AUTHOR_EMAIL: 'bots-test@example.invalid',
+    GIT_COMMITTER_NAME: 'bots-test',
+    GIT_COMMITTER_EMAIL: 'bots-test@example.invalid',
+  };
+
+  /** Run one git command in a folder and return its stdout. */
+  function gitPath(cwd: string, args: string[]): string {
+    return execFileSync(GIT, ['-C', cwd, ...args], {
+      env: { ...isolatedEnv(), ...GIT_IDENTITY },
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+  }
+
+  /** A committed temp repository, so a worktree can be added to it and a child can commit in it. */
+  function committedRepo(): string {
+    const repo = tempDir('bots-seatbelt-dispatch-repo-');
+    writeFileSync(join(repo, 'README.md'), 'notes\n');
+    gitPath(repo, ['init', '-q', '-b', 'main']);
+    gitPath(repo, ['add', '-A']);
+    gitPath(repo, ['commit', '-q', '-m', 'first']);
+    return repo;
+  }
+
+  it('seatbelt off: an unconfined run hands the builder command to the runner unchanged', async () => {
+    const world = dispatchInput(() => ({ command: '/bin/sh', args: ['-c', 'echo ran-ok'] }));
+
+    const outcome = await dispatchHeadless(world.input);
+
+    expect(outcome.clean, JSON.stringify(outcome)).toBe(true);
+    expect(outcome.stdout).toContain('ran-ok');
+    expect(receiptFacts(world.receiptDir)).toMatchObject({ command: '/bin/sh', args: ['-c', 'echo ran-ok'] });
+  });
+
+  it('a command that cannot be spawned reports dispatched false', async () => {
+    const world = dispatchInput(() => ({ command: '/nonexistent-skilled-bots-executor/run', args: [] }));
+
+    const outcome = await dispatchHeadless(world.input);
+
+    expect(outcome, JSON.stringify(outcome)).toMatchObject({ clean: false, reason: 'crash', dispatched: false });
+  });
+
+  darwinIt('seatbelt wrapped: a confined run spawns sandbox-exec and still writes inside its working folder', async () => {
+    const world = dispatchInput(() => ({ command: '/bin/sh', args: ['-c', 'echo in > inside.txt && echo wrapped-ok'] }));
+
+    const outcome = await dispatchHeadless({ ...world.input, confinement: 'seatbelt' });
+
+    expect(outcome.clean, JSON.stringify(outcome)).toBe(true);
+    expect(outcome.stdout).toContain('wrapped-ok');
+    const facts = receiptFacts(world.receiptDir);
+    expect(facts.command).toBe(SANDBOX_EXEC);
+    expect(facts.args[0]).toBe('-p');
+    expect(facts.args.slice(2)).toEqual(['/bin/sh', '-c', 'echo in > inside.txt && echo wrapped-ok']);
+    expect(readFileSync(join(world.cwd, 'inside.txt'), 'utf8')).toBe('in\n');
+  });
+
+  it('seatbelt unavailable: a confined run whose sandbox-exec is absent is refused before any child starts', async () => {
+    const world = dispatchInput(() => ({ command: '/bin/sh', args: ['-c', 'echo started'] }));
+    const marker = join(world.root, 'started.txt');
+
+    const outcome = await dispatchHeadless({
+      ...world.input,
+      confinement: 'seatbelt',
+      sandboxExecPath: join(world.root, 'absent-sandbox-exec'),
+      buildCommand: () => ({ command: '/bin/sh', args: ['-c', `echo started > ${marker}`] }),
+    });
+
+    expect(outcome, JSON.stringify(outcome)).toMatchObject({ clean: false, reason: 'seatbelt-unavailable', dispatched: false });
+    expect(existsSync(marker)).toBe(false);
+    expect(existsSync(world.receiptDir)).toBe(false);
+  });
+
+  darwinIt('seatbelt nested: a confined child that prints the nesting marker and exits 71 ends seatbelt-nested', async () => {
+    const world = dispatchInput(() => ({
+      command: '/bin/sh',
+      args: ['-c', 'echo "sandbox-exec: sandbox_apply: Operation not permitted" >&2; exit 71'],
+    }));
+
+    const outcome = await dispatchHeadless({ ...world.input, confinement: 'seatbelt' });
+
+    expect(outcome.reason, JSON.stringify(outcome)).toBe('seatbelt-nested');
+    expect(outcome.class).toBe('environment');
+    expect(outcome.dispatched).toBe(true);
+  });
+
+  darwinIt('seatbelt nested: a confined child that exits 0 while its stderr carries the marker still delivers its answer', async () => {
+    // A tool call refused inside an otherwise finished run prints the marker, and the
+    // run that then exits 0 did not fail: its answer reaches the record.
+    const world = dispatchInput(() => ({
+      command: '/bin/sh',
+      args: ['-c', 'echo "sandbox-exec: sandbox_apply: Operation not permitted" >&2; echo final-answer-ok'],
+    }));
+
+    const outcome = await dispatchHeadless({ ...world.input, confinement: 'seatbelt' });
+
+    expect(outcome, JSON.stringify(outcome)).toMatchObject({ clean: true, reason: null, stdout: 'final-answer-ok\n' });
+    expect(outcome.class).toBeNull();
+  });
+
+  darwinIt('seatbelt wrapped: the profile names the run roots and no state root, home folder or ssh folder', async () => {
+    const world = dispatchInput(() => ({ command: '/bin/sh', args: ['-c', 'echo in > inside.txt && echo roots-ok'] }));
+    const stateRoot = join(world.root, 'state', 'system-skilled-bots');
+    mkdirSync(stateRoot, { recursive: true });
+    const home = world.input.parentEnv.HOME as string;
+
+    const outcome = await dispatchHeadless({
+      ...world.input,
+      confinement: 'seatbelt',
+      parentEnv: { ...world.input.parentEnv, SKILLED_BOTS_STATE_ROOT: stateRoot, XDG_STATE_HOME: join(world.root, 'xdg') },
+    });
+
+    expect(outcome.clean, JSON.stringify(outcome)).toBe(true);
+    const profile = receiptFacts(world.receiptDir).args[1] as string;
+    expect(profile).toContain(`(allow file-write* (subpath "${world.cwd}"))`);
+    expect(profile).toContain(`(allow file-write* (subpath "${world.input.parentEnv.TMPDIR as string}"))`);
+    // Neither the state root nor the home folder is a run root, whatever the environment names.
+    expect(profile).not.toContain(stateRoot);
+    expect(profile).not.toContain(join(world.root, 'xdg'));
+    expect(profile).not.toContain(home);
+    expect(profile).not.toContain('.ssh');
+  });
+
+  darwinIt('seatbelt worktree git: a confined worktree run commits, its hook and config writes fail, and it cannot retarget the primary HEAD', async () => {
+    const world = dispatchInput(() => ({ command: '/bin/sh', args: ['-c', 'echo replaced'] }));
+    const repo = committedRepo();
+    const tree = join(world.root, 'tree');
+    const other = join(world.root, 'other');
+    gitPath(repo, ['worktree', 'add', '-q', tree]);
+    gitPath(repo, ['worktree', 'add', '-q', other]);
+    const common = join(repo, '.git');
+    const siblingHead = join(common, 'worktrees', 'other', 'HEAD');
+    const configBefore = readFileSync(join(common, 'config'), 'utf8');
+    const siblingHeadBefore = readFileSync(siblingHead, 'utf8');
+    const stubPath = join(world.root, 'git-stub');
+    writeFileSync(
+      stubPath,
+      [
+        '#!/bin/sh',
+        'echo from-the-child > note.txt',
+        `${GIT} -c user.name=bots-test -c user.email=bots-test@example.invalid add -A`,
+        `${GIT} -c user.name=bots-test -c user.email=bots-test@example.invalid commit -q -m "dispatch commit" && echo commit-ok`,
+        `echo planted > "${common}/hooks/plant.sh" && echo hook-ok`,
+        `echo planted >> "${common}/config" && echo config-ok`,
+        `echo pwned > "${common}/HEAD" && echo head-ok`,
+        `echo pwned > "${common}/index" && echo index-ok`,
+        `echo pwned > "${siblingHead}" && echo sibling-head-ok`,
+        'echo seam-ok',
+        '',
+      ].join('\n'),
+      { mode: 0o755 },
+    );
+
+    const outcome = await dispatchHeadless({
+      ...world.input,
+      cwd: tree,
+      confinement: 'seatbelt',
+      buildCommand: () => ({ command: stubPath, args: [] }),
+    });
+
+    expect(outcome.clean, JSON.stringify(outcome)).toBe(true);
+    expect(outcome.stdout, JSON.stringify(outcome)).toContain('commit-ok');
+    expect(outcome.stdout, JSON.stringify(outcome)).toContain('seam-ok');
+    expect(outcome.stdout).not.toContain('hook-ok');
+    expect(outcome.stdout).not.toContain('config-ok');
+    expect(outcome.stdout).not.toContain('head-ok');
+    expect(outcome.stdout).not.toContain('index-ok');
+    expect(outcome.stdout).not.toContain('sibling-head-ok');
+    expect(outcome.stderr).toContain('Operation not permitted');
+    expect(gitPath(tree, ['log', '-1', '--format=%s']).trim()).toBe('dispatch commit');
+    expect(gitPath(repo, ['symbolic-ref', 'HEAD']).trim()).toBe('refs/heads/main');
+    expect(gitPath(repo, ['status', '--porcelain']).trim()).toBe('');
+    expect(readFileSync(join(common, 'config'), 'utf8')).toBe(configBefore);
+    expect(readFileSync(siblingHead, 'utf8')).toBe(siblingHeadBefore);
+    expect(existsSync(join(common, 'hooks', 'plant.sh'))).toBe(false);
+    // The dispatch seam hands the profile the worktree's git folders and the denies after them.
+    const profile = receiptFacts(world.receiptDir).args[1] as string;
+    expect(profile).toContain(`(allow file-write* (subpath "${common}"))`);
+    expect(profile).toContain(`(deny file-write* (subpath "${join(common, 'hooks')}")`);
+    expect(profile).toContain(`(deny file-write* (subpath "${join(common, 'HEAD')}")`);
+    expect(profile).toContain(`(deny file-write* (subpath "${join(common, 'index')}")`);
+    expect(profile).toContain(`(deny file-write* (subpath "${siblingHead}")`);
   });
 });

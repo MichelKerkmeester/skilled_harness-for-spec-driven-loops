@@ -23,7 +23,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P2 |
-| **Status** | Draft |
+| **Status** | Implemented |
 | **Created** | 2026-12-13 |
 | **Branch** | `worktrees/679-bots-claude-code-dark-match` |
 | **Parent Spec** | ../spec.md |
@@ -153,7 +153,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | REQ-005 | Every run record written after the change carries `identity.approvalKey`, equal to `approvalKeyOf` of the approval in force when the run passed its approval step, or null when none reads. The status index summary carries the same key. A record without the field still reads. |
 | REQ-006 | The `bots status --json` bot row carries `sinceApproval: { approvedAt, done, failed }`, counting only runs whose `approvalKey` equals the current approval's key. A run grouped `done` by the activity read counts as done, one grouped `failed` as failed, and stopped and parked runs count as neither. It is null when the bot has no readable approval. The text row appends `since approval <approvedAt>: <done> of <done+failed> runs done`, or `since approval <approvedAt>: no runs yet`, after every existing part. |
 | REQ-007 | A withdrawn item shows as `withdrawn` with its cause in every read: the `bots status` item row (state `withdrawn` and `withdrawnCause`, text first column `withdrawn` with `withdrawn <cause>` appended last), `bots inbox` text, and `bots inbox --json` and `bots show --json`, which list withdrawn items after expired ones. |
-| REQ-008 | The screen reads `withdrawn` as `ItemState::Withdrawn` and folds those items into 020/014's collapsed group beside expired ones. The group line reads `N expired questions` with expired items only, `N withdrawn questions` with withdrawn only, and `E expired, W withdrawn` with both, each followed by the existing `Ctrl+P expired` hint. The `expired` palette command opens and folds both kinds. |
+| REQ-008 | The screen reads `withdrawn` as `ItemState::Withdrawn` and folds those items into 020/014's collapsed group beside expired ones. The group line reads `N expired questions` with expired items only, `N withdrawn questions` with withdrawn only, and `E expired, W withdrawn` with both. The `Ctrl+P expired` hint is drawn only when the chat pane can hold it: the golden frames show the short `· Ctrl+P expired` hint at 80x24 and the heading alone at 70x16 and 60x14. A pane that holds the command-only `Ctrl+P expired` tier but not the short hint draws that. The `expired` palette command opens and folds both kinds. |
 | REQ-009 | A withdrawn question card draws the state word `Withdrawn` and its cause in words (`bot removed`, `bot disabled` or `approval changed`). Enter never arms it, its hint row names only `Esc leaves the card`, and an `item-withdrawn` refusal takes an open card to gone, as `item-expired` does. |
 | REQ-010 | The group line, the withdrawn card and the success line row draw with nothing clipped at 80x24, 70x16 and 60x14, in the dark sheet and in the 16-colour and mono tiers, and the changed golden frames are re-recorded only after an eye review. |
 

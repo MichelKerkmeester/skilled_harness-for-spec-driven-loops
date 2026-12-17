@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import * as dispatchModule from '../lib/dispatch.js';
+import * as egressModule from '../lib/egress.js';
 import { routeOutcome } from '../lib/request-drain.js';
 import { enqueueCommit, enqueueFromCheckout, listInbox, supersedeRewritten, SUPERSEDED_REASON } from '../lib/request-queue.js';
 import { buildRequest, eventDigest } from '../lib/request-record.js';
@@ -31,6 +32,7 @@ import {
 } from '../lib/request-queue.js';
 import * as runRecordModule from '../lib/run-record.js';
 import { FAILED_RUN_REASONS } from '../lib/runner.js';
+import * as seatbeltModule from '../lib/seatbelt.js';
 import { REQUEST_FOLDERS } from '../lib/state-root.js';
 import { drain } from './queue-support.js';
 import { botWorld, FIXTURE_BOTS, writeBot } from './runner-support.js';
@@ -453,18 +455,35 @@ describe('routeOutcome', () => {
     { reason: 'action-kind-invalid', route: 'retry' },
     { reason: 'needs-you-item-refused:item-unwritable', route: 'retry' },
     { reason: 'decision-marker-empty', route: 'quarantine' },
+    // Malformed action arguments come from the bot's own output and repeat on every attempt.
+    { reason: 'args-invalid', route: 'quarantine' },
     { reason: 'postcheck-failed', route: 'quarantine' },
     { reason: 'error', route: 'retry' },
     { reason: 'result-event-unrecorded', route: 'quarantine' },
     { reason: 'runner-error', route: 'retry' },
     // A run whose own process was signalled may have done part of its work, so it is never started again.
     { reason: 'runner-killed', route: 'quarantine' },
+    // A fenced run may have done part of its work while another host holds the lease, so it is never started again.
+    { reason: 'lease-fenced', route: 'quarantine' },
+    // A run stopped at its spend cap would meet the same spent cap on every attempt, so a retry never gives it a fresh one.
+    { reason: 'cost-capped', route: 'quarantine' },
+    // A gateway that did not answer is the host's to bring back, so the request waits with no attempt counted.
+    { reason: 'gateway-unavailable', route: 'defer' },
+    // A proxy endpoint dispatch cannot use is retried within the attempt bound, like other host faults.
+    { reason: 'egress-unavailable', route: 'retry' },
+    // A nested seatbelt or a host that cannot apply one fails the same way on every attempt.
+    { reason: 'seatbelt-nested', route: 'quarantine' },
+    { reason: 'seatbelt-unavailable', route: 'quarantine' },
   ];
 
   it.each(FAILED_ROUTES)('routes a failed run on $reason (retryTimeout $retryTimeout) to $route', ({ reason, retryTimeout, route }) => {
     const routed = routeOutcome(failed(reason), retryTimeout === undefined ? undefined : { retryTimeout });
     expect(routed.kind).toBe(route);
     if (routed.kind === 'quarantine') expect(routed.reason).toBe(reason);
+  });
+
+  it('quarantines a seatbelt-nested outcome at once, because the same host refuses it the same way again', () => {
+    expect(routeOutcome(failed('seatbelt-nested'))).toEqual({ kind: 'quarantine', reason: 'seatbelt-nested', detail: null });
   });
 
   it('reads the timeout opt-in from the bot that ran, so only an opted-in bot is run again', async () => {
@@ -505,7 +524,7 @@ describe('routeOutcome', () => {
   it('lists every reason dispatch, the runner and the audited executor runner can name', () => {
     // A reason left off the list would fall through to the default retry unseen, so a new one fails here first.
     const lib = resolve(import.meta.dirname, '..', 'lib');
-    const constants: Record<string, unknown> = { ...dispatchModule, ...runRecordModule };
+    const constants: Record<string, unknown> = { ...dispatchModule, ...egressModule, ...runRecordModule, ...seatbeltModule };
     const named = new Set<string>();
     for (const file of ['dispatch.ts', 'runner.ts']) {
       const text = readFileSync(join(lib, file), 'utf8');

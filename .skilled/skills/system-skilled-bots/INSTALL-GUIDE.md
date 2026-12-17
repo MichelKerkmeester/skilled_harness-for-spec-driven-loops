@@ -1,7 +1,7 @@
 ---
 title: "Skilled Bots Install Guide"
 description: "Install the skilled bots runtime, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
-version: 1.1.36.0
+version: 1.1.42.0
 ---
 
 # Skilled Bots Install Guide
@@ -48,7 +48,7 @@ By the end you have a `bots` command that runs a bot, one bot that has run and a
 | The runtime | Required | The `bots` CLI, which runs a bot by hand, queues and drains runs and reads status, activity and routines. `bots setup` installs the two dependency roots, creates the state root, writes `bots/config.json`, writes a first bot from a recipe and installs the drain job, each host change after a typed yes | Two `npm ci` installs, one in `.skilled/skills/system-deep-loop/runtime` and one in `.skilled/skills/system-skilled-bots/runtime`, in that order, plus one executor CLI on your `PATH`. `bots setup` runs both after one typed yes |
 | The terminal screen | Optional | `bots ui`, a live screen over the same reads that can also answer a needs-you item, a question a run parked for you | Rust 1.92 or newer and one `cargo build --release` of `.skilled/skills/system-skilled-bots/runtime/bots-tui` |
 | Schedules | Optional | A launchd job that fires a cron bot without you, held disabled until you run `bots enable`. The installer writes six more kinds of job: `drain`, `listen:<channel>`, `intake:<provider>`, `daemon:signal`, `tunnel:whatsapp` and `tunnel:intake`. `bots schedule install <id>` installs each of them. `daemon:signal` needs `signal-cli` on `PATH` and both tunnel jobs need `cloudflared`. A first `tunnel:whatsapp` install is refused `tunnel-kind-invalid` until `bots channel setup whatsapp` has recorded a tunnel, and `tunnel:intake` runs the named `skilled-bots-intake` tunnel to the intake's port | macOS or Linux: the installer writes a launchd agent on macOS and systemd user units on Linux |
-| Messaging clients | Optional | `bots channel`, which links a chat on Telegram, Slack, Signal, WhatsApp or Discord so a needs-you item is answered from the chat where it was asked. `bots channel setup <channel>` takes a channel from nothing to a linked chat | A bot account or app on the provider plus the vault secrets the channel reads. Signal also needs a local `signal-cli` daemon, and WhatsApp needs an HTTPS tunnel, which the `tunnel:whatsapp` job runs: the named `skilled-bots` tunnel by default, or a quick tunnel on request |
+| Messaging clients | Optional | `bots channel`, which links a chat on any configured network channel (every `CHANNEL_NAMES` entry except `terminal`; see [messaging channels](./skilled-bot-execution/references/messaging-channels.md)) so a needs-you item is answered from the chat where it was asked. `bots channel setup <channel>` takes a channel from nothing to a linked chat | A bot account or app on the provider plus the vault secrets the channel reads. Signal also needs a local `signal-cli` daemon, WhatsApp needs an HTTPS tunnel which the `tunnel:whatsapp` job runs, and Teams, webpush and SMS each bind a loopback listener behind your own ingress |
 
 ---
 
@@ -61,8 +61,8 @@ By the end you have a `bots` command that runs a bot, one bot that has run and a
 | One executor CLI on `PATH` | `runtime.kind` is one of `cli-codex`, `cli-claude-code`, `cli-opencode`, `cli-pi` or `cli-mistral-vibe`. Only `cli-codex` can write, and the others need `sandbox: read-only`. `native` is refused | Every run |
 | Rust | 1.92 or newer, the crate's `rust-version` | The terminal screen only |
 | Homebrew | Optional. `bots setup` and `bots channel setup` install a host tool only through `brew install <formula>`, and only after a typed yes. The three formulas are `signal-cli`, `cloudflared` and `rust`. With no brew the step prints `install <tool> from <page>, then run this again` | The Signal and WhatsApp channels and the screen build |
-| macOS, or Linux with a systemd user manager | On macOS a schedule is a launchd job. On Linux the same install writes systemd user units: a service and a timer for a cron bot (with `Persistent=true`, so a fire missed while the machine was off runs once at the next boot), a path unit on the inbox for the drain job and a restarting service for a kept-alive job, all under `~/.config/systemd/user`, through `systemctl --user` and never root. The job document stays a property list under `~/.config/skilled-bots/jobs`. Off macOS a `desktop` delivery target goes to the first linked chat, or is recorded local-only when none is linked. Section 3.11 runs bots on one always-on Linux VM | Schedules only |
-| `signal-cli`, `cloudflared` and an HTTPS tunnel | Only for Signal and WhatsApp. Signal reads a local `signal-cli` daemon on loopback. WhatsApp binds `127.0.0.1:8787` and the `tunnel:whatsapp` job runs `cloudflared` as the public side: the named `skilled-bots` tunnel by default, or a quick tunnel on request. The intake binds `127.0.0.1:47800` by default, and `bots schedule install intake:<provider>` keeps it running | The Signal and WhatsApp channels and the intake |
+| macOS, or Linux with a systemd user manager | On macOS a schedule is a launchd job. On Linux the same install writes systemd user units: a service and a timer for a cron bot (with `Persistent=true`, so a fire missed while the machine was off runs once at the next boot), a path unit on the inbox for the drain job and a restarting service for a kept-alive job, all under `~/.config/systemd/user`, through `systemctl --user` and never root. The job document stays a property list under `~/.config/skilled-bots/jobs`. Off macOS a `desktop` delivery target goes to the first linked chat, or is recorded local-only when none is linked. Section 3.12 runs bots on one always-on Linux VM | Schedules only |
+| `signal-cli`, `cloudflared` and an HTTPS tunnel or ingress | Needed by Signal, WhatsApp, Teams, webpush and SMS. Signal reads a local `signal-cli` daemon on loopback. WhatsApp binds `127.0.0.1:8787` and the `tunnel:whatsapp` job runs `cloudflared` as the public side: the named `skilled-bots` tunnel by default, or a quick tunnel on request. Teams binds `127.0.0.1:8790`, webpush binds `127.0.0.1:8789` and SMS binds `127.0.0.1:8788`; each faces the internet through the operator's own tunnel or TLS proxy, and setup builds no tunnel for them. The intake binds `127.0.0.1:47800` by default, and `bots schedule install intake:<provider>` keeps it running | The Signal, WhatsApp, Teams, webpush and SMS channels and the intake |
 
 Check the two tools every install needs:
 
@@ -90,6 +90,7 @@ One command takes a repository from nothing to a first bot. `bots setup` install
 
 Run it from the root of your checkout. The `bots` alias arrives in section 3.3, so this section spells the command out.
 
+<!-- verified-by: .skilled/skills/system-skilled-bots/runtime/tests/cli-setup.vitest.ts -->
 ```bash
 node .skilled/bin/bots.cjs setup --check
 ```
@@ -269,6 +270,7 @@ Summarize the commits merged since the last run.
 
 The checker reads the repository and every `BOT.md` under `bots/`, prints one line per finding and writes nothing.
 
+<!-- verified-by: .skilled/skills/system-skilled-bots/runtime/tests/bot-check.vitest.ts -->
 ```bash
 node .skilled/skills/system-skilled-bots/scripts/bot-check.cjs .
 ```
@@ -397,8 +399,14 @@ The steps each channel walks, in order:
 | slack | `secret:<base>`, `secret:<base>-bot`, `config`, `probe`, `roster`, `job:listen:slack`, `link` |
 | signal | `tool:signal-cli`, `secret:<base>`, `config`, `job:daemon:signal`, `probe`, `roster`, `job:listen:signal`, `link` |
 | whatsapp | `tool:cloudflared`, `secret:<base>`, `secret:<base>-app-secret`, `secret:<base>-verify-token`, `secret:<base>-phone-number-id`, `config`, `probe`, `roster`, `job:listen:whatsapp`, `job:tunnel:whatsapp`, `handshake`, `link` |
+| ntfy | `secret:<base>`, `secret:<base>-server`, `secret:<base>-link`, `probe`, `config`, `job:listen:ntfy` |
+| discord | `secret:<base>`, `config`, `probe`, `roster`, `job:listen:discord`, `link` |
 | teams | `secret:<base>`, `secret:<base>-app-id`, `secret:<base>-tenant-id`, `config`, `probe`, `roster`, `job:listen:teams`, `link` |
+| webpush | `secret:<base>`, `secret:<base>-vapid`, `secret:<base>-origin`, `config`, `probe`, `roster`, `job:listen:webpush`, `link` |
+| imessage | `platform`, `terms`, `config`, `probe`, `roster`, `job:listen:imessage`, `link` |
+| sms | `secret:<base>`, `secret:<base>-account-sid`, `secret:<base>-from`, `secret:<base>-webhook-url`, `config`, `probe`, `roster`, `job:listen:sms`, `link` |
 | email | `secret:<base>`, `secret:<base>-address`, `secret:<base>-authserv-id`, `secret:<base>-imap`, `secret:<base>-smtp`, `secret:<base>-reference-key`, `config`, `probe`, `roster`, `job:listen:email`, `link` |
+| matrix | `secret:<base>`, `secret:<base>-homeserver`, `config`, `probe`, `roster`, `job:listen:matrix`, `link` |
 
 `<base>` is `--secret` when you pass it, else the channel's own config entry, else the channel name. With `--tunnel own` the whatsapp walk leaves out `tool:cloudflared`, because an own tunnel runs no cloudflared command.
 
@@ -459,7 +467,48 @@ bots: login cli-codex: failed (not logged in)
 
 A failed kind fails the step and setup exits 1, and every other kind is still probed. A passed probe is recorded with the kinds it covered, so `bots setup --check` reads it as done until the set of kinds changes. With no executor in use the step prints `bots: no executors in use` and passes. No probe line, record or log holds a credential.
 
-### 3.11 Hosting on one Linux VM (optional)
+### 3.11 Route API-key runs through the credential gateway (optional)
+
+Skip this section while every bot signs in to a plan. The gateway is for a bot you chose to run on an API key, where the key would otherwise sit in the executor's environment for any tool the agent runs to read.
+
+The gateway is one process on `127.0.0.1:47810`. It holds the real keys, and a routed run's child gets a base URL on loopback and a token that opens only that run's calls. It fronts `cli-claude-code` through the Anthropic Messages API and `cli-codex` through the OpenAI Responses API. GPT models go to the OpenAI API only, never through another provider.
+
+1. Store each key in the vault under the name the gateway reads. A value comes from a prompt with echo off, never from an argument:
+
+   ```bash
+   bots secret set anthropic-api-key --store file
+   bots secret set openai-api-key --store file
+   ```
+
+   The gateway reads these two names and no other. A Claude `setup-token` login is never loaded, even when it is stored under one of them.
+
+2. Install and enable the kept-alive job. It runs `bots gateway serve` and names no key:
+
+   ```bash
+   bots schedule install gateway
+   bots enable gateway
+   ```
+
+   On Linux it is a user service with `Restart=always`, and on macOS a launchd job with `KeepAlive`. A bot child that runs `bots gateway` is refused `child-write-refused`.
+
+3. Route a bot. Its `BOT.md` sets `metered: true` and `gateway: true`, and may cap what one request spends:
+
+   ```yaml
+   runtime: {kind: cli-codex, model: gpt-6-sol}
+   metered: true
+   gateway: true
+   budget: {maxCostUsd: 0.50}
+   ```
+
+**The gateway fails closed.** When no gateway answers, a routed run starts no child and ends `gateway-unavailable`. A queued request waits for the gateway with no attempt counted. A routed run never falls back to a key in the environment, and the child's environment holds no provider key, base URL or login of its own.
+
+**Remote Control is off behind the gateway.** Claude Code turns Remote Control off when `ANTHROPIC_BASE_URL` points away from the Anthropic API. Bots approvals never use it, so a routed bot loses only live steering from the Claude app.
+
+**Check it.** Run a routed bot once with `bots run <id>`, then read `bots runs show <run-id> --json`: its `costSource` is `gateway`. With the gateway stopped, the same run ends `gateway-unavailable` before any child starts.
+
+To turn routing off, remove `gateway: true` and `budget.maxCostUsd` from the bot, and its runs go back to the environment's own login. A bot without `gateway: true` never asks the gateway anything.
+
+### 3.12 Hosting on one Linux VM (optional)
 
 Bots runs unchanged on one always-on Linux VM, so your schedules keep firing with the laptop shut. Any VPS that runs a systemd Ubuntu LTS release will do, and nothing in bots depends on the provider. This section takes a fresh VM to a passing host check, then proves the move with a 7-day soak and a reboot drill. Documented, not run here: it needs a rented host.
 
@@ -495,7 +544,7 @@ Bots runs unchanged on one always-on Linux VM, so your schedules keep firing wit
    ```
 
    Check: each host row reads `done`. A failed row ends with `fix: <what fixes it>`, such as `host:linger failed: Linger=no; fix: sudo loginctl enable-linger '<you>'`, and makes the check exit 1. A row whose fix is an edit rather than one command, such as `host:state-root`, shows the edit and adds no line to the plan `bots setup` prints. The loopback row fails when any port a bots listener uses listens outside loopback, whoever holds it. The unit environment row fails on a metered key the user manager hands every unit, unless a bot chose metered billing with `metered: true`. Setup never runs a fix itself.
-7. Install and enable each bot's schedule on the VM with `bots schedule install <bot>` and `bots enable <bot>`, then run `bots schedule uninstall <bot>` for the same bot on the laptop, so only one host fires it. Check: `systemctl --user list-timers` on the VM lists one timer per schedule.
+7. Install and enable each bot's schedule on the VM with `bots schedule install <bot>` and `bots enable <bot>`, then run `bots schedule uninstall <bot>` for the same bot on the laptop, so only one host fires it. Set the laptop to standby for those bots with `bots host role standby`; `bots host status` prints the name and role on either machine. Check: `systemctl --user list-timers` on the VM lists one timer per schedule, and on the laptop `bots host status` reads `role standby`. A standby host refuses a scheduled fire or drain `host-not-active` and starts no executor, while `bots run <bot>` typed by hand still runs.
 
 **Let GitHub events reach the intake.** The intake binds `127.0.0.1:47800`, so a webhook reaches it only through a tunnel. The `tunnel:intake` job runs its own named tunnel, `skilled-bots-intake`, separate from the WhatsApp one, and sends every request to the intake's port.
 
@@ -524,6 +573,46 @@ Check: `curl -fsS https://<host>/healthz` exits 0, and `systemctl --user status 
 Check: `bots inbox` still lists the item, `systemctl --user list-timers` lists every bots timer, `bots runs` shows the missed slot ran once after boot (the timers carry `Persistent=true`), and `systemctl --user is-active` on the `tunnel-intake` service prints `active`. The soak and the reboot drill together are the proof that the systemd path works live.
 
 **The Mac fallback.** A Mac that stays logged in at its console runs the same launchd jobs with no code change. The jobs load into the logged-in user's GUI session, so they run only while a console session is logged in. After a power cut with FileVault on, the Mac stops at the FileVault unlock screen and nothing runs until someone logs in. If you take this path, use a UPS, turn on starting up after a power failure, and run the reboot drill on the Mac as well: whether the console login comes back by itself after a power cut with FileVault on is not known until the drill shows it.
+
+### 3.13 Restrict executor egress to an allowlist (optional)
+
+Executor runs can reach any domain unless their traffic goes through the loopback CONNECT proxy. Turn enforcement on in `bots/config.json` and list the extra hosts a run may reach:
+
+```json
+{
+  "egress": {
+    "enforce": true,
+    "allow": ["registry.npmjs.org", "*.example.com", "files.example.org:8443"]
+  }
+}
+```
+
+- `egress.enforce` defaults to false. With it on, every executor child carries `HTTPS_PROXY`, `HTTP_PROXY` and `NO_PROXY=127.0.0.1,localhost,::1`. With it off, none of the three is set. Delegated vendor sandbox children build their own environment and are not routed by this switch.
+- `egress.allow` takes exact host names, optional `host:port` entries, and a suffix wildcard only when written `*.example.com`. A plain `example.com` matches that exact host only and never its subdomains. A bot may add its own entries under `egress.allow` in its `BOT.md`; both `bots/config.json` and `BOT.md` are covered by the approval digest, so a run that edits the allowlist drifts the approval and the next unattended fire is refused `definition-drifted`. Approve a deliberate change by running the bot by hand or running `bots enable <id>`.
+- Every allowlist always includes the model API hosts (`api.anthropic.com`, `api.openai.com`) and the GitHub hosts a run needs (`github.com`, `api.github.com`, `codeload.github.com`, `objects.githubusercontent.com`, `raw.githubusercontent.com`). An empty list therefore admits only those hosts.
+- The proxy is started by the kept-alive gateway service `bots gateway serve`, binds `127.0.0.1` only, and tunnels only listed hosts and ports. A non-listed host gets `403`; a CONNECT with no port gets `400`. Each refusal is written to the run record's `evidence.egressRefusals` with `host`, `port` and `at` (ISO time), and a run whose enforcement is on is refused before any child starts when no gateway service endpoint names a proxy.
+- The proxy never intercepts TLS: it sees only the target host name and port.
+
+**Proxy variables are advisory.** They reach only tools that honour `HTTPS_PROXY`, `HTTP_PROXY` and `NO_PROXY`. No executor CLI in this repository documents proxy-variable support, so whether a tool ignores them is UNKNOWN for all five kinds (`cli-claude-code`, `cli-codex`, `cli-opencode`, `cli-pi`, `cli-mistral-vibe`); a tool that ignores the variables would otherwise reach the network directly. On the VM, run the gateway service and the runner in the same OS account, because the runner writes each run's proxy token and refusal file owner-only (`0600` files in `0700` folders) and the gateway must read them. An owner-match rule on that account would also drop the gateway's own provider calls, so the rule below lets the gateway's own cgroup through and holds every other socket of the account to loopback, which binds executor tools that ignore proxy variables:
+
+```bash
+# The gateway unit's cgroup path, relative (no leading slash), and its depth.
+cg=$(systemctl --user show -p ControlGroup --value <gateway-unit>); cg=${cg#/}
+level=$(printf '%s' "$cg" | awk -F/ '{print NF}')
+echo "$level $cg"   # e.g. 5 user.slice/user-1000.slice/user@1000.service/app.slice/<gateway-unit>.service
+sudo nft add table inet bots_egress
+sudo nft 'add chain inet bots_egress output { type filter hook output priority 0; policy accept; }'
+sudo nft add rule inet bots_egress output meta skuid <bots-user> ip daddr 127.0.0.1 accept
+sudo nft add rule inet bots_egress output meta skuid <bots-user> ip6 daddr ::1 accept
+sudo nft add rule inet bots_egress output meta skuid <bots-user> socket cgroupv2 level "$level" "\"$cg\"" accept
+sudo nft add rule inet bots_egress output meta skuid <bots-user> drop
+```
+
+This nftables recipe is written here for the operator to apply on the VM after OA1; bots never applies it for you, and it is documented, not run here. `socket cgroupv2` needs a cgroup v2 host, which current Ubuntu LTS releases are, and the gateway unit must be running when the rule is added, because nft resolves the path then. Check the rules with `sudo nft list chain inet bots_egress output`. They last until reboot unless you save them to `/etc/nftables.conf`. `<gateway-unit>` is the systemd user unit that runs `bots gateway serve`.
+
+**The proxy token assumes one trusted account.** The runner hands each child its proxy URL, token included, through a `/usr/bin/env` wrapper, so the token is in the process table for the moment before `/usr/bin/env` starts the child, and in the child's environment for the whole run. Any process of the same OS account can read it there. Run bots in an account no other person or service shares; a second account on the host cannot read the token after that first moment.
+
+**Check:** `rg -n -e 'nftables' -e 'ignore' .skilled/skills/system-skilled-bots/INSTALL-GUIDE.md` prints this module's caveat and recipe lines.
 
 ---
 
@@ -640,8 +729,21 @@ The success line is the first one, which means the run finished without asking y
 | `drainLanes` | How many bots one drain pass runs side by side, a whole number from 1 to 8 | absent, one serial lane |
 | `worktreeSharedPaths` | Checkout-relative paths a bot worktree links from the main checkout, replacing the launcher's default list | absent, so `SPECKIT_WORKTREE_SHARED_PATHS` applies when set, else the launcher's own list |
 | `skilledTree` | The primary Skilled checkout a verb uses when no `--skilled-tree` flag is passed. A relative value resolves against the checkout | absent, so the tree the CLI lives in |
+| `seatbelt` | Wraps a gate-only kind's write run in a macOS seatbelt profile that allows writes only under the run's roots. `off`, or absent, leaves every run exactly as it was; `required` admits that write posture on macOS and refuses it `seatbelt-unavailable` on any other host | absent, which reads as `off` |
 
 A key the file does not name keeps its default. A key the reader does not know is refused `unknown-key` with the key's name, and a value of the wrong shape is refused `<key>-invalid` with what was expected, such as `stateRoot-invalid: expected an absolute path`. A key inside `needsYou`, `retention` or `channels` is named with its block: an unknown one is refused `unknown-key` with `retention.<key>`, and a bad value is refused `retention.seenMarkerDays-invalid: expected a positive integer`.
+
+### 5.1 The `seatbelt` key: writing on macOS under a kernel boundary
+
+A bot on cli-claude-code, cli-opencode or cli-pi is admitted for a read-only posture alone, because those kinds confine nothing at the OS level: once the tool gate approves a call, the child may write wherever you may. With `"seatbelt": "required"` on macOS, a `workspace-write` posture for one of those three kinds is admitted, and the dispatch seam puts the child under `/usr/bin/sandbox-exec` with a profile built from the run's roots.
+
+What it confines: every write outside the run's working folder, its lineage folder, the resolved `TMPDIR`, and the git folders a commit needs. A linked worktree's shared object, ref and log folders stay writable while the hook folder and `config` are denied, so a run can commit and cannot plant a hook or a config that outlives it. The device files `/dev/null`, `/dev/tty` and `/dev/fd/*` stay writable, because a shell writes them.
+
+What it leaves open: reads, the Keychain and the network, because the profile starts from `(allow default)` and denies writes only. A kind that applies an OS sandbox of its own (cli-codex) is never wrapped, and cli-mistral-vibe accepts no write mode at all.
+
+Set `required` only for a kind you have probed. A kind that writes under its own home at start-up fails until the narrowest folder it needs is added to the wrapper's per-kind table, and no home path is writable by default. The probe that answers it per kind, and the decision record it fills, live with the seatbelt spike.
+
+Off macOS, or on a host with no `sandbox-exec`, `required` refuses that posture `seatbelt-unavailable` with no child started. It never falls back to an unconfined run. A child that applies a seatbelt of its own fails inside the wrapper with exit 71, and the run ends `seatbelt-nested` in the environment class rather than being recorded as an unexplained crash.
 
 The config step of `bots setup` writes up to three keys, and the `commit-trigger` step sets `gitHookTrigger` after its own yes. The config step proposes `defaultIsolation: "worktree"` always. It adds `skilledTree` when `.skilled` is a link or the checkout is a linked worktree. It adds `identity` only when neither the file, `GITHUB_REPOSITORY` nor the origin remote supplies one. A key the file already holds is kept and printed as `bots: kept <key> as <json>`, so the config step never overwrites a value you set. Every other key is yours to add.
 
@@ -679,6 +781,7 @@ Write the file when neither `GITHUB_REPOSITORY` nor the origin remote can give y
 
 The checker reads the file and names where the identity came from:
 
+<!-- verified-by: .skilled/skills/system-skilled-bots/runtime/tests/bot-check.vitest.ts -->
 ```bash
 node .skilled/skills/system-skilled-bots/scripts/bot-check.cjs .
 ```
@@ -705,6 +808,15 @@ An upgrade is a pull, the same dependency install and a rerun of `bots setup`. T
 3. Rerun `bots setup`. Every step is re-checked live, so the run resumes where the last one stopped instead of trusting its own record.
 4. Rebuild the screen when `bots ui` refuses it.
 5. Reinstall a schedule that `bots status` reports as `needs-reinstall`.
+
+**After a pull on a host: the deploy routine.** A pull or `/doctor:update` can change a `BOT.md`, a skill it names, or `bots/config.json`, so each bot it touched refuses its next unattended run `definition-drifted` or `skill-changed` until it is installed again. Run the dry run first, then the redeploy:
+
+```bash
+bots host redeploy --dry-run
+bots host redeploy
+```
+
+The dry run lists every installed bot whose definition approval or skill pins no longer match the checkout, with its reason (`definition-drifted` or `skill-changed`), and writes nothing. The redeploy reinstalls exactly those bots, re-approving and re-pinning them so their next scheduled fire runs, and leaves every unchanged bot's install record byte for byte the same. Both read the state root, never the checkout, and a bot run cannot call either. `bots host status` prints this host's name and role, and `bots host role active|standby` sets it. Keep the laptop `standby` for every bot the VM runs; a standby host refuses a scheduled fire or drain `host-not-active` and starts no executor, while a manual `bots run` still runs.
 
 A rerun leaves alone what it finds already done. A drain job you installed, enabled or not, reads as found and is never taken over. A drain job a stopped setup installed and never enabled is enabled by the rerun. A key `bots/config.json` already holds is kept and reported as `bots: kept <key> as <json>`. A screen build or a `brew install rust` you declined records the step `skipped` with the command that builds it later, and the run goes on to the channels. A tree with no crate reads the screen step `unavailable` and never asks.
 
@@ -771,7 +883,22 @@ Each line says one thing:
 
 A removal that finds work to reverse asks one yes before it changes anything. A declined yes prints `bots: nothing changed`, then prints `bots: setup-waiting: remove: setup-waiting` on stderr and exits 5. Without a tty both verbs print `bots: setup-needs-tty: nothing changed` and exit 4, because nobody can answer the yes.
 
-When the record held the channel, `bots channel setup <channel> --remove` also prints one provider line, because no command here can finish that half: `bots: remove the linked device skilled-bots in Signal under Settings, Linked devices`, `bots: delete the bot with /deletebot in BotFather if you no longer need it`, `bots: delete the app at https://api.slack.com/apps if you no longer need it`, `bots: delete the application at https://discord.com/developers/applications if you no longer need it` or `bots: remove the app in the Meta developer dashboard if you no longer need it`. A tool setup installed asks its own yes, and a declined one prints `bots: kept <tool>`.
+When the record held the channel, `bots channel setup <channel> --remove` also prints one provider line, because no command here can finish that half. One line per channel:
+
+- Signal: `bots: remove the linked device skilled-bots in Signal under Settings, Linked devices`
+- Telegram: `bots: delete the bot with /deletebot in BotFather if you no longer need it`
+- Slack: `bots: delete the app at https://api.slack.com/apps if you no longer need it`
+- WhatsApp: `bots: remove the app in the Meta developer dashboard if you no longer need it`
+- ntfy: `bots: remove the user, its access token and the topic on the ntfy server if you no longer need them`
+- Discord: `bots: delete the application at https://discord.com/developers/applications if you no longer need it`
+- Teams: `bots: delete the Azure Bot resource and its app registration in the Azure portal, and remove the app from Teams, if you no longer need them`
+- webpush: `bots: remove the page from the phone home screen and its hostname from the HTTPS ingress if you no longer need them`
+- iMessage: `bots: remove Full Disk Access from the node binary in System Settings, Privacy & Security, if nothing else needs it`
+- SMS: `bots: release the Twilio number and clear its webhook in the Twilio console if you no longer need them, and remove the ingress route to the SMS listener`
+- email: `bots: revoke the app password at your mail provider, and delete the mailbox if you no longer need it`
+- Matrix: `bots: log the bot account out on its homeserver, or deactivate it, if you no longer need it`
+
+A tool setup installed asks its own yes, and a declined one prints `bots: kept <tool>`.
 
 `bots setup --remove` keeps a file you edited after setup wrote it and prints `bots: kept <path>: it changed since setup wrote it`. It keeps a path that is a link and prints `bots: kept <path>: it is not a file setup writes inside this checkout`. It prints `bots: <channel> stays set up; bots channel setup <channel> --remove undoes it` for each channel the setup run itself finished, and `bots: kept rust` when you decline the brew uninstall. A channel you set up with `bots channel setup` gets no line and stays too. It never touches the state root, and it ends with `bots: the state root stays at <stateRoot>; remove it by hand if you no longer need it`.
 

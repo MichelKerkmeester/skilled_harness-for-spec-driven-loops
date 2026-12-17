@@ -227,9 +227,9 @@ describe('bots chat', () => {
     expect(parkedMessages).toHaveLength(2);
     const itemId = parkedMessages[1].runId;
     if (itemId === null) throw new Error('the parked message carries no run id');
-    expect(parked.stdout).toBe(`needs-decision › needs you: Merge the fix branch or open a PR? (item ${itemId})\n`);
+    expect(parked.stdout).toBe(`needs-decision › needs you: Merge the fix branch or open a PR?\n    Arguments: {} (item ${itemId})\n`);
     expect(parked.stderr).toContain(`bots: answer it with: bots answer ${itemId} <text>`);
-    expect(parkedMessages[1].text).toBe(`needs you: Merge the fix branch or open a PR? (item ${itemId})`);
+    expect(parkedMessages[1].text).toBe(`needs you: Merge the fix branch or open a PR?\nArguments: {} (item ${itemId})`);
 
     const failed = chat(world, ['chat', 'crash', '--message', 'go']);
     expect(failed.status).toBe(1);

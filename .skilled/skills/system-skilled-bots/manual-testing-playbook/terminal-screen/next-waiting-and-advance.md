@@ -1,7 +1,7 @@
 ---
 title: "BOT-100 -- One key opens the next question that waits, and an answer moves on to the one after"
-description: "This scenario proves that `Alt+N` opens the oldest open question on the Inbox tab from the Chat tab, that a second `Alt+N` in the open prompt moves to the next question and wraps, and that an approve that lands on a prompt the key opened moves straight on to the next waiting question until none waits."
-version: 1.0.6.0
+description: "This scenario proves that `Alt+N` opens the oldest open question on the question card from the bot page, that a second `Alt+N` in the open prompt moves to the next question and wraps, and that an approve that lands on a prompt the key opened moves straight on to the next waiting question until none waits."
+version: 1.0.7.0
 ---
 
 # BOT-100 -- One key opens the next question that waits, and an answer moves on to the one after
@@ -12,13 +12,13 @@ This document is the execution contract for `BOT-100`. It names the world, the k
 
 ## 1. OVERVIEW
 
-The operator builds the release binary and a throwaway world with one chat bot and two asking bots, parks one question from each asking bot, then opens the screen at 140 columns by 40 rows. From the Chat tab `Alt+N` opens the oldest question on the Inbox tab. `Alt+N` again moves the prompt to the other question, and once more wraps back. Approving with `y` sends the answer, and once it lands the prompt opens the other question by itself. Approving that one leaves nothing waiting, and the status bar says so.
+The operator builds the release binary and a throwaway world with one chat bot and two asking bots, parks one question from each asking bot, then opens the screen at 140 columns by 40 rows. From the bot page `Alt+N` opens the oldest question on the question card. `Alt+N` again moves the prompt to the other question, and once more wraps back. Approving with `y` sends the answer, and once it lands the prompt opens the other question by itself. Approving that one leaves nothing waiting, and the status bar says so.
 
 The scenario runs twice, once per executor variant: the stub variant with the shipped stand-in executor, and the external variant with real `cli-pi` bots on opencode-go `deepseek-v4.1-flash`.
 
 ### Why This Matters
 
-Five waiting questions used to cost five round trips of `Esc`, `Alt+2`, an arrow and `Enter`. One key that reaches the next question from anywhere, and a prompt that moves on after an answer, turn that into one key and one answer per question.
+Five waiting questions used to cost five round trips of `Esc`, `Alt+N`, an arrow and `Enter`. One key that reaches the next question from anywhere, and a prompt that moves on after an answer, turn that into one key and one answer per question.
 
 ---
 
@@ -28,9 +28,9 @@ Five waiting questions used to cost five round trips of `Esc`, `Alt+2`, an arrow
 - Real user request: `Take me to the next thing that needs me, and after I answer it take me to the one after.`
 - Prompt: `Take me to the next thing that needs me, and after I answer it take me to the one after.`
 - Expected execution process: build the binary, make the world, park one question from `pb-ask-a` and one from `pb-ask-b`, open the screen, press `Alt+N` three times, type a half answer and walk away and back, close and reopen the prompt, approve with `y`, check the count while the answer is in flight, wait for the next prompt, approve with `y` again, leave with `Ctrl+D` twice, then read the inbox.
-- Expected signals: both parks print `exit=5`. The first `Alt+N` shows the Inbox tab with the prompt naming `pb-ask-a`. The second names `pb-ask-b` and the third names `pb-ask-a` again. The `half` draft follows `pb-ask-a` when the prompt moves or closes. After the first `y` starts, the Inbox count changes from 2 to 1 before its answer returns. After the first answer lands, the prompt names `pb-ask-b` with no key pressed. After the second `y` sends the second answer, the waiting count becomes 0 and the status bar reads `nothing waits on you` after it lands. The closing inbox read lists no open item.
-- Desired user-visible outcome: the operator answers two questions with two keys after the first `Alt+N`, never touching the tab bar or the list.
-- Pass/fail: PASS if each `Alt+N` opens the expected prompt, the prompt moves on by itself after the first answer and the inbox ends with no open item. FAIL if `Alt+N` does nothing from the Chat tab, the prompt closes after the first answer or an item stays open.
+- Expected signals: both parks print `exit=5`. The first `Alt+N` shows the question card with the prompt naming `pb-ask-a`. The second names `pb-ask-b` and the third names `pb-ask-a` again. The `half` draft follows `pb-ask-a` when the prompt moves or closes. After the first `y` starts, the Inbox count changes from 2 to 1 before its answer returns. After the first answer lands, the prompt names `pb-ask-b` with no key pressed. After the second `y` sends the second answer, the waiting count becomes 0 and the status bar reads `nothing waits on you` after it lands. The closing inbox read lists no open item.
+- Desired user-visible outcome: the operator answers two questions with two keys after the first `Alt+N`, never touching the open-bot tab row or the list.
+- Pass/fail: PASS if each `Alt+N` opens the expected prompt, the prompt moves on by itself after the first answer and the inbox ends with no open item. FAIL if `Alt+N` does nothing from the bot page, the prompt closes after the first answer or an item stays open.
 
 ---
 
@@ -103,12 +103,12 @@ rm -rf "$W" && unset -f bot
 ### Turn 1 -- the screen opens on Chat with two questions waiting
 
 - Action: run the block and wait for the first reads to land.
-- Expected: the tab bar reads `2 Inbox (2)` and the composer row reads `❯   Message pb-ask-a`, because with no bot chatted to before the screen opens on the first bot in id order.
+- Expected: the open-bot tab row shows the `pb-ask-a` tab with its state glyph, name and `×` close mark, the shown tab in reverse video, and the composer row reads `❯   Message pb-ask-a`, because with no bot chatted to before the screen opens on the first bot in id order.
 
-### Turn 2 -- `Alt+N` opens the oldest question from the Chat tab
+### Turn 2 -- `Alt+N` opens the oldest question from the bot page
 
 - Action: press `Alt+N`.
-- Expected: the Inbox tab is active and the prompt docked under the list names `pb-ask-a` and its question.
+- Expected: the question card is active and the prompt docked under the list names `pb-ask-a` and its question.
 
 ### Turn 3 -- `Alt+N` in the prompt moves on and wraps
 
@@ -123,7 +123,7 @@ rm -rf "$W" && unset -f bot
 ### Turn 4 -- an answer moves on by itself
 
 - Action: clear the draft with `Backspace`, press `Esc` and `Alt+N` to reopen the `pb-ask-a` prompt on its shortcuts, then press `y` and watch the count before waiting up to ten seconds for the answer.
-- Expected: while the answer is in flight, the Inbox label drops from `2 Inbox (2)` to `2 Inbox (1)`. Once the answer lands the prompt for `pb-ask-b` opens by itself.
+- Expected: while the answer is in flight, the item leaves the open count and no count is drawn on the open-bot tab row. Once the answer lands the question card for `pb-ask-b` opens by itself.
 
 ### Turn 5 -- the last answer leaves nothing waiting
 
@@ -133,7 +133,7 @@ rm -rf "$W" && unset -f bot
 ### Expected
 
 - `exit=5` for both parks.
-- `Alt+N` from Chat opens the `pb-ask-a` prompt on the Inbox tab.
+- `Alt+N` from Chat opens the `pb-ask-a` prompt on the question card.
 - `Alt+N` in the prompt shows `pb-ask-b`, then wraps to `pb-ask-a`.
 - A typed `half` on the `pb-ask-a` prompt is still there after `Alt+N` walks away and back and after `Esc` closes and reopens the prompt.
 - The Inbox count drops as each answer enters flight and does not count that pending answer as waiting.
@@ -147,7 +147,7 @@ Copy the frame after each turn. Copy both park lines with their exits and the cl
 ### Pass / Fail
 
 - **Pass**: every expected line above holds.
-- **Fail**: `Alt+N` leaves the Chat tab as it was, a prompt names the wrong bot or the typed `half` is gone after the prompt moves or closes. It also fails if the Inbox count keeps an answer in flight as waiting, the prompt closes after the first answer instead of moving on or an item is still open at the end.
+- **Fail**: `Alt+N` leaves the bot page as it was, a prompt names the wrong bot or the typed `half` is gone after the prompt moves or closes. It also fails if the Inbox count keeps an answer in flight as waiting, the prompt closes after the first answer instead of moving on or an item is still open at the end.
 - **Skip**: no interactive terminal or tmux, `cargo` missing or the release build failing, the CLI refusing with `child-write-refused` or exit 3 because the run sits inside an AI session, or for the external variant `pi` missing, not logged in or the model never asking, naming the blocker
 
 ### Failure Triage
@@ -172,7 +172,7 @@ Copy the frame after each turn. Copy both park lines with their exits and the cl
 | File | Role |
 |---|---|
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/attention.rs` | `next_needs_you` walks the waiting items oldest first by the time each was asked, and wraps |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/lists.rs` | `open_next_waiting` opens the next item on the Inbox tab and marks the prompt to move on |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/lists.rs` | `open_next_waiting` opens the next item on the question card and marks the prompt to move on |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/overlay.rs` | `overlay_on_answered` opens the next waiting item after a landed answer on a prompt the key opened |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/shell.rs` | The `Alt+N next waiting` rows of the main and inbox contexts |
 

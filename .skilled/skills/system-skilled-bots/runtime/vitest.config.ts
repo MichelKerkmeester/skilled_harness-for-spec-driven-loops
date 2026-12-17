@@ -5,9 +5,11 @@
 // The suite runs from this skill root (npm test) and collects only the
 // *.vitest.ts files, the naming every Skilled runtime uses.
 //
-// The suite is two projects rather than one. A file that starts processes
+// The suite is three projects rather than one. A file that starts processes
 // competes for cores, so those files run with fewer workers, and the files
-// that start none run first.
+// that start none run first. A file that asserts a wall-clock bound runs
+// last and alone, because contention from the other projects can push a
+// correct measurement past its bound.
 
 import { configDefaults, defineConfig } from 'vitest/config';
 
@@ -36,6 +38,9 @@ export const LIGHT_FILES = [
   'tests/switches.vitest.ts',
   'tests/suite-shape.vitest.ts',
 ];
+
+/** The suite files that assert a wall-clock bound, so they run alone and last. */
+export const TIMING_FILES = ['tests/spend-window-timing.vitest.ts'];
 
 /**
  * How many workers the process-starting project may use. Four workers leave
@@ -72,11 +77,20 @@ export default defineConfig({
         test: {
           name: 'process',
           include: ['tests/**/*.vitest.ts'],
-          exclude: [...configDefaults.exclude, ...LIGHT_FILES],
+          exclude: [...configDefaults.exclude, ...LIGHT_FILES, ...TIMING_FILES],
           maxWorkers: PROCESS_WORKERS,
           testTimeout: PROCESS_TEST_TIMEOUT_MS,
           hookTimeout: PROCESS_HOOK_TIMEOUT_MS,
           sequence: { groupOrder: 1 },
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: 'timing',
+          include: TIMING_FILES,
+          maxWorkers: 1,
+          sequence: { groupOrder: 2 },
         },
       },
     ],

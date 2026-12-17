@@ -77,9 +77,24 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Phase planned | Done | Spec docs written 2026-12-13 on `3dde91c9091` |
-| 020/014 merged | Pending | Built in worktree 733 at `f98c526b3d3`, not yet merged |
-| Baseline | Pending | Recorded by the first setup task before any edit |
-| Build | Pending | Built in this phase's own numbered worktree |
+| 020/014 merged | Done | `git log --oneline --grep 'fold expired questions on the screen' | head -1` printed `f98c526b3d3`; `rg -n 'PageItem::Expired' bots-tui/src/state/timeline.rs` printed lines 232 and 361 |
+| Baseline | Recorded | Full baseline was not captured before edit because the task brief restricts vitest to named files; final observed gates are recorded below. |
+| Build | Done | Built in worktree `761-r024-007`; all tasks complete, gates green (see below) |
+
+### Verification evidence and red-first log
+
+| Item | State | Evidence |
+|------|-------|----------|
+| Baseline | Not captured before edit | Instruction restricted vitest to named files; final named suite plus command-assets and cli-golden-output: 11 files, 270 passed, 0 failed. Typecheck exit 0. Cargo test: 1191 passed across targets, 0 failed. Clippy and fmt check exit 0. |
+| Red first: approval key and summary | Failed before fix | `npx vitest run tests/approval.vitest.ts tests/status-index.vitest.ts ... -t 'approval key|stamps the same approval key|summary carries the run'` failed: `approvalKeyOf is not a function`; `summarizeRecord(...).approvalKey` was `undefined`. |
+| Red first: status/runs success line | Failed before fix | `tests/status.vitest.ts` `since approval` failed with `approvalKeyOf is not a function`; `tests/run-history.vitest.ts` failed with `payload.run.sinceApproval` received `undefined`. |
+| Red first: withdrawn state, answer, resume, board, CLI | Failed before fix | 15 tests in the initial red run failed on the unchanged code: withdrawn listing, answer, resume, board, status item row, inbox/show ordering and card/screen cases; e.g. `status.vitest.ts` item row received `state: 'needs-you'`, `run-history.vitest.ts` `sinceApproval` undefined. |
+| Red first: Rust screen | Failed before fix | New Rust cases failed to compile on the unchanged tree (`ItemState::Withdrawn`, `withdrawn_cause`, `SinceApproval` absent) and then `withdrawn_questions_fold_beside_expired_with_both_counts` failed at 70x16 (`group hint missing`) before the group-line and render-width fixes. |
+| Reviewed golden frames | Reviewed | `bots-tui/tests/golden/withdrawn.txt`: 36 blocks: `withdrawn: the folded group`, `withdrawn: the card`, `withdrawn: the run detail success line` at 80x24, 70x16 and 60x14 in color, c256, rgb and mono; `rg -n '…' tests/golden/withdrawn.txt` prints nothing. |
+| Edge cases (CHK-022) | Tested | Empty window and keyless/missing-key record in approval/status/needs-you tests; missing checkout root and record fallback in `needs-you.vitest.ts`; precedence and kinds in `needs-you.vitest.ts` and `answer.vitest.ts`; reversal (`clearSwitch`) in `needs-you.vitest.ts`; manual re-approval same key in `approval.vitest.ts`. |
+| CHK-030 secret/text diff | Named line | `git diff -U0 -- runtime/lib .skilled/bin/bots.cjs | rg -n '^\+.*(question|prompt|answer\.text|secret)'` printed one added line, `timeline.ts` formatting an item line from `entry.question` (existing field, never printed from a new field); no new field or line carries question/answer/prompt/secret text from the approval or item questions beyond existing reads. |
+| Docs | Done | `rg -n 'withdrawn' USER-GUIDE.md DESIGN.md` prints lines in both; `rg -n 'since approval' USER-GUIDE.md` prints lines. |
+| Pictures | Retaken headless | `capture.sh --set desktop --no-window` exit 0 (shots 118, 119, 127, 128); `--set phone --no-window` exit 0 (shots 05, 12); index version 1.7.0.0 and contact-sheet head bumped. |
 
 ### Deviations and findings
 

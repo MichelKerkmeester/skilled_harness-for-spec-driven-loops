@@ -51,6 +51,7 @@ import {
   CHANNEL_DESCRIPTORS,
   checkDeclared,
   createChatPacer,
+  createListenerHealthWriter,
   cursorParts,
   landedUnrecorded,
   readChannelConfig,
@@ -648,6 +649,7 @@ export function createIMessageTransport(options: IMessageTransportOptions): IMes
   const log = options.log ?? ((line: string) => { process.stderr.write(`${line}\n`); });
   // One pacer per transport, so the parts of one message and the next message to the same handle share one spacing.
   const pacer = createChatPacer(CHANNEL_DESCRIPTORS.imessage, { sleep, now });
+  const listenerHealth = createListenerHealthWriter({ stateRoot: options.stateRoot, identity: options.identity, channel: CHANNEL, log, now });
   const cursorFile = join(channelFolder(options.stateRoot, options.identity), CHANNEL, 'cursor.json');
 
   let running = false;
@@ -1065,13 +1067,16 @@ export function createIMessageTransport(options: IMessageTransportOptions): IMes
       if (!result.ok && result.kind === 'refused') {
         // A refusal the next poll cannot outlast stops the listener, and its reason is kept for the health check.
         health = { state: 'stopped', reason: result.reason, detail: result.detail };
+        listenerHealth.halted(`${result.reason}: ${result.detail}`);
         log(`bots: ${result.reason}: ${result.detail}`);
         break;
       }
       if (!result.ok) {
+        listenerHealth.failed();
         if (!lockedLogged) log(`bots: imessage ${result.detail}`);
         lockedLogged = true;
       } else {
+        listenerHealth.ok();
         lockedLogged = false;
       }
       await pause(pollMs);

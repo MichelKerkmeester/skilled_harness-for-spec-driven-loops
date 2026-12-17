@@ -12,8 +12,8 @@ import { dirname, join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { approveDefinition, checkApproval, digestOf, driftedFiles, unpinnedReferenceReads } from '../lib/approval.js';
-import { readRunRecord } from '../lib/run-record.js';
+import { approvalKeyOf, approveDefinition, checkApproval, digestOf, driftedFiles, readApproval, unpinnedReferenceReads } from '../lib/approval.js';
+import { readRunRecord, writeRunRecord } from '../lib/run-record.js';
 import { runBot } from '../lib/runner.js';
 import { botSkillFile } from '../lib/skills.js';
 import { approvalFile } from '../lib/state-root.js';
@@ -264,4 +264,65 @@ describe('a reference the approval does not pin', () => {
     expect(unpinnedReferenceReads(who, read(pinned))).toEqual([]);
     expect(unpinnedReferenceReads(who, read('0'.repeat(64)))).toEqual([realpathSync(path)]);
   });
+});
+
+describe('definition approval key', () => {
+  const HEX_A = 'a'.repeat(64);
+  const HEX_B = 'b'.repeat(64);
+  const HEX_C = 'c'.repeat(64);
+  const HEX_D = 'd'.repeat(64);
+  const HEX_E = 'e'.repeat(64);
+  const base = () => ({
+    schemaVersion: 1 as const,
+    botId: 'manual-ok',
+    definitionDigest: `sha256:${HEX_A}`,
+    configDigest: `sha256:${HEX_B}`,
+    agentsDigest: `sha256:${HEX_C}`,
+    skillReferenceDigests: {
+      alpha: { path: '/skills/alpha', digest: `sha256:${HEX_D}` },
+      beta: { path: '/skills/beta', digest: `sha256:${HEX_E}` },
+    },
+    approvedAt: '2026-01-01T00:00:00.000Z',
+    approvedBy: 'enable' as const,
+  });
+
+  it('approval key ignores approvedAt and changes with any pinned digest', () => {
+    const approval = base();
+    const key = approvalKeyOf(approval);
+    expect(key).toMatch(/^sha256:[0-9a-f]{64}$/);
+    expect(approvalKeyOf({ ...approval, approvedAt: '2027-02-02T00:00:00.000Z', approvedBy: 'manual-run' })).toBe(key);
+    expect(approvalKeyOf({ ...approval, definitionDigest: `sha256:${HEX_E}` })).not.toBe(key);
+    expect(approvalKeyOf({ ...approval, configDigest: `sha256:${HEX_E}` })).not.toBe(key);
+    expect(approvalKeyOf({ ...approval, agentsDigest: `sha256:${HEX_E}` })).not.toBe(key);
+    expect(approvalKeyOf({ ...approval, skillReferenceDigests: { beta: approval.skillReferenceDigests.beta, alpha: approval.skillReferenceDigests.alpha } })).toBe(key);
+    expect(approvalKeyOf({ ...approval, skillReferenceDigests: { ...approval.skillReferenceDigests, alpha: { path: '/skills/alpha', digest: `sha256:${HEX_A}` } } })).not.toBe(key);
+    expect(approvalKeyOf({ ...approval, skillReferenceDigests: { ...approval.skillReferenceDigests, alpha: { path: '/skills/moved', digest: `sha256:${HEX_D}` } } })).not.toBe(key);
+  });
+
+  it('stamps the same approval key on an unattended run and a manual run over unchanged files', async () => {
+    const world = botWorld();
+    const first = await runBot(world.input('manual-ok'));
+    if (first.kind !== 'completed') throw new Error(`expected completed, got ${first.kind}`);
+    const second = await runBot(world.input('manual-ok', { request: queued('rq-key') }));
+    if (second.kind !== 'completed') throw new Error(`expected completed, got ${second.kind}`);
+    const third = await runBot(world.input('manual-ok'));
+    if (third.kind !== 'completed') throw new Error(`expected completed, got ${third.kind}`);
+    const approval = readApproval(world.stateRoot, IDENTITY, 'manual-ok');
+    if (approval === null) throw new Error('no approval');
+    const key = approvalKeyOf(approval);
+    for (const runId of [first.runId, second.runId, third.runId]) {
+      const record = readRunRecord(world.stateRoot, IDENTITY, runId);
+      if (!record.ok) throw new Error(record.reason);
+      expect(record.value.record.identity.approvalKey, runId).toBe(key);
+    }
+
+    // A record written before the field existed still reads, with no key.
+    const stored = readRunRecord(world.stateRoot, IDENTITY, first.runId);
+    if (!stored.ok) throw new Error(stored.reason);
+    const { approvalKey: _dropped, ...legacyIdentity } = stored.value.record.identity;
+    const legacy = writeRunRecord(world.stateRoot, { ...stored.value.record, identity: legacyIdentity });
+    expect(legacy.ok).toBe(true);
+    const reread = readRunRecord(world.stateRoot, IDENTITY, first.runId);
+    expect(reread.ok && reread.value.record.identity.approvalKey).toBeUndefined();
+  }, 120_000);
 });

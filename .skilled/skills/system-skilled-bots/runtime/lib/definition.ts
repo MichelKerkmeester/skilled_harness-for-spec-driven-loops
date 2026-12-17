@@ -15,9 +15,13 @@ import { parse as parseYaml } from 'yaml';
 
 import { EXECUTOR_KINDS, executorConfigSchema } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
 
+import { isValidEgressEntry } from './egress.js';
+import { GATEWAY_KINDS } from './gateway.js';
 import { ISOLATION_VALUES } from './repo-config.js';
 import { EVENT_FIELD_PATH_PATTERN } from './request-record.js';
 import { parseRoutine, renderTrigger, routineDelivery } from './routine.js';
+import { unpricedSource } from './run-cost.js';
+import { COST_CAPPED } from './run-record.js';
 import { parseSkillEntries } from './skills.js';
 
 import type { Isolation, RepoConfig, Result } from './repo-config.js';
@@ -63,6 +67,15 @@ export interface Budget {
   maxIterations: number;
   maxDurationMinutes: number;
   timeoutSeconds: number;
+  /**
+   * The most one request may spend, in US dollars, across every run of it. Present only when
+   * declared, and only on a bot that routes through the credential gateway, which counts it.
+   */
+  maxCostUsd?: number;
+  /** The most metered and gateway spend, in US dollars, one bot may reach across runs in its window. */
+  maxWindowCostUsd?: number;
+  /** Length of the rolling spend window in whole hours, 1 to 720; defaults to 24 when a window cap is set. */
+  windowHours?: number;
 }
 
 /**
@@ -81,6 +94,11 @@ export const ESCALATE_AFTER_MINUTES_MAX = 24 * 60;
 
 /** An escalation time: a whole number of minutes or hours, such as `10m` or `2h`. */
 const ESCALATE_AFTER_PATTERN = /^([1-9][0-9]*)(m|h)$/;
+
+/** A bot's own egress additions, approved with the definition: hosts it may reach beside the repo list. */
+export interface BotEgress {
+  allow: string[];
+}
 
 /** What the author declares the run may do; null means not declared. */
 export interface Posture {
@@ -110,6 +128,8 @@ export interface BotDefinition {
   recovery: boolean;
   /** Whether the operator chose metered billing for this bot, so a plain provider key may stand in for a plan sign-in. Absent reads as false. */
   metered: boolean;
+  /** Whether the bot's runs reach their model only through the loopback credential gateway, holding a run token and no key. Absent reads as false. */
+  gateway: boolean;
   /** Whether a queued run that timed out is dispatched again within the attempt bound. Absent reads as false, so a timeout is quarantined. */
   retryTimeout: boolean;
   /** The skill folders whose SKILL.md this bot's prompt carries, in list order. Absent reads as none. */
@@ -136,6 +156,12 @@ export interface BotDefinition {
   specValidate: boolean;
   /** The pull request a completed run's commits are delivered as. Absent for a bot that does not opt in. */
   pullRequest?: PullRequestDelivery;
+  /** The vendor cloud sandbox that runs this bot's task instead of a local executor. Absent when off. */
+  delegate?: DelegateKind;
+  /** The normalized executor block when a definition declared one. Present only with a delegate. */
+  executor?: { delegate: DelegateKind };
+  /** The bot's own egress allowlist additions. Absent when the file declares no egress block. */
+  egress?: BotEgress;
   /**
    * Present only when the file declares no runtime block. The parse still fills the default kind so a
    * reader can show the bot, and posture names the omission instead of the kind the author never wrote.
@@ -169,6 +195,29 @@ export interface PullRequestDelivery {
 /** The one value the `deliver` key takes. */
 export const DELIVER_PULL_REQUEST = 'pull-request';
 
+/** The vendor cloud sandbox executors a bot may delegate its task to. */
+export const DELEGATE_KINDS = ['claude-cloud', 'codex-cloud'] as const;
+
+/** One of the vendor delegate kinds. */
+export type DelegateKind = (typeof DELEGATE_KINDS)[number];
+
+/** Whether a value names a vendor delegate kind. */
+export function isDelegateKind(value: unknown): value is DelegateKind {
+  return typeof value === 'string' && (DELEGATE_KINDS as readonly string[]).includes(value);
+}
+
+/** The local executor kind a delegated run reports when its definition declares none. */
+export function delegateBaseKind(delegate: DelegateKind): string {
+  return delegate === 'claude-cloud' ? 'cli-claude-code' : 'cli-codex';
+}
+
+/** The delegate kind a definition or runtime block carries, or null when it delegates nothing. */
+export function delegateOf(definition: { delegate?: unknown; runtime?: unknown }): DelegateKind | null {
+  if (isDelegateKind(definition.delegate)) return definition.delegate;
+  const runtime = definition.runtime;
+  return isPlainObject(runtime) && isDelegateKind(runtime.delegate) ? runtime.delegate : null;
+}
+
 /** The literal that sends nothing anywhere. */
 export const LOCAL_ONLY = 'local-only';
 
@@ -201,7 +250,7 @@ export const SECRET_NAME_MAX = 64;
  * The keys a runtime block may hold. Posture forwards exactly the three past `kind` to the
  * executor, so any other key would be dropped without a word and is refused instead.
  */
-export const RUNTIME_KEYS = ['kind', 'model', 'reasoningEffort', 'serviceTier'] as const;
+export const RUNTIME_KEYS = ['kind', 'model', 'reasoningEffort', 'serviceTier', 'delegate'] as const;
 
 /** The folder under the checkout a bound spec folder must sit in. */
 export const SPECS_DIR = 'specs';
@@ -235,6 +284,7 @@ const FRONTMATTER_KEYS = new Set([
   'cursor',
   'recovery',
   'metered',
+  'gateway',
   'retry_timeout',
   'delivery',
   'isolation',
@@ -252,6 +302,9 @@ const FRONTMATTER_KEYS = new Set([
   'spec_validate',
   'deliver',
   'base',
+  'delegate',
+  'executor',
+  'egress',
   // The document edition sk-doc stamps on every authored asset, the template
   // included. It describes the file, not the bot, so it is checked and dropped.
   'version',
@@ -383,7 +436,7 @@ function nearestKey(key: string, allowed: readonly string[]): string | null {
 
 function parseRuntime(raw: unknown): Result<RuntimeBlock> {
   if (raw === undefined) return { ok: true, value: { ...DEFAULT_RUNTIME } };
-  if (!isPlainObject(raw) || !nonEmptyString(raw.kind)) {
+  if (!isPlainObject(raw) || (!nonEmptyString(raw.kind) && !('delegate' in raw))) {
     return { ok: false, reason: 'runtime-invalid', detail: 'expected an object with a kind' };
   }
   const unknown = Object.keys(raw).find((key) => !(RUNTIME_KEYS as readonly string[]).includes(key));
@@ -391,7 +444,8 @@ function parseRuntime(raw: unknown): Result<RuntimeBlock> {
     const near = nearestKey(unknown, RUNTIME_KEYS);
     return { ok: false, reason: 'unknown-key', detail: near === null ? `runtime.${unknown}` : `runtime.${unknown}; did you mean ${near}?` };
   }
-  return { ok: true, value: { ...raw, kind: raw.kind } };
+  const kind = nonEmptyString(raw.kind) ? raw.kind : isDelegateKind(raw.delegate) ? delegateBaseKind(raw.delegate) : 'native';
+  return { ok: true, value: { ...raw, kind } };
 }
 
 function parseBudget(raw: unknown): Result<Budget> {
@@ -399,12 +453,31 @@ function parseBudget(raw: unknown): Result<Budget> {
   if (!isPlainObject(raw)) return { ok: false, reason: 'budget-invalid', detail: 'expected an object' };
   const budget = { ...DEFAULT_BUDGET } as Record<string, number>;
   for (const [key, value] of Object.entries(raw)) {
+    // A spend cap is dollars, so it takes a fraction where the other limits are whole counts.
+    if (key === 'maxCostUsd' || key === 'maxWindowCostUsd') {
+      if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
+        return { ok: false, reason: `budget.${key}-invalid`, detail: 'expected a positive number of US dollars' };
+      }
+      budget[key] = value;
+      continue;
+    }
+    if (key === 'windowHours') {
+      if (typeof value !== 'number' || !Number.isInteger(value) || value < 1 || value > 720) {
+        return { ok: false, reason: 'budget.windowHours-invalid', detail: 'expected a whole number of hours from 1 to 720' };
+      }
+      budget[key] = value;
+      continue;
+    }
     if (!(key in DEFAULT_BUDGET)) return { ok: false, reason: 'unknown-key', detail: `budget.${key}` };
     if (typeof value !== 'number' || !Number.isInteger(value) || value <= 0) {
       return { ok: false, reason: `budget.${key}-invalid`, detail: 'expected a positive integer' };
     }
     budget[key] = value;
   }
+  if (budget.windowHours !== undefined && budget.maxWindowCostUsd === undefined) {
+    return { ok: false, reason: 'budget.windowHours-without-window', detail: 'windowHours needs maxWindowCostUsd beside it' };
+  }
+  if (budget.maxWindowCostUsd !== undefined && budget.windowHours === undefined) budget.windowHours = 24;
   return { ok: true, value: budget as unknown as Budget };
 }
 
@@ -457,6 +530,22 @@ function optionalString(raw: Record<string, unknown>, key: string): Result<strin
   if (!(key in raw) || raw[key] === null) return { ok: true, value: null };
   if (!nonEmptyString(raw[key])) return { ok: false, reason: `${key}-invalid`, detail: 'expected a non-empty string' };
   return { ok: true, value: (raw[key] as string).trim() };
+}
+
+/**
+ * Parse a bot's own egress additions. Shape only here; the matcher compiles the entries the
+ * same way the proxy does, so a malformed host is refused when the file is read.
+ */
+function parseBotEgress(raw: unknown): Result<BotEgress | null> {
+  if (raw === undefined || raw === null) return { ok: true, value: null };
+  if (!isPlainObject(raw)) return { ok: false, reason: 'egress-invalid', detail: 'expected an object with allow' };
+  const unknown = Object.keys(raw).find((key) => key !== 'allow');
+  if (unknown !== undefined) return { ok: false, reason: 'unknown-key', detail: `egress.${unknown}` };
+  const allow = raw.allow ?? [];
+  if (!Array.isArray(allow) || allow.some((entry) => !isValidEgressEntry(entry))) {
+    return { ok: false, reason: 'egress-invalid', detail: 'egress.allow: expected a list of host names, optional :port and *. wildcard' };
+  }
+  return { ok: true, value: { allow: [...(allow as string[])] } };
 }
 
 /**
@@ -573,7 +662,49 @@ export function collectDefinition(text: string): DefinitionCheck {
   const body = (match[2] ?? '').trim();
   if (body === '') refuse('empty-body');
 
-  const runtime = take(parseRuntime(raw.runtime));
+  let runtime = take(parseRuntime(raw.runtime));
+  let executorDelegate: unknown = undefined;
+  if (raw.executor !== undefined) {
+    if (!isPlainObject(raw.executor)) {
+      refuse('executor-invalid', 'expected an object with delegate');
+    } else {
+      for (const key of Object.keys(raw.executor)) {
+        if (key !== 'delegate') refuse('unknown-key', `executor.${key}`);
+      }
+      if (raw.executor.delegate === undefined || raw.executor.delegate === null) {
+        refuse('executor-invalid', 'expected a delegate');
+      } else {
+        executorDelegate = raw.executor.delegate;
+      }
+    }
+  }
+  let delegate: DelegateKind | null = null;
+  let delegateInvalid = false;
+  for (const value of [raw.delegate, executorDelegate, isPlainObject(raw.runtime) ? raw.runtime.delegate : undefined]) {
+    if (value === undefined || value === null) continue;
+    if (!isDelegateKind(value)) {
+      if (!delegateInvalid) refuse('delegate-invalid', `expected one of ${DELEGATE_KINDS.join(', ')}`);
+      delegateInvalid = true;
+      continue;
+    }
+    if (delegate === null) delegate = value;
+    else if (delegate !== value && !delegateInvalid) {
+      refuse('delegate-invalid', `delegate declarations disagree: ${delegate} and ${value}`);
+      delegateInvalid = true;
+    }
+  }
+  if (delegate !== null) {
+    if (raw.gateway === true) {
+      refuse('delegate-gateway-conflict', 'a delegated run uses the vendor sandbox instead of the credential gateway');
+    }
+    if (raw.metered === true) {
+      refuse('delegate-metered-conflict', 'a delegated run uses the vendor login, so metered billing cannot be declared');
+    }
+  }
+  if (delegate !== null && runtime !== null) {
+    if (raw.runtime === undefined) runtime = { kind: delegateBaseKind(delegate) };
+    runtime = { ...runtime, kind: raw.runtime === undefined ? delegateBaseKind(delegate) : runtime.kind, delegate };
+  }
   const budget = take(parseBudget(raw.budget));
   const delivery = take(parseDelivery(raw.delivery));
   // does: tell sends nothing, and a delivery key beside it would name a second policy.
@@ -582,8 +713,17 @@ export function collectDefinition(text: string): DefinitionCheck {
   if (raw.version !== undefined && !(typeof raw.version === 'string' && DOC_VERSION_PATTERN.test(raw.version))) {
     refuse('version-invalid', 'expected X.Y.Z.W');
   }
-  for (const key of ['enabled', 'memory', 'recovery', 'metered', 'retry_timeout', 'cursor', 'spec_validate']) {
+  for (const key of ['enabled', 'memory', 'recovery', 'metered', 'gateway', 'retry_timeout', 'cursor', 'spec_validate']) {
     if (raw[key] !== undefined && typeof raw[key] !== 'boolean') refuse(`${key}-invalid`, 'expected true or false');
+  }
+  // The gateway fronts the API-key path of two executors, so routing is a metered choice for one of them.
+  if (raw.gateway === true && raw.metered !== true) refuse('gateway-needs-metered', 'a gateway run bills an API key, so set metered: true beside gateway: true');
+  if (raw.gateway === true && runtime !== null && !GATEWAY_KINDS.includes(runtime.kind)) {
+    refuse('gateway-kind-unsupported', `the gateway fronts ${GATEWAY_KINDS.join(' and ')} only, not ${runtime.kind}`);
+  }
+  // Only the gateway counts spend while a run works, so a cap on a bot that bypasses it would never stop anything.
+  if (budget?.maxCostUsd !== undefined && raw.gateway !== true) {
+    refuse('max-cost-needs-gateway', 'budget.maxCostUsd is counted by the credential gateway, so set gateway: true to declare it');
   }
   // A cursor marks where the last poll stopped, and only a cron fire comes back to read it.
   if (raw.cursor === true && trigger !== null && trigger.kind !== 'cron') {
@@ -614,6 +754,7 @@ export function collectDefinition(text: string): DefinitionCheck {
   }
 
   const apps = take(parseApps(raw.apps));
+  const egress = take(parseBotEgress(raw.egress));
 
   const stall = raw.stall_minutes;
   if (stall !== undefined && stall !== null && (typeof stall !== 'number' || !Number.isInteger(stall) || stall <= 0)) {
@@ -667,6 +808,7 @@ export function collectDefinition(text: string): DefinitionCheck {
       cursor: raw.cursor === true,
       recovery: raw.recovery === true,
       metered: raw.metered === true,
+      gateway: raw.gateway === true,
       retryTimeout: raw.retry_timeout === true,
       skills: (skills as SkillEntries).names,
       skillReferences: (skills as SkillEntries).references,
@@ -686,7 +828,10 @@ export function collectDefinition(text: string): DefinitionCheck {
       specFolder: strings.spec_folder ?? null,
       specValidate: raw.spec_validate === true,
       ...(pullRequest !== null ? { pullRequest } : {}),
-      ...(raw.runtime === undefined ? { runtimeUndeclared: true as const } : {}),
+      ...(delegate !== null ? { delegate } : {}),
+      ...(delegate !== null && raw.executor !== undefined ? { executor: { delegate } } : {}),
+      ...(egress !== null ? { egress } : {}),
+      ...(raw.runtime === undefined && delegate === null ? { runtimeUndeclared: true as const } : {}),
       body,
     },
   };
@@ -889,4 +1034,19 @@ export function checkExecutorBounds(definition: Pick<BotDefinition, 'runtime' | 
     };
   }
   return { ok: true, value: null };
+}
+
+/**
+ * Whether a capped bot's model can be counted against its cap. A spend cap needs a priced
+ * model, so a capped bot whose pinned model has no price, or that pins none, is refused here in
+ * the same words the run is refused in, `cost-capped` with `unpriced:<model>`. A bot with no
+ * cap passes whatever its model.
+ *
+ * @returns Nothing when the cap can be counted, or `cost-capped` naming the unpriced model.
+ */
+export function checkCostCap(definition: Pick<BotDefinition, 'runtime' | 'budget'>): Result<null> {
+  if (definition.budget.maxCostUsd === undefined) return { ok: true, value: null };
+  const model = typeof definition.runtime.model === 'string' ? definition.runtime.model : null;
+  const unpriced = unpricedSource(model);
+  return unpriced === null ? { ok: true, value: null } : { ok: false, reason: COST_CAPPED, detail: unpriced };
 }

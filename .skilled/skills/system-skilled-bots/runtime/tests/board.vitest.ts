@@ -79,6 +79,15 @@ describe('buildBoard', () => {
     expect(board.rows.find((entry) => entry.id === 'mended')?.lastRun).toMatchObject({ runId: 'd2', state: 'done' });
   });
 
+  it('draws no row for a removed bot whose only item is withdrawn', () => {
+    const world = botWorld();
+    writeItem(world, 'removed-bot');
+    const listed = runCli(world, ['list', '--json']);
+    expect(listed.status, listed.stderr).toBe(0);
+    const board = JSON.parse(listed.stdout) as BoardPayload;
+    expect(board.rows.find((entry) => entry.id === 'removed-bot')).toBeUndefined();
+  }, 60_000);
+
   it('takes the schedule from the routine block before the installed fire', () => {
     const activity = activityOf([row('digest', 'recurring', '2026-12-13T09:00:00.000Z', { schedule: 'cron words' })]);
     const board = buildBoard({

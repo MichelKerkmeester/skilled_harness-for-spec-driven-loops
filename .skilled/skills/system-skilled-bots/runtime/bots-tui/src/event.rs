@@ -313,6 +313,10 @@ pub fn map_key(event: KeyEvent) -> Option<Key> {
         KeyCode::Backspace => Key::Backspace,
         KeyCode::Up => Key::Up,
         KeyCode::Down => Key::Down,
+        // Ctrl with an arrow steps between the bot tabs, and a terminal that sends the arrow
+        // without its modifier keeps the arrow's own meaning.
+        KeyCode::Left if event.modifiers.contains(KeyModifiers::CONTROL) => Key::CtrlLeft,
+        KeyCode::Right if event.modifiers.contains(KeyModifiers::CONTROL) => Key::CtrlRight,
         KeyCode::Left => Key::Left,
         KeyCode::Right => Key::Right,
         KeyCode::Home => Key::Home,

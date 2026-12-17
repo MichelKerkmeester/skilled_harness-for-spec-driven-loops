@@ -138,7 +138,7 @@ fn bot_lines(drawn: &[String]) -> (String, String) {
 /// the body whole, so a screen that never heard of a bot draws exactly the frame it drew before
 /// the column existed.
 #[test]
-fn vr_14_sidebar_draws_from_100_columns_and_takes_no_key() {
+fn vr_14_sidebar_draws_from_60_columns_and_takes_no_key() {
     let bots = status_fixture()
         .rows
         .iter()
@@ -168,16 +168,16 @@ fn vr_14_sidebar_draws_from_100_columns_and_takes_no_key() {
         );
     }
 
-    // From that width the column draws its count on its title row and its divider on every body
-    // row.
+    // From that width the column draws its groups on its first rows and its divider on every
+    // body row, with no title of its own repeating the brand.
     for cols in [RULED_SIDEBAR_FROM, 140] {
         let state = frame_state("Page, every read landed", cols, 40);
         assert!(state.sidebar(), "{cols} columns draws the column of bots");
         let divider = usize::from(state.column_width());
         let drawn = draw_frame(&state, cols, 40, boxed());
         assert!(
-            drawn[TITLE].contains(&format!(" Bots {bots} ")),
-            "the column's title at {cols} columns names the count: {:?}",
+            drawn[TITLE].contains("Needs you 2") && !drawn[TITLE].contains("Bots 4"),
+            "the column at {cols} columns draws its groups without a panel title: {:?}",
             drawn[TITLE]
         );
         for (y, row) in body_rows(&drawn, LAST_WIDE) {

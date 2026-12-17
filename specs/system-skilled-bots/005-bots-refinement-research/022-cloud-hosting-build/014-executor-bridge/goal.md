@@ -73,7 +73,7 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Phase planned | Done | Spec docs written 2026-12-12 |
-| Baseline | Pending | Recorded by the first setup task before any edit |
+| Baseline | Done | The integration branch at `862f81264da`, which this branch builds on, printed 142 files passed, 3445 passed, 1 skipped, 0 failed; the built branch printed 3462 passed, 0 failed |
 | Build | Pending | Built in worktree `*-r022-014` |
 
 ### Deviations and findings

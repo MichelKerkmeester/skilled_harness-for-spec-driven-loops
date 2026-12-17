@@ -36,7 +36,7 @@
       "goal"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -44,11 +44,20 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
-      "specs/system-skilled-bots/001-headless-bots-first-build/006-launchd-installer/scratch/network-denied.txt",
+      ".skilled/skills/system-skilled-bots/runtime/tests/recipe-smoke.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/fixtures/network-off/deny-net.cjs",
+      ".skilled/skills/system-skilled-bots/runtime/tests/acceptance.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/acceptance.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
       ".skilled/bin/bots.cjs",
-      "runtime/tests/README.md",
-      "tests/README.md",
-      ".skilled/commands/deep/review.md"
+      ".skilled/skills/system-skilled-bots/runtime/tests/fixtures/golden/cli-plain-output.txt",
+      ".skilled/skills/system-skilled-bots/scripts/bot-check.cjs",
+      ".skilled/skills/system-skilled-bots/runtime/tests/bot-check.vitest.ts",
+      ".skilled/skills/system-skilled-bots/skilled-bot-creation/references/bot-definition.md",
+      ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+      ".skilled/skills/system-skilled-bots/runtime/tests/README.md",
+      "review/review.md",
+      "specs/system-skilled-bots/001-headless-bots-first-build/006-launchd-installer/scratch/network-denied.txt"
     ],
     "entities": [
       {
@@ -88,9 +97,33 @@
         "source": "derived"
       },
       {
-        "name": "network-denied.txt",
+        "name": "recipe-smoke.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/recipe-smoke.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "deny-net.cjs",
         "kind": "file",
-        "path": "specs/system-skilled-bots/001-headless-bots-first-build/006-launchd-installer/scratch/network-denied.txt",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/fixtures/network-off/deny-net.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/acceptance.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/acceptance.ts",
+        "source": "derived"
+      },
+      {
+        "name": "runner.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
         "source": "derived"
       },
       {
@@ -100,15 +133,51 @@
         "source": "derived"
       },
       {
+        "name": "cli-plain-output.txt",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/fixtures/golden/cli-plain-output.txt",
+        "source": "derived"
+      },
+      {
+        "name": "bot-check.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/scripts/bot-check.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "bot-check.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/bot-check.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "bot-definition.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/skilled-bot-creation/references/bot-definition.md",
+        "source": "derived"
+      },
+      {
+        "name": "USER-GUIDE.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+        "source": "derived"
+      },
+      {
         "name": "README.md",
         "kind": "doc",
-        "path": "runtime/tests/README.md",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/README.md",
         "source": "derived"
       },
       {
         "name": "review.md",
         "kind": "doc",
-        "path": ".skilled/commands/deep/review.md",
+        "path": "review/review.md",
+        "source": "derived"
+      },
+      {
+        "name": "network-denied.txt",
+        "kind": "file",
+        "path": "specs/system-skilled-bots/001-headless-bots-first-build/006-launchd-installer/scratch/network-denied.txt",
         "source": "derived"
       },
       {
@@ -134,71 +203,11 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Problem Statement The",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview The",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Data Flow Smoke",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Current Role",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The recipe gate fills every shipped recipe with its samples and runs the definition checker on the result, and it never runs a recipe (`runtime/tests/recipe-gate.vitest.ts:4-7`, `:86`)",
     "created_at": "2026-12-13T08:27:22Z",
-    "last_save_at": "2026-12-13T08:48:05.684Z",
+    "last_save_at": "2026-12-16T04:50:50.859Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -209,13 +218,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:09da95c19024c577d6a6dbc7e293978b9e0fc7752dee12d66f66be556121f000",
+    "source_fingerprint": "sha256:6ab7ac9ebf0f316adc35a166ed1892534f031b474a4b19ba8e468027aa76b509",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "3d8bc17b8a909075810ac2134194d006086d2ec3e1beb185728edf57d77d925c",
-      "plan.md": "b19133f08aca1f7da1d958632ca2e06ef1c7b808434d5bbe548a5a19841b471b",
-      "tasks.md": "c2c05f8b0fee3d65f561d486c21b4844477a8d9e0bfebea1e5d6bbed720fbd84",
-      "implementation-summary.md": "bf09b196d7b83bc57613688b8a5565f3e82e7d51e494990c804a2714416aa1f4"
+      "spec.md": "1886f6e806a8c692a1fdbdcca3dbb35a8b458260b3efc17107c4a662a27b401f",
+      "plan.md": "1aaa3f6e7984c41e1501c6e726cd46d0f73ff178e697eece095f17cd0500324d",
+      "tasks.md": "7434e361872ee5588b58c785cd1e0e0c9634f4842aff838e7657fe2e5bfae1da",
+      "implementation-summary.md": "7d31e9e1dbf001d1d89abc378a0222be4fe8b89ac7b816443a381ab963bf4f10"
     },
     "last_active_at": null
   }

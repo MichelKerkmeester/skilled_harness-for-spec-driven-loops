@@ -171,6 +171,108 @@ fn every_dark_ink_matches_the_design_document() {
     );
 }
 
+/// The structure section of DESIGN.md, between its heading and the next top-level section.
+fn design_section_five(document: &str) -> &str {
+    let start = document
+        .find("## 5. STRUCTURE")
+        .expect("DESIGN.md holds the structure section");
+    let rest = &document[start..];
+    let end = rest
+        .find("\n## 6.")
+        .expect("DESIGN.md closes the structure section");
+    &rest[..end]
+}
+
+/// The sidebar breakpoint the crate draws with, read from the metrics constants.
+fn sidebar_breakpoint() -> String {
+    let metrics = crate_file("src/style/metrics.rs");
+    let line = metrics
+        .lines()
+        .find(|line| line.contains("pub const RULED_SIDEBAR_FROM: u16 ="))
+        .expect("metrics.rs names the sidebar breakpoint");
+    line.split('=')
+        .nth(1)
+        .map(|value| value.trim().trim_end_matches(';').to_string())
+        .expect("the sidebar breakpoint has a value")
+}
+
+/// Section 5 describes the built one screen: the breakpoint, the grouped panel, the open-bot tabs,
+/// the bot page with its pinned question card, the calm header line and the stacked fallback. It
+/// also names none of the removed tabbed screen's surfaces.
+#[test]
+fn the_structure_section_matches_the_one_screen_as_built() {
+    let document = crate_file("design/DESIGN.md");
+    let section = design_section_five(&document);
+    let lower = section.to_lowercase();
+    let breakpoint = sidebar_breakpoint();
+    assert!(
+        lower.contains(&format!("{breakpoint} columns")),
+        "DESIGN.md section 5 does not name the {breakpoint}-column breakpoint"
+    );
+    assert!(
+        lower.contains("stack"),
+        "the stacked narrow layout is not described"
+    );
+    for phrase in [
+        "bots panel",
+        "needs you",
+        "failed",
+        "working",
+        "scheduled",
+        "done",
+        "idle",
+        "open-bot tabs",
+        "bot page",
+        "schedule line",
+        "question card",
+        "composer",
+        "header line",
+        "read age",
+        "picked row",
+    ] {
+        assert!(
+            lower.contains(phrase),
+            "DESIGN.md section 5 does not describe {phrase:?}"
+        );
+    }
+    for removed in ["list over detail", "? n need you", "tab strip", "alt+1"] {
+        assert!(
+            !lower.contains(removed),
+            "DESIGN.md section 5 still names the removed surface {removed:?}"
+        );
+    }
+}
+
+/// The whole document, not one section, records the surfaces the crate draws: the header line names
+/// its brand, the read age and its two flags and repeats no count, and the bots panel lists the
+/// shown bot on one line until the page is expanded over it.
+#[test]
+fn no_removed_surface_survives_anywhere_in_the_design() {
+    let document = crate_file("design/DESIGN.md");
+    let lower = document.to_lowercase();
+    for removed in [
+        "header counts",
+        "? n need you",
+        "◐ n working",
+        "✗ n failed",
+        "list over detail",
+        "detail_from",
+        "stacked panel the shown bot keeps its two lines",
+    ] {
+        assert!(
+            !lower.contains(removed),
+            "DESIGN.md still names the removed surface {removed:?}"
+        );
+    }
+    // The header line's parts are the ones the crate draws: the brand, the read age and the flags.
+    for role in ["app_title", "row_meta", "flag_failed", "flag_stale"] {
+        assert!(
+            lower.contains(role),
+            "DESIGN.md does not record the header line's role {role:?}"
+        );
+    }
+}
+
 /// A hex changed on either side alone is caught and named, and so is an ink only one side holds.
 #[test]
 fn a_one_sided_change_names_the_drifting_ink() {

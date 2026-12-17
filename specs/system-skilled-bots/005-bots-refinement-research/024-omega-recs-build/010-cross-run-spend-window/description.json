@@ -1,6 +1,6 @@
 {
   "specFolder": "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/010-cross-run-spend-window",
-  "description": "Phase 10: cross-run-spend-window",
+  "description": "Bots measures what each run cost, but nothing adds those figures up across runs",
   "keywords": [
     "phase",
     "cross-run-spend-window"

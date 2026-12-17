@@ -28,11 +28,19 @@ import {
   resolveClaudePermissionMode,
 } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
 
+import { credentialOwnerFor } from './channel-link.js';
+import { isDelegateKind } from './definition.js';
+import { runDelegate } from './delegate.js';
+import { EGRESS_UNAVAILABLE, egressProxyEnv } from './egress.js';
+import { prepareGatewayRun } from './gateway.js';
 import { ANSWER_SOURCE } from './request-record.js';
 import { VIBE_EXPORT_FILE } from './run-cost.js';
-import { PROVIDER_UNAVAILABLE } from './run-record.js';
+import { COST_CAPPED, GATEWAY_UNAVAILABLE, PROVIDER_UNAVAILABLE } from './run-record.js';
+import { SEATBELT_NESTED, SEATBELT_UNAVAILABLE, SANDBOX_EXEC, buildSeatbeltProfile, gitConfinement, isNestedSandboxFailure, kindWritablePaths, wrapCommand } from './seatbelt.js';
+import { readRepoConfig } from './repo-config.js';
+import { runSandboxedDispatch } from './sandbox.js';
 import { createSecretMatcher, encodedSecretForms, unwrapEncodedRuns } from './secret-matcher.js';
-import { knownSecretValues, resolveSecret, VAULT_KEY_PREFIX } from './secrets.js';
+import { knownOwnerSecretValues, resolveSecret, VAULT_KEY_PREFIX } from './secrets.js';
 
 import type {
   ExecutorConfig,
@@ -40,7 +48,12 @@ import type {
   ExecutorLogFormat,
   SandboxMode,
 } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
+import type { DelegateKind } from './definition.js';
+import type { DelegateResult } from './delegate.js';
+import type { EgressProxyEnvironment } from './egress.js';
+import type { GatewayRoute } from './gateway.js';
 import type { Result } from './repo-config.js';
+import type { RunCost } from './run-cost.js';
 import type { FailureClass } from './run-record.js';
 import type { SecretStoreOptions } from './secrets.js';
 
@@ -59,6 +72,9 @@ export const RUN_END_PREFIX = 'Your run ends at ';
 
 /** An optional choice line after the decision marker. */
 export const OPTION_MARKER = '[OPTION] ';
+
+/** An optional line after the decision marker's options that carries the action's exact arguments as JSON. */
+export const ARGS_MARKER = '[ARGS] ';
 
 /** The line a child prints to propose one fact for its memory, naming the fact's type first. */
 export const REMEMBER_MARKER = '[REMEMBER] ';
@@ -125,7 +141,8 @@ export type KnownSecrets = ReadonlyMap<string, string>;
 export type DecisionSignal =
   | { kind: 'none' }
   | { kind: 'empty' }
-  | { kind: 'question'; question: string; options: string[] | null };
+  | { kind: 'question'; question: string; options: string[] | null; args: unknown }
+  | { kind: 'args-invalid'; detail: string };
 
 /** What a child proposed to remember: the first [REMEMBER] line's type word and the rest of the line. */
 export type RememberSignal = { kind: 'none' } | { kind: 'remember'; type: string; fact: string };
@@ -168,9 +185,14 @@ export interface DispatchOutcome {
   /** The child's captured stderr, empty when no child ran, held here so the runner can redact it before it is written anywhere. */
   stderr: string;
   elapsedMs: number;
+  /** True only when a child process actually started; false when the builder or spawn failed before a pid existed. */
   dispatched: boolean;
   /** The model the builder resolved, the pinned one or the kind's default; absent when no command was built. */
   model?: string | null;
+  /** What a run routed through the credential gateway spent, as the gateway counted it; absent for a direct run. */
+  gatewayCost?: RunCost | null;
+  /** What a delegated vendor task did; present only for a run that declared a delegate. */
+  delegate?: DelegateResult;
 }
 
 /** Holds everything one headless dispatch needs: the executor, the prompt, the working folder, the run identity, the bound and the paths it writes. */
@@ -203,12 +225,49 @@ export interface DispatchInput {
   onSpawn?: (pid: number) => void;
   /** Whether the bot opted into metered billing, so a plain provider key may stand in for a sign-in. */
   metered?: boolean;
+  /** The OS boundary the honored posture asks for, absent for a run that needs none. */
+  confinement?: 'seatbelt';
+  /** The seatbelt launcher, injectable so a test can name a path that is absent. */
+  sandboxExecPath?: string;
   /** The host platform the metered-key guard reads, defaulting to the running one. */
   platform?: NodeJS.Platform;
+  /** Present when the bot routes through the credential gateway: the child then holds a run token, never a real key. */
+  gateway?: GatewayRoute;
+  /** The egress switch and loopback proxy URL the child's proxy variables are built from. */
+  egress?: DispatchEgress;
+  /** The vendor cloud sandbox this run delegates to; absent for a local run. */
+  delegate?: DelegateKind | null;
+  /** The bot's duration budget in milliseconds for a delegated run. */
+  delegateMaxMs?: number;
+  /** The run's local branch, kept as the delegated record's branch fallback. */
+  delegateBranch?: string | null;
 }
 
 /** Whether a run starts a harness session of its own or reopens the one an earlier run left. */
 export type SessionPhase = 'start' | 'resume';
+
+/** The egress switch for one dispatch: when enforced, the child gets the loopback proxy variables. */
+export interface DispatchEgress {
+  enforce: boolean;
+  /** The loopback proxy origin, with the run's proxy credentials when the shared proxy keys by token. */
+  proxyUrl?: string;
+}
+
+/** The environment keys a child must never inherit unless egress enforcement set them. */
+const PROXY_ENV_KEYS = ['HTTPS_PROXY', 'HTTP_PROXY', 'NO_PROXY', 'https_proxy', 'http_proxy', 'no_proxy'] as const;
+
+/** The POSIX environment launcher a child is wrapped in to receive enforced proxy variables. */
+const ENV_EXEC_PATH = '/usr/bin/env';
+
+function egressEnvFor(egress: DispatchEgress | undefined): { ok: true; value: EgressProxyEnvironment | null } | { ok: false; detail: string } {
+  if (egress === undefined || !egress.enforce) return { ok: true, value: null };
+  if (egress.proxyUrl === undefined || egress.proxyUrl.trim() === '') {
+    return { ok: false, detail: 'egress.enforce is on, but no egress proxy is running for this repository' };
+  }
+  const env = egressProxyEnv(egress.proxyUrl.trim());
+  if (!env.ok) return { ok: false, detail: env.detail ?? 'the egress proxy URL is not a loopback http origin' };
+  return { ok: true, value: env.value };
+}
 
 /**
  * The executor kinds that let the caller name the harness session on the command line, so a run
@@ -418,7 +477,7 @@ export function collectKnownSecrets(env: NodeJS.ProcessEnv, checkoutRoot: string
 export function collectAllKnownSecrets(env: NodeJS.ProcessEnv, checkoutRoot: string | null, stateRoot: string, identity: string | null): Result<Map<string, string>> {
   const known = collectKnownSecrets(env, checkoutRoot);
   if (identity === null) return { ok: true, value: known };
-  const vault = knownSecretValues(stateRoot, identity, { env });
+  const vault = knownOwnerSecretValues(stateRoot, identity, { env });
   if (!vault.ok) return vault;
   for (const [key, value] of vault.value) known.set(key, value);
   return { ok: true, value: known };
@@ -773,7 +832,7 @@ export function buildBotPrompt(input: {
     {
       name: 'decision-marker',
       lines: [
-        `If you reach a decision only a person can make, print one line that starts with ${DECISION_MARKER.trim()} followed by the question, then optionally one ${OPTION_MARKER.trim()} line per choice, and stop. Do not guess.`,
+        `If you reach a decision only a person can make, print one line that starts with ${DECISION_MARKER.trim()} followed by the question, then optionally one ${OPTION_MARKER.trim()} line per choice, and stop. Do not guess. Before an action that sends a message, merges, deploys or uses credentials, print one ${ARGS_MARKER.trim()} <json> line after the options with the exact arguments.`,
       ],
     },
     {
@@ -903,17 +962,56 @@ export function finalAnswerText(kind: ExecutorKind, output: string): string | nu
  */
 export function parseDecisionMarker(output: string): DecisionSignal {
   const lines = output.split(/\r?\n/);
-  const start = lines.findIndex((line) => line.startsWith(DECISION_MARKER) || line.trimEnd() === DECISION_MARKER.trim());
+  const marker = DECISION_MARKER.trim();
+  const isDecisionLine = (line: string): boolean => line.startsWith(DECISION_MARKER) || line.trimEnd() === marker;
+  const start = lines.findIndex(isDecisionLine);
   if (start === -1) return { kind: 'none' };
-  const question = (lines[start] as string).slice(DECISION_MARKER.trim().length).trim();
+  const question = (lines[start] as string).slice(marker.length).trim();
   if (question === '') return { kind: 'empty' };
   const options: string[] = [];
-  for (const line of lines.slice(start + 1)) {
+  let index = start + 1;
+  for (; index < lines.length; index += 1) {
+    const line = lines[index] as string;
     if (!line.startsWith(OPTION_MARKER)) break;
     const option = line.slice(OPTION_MARKER.length).trim();
     if (option !== '') options.push(option);
   }
-  return { kind: 'question', question, options: options.length > 0 ? options : null };
+  const shownOptions = options.length > 0 ? options : null;
+  const argsTag = ARGS_MARKER.trim();
+  // Only the first non-blank line after the options can carry the arguments;
+  // the region ends at the next decision marker so a later block cannot supply them.
+  let end = index;
+  while (end < lines.length && !isDecisionLine(lines[end] as string)) end += 1;
+  const invalid = (detail: string): DecisionSignal => ({ kind: 'args-invalid', detail });
+  let candidateAt = -1;
+  for (let at = index; at < end; at += 1) {
+    if ((lines[at] as string).trim() !== '') {
+      candidateAt = at;
+      break;
+    }
+  }
+  if (candidateAt !== -1) {
+    const candidate = lines[candidateAt] as string;
+    if (candidate.startsWith(argsTag)) {
+      if (!candidate.startsWith(ARGS_MARKER)) return invalid('the ARGS line must be [ARGS] followed by a space and JSON');
+      const raw = candidate.slice(ARGS_MARKER.length).trim();
+      if (raw === '') return invalid('the ARGS line carries no JSON');
+      let args: unknown;
+      try {
+        args = JSON.parse(raw);
+      } catch (error: unknown) {
+        return invalid(error instanceof Error ? error.message : 'invalid JSON');
+      }
+      for (let at = candidateAt + 1; at < end; at += 1) {
+        if ((lines[at] as string).startsWith(argsTag)) return invalid('the decision carries more than one ARGS line');
+      }
+      return { kind: 'question', question, options: shownOptions, args };
+    }
+    for (let at = candidateAt + 1; at < end; at += 1) {
+      if ((lines[at] as string).startsWith(argsTag)) return invalid('the ARGS line must follow the options directly');
+    }
+  }
+  return { kind: 'question', question, options: shownOptions, args: {} };
 }
 
 /**
@@ -1011,6 +1109,112 @@ function readFailureRows(stateLogPath: string): FailureRow[] {
  * process group and the event loop stays free while it works.
  */
 export async function dispatchHeadless(input: DispatchInput): Promise<DispatchOutcome> {
+  const fromExecutor = (input.executor as unknown as { delegate?: unknown }).delegate;
+  const delegateKind = isDelegateKind(input.delegate) ? input.delegate : isDelegateKind(fromExecutor) ? fromExecutor : null;
+  if (delegateKind !== null) return dispatchDelegate(input, delegateKind);
+  const repoConfig = readRepoConfig(input.cwd);
+  if (repoConfig.ok && repoConfig.value.sandbox !== undefined && repoConfig.value.sandbox.provider !== 'off') {
+    // A sandboxed child runs in another machine or namespace, so the host proxy cannot bound
+    // its egress. Enforce the same switch here and refuse rather than silently drop the allowlist.
+    const egress = egressEnvFor(input.egress);
+    if (!egress.ok) {
+      return { clean: false, reason: EGRESS_UNAVAILABLE, detail: egress.detail, class: 'environment', runnerExit: 0, stdout: '', stderr: '', elapsedMs: 0, dispatched: false };
+    }
+    if (egress.value !== null) {
+      return {
+        clean: false,
+        reason: EGRESS_UNAVAILABLE,
+        detail: 'egress.enforce is on, but a sandboxed run cannot reach the host egress proxy',
+        class: 'environment',
+        runnerExit: 0,
+        stdout: '',
+        stderr: '',
+        elapsedMs: 0,
+        dispatched: false,
+      };
+    }
+    return runSandboxedDispatch({
+      config: repoConfig.value.sandbox,
+      repoConfig: repoConfig.value,
+      executor: input.executor,
+      prompt: input.prompt,
+      runId: input.runId,
+      cwd: input.cwd,
+      parentEnv: input.parentEnv,
+      boundSeconds: input.boundSeconds,
+      boundIsBudget: input.boundIsBudget,
+      ...(input.gateway !== undefined ? { gateway: input.gateway } : {}),
+      ...(input.extraEnv !== undefined ? { extraEnv: input.extraEnv } : {}),
+      ...(input.abortSignal !== undefined ? { abortSignal: input.abortSignal } : {}),
+      stateLogPath: input.stateLogPath,
+      receiptDir: input.receiptDir,
+      stdoutLogPath: input.stdoutLogPath,
+      ...(input.onSpawn !== undefined ? { onSpawn: input.onSpawn } : {}),
+      ...(input.onActivity !== undefined ? { onActivity: input.onActivity } : {}),
+    });
+  }
+  return input.gateway === undefined ? dispatchDirect(input) : dispatchThroughGateway(input, input.gateway);
+}
+
+async function dispatchDelegate(input: DispatchInput, kind: DelegateKind): Promise<DispatchOutcome> {
+  const started = Date.now();
+  const result = await runDelegate({
+    kind,
+    task: input.prompt,
+    env: input.parentEnv,
+    cwd: input.cwd,
+    ...(input.delegateMaxMs !== undefined ? { maxDurationMs: input.delegateMaxMs } : {}),
+    ...(input.abortSignal !== undefined ? { abortSignal: input.abortSignal } : {}),
+    ...(input.onSpawn !== undefined ? { onSpawn: input.onSpawn } : {}),
+  });
+  const elapsedMs = Date.now() - started;
+  const clean = result.state === 'finished';
+  const reason = clean ? null : result.state === 'timeout' ? 'timeout' : result.state === 'failed' || result.state === 'started-unknown' ? 'error' : null;
+  const failureClass = clean ? null : result.state === 'timeout' || result.state === 'failed' || result.state === 'started-unknown' ? 'environment' : null;
+  return {
+    clean,
+    reason,
+    detail: clean ? null : result.reason ?? (result.state === 'started-unknown' ? 'started-unknown' : null),
+    class: failureClass,
+    runnerExit: 0,
+    stdout: '',
+    stderr: '',
+    elapsedMs,
+    dispatched: result.sent,
+    delegate: result,
+  };
+}
+
+/**
+ * Dispatch a run that reaches its model only through the credential gateway. A run its cap or a
+ * missing gateway refuses starts no child. Otherwise the child starts with the gateway's base URL
+ * and a run token in place of every provider key, and once it ends the token is revoked and the
+ * run takes the gateway's count of what it spent. A call refused at the cap ends the run
+ * cost-capped, whatever the child made of the refusal.
+ */
+async function dispatchThroughGateway(input: DispatchInput, route: GatewayRoute): Promise<DispatchOutcome> {
+  const prepared = await prepareGatewayRun({ route, kind: input.executor.kind, runId: input.runId, boundSeconds: input.boundSeconds, env: input.parentEnv });
+  if (prepared.kind === 'refused') {
+    return prepared.reason === COST_CAPPED
+      ? { clean: false, reason: COST_CAPPED, detail: prepared.detail, class: 'budget', runnerExit: 0, stdout: '', stderr: '', elapsedMs: 0, dispatched: false }
+      : { clean: false, reason: GATEWAY_UNAVAILABLE, detail: prepared.detail, class: 'environment', runnerExit: 0, stdout: '', stderr: '', elapsedMs: 0, dispatched: false };
+  }
+  let outcome: DispatchOutcome;
+  try {
+    // The routed child holds a run token and no provider key, and routing is itself the bot's choice of the API-key path.
+    outcome = await dispatchDirect({ ...input, parentEnv: prepared.env, metered: true });
+  } catch (error: unknown) {
+    // A dispatch that throws still revokes its token, so a token never outlives its run.
+    prepared.settle();
+    throw error;
+  }
+  const settled = prepared.settle();
+  const counted = outcome.dispatched ? { ...outcome, gatewayCost: settled.cost } : outcome;
+  if (settled.capped !== null) return { ...counted, clean: false, reason: COST_CAPPED, detail: settled.capped, class: 'budget' };
+  return counted;
+}
+
+async function dispatchDirect(input: DispatchInput): Promise<DispatchOutcome> {
   // Refused before any folder is made or child spawned, so a run that would bill the wrong budget costs nothing.
   const metered = meteredKeyRefusal({
     kind: input.executor.kind,
@@ -1021,11 +1225,15 @@ export async function dispatchHeadless(input: DispatchInput): Promise<DispatchOu
   if (metered !== null) {
     return { clean: false, reason: metered.reason, detail: metered.detail, class: 'environment', runnerExit: 0, stdout: '', stderr: '', elapsedMs: 0, dispatched: false };
   }
+  const egress = egressEnvFor(input.egress);
+  if (!egress.ok) {
+    return { clean: false, reason: EGRESS_UNAVAILABLE, detail: egress.detail, class: 'environment', runnerExit: 0, stdout: '', stderr: '', elapsedMs: 0, dispatched: false };
+  }
   const lineageDir = LINEAGE_FOLDER_KINDS.has(input.executor.kind as ExecutorKind)
     ? mkdtempSync(join(input.parentEnv.TMPDIR ?? tmpdir(), 'skilled-bot-lineage-'))
     : null;
   try {
-    return await dispatchInLineage(input, lineageDir);
+    return await dispatchInLineage(input, lineageDir, egress.value);
   } finally {
     if (lineageDir !== null) {
       keepVibeExport(lineageDir, input.receiptDir);
@@ -1078,8 +1286,10 @@ function keepVibeExport(lineageDir: string, receiptDir: string): void {
   }
 }
 
-async function dispatchInLineage(input: DispatchInput, lineageDir: string | null): Promise<DispatchOutcome> {
+async function dispatchInLineage(input: DispatchInput, lineageDir: string | null, proxyEnv: EgressProxyEnvironment | null): Promise<DispatchOutcome> {
   const guardEnv = buildGuardEnv(input.parentEnv, input.runId);
+  // With egress off, no child inherits an operator proxy variable it was never switched onto.
+  for (const key of PROXY_ENV_KEYS) delete guardEnv[key];
   const started = Date.now();
   let built: BuiltCommand;
   try {
@@ -1122,12 +1332,60 @@ async function dispatchInLineage(input: DispatchInput, lineageDir: string | null
 
   if (input.session !== undefined) built = withSessionArgs(input.executor.kind, built, input.session);
 
+  // A gate-only kind's write run is wrapped after the session args, so the launcher
+  // sees the finished command line and execs it in its own pid.
+  if (input.confinement === 'seatbelt') {
+    const sandboxExecPath = input.sandboxExecPath ?? SANDBOX_EXEC;
+    const refuse = (reason: string, detail: string | null) => ({
+      clean: false,
+      reason,
+      detail,
+      class: 'environment' as const,
+      runnerExit: 0,
+      stdout: '',
+      stderr: '',
+      elapsedMs: Date.now() - started,
+      dispatched: false,
+    });
+    // A refused confinement never falls back to an unconfined run.
+    if (!existsSync(sandboxExecPath)) {
+      return refuse(SEATBELT_UNAVAILABLE, `${sandboxExecPath} is missing, so this run cannot be confined`);
+    }
+    const checkout = built.cwd ?? input.cwd;
+    const git = gitConfinement(checkout);
+    const profile = buildSeatbeltProfile({
+      roots: [checkout, lineageDir, input.parentEnv.TMPDIR ?? tmpdir(), ...git.roots, ...kindWritablePaths(input.executor.kind)],
+      protectedPaths: git.protectedPaths,
+    });
+    if (!profile.ok) return refuse(profile.reason, profile.detail ?? null);
+    const wrapped = wrapCommand(built, profile.value, sandboxExecPath);
+    built = { ...built, command: wrapped.command, args: wrapped.args };
+  }
+
+  // The deep-loop environment filter drops proxy keys, so an enforced child gets them through
+  // the POSIX env launcher, which sets them for the spawned process alone. With enforcement
+  // off, the wrapper is absent and the child sees none of the three.
+  if (proxyEnv !== null) {
+    built = {
+      ...built,
+      command: ENV_EXEC_PATH,
+      args: [
+        `HTTPS_PROXY=${proxyEnv.HTTPS_PROXY}`,
+        `HTTP_PROXY=${proxyEnv.HTTP_PROXY}`,
+        `NO_PROXY=${proxyEnv.NO_PROXY}`,
+        built.command,
+        ...built.args,
+      ],
+    };
+  }
+
   // The caller's keys travel with the kind's own, and the gate is told which ones the caller named.
   const dispatchEnv = { ...(built.env ?? {}), ...(input.extraEnv ?? {}) };
   const callerKeys = Object.keys(input.extraEnv ?? {});
 
   let stdout = '';
   let stderr = '';
+  let spawned = false;
   const runnerExit = await runAuditedExecutorCommandAsync({
     command: built.command,
     args: built.args,
@@ -1156,7 +1414,10 @@ async function dispatchInLineage(input: DispatchInput, lineageDir: string | null
     timeoutGraceMs: DISPATCH_KILL_GRACE_MS,
     ...(input.abortSignal !== undefined ? { abortSignal: input.abortSignal } : {}),
     ...(input.onActivity !== undefined ? { onStderrActivity: input.onActivity } : {}),
-    ...(input.onSpawn !== undefined ? { onSpawn: input.onSpawn } : {}),
+    onSpawn: (pid) => {
+      spawned = true;
+      input.onSpawn?.(pid);
+    },
   });
   const elapsedMs = Date.now() - started;
   // The output is kept with the model it was produced by, so the runner can price a kind that prints token counts only.
@@ -1165,7 +1426,7 @@ async function dispatchInLineage(input: DispatchInput, lineageDir: string | null
   const failures = readFailureRows(input.stateLogPath);
   const last = failures.at(-1);
   if (runnerExit !== 0) {
-    return { clean: false, reason: last?.reason ?? 'recursion-guard', detail: null, class: 'hub', runnerExit, stdout, stderr, elapsedMs, model, dispatched: false };
+    return { clean: false, reason: last?.reason ?? 'recursion-guard', detail: null, class: 'hub', runnerExit, stdout, stderr, elapsedMs, model, dispatched: spawned };
   }
   if (last === undefined) {
     // Vibe can exit 0 from a run its export record says did not finish, so a clean
@@ -1173,22 +1434,30 @@ async function dispatchInLineage(input: DispatchInput, lineageDir: string | null
     if (input.executor.kind === 'cli-mistral-vibe' && lineageDir !== null) {
       const unfinished = fanoutModule().validateVibeCompletion(0, lineageDir);
       if (unfinished !== null) {
-        return { clean: false, reason: VIBE_RUN_UNFINISHED, detail: unfinished, class: 'environment', runnerExit, stdout, stderr, elapsedMs, model, dispatched: true };
+        return { clean: false, reason: VIBE_RUN_UNFINISHED, detail: unfinished, class: 'environment', runnerExit, stdout, stderr, elapsedMs, model, dispatched: spawned };
       }
     }
-    return { clean: true, reason: null, detail: null, class: null, runnerExit, stdout, stderr, elapsedMs, model, dispatched: true };
+    return { clean: true, reason: null, detail: null, class: null, runnerExit, stdout, stderr, elapsedMs, model, dispatched: spawned };
+  }
+  // A child that applied a seatbelt of its own and then failed exited under a boundary it
+  // could not start, which its stderr states and no failure row can: the run ends under the
+  // wrapper's own reason. A child that finished cleanly already returned above, so a refused
+  // tool call inside a completed run keeps its answer instead of being recorded as a nesting
+  // failure of its own.
+  if (input.confinement === 'seatbelt' && isNestedSandboxFailure(stderr)) {
+    return { clean: false, reason: SEATBELT_NESTED, detail: null, class: 'environment', runnerExit, stdout, stderr, elapsedMs, model, dispatched: spawned };
   }
   // A provider outage, a rate limit or an empty quota is the provider's fault, not the bot's, so it
   // keeps its own reason and the marker the runner matched. A timeout keeps its own class first.
   if (last.reason !== 'timeout' && last.matchedMarker !== null) {
-    return { clean: false, reason: PROVIDER_UNAVAILABLE, detail: last.matchedMarker, class: 'environment', runnerExit, stdout, stderr, elapsedMs, model, dispatched: true };
+    return { clean: false, reason: PROVIDER_UNAVAILABLE, detail: last.matchedMarker, class: 'environment', runnerExit, stdout, stderr, elapsedMs, model, dispatched: spawned };
   }
   if (last.reason === 'timeout') {
     return input.boundIsBudget
-      ? { clean: false, reason: 'maxDurationReached', detail: null, class: 'budget', runnerExit, stdout, stderr, elapsedMs, model, dispatched: true }
-      : { clean: false, reason: 'timeout', detail: null, class: 'environment', runnerExit, stdout, stderr, elapsedMs, model, dispatched: true };
+      ? { clean: false, reason: 'maxDurationReached', detail: null, class: 'budget', runnerExit, stdout, stderr, elapsedMs, model, dispatched: spawned }
+      : { clean: false, reason: 'timeout', detail: null, class: 'environment', runnerExit, stdout, stderr, elapsedMs, model, dispatched: spawned };
   }
-  return { clean: false, reason: last.reason, detail: null, class: 'environment', runnerExit, stdout, stderr, elapsedMs, model, dispatched: true };
+  return { clean: false, reason: last.reason, detail: null, class: 'environment', runnerExit, stdout, stderr, elapsedMs, model, dispatched: spawned };
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -1214,6 +1483,17 @@ export const LOGIN_PROBE_BOUND_SECONDS = 60;
  */
 export const LOGIN_TOKEN_SECRETS: Readonly<Partial<Record<ExecutorKind, { vaultName: string; env: string }>>> = Object.freeze({
   'cli-claude-code': { vaultName: 'claude-code-oauth-token', env: 'CLAUDE_CODE_OAUTH_TOKEN' },
+});
+
+/**
+ * The vault name each kind's executor credential is stored under on a host
+ * with more than one owner, and the variable the child reads it from. Each
+ * owner keeps their own copy in their vault namespace so no login or key is
+ * shared between people.
+ */
+export const OWNER_CREDENTIAL_SECRETS: Readonly<Partial<Record<ExecutorKind, { vaultName: string; env: string }>>> = Object.freeze({
+  'cli-claude-code': { vaultName: 'claude-code-oauth-token', env: 'CLAUDE_CODE_OAUTH_TOKEN' },
+  'cli-codex': { vaultName: 'openai-api-key', env: 'OPENAI_API_KEY' },
 });
 
 /** What one login probe found. `detail` is a fixed word or a refusal name, never executor output. */
@@ -1287,6 +1567,60 @@ export function withLoginToken(
   if (present !== undefined && present.trim() !== '') return { ...env };
   const stored = resolveSecret(vault.stateRoot, vault.identity, login.vaultName, vault.options ?? { env });
   return stored.ok ? { ...env, [login.env]: stored.value } : { ...env };
+}
+
+const OWNER_STRIPPED_PROVIDER_PREFIXES = ['ANTHROPIC_', 'OPENAI_', 'CODEX_', 'AZURE_OPENAI_'] as const;
+const OWNER_STRIPPED_PROVIDER_KEYS = new Set(['CLAUDE_CODE_OAUTH_TOKEN', 'MISTRAL_API_KEY']);
+
+/** A copy of env with every exported provider credential removed, so only the owner credential remains. */
+function withoutProviderCredentials(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  const stripped: NodeJS.ProcessEnv = {};
+  for (const [key, value] of Object.entries(env)) {
+    if (OWNER_STRIPPED_PROVIDER_KEYS.has(key)) continue;
+    if (OWNER_STRIPPED_PROVIDER_PREFIXES.some((prefix) => key.startsWith(prefix))) continue;
+    stripped[key] = value;
+  }
+  return stripped;
+}
+
+/**
+ * The environment a dispatch of one kind starts from when the host may have
+ * several owners. A single-owner host keeps the shared vault as withLoginToken
+ * does. On a multi-owner host the bot owner's vault namespace is the only
+ * credential source, exported provider credentials are stripped before the
+ * owner value is set, and a kind with no owner mapping or a missing owner
+ * credential refuses `owner-credential-missing`.
+ */
+export function withOwnerLoginToken(
+  kind: string,
+  env: NodeJS.ProcessEnv,
+  vault: { stateRoot: string; identity: string | null; options?: SecretStoreOptions; botId?: string | null },
+): Result<NodeJS.ProcessEnv> {
+  if (vault.identity === null) return { ok: true, value: { ...env } };
+  if (vault.botId === undefined || vault.botId === null) return { ok: true, value: withLoginToken(kind, env, vault) };
+  const owner = credentialOwnerFor(vault.stateRoot, vault.identity, vault.botId);
+  if (!owner.ok) return owner;
+  if (owner.value === null) return { ok: true, value: withLoginToken(kind, env, vault) };
+  const credential = OWNER_CREDENTIAL_SECRETS[kind as ExecutorKind];
+  if (credential === undefined) {
+    return {
+      ok: false,
+      reason: 'owner-credential-missing',
+      detail: `owner-scoped credentials are not supported for executor kind ${kind}`,
+    };
+  }
+  const stored = resolveSecret(vault.stateRoot, vault.identity, credential.vaultName, { ...(vault.options ?? { env }), owner: owner.value });
+  if (!stored.ok) {
+    if (stored.reason === 'secret-unknown') {
+      return {
+        ok: false,
+        reason: 'owner-credential-missing',
+        detail: `${owner.value} has no ${credential.vaultName} in their vault namespace`,
+      };
+    }
+    return stored;
+  }
+  return { ok: true, value: { ...withoutProviderCredentials(env), [credential.env]: stored.value } };
 }
 
 /** The fixed word a failed probe reports, read from how the dispatch ended and what the child printed. */

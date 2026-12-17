@@ -110,6 +110,32 @@ describe('run record', () => {
     expect(JSON.parse(readFileSync(written.value, 'utf8')).budget.measured.costUsd).toBeNull();
   });
 
+  it('carries the confinement a run was wrapped in, and reads a record written before the field as none', () => {
+    const { stateRoot, runFolder } = setup();
+    const confined = fullRecord(runFolder, 'r2');
+    confined.posture = { ...confined.posture, confinement: 'seatbelt' };
+    const written = writeRunRecord(stateRoot, confined);
+    if (!written.ok) throw new Error(written.reason);
+
+    const read = readRunRecord(stateRoot, IDENTITY, 'r2');
+    if (!read.ok) throw new Error(read.reason);
+    expect(read.value.record.posture.confinement).toBe('seatbelt');
+    // The file itself holds it, so nothing between the writer and the reader drops the field.
+    expect(JSON.parse(readFileSync(written.value, 'utf8')).posture.confinement).toBe('seatbelt');
+
+    // A record written before the field round-trips without one.
+    const olderWritten = writeRunRecord(stateRoot, fullRecord(runFolder, 'r3'));
+    if (!olderWritten.ok) throw new Error(olderWritten.reason);
+    const olderRead = readRunRecord(stateRoot, IDENTITY, 'r3');
+    if (!olderRead.ok) throw new Error(olderRead.reason);
+    expect('confinement' in olderRead.value.record.posture).toBe(false);
+
+    // A value the field cannot hold is refused rather than stored.
+    const wrong = fullRecord(runFolder, 'r4');
+    (wrong.posture as { confinement?: unknown }).confinement = 'container';
+    expect(writeRunRecord(stateRoot, wrong)).toMatchObject({ reason: 'record-field-invalid', detail: 'posture.confinement' });
+  });
+
   it('keeps one delivery entry per target, in order', () => {
     const { stateRoot, runFolder } = setup();
     writeRunRecord(stateRoot, fullRecord(runFolder));
@@ -354,4 +380,68 @@ describe('WF-14 a run record names its workflow and event key', () => {
     expect('workflow' in raw).toBe(true);
     expect(raw.workflow).toBeNull();
   }, 120_000);
+});
+
+describe('contentScan', () => {
+  it('round-trips scanned and unavailable results and leaves a record without the field unchanged', () => {
+    const { stateRoot, runFolder } = setup();
+    const scanned: RunRecord = {
+      ...fullRecord(runFolder, 'scan-scanned'),
+      contentScan: {
+        status: 'scanned',
+        scope: 'web',
+        results: 2,
+        warnings: [{ rule: 'override-instructions', severity: 'high' }],
+      },
+    };
+    expect(writeRunRecord(stateRoot, scanned).ok).toBe(true);
+    const readScanned = readRunRecord(stateRoot, IDENTITY, 'scan-scanned');
+    if (!readScanned.ok) throw new Error(readScanned.reason);
+    expect(readScanned.value.record.contentScan).toEqual(scanned.contentScan);
+
+    for (const reason of ['no-tool-results-in-stream', 'stream-unreadable', 'scan-error'] as const) {
+      const unavailable: RunRecord = {
+        ...fullRecord(runFolder, `scan-${reason}`),
+        contentScan: { status: 'unavailable', reason },
+      };
+      expect(writeRunRecord(stateRoot, unavailable).ok, reason).toBe(true);
+      const read = readRunRecord(stateRoot, IDENTITY, `scan-${reason}`);
+      if (!read.ok) throw new Error(read.reason);
+      expect(read.value.record.contentScan, reason).toEqual({ status: 'unavailable', reason });
+    }
+
+    const plain = fullRecord(runFolder, 'scan-absent');
+    expect(writeRunRecord(stateRoot, plain).ok).toBe(true);
+    const readPlain = readRunRecord(stateRoot, IDENTITY, 'scan-absent');
+    if (!readPlain.ok) throw new Error(readPlain.reason);
+    expect('contentScan' in readPlain.value.record).toBe(false);
+  });
+
+  it('refuses a malformed contentScan with record-field-invalid and detail contentScan', () => {
+    const { runFolder } = setup();
+    const base = fullRecord(runFolder);
+    const badValues: unknown[] = [
+      null,
+      'scanned',
+      { status: 'other' },
+      { status: 'scanned', scope: 'web', results: -1, warnings: [] },
+      { status: 'scanned', scope: 'web', results: 1.5, warnings: [] },
+      { status: 'scanned', scope: 'web', results: '1', warnings: [] },
+      { status: 'scanned', scope: 'page', results: 0, warnings: [] },
+      { status: 'scanned', scope: 'web', results: 0, warnings: 'none' },
+      { status: 'scanned', scope: 'web', results: 0, warnings: [{ rule: 'override-instructions' }] },
+      { status: 'scanned', scope: 'web', results: 0, warnings: [], extra: true },
+      { status: 'scanned', scope: 'web', results: 0 },
+      { status: 'unavailable', reason: 'other-reason' },
+      { status: 'unavailable', reason: 'no-tool-results-in-stream', extra: 1 },
+      { status: 'unavailable' },
+    ];
+    for (const contentScan of badValues) {
+      expect(validateRunRecord({ ...base, contentScan }), JSON.stringify(contentScan)).toEqual({
+        ok: false,
+        reason: 'record-field-invalid',
+        detail: 'contentScan',
+      });
+    }
+  });
 });

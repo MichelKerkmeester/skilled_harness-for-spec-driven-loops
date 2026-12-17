@@ -5,7 +5,7 @@ trigger_phrases:
   - "bots-tui screen state"
   - "remote payload and pane view"
   - "state questions for the reducer and the frame"
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # bots-tui src/state: the screen state and the questions the screen asks of it
@@ -37,6 +37,8 @@ state/
 ├── overlay.rs  # the answer panel's data, rows and grant expiry
 ├── palette.rs  # the command menu and its entries
 ├── status.rs   # the status line, outcome marks, toasts and counts
+├── tabs.rs     # the ordered open-bot tabs, active id and per-bot page snapshots
+├── timeline.rs # the bot page timeline view and its rows
 └── README.md
 ```
 
@@ -46,7 +48,7 @@ state/
 
 | File | Key items |
 |---|---|
-| `mod.rs` | `PaneState`, `Remote`, `Size`, `State`, `Focus`, `Selection`, `RowCount`, `utc`, `start_state`, `Remote::pane_state`, `State::identity_pending`, `State::too_small`, `State::body_rows`, `State::page_rows`, `State::detail_column`, `State::wide`, `State::sidebar` |
+| `mod.rs` | `PaneState`, `Remote`, `Size`, `State`, `Focus`, `Selection`, `RowCount`, `utc`, `start_state`, `Remote::pane_state`, `State::identity_pending`, `State::too_small`, `State::body_rows`, `State::stacked_panel_rows`, `State::page_over_panel`, `State::stacked`, `State::title_row`, `State::sidebar`, `State::column_width` |
 | `attention.rs` | `waiting_items`, `next_needs_you`, `bot_working`, `working_row`, `quiet_for`, `QUIET_MS`, `run_failed`, `unseen`, `unseen_count`, `shown_bot`, `baseline_seen`, `note_seen`, `bots_by_attention`, `step_bot`, `step_order`, `failed_runs`, `failed_draft` |
 | `chat.rs` | `ChatSending`, `ChatQueued`, `FileList`, `ChatView`, `ChatMode`, `HistorySearch`, `TranscriptSearch`, `HELD_REASONS`, `FILE_LIST_MAX`, `NoticeKey`, `print_text`, `chat_bots`, `history_matches`, `chat_queued_line`, `file_list_filter`, `file_list_matches`, `file_list_passes`, `refusal_of`, `refusal_words`, `chat_held`, `chat_held_step_words`, `notice_key_label`, `chat_unanswered`, `ChatView::sending_to_chosen` |
 | `context.rs` | `ExitHint`, `EXIT_HINT_MS`, `exit_hint_text`, `context_stack`, `cond`, `chat_fields_open` |
@@ -66,7 +68,7 @@ state/
 
 `Size` holds the terminal's columns and rows, and `Selection` holds the cell a drag began on, the cell it reached and the body it stays inside.
 
-`State::default` reads no clock, holds no payload and reads UTC, so a test starts from a known screen. `start_state(checkout)` opens on the page and sets `start_on_chat`, so the first status read chooses a bot and focuses the composer. The questions on `State` read the size and the payload: `identity_pending` reports a named checkout with no status read yet, `too_small` compares the size with `MIN_COLS` and `MIN_ROWS`, `body_rows` takes `CHROME_ROWS` off the terminal, `page_rows` keeps at least one row, `detail_column` asks for the sidebar or `DETAIL_FROM` columns, `wide` compares with `WIDE` and `sidebar` asks for `SIDEBAR_FROM` columns and a bot row.
+`State::default` reads no clock, holds no payload and reads UTC, so a test starts from a known screen. `start_state(checkout)` opens on the page and sets `start_on_chat`, so the first status read chooses a bot and focuses the composer. The questions on `State` read the size and the payload: `identity_pending` reports a named checkout with no status read yet, `too_small` compares the size with `MIN_COLS` and `MIN_ROWS`, `body_rows` takes `CHROME_ROWS` and a titled frame's rule off the terminal and the stacked panel's rows with them, `stacked_panel_rows` gives the rows the panel takes above the page below `RULED_SIDEBAR_FROM` or `None` where the frame stacks nothing, `stacked` asks whether the frame stacks that panel, `page_over_panel` whether the page holds the panel's rows, `title_row` whether each pane takes a row under the header line, `sidebar` asks for `RULED_SIDEBAR_FROM` columns and a bot row, and `column_width` gives the column a quarter of the width between `RULED_SIDEBAR_MIN` and `RULED_SIDEBAR_MAX`, or 0 where no column is drawn.
 
 ### The chat view
 
@@ -95,7 +97,7 @@ A refusal is read once. `refusal_of` pulls the reason and detail out of the JSON
 `Palette` keeps the filter, the selected entry, the scroll, the confirm the menu waits on and whether a move armed the first row. `palette_listed` builds the entries where the menu opened, ranks word-start matches above matches inside a word and leaves out the keys that open the menu or exit. `palette_armed` reports whether `Enter` runs a row. `Help` holds the panel's scroll, `help_groups` builds the groups its opening context and its modes draw, and `help_lines` wraps each key with its description.
 
 
-`identity.rs` owns the names the screen draws. `trusted_aliases` reads each bot's alias from its status row, else the checkout's alias map, and keeps only an alias of 1 to 32 lowercase letters, digits and dashes that is no listed bot's id and that no other listed bot carries, so other runtime text never draws as a name and a drawn name always leads to its bot. `rebuild_aliases` stores that map on `State::aliases` after every read once the status rows are final, and `bot_alias` is one lookup in it. `bot_name` is the alias or the id, `bot_name_with_id` is `<alias> (<id>)` or the id, `conversation_title` reads a conversation's title from the last list read of its bot through `text::title_line`, and `shown_title` is the title of the conversation the Chat tab shows. `RenamePrompt` is the open rename prompt: the bot, the named conversation or none, and the title typed so far. `chat.rs` offers each bot's alias and id as `@<name>` rows ahead of the files once a letter follows the at-sign.
+`identity.rs` owns the names the screen draws. `trusted_aliases` reads each bot's alias from its status row, else the checkout's alias map, and keeps only an alias of 1 to 32 lowercase letters, digits and dashes that is no listed bot's id and that no other listed bot carries, so other runtime text never draws as a name and a drawn name always leads to its bot. `rebuild_aliases` stores that map on `State::aliases` after every read once the status rows are final, and `bot_alias` is one lookup in it. `bot_name` is the alias or the id, `bot_name_with_id` is `<alias> (<id>)` or the id, `conversation_title` reads a conversation's title from the last list read of its bot through `text::title_line`, and `shown_title` is the title of the conversation the bot page shows. `RenamePrompt` is the open rename prompt: the bot, the named conversation or none, and the title typed so far. `chat.rs` offers each bot's alias and id as `@<name>` rows ahead of the files once a letter follows the at-sign.
 
 `status.rs` owns what the status bar and the header line count. `Source` names the call a line came from and `StatusLine` holds it, and `is_notice` reads that source to tell a line that reports no failure: `ChatWaiting` marks a send whose line waits behind a busy bot, so the words the CLI writes there never decide it, and `ChatSend` marks a removal notice by its own fixed wording. `Toast` ages out after `TOAST_MS` and `Finished` after `FINISHED_MS`. `Announced` holds the run a chat send named, so a later Activity read does not name that run again. `AnsweredRow` marks an answered item with its outcome and the inbox generation. `finished_run` compares two activity reads by bot and run id and reports a run that went from working to done or failed, with a failure leading. `open_count`, `bot_count` and `working_count` count the rows the header line and the pane titles show, while the status bar counts only the runs that just finished, `spinner_moving` is true while a chat send is out and `first_run` is a status read that names no bot.
 

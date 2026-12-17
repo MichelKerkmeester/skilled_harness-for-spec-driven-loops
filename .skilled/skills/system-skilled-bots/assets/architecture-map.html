@@ -616,20 +616,20 @@
   <section class="figure" id="map-channels">
     <p class="eyebrow">Figure 5</p>
     <h2>Channels and the network edge</h2>
-    <p class="lede">Three channels dial out and one is called from outside. Nothing in the runtime binds an address other than loopback.</p>
+    <p class="lede">Twelve network channels run on the host: six dial out, Signal rides a local daemon, iMessage reads the local Messages database, and four receive inbound requests through loopback listeners behind an ingress (WhatsApp, Teams, web push and SMS). Nothing in the runtime binds an address other than loopback.</p>
     <div class="diagram-container">
-<svg viewBox="0 3200 1000 576" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="map-channels-title map-channels-desc">
+<svg viewBox="0 3200 1000 900" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="map-channels-title map-channels-desc">
 <title id="map-channels-title">Channels and the network edge</title>
-<desc id="map-channels-desc">One listener per channel connects outward to Telegram and Slack and to a Signal daemon on loopback. WhatsApp is the only inbound side: Meta reaches the cloudflared tunnel, which forwards to a loopback port. The listener checks the roster, queues a run or records an answer, and drains the send queue.</desc>
+<desc id="map-channels-desc">One listener per channel: Telegram, Slack, Discord, ntfy, Matrix and email connect outward, and Signal reaches a local daemon on loopback. iMessage reads the local Messages database. Four channels are called from outside through loopback listeners behind an ingress: Meta reaches the cloudflared tunnel to 127.0.0.1:8787 for WhatsApp, and the operator's own ingress forwards Teams to 127.0.0.1:8790, web push (webpush) to 127.0.0.1:8789 and SMS to 127.0.0.1:8788. The listener checks the roster, queues a run or records an answer, and drains the send queue.</desc>
 <defs>
 <pattern id="map-channels-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="0.9" fill="rgba(45,49,66,0.10)"/></pattern>
 <marker id="map-channels-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
 </defs>
-<rect x="0" y="3200" width="1000" height="576" fill="#f5f5f5"/>
-<rect x="0" y="3200" width="1000" height="576" fill="url(#map-channels-dots)" opacity="0.55"/>
+<rect x="0" y="3200" width="1000" height="900" fill="#f5f5f5"/>
+<rect x="0" y="3200" width="1000" height="900" fill="url(#map-channels-dots)" opacity="0.55"/>
 <rect x="24" y="3600" width="208" height="96" rx="8" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
-<rect x="36" y="3592" width="120" height="12" rx="2" fill="#f5f5f5"/>
-<text x="96.0" y="3601" fill="rgba(45,49,66,0.55)" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">THE ONLY PUBLIC SIDE</text>
+<rect x="36" y="3592" width="188" height="12" rx="2" fill="#f5f5f5"/>
+<text x="130.0" y="3601" fill="rgba(45,49,66,0.55)" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">PUBLIC SIDES: TUNNEL OR INGRESS</text>
 <path class="connector" d="M 460,3424 V 3288 Q 460,3280 452,3280 H 216" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#map-channels-arrow)"/>
 <path class="connector" d="M 412,3440 H 320 Q 312,3440 312,3432 V 3376 Q 312,3368 304,3368 H 216" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#map-channels-arrow)"/>
 <path class="connector" d="M 412,3456 H 216" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#map-channels-arrow)"/>
@@ -711,18 +711,39 @@
 <text x="818.0" y="3617" fill="#4f5d75" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">OUTBOUND</text>
 <text x="872.0" y="3638" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Send queue</text>
 <text x="872.0" y="3654" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">channels/queue</text>
-<line x1="40" y1="3720" x2="960" y2="3720" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
-<text class="legend" x="40" y="3736" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">LEGEND</text>
-<rect class="legend-swatch" x="40" y="3748" width="16" height="8" rx="2" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1"/>
-<text x="64" y="3756" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Focal part</text>
-<rect class="legend-swatch" x="128" y="3748" width="16" height="8" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
-<text x="152" y="3756" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Code that runs</text>
-<rect class="legend-swatch" x="236" y="3748" width="16" height="8" rx="2" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
-<text x="260" y="3756" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Files on disk</text>
-<rect class="legend-swatch" x="336" y="3748" width="16" height="8" rx="2" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
-<text x="360" y="3756" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Outside process</text>
-<line class="legend-swatch" x1="544" y1="3752" x2="572" y2="3752" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#map-channels-arrow)"/>
-<text x="580" y="3756" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Built connection</text>
+<rect x="40" y="3684" width="176" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="3684" width="176" height="64" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<rect x="48" y="3692" width="52" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.22)" stroke-width="0.8"/>
+<text x="74.0" y="3701" fill="#4f5d75" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">INGRESS</text>
+<text x="128.0" y="3722" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Teams</text>
+<text x="128.0" y="3738" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">127.0.0.1:8790 · /api/messages</text>
+<rect x="40" y="3772" width="176" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="3772" width="176" height="64" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<rect x="48" y="3780" width="52" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.22)" stroke-width="0.8"/>
+<text x="74.0" y="3789" fill="#4f5d75" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">INGRESS</text>
+<text x="128.0" y="3810" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">web push (webpush)</text>
+<text x="128.0" y="3826" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">127.0.0.1:8789 · page server</text>
+<rect x="40" y="3860" width="176" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="3860" width="176" height="64" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<rect x="48" y="3868" width="52" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.22)" stroke-width="0.8"/>
+<text x="74.0" y="3877" fill="#4f5d75" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">INGRESS</text>
+<text x="128.0" y="3898" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">SMS</text>
+<text x="128.0" y="3914" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">127.0.0.1:8788 · webhook</text>
+<path class="connector" d="M 216,3716 H 330 Q 338,3716 338,3708 V 3496 Q 338,3488 348,3488 H 412" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#map-channels-arrow)"/>
+<path class="connector" d="M 216,3804 H 322 Q 330,3804 330,3796 V 3496 Q 330,3488 340,3488 H 412" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#map-channels-arrow)"/>
+<path class="connector" d="M 216,3892 H 314 Q 322,3892 322,3884 V 3496 Q 322,3488 332,3488 H 412" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#map-channels-arrow)"/>
+<line x1="40" y1="3990" x2="960" y2="3990" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+<text class="legend" x="40" y="4006" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">LEGEND</text>
+<rect class="legend-swatch" x="40" y="4018" width="16" height="8" rx="2" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1"/>
+<text x="64" y="4026" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Focal part</text>
+<rect class="legend-swatch" x="128" y="4018" width="16" height="8" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="152" y="4026" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Code that runs</text>
+<rect class="legend-swatch" x="236" y="4018" width="16" height="8" rx="2" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+<text x="260" y="4026" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Files on disk</text>
+<rect class="legend-swatch" x="336" y="4018" width="16" height="8" rx="2" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<text x="360" y="4026" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Outside process</text>
+<line class="legend-swatch" x1="544" y1="4022" x2="572" y2="4022" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#map-channels-arrow)"/>
+<text x="580" y="4026" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Built connection</text>
 </svg>
     </div>
     <div class="key">
@@ -730,7 +751,7 @@
         <h3>Built today</h3>
         <ul>
           <li>A chat is linked by a one-time code. Only an actor the roster names may answer from a chat.</li>
-          <li>The WhatsApp listener binds <code>127.0.0.1:8787</code> today, and the tunnel job forwards a public hostname to it.</li>
+          <li>The WhatsApp listener binds <code>127.0.0.1:8787</code> today, and the tunnel job forwards a public hostname to it. Teams binds <code>127.0.0.1:8790</code>, web push (webpush) binds <code>127.0.0.1:8789</code> and SMS binds <code>127.0.0.1:8788</code> behind the operator's ingress.</li>
           <li><code>bots channel setup whatsapp</code> installs the cloudflared tunnel job as the route from Meta, unless the operator keeps a tunnel of their own, and <code>bots channel setup signal</code> installs the Signal daemon job <span class="tag">[built: channel-setup]</span>.</li>
         </ul>
       </section>
@@ -739,7 +760,7 @@
         <ul>
           <li>A chat may start a run only when the roster allows its actor, and an unlink drops the pending link code <span class="tag">[built: trust-gates]</span>.</li>
           <li><code>bots channel list</code> shows whether each listener is up, the prompts a chat holds and the actors a chat refused <span class="tag">[built: channel-health]</span>.</li>
-          <li>An answered prompt is edited in place on Slack and Telegram, a Slack run's later messages stay in its thread, and <code>bots channel list</code> shows the WhatsApp window of each linked chat <span class="tag">[built: channel-messages]</span>.</li>
+          <li>An answered prompt is edited in place on every channel that declares edit (Telegram, Slack, Discord, Teams and Matrix), a Slack run's later messages stay in its thread, and <code>bots channel list</code> shows the WhatsApp window of each linked chat <span class="tag">[built: channel-messages]</span>.</li>
         </ul>
       </section>
     </div>

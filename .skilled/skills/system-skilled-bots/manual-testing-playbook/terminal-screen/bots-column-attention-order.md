@@ -1,7 +1,7 @@
 ---
 title: "BOT-101 -- The bots column puts the bot that needs you first, and a click or Alt+J and Alt+K switch bots"
-description: "This scenario proves that the bots column draws a bot with a waiting question above a bot whose name sorts first, that `Alt+J` and `Alt+K` step through the column in that order on the Chat tab, wrapping, and that a click on a bot line in the column switches the conversation to that bot."
-version: 1.0.5.0
+description: "This scenario proves that the bots column draws a bot with a waiting question above a bot whose name sorts first, that `Alt+J` and `Alt+K` step through the column in that order on the bot page, wrapping, and that a click on a bot line in the column switches the conversation to that bot."
+version: 1.0.6.0
 ---
 
 # BOT-101 -- The bots column puts the bot that needs you first, and a click or Alt+J and Alt+K switch bots
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-101`. It names the world, the k
 
 ## 1. OVERVIEW
 
-The operator builds the release binary and a throwaway world with two bots, `pb-alpha` that only chats and `pb-zed` that parks a question, so the alphabet and attention disagree. The screen opens at 140 columns by 40 rows, wide enough for the bots column. The column lists `pb-zed` first because it waits on an answer. `Alt+J` and `Alt+K` move the Chat tab between the two bots in the column order. A click on the `pb-alpha` line switches the conversation back.
+The operator builds the release binary and a throwaway world with two bots, `pb-alpha` that only chats and `pb-zed` that parks a question, so the alphabet and attention disagree. The screen opens at 140 columns by 40 rows, wide enough for the bots column. The column lists `pb-zed` first because it waits on an answer. `Alt+J` and `Alt+K` move the bot page between the two bots in the column order. A click on the `pb-alpha` line switches the conversation back.
 
 The scenario runs twice, once per executor variant: the stub variant with the shipped stand-in executor, and the external variant with real `cli-pi` bots on opencode-go `deepseek-v4.1-flash`.
 
@@ -152,7 +152,7 @@ Copy the frame of each turn with the column and the chat pane's caption. Copy th
 |---|---|
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/attention.rs` | `bots_by_attention` ranks waiting, failed and unseen, working, then the rest, newest change first, and `step_bot` walks that order |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs` | The column draws in attention order, and `bot_at` names the bot under a row |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/lists.rs` | `show_bot` switches the Chat tab's bot or moves a list to the bot's first row |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/lists.rs` | `show_bot` switches the bot page's bot or moves a list to the bot's first row |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/mod.rs` | A click inside the column shows the bot under it |
 
 ---
