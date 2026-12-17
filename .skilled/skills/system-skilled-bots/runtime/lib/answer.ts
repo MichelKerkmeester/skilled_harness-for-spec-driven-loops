@@ -45,6 +45,7 @@ import { resolveActor } from './actor.js';
 import { decideApproval, grantScopeFor } from './approval-ladder.js';
 import { isApprover } from './channel-link.js';
 import { collectAllKnownSecrets, findSecretLiteral } from './dispatch.js';
+import { checkCandidateAnswer, settleCandidateAnswer } from './fixture-candidate.js';
 import { appendMemoryEntry, botMemoryFile, checkMemoryAppend, readMemoryFile } from './memory.js';
 import { acquireItemLock, ANSWER_SCOPES, approvalKindOf, isAnswerOrigin, itemKind, needsYouState, normalizeAnswer, readNeedsYouItem, releaseItemLock, withdrawnCause, writeNeedsYouItem } from './needs-you.js';
 import { ANSWER_SOURCE, buildRequest, requestIdFor } from './request-record.js';
@@ -256,6 +257,30 @@ const SKILL_PROPOSAL_REVIEW: ReviewKind = {
 };
 
 /**
+ * A fixture candidate: the answer promotes or retires the candidate and queues no run. A damaged
+ * candidate refuses before the answer is written so the item stays open and the file is reported.
+ */
+const FIXTURE_CANDIDATE_REVIEW: ReviewKind = {
+  kind: 'fixture-candidate',
+  claim(item, text) {
+    const t = text.trim().toLowerCase();
+    if (t === 'confirm') return { ok: true, value: { verdict: 'confirm', scope: 'once' } };
+    if (REVIEW_NO.has(t)) return { ok: true, value: { verdict: 'reject', scope: 'deny' } };
+    return { ok: false, reason: 'review-answer-invalid', detail: text };
+  },
+  precheck(context, item) {
+    const checked = checkCandidateAnswer({ stateRoot: context.stateRoot, identity: context.identity, item });
+    if (!checked.ok) return checked;
+    return { ok: true, value: null };
+  },
+  settle(context, item, verdict) {
+    const settled = settleCandidateAnswer({ stateRoot: context.stateRoot, identity: context.identity, item, decision: verdict });
+    if (!settled.ok) return settled;
+    return { ok: true, value: null };
+  },
+};
+
+/**
  * A failure notice: dismiss records that the operator has seen it, and settles nothing. It names a
  * failed run that is already closed, so no answer resumes anything.
  */
@@ -269,7 +294,7 @@ const FAILURE_NOTICE_REVIEW: ReviewKind = {
   settle() { return { ok: true, value: null }; },
 };
 
-const REVIEW_KINDS: readonly ReviewKind[] = [MEMORY_PROPOSAL_REVIEW, SKILL_PROPOSAL_REVIEW, FAILURE_NOTICE_REVIEW];
+const REVIEW_KINDS: readonly ReviewKind[] = [MEMORY_PROPOSAL_REVIEW, SKILL_PROPOSAL_REVIEW, FIXTURE_CANDIDATE_REVIEW, FAILURE_NOTICE_REVIEW];
 
 /** The review kind that claims an item by its kind, asked in order, or null for a plain decision. */
 function reviewFor(item: NeedsYouItem): ReviewKind | null {

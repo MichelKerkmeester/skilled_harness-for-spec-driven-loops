@@ -59,8 +59,11 @@ export const MEMORY_PROPOSALS_BOT_ID = 'memory-proposals';
 /** The bot id every skill proposal review item carries, so the review names a queue and never a real bot. */
 export const SKILL_PROPOSALS_BOT_ID = 'skill-proposals';
 
+/** The bot id every fixture candidate review item carries, so the review names a queue and never a real bot. */
+export const FIXTURE_CANDIDATES_BOT_ID = 'fixture-candidates';
+
 /** Bot ids a definition may not take, because a label part or a review queue already means something else. */
-export const RESERVED_BOT_IDS: readonly string[] = [DRAIN_SUFFIX, MEMORY_PROPOSALS_BOT_ID, SKILL_PROPOSALS_BOT_ID, GATEWAY_SUFFIX];
+export const RESERVED_BOT_IDS: readonly string[] = [DRAIN_SUFFIX, MEMORY_PROPOSALS_BOT_ID, SKILL_PROPOSALS_BOT_ID, GATEWAY_SUFFIX, FIXTURE_CANDIDATES_BOT_ID];
 
 /** The parts a launchd label parses back to: a bot schedule, a repository's queue-drain agent, its credential gateway, one channel's kept-alive listener, the Signal daemon job, the WhatsApp tunnel job or the event intake job. */
 export type ParsedLabel =

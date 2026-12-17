@@ -70,7 +70,7 @@ export function isAnswerOrigin(value: unknown): value is AnswerOrigin {
  * The review kinds an item may carry. An absent or null kind reads as decision.
  * A failure notice tells the operator a bot's run failed, holds no bot and is answered only by dismissing it.
  */
-export const ITEM_KINDS = ['decision', 'memory-proposal', 'skill-proposal', 'failure-notice'] as const;
+export const ITEM_KINDS = ['decision', 'memory-proposal', 'skill-proposal', 'failure-notice', 'fixture-candidate'] as const;
 /** One of the review kinds an item may carry. */
 export type ItemKind = (typeof ITEM_KINDS)[number];
 /** The four types a memory proposal may name, the same four a memory entry carries. */

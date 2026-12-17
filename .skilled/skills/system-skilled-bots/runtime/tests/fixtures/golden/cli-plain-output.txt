@@ -152,6 +152,12 @@ verbs:
                  into the state root and raise one review item to answer with
                  confirm or reject; --name defaults to the run's bot id, and a
                  confirm installs the draft as .skilled/bot-skills/<name>/SKILL.md
+  fixture propose <run-id>
+                 write a regression fixture candidate from one finished run and
+                 raise one review item to confirm or reject
+  fixture check <bot-id> [--repeats <n>] [--json]
+                 run each promoted fixture through the stub acceptance run and
+                 report any baseline pass that is now lost
   chat <id> [--message <text> | --transcript [--json] | --list [--json]] [--conversation <name>]
                  talk to a bot: each message is one run, and its reply is the next
                  line of the conversation file. With neither option it opens a loop

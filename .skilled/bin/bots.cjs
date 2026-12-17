@@ -173,6 +173,12 @@ const USAGE = [
   '                 into the state root and raise one review item to answer with',
   '                 confirm or reject; --name defaults to the run\'s bot id, and a',
   '                 confirm installs the draft as .skilled/bot-skills/<name>/SKILL.md',
+  '  fixture propose <run-id>',
+  '                 write a regression fixture candidate from one finished run and',
+  '                 raise one review item to confirm or reject',
+  '  fixture check <bot-id> [--repeats <n>] [--json]',
+  '                 run each promoted fixture through the stub acceptance run and',
+  '                 report any baseline pass that is now lost',
   '  chat <id> [--message <text> | --transcript [--json] | --list [--json]] [--conversation <name>]',
   '                 talk to a bot: each message is one run, and its reply is the next',
   '                 line of the conversation file. With neither option it opens a loop',
@@ -381,6 +387,10 @@ const SKILL_ACTIONS = ['propose'];
 // The name grammar a skill folder must match, mirroring SKILL_NAME_PATTERN in the runtime's skills
 // module. The pattern is repeated here because these refusals run before the runtime loads.
 const SKILL_NAME_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
+const FIXTURE_ACTIONS = ['propose', 'check'];
+// The verb table stays the set the route drift check reads; fixture is an operator-only verb whose
+// parse entry sits beside the table instead of inside it.
+const FIXTURE_SPEC = { ids: 2, options: ['repeats', 'json'] };
 const ENQUEUE_OPTIONS = ['source', 'event-id', 'key', 'prompt', 'origin', 'fired-slot', 'git-commit', 'git-rewrite'];
 // The rewrite kinds git passes its post-rewrite hook.
 const GIT_REWRITE_KINDS = ['amend', 'rebase'];
@@ -461,7 +471,7 @@ const VERB_SPECS = {
 };
 // Verbs whose id is a bot, so identity and the state root come from that bot's installed job first.
 const ON_ONE_BOT = new Set(['run', 'enable', 'disable', 'pause', 'resume', 'stop']);
-const KNOWN_OPTIONS = new Set([...COMMON_OPTIONS, ...ENQUEUE_OPTIONS, ...STATUS_OPTIONS, 'schedule-index', 'as', 'scope', 'expires', 'target', 'bot', 'type', 'forget', 'role', 'secret', 'port', 'team', 'store', 'name', 'message', 'conversation', 'search', 'rename', 'older-than', 'tunnel', 'hostname', 'with', 'theme', 'terminal', 'explain', 'state', 'run-id', ...FLAG_OPTIONS]);
+const KNOWN_OPTIONS = new Set([...COMMON_OPTIONS, ...ENQUEUE_OPTIONS, ...STATUS_OPTIONS, 'schedule-index', 'as', 'scope', 'expires', 'target', 'bot', 'type', 'forget', 'role', 'secret', 'port', 'team', 'store', 'name', 'message', 'conversation', 'search', 'rename', 'older-than', 'tunnel', 'hostname', 'with', 'theme', 'terminal', 'explain', 'state', 'run-id', 'repeats', ...FLAG_OPTIONS]);
 // The marker a bot schedule's job file sets, the renderer's SCHEDULED_FIRE_ENV. A schedule index
 // moves the schedule's slot accounting, so only the installed job may pass one.
 const SCHEDULED_FIRE_ENV = 'SKILLED_BOTS_SCHEDULED_FIRE';
@@ -487,7 +497,7 @@ const GIT_CREDENTIAL_ACTIONS = ['get', 'store', 'erase'];
 // Every verb whose every form writes, which a bot child may not run. A verb with a read form gets
 // its own check beside the remember and secret ones, and a new verb joins this list unless it is a
 // pure read.
-const CHILD_REFUSED_VERBS = new Set(['answer', 'enable', 'skill', 'run', 'disable', 'pause', 'resume', 'stop', 'enqueue', 'drain', 'schedule', 'intake', 'gateway', 'host']);
+const CHILD_REFUSED_VERBS = new Set(['answer', 'enable', 'skill', 'fixture', 'run', 'disable', 'pause', 'resume', 'stop', 'enqueue', 'drain', 'schedule', 'intake', 'gateway', 'host']);
 // Free text a person types: a prompt such as "- fix the lint warnings" may start with a dash, and
 // a chat message and a conversation title such as "-draft notes" are free text too. A value that is
 // itself one of this CLI's flags still means the value was left out.
@@ -975,7 +985,7 @@ function parseArgs(argv) {
     if (!optionsDone && (token === '--help' || token === '-h')) {
       // Help for a verb that does not exist would hide the typo, so the verb is checked first.
       const named = positional[0];
-      if (named !== undefined && !VERB_SPECS[named]) return { error: `unknown verb: ${named}` };
+      if (named !== undefined && !VERB_SPECS[named] && named !== 'fixture') return { error: `unknown verb: ${named}` };
       return { help: true };
     }
     if (!optionsDone && token.startsWith('-')) {
@@ -1003,7 +1013,7 @@ function parseArgs(argv) {
   }
   // setup channel is channel setup under its new name, so it takes channel setup's options.
   const channelSetup = verb === 'setup' && ids[0] === 'channel';
-  const spec = channelSetup ? VERB_SPECS.channel : VERB_SPECS[verb];
+  const spec = channelSetup ? VERB_SPECS.channel : VERB_SPECS[verb] ?? (verb === 'fixture' ? FIXTURE_SPEC : undefined);
   if (!spec) return { error: `unknown verb: ${verb}` };
   const misplaced = Object.keys(options).find((name) => !COMMON_OPTIONS.includes(name) && !spec.options.includes(name));
   if (misplaced) return { error: `${channelSetup ? 'setup channel' : verb} takes no --${misplaced}` };
@@ -1045,6 +1055,22 @@ function parseArgs(argv) {
     if (!ids[1]) return { error: `skill ${ids[0]} needs a run id` };
     if (ids.length > 2) return { error: `unexpected argument: ${ids[2]}` };
     if (options.name !== undefined && !SKILL_NAME_PATTERN.test(options.name)) return { error: '--name takes a skill name' };
+    return { verb, id: ids[1], args: [ids[0]], options };
+  }
+  if (verb === 'fixture') {
+    if (ids.length === 0) return { error: `fixture needs ${FIXTURE_ACTIONS.join(' or ')}` };
+    if (!FIXTURE_ACTIONS.includes(ids[0])) return { error: `unknown action: ${ids[0]}` };
+    if (ids[0] === 'propose') {
+      if (!ids[1]) return { error: 'fixture propose needs a run id' };
+      if (ids.length > 2) return { error: `unexpected argument: ${ids[2]}` };
+      if (options.repeats !== undefined) return { error: 'fixture propose takes no --repeats' };
+      return { verb, id: ids[1], args: [ids[0]], options };
+    }
+    if (!ids[1]) return { error: 'fixture check needs a bot id' };
+    if (ids.length > 2) return { error: `unexpected argument: ${ids[2]}` };
+    if (options.repeats !== undefined && !/^(?:[1-9]|10)$/.test(options.repeats)) {
+      return { error: '--repeats takes a whole number from 1 to 10' };
+    }
     return { verb, id: ids[1], args: [ids[0]], options };
   }
   if (options['schedule-index'] !== undefined && !/^(?:0|[1-9]\d*)$/.test(options['schedule-index'])) {
@@ -1170,7 +1196,7 @@ function registerLoader() {
 async function loadRuntimeOnce() {
   registerLoader();
   const load = runtimeModule;
-  const [runner, switches, needsYou, queue, drain, answer, installer, memory, actor, dispatch, repoConfig, stateRoot, identity, secrets, skillProposal, conversation] = await Promise.all([
+  const [runner, switches, needsYou, queue, drain, answer, installer, memory, actor, dispatch, repoConfig, stateRoot, identity, secrets, skillProposal, fixtureCandidate, conversation] = await Promise.all([
     load('runner'),
     load('switches'),
     load('needs-you'),
@@ -1186,9 +1212,10 @@ async function loadRuntimeOnce() {
     load('identity'),
     load('secrets'),
     load('skill-proposal'),
+    load('fixture-candidate'),
     load('conversation'),
   ]);
-  return { runner, switches, needsYou, queue, drain, answer, installer, memory, actor, dispatch, repoConfig, stateRoot, identity, secrets, skillProposal, conversation };
+  return { runner, switches, needsYou, queue, drain, answer, installer, memory, actor, dispatch, repoConfig, stateRoot, identity, secrets, skillProposal, fixtureCandidate, conversation };
 }
 
 // One process registers the TypeScript loader once, however many verbs it runs.
@@ -1597,6 +1624,111 @@ function skillVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
   }
   process.stdout.write(`bots: proposal for skill ${result.value.name} written at proposals/${parsed.id}\n`);
   return 0;
+}
+
+// Run one fixture sample through the on-request acceptance path: the bot's stub judges the run and
+// the stored fixture prompt is carried as the run request. A thrown or refused run is a failed
+// sample, so one broken fixture can never stop the check.
+async function runFixtureSample(rt, input, fixture) {
+  const acceptance = await runtimeModule('acceptance');
+  const stub = acceptance.readAcceptance(path.join(input.checkoutRoot, 'bots', input.botId));
+  let outcome;
+  try {
+    outcome = await rt.runner.runBot({
+      checkoutRoot: input.checkoutRoot,
+      skilledTree: input.skilledTree,
+      botId: input.botId,
+      env: process.env,
+      resolveEnv: input.resolveEnv,
+      request: { kind: 'manual', ...(fixture.prompt === null ? {} : { prompt: fixture.prompt }) },
+      onApprovalOverDrift: (files) => process.stderr.write(`bots: ${input.botId} approved over drift: ${files.join(', ')} changed since the last approval\n`),
+    });
+  } catch {
+    return { passed: false, runId: null };
+  }
+  const verdict = stub.ok
+    ? acceptance.judgeAcceptance(stub.value, {
+        kind: outcome.kind,
+        answer: outcome.kind === 'completed' ? outcome.answer : null,
+      })
+    : { ok: outcome.kind === 'completed' };
+  if (!verdict.ok && (outcome.kind === 'refused' || outcome.kind === 'failed')) {
+    process.stderr.write(`${describeOutcome(input.botId, outcome)}\n`);
+  }
+  return { passed: verdict.ok, runId: outcome.runId ?? null };
+}
+
+// A fixture lives under the state root the drain job reads, so the propose item lands in the
+// inbox and the check reads the same store. Nothing is written before every refusal check passes.
+async function fixtureVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
+  const json = parsed.options.json === true;
+  const context = rt.runner.resolveBotContext({ checkoutRoot, skilledTree, env: resolveEnv });
+  if (!context.ok) {
+    writeRefusal(process.stderr, rt, context, json);
+    return rt.runner.EXIT_CODES.refused;
+  }
+  const { stateRoot, identity, config } = context.value;
+  if (parsed.args[0] === 'propose') {
+    const result = rt.fixtureCandidate.writeCandidate({
+      stateRoot,
+      identity,
+      checkoutRoot,
+      runId: parsed.id,
+      expiryDays: config.needsYou.expiryDays,
+      env: process.env,
+    });
+    if (!result.ok) {
+      writeRefusal(process.stderr, rt, result, json);
+      return rt.runner.EXIT_CODES.refused;
+    }
+    if (json) {
+      process.stdout.write(`${JSON.stringify({ version: 1, itemId: result.value.itemId, botId: result.value.botId, sourceRunId: result.value.sourceRunId, state: result.value.state })}\n`);
+      return 0;
+    }
+    process.stdout.write(`bots: fixture candidate from run ${result.value.sourceRunId} written\n`);
+    return 0;
+  }
+  const repeats = parsed.options.repeats === undefined ? rt.fixtureCandidate.FIXTURE_REPEATS_DEFAULT : Number(parsed.options.repeats);
+  const result = await rt.fixtureCandidate.checkFixtures({
+    stateRoot,
+    identity,
+    checkoutRoot,
+    botId: parsed.id,
+    repeats,
+    runFixture: (fixture) => runFixtureSample(rt, { checkoutRoot, skilledTree, resolveEnv, botId: parsed.id }, fixture),
+  });
+  if (!result.ok) {
+    writeRefusal(process.stderr, rt, result, json);
+    return rt.runner.EXIT_CODES.refused;
+  }
+  const checked = result.value;
+  if (json) {
+    process.stdout.write(`${JSON.stringify({
+      version: 1,
+      botId: checked.botId,
+      repeats: checked.repeats,
+      verdict: checked.verdict,
+      b: checked.b,
+      c: checked.c,
+      interval: checked.interval,
+      currentDefinitionDigest: checked.currentDefinitionDigest,
+      baselineUpdated: checked.baselineUpdated,
+      resultsPath: checked.resultsPath,
+      baselinePath: checked.baselinePath,
+      fixtures: checked.fixtures.map((fixture) => ({
+        fixtureId: fixture.fixtureId,
+        status: fixture.status,
+        definitionDigest: fixture.definitionDigest,
+        passed: fixture.passed,
+        total: fixture.total,
+        b: fixture.b,
+        c: fixture.c,
+      })),
+    })}\n`);
+  } else {
+    for (const line of rt.fixtureCandidate.formatFixtureReport(checked)) process.stdout.write(`${line}\n`);
+  }
+  return checked.verdict === 'lost-pass' ? rt.runner.EXIT_CODES.runFailure : 0;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -5353,7 +5485,7 @@ async function main(argv) {
       process.stdout.write(`${USAGE}\n`);
       return 0;
     }
-    if (words.length === 2 && Object.prototype.hasOwnProperty.call(VERB_SPECS, words[1])) {
+    if (words.length === 2 && (Object.prototype.hasOwnProperty.call(VERB_SPECS, words[1]) || words[1] === 'fixture')) {
       process.stdout.write(`${verbHelp(words[1]).join('\n')}\n`);
       return 0;
     }
@@ -5365,7 +5497,7 @@ async function main(argv) {
     // --help after a verb shows that verb's lines of the full help; alone it shows the daily verbs.
     // A word that follows --help is never checked as a verb, so one the table lacks gets the full help.
     let text = SHORT_USAGE;
-    if (words.length > 0) text = Object.prototype.hasOwnProperty.call(VERB_SPECS, words[0]) ? verbHelp(words[0]).join('\n') : USAGE;
+    if (words.length > 0) text = Object.prototype.hasOwnProperty.call(VERB_SPECS, words[0]) || words[0] === 'fixture' ? verbHelp(words[0]).join('\n') : USAGE;
     process.stdout.write(`${text}\n`);
     return 0;
   }
@@ -5494,6 +5626,7 @@ async function main(argv) {
   if (parsed.verb === 'answer') return answerVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv);
   if (parsed.verb === 'grants') return grantsVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv);
   if (parsed.verb === 'skill') return skillVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv);
+  if (parsed.verb === 'fixture') return fixtureVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv);
   if (parsed.verb === 'remember') return rememberVerb(rt, parsed, checkoutRoot, resolveEnv);
   if (parsed.verb === 'secret') return secretVerb(rt, parsed, checkoutRoot, resolveEnv);
   if (parsed.verb === 'inbox') return parsed.options.with === undefined ? inboxVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) : refreshVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv);
