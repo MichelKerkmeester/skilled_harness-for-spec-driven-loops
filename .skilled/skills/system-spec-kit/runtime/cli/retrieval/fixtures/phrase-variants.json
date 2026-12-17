@@ -1,5 +1,5 @@
 {
-  "manifestHash": "3f3688a0475e79333e0a4ffb6e0659f50ebc89843c39170a0ac51f85466657e0",
+  "manifestHash": "e7d2571c777820877ebce809c460b48b6ce1b6476a2a10ac976fe31e9a1a219a",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -20804,6 +20804,30 @@
     "cg remediation branch fixes": [
       "cg-remediation branch fixes"
     ],
+    "chain step loss notice": [
+      "chain step loss notice"
+    ],
+    "chain step loss notice acceptance criteria": [
+      "chain step loss notice acceptance criteria"
+    ],
+    "chain step loss notice goal": [
+      "chain step loss notice goal"
+    ],
+    "chain step loss notice implementation summary": [
+      "chain step loss notice implementation summary"
+    ],
+    "chain step loss notice plan": [
+      "chain step loss notice plan"
+    ],
+    "chain step loss notice provider reset delay": [
+      "chain step loss notice provider reset delay"
+    ],
+    "chain step loss notice tasks": [
+      "chain step loss notice tasks"
+    ],
+    "chain step lost notice": [
+      "chain step lost notice"
+    ],
     "change a colour a weight or a glyph": [
       "change a colour a weight or a glyph"
     ],
@@ -22325,6 +22349,24 @@
     ],
     "chat reply to prompt": [
       "chat reply to prompt"
+    ],
+    "chat search wrapped rows": [
+      "chat search wrapped rows"
+    ],
+    "chat search wrapped rows acceptance criteria": [
+      "chat search wrapped rows acceptance criteria"
+    ],
+    "chat search wrapped rows goal": [
+      "chat search wrapped rows goal"
+    ],
+    "chat search wrapped rows implementation summary": [
+      "chat search wrapped rows implementation summary"
+    ],
+    "chat search wrapped rows plan": [
+      "chat search wrapped rows plan"
+    ],
+    "chat search wrapped rows tasks": [
+      "chat search wrapped rows tasks"
     ],
     "chat send worker": [
       "chat send worker"
@@ -25708,6 +25750,24 @@
     ],
     "cli family propagation complete": [
       "cli-* family propagation complete"
+    ],
+    "cli fanout output audit": [
+      "cli fanout output audit"
+    ],
+    "cli fanout output audit acceptance criteria": [
+      "cli fanout output audit acceptance criteria"
+    ],
+    "cli fanout output audit goal": [
+      "cli fanout output audit goal"
+    ],
+    "cli fanout output audit implementation summary": [
+      "cli fanout output audit implementation summary"
+    ],
+    "cli fanout output audit plan": [
+      "cli fanout output audit plan"
+    ],
+    "cli fanout output audit tasks": [
+      "cli fanout output audit tasks"
     ],
     "cli freshness and smoke": [
       "cli freshness and smoke"
@@ -34391,6 +34451,24 @@
     ],
     "cosine trigger matching": [
       "cosine trigger matching"
+    ],
+    "cost pricing model": [
+      "cost pricing model"
+    ],
+    "cost pricing model acceptance criteria": [
+      "cost pricing model acceptance criteria"
+    ],
+    "cost pricing model goal": [
+      "cost pricing model goal"
+    ],
+    "cost pricing model implementation summary": [
+      "cost pricing model implementation summary"
+    ],
+    "cost pricing model plan": [
+      "cost pricing model plan"
+    ],
+    "cost pricing model tasks": [
+      "cost pricing model tasks"
     ],
     "cost sidecar claim removed": [
       "cost sidecar claim removed"
@@ -50892,6 +50970,24 @@
     "evidence sidecar decision": [
       "evidence sidecar decision"
     ],
+    "evidence state fingerprint": [
+      "evidence state fingerprint"
+    ],
+    "evidence state fingerprint acceptance criteria": [
+      "evidence state fingerprint acceptance criteria"
+    ],
+    "evidence state fingerprint goal": [
+      "evidence state fingerprint goal"
+    ],
+    "evidence state fingerprint implementation summary": [
+      "evidence state fingerprint implementation summary"
+    ],
+    "evidence state fingerprint plan": [
+      "evidence state fingerprint plan"
+    ],
+    "evidence state fingerprint tasks": [
+      "evidence state fingerprint tasks"
+    ],
     "evidence substance checker fix plan": [
       "evidence substance checker fix plan"
     ],
@@ -53099,6 +53195,9 @@
     "fanout lineage in process": [
       "fanout lineage in-process"
     ],
+    "fanout lineage record admission": [
+      "fanout lineage record admission"
+    ],
     "fanout live search shipped": [
       "fanout live search shipped"
     ],
@@ -53194,6 +53293,12 @@
     ],
     "fanout read only containment devin cursor": [
       "fanout read-only containment devin cursor"
+    ],
+    "fanout record admission plan": [
+      "fanout record admission plan"
+    ],
+    "fanout record admission tasks": [
+      "fanout record admission tasks"
     ],
     "fanout registry projection": [
       "fanout registry projection"
@@ -61705,6 +61810,36 @@
     "hanging process reporter named handle": [
       "hanging-process reporter named handle"
     ],
+    "hapimatic core recommendations build": [
+      "hapimatic-core recommendations build"
+    ],
+    "hapimatic core research": [
+      "hapimatic core research"
+    ],
+    "hapimatic core research implementation summary": [
+      "hapimatic core research implementation summary"
+    ],
+    "hapimatic core research plan": [
+      "hapimatic core research plan"
+    ],
+    "hapimatic core research tasks": [
+      "hapimatic core research tasks"
+    ],
+    "hapimatic learnings phase parent spec": [
+      "hapimatic learnings phase parent spec"
+    ],
+    "hapimatic learnings spec kit improvements": [
+      "hapimatic learnings spec-kit improvements"
+    ],
+    "hapimatic r4 chat search": [
+      "hapimatic r4 chat search"
+    ],
+    "hapimatic recs build phase parent spec": [
+      "hapimatic recs build phase parent spec"
+    ],
+    "hapimatic research bots": [
+      "hapimatic research bots"
+    ],
     "har file analysis": [
       "har file analysis"
     ],
@@ -62821,6 +62956,9 @@
     ],
     "hono security fix": [
       "hono security fix"
+    ],
+    "honor provider reset time": [
+      "honor provider reset time"
     ],
     "hook": [
       "hook"
@@ -85160,6 +85298,24 @@
     "parallel syntax pool stderr": [
       "parallel syntax pool stderr"
     ],
+    "parallel task overlap check": [
+      "parallel task overlap check"
+    ],
+    "parallel task overlap check acceptance criteria": [
+      "parallel task overlap check acceptance criteria"
+    ],
+    "parallel task overlap check goal": [
+      "parallel task overlap check goal"
+    ],
+    "parallel task overlap check implementation summary": [
+      "parallel task overlap check implementation summary"
+    ],
+    "parallel task overlap check plan": [
+      "parallel task overlap check plan"
+    ],
+    "parallel task overlap check tasks": [
+      "parallel task overlap check tasks"
+    ],
     "parallel work streams": [
       "parallel work streams"
     ],
@@ -87029,6 +87185,9 @@
     "phase 1 carried by rule": [
       "phase 1 carried by rule"
     ],
+    "phase 1 chain step loss notice": [
+      "phase 1 chain step loss notice"
+    ],
     "phase 1 channel ux and message map": [
       "phase 1 channel ux and message map"
     ],
@@ -87163,6 +87322,9 @@
     ],
     "phase 1 per doc versions": [
       "phase 1 per doc versions"
+    ],
+    "phase 1 phase map status drift": [
+      "phase 1 phase map status drift"
     ],
     "phase 1 ponytail deep research": [
       "phase 1 ponytail deep research"
@@ -88415,6 +88577,9 @@
     "phase 2 engine framework root source layout": [
       "phase 2 engine framework root source layout"
     ],
+    "phase 2 evidence state fingerprint": [
+      "phase 2 evidence state fingerprint"
+    ],
     "phase 2 exempt and rewrite guard": [
       "phase 2 exempt and rewrite guard"
     ],
@@ -88528,6 +88693,9 @@
     ],
     "phase 2 playbook path repair": [
       "phase 2 playbook path repair"
+    ],
+    "phase 2 provider reset delay": [
+      "phase 2 provider reset delay"
     ],
     "phase 2 quality hygiene policy": [
       "phase 2 quality hygiene policy"
@@ -88952,6 +89120,9 @@
     "phase 25 goal binding record and launcher": [
       "phase 25 goal binding record and launcher"
     ],
+    "phase 25 hapimatic core research": [
+      "phase 25 hapimatic core research"
+    ],
     "phase 25 release notes and doc sync": [
       "phase 25 release notes and doc sync"
     ],
@@ -89069,6 +89240,9 @@
     "phase 3 chat pane and proof": [
       "phase 3 chat pane and proof"
     ],
+    "phase 3 chat search wrapped rows": [
+      "phase 3 chat search wrapped rows"
+    ],
     "phase 3 check and template canon": [
       "phase 3 check and template canon"
     ],
@@ -89086,6 +89260,9 @@
     ],
     "phase 3 cli deepseek harness skill packet": [
       "phase 3 cli deepseek harness skill packet"
+    ],
+    "phase 3 cli fanout output audit": [
+      "phase 3 cli fanout output audit"
     ],
     "phase 3 closure gate": [
       "phase 3 closure gate"
@@ -89585,6 +89762,9 @@
     "phase 4 convert plain skill": [
       "phase 4 convert plain skill"
     ],
+    "phase 4 cost pricing model": [
+      "phase 4 cost pricing model"
+    ],
     "phase 4 crash path fallback": [
       "phase 4 crash path fallback"
     ],
@@ -89707,6 +89887,9 @@
     ],
     "phase 4 opencode devin live capture": [
       "phase 4 opencode devin live capture"
+    ],
+    "phase 4 parallel task overlap check": [
+      "phase 4 parallel task overlap check"
     ],
     "phase 4 pi ambiguous denial": [
       "phase 4 pi ambiguous denial"
@@ -90085,6 +90268,9 @@
     ],
     "phase 5 resume detection and single workflow": [
       "phase 5 resume detection and single workflow"
+    ],
+    "phase 5 retry loop stall detector": [
+      "phase 5 retry loop stall detector"
     ],
     "phase 5 review output additions": [
       "phase 5 review output additions"
@@ -91293,6 +91479,9 @@
     "phase documentation map rows": [
       "phase documentation map rows"
     ],
+    "phase documentation map status validator": [
+      "phase documentation map status validator"
+    ],
     "phase five advisor integration": [
       "phase five advisor integration"
     ],
@@ -91388,6 +91577,27 @@
     ],
     "phase map rows never filled": [
       "phase map rows never filled"
+    ],
+    "phase map status drift": [
+      "phase map status drift"
+    ],
+    "phase map status drift acceptance criteria": [
+      "phase map status drift acceptance criteria"
+    ],
+    "phase map status drift evidence fingerprint fanout audit": [
+      "phase map status drift evidence fingerprint fanout audit"
+    ],
+    "phase map status drift goal": [
+      "phase map status drift goal"
+    ],
+    "phase map status drift implementation summary": [
+      "phase map status drift implementation summary"
+    ],
+    "phase map status drift plan": [
+      "phase map status drift plan"
+    ],
+    "phase map status drift tasks": [
+      "phase map status drift tasks"
     ],
     "phase map sync normalization": [
       "phase map sync normalization"
@@ -96402,6 +96612,24 @@
     "provider map flip": [
       "provider map flip"
     ],
+    "provider reset delay": [
+      "provider reset delay"
+    ],
+    "provider reset delay acceptance criteria": [
+      "provider reset delay acceptance criteria"
+    ],
+    "provider reset delay goal": [
+      "provider reset delay goal"
+    ],
+    "provider reset delay implementation summary": [
+      "provider reset delay implementation summary"
+    ],
+    "provider reset delay plan": [
+      "provider reset delay plan"
+    ],
+    "provider reset delay tasks": [
+      "provider reset delay tasks"
+    ],
     "provider singleton invalidation": [
       "provider singleton invalidation"
     ],
@@ -96410,6 +96638,9 @@
     ],
     "provider unavailable": [
       "provider unavailable"
+    ],
+    "provider unavailable reset wait": [
+      "provider-unavailable reset wait"
     ],
     "provider unavailable wait": [
       "provider unavailable wait"
@@ -99406,6 +99637,9 @@
     ],
     "record loop result": [
       "record loop result"
+    ],
+    "record model that priced a run cost": [
+      "record model that priced a run cost"
     ],
     "record my chat reply as a decision routing": [
       "record my chat reply as a decision routing"
@@ -106248,6 +106482,24 @@
     ],
     "retry lineage tasks": [
       "retry lineage tasks"
+    ],
+    "retry loop stall detector": [
+      "retry loop stall detector"
+    ],
+    "retry loop stall detector acceptance criteria": [
+      "retry loop stall detector acceptance criteria"
+    ],
+    "retry loop stall detector goal": [
+      "retry loop stall detector goal"
+    ],
+    "retry loop stall detector implementation summary": [
+      "retry loop stall detector implementation summary"
+    ],
+    "retry loop stall detector plan": [
+      "retry loop stall detector plan"
+    ],
+    "retry loop stall detector tasks": [
+      "retry loop stall detector tasks"
     ],
     "retry manager drain": [
       "retry manager drain"
@@ -137629,6 +137881,9 @@
     "token per relevant row": [
       "token per relevant row"
     ],
+    "token priced cost pricing model": [
+      "token priced cost pricing model"
+    ],
     "token reduction": [
       "token reduction"
     ],
@@ -138220,6 +138475,9 @@
     ],
     "transcript search plan": [
       "transcript search plan"
+    ],
+    "transcript search soft wrap": [
+      "transcript search soft wrap"
     ],
     "transfer three forms": [
       "transfer three forms"
@@ -144900,6 +145158,9 @@
     ],
     "workflow assets literal replacement": [
       "workflow assets literal replacement"
+    ],
+    "workflow chain step enqueue failure": [
+      "workflow chain step enqueue failure"
     ],
     "workflow check json": [
       "workflow check json"

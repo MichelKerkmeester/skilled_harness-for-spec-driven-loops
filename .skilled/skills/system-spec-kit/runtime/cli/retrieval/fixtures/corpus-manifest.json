@@ -1,5 +1,5 @@
 {
-  "corpusHash": "762b5f7b9395fd70e24201f7ded3c6fc1d99f249cc4beafb0c8cdd174348123c",
+  "corpusHash": "4310a97e5b773b678e63a622c659b72ae738412dbd126455ef63c5f86f0b7cd8",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31265,
+  "includedPathCount": 31328,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -22233,6 +22233,37 @@
     "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/goal.md",
     "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/loop.md",
     "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/research/research.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/001-chain-step-loss-notice/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/001-chain-step-loss-notice/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/001-chain-step-loss-notice/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/001-chain-step-loss-notice/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/001-chain-step-loss-notice/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/001-chain-step-loss-notice/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/002-provider-reset-delay/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/002-provider-reset-delay/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/002-provider-reset-delay/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/002-provider-reset-delay/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/002-provider-reset-delay/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/002-provider-reset-delay/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/003-chat-search-wrapped-rows/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/003-chat-search-wrapped-rows/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/003-chat-search-wrapped-rows/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/003-chat-search-wrapped-rows/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/003-chat-search-wrapped-rows/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/003-chat-search-wrapped-rows/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/004-cost-pricing-model/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/004-cost-pricing-model/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/004-cost-pricing-model/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/004-cost-pricing-model/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/004-cost-pricing-model/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/004-cost-pricing-model/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/spec.md",
     "specs/system-skilled-bots/005-bots-refinement-research/decision-record.md",
     "specs/system-skilled-bots/005-bots-refinement-research/implementation-summary.md",
     "specs/system-skilled-bots/005-bots-refinement-research/plan.md",
@@ -30807,6 +30838,38 @@
     "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/goal.md",
     "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/research/research.md",
     "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/spec.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/001-phase-map-status-drift/acceptance-criteria.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/001-phase-map-status-drift/goal.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/001-phase-map-status-drift/implementation-summary.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/001-phase-map-status-drift/plan.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/001-phase-map-status-drift/spec.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/001-phase-map-status-drift/tasks.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/002-evidence-state-fingerprint/acceptance-criteria.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/002-evidence-state-fingerprint/goal.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/002-evidence-state-fingerprint/implementation-summary.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/002-evidence-state-fingerprint/plan.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/002-evidence-state-fingerprint/spec.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/002-evidence-state-fingerprint/tasks.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/003-cli-fanout-output-audit/acceptance-criteria.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/003-cli-fanout-output-audit/goal.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/003-cli-fanout-output-audit/implementation-summary.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/003-cli-fanout-output-audit/plan.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/003-cli-fanout-output-audit/spec.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/003-cli-fanout-output-audit/tasks.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/004-parallel-task-overlap-check/acceptance-criteria.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/004-parallel-task-overlap-check/goal.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/004-parallel-task-overlap-check/implementation-summary.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/004-parallel-task-overlap-check/plan.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/004-parallel-task-overlap-check/spec.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/004-parallel-task-overlap-check/tasks.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/005-retry-loop-stall-detector/acceptance-criteria.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/005-retry-loop-stall-detector/goal.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/005-retry-loop-stall-detector/implementation-summary.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/005-retry-loop-stall-detector/plan.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/005-retry-loop-stall-detector/spec.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/005-retry-loop-stall-detector/tasks.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/goal.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/spec.md",
     "specs/system-speckit/spec-folder-tooling/001-spec-folder-lifecycle/001-spec-root-resolution-hardening/001-resolver-registry-and-preflight/plan.md",
     "specs/system-speckit/spec-folder-tooling/001-spec-folder-lifecycle/001-spec-root-resolution-hardening/001-resolver-registry-and-preflight/spec.md",
     "specs/system-speckit/spec-folder-tooling/001-spec-folder-lifecycle/001-spec-root-resolution-hardening/001-resolver-registry-and-preflight/tasks.md",
@@ -31289,7 +31352,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "3f3688a0475e79333e0a4ffb6e0659f50ebc89843c39170a0ac51f85466657e0",
+  "manifestHash": "e7d2571c777820877ebce809c460b48b6ce1b6476a2a10ac976fe31e9a1a219a",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -41600,6 +41663,58 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/research/deep-research-audit-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/research/deep-research-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/research/deltas",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/research/dispatch-receipts",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/research/evidence",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/research/iterations",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/research/locks-and-fencing-v1",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/research/prompts",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/001-chain-step-loss-notice/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/002-provider-reset-delay/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/003-chat-search-wrapped-rows/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/004-cost-pricing-model/scratch",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/system-skilled-bots/005-bots-refinement-research/research/deep-research-audit-ledger",
       "reason": "excluded directory"
     },
@@ -45665,6 +45780,26 @@
     },
     {
       "path": "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/001-phase-map-status-drift/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/002-evidence-state-fingerprint/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/003-cli-fanout-output-audit/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/004-parallel-task-overlap-check/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/005-retry-loop-stall-detector/scratch",
       "reason": "excluded directory"
     },
     {

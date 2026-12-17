@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/002-evidence-state-fingerprint",
+  "spec_folder": "system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/002-evidence-state-fingerprint",
+  "parent_id": "system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "evidence state fingerprint",
+      "phase 2 evidence state fingerprint",
+      "evidence state fingerprint plan",
+      "evidence state fingerprint tasks",
+      "evidence state fingerprint acceptance criteria",
+      "evidence state fingerprint goal",
+      "evidence state fingerprint implementation summary"
+    ],
+    "key_topics": [
+      "evidence",
+      "state",
+      "fingerprint",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary",
+      "task"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-spec-kit/runtime/cli/lib/validator-registry.json",
+      ".skilled/skills/system-spec-kit/templates/core/spec.md.tmpl",
+      ".skilled/skills/system-spec-kit/templates/core/tasks.md.tmpl",
+      ".skilled/skills/system-spec-kit/templates/addons/acceptance-criteria.md.tmpl",
+      ".skilled/skills/system-spec-kit/runtime/cli/validation/README.md",
+      "templates/core/spec.md.tmpl",
+      "templates/core/tasks.md.tmpl",
+      "templates/addons/acceptance-criteria.md.tmpl",
+      "lib/validation/orchestrator.ts",
+      "cli/spec/check-completion.sh",
+      "cli/rules/check-ac-closure.sh",
+      ".skilled/skills/system-spec-kit/runtime/cli/spec/check-completion.sh",
+      ".skilled/skills/system-spec-kit/runtime/cli/validation/continuity-freshness.ts",
+      "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/006-sandbox-and-barter-rollout/tasks.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "validator-registry.json",
+        "kind": "config",
+        "path": ".skilled/skills/system-spec-kit/runtime/cli/lib/validator-registry.json",
+        "source": "derived"
+      },
+      {
+        "name": "spec.md.tmpl",
+        "kind": "file",
+        "path": ".skilled/skills/system-spec-kit/templates/core/spec.md.tmpl",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md.tmpl",
+        "kind": "file",
+        "path": ".skilled/skills/system-spec-kit/templates/core/tasks.md.tmpl",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md.tmpl",
+        "kind": "file",
+        "path": ".skilled/skills/system-spec-kit/templates/addons/acceptance-criteria.md.tmpl",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-spec-kit/runtime/cli/validation/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "orchestrator.ts",
+        "kind": "code",
+        "path": "lib/validation/orchestrator.ts",
+        "source": "derived"
+      },
+      {
+        "name": "check-completion.sh",
+        "kind": "script",
+        "path": "cli/spec/check-completion.sh",
+        "source": "derived"
+      },
+      {
+        "name": "check-ac-closure.sh",
+        "kind": "script",
+        "path": "cli/rules/check-ac-closure.sh",
+        "source": "derived"
+      },
+      {
+        "name": "continuity-freshness.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-spec-kit/runtime/cli/validation/continuity-freshness.ts",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Standalone",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "A `[x]` task row asserts that a `Verify:` command printed something, and an `Acceptance` row asserts a `Met` status, but neither records the repo state it was observed at",
+    "created_at": "2026-12-17T06:18:14Z",
+    "last_save_at": "2026-12-17T06:23:37.222Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:e725b3cf308e101d0437d67a924356b4a8737892034371173072549bd2b4ed77",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "0ee7b7932451d95840181c57cfb50e898c7189272eb43180a9f781b05493ec17",
+      "plan.md": "d1b4716c8d473d088e65c639c294c801086eb23a364f2c06fcc776e2ec68758b",
+      "tasks.md": "a1aac2f3e486dc61cc54313b36dc0bd96864fbe2f5ddd61aa93ddc1ccc65293b",
+      "implementation-summary.md": "e90d0d9ed4f62e09b0a9afdaf6b5b2512615e11117af6677b875966dd35df2de"
+    },
+    "last_active_at": null
+  }
+}

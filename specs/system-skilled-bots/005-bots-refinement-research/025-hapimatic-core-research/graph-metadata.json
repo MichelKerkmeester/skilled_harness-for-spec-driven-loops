@@ -1,0 +1,218 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research",
+  "spec_folder": "system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research",
+  "parent_id": "system-skilled-bots/005-bots-refinement-research",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "hapimatic core research",
+      "hapimatic research bots",
+      "phase 25 hapimatic core research",
+      "hapimatic core research plan",
+      "hapimatic core research tasks",
+      "hapimatic core research implementation summary"
+    ],
+    "key_topics": [
+      "hapimatic",
+      "core",
+      "research",
+      "bots",
+      "phase",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary",
+      "runs",
+      "many",
+      "coding"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      "research/research.md",
+      "research/deep-research-config.json",
+      "research/deep-research-state.jsonl",
+      "cli/package.json",
+      "research/iterations/iteration-001.md",
+      "research/resource-map.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "research.md",
+        "kind": "doc",
+        "path": "research/research.md",
+        "source": "derived"
+      },
+      {
+        "name": "deep-research-config.json",
+        "kind": "config",
+        "path": "research/deep-research-config.json",
+        "source": "derived"
+      },
+      {
+        "name": "deep-research-state.jsonl",
+        "kind": "file",
+        "path": "research/deep-research-state.jsonl",
+        "source": "derived"
+      },
+      {
+        "name": "package.json",
+        "kind": "config",
+        "path": "cli/package.json",
+        "source": "derived"
+      },
+      {
+        "name": "iteration-001.md",
+        "kind": "doc",
+        "path": "research/iterations/iteration-001.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement Hapimatic",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview This",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Single",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Data Flow Each",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Ranked Recommendations",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "Hapimatic runs many AI coding agent sessions at once across machines, keeps them alive through restarts and rate limits, lets sessions message each other, and has a scheduler, notifications and a decisions inbox",
+    "created_at": "2026-12-17T05:25:54Z",
+    "last_save_at": "2026-12-17T05:54:44.101Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      "research/research.md"
+    ],
+    "source_fingerprint": "sha256:67a07996c0c0991828b9dc557fbd07bd96ba2858c818c1cc95de8cb48d8ef58d",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "995607e945794419164c1e850c1149f3823025406481c25bf182e49959098bed",
+      "plan.md": "bbc74aeaad5ae23dd72b257b4e53a5b1c3a584c76e42f2762a1bae8f6f0b83f3",
+      "tasks.md": "05b3338513cc4ec2f6e2195d573045503a352dcd79e2c69ef2bc3d5bac34a128",
+      "implementation-summary.md": "96ddce15fd7a9441cfe3bc5a8062ba63383b87ac3253c1500503f446a065df5c",
+      "research/research.md": "03a0fd61f20f0331591d2a7beae9c07a88a80dfcf898858ca9582d5f507c1e29"
+    },
+    "last_active_at": null
+  }
+}

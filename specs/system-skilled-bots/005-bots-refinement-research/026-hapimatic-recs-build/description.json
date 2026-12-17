@@ -1,0 +1,24 @@
+{
+  "level": "2",
+  "specFolder": "system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build",
+  "description": "Build the four verified hapimatic-core recommendations for Skilled bots",
+  "keywords": [
+    "four",
+    "verified",
+    "hapimatic-core",
+    "recommendations",
+    "skilled",
+    "bots"
+  ],
+  "lastUpdated": "2026-12-17T06:15:56.307Z",
+  "specId": "026",
+  "folderSlug": "hapimatic-recs-build",
+  "parentChain": [
+    "system-skilled-bots",
+    "005-bots-refinement-research"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "17-12-26_07-15__planned-the-026-hapimatic-core-recommendations.md"
+  ]
+}

@@ -1,0 +1,18 @@
+## Iteration 6 complete
+
+**All four proposals should be implemented independently** to preserve Skilled’s MIT distribution. Of 61 Hapimatic source files examined, 56 carry AGPL alone and five combine MIT and AGPL contributions. No whole file was cleared for MIT-only reuse.
+
+- **Findings** — Six, including four new and two partially new.
+- **New information ratio** — 0.83.
+- **Questions answered** — Licensing and permissible reuse. Zero strategy questions remain.
+- **Next focus** — Synthesize the four proposals with their decision checks and verification limits.
+
+**Artifacts written**
+
+- [Iteration findings](specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/research/iterations/iteration-006.md)
+- [Structured delta](specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/research/deltas/iter-006.jsonl)
+- [Progressive synthesis](specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/research/research.md)
+
+**Verification passed.** Gateway receipt sequence 14, exit 0, exactly one new iteration record and six cited findings. Reducer-owned files remained unchanged.
+
+**Status** — `complete`. No operator action required.

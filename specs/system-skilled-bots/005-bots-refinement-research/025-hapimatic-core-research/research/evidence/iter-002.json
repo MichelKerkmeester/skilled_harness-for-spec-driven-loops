@@ -1,0 +1,214 @@
+{
+  "sidecarVersion": 1,
+  "iteration": 2,
+  "loopType": "research",
+  "seal": {
+    "binding": {
+      "reference_version": 1,
+      "artifact_kind": "deep-research-branch-observation",
+      "digest_algorithm": "sha256",
+      "content_digest": "a563a194fa99fcb0ce1526169ca133d96b498d9234960cf391ef828218034ea0",
+      "qualified_digest": "sha256:a563a194fa99fcb0ce1526169ca133d96b498d9234960cf391ef828218034ea0",
+      "descriptor_version": 1,
+      "canonicalization_version": "deep-research-binding@1",
+      "descriptor_digest": "e0b4ee65910bcd9da9bb95176af3132a23e0be38d560563065fcca615e4675f6"
+    },
+    "files": {
+      "narrative": "d8163652ded8403a990937f521a402b886ba2445bf1d59d7c9d831b2e8e4ab50",
+      "delta": "dd946349982ddf605eebf8954ee7ff0cd17141848cd5484df80b89ac869fd3b8"
+    },
+    "material": {
+      "observationId": "evidence-seal",
+      "observationDigest": "d8163652ded8403a990937f521a402b886ba2445bf1d59d7c9d831b2e8e4ab50",
+      "observationRef": "artifact:evidence-seal",
+      "sourceArtifactDigest": "dd946349982ddf605eebf8954ee7ff0cd17141848cd5484df80b89ac869fd3b8",
+      "evidenceDigests": [
+        "d8163652ded8403a990937f521a402b886ba2445bf1d59d7c9d831b2e8e4ab50",
+        "dd946349982ddf605eebf8954ee7ff0cd17141848cd5484df80b89ac869fd3b8"
+      ],
+      "status": "observed",
+      "locator": {
+        "scheme": "file",
+        "locatorDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "selector": "evidence/seal",
+        "revision": null
+      },
+      "analysisVersion": "analysis@1"
+    }
+  },
+  "citations": [
+    {
+      "findingId": "f-iter002-004",
+      "ref": ".skilled/skills/system-skilled-bots/USER-GUIDE.md:1925-1925",
+      "excerptSha256": "849946628268c7efeb888ffed8b80833f6f7105190ad2b96d4708331385bd18c",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-004",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/channel-approval.ts:1353-1353",
+      "excerptSha256": "a3b3cbfe4b1fee9c83ddd57d11f368b9188ca41113c1c2ad9f8bb57c46c9208e",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-004",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/channel-approval.ts:1535-1535",
+      "excerptSha256": "734e03bc1d1667a49dd7e3542bb949ccc90f65dbb451abba83182553f4512d35",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-004",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts:588-588",
+      "excerptSha256": "1f4bba3d81cbfeb80536c3d2355a55b17a01d8c92ac21fb4b928bd0542854171",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-004",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/chain.ts:280-280",
+      "excerptSha256": "db21692cd8bd0d2b218d1a073c09b189e88bd3e0c5af86fdeb4edc78c252f22d",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-004",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/chain.ts:287-287",
+      "excerptSha256": "0d2806dc3592930e800ea8b4bc054802418503c3ed0afdf8d835d35a047ff3de",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-004",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:562-562",
+      "excerptSha256": "be33d1567ace36d49d7a186338e284039a94b5615f7a4b87f4d39ee30283bcf4",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-004",
+      "ref": ".skilled/skills/system-skilled-bots/ARCHITECTURE.md:842-842",
+      "excerptSha256": "3b5dd61eb883346c0a642b1deeb664d69709a52e6e3419c6482743e871a12d0a",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-004",
+      "ref": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/decision-record.md:40-40",
+      "excerptSha256": "874651ef37a50711646a114ec4e91bd63115f77a721d25b0135754fb9d47550c",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-004",
+      "ref": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/decision-record.md:56-56",
+      "excerptSha256": "8a95ec688196f97df13e75c991e3f76da324e30af4a07c66a5a92a5a29c614c1",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-004",
+      "ref": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/decision-record.md:61-61",
+      "excerptSha256": "2c70430ab33cd8e07d2e656629de8ba70ca329773b83ccc34da22cebe6df608b",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-004",
+      "ref": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/decision-record.md:39-39",
+      "excerptSha256": "1d29dd56170daee8e87f48357be0c02acb0e91178f02567f3daad18c64898a2b",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-004",
+      "ref": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/decision-record.md:42-42",
+      "excerptSha256": "f46c7c699a4e4694d388c1f7fbf418e76d98822a5d2a4f9afb9353d3753e9457",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-005",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:224-224",
+      "excerptSha256": "2f51d99b094636a2a96db3d3b760fb090381e7d43787e6a6b93d0f386fb0a6d1",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-005",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:233-233",
+      "excerptSha256": "002e7bfcb87e6f27771e365afca78720dc57a46b964869e2dbab3ba9f6670137",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-005",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:566-566",
+      "excerptSha256": "b433075016a9db21187d12c6a08f1cdc71d589959f9b64ac8bb6890708791aa6",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-005",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:568-568",
+      "excerptSha256": "83341c4fda75481796ea1e968f50f41dd216bf3a1a18228f209c27b90d18f06a",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-005",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:818-818",
+      "excerptSha256": "9b7ac31035cf813ae72b2f2097fd11caa849e23fe90af680cd6202218abb8d8d",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-005",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:821-821",
+      "excerptSha256": "f9dd651a245c2f391051376c8053248db41f47d6a74e99ef9d4641883c781a56",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-005",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:296-296",
+      "excerptSha256": "575e561f9195eca09ff6e672eb9c1beea503fed3232d6d4693f8c0a3b040851d",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-005",
+      "ref": "specs/system-skilled-bots/005-bots-refinement-research/011-open-work-loop/scratch/stage1-assessment.md:55-55",
+      "excerptSha256": "3f45c4fad5ee09bbb21f667fac09e8f8b8d3175d669cc4aed64e4f77f7d8b762",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-005",
+      "ref": "specs/system-skilled-bots/005-bots-refinement-research/research/lineages/b-commands-opencode/iterations/iteration-001.md:17-17",
+      "excerptSha256": "73cc18add22684acf841cc954b05a8cd47cb3a42d700e4f6d6da27d617d7dd77",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-005",
+      "ref": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/decision-record.md:42-42",
+      "excerptSha256": "9e1499b58c37a827a8967fe31a72d54857d0167b4cf3d31a1965357529c2d0ae",
+      "status": "bound"
+    }
+  ],
+  "readCoverage": {
+    "status": "unsupported",
+    "logFormat": "text"
+  },
+  "findings": [
+    {
+      "findingId": "f-iter002-001",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-002",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-003",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-004",
+      "oracleKind": "model_judgment",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-005",
+      "oracleKind": "model_judgment",
+      "trustTier": "weak"
+    }
+  ],
+  "evidenceUse": {
+    "benchmarkGold": false,
+    "privateData": false
+  }
+}

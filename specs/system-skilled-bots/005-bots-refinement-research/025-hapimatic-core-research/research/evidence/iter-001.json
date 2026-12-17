@@ -1,0 +1,80 @@
+{
+  "sidecarVersion": 1,
+  "iteration": 1,
+  "loopType": "research",
+  "seal": {
+    "binding": {
+      "reference_version": 1,
+      "artifact_kind": "deep-research-branch-observation",
+      "digest_algorithm": "sha256",
+      "content_digest": "cb25d7f90e2e75a66d8583bdc56dae5b1f1436844721fae0fbb75a24c2d3df74",
+      "qualified_digest": "sha256:cb25d7f90e2e75a66d8583bdc56dae5b1f1436844721fae0fbb75a24c2d3df74",
+      "descriptor_version": 1,
+      "canonicalization_version": "deep-research-binding@1",
+      "descriptor_digest": "292ecbf337d17a17e18a93da6cdf51f5e034ab888972f71f10a7c6338451acec"
+    },
+    "files": {
+      "narrative": "10f32406fc45f86da88a04920c122f40354d545ca871dcd7c3ad27d98d661a92",
+      "delta": "d53b69b1c338eb0f58d1ee420accd730a922164d2e042f979f935f69e9a5c9c8"
+    },
+    "material": {
+      "observationId": "evidence-seal",
+      "observationDigest": "10f32406fc45f86da88a04920c122f40354d545ca871dcd7c3ad27d98d661a92",
+      "observationRef": "artifact:evidence-seal",
+      "sourceArtifactDigest": "d53b69b1c338eb0f58d1ee420accd730a922164d2e042f979f935f69e9a5c9c8",
+      "evidenceDigests": [
+        "10f32406fc45f86da88a04920c122f40354d545ca871dcd7c3ad27d98d661a92",
+        "d53b69b1c338eb0f58d1ee420accd730a922164d2e042f979f935f69e9a5c9c8"
+      ],
+      "status": "observed",
+      "locator": {
+        "scheme": "file",
+        "locatorDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "selector": "evidence/seal",
+        "revision": null
+      },
+      "analysisVersion": "analysis@1"
+    }
+  },
+  "citations": [],
+  "readCoverage": {
+    "status": "unsupported",
+    "logFormat": "text"
+  },
+  "findings": [
+    {
+      "findingId": "f-iter001-001",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-002",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-003",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-004",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-005",
+      "oracleKind": "model_judgment",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-006",
+      "oracleKind": "model_judgment",
+      "trustTier": "weak"
+    }
+  ],
+  "evidenceUse": {
+    "benchmarkGold": false,
+    "privateData": false
+  }
+}
