@@ -31,7 +31,7 @@ Built for Claude Code, Codex, OpenCode, Pi Agent and Mistral Vibe.
 - **Autonomous Deep Loops** - dynamic loops that `/deep:loop` builds on demand for the packet that owns the work, then research and review loops that run unattended and stop only when their own evidence says done
 - **CLI Orchestration** - hand work to another AI CLI on its own subscription, with any provider and model you have set up
 - **14 On-Demand Skills** - eight parent hubs with 44 modes, plus standalone skills for specs, git and prompts
-- **25 Shared Hooks** - session handover, goals, routing, quality checks, git and secret guards, running in all five runtimes through one thin adapter each
+- **26 Shared Hooks** - session handover, goals, routing, quality checks, git and secret guards, running in all five runtimes through one thin adapter each
 - **11 Specialized Agents** - focused roles for implementation, review, research, docs, design and orchestration
 - **17 Doctor Commands** - install Skilled in your own project, check the setup and keep it current
 - **Code Mode MCP** - external MCP tools called through one TypeScript interface
@@ -147,7 +147,7 @@ From request to documented result:
                                 ▼
          ┌──────────────────────────────────────────┐
          │    HOOKS, PLUGINS + EXTENSIONS           │
-         │  25 shared hooks, one thin adapter in    │
+         │  26 shared hooks, one thin adapter in    │
          │  each of the 8 runtimes                  │
          │                                          │
          │  Enforce the gates, guard secrets and    │
@@ -397,6 +397,12 @@ When the agent calls an external MCP tool directly, this hook adds an advisory t
 
 Read more in the [MCP route guard README](.skilled/hooks/mcp-route-guard/README.md).
 
+#### Native MCP Advisory
+
+At session start, this hook finds MCP servers registered natively in the runtime rather than through Code Mode, and asks the agent to offer moving them into `.utcp_config.json`. It changes no config itself. Declining a server records its name so later sessions skip it. Vibe has no native MCP config, so it has no adapter.
+
+Read more in the [native MCP advisory README](.skilled/hooks/native-mcp-advisory/README.md).
+
 #### Subagent Dispatch Guard
 
 Before the agent hands a task to a subagent, this guard checks for a deep loop that repeats itself. On Claude Code it also applies the model policy for subagents.
@@ -432,6 +438,12 @@ Read more in the [spec gate README](.skilled/hooks/spec-gate/README.md).
 This hook fires when the agent claims a task is done. It looks for the proof behind the claim and names what is missing. It advises and never blocks.
 
 Read more in the [completion evidence README](.skilled/hooks/completion-evidence/README.md).
+
+#### Retry Loop Stall
+
+When one tool fails three times in a row in a session, this hook tells the agent once to stop retrying and escalate. A success on that tool resets its count. It advises and never blocks. Codex has no adapter, because its tool results look the same whether a call failed or succeeded.
+
+Read more in the [retry loop stall README](.skilled/hooks/retry-loop-stall/README.md).
 
 #### Post-Edit Quality
 
