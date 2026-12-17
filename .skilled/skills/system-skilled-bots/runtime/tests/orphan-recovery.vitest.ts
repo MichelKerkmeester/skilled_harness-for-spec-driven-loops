@@ -10,7 +10,6 @@
 // and a kind that can name its harness session reopens the interrupted run's
 // session when the harness still holds it.
 
-import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -24,7 +23,7 @@ import { newRunId, runBot } from '../lib/runner.js';
 import { readRunRecord } from '../lib/run-record.js';
 import { identityStatePaths } from '../lib/state-root.js';
 import { drain, queueOf } from './queue-support.js';
-import { approveBots, botWorld, IDENTITY, writeBot } from './runner-support.js';
+import { approveBots, botWorld, deadPid, IDENTITY, writeBot } from './runner-support.js';
 import { cleanupTemp, tempDir } from './support.js';
 
 import type { CommandBuilder } from '../lib/dispatch.js';
@@ -33,12 +32,6 @@ import type { RunOutcome } from '../lib/runner.js';
 import type { BotWorld } from './runner-support.js';
 
 afterEach(cleanupTemp);
-
-function deadPid(): number {
-  const child = spawnSync(process.execPath, ['-e', '']);
-  if (child.pid === undefined) throw new Error('the exited child reported no pid');
-  return child.pid;
-}
 
 function bot(id: string, extra: string[], kind = 'cli-codex'): string {
   return ['---', `id: ${id}`, 'trigger: {kind: manual}', `runtime: {kind: ${kind}}`, 'isolation: shared', 'sandbox: read-only', ...extra, '---', 'Send the weekly report.', ''].join('\n');

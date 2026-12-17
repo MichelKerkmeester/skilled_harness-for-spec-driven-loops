@@ -8,14 +8,14 @@
 // owner sidecar leave the winner's own sidecar in place, so its live claim
 // never reads as orphaned.
 
-import { spawn, spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { existsSync, readFileSync, renameSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { claimRequest, enqueueFromCheckout, orphanedClaimDetail, readQuarantineReasons } from '../lib/request-queue.js';
-import { approveBots, botWorld, stubRunCount, waitFor } from './runner-support.js';
+import { approveBots, botWorld, deadPid, stubRunCount, waitFor } from './runner-support.js';
 import { drain, entries, plantDispatchEvidence, queueOf, records } from './queue-support.js';
 import { cleanupTemp, tempDir } from './support.js';
 
@@ -74,13 +74,6 @@ function linesOf(stdout: string): DrainLine[] {
   const report = JSON.parse(stdout.trim().split('\n').at(-1) ?? '{}') as { ok: boolean; value?: DrainReport; reason?: string };
   if (!report.ok || report.value === undefined) throw new Error(`drain refused: ${report.reason ?? stdout}`);
   return report.value.lines;
-}
-
-/** A pid no process holds: a child that has already exited. */
-function deadPid(): number {
-  const child = spawnSync(process.execPath, ['-e', '']);
-  if (child.pid === undefined) throw new Error('the exited child reported no pid');
-  return child.pid;
 }
 
 /** Enqueue one resume request and return its id. */

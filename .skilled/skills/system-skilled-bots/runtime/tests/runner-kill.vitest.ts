@@ -22,7 +22,7 @@ import { failureStreak } from '../lib/routine-state.js';
 import { readRunRecord, RUNNER_KILLED } from '../lib/run-record.js';
 import { identityStatePaths } from '../lib/state-root.js';
 import { cleanupTemp } from './support.js';
-import { approveBots, BOTS_CLI, botWorld, commitAll, IDENTITY, startCli, stubReceipt, stubRunCount, waitFor, writeBot } from './runner-support.js';
+import { approveBots, BOTS_CLI, botWorld, commitAll, groupAlive, IDENTITY, startCli, stubReceipt, stubRunCount, waitFor, writeBot } from './runner-support.js';
 
 import type { ChildProcess } from 'node:child_process';
 
@@ -52,16 +52,6 @@ async function firstStubRun(world: BotWorld): Promise<string> {
     }
   });
   return (readdirSync(receipts).filter((name) => name.endsWith('.json'))[0] as string).replace(/\.json$/, '');
-}
-
-/** Whether any process of a group is still alive. */
-function groupAlive(pgid: number): boolean {
-  try {
-    process.kill(-pgid, 0);
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 /** How a started CLI process ended. */

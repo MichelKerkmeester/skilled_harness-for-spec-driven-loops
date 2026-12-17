@@ -9,7 +9,6 @@
 // neither was never dispatched, so it goes back to the inbox with one more
 // attempt. Any evidence still quarantines it.
 
-import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -21,7 +20,7 @@ import { newRunId } from '../lib/runner.js';
 import { writeRunRecord } from '../lib/run-record.js';
 import { identityStatePaths } from '../lib/state-root.js';
 import { drain, entries, queueOf } from './queue-support.js';
-import { botWorld, IDENTITY } from './runner-support.js';
+import { botWorld, deadPid, IDENTITY } from './runner-support.js';
 import { writeRecord } from './status-support.js';
 import { cleanupTemp } from './support.js';
 
@@ -29,12 +28,6 @@ import type { RunOutcome } from '../lib/runner.js';
 import type { BotWorld } from './runner-support.js';
 
 afterEach(cleanupTemp);
-
-function deadPid(): number {
-  const child = spawnSync(process.execPath, ['-e', '']);
-  if (child.pid === undefined) throw new Error('the exited child reported no pid');
-  return child.pid;
-}
 
 /** Queue one request and leave it claimed by a drain that has died. */
 function orphan(world: BotWorld, eventId: string, attempts = 0): string {

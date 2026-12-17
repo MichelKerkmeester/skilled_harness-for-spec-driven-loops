@@ -116,7 +116,6 @@ describe('loadSkills', () => {
 
   it('refuses a list over the total cap', () => {
     expect(SKILLS_TOTAL_MAX_BYTES).toBe(20_480);
-    expect(10_240 + 10_241).toBe(20_481);
     const tree = tempDir();
     writeSkill(tree, 'first', 'x'.repeat(10_240));
     writeSkill(tree, 'second', 'x'.repeat(10_241));
@@ -139,7 +138,6 @@ describe('loadSkills', () => {
     expect(loaded.value[0].digest).toBe(skillDigest(Buffer.from(single)));
     expect(loaded.value[0].digest).toMatch(/^[0-9a-f]{64}$/);
 
-    expect(10_240 + 10_240).toBe(20_480);
     const first = 'x'.repeat(10_240);
     const second = 'y'.repeat(10_240);
     const pair = tempDir();

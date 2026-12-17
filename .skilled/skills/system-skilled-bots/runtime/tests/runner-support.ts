@@ -8,8 +8,11 @@
 // no test can call a model.
 
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
+
+import { afterAll } from 'vitest';
 
 import { approveDefinition, digestOf } from '../lib/approval.js';
 import { userStateRoot } from '../lib/state-root.js';
@@ -39,18 +42,48 @@ export interface BotWorld {
   input(botId: string, extra?: Partial<RunBotInput>): RunBotInput;
 }
 
+/** The committed fixture checkout and the Skilled tree every world copies, built once per test file. */
+let template: { checkoutRoot: string; skilledTree: string } | null = null;
+
 /**
- * A temp checkout holding the fixture bots and a declared identity, a temp
- * Skilled tree that git ignores run folders in, and an environment whose
- * PATH resolves `codex` to the stub and nothing else.
+ * Build the world template on first use. Four git processes per world cost
+ * most of a second on a loaded machine and the result never differs, so each
+ * world copies this one, history and all. The template lives outside the
+ * folders cleanupTemp removes, and goes when the test file ends.
  */
-export function botWorld(extraEnv: NodeJS.ProcessEnv = {}): BotWorld {
+function worldTemplate(): { checkoutRoot: string; skilledTree: string } {
+  if (template !== null) return template;
   const checkoutRoot = tempRepo();
   cpSync(FIXTURE_BOTS, join(checkoutRoot, 'bots'), { recursive: true });
   writeConfig(checkoutRoot, { identity: IDENTITY });
   // The run's result event is bound to the checkout's HEAD, so the checkout needs a commit.
   commitAll(checkoutRoot);
   const skilledTree = tempSkilledTree(true);
+  const kept = realpathSync(mkdtempSync(join(tmpdir(), 'bots-world-template-')));
+  cpSync(checkoutRoot, join(kept, 'checkout'), { recursive: true });
+  cpSync(skilledTree, join(kept, 'skilled'), { recursive: true });
+  template = { checkoutRoot: join(kept, 'checkout'), skilledTree: join(kept, 'skilled') };
+  return template;
+}
+
+// A worker can be ended without its exit event, so the template goes with the file's last hook instead.
+afterAll(() => {
+  if (template === null) return;
+  rmSync(dirname(template.checkoutRoot), { recursive: true, force: true });
+  template = null;
+});
+
+/**
+ * A temp checkout holding the fixture bots and a declared identity, a temp
+ * Skilled tree that git ignores run folders in, and an environment whose
+ * PATH resolves `codex` to the stub and nothing else.
+ */
+export function botWorld(extraEnv: NodeJS.ProcessEnv = {}): BotWorld {
+  const source = worldTemplate();
+  const checkoutRoot = tempDir('bots-repo-');
+  cpSync(source.checkoutRoot, checkoutRoot, { recursive: true });
+  const skilledTree = tempDir('bots-repo-');
+  cpSync(source.skilledTree, skilledTree, { recursive: true });
   const home = tempDir('bots-home-');
   const stateHome = tempDir('bots-state-');
   const env: NodeJS.ProcessEnv = {
@@ -153,6 +186,23 @@ export function filesUnder(root: string): string[] {
     else out.push(full);
   }
   return out;
+}
+
+/** A pid no process holds: that of a child that has already exited. */
+export function deadPid(): number {
+  const child = spawnSync(process.execPath, ['-e', '']);
+  if (child.pid === undefined) throw new Error('the exited child reported no pid');
+  return child.pid;
+}
+
+/** Whether any process of a group is still alive. */
+export function groupAlive(pgid: number): boolean {
+  try {
+    process.kill(-pgid, 0);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** Wait until a condition holds or the time runs out. */
