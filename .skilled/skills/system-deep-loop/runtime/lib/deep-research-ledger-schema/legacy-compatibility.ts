@@ -237,7 +237,7 @@ const REDUCER_READ_ROW_SHAPES: Readonly<
     event: 'dispatch_failure',
     required: ['reason', 'iteration'],
     anyOf: [],
-    optional: ['executor', 'detail', 'executorUnavailable', 'matchedMarker', 'sessionId'],
+    optional: ['executor', 'detail', 'executorUnavailable', 'matchedMarker', 'resetAt', 'sessionId'],
   }),
   'deep_research.dispatch_receipt_write_failed': Object.freeze({
     event: 'dispatch_receipt_write_failed',

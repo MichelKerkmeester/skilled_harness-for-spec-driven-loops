@@ -178,6 +178,8 @@ export interface DispatchOutcome {
   reason: string | null;
   /** What the reason alone does not say, such as the export record's verdict; null when there is nothing more. */
   detail: string | null;
+  /** The provider-stated reset time in epoch ms, present only on a provider-unavailable outcome that stated one. */
+  resetAt?: number;
   class: FailureClass | null;
   /** Exit code of the audited runner: 3 when the recursion guard refused. */
   runnerExit: number;
@@ -1073,10 +1075,11 @@ export const lineageCommandBuilder: CommandBuilder = ({ executor, prompt, env, c
   };
 };
 
-/** One failure row the audited runner wrote: its reason and, when it matched one, the provider outage marker. */
+/** One failure row the audited runner wrote: its reason, its provider outage marker and any stated reset time. */
 interface FailureRow {
   reason: string;
   matchedMarker: string | null;
+  resetAt: number | null;
 }
 
 function readFailureRows(stateLogPath: string): FailureRow[] {
@@ -1090,10 +1093,11 @@ function readFailureRows(stateLogPath: string): FailureRow[] {
   for (const line of text.split('\n')) {
     if (line.trim() === '') continue;
     try {
-      const row = JSON.parse(line) as { event?: unknown; reason?: unknown; executorUnavailable?: unknown; matchedMarker?: unknown };
+      const row = JSON.parse(line) as { event?: unknown; reason?: unknown; executorUnavailable?: unknown; matchedMarker?: unknown; resetAt?: unknown };
       if (row.event === 'dispatch_failure' && typeof row.reason === 'string') {
         const marked = row.executorUnavailable === true && typeof row.matchedMarker === 'string' && row.matchedMarker !== '';
-        rows.push({ reason: row.reason, matchedMarker: marked ? row.matchedMarker as string : null });
+        const resetAt = typeof row.resetAt === 'number' && Number.isSafeInteger(row.resetAt) && row.resetAt > 0 ? row.resetAt : null;
+        rows.push({ reason: row.reason, matchedMarker: marked ? row.matchedMarker as string : null, resetAt });
       }
     } catch {
       // A torn line is not a failure row.
@@ -1450,7 +1454,19 @@ async function dispatchInLineage(input: DispatchInput, lineageDir: string | null
   // A provider outage, a rate limit or an empty quota is the provider's fault, not the bot's, so it
   // keeps its own reason and the marker the runner matched. A timeout keeps its own class first.
   if (last.reason !== 'timeout' && last.matchedMarker !== null) {
-    return { clean: false, reason: PROVIDER_UNAVAILABLE, detail: last.matchedMarker, class: 'environment', runnerExit, stdout, stderr, elapsedMs, model, dispatched: spawned };
+    return {
+      clean: false,
+      reason: PROVIDER_UNAVAILABLE,
+      detail: last.matchedMarker,
+      ...(last.resetAt !== null ? { resetAt: last.resetAt } : {}),
+      class: 'environment',
+      runnerExit,
+      stdout,
+      stderr,
+      elapsedMs,
+      model,
+      dispatched: spawned,
+    };
   }
   if (last.reason === 'timeout') {
     return input.boundIsBudget

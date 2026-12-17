@@ -26,7 +26,7 @@ A run that went wrong used to be found by its process id and ended by hand, a pr
 
 ### Provider Outage Waits
 
-A run whose executor printed a usage-limit, rate-limit or outage marker on a failed exit is recorded with exit `provider-unavailable`, class `environment`, and the marker as `exit.detail`. The drain puts its request back with `"waitCause": "provider-unavailable"`, no attempt counted and a not-before time at least ten minutes on. Such a queued run counts toward no failure streak, raises no failure notice and sends nothing to the bot's targets, because the queue runs it again. A scheduled or manual run has no retry, so its provider refusal counts and tells the failure targets. A chat sender is told the message waits until the provider is back.
+A run whose executor printed a usage-limit, rate-limit or outage marker on a failed exit is recorded with exit `provider-unavailable`, class `environment`, and the marker as `exit.detail`. The drain puts its request back with `"waitCause": "provider-unavailable"`, no attempt counted and a not-before time at least ten minutes on. When the provider's output states a reset time later than that ten-minute floor and at most seven days ahead, the drain waits until the stated reset time instead; any missing, past, unparseable or further reset keeps the ten-minute floor. Such a queued run counts toward no failure streak, raises no failure notice and sends nothing to the bot's targets, because the queue runs it again. A scheduled or manual run has no retry, so its provider refusal counts and tells the failure targets. A chat sender is told the message waits until the provider is back.
 
 ### Postcheck
 
@@ -92,6 +92,7 @@ Every activity row carries `reason` and `detail`, and `bots activity --explain <
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/system-skilled-bots/runtime/tests/provider-wait.vitest.ts` | Vitest | Provider outage classification and wait |
+| `.skilled/skills/system-skilled-bots/runtime/tests/provider-reset-delay.vitest.ts` | Vitest | A provider-stated reset time carried through dispatch and the runner, the seven-day cap, fallback to the ten-minute floor and persisted wait across a restart |
 | `.skilled/skills/system-skilled-bots/runtime/tests/postcheck.vitest.ts` | Vitest | Postcheck pass and fail |
 | `.skilled/skills/system-skilled-bots/runtime/tests/no-update.vitest.ts` | Vitest | The no-update marker and delivery |
 | `.skilled/skills/system-skilled-bots/runtime/tests/orphan-triage.vitest.ts` | Vitest | Orphans with and without dispatch evidence |
