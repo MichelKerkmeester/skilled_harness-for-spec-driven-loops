@@ -273,6 +273,8 @@ This lets you mix subscriptions. You can work in one CLI and send research, revi
 
 You ask for it in plain words, for example "use cli-opencode to review this diff". The advisor routes the request to the matching bridge. The bridge checks that its CLI is installed and that the dispatch passes its hard rules, then runs it. The deep loops use the same bridges, so one research or review run can spread its passes across several models. [Runtimes And CLI Bridges](#10--runtimes-and-cli-bridges) lists all five.
 
+You can also declare more than one OpenCode Go account. When one reaches its usage limit, OpenCode, Pi and fan-out calls move to the next account with quota left. Every later call skips the spent account until it resets. The [fallback router](.skilled/skills/system-deep-loop/runtime/feature-catalog/executor/fallback-router.md) entry explains the setup.
+
 ### Create And Update Skills, Agents And Commands
 
 Extending Skilled follows the same framework that built it. The [sk-doc](.skilled/skills/sk-doc/README.md) hub holds a template, a set of standards and a validator for each kind of component. Ask for a new skill, agent or command in plain words and the advisor loads the matching sk-doc mode, so the result matches the rest of the repository.
