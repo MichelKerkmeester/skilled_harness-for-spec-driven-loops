@@ -190,6 +190,10 @@ describe('fanout-merge.cjs review coverage end to end', () => {
         mkdirSync(lineageDir, { recursive: true });
         writeFileSync(join(lineageDir, 'deep-review-findings-registry.json'), JSON.stringify(registry), 'utf8');
       }
+      // The merge credits coverage only to a lineage the runner reported as succeeded.
+      writeFileSync(join(baseDir, 'orchestration-summary.json'), JSON.stringify({
+        lineages: lineages.map(([label]) => ({ label, status: 'succeeded' })),
+      }), 'utf8');
 
       execFileSync(process.execPath, [fanoutMergeScript, '--loop-type', 'review', '--artifact-dir', baseDir], { encoding: 'utf8' });
 

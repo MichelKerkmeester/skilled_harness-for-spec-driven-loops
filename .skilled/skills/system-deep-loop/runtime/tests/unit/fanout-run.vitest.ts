@@ -296,7 +296,9 @@ function writeFlakySalvageMissStubBinary(binDir: string, name: string, counterPa
       '  echo first > "$counter"',
       '  mkdir -p "$lineage_dir"',
       // The short first attempt still records its iteration through the gateway,
-      // as a real lineage does, so the retry inherits a ledger-backed state log.
+      // as a real lineage does, so the retry inherits a ledger-backed state log. The
+      // record names the session the runner put in the prompt, as a real lineage's does.
+      `  lane_session=$(printf '%s\\n' "$@" | sed -n 's/^ *session_id: //p' | head -n 1)`,
       gatewayAppendShell('research', {
         type: 'iteration',
         iteration: 1,
@@ -305,9 +307,9 @@ function writeFlakySalvageMissStubBinary(binDir: string, name: string, counterPa
         focus: 'salvage retry',
         newInfoRatio: 0.5,
         ruledOut: [],
-        sessionId: 'stub-salvage-run',
-        lineageId: 'stub-salvage-run',
-      }),
+        sessionId: '__LANE_SESSION__',
+        lineageId: '__LANE_SESSION__',
+      }).replace('> "$stub_event"', '| sed "s/__LANE_SESSION__/$lane_session/g" > "$stub_event"'),
       '  echo "short"',
       '  exit 1',
       'fi',

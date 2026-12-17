@@ -2263,6 +2263,199 @@ function findUnledgeredStateLog({ loopType, lineageDir, stateRead }) {
     + 'holds no records: the lineage wrote its state log without the append gateway';
 }
 
+// The ledger event the append gateway writes for one finished iteration. A state
+// row of type `iteration` is the projection of exactly this event.
+const ITERATION_EVENT_TYPE_BY_LOOP_TYPE = {
+  research: 'deep-research.ledger.iteration-completed',
+  review: 'deep-review.ledger.iteration-recorded',
+};
+
+// Row fields that name the run a row belongs to. `run` is left out on purpose: both
+// loops use it as the iteration counter, so it never names a session.
+const RECORD_IDENTITY_FIELDS = ['sessionId', 'runId'];
+
+// The scope fields a ledger event names its run by. A research event's lineageId may
+// name the root run as its parent, so it is not an identity claim about this lane.
+const FRAME_IDENTITY_FIELDS = ['runId', 'sessionId'];
+
+const MAX_ADMISSION_VALUE_LENGTH = 120;
+
+/**
+ * Decode every ledger frame of a lineage into the event it carries.
+ *
+ * A frame whose file or event bytes cannot be read comes back with `event: null`,
+ * so it is never counted as backing a state row.
+ *
+ * @param {string} loopType - The loop type, research or review.
+ * @param {string} lineageDir - The lineage directory.
+ * @returns {{name:string, event:Object|null}[]} One entry per frame file, in sequence order.
+ */
+function readLineageLedgerEvents(loopType, lineageDir) {
+  const ledgerName = LEDGER_DIR_BY_LOOP_TYPE[loopType];
+  if (!ledgerName) return [];
+  const framesDir = path.join(lineageDir, ledgerName, 'frames');
+  let names;
+  try {
+    names = fs.readdirSync(framesDir).filter((name) => name.endsWith('.frame')).sort();
+  } catch {
+    return [];
+  }
+  return names.map((name) => {
+    try {
+      const frame = JSON.parse(fs.readFileSync(path.join(framesDir, name), 'utf8'));
+      const event = JSON.parse(Buffer.from(frame.canonical_event_bytes, 'base64').toString('utf8'));
+      return { name, event: isRecord(event) ? event : null };
+    } catch {
+      return { name, event: null };
+    }
+  });
+}
+
+// A research event scopes its iteration directly; a review event carries the whole
+// projected row, iteration included, as its data.
+function frameIteration(event) {
+  const scope = event?.payload?.scope;
+  if (Number.isInteger(scope?.iteration)) return scope.iteration;
+  const projected = event?.payload?.data?.record;
+  return Number.isInteger(projected?.iteration) ? projected.iteration : null;
+}
+
+function frameSessionMismatch(event, sessionId) {
+  const scope = event?.payload?.scope;
+  if (!isRecord(scope)) return null;
+  const field = FRAME_IDENTITY_FIELDS.find((name) => typeof scope[name] === 'string' && scope[name] !== sessionId);
+  return field ? { field, value: scope[field] } : null;
+}
+
+/**
+ * Count, per iteration, the iteration events in a lineage's ledger that name this lane's session.
+ *
+ * Counts per iteration replace the lineage-wide frame count as the proof that a state
+ * row came through the append gateway: one genuine frame no longer vouches for rows
+ * of other iterations written straight to the file.
+ *
+ * @param {string} loopType - The loop type, research or review.
+ * @param {{name:string, event:Object|null}[]} frames - The decoded ledger frames.
+ * @param {string} sessionId - The session id the runner dispatched this lane under.
+ * @returns {Map<number, {name:string, event:Object}[]>} The bound frames for each iteration.
+ */
+function countIterationFrames(loopType, frames, sessionId) {
+  const eventType = ITERATION_EVENT_TYPE_BY_LOOP_TYPE[loopType];
+  const bound = new Map();
+  for (const frame of frames || []) {
+    if (!frame.event || frame.event.event_type !== eventType) continue;
+    if (frameSessionMismatch(frame.event, sessionId)) continue;
+    const iteration = frameIteration(frame.event);
+    if (iteration === null) continue;
+    bound.set(iteration, [...(bound.get(iteration) || []), frame]);
+  }
+  return bound;
+}
+
+// The field a frame's payload breaks, or null when the event's field rules accept it.
+function frameFieldFailure(schema, event) {
+  try {
+    schema.registry.validatePayload(event.event_type, event.event_version, event.payload);
+    return null;
+  } catch (error) {
+    const named = error?.details?.field;
+    if (typeof named === 'string') return named;
+    const stem = event?.payload?.stem;
+    const data = event?.payload?.data;
+    const mistyped = typeof schema.findMistypedField === 'function' && isRecord(data)
+      ? schema.findMistypedField(stem, data)
+      : null;
+    return mistyped ? `data.${mistyped}` : 'payload';
+  }
+}
+
+function recordEventName(record) {
+  if (record.type === 'event' && typeof record.event === 'string') return record.event;
+  return typeof record.type === 'string' ? record.type : 'untyped row';
+}
+
+function admissionValue(value) {
+  const text = String(redactProviderText(value));
+  return text.length > MAX_ADMISSION_VALUE_LENGTH ? `${text.slice(0, MAX_ADMISSION_VALUE_LENGTH)}...` : text;
+}
+
+/**
+ * Admit a lane's state-log rows, or name the first one that fails.
+ *
+ * The state log is a projection, so its rows are judged through what stands behind
+ * them. A row that names a run must name the session the runner dispatched this lane
+ * under. Every iteration row must have an iteration event in this lineage's ledger
+ * that names the same session, and that event must pass the field rules its mode's
+ * ledger schema declares. A row written straight to the file fails the second rule,
+ * and a row another run wrote fails the first.
+ *
+ * @param {Object[]} records - The lane's parsed state-log rows.
+ * @param {Object} params - Inputs.
+ * @param {string} params.loopType - The loop type, research or review.
+ * @param {string} params.sessionId - The session id the runner dispatched this lane under.
+ * @param {{name:string, event:Object|null}[]} params.frames - The decoded ledger frames.
+ * @param {{registry:Object, findMistypedField:Function|null}} params.schema - The mode's ledger schema.
+ * @returns {{event:string, field:string, detail:string}|null} The first failure, or null when every row is admitted.
+ */
+function admitLineageRecords(records, { loopType, sessionId, frames, schema }) {
+  const eventType = ITERATION_EVENT_TYPE_BY_LOOP_TYPE[loopType];
+  if (!eventType || !schema || typeof sessionId !== 'string' || sessionId === '') return null;
+
+  for (const [index, record] of (records || []).entries()) {
+    if (!isRecord(record)) continue;
+    const field = RECORD_IDENTITY_FIELDS.find((name) => typeof record[name] === 'string' && record[name] !== sessionId);
+    if (!field) continue;
+    const event = recordEventName(record);
+    return {
+      event,
+      field,
+      detail: `state row ${index + 1} (${event}) names ${field} ${admissionValue(record[field])}, `
+        + `not this lane's session ${sessionId}`,
+    };
+  }
+
+  const bound = countIterationFrames(loopType, frames, sessionId);
+  for (const iteration of [...retainIterationRecords(records).keys()].sort((left, right) => left - right)) {
+    const backing = bound.get(iteration) || [];
+    if (backing.length === 0) {
+      return {
+        event: eventType,
+        field: 'iteration',
+        detail: `iteration ${iteration} has no ${eventType} event for session ${sessionId} in `
+          + `${LEDGER_DIR_BY_LOOP_TYPE[loopType]}: the row was not written through the append gateway`,
+      };
+    }
+    for (const frame of backing) {
+      const field = frameFieldFailure(schema, frame.event);
+      if (field) {
+        return {
+          event: eventType,
+          field,
+          detail: `iteration ${iteration} event ${frame.name} (${eventType}) fails its field rules at ${field}`,
+        };
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * Load the field rules of both mode ledger schemas, the same modules the append gateway validates writes with.
+ *
+ * @returns {Promise<Object<string, {registry:Object, findMistypedField:Function|null}>>} The schema per loop type.
+ */
+async function loadLedgerSchemas() {
+  const research = await import('../lib/deep-research-ledger-schema/deep-research-ledger-schema.ts');
+  const review = await import('../lib/deep-review-ledger-schema/index.ts');
+  return {
+    research: {
+      registry: research.createDeepResearchEventRegistry(),
+      findMistypedField: research.findMistypedDeepResearchField,
+    },
+    review: { registry: review.createDeepReviewEventRegistry(), findMistypedField: null },
+  };
+}
+
 function findMissingLineageStateLog(loopType, lineageDir) {
   const stateLogPath = requiredLineageStateLogPath(loopType, lineageDir);
   if (stateLogPath && !hasNonEmptyFile(stateLogPath)) {
@@ -5077,6 +5270,8 @@ async function main() {
   // fail-closed intent is recorded before the subprocess runs and a
   // confirmation after, into the effect ledger the enablement step reads.
   const { dispatchExecutorEffect } = await import('../lib/deep-loop/fanout-effect-dispatch.ts');
+  // The field rules the append gateway validates ledger writes with, reused to admit a lane's records.
+  const ledgerSchemas = await loadLedgerSchemas();
 
   maybeThrowTestFault();
 
@@ -6515,6 +6710,30 @@ async function main() {
         throw failure;
       }
 
+      // A lane's own records are admitted only when each is backed by a ledger event this
+      // lane's session wrote and that event passes its mode's field rules. A plain throw is
+      // fatal, not retried: a second attempt would read the same records.
+      const admissionFailure = stateRead.missing || stateRead.parseError
+        ? null
+        : admitLineageRecords(stateRead.records, {
+          loopType,
+          sessionId,
+          frames: readLineageLedgerEvents(loopType, lineageDir),
+          schema: ledgerSchemas[loopType],
+        });
+      if (admissionFailure) {
+        const failure = new Error(
+          `lineage ${lineage.label} record_admission_failed: ${admissionFailure.detail}`,
+        );
+        failure.label = lineage.label;
+        failure.exitCode = exitCode;
+        failure.timedOut = false;
+        failure.salvage = salvage;
+        failure.reason = 'record_admission_failed';
+        failure.admission = admissionFailure;
+        throw failure;
+      }
+
       const output = {
         label: lineage.label,
         exitCode,
@@ -6677,6 +6896,10 @@ module.exports = {
   runLineageProcess,
   forcedDepthIterationViolation,
   retainIterationRecords,
+  admitLineageRecords,
+  countIterationFrames,
+  readLineageLedgerEvents,
+  loadLedgerSchemas,
   findEmptyLineageRegistry,
   iterationNumbersOnDisk,
   CODEX_DEFAULT_MODEL,

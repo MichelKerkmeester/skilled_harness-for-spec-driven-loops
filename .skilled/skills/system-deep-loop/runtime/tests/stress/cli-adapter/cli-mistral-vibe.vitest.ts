@@ -11,6 +11,7 @@ import {
   readFileSync,
   realpathSync,
   rmSync,
+  writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -74,9 +75,12 @@ function createVibeFixture(): VibeFixture {
   mkdirSync(lineageDir, { recursive: true });
   mkdirSync(join(root, 'home'), { recursive: true });
   copyFileSync(shimSource, join(binDir, 'vibe'));
-  copyFileSync(
-    resolve(import.meta.dirname, '..', '..', 'helpers', 'completed-lineage-state.cjs'),
+  // A re-export, not a copy: the helper loads the ledger schemas relative to its own
+  // folder and resolves tsx from the runtime, neither of which a temp bin dir has.
+  writeFileSync(
     join(binDir, 'completed-lineage-state.cjs'),
+    `module.exports = require(${JSON.stringify(resolve(import.meta.dirname, '..', '..', 'helpers', 'completed-lineage-state.cjs'))});\n`,
+    'utf8',
   );
   chmodSync(join(binDir, 'vibe'), 0o755);
   const fixture: VibeFixture = {

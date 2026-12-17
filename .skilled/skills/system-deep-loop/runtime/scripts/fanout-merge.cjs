@@ -260,14 +260,31 @@ function loadDeltaFindings(root, lineageDir, label) {
     lines.forEach((line, rowIndex) => {
       if (!line.trim()) return;
       let record;
+      const reject = (run, reason) => {
+        process.stderr.write(JSON.stringify({
+          type: 'delta_finding_rejected',
+          severity: 'warn',
+          source: sourceRelative,
+          row: rowIndex + 1,
+          reason,
+          message: `Delta row ${rowIndex + 1} in ${sourceRelative} is rejected: ${reason}; it is left out of reconstruction.`,
+        }) + '\n');
+        remember(run, null);
+      };
       try {
         record = JSON.parse(line);
       } catch {
-        remember(fileRun, null);
+        reject(fileRun, 'the row is not valid JSON');
         return;
       }
       if (!record || typeof record !== 'object' || record.type !== 'finding') return;
       const run = deltaRowIteration(record, fileRun);
+      // A finding without its own id cannot be told apart from another lineage's finding at
+      // dedup, and an id made up here would let two different findings collapse into one.
+      if (typeof record.id !== 'string' || record.id.trim() === '') {
+        reject(run, 'the finding row carries no string id');
+        return;
+      }
       // `claim` is the field a reasoning-model lineage writes its finding body under; `summary`
       // is its condensed restatement. Both carry the same durable text the other aliases do,
       // and a finding whose text is unreadable would otherwise be dropped without a trace.
@@ -283,9 +300,8 @@ function loadDeltaFindings(root, lineageDir, label) {
         remember(run, null);
         return;
       }
-      const position = (findingsByRun.get(run)?.length ?? 0) + 1;
       remember(run, {
-        id: record.id || `delta-finding-${run}-${position}`,
+        id: record.id,
         title: text,
         text,
         addedAtIteration: run,
@@ -1610,8 +1626,9 @@ function readReviewEvidenceFindings(lineage) {
 /**
  * Read what the runner decided about a lineage and which of its passes its own log flags.
  *
- * The runner's verdict comes from the orchestration summary; a lineage with no entry there
- * (a hand-built tree, a merge with no runner) is not a rejection. Pass flags use the same
+ * The runner's verdict comes from the orchestration summary. A lineage with no entry there
+ * (a hand-built tree, a merge with no runner, a lineage the runner never dispatched) reads
+ * as `unreported`: it is not a rejection, but it does not vouch either. Pass flags use the same
  * log collection and untimed-log guard as the progress row, and only a pass flagged
  * `unexamined: true` counts: a pass that cannot be judged is unknown, not fabricated.
  *
@@ -1638,7 +1655,7 @@ function readLineageTrust(orchestrationSummary, label, lineageDir) {
     if (pass.unexamined === true) unexaminedPasses[pass.iteration] = pass.reasons;
   }
   return {
-    runnerStatus: outcome && typeof outcome.status === 'string' ? outcome.status : 'succeeded',
+    runnerStatus: outcome && typeof outcome.status === 'string' ? outcome.status : 'unreported',
     failureClass: outcome && typeof outcome.failure_class === 'string' ? outcome.failure_class : null,
     unexaminedPasses,
     sealMismatchIterations: readLineageSealMismatches(lineageDir),
@@ -1650,10 +1667,11 @@ function lineageUnexaminedIterations(lineage) {
   return Object.keys(lineage?.trust?.unexaminedPasses || {}).map(Number).sort((a, b) => a - b);
 }
 
-// A lineage vouches for coverage only when the runner accepted it and no pass of it is flagged.
-// Coverage is recorded per lineage, not per pass, so one flagged pass withholds all of it.
+// A lineage vouches for coverage only when the runner reported and accepted it and no pass of
+// it is flagged. Coverage is recorded per lineage, not per pass, so one flagged pass withholds all of it.
 function lineageVouchesForCoverage(lineage) {
-  return lineage?.trust?.runnerStatus !== 'failed' && lineageUnexaminedIterations(lineage).length === 0;
+  const status = lineage?.trust?.runnerStatus;
+  return status !== 'failed' && status !== 'unreported' && lineageUnexaminedIterations(lineage).length === 0;
 }
 
 // Why one lineage's report of a finding is untrusted, or null when it is trusted. The
@@ -1662,6 +1680,7 @@ function findingUntrustReason(lineage, iteration) {
   const trust = lineage?.trust;
   if (!trust) return null;
   if (trust.runnerStatus === 'failed') return `runner_failed:${trust.failureClass ?? 'unknown'}`;
+  if (trust.runnerStatus === 'unreported') return 'runner_unreported';
   const reasons = trust.unexaminedPasses?.[iteration];
   if (reasons) return `unexamined_pass:${iteration}:${reasons.join(',')}`;
   const sealMismatches = Array.isArray(trust.sealMismatchIterations) ? trust.sealMismatchIterations : [];
@@ -2679,7 +2698,7 @@ async function main() {
 }
 
 // Exports for unit testing
-module.exports = { mergeResearchRegistries, mergeResearchFrontier, mergeReviewRegistries, buildAttributionMd, reconstructReviewRegistryFromState, reconstructResearchRegistryFromState, normalizeRegistrySchema, readLineageTrust };
+module.exports = { mergeResearchRegistries, mergeResearchFrontier, mergeReviewRegistries, buildAttributionMd, reconstructReviewRegistryFromState, reconstructResearchRegistryFromState, normalizeRegistrySchema, readLineageTrust, loadDeltaFindings };
 
 if (require.main === module) {
   main().catch((err) => {

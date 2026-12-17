@@ -129,8 +129,8 @@ describe('fan-out merge lineage trust', () => {
     });
     expect(Object.keys(trust.unexaminedPasses)).toHaveLength(readLineagePassSummary(lineageDir).flaggedPasses ?? -1);
 
-    // No summary entry is not a rejection: a merge over a hand-built tree stays accepted.
-    expect(readLineageTrust({}, 'opus', lineageDir).runnerStatus).toBe('succeeded');
+    // No summary entry is not a rejection, but it does not vouch either: the verdict is named as missing.
+    expect(readLineageTrust({}, 'opus', lineageDir).runnerStatus).toBe('unreported');
   });
 
   it('computes the unread citations of a deferred pass from the lineage log at merge time', () => {
@@ -261,13 +261,16 @@ function writeSealedIteration(root: string, narrative: string) {
 }
 
 describe('fan-out merge lineage seal trust', () => {
+  // The runner accepted the lineage, so only the seal decides trust in these cases.
+  const ACCEPTED_OPUS = { lineages: [{ label: 'opus', status: 'succeeded' }] };
+
   it('untrusts the findings of a pass whose sealed narrative was edited after capture', () => {
     const lineageDir = mkdtempSync(join(tmpdir(), 'fanout-merge-seal-'));
     tempDirs.push(lineageDir);
     writeSealedIteration(lineageDir, '# Iteration 1\n\nfirst finding\n');
     writeFileSync(join(lineageDir, 'iterations', 'iteration-001.md'), '# Iteration 1\n\nrewritten after capture\n');
 
-    const trust = readLineageTrust({}, 'opus', lineageDir);
+    const trust = readLineageTrust(ACCEPTED_OPUS, 'opus', lineageDir);
     expect(trust.sealMismatchIterations).toEqual([1]);
 
     const merged = mergeResearchRegistries([
@@ -284,7 +287,7 @@ describe('fan-out merge lineage seal trust', () => {
     tempDirs.push(lineageDir);
     writeSealedIteration(lineageDir, '# Iteration 1\n\nfirst finding\n');
 
-    const trust = readLineageTrust({}, 'opus', lineageDir);
+    const trust = readLineageTrust(ACCEPTED_OPUS, 'opus', lineageDir);
     expect(trust.sealMismatchIterations).toEqual([]);
 
     const merged = mergeResearchRegistries([

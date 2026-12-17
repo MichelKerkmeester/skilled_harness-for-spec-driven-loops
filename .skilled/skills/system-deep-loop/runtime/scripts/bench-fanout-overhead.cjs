@@ -20,6 +20,7 @@ const { spawnSync } = require('node:child_process');
 // The commit belongs to the checkout that owns this script, not the caller's cwd.
 const REPO_ROOT = path.resolve(__dirname, '..', '..', '..', '..', '..');
 const FANOUT_RUN_PATH = path.join(__dirname, 'fanout-run.cjs');
+const COMPLETED_LINEAGE_STATE_PATH = path.join(__dirname, '..', 'tests', 'helpers', 'completed-lineage-state.cjs');
 
 const DEFAULT_WIDTHS = '1,2,4,8';
 const DEFAULT_RUNS = 3;
@@ -183,24 +184,10 @@ function lineageDirFromEnv() {
   return null;
 }
 
-function appendRows(filePath, rows) {
-  fs.appendFileSync(filePath, rows.map((row) => JSON.stringify(row) + '\\n').join(''), 'utf8');
-}
-
+// The runner admits an iteration row only with a ledger frame from the lane's own
+// session behind it, so the stub uses the shared fixture that writes both.
 function writeCompletedResearchState(lineageDir) {
-  const statePath = path.join(lineageDir, 'deep-research-state.jsonl');
-  const now = new Date().toISOString();
-  appendRows(statePath, [
-    { type: 'config', timestamp: now },
-    { type: 'iteration', iteration: 1, run: 1, status: 'complete', timestamp: now },
-    { type: 'event', event: 'synthesis_complete', stopReason: 'converged', timestamp: now },
-  ]);
-  const iterationsDir = path.join(lineageDir, 'iterations');
-  fs.mkdirSync(iterationsDir, { recursive: true });
-  fs.writeFileSync(path.join(iterationsDir, 'iteration-001.md'), '# Iteration 1\\n', 'utf8');
-  const framesDir = path.join(lineageDir, 'deep-research-ledger', 'frames');
-  fs.mkdirSync(framesDir, { recursive: true });
-  fs.writeFileSync(path.join(framesDir, 'stub.frame'), '', 'utf8');
+  require(${JSON.stringify(COMPLETED_LINEAGE_STATE_PATH)}).writeCompletedLineageState(lineageDir, ['research']);
 }
 
 setTimeout(() => {
