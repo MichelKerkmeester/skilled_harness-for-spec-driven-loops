@@ -44,6 +44,9 @@ _memory:
 | Q008 | Phase 010 also builds O13, O17, the parked run drawn as waiting and R24. | Not stated. | None | specs/system-skilled-bots/005-bots-refinement-research/010-terminal-polish |
 | Q009 | Choosing :auto on /bots:schedule is the approval, so the mode's confirm applies to :confirm runs only. | Not stated. | None | specs/system-skilled-bots/005-bots-refinement-research/008-docs-and-router |
 | Q010 | Update the sample (Recommended): add `"delivery": []` to the three needs-you rows of the design payload sample. | The new delivery field broke the sample check, and the sample is the contract copy. | None | specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/002-architecture-and-contracts/design/payloads/status.json |
+| Q011 | The operator quits PureMac before the last loop retries run, and each retry waits for a quiet machine. | A disk-timing test failed while PureMac, fseventsd and syspolicyd churned the disk, and the retries had one attempt left. | None | specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/loop-state.jsonl |
+| Q012 | Fix the spend-window timing test before 022 and 024 spend more whole-suite runs, and leave 021's loop at no_progress with its work merged and gated. | Every 022 and 024 record runs the whole suite, so a flaky bound put each one at risk. | None | specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/loop-state.jsonl |
+| Q013 | The spend-window cost case bounds process CPU time, user plus system, at 200 ms instead of wall-clock time. | Running the case alone and last still failed at 245 to 320 ms while Spotlight indexed its fixture, and a wall-clock bound on 6,000 file reads depends on the host. | None | .skilled/skills/system-skilled-bots/runtime/tests/spend-window-timing.vitest.ts |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -246,6 +249,66 @@ Expand the phase scope
 Answer:
 ```text
 Update the sample (Recommended)
+```
+
+### Q011
+<!-- source: claude:e1118642-864f-47c8-ad52-f0e76eb63796:toolu_012ynmYWwRbT3o9FQT1FkvfU:0 -->
+
+Question:
+```text
+The loop retries for 021 merge-018 and 022 merge-012 each have one attempt left before their loop stops permanently. 021's retry just failed on a disk-timing test (spend-window: 246 ms against a 200 ms budget) while PureMac (84% CPU, running 1.5 h), fseventsd (160%) and syspolicyd (85%) were churning the disk. The same suite passed 15 minutes earlier. How should I spend those last attempts?
+```
+
+Options:
+```text
+I quit PureMac, then run (Recommended)
+Wait for quiet myself
+Run now anyway
+```
+
+Answer:
+```text
+I quit PureMac, then run (Recommended)
+```
+
+### Q012
+<!-- source: claude:e1118642-864f-47c8-ad52-f0e76eb63796:toolu_01UJr8yoQd7kprG5yzQcSAPc:0 -->
+
+Question:
+```text
+021's loop is stopped at its failure cap (merge-018 failed 3 times). All three failures were the same timing test, spend-window.vitest.ts:715 (245-247 ms against a 200 ms bound). It passes alone and passed in my two whole-suite gate runs, and the merged work is green on 679. 022 and 024 still need about 13 whole-suite runs, and 022's merge-012 has one attempt left. How do you want to proceed?
+```
+
+Options:
+```text
+Fix the test first (Recommended)
+Fix test + roll back 021
+Skip loop bookkeeping
+```
+
+Answer:
+```text
+Fix the test first (Recommended)
+```
+
+### Q013
+<!-- source: claude:e1118642-864f-47c8-ad52-f0e76eb63796:toolu_01T6NCt1SDh3HZw5y1gvxM4V:0 -->
+
+Question:
+```text
+My first fix, running the spend-window timing case alone and last, didn't hold. It failed 024's merge-012 at 320 ms, and 2 of 10 solo runs just now failed (289 and 245 ms) while Spotlight (mds_stores 97%) indexed the 6,000 files the case writes. A wall-clock limit on reading 6,000 files depends on the host. merge-012 has 2 attempts left. How should the test bound the spend window's cost?
+```
+
+Options:
+```text
+Bound CPU time (Recommended)
+Raise wall-clock limit
+Keep it, retry quiet
+```
+
+Answer:
+```text
+Bound CPU time (Recommended)
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->
