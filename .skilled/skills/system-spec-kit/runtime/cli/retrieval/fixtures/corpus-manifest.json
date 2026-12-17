@@ -1,5 +1,5 @@
 {
-  "corpusHash": "e4e4b7ee605706415e02ffb0883e92e521bac3acaab1184db2ee82dabf96e261",
+  "corpusHash": "aa39e8d5b6a031468f5628c2e394c5d88cd9d9b9570c1aa69fe9db6dd80177e2",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31237,
+  "includedPathCount": 31241,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -19415,6 +19415,10 @@
     "specs/system-skilled-advisor/codebase-conformance/002-advisor-test-drift/003-playbook-inventory-reconciliation/plan.md",
     "specs/system-skilled-advisor/codebase-conformance/002-advisor-test-drift/003-playbook-inventory-reconciliation/spec.md",
     "specs/system-skilled-advisor/codebase-conformance/002-advisor-test-drift/003-playbook-inventory-reconciliation/tasks.md",
+    "specs/system-skilled-advisor/codebase-conformance/002-advisor-test-drift/004-vitest-suites-green-on-main/implementation-summary.md",
+    "specs/system-skilled-advisor/codebase-conformance/002-advisor-test-drift/004-vitest-suites-green-on-main/plan.md",
+    "specs/system-skilled-advisor/codebase-conformance/002-advisor-test-drift/004-vitest-suites-green-on-main/spec.md",
+    "specs/system-skilled-advisor/codebase-conformance/002-advisor-test-drift/004-vitest-suites-green-on-main/tasks.md",
     "specs/system-skilled-advisor/codebase-conformance/002-advisor-test-drift/spec.md",
     "specs/system-skilled-advisor/codebase-conformance/002-advisor-test-drift/timeline.md",
     "specs/system-skilled-advisor/codebase-conformance/003-align-runtime-code-with-sk-code-skilled/acceptance-criteria.md",
@@ -31261,7 +31265,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "2080c79c54ef44a203955c419825831a2958cd74908456217f7cc91c5a8f37c6",
+  "manifestHash": "c9806a703ca9241c98885b0bc84b8d9ded9651f969efb2fa3cad1373f17681c1",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -39509,6 +39513,10 @@
     },
     {
       "path": "specs/system-skilled-advisor/codebase-conformance/001-advisor-audit-and-state-containment/002-advisor-surface-audit/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-advisor/codebase-conformance/002-advisor-test-drift/004-vitest-suites-green-on-main/scratch",
       "reason": "excluded directory"
     },
     {

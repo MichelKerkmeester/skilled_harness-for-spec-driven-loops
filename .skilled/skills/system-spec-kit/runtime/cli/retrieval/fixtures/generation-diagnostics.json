@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 51,
     "missing-frontmatter": 7465,
-    "ok": 22138,
+    "ok": 22142,
     "valid-empty-list": 1583
   },
-  "documentsScanned": 31237,
+  "documentsScanned": 31241,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "2080c79c54ef44a203955c419825831a2958cd74908456217f7cc91c5a8f37c6",
+  "manifestHash": "c9806a703ca9241c98885b0bc84b8d9ded9651f969efb2fa3cad1373f17681c1",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 48341,
+      "ok": 48346,
       "prose-sentence": 24,
       "single-token": 152,
       "stop-word-only": 1,
@@ -64511,6 +64511,10 @@
     },
     {
       "path": "specs/system-skilled-advisor/codebase-conformance/001-advisor-audit-and-state-containment/002-advisor-surface-audit/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-advisor/codebase-conformance/002-advisor-test-drift/004-vitest-suites-green-on-main/scratch",
       "reason": "excluded directory"
     },
     {
