@@ -20,7 +20,8 @@
       "fan-out quota recovery",
       "rate limit retry ladder",
       "quota pool registry",
-      "stall watchdog evidence"
+      "stall watchdog evidence",
+      "017-quota-and-stall-recovery operator decisions"
     ],
     "key_topics": [
       "quota",
@@ -36,14 +37,17 @@
       "ladder",
       "pool"
     ],
-    "importance_tier": "important",
-    "status": "draft",
+    "importance_tier": "normal",
+    "status": "complete",
     "key_files": [
       "spec.md",
+      "decision-record.md",
       ".skilled/skills/system-deep-loop/runtime/scripts/lib/cli-guards.cjs",
       ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs",
       ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
       ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/fallback-router.ts",
+      ".skilled/skills/system-deep-loop/runtime/scripts/lib/quota-recovery.cjs",
+      ".skilled/skills/system-deep-loop/runtime/scripts/lib/quota-pool-registry.cjs",
       ".skilled/skills/system-deep-loop/runtime/feature-catalog/executor/fallback-router.md",
       ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/README.md"
     ],
@@ -52,6 +56,12 @@
         "name": "spec.md",
         "kind": "doc",
         "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
         "source": "derived"
       },
       {
@@ -76,6 +86,18 @@
         "name": "fallback-router.ts",
         "kind": "code",
         "path": ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/fallback-router.ts",
+        "source": "derived"
+      },
+      {
+        "name": "quota-recovery.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/lib/quota-recovery.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "quota-pool-registry.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/lib/quota-pool-registry.cjs",
         "source": "derived"
       },
       {
@@ -125,21 +147,60 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Decision Record",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "Operator Decisions",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verbatim Operator Answers Each",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "text",
+        "kind": "technology",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "Appendix: Verbatim Operator Answers",
+        "kind": "heading",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "Q001",
+        "kind": "heading",
+        "path": "decision-record.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "When a fan-out lineage dies on a provider refusal, `detectQuotaExhaustion` in `cli-guards.cjs` matches plain \"Too Many Requests\" lines as well as real allowance exhaustion, and `classifyLineageFailure` then marks every such lineage `quota` with `retryable: false`",
     "created_at": "2026-12-17T06:16:49Z",
-    "last_save_at": "2026-12-17T06:28:13.392Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-17T07:41:14.982Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
-      "spec.md"
+      "spec.md",
+      "decision-record.md"
     ],
-    "source_fingerprint": "sha256:e41027fe5936f4048c81b031e41bb5845ab2b7323fbdc59a728a9c588541e3be",
+    "source_fingerprint": "sha256:977ef63dc3921887afa5f61ed5f60a939ca0de730806a12ceaf870d898197b7e",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "094fd2c833a4725a4e734fdf786f3cd32e3b4f07484d12673d0b660ea0519b24"
+      "spec.md": "309944417edfd9b26c7f90da9f42466a3ae28bc244272f284499d0b1cf654f0c",
+      "decision-record.md": "3702084a3974123419b4c7575d864ecc84c98524370044d52041d7d980aabb85"
     },
-    "last_active_at": null
+    "last_active_child_id": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/003-quota-pool-registry-and-account-switch",
+    "last_active_at": "2026-12-17T07:41:10.907Z"
   }
 }

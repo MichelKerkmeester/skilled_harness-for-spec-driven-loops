@@ -6175,6 +6175,122 @@ describe('fanout-run.cjs — granted credential keys at the lineage env build', 
   });
 });
 
+describe('fanout-run.cjs — quota pool reroute', () => {
+  const POOL_MODEL = 'opencode-go/deepseek-v4.1-flash';
+
+  /**
+   * A seat on the first account is out of quota; a seat started on a pool data home
+   * succeeds and reports which credentials reached it, never their values.
+   */
+  function writePoolStub(binDir: string): void {
+    writeFileSync(
+      join(binDir, 'opencode'),
+      '#!/bin/sh\n' + OPENCODE_VERSION_PROBE + '\n'
+        + 'echo "SEES_OPENCODE_API_KEY=$([ -n "$OPENCODE_API_KEY" ] && echo yes || echo no)"\n'
+        + 'echo "SEES_OPENCODE_GITHUB_TOKEN=$([ -n "$OPENCODE_GITHUB_TOKEN" ] && echo yes || echo no)"\n'
+        + 'echo "DATA_HOME=${XDG_DATA_HOME:-none}"\n'
+        + 'if [ -z "$XDG_DATA_HOME" ]; then echo "provider quota exhausted for this account" >&2; exit 1; fi\n'
+        + `${writeFanoutArtifactsShell()}\nexit 0\n`,
+      { mode: 0o755 },
+    );
+  }
+
+  async function runPoolSeat(quotaPools: unknown[], testId: string) {
+    const binDir = makeTempDir(`fanout-run-pool-bin-${testId}`);
+    writePoolStub(binDir);
+    const baseDir = makeTempDir(`fanout-run-pool-base-${testId}`);
+    const hermetic = useHermeticEnv(`pool-${testId}`);
+    const env = envWithBin(hermetic, binDir);
+    for (const key of Object.keys(env)) {
+      if (key.startsWith('OPENCODE_') || key === 'XDG_DATA_HOME') delete env[key];
+    }
+    env['OPENCODE_API_KEY'] = 'planted-api-key-value';
+    env['OPENCODE_GITHUB_TOKEN'] = 'planted-github-token-value';
+    const result = await spawnCjs(
+      fanoutRunScript,
+      [
+        '--spec-folder', 'specs/test-fanout-run-quota-pool',
+        '--loop-type', 'research',
+        '--fanout-config-json', JSON.stringify({
+          executors: [{ label: 'pool-seat', kind: 'cli-opencode', model: POOL_MODEL, count: 1 }],
+          concurrency: 1,
+          quotaPools,
+        }),
+        '--base-artifact-dir', baseDir,
+      ],
+      { cwd: hermetic.tmpDir, env, timeoutMs: 60_000 },
+    );
+    const ledger = readFileSync(join(baseDir, 'orchestration-status.log'), 'utf8');
+    return { result, baseDir, ledger, rows: ledger.trim().split('\n').map((line) => JSON.parse(line) as Record<string, unknown>) };
+  }
+
+  it('moves a quota-exhausted lineage to the second account with only that account\'s credential', async () => {
+    const dataHome = makeTempDir('fanout-run-pool-home-');
+    mkdirSync(join(dataHome, 'opencode'), { recursive: true });
+    writeFileSync(join(dataHome, 'opencode', 'auth.json'), '{}');
+    const { result, baseDir, ledger, rows } = await runPoolSeat([
+      { id: 'go-a', model: POOL_MODEL, credentialEnv: 'OPENCODE_API_KEY', fallback: 'go-b' },
+      { id: 'go-b', model: POOL_MODEL, dataHome },
+    ], 'rerouted');
+
+    expect(result.exitCode, result.stderr).toBe(0);
+    const reroute = rows.find((row) => row.event === 'quota_reroute');
+    expect(reroute).toMatchObject({
+      label: 'pool-seat',
+      from_pool: 'go-a',
+      to_pool: 'go-b',
+      model: POOL_MODEL,
+      grant_id: 'data-home:go-b',
+    });
+    // The rerouted attempt holds no inherited provider key, so it cannot bill the first account.
+    const seatLog = readFileSync(join(baseDir, 'lineages', 'pool-seat', 'logs', 'fanout-lineage.out'), 'utf8');
+    expect(seatLog).toContain(`DATA_HOME=${dataHome}`);
+    expect(seatLog).toContain('SEES_OPENCODE_API_KEY=no');
+    expect(seatLog).toContain('SEES_OPENCODE_GITHUB_TOKEN=no');
+    expect(ledger).not.toContain('planted-');
+  });
+
+  it('fails a quota-exhausted lineage with the router reason when no second pool exists', async () => {
+    const { result, rows } = await runPoolSeat([
+      { id: 'go-a', model: POOL_MODEL, credentialEnv: 'OPENCODE_API_KEY' },
+    ], 'single');
+
+    expect(result.exitCode).toBe(3);
+    expect(rows.some((row) => row.event === 'quota_reroute')).toBe(false);
+    const terminal = rows.find((row) => row.event === 'failed' && row.terminal === true);
+    expect(terminal?.error).toMatchObject({
+      failure_class: 'quota',
+      quota_action: 'fail',
+      quota_reason: `go-a pool exhausted, no separate-pool fallback configured for ${POOL_MODEL}@go-a`,
+    });
+  });
+
+  it('refuses a pool whose data home holds no login before any lineage starts', async () => {
+    const binDir = makeTempDir('fanout-run-pool-refused-bin-');
+    writePoolStub(binDir);
+    const baseDir = makeTempDir('fanout-run-pool-refused-base-');
+    const hermetic = useHermeticEnv('pool-refused');
+    const result = await spawnCjs(
+      fanoutRunScript,
+      [
+        '--spec-folder', 'specs/test-fanout-run-quota-pool-refused',
+        '--loop-type', 'research',
+        '--fanout-config-json', JSON.stringify({
+          executors: [{ label: 'pool-seat', kind: 'cli-opencode', model: POOL_MODEL, count: 1 }],
+          concurrency: 1,
+          quotaPools: [{ id: 'go-b', model: POOL_MODEL, dataHome: makeTempDir('fanout-run-pool-empty-') }],
+        }),
+        '--base-artifact-dir', baseDir,
+      ],
+      { cwd: hermetic.tmpDir, env: envWithBin(hermetic, binDir), timeoutMs: 30_000 },
+    );
+
+    expect(result.exitCode).toBe(3);
+    expect(`${result.stdout}${result.stderr}`).toMatch(/quotaPools go-b \(entry 0\): dataHome has no opencode\/auth\.json/);
+    expect(readdirSync(baseDir)).toEqual([]);
+  });
+});
+
 describe('fanout-run.cjs — sandbox widening policy', () => {
   /**
    * Write a stub pi seat that settles its own lineage, so a run the preflight lets through

@@ -35,7 +35,7 @@
       "acceptance"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -43,7 +43,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md",
       ".skilled/skills/system-deep-loop/runtime/scripts/lib/cli-guards.cjs",
-      ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs"
+      ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
+      ".skilled/skills/system-deep-loop/runtime/tests/unit/cli-guards-quota-classes.vitest.ts",
+      ".skilled/skills/system-deep-loop/runtime/tests/unit/cli-guards-needs-input.vitest.ts",
+      ".skilled/skills/system-deep-loop/runtime/tests/unit/fanout-claude-stream-json.vitest.ts",
+      ".skilled/skills/system-deep-loop/runtime/lib/result-envelopes/legacy-shadow.ts",
+      "scratch/quota-readers.txt",
+      "scratch/reset-lines.txt"
     ],
     "entities": [
       {
@@ -86,6 +92,42 @@
         "name": "fanout-run.cjs",
         "kind": "file",
         "path": ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "cli-guards-quota-classes.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/unit/cli-guards-quota-classes.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "cli-guards-needs-input.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/unit/cli-guards-needs-input.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "fanout-claude-stream-json.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/unit/fanout-claude-stream-json.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "legacy-shadow.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-deep-loop/runtime/lib/result-envelopes/legacy-shadow.ts",
+        "source": "derived"
+      },
+      {
+        "name": "quota-readers.txt",
+        "kind": "file",
+        "path": "scratch/quota-readers.txt",
+        "source": "derived"
+      },
+      {
+        "name": "reset-lines.txt",
+        "kind": "file",
+        "path": "scratch/reset-lines.txt",
         "source": "derived"
       },
       {
@@ -153,48 +195,12 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Current Role",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Checklist",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Protocol",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "`QUOTAEXHAUSTIONPATTERNS` in `cli-guards.cjs` includes `/too\\s+many\\s+requests/i` (line 260), so a plain 429 is reported as allowance exhaustion",
     "created_at": "2026-12-17T06:16:49Z",
-    "last_save_at": "2026-12-17T06:28:26.841Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-17T07:42:19.022Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
@@ -203,13 +209,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:cfd72ed24c354d03fe59ba1863c620f53b3543e30ed9aa84e7341abafb116e71",
+    "source_fingerprint": "sha256:a0e6f7815c0471ef655492c91ce3a6ef63e5d2f5f7abd8e70ee9e1ed37954dda",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "c28474dd8a676bbf0e9ee354d7b15655c593388f663afea664471da4ee2e240c",
+      "spec.md": "17afd5d2be0566fe543d670fe5090655321a610579ea71d4e5ac270a1db8fea7",
       "plan.md": "fa02ffa9b69a3d61383c68d06d0d2d002172ef005e162c8c8ec9483b89abe72a",
-      "tasks.md": "78f63c998945f4c65dbd0e31c430291e9525c78a7e8003ee5deffa69c2006b2b",
-      "implementation-summary.md": "ee155738c509bfc78ce78cf3332050f8715c8ce4956efad9c52766f19d1cfbb5"
+      "tasks.md": "e6f18be18279a41930d9d611883cacc668dbd3c1233b72baa69549c9cb3ac344",
+      "implementation-summary.md": "2d2910c74db3caca4ea750696f7b4d77d400ba6657f7579bb562176fa7815111"
     },
     "last_active_at": null
   }

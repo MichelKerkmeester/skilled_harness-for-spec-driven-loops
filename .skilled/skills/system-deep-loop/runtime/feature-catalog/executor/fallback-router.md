@@ -7,7 +7,7 @@ trigger_phrases:
   - "route fallback"
   - "quota pool fallback"
   - "fail-fast model routing"
-version: 1.4.0.5
+version: 1.4.1.0
 ---
 
 # Fallback router
@@ -24,9 +24,11 @@ This feature belongs to the executor group and is catalogued as F003 in the `run
 
 ## 2. HOW IT WORKS
 
-Model registry lookup, fallback target selection, disabled fallback, and fail-fast reasons.
+The router looks a failed model up in a registry and returns either a fallback target in a separate quota pool or a fail-fast reason. It refuses a target in the same pool, a target the caller did not approve, a cycle and a chain longer than one hop.
 
-The implementation is source-backed and covered by runtime-owned tests under `.skilled/skills/system-deep-loop/runtime/tests/`. Treat this as shipped behavior, not a roadmap claim.
+One runtime caller uses it today: the fan-out runner, when a lineage stops on a `quota` failure. The registry comes from the fan-out config's `quotaPools` list, built by `scripts/lib/quota-pool-registry.cjs`. Each pool is one account with one credential source, an environment key (`credentialEnv`) or an OpenCode data home (`dataHome`, passed to the child as `XDG_DATA_HOME`). A rerouted lineage keeps its model, moves to the fallback pool, holds only that pool's credential and writes a `quota_reroute` ledger row naming both pools and the grant id. It reroutes once. With no second pool it fails with the router's `no separate-pool fallback configured` reason.
+
+The single-executor dispatch path does not call the router, and no other failure class reroutes.
 
 ---
 
@@ -37,12 +39,16 @@ The implementation is source-backed and covered by runtime-owned tests under `.s
 | File | Layer | Role |
 |---|---|---|
 | `lib/deep-loop/fallback-router.ts` | Runtime | Model registry lookup, fallback target selection, disabled fallback, and fail-fast reasons. |
+| `scripts/lib/quota-pool-registry.cjs` | Runtime | Builds the registry from `quotaPools`, grants each pool's credential and applies a reroute. |
+| `scripts/fanout-run.cjs` | Runtime | Calls the registry on a `quota` failure, narrows the child env and writes the `quota_reroute` row. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
 | `tests/unit/fallback-router.vitest.ts` | Automated test | Primary regression coverage for Fallback router. |
+| `tests/unit/quota-pool-registry.vitest.ts` | Automated test | Registry build, grants, one-hop reroute and malformed pool lists. |
+| `tests/unit/fanout-run.vitest.ts` | Automated test | End-to-end reroute through the runner with a stub executor. |
 
 ---
 

@@ -1,4 +1,5 @@
 {
+  "level": "2",
   "specFolder": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery",
   "description": "Recover deep-loop fan-out workers from provider quota and rate-limit stops",
   "keywords": [
@@ -11,7 +12,7 @@
     "rate-limit",
     "stops"
   ],
-  "lastUpdated": "2026-12-17T06:16:49.647Z",
+  "lastUpdated": "2026-12-17T06:36:41.673Z",
   "specId": "017",
   "folderSlug": "quota-and-stall-recovery",
   "parentChain": [
@@ -20,7 +21,8 @@
     "002-graph-engineering",
     "010-omega-recs-build"
   ],
-  "memorySequence": 0,
-  "memoryNameHistory": [],
-  "level": "2"
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "17-12-26_07-36__wrote-and-pushed-the-017-quota-and-stall-recovery.md"
+  ]
 }

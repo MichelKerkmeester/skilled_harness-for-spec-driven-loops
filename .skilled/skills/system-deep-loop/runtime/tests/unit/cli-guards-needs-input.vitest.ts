@@ -75,6 +75,7 @@ describe('quota exhaustion', () => {
 
     expect(detectQuotaExhaustion(stderr, '')).toEqual({
       cause: 'Your weekly usage quota has been exhausted',
+      kind: 'quota',
     });
   });
 

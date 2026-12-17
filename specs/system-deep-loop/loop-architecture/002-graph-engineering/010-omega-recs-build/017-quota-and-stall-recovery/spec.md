@@ -14,8 +14,8 @@ _memory:
     packet_pointer: "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery"
     last_updated_at: "2026-12-17T07:00:00Z"
     last_updated_by: "claude-opus-5-5"
-    recent_action: "Planned the four child phases; no implementation"
-    next_safe_action: "Operator decides whether to build; then start 001"
+    recent_action: "Built phases 001 to 003; 004 closed No-go"
+    next_safe_action: "Await operator login of the second Go account"
     blockers: []
     key_files:
       - ".skilled/skills/system-deep-loop/runtime/scripts/lib/cli-guards.cjs"
@@ -26,11 +26,11 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "bea9f87c-16e4-46b2-bc4e-f1f0b0f3bd4f"
       parent_session_id: null
-    completion_pct: 0
-    open_questions:
-      - "How does the operator switch OpenCode Go accounts today?"
-      - "Build the plan after it is written?"
+    completion_pct: 100
+    open_questions: []
     answered_questions:
+      - "Accounts switch by a manual login swap today; build a faster way"
+      - "Build all four phases"
       - "Plan lives in omega child 017"
       - "Phases are the core three plus the stall check"
 ---
@@ -47,7 +47,7 @@ _memory:
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-17 |
 | **Branch** | `worktrees/726-omega-recs-build` |
 | **Parent Spec** | `../spec.md` |
@@ -102,6 +102,7 @@ Audit trail only. Each child's `plan.md` holds the detail.
 | `.skilled/skills/system-deep-loop/runtime/scripts/lib/quota-pool-registry.cjs` | Create | 003 | Quota-pool registry built from executor config |
 | `.skilled/skills/system-deep-loop/runtime/feature-catalog/executor/fallback-router.md` | Modify | 003 | Correct the shipped-behavior claim |
 | `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/README.md` | Modify | 003 | Correct the fallback-router row |
+| `.skilled/skills/system-deep-loop/runtime/scripts/lib/quota-recovery.cjs`, `scripts/fanout-pool.cjs` | Modify | 003 | Router-worded single-pool reason and a refusing reroute hook's reason kept on the terminal row |
 <!-- /ANCHOR:scope -->
 
 ---
@@ -113,10 +114,10 @@ Audit trail only. Each child's `plan.md` holds the detail.
 
 | Phase | Folder | Focus | Status |
 |-------|--------|-------|--------|
-| 1 | 001-quota-error-classes-and-reset-parse/ | Retryable `rate_limit` class split out of `quota`, plus an optional `resetAt` parsed from stderr and the stdout tail | Pending |
-| 2 | 002-recovery-decider-and-retry-ladder/ | Pure decider returning retry-after-delay, reroute, wait-until-reset or fail, wired into the pool's retry path | Pending |
-| 3 | 003-quota-pool-registry-and-account-switch/ | Quota-pool registry, first runtime caller for `resolveFallback`, two OpenCode Go pools with an audited grant | Pending |
-| 4 | 004-stall-watchdog-evidence-check/ | Read-only check of recorded `stall_detected` warnings and a go or no-go on a kill-and-requeue follow-up | Pending |
+| 1 | 001-quota-error-classes-and-reset-parse/ | Retryable `rate_limit` class split out of `quota`, plus an optional `resetAt` parsed from stderr and the stdout tail | Complete |
+| 2 | 002-recovery-decider-and-retry-ladder/ | Pure decider returning retry-after-delay, reroute, wait-until-reset or fail, wired into the pool's retry path | Complete |
+| 3 | 003-quota-pool-registry-and-account-switch/ | Quota-pool registry, first runtime caller for `resolveFallback`, one OpenCode data home per Go account with a one-source grant | Complete |
+| 4 | 004-stall-watchdog-evidence-check/ | Read-only check of recorded `stall_detected` warnings. Result: No-go on kill-and-requeue, 160 of 264 warned lineages later completed | Complete |
 
 ### Phase Transition Rules
 

@@ -33,10 +33,13 @@ const LINEAGE_FAILURE_CLASSES = Object.freeze({
   // leaf behavior, so it is terminal.
   UNATTRIBUTED_STATE_LOG: 'unattributed_state_log',
   NEEDS_INPUT: 'needs_input',
-  // The provider refused the run on a usage, credit or rate limit. The same
-  // account answers the same way on retry, so it is terminal, and it is kept
-  // apart from a plain exit so the operator sees an outage, not a crash.
+  // The provider reports the account's allowance or credit as spent. The same
+  // account answers the same way until the allowance resets, so it is terminal,
+  // and it is kept apart from a plain exit so the operator sees an outage, not a crash.
   QUOTA: 'quota',
+  // The provider throttled the request rate (a 429). The allowance is not spent,
+  // so the same account usually answers once the window passes: retryable.
+  RATE_LIMIT: 'rate_limit',
 });
 const LINEAGE_RETRY_VERDICTS = Object.freeze({
   TRANSIENT: 'transient',
@@ -252,46 +255,163 @@ function detectPendingQuestion(rawText) {
 // does not match.
 const QUOTA_EXHAUSTION_PATTERNS = Object.freeze([
   /resource_exhausted/i,
-  /(?:usage|rate|credit)[\s_-]*limit[^\n]{0,60}(?:reached|exceeded|hit)/i,
+  /(?:usage|credit)[\s_-]*limit[^\n]{0,60}(?:reached|exceeded|hit)/i,
   /quota[^\n]{0,60}(?:exhausted|exceeded|reached)/i,
   /(?:exceeded|exhausted|reached)[^\n]{0,60}quota/i,
   /insufficient[\s_-]+(?:credits?|quota|balance)/i,
   /budget[\s_-]+exhausted/i,
-  /too\s+many\s+requests/i,
 ]);
+// Provider wording for a throttled request rate. These are checked only after
+// every line failed the exhaustion list, so output that says both stays a quota.
+const RATE_LIMIT_PATTERNS = Object.freeze([
+  /too\s+many\s+requests/i,
+  /rate[\s_-]*limit[^\n]{0,60}(?:reached|exceeded|hit)/i,
+  /^429\b/,
+  /\b(?:status|http|error|code)["']?[\s:=_-]{0,3}429\b/i,
+]);
+const QUOTA_KINDS = Object.freeze({ QUOTA: 'quota', RATE_LIMIT: 'rate_limit' });
 const QUOTA_STDOUT_TAIL_LINES = 40;
+// A reset further out than this is more likely a misread than a real window.
+const QUOTA_RESET_MAX_AHEAD_MS = 7 * 24 * 60 * 60 * 1000;
 
-/**
- * Find a provider quota or rate-limit refusal in a failed lineage's output.
- * Reads all of stderr and only the tail of stdout, where a CLI prints the
- * refusal that ended it.
- *
- * @param {string} stderr - Captured stderr of the lineage process.
- * @param {string} [stdout] - Captured stdout of the lineage process.
- * @returns {{cause:string}|null} The matching line, or null when none matches.
- */
-function detectQuotaExhaustion(stderr, stdout) {
+// All of stderr and only the tail of stdout, where a CLI prints the refusal
+// that ended it. A claude stream-json stdout is read through its final text.
+function readProviderRefusalLines(stderr, stdout) {
   const stderrLines = typeof stderr === 'string' ? stderr.split(/\r?\n/) : [];
   const streamText = readClaudeStreamFinalText(stdout);
   const stdoutText = streamText !== null ? streamText : stdout;
   const stdoutLines = typeof stdoutText === 'string'
     ? stdoutText.split(/\r?\n/).slice(-QUOTA_STDOUT_TAIL_LINES)
     : [];
-  for (const rawLine of [...stderrLines, ...stdoutLines]) {
-    const line = rawLine.trim();
-    if (!line) continue;
-    if (QUOTA_EXHAUSTION_PATTERNS.some((pattern) => pattern.test(line))) {
-      return { cause: line.slice(0, 300) };
-    }
+  return [...stderrLines, ...stdoutLines].map((line) => line.trim()).filter(Boolean);
+}
+
+/**
+ * Find a provider quota or rate-limit refusal in a failed lineage's output.
+ * Every line is checked for exhaustion wording before any is checked for
+ * rate-limit wording, so an exhausted allowance is never reported as a 429.
+ *
+ * @param {string} stderr - Captured stderr of the lineage process.
+ * @param {string} [stdout] - Captured stdout of the lineage process.
+ * @returns {{cause:string,kind:'quota'|'rate_limit'}|null} The matching line
+ *   and its kind, or null when none matches.
+ */
+function detectQuotaExhaustion(stderr, stdout) {
+  const lines = readProviderRefusalLines(stderr, stdout);
+  const passes = [
+    [QUOTA_EXHAUSTION_PATTERNS, QUOTA_KINDS.QUOTA],
+    [RATE_LIMIT_PATTERNS, QUOTA_KINDS.RATE_LIMIT],
+  ];
+  for (const [patterns, kind] of passes) {
+    const line = lines.find((candidate) => patterns.some((pattern) => pattern.test(candidate)));
+    if (line) return { cause: line.slice(0, 300), kind };
   }
   return null;
+}
+
+const RESET_UNIT_MS = Object.freeze({ ms: 1, s: 1000, m: 60_000, h: 3_600_000 });
+
+function resetUnitMs(unit) {
+  const key = String(unit || 's').toLowerCase();
+  if (key.startsWith('ms') || key.startsWith('milli')) return RESET_UNIT_MS.ms;
+  if (key.startsWith('h')) return RESET_UNIT_MS.h;
+  if (key.startsWith('m')) return RESET_UNIT_MS.m;
+  return RESET_UNIT_MS.s;
+}
+
+// The offset of a named time zone from UTC at one instant, from the wall clock
+// Intl reports there. Throws RangeError for an unknown zone.
+function timeZoneOffsetMs(timeZone, utcMs) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    hourCycle: 'h23',
+    year: 'numeric', month: 'numeric', day: 'numeric',
+    hour: 'numeric', minute: 'numeric', second: 'numeric',
+  }).formatToParts(new Date(utcMs));
+  const field = (type) => Number(parts.find((part) => part.type === type).value);
+  const wallMs = Date.UTC(field('year'), field('month') - 1, field('day'), field('hour'), field('minute'), field('second'));
+  return wallMs - Math.floor(utcMs / 1000) * 1000;
+}
+
+// The first instant after nowMs when the wall clock in timeZone reads hour:minute.
+function nextWallClockMs(hour, minute, timeZone, nowMs) {
+  const zone = timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const nowWall = new Date(nowMs + timeZoneOffsetMs(zone, nowMs));
+  for (let dayShift = 0; dayShift <= 1; dayShift += 1) {
+    const wallMs = Date.UTC(
+      nowWall.getUTCFullYear(), nowWall.getUTCMonth(), nowWall.getUTCDate() + dayShift, hour, minute,
+    );
+    // Two passes settle the offset across a daylight-saving change.
+    let utcMs = wallMs - timeZoneOffsetMs(zone, wallMs);
+    utcMs = wallMs - timeZoneOffsetMs(zone, utcMs);
+    if (utcMs > nowMs) return utcMs;
+  }
+  return null;
+}
+
+/**
+ * Read when a provider says its limit resets, from the same lines
+ * `detectQuotaExhaustion` reads. Structured retry-after and epoch values win
+ * over a printed wall-clock time.
+ *
+ * @param {string} stderr - Captured stderr of the lineage process.
+ * @param {string} [stdout] - Captured stdout of the lineage process.
+ * @param {number} [nowMs] - The current time; defaults to Date.now().
+ * @returns {number|null} The reset as epoch ms, or null when no reset is
+ *   printed, it cannot be read, or it falls outside the next 7 days.
+ */
+function parseQuotaResetAt(stderr, stdout, nowMs = Date.now()) {
+  try {
+    if (!Number.isFinite(nowMs)) return null;
+    const lines = readProviderRefusalLines(stderr, stdout);
+    const inWindow = (ms) => (Number.isFinite(ms) && ms > nowMs && ms - nowMs <= QUOTA_RESET_MAX_AHEAD_MS ? ms : null);
+    const readers = [
+      (line) => {
+        const m = line.match(/retry[\s_-]?after(?:[\s_-]?(ms|seconds?|secs?))?["']?\s*[:=]?\s*["']?(\d+(?:\.\d+)?)\s*(ms|milliseconds?|s|secs?|seconds?|m|mins?|minutes?|h|hours?)?\b/i);
+        return m ? nowMs + Math.round(Number(m[2]) * resetUnitMs(m[3] || m[1])) : null;
+      },
+      (line) => {
+        const m = line.match(/reset(?:s|[\s_-]?at)?["']?\s*[:=]\s*["']?(\d{10}(?:\d{3})?)\b/i);
+        if (!m) return null;
+        const value = Number(m[1]);
+        return m[1].length === 10 ? value * 1000 : value;
+      },
+      (line) => {
+        const m = line.match(/reset(?:s|[\s_-]?at)?["']?\s*[:=]?\s*["']?(\d{4}-\d{2}-\d{2}T[\d:.]+(?:Z|[+-]\d{2}:?\d{2}))/i);
+        return m ? Date.parse(m[1]) : null;
+      },
+      (line) => {
+        const m = line.match(/\bresets?\s+(?:at\s+)?(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b(?:\s*\(([A-Za-z_]+(?:\/[A-Za-z0-9_+-]+)*)\))?/i);
+        if (!m || (!m[2] && !m[3])) return null;
+        let hour = Number(m[1]);
+        const minute = m[2] ? Number(m[2]) : 0;
+        if (minute > 59) return null;
+        if (m[3]) {
+          if (hour < 1 || hour > 12) return null;
+          hour = (hour % 12) + (m[3].toLowerCase() === 'pm' ? 12 : 0);
+        } else if (hour > 23) {
+          return null;
+        }
+        return nextWallClockMs(hour, minute, m[4], nowMs);
+      },
+    ];
+    for (const read of readers) {
+      for (const line of lines) {
+        const resetAt = inWindow(read(line));
+        if (resetAt !== null) return resetAt;
+      }
+    }
+    return null;
+  } catch {
+    return null;
+  }
 }
 
 /**
  * Classify a lineage failure using bounded process, salvage, and gateway signals.
  *
  * @param {Error|Object} error - Error object from a failed lineage worker.
- * @returns {{failure_class:string,retry_verdict:string,retryable:boolean,exit_code:number|null,timed_out:boolean,salvage:{salvaged:number,failed:number}|null}}
+ * @returns {{failure_class:string,retry_verdict:string,retryable:boolean,exit_code:number|null,timed_out:boolean,salvage:{salvaged:number,failed:number}|null,reset_at:number|null}}
  */
 function classifyLineageFailure(error) {
   const timedOut = Boolean(error && typeof error === 'object' && error.timedOut === true);
@@ -301,6 +421,10 @@ function classifyLineageFailure(error) {
   const unattributedStateLog = Boolean(error && typeof error === 'object' && error.unattributedStateLog === true);
   const needsInput = Boolean(error && typeof error === 'object' && error.needsInput === true);
   const quotaExhausted = Boolean(error && typeof error === 'object' && error.quotaExhausted === true);
+  const rateLimited = quotaExhausted && error.quotaKind === QUOTA_KINDS.RATE_LIMIT;
+  const resetAt = error && typeof error === 'object' && Number.isFinite(error.quotaResetAt)
+    ? error.quotaResetAt
+    : null;
 
   let failureClass = LINEAGE_FAILURE_CLASSES.EXIT;
   if (timedOut) {
@@ -309,6 +433,8 @@ function classifyLineageFailure(error) {
     failureClass = LINEAGE_FAILURE_CLASSES.UNATTRIBUTED_STATE_LOG;
   } else if (projectionRefusal) {
     failureClass = LINEAGE_FAILURE_CLASSES.PROJECTION_REFUSAL;
+  } else if (rateLimited) {
+    failureClass = LINEAGE_FAILURE_CLASSES.RATE_LIMIT;
   } else if (quotaExhausted) {
     failureClass = LINEAGE_FAILURE_CLASSES.QUOTA;
   } else if (needsInput) {
@@ -329,7 +455,8 @@ function classifyLineageFailure(error) {
   const retryable =
     failureClass === LINEAGE_FAILURE_CLASSES.TIMEOUT
     || failureClass === LINEAGE_FAILURE_CLASSES.SALVAGE_MISS
-    || failureClass === LINEAGE_FAILURE_CLASSES.ARTIFACT_MISS;
+    || failureClass === LINEAGE_FAILURE_CLASSES.ARTIFACT_MISS
+    || failureClass === LINEAGE_FAILURE_CLASSES.RATE_LIMIT;
   return {
     failure_class: failureClass,
     retry_verdict: retryable ? LINEAGE_RETRY_VERDICTS.TRANSIENT : LINEAGE_RETRY_VERDICTS.FATAL,
@@ -337,6 +464,7 @@ function classifyLineageFailure(error) {
     exit_code: exitCode,
     timed_out: timedOut,
     salvage,
+    reset_at: resetAt,
   };
 }
 
@@ -744,6 +872,7 @@ module.exports = {
   detectQuotaExhaustion,
   installSignalHandlers,
   maybeThrowTestFault,
+  parseQuotaResetAt,
   PENDING_QUESTION_PATTERN,
   readClaudeStreamFinalText,
   readStdinSync,

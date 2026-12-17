@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/001-quota-error-classes-and-reset-parse
 **Level:** 2
-**Status:** Draft
+**Status:** Complete
 **Date:** 2026-12-17
 <!-- /ANCHOR:metadata -->
 
@@ -51,11 +51,11 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver |
 |-------|-----|---------------------|--------------|--------|--------|
-| AC-001 | REQ-001 | Given stderr "Error: 429 Too Many Requests", When `classifyLineageFailure` runs on the failure `fanout-run.cjs` builds, Then it returns `failure_class: rate_limit` and `retryable: true` | `tests/unit/cli-guards-quota-classes.vitest.ts` row for the 429 line | Unmet | - |
-| AC-002 | REQ-002 | Given stderr "quota exceeded", "insufficient credits" or "RESOURCE_EXHAUSTED", When it classifies, Then each returns `failure_class: quota` and `retryable: false` | The same test file, one row per line | Unmet | - |
-| AC-003 | REQ-003 | Given the measured command in `spec.md`, When it reruns after the change, Then it prints `"failure_class":"rate_limit"` and `"retryable":true` | Pasted output in `implementation-summary.md` | Unmet | - |
-| AC-004 | REQ-004 | Given a `retry-after: 60` value, an epoch value and "resets 12:50pm (Europe/Amsterdam)" with a fixed `nowMs`, When `parseQuotaResetAt` runs, Then each returns the expected epoch ms, and text with no reset returns null | Parser rows in the test file | Unmet | - |
-| AC-005 | REQ-005 | Given the existing suites, When `npx vitest run tests/unit/cli-guards-needs-input.vitest.ts tests/unit/fanout-run.vitest.ts` runs, Then it exits 0 with no fewer passes than the T001 baseline | Suite output pasted in `implementation-summary.md` | Unmet | - |
+| AC-001 | REQ-001 | Given stderr "Error: 429 Too Many Requests", When `classifyLineageFailure` runs on the failure `fanout-run.cjs` builds, Then it returns `failure_class: rate_limit` and `retryable: true` | `.skilled/skills/system-deep-loop/runtime/tests/unit/cli-guards-quota-classes.vitest.ts:30` rate-limit rows, including `Error: 429 Too Many Requests` | Met | - |
+| AC-002 | REQ-002 | Given stderr "quota exceeded", "insufficient credits" or "RESOURCE_EXHAUSTED", When it classifies, Then each returns `failure_class: quota` and `retryable: false` | `.skilled/skills/system-deep-loop/runtime/tests/unit/cli-guards-quota-classes.vitest.ts:43` quota rows, one per line | Met | - |
+| AC-003 | REQ-003 | Given the measured command in `spec.md`, When it reruns after the change, Then it prints `"failure_class":"rate_limit"` and `"retryable":true` | `implementation-summary.md:95` holds the pasted output | Met | - |
+| AC-004 | REQ-004 | Given a `retry-after: 60` value, an epoch value and "resets 12:50pm (Europe/Amsterdam)" with a fixed `nowMs`, When `parseQuotaResetAt` runs, Then each returns the expected epoch ms, and text with no reset returns null | `.skilled/skills/system-deep-loop/runtime/tests/unit/cli-guards-quota-classes.vitest.ts:72` parser rows and `.skilled/skills/system-deep-loop/runtime/tests/unit/cli-guards-quota-classes.vitest.ts:85` null rows | Met | - |
+| AC-005 | REQ-005 | Given the existing suites, When `npx vitest run tests/unit/cli-guards-needs-input.vitest.ts tests/unit/fanout-run.vitest.ts` runs, Then it exits 0 with no fewer passes than the T001 baseline | `implementation-summary.md:97`: exit 0, 261 passed | Met | - |
 
 ### Status values
 
@@ -80,7 +80,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-This is a plan only; no criterion can be met until the operator approves the build.
+Every criterion is met by the cited tests and command output.
 <!-- /ANCHOR:closure -->

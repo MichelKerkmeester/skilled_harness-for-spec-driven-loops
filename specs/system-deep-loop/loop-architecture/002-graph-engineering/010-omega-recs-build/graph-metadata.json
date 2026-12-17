@@ -220,20 +220,20 @@
     ],
     "causal_summary": "The omega study (`../009-omega-study/`) found 56 ways the system-deep-loop hub and its research, review and loop modes let a run look better than it is",
     "created_at": "2026-12-13T06:27:46Z",
-    "last_save_at": "2026-12-17T06:27:36.946Z",
+    "last_save_at": "2026-12-17T07:42:25.975Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:681fd55ab255c1e93d7ed52d583ea46a93ed8daebc1c21a9b913d83e0103564c",
+    "source_fingerprint": "sha256:ffb473d62d33ed61b2c3eece362e514e468f361b2c893aa75ac8478b61c575d8",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "90c2f9da6b3b7278594d4c2cfe625c8b3ff73811b447a7a8de8cfff11ce285ad",
+      "spec.md": "7a9a31fc96d29528353f0371b65081a46a0b041761e2095b50c2544b32b4458f",
       "decision-record.md": "9deb707f342ad77f379ce606b0736a91496fc6771126a30ab4a3630bd1ba13a8"
     },
-    "last_active_child_id": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/016-calibration-isolation-rerun",
-    "last_active_at": "2026-12-16T06:00:29.428Z"
+    "last_active_child_id": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery",
+    "last_active_at": "2026-12-17T07:41:10.907Z"
   }
 }

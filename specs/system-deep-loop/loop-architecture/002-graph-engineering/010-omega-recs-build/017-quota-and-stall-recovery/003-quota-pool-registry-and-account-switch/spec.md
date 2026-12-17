@@ -22,7 +22,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P2 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-17 |
 | **Branch** | `worktrees/726-omega-recs-build` |
 | **Parent Spec** | ../spec.md |
@@ -39,7 +39,7 @@ contextType: "general"
 
 This is **Phase 3** of the Recover deep-loop fan-out workers from provider quota and rate-limit stops specification.
 
-**Scope Boundary**: A registry, the first runtime caller of `resolveFallback` and the doc corrections. The account-switch mechanism waits on the operator's answer.
+**Scope Boundary**: A registry, the first runtime caller of `resolveFallback`, the per-pool OpenCode data home that switches accounts, and the doc corrections.
 
 **Dependencies**:
 - Phase 002's `reroute` verdict
@@ -86,7 +86,7 @@ $ rg -l 'resolveFallback|createFallbackRouter' .skilled .opencode
 - Correct the catalog §2 claim and the README row to say what runs after this phase.
 
 ### Out of Scope
-- Choosing how the operator switches OpenCode Go accounts - the operator has not said how it works today, so the grant key names stay `UNKNOWN` until answered.
+- Logging the second OpenCode Go account in - the operator runs `XDG_DATA_HOME=<pool data home> opencode auth login` once; the runner refuses a pool whose data home holds no `opencode/auth.json`.
 - Same-pool fallback - `resolveFallback` rejects it by design (line 400), and this phase keeps that rule.
 - Cross-provider reroute (for example OpenCode Go to DeepSeek direct) - not asked for, and it changes the model, which the caller-approved set guards.
 
@@ -99,6 +99,9 @@ $ rg -l 'resolveFallback|createFallbackRouter' .skilled .opencode
 | `.skilled/skills/system-deep-loop/runtime/feature-catalog/executor/fallback-router.md` | Modify | State the runtime caller and its limits |
 | `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/README.md` | Modify | Correct the `fallback-router.ts` row |
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/quota-pool-registry.vitest.ts` | Create | Registry, reroute and grant tests |
+| `.skilled/skills/system-deep-loop/runtime/tests/unit/fanout-run.vitest.ts` | Modify | End-to-end reroute, single-pool failure and missing-login refusal through the runner (added in build) |
+| `.skilled/skills/system-deep-loop/runtime/scripts/lib/quota-recovery.cjs` | Modify | Word the single-pool refusal as the router does (added in build, for REQ-003) |
+| `.skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs` | Modify | Keep a reason string the reroute hook returns (added in build, for REQ-003) |
 <!-- /ANCHOR:scope -->
 
 ---
@@ -157,7 +160,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 - **NFR-P02**: N/A for throughput: a reroute happens at most once per quota failure.
 
 ### Security
-- **NFR-S01**: Each pool's grant names exactly one credential key, audited in the receipt the dispatch already writes.
+- **NFR-S01**: Each pool names exactly one credential source, an env key or a data home, and its grant id is written on the `quota_reroute` row.
 - **NFR-S02**: No credential value reaches a ledger, log or test snapshot.
 
 ### Reliability
@@ -192,7 +195,8 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 <!-- ANCHOR:questions -->
 ## 10. OPEN QUESTIONS
 
-- How does the operator switch OpenCode Go accounts today: two `OPENCODE_HOME` folders, two API keys in one env, or a manual login swap? UNKNOWN until the operator answers; the grant key names depend on it.
+- Answered 2026-12-17: the operator switches OpenCode Go accounts by a manual login swap today and asked for a more efficient way (recorded in `../004-stall-watchdog-evidence-check/decision-record.md`).
+- Probe result 2026-12-17, OpenCode v2.5.1: `opencode run` without `--standalone` hands the call to the background service, which keeps its own credential, so a client-side key change proves nothing. With `--standalone`, which the fan-out dispatch passes, a fake key in `$XDG_DATA_HOME/opencode/auth.json` and no `OPENCODE_API_KEY` failed with `Error: Invalid credential`. The same fake file plus a real `OPENCODE_API_KEY` answered, so an inherited env key rescues the call. A pool is therefore one data home with its own login, and a data-home pool's child holds no provider key at all. The operator's real `auth.json` was never touched.
 <!-- /ANCHOR:questions -->
 
 ---

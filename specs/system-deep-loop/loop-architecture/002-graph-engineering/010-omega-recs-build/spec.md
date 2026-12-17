@@ -53,7 +53,7 @@ _memory:
 | **Predecessor** | [009-omega-study](../009-omega-study/spec.md) |
 | **Successor** | None |
 | **Handoff Criteria** | Every child phase passes its tests, `validate.sh --strict` and its review, and closes through its own `acceptance-criteria.md` |
-| **Remaining** | Child 017 is a Draft plan awaiting the operator's build decision. Children 001 to 016 are Complete; phase 010 closed on the 016 calibration (`016-calibration-isolation-rerun/evidence/README.md`): eight of nine cells graded, Pi review recorded as a real outcome. |
+| **Remaining** | None. Children 001 to 017 are Complete, and 017 waits only on the operator logging the second OpenCode Go account into its pool data home; phase 010 closed on the 016 calibration (`016-calibration-isolation-rerun/evidence/README.md`): eight of nine cells graded, Pi review recorded as a real outcome. |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -164,7 +164,7 @@ Audit summary of the files more than one phase edits. Per-phase detail lives in 
 | 14 | [014-remove-cost-tracking/](014-remove-cost-tracking/spec.md) | Remove the research cost cap and every provider dollar figure the hub reports, keeping the state-log digest index and retry lineage | R17 removal | Complete |
 | 15 | [015-open-ends/](015-open-ends/spec.md) | Close the report index mismatch, record the main-merge and follow-up operator decisions, check the root folders and record the comment-hygiene exemption as out of scope | None | Complete |
 | 16 | [016-calibration-isolation-rerun/](016-calibration-isolation-rerun/spec.md) | Keep sealed keys out of subject reach, fix the Vibe and Pi legs, rerun the nine calibration cells strictly sequentially and point phase 010's evidence here | R9 follow-up | Complete |
-| 17 | [017-quota-and-stall-recovery/](017-quota-and-stall-recovery/spec.md) | Plan only: recover fan-out workers from provider rate limits and quota stops, and check the stall watchdog's warnings, in four child phases | Hapimatic follow-up | Draft |
+| 17 | [017-quota-and-stall-recovery/](017-quota-and-stall-recovery/spec.md) | Recover fan-out workers from provider rate limits and quota stops, reroute a spent OpenCode Go account to a second one, and check the stall watchdog's warnings, in four child phases | Hapimatic follow-up | Complete |
 
 ### Build Order
 

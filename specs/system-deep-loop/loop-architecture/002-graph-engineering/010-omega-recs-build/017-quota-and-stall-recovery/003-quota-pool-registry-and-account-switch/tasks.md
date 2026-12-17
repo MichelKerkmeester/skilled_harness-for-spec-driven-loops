@@ -33,8 +33,8 @@ Commands run from `.skilled/skills/system-deep-loop/runtime`. `R` is `scripts/li
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Record the operator's answer on how OpenCode Go accounts switch (`spec.md`). Verify: `rg -n 'UNKNOWN' spec.md` prints nothing in the open questions section.
-- [ ] T002 Record the router and fan-out suite baseline (`tests/unit/fallback-router.vitest.ts`). Verify: `npx vitest run tests/unit/fallback-router.vitest.ts tests/unit/fanout-run.vitest.ts` exits 0 and its pass count is written in this task line.
+- [x] T001 Record the operator's answer on how OpenCode Go accounts switch (`spec.md`). Verify: `rg -n 'UNKNOWN' spec.md` prints nothing in the open questions section. Evidence: answered 2026-12-17 (manual login swap, wants a faster way); the open questions section now records the answer and the `--standalone` probe, and `rg -n 'UNKNOWN' spec.md` prints nothing.
+- [x] T002 Record the router and fan-out suite baseline (`tests/unit/fallback-router.vitest.ts`). Verify: `npx vitest run tests/unit/fallback-router.vitest.ts tests/unit/fanout-run.vitest.ts` exits 0 and its pass count is written in this task line. Evidence: exit 0, 2 files, 259 passed (2026-12-17).
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -42,11 +42,11 @@ Commands run from `.skilled/skills/system-deep-loop/runtime`. `R` is `scripts/li
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T003 Build the registry from executor config and validate it with `validateFallbackGraph` (`scripts/lib/quota-pool-registry.cjs`). Verify: `node -e` loading a two-pool fixture prints two `quota_pool` values.
-- [ ] T004 Call `resolveFallback` on the `reroute` verdict and narrow `envGrant` to the target pool's key (`scripts/fanout-run.cjs`). Verify: `rg -n 'resolveFallback' scripts/fanout-run.cjs` prints the call.
-- [ ] T005 Write a reroute ledger row naming both pools and the grant id (`scripts/fanout-run.cjs`). Verify: `rg -n 'quota_reroute' scripts/fanout-run.cjs` prints the row builder.
-- [ ] T006 [P] Replace the shipped claim with the runtime caller and its limits (`feature-catalog/executor/fallback-router.md`). Verify: `rg -n 'shipped behavior' feature-catalog/executor/fallback-router.md` prints nothing.
-- [ ] T007 [P] Correct the `fallback-router.ts` row (`lib/deep-loop/README.md`). Verify: `rg -n 'fallback-router.ts' lib/deep-loop/README.md` prints a row naming the quota reroute.
+- [x] T003 Build the registry from executor config and validate it with `validateFallbackGraph` (`scripts/lib/quota-pool-registry.cjs`). Verify: `node -e` loading a two-pool fixture prints two `quota_pool` values. Evidence: prints `go-a go-b`. Pools are read from the fan-out config's `quotaPools` list outside the zod schema, as the stall watchdog and budget guards are, and each pool names one credential source: `credentialEnv` or an OpenCode `dataHome`.
+- [x] T004 Call `resolveFallback` on the `reroute` verdict and narrow `envGrant` to the target pool's key (`scripts/fanout-run.cjs`). Verify: `rg -n 'resolveFallback' scripts/fanout-run.cjs` prints the call. Evidence: `resolveFallback` is called in `scripts/lib/quota-pool-registry.cjs:231`, reached from the pool's `reroute` hook at `scripts/fanout-run.cjs:5693`; the narrowed grant is applied at `scripts/fanout-run.cjs:5908`.
+- [x] T005 Write a reroute ledger row naming both pools and the grant id (`scripts/fanout-run.cjs`). Verify: `rg -n 'quota_reroute' scripts/fanout-run.cjs` prints the row builder. Evidence: the `quota_reroute` row builder is at `scripts/fanout-run.cjs:5696`.
+- [x] T006 [P] Replace the shipped claim with the runtime caller and its limits (`feature-catalog/executor/fallback-router.md`). Verify: `rg -n 'shipped behavior' feature-catalog/executor/fallback-router.md` prints nothing. Evidence: `rg` exit 1, no output; §2 now names the runner as the one caller and its limits.
+- [x] T007 [P] Correct the `fallback-router.ts` row (`lib/deep-loop/README.md`). Verify: `rg -n 'fallback-router.ts' lib/deep-loop/README.md` prints a row naming the quota reroute. Evidence: `lib/deep-loop/README.md:43` names the fan-out quota reroute.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -54,9 +54,9 @@ Commands run from `.skilled/skills/system-deep-loop/runtime`. `R` is `scripts/li
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T008 Write registry, reroute and grant tests with fixture credential keys (`tests/unit/quota-pool-registry.vitest.ts`). Verify: `npx vitest run tests/unit/quota-pool-registry.vitest.ts` exits 0 and a case asserts pool A's key is absent after reroute.
-- [ ] T009 Rerun the T002 suites (`tests/unit/fanout-run.vitest.ts`). Verify: the T002 command exits 0 with the T002 pass count or higher.
-- [ ] T010 Rerun the measured search (`spec.md`). Verify: `rg -l 'resolveFallback|createFallbackRouter' .skilled .opencode` lists a file under `runtime/scripts/`.
+- [x] T008 Write registry, reroute and grant tests with fixture credential keys (`tests/unit/quota-pool-registry.vitest.ts`). Verify: `npx vitest run tests/unit/quota-pool-registry.vitest.ts` exits 0 and a case asserts pool A's key is absent after reroute. Evidence: exit 0, 12 passed in `quota-pool-registry.vitest.ts`; the absent-key case is the runner case at `tests/unit/fanout-run.vitest.ts:6227` (`SEES_OPENCODE_API_KEY=no` on the rerouted attempt), 3 passed.
+- [x] T009 Rerun the T002 suites (`tests/unit/fanout-run.vitest.ts`). Verify: the T002 command exits 0 with the T002 pass count or higher. Evidence: exit 0, 2 files, 262 passed (baseline 259).
+- [x] T010 Rerun the measured search (`spec.md`). Verify: `rg -l 'resolveFallback|createFallbackRouter' .skilled .opencode` lists a file under `runtime/scripts/`. Evidence: the search lists `.skilled/skills/system-deep-loop/runtime/scripts/lib/quota-pool-registry.cjs`.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -64,9 +64,9 @@ Commands run from `.skilled/skills/system-deep-loop/runtime`. `R` is `scripts/li
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Every row in `acceptance-criteria.md` is `Met`
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] Every row in `acceptance-criteria.md` is `Met`
 <!-- /ANCHOR:completion -->
 
 ---
@@ -98,9 +98,9 @@ Commands run from `.skilled/skills/system-deep-loop/runtime`. `R` is `scripts/li
 <!-- ANCHOR:pre-impl -->
 ## Pre-Implementation
 
-- [ ] CHK-001 [P0] Requirements documented in spec.md
-- [ ] CHK-002 [P0] The operator answered the account-switch question
-- [ ] CHK-003 [P1] The operator approved the build
+- [x] CHK-001 [P0] Requirements documented in spec.md Evidence: `spec.md` §4 REQ-001 to REQ-005.
+- [x] CHK-002 [P0] The operator answered the account-switch question Evidence: `spec.md` §10, answered 2026-12-17.
+- [x] CHK-003 [P1] The operator approved the build Evidence: the operator chose "Build all four" on 2026-12-17 (`../004-stall-watchdog-evidence-check/decision-record.md`).
 <!-- /ANCHOR:pre-impl -->
 
 ---
@@ -108,8 +108,8 @@ Commands run from `.skilled/skills/system-deep-loop/runtime`. `R` is `scripts/li
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-010 [P0] `node --check` exits 0 on every changed `.cjs` file
-- [ ] CHK-011 [P0] No comment in the change names a spec path or task id
+- [x] CHK-010 [P0] `node --check` exits 0 on every changed `.cjs` file Evidence: `node --check` exit 0 on `quota-pool-registry.cjs`, `quota-recovery.cjs`, `fanout-pool.cjs` and `fanout-run.cjs`.
+- [x] CHK-011 [P0] No comment in the change names a spec path or task id Evidence: an `rg` for spec paths and task ids over the added script and test lines finds only two `--spec-folder` fixture arguments, no comment.
 <!-- /ANCHOR:code-quality -->
 
 ---
@@ -117,8 +117,8 @@ Commands run from `.skilled/skills/system-deep-loop/runtime`. `R` is `scripts/li
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] All acceptance criteria met
-- [ ] CHK-021 [P1] The both-pools-exhausted case ends after one hop
+- [x] CHK-020 [P0] All acceptance criteria met Evidence: `acceptance-criteria.md` rows AC-001 to AC-005 are `Met`.
+- [x] CHK-021 [P1] The both-pools-exhausted case ends after one hop Evidence: `tests/unit/quota-pool-registry.vitest.ts:74` (a second reroute is refused naming `go-a` and `go-b`); a cycle or a two-hop chain is refused at build time by `validateFallbackGraph`.
 <!-- /ANCHOR:testing -->
 
 ---
@@ -126,8 +126,8 @@ Commands run from `.skilled/skills/system-deep-loop/runtime`. `R` is `scripts/li
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-030 [P0] Each pool's grant names exactly one credential key
-- [ ] CHK-031 [P0] No credential value appears in a ledger row or test snapshot
+- [x] CHK-030 [P0] Each pool's grant names exactly one credential key Evidence: `normalizePool` refuses an entry naming both or neither of `credentialEnv` and `dataHome` (`tests/unit/quota-pool-registry.vitest.ts:112`).
+- [x] CHK-031 [P0] No credential value appears in a ledger row or test snapshot Evidence: `tests/unit/fanout-run.vitest.ts:6250` asserts no planted value in the ledger; the registry stores key names and paths only.
 <!-- /ANCHOR:security -->
 
 ---
@@ -135,7 +135,7 @@ Commands run from `.skilled/skills/system-deep-loop/runtime`. `R` is `scripts/li
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] Catalog §2 and the README row match the runtime caller
+- [x] CHK-040 [P1] Catalog §2 and the README row match the runtime caller Evidence: catalog §2 and `lib/deep-loop/README.md:43` name the runner and the registry.
 <!-- /ANCHOR:docs -->
 
 ---
@@ -143,7 +143,7 @@ Commands run from `.skilled/skills/system-deep-loop/runtime`. `R` is `scripts/li
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Fixture configs live in the test file or `scratch/` only
+- [x] CHK-050 [P1] Fixture configs live in the test file or `scratch/` only Evidence: fixtures are temp dirs created inside the two test files.
 <!-- /ANCHOR:file-org -->
 
 ---
@@ -153,11 +153,11 @@ Commands run from `.skilled/skills/system-deep-loop/runtime`. `R` is `scripts/li
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 7 | 0/7 |
-| P1 Items | 4 | 0/4 |
+| P0 Items | 7 | 7/7 |
+| P1 Items | 4 | 4/4 |
 | P2 Items | 0 | 0/0 |
 
-**Verification Date**: Not yet verified (planning only)
+**Verification Date**: 2026-12-17
 <!-- /ANCHOR:summary -->
 
 ---

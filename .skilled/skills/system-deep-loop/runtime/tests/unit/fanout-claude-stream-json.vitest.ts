@@ -156,6 +156,6 @@ describe('claude stream-json quota detection', () => {
 
   it('detects a quota refusal the result event reports', () => {
     const log = streamLog([resultEvent('Claude AI usage limit reached, resets at 5pm', true)]);
-    expect(detectQuotaExhaustion('', log)).toEqual({ cause: 'Claude AI usage limit reached, resets at 5pm' });
+    expect(detectQuotaExhaustion('', log)).toEqual({ cause: 'Claude AI usage limit reached, resets at 5pm', kind: 'quota' });
   });
 });

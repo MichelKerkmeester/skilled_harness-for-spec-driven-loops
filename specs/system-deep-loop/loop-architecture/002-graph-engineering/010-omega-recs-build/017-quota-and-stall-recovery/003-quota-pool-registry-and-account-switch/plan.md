@@ -35,14 +35,14 @@ A new `quota-pool-registry.cjs` builds the router's `ModelRegistry` from executo
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] Problem statement clear and scope documented
-- [ ] Phase 002's `reroute` verdict exists
-- [ ] The operator answered how OpenCode Go accounts switch
+- [x] Problem statement clear and scope documented
+- [x] Phase 002's `reroute` verdict exists
+- [x] The operator answered how OpenCode Go accounts switch
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] `npx vitest run tests/unit/quota-pool-registry.vitest.ts tests/unit/fallback-router.vitest.ts tests/unit/fanout-run.vitest.ts` exits 0
-- [ ] Docs updated (spec/plan/tasks, catalog, README)
+- [x] All acceptance criteria met
+- [x] `npx vitest run tests/unit/quota-pool-registry.vitest.ts tests/unit/fallback-router.vitest.ts tests/unit/fanout-run.vitest.ts` exits 0
+- [x] Docs updated (spec/plan/tasks, catalog, README)
 <!-- /ANCHOR:quality-gates -->
 
 ---

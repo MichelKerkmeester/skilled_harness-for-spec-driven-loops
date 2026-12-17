@@ -24,10 +24,12 @@ const {
   classifyExitCode,
   detectPendingQuestion,
   detectQuotaExhaustion,
+  parseQuotaResetAt,
   assertKnownFlags,
   maybeThrowTestFault,
   validateNamespaceValue,
 } = require('./lib/cli-guards.cjs');
+const { buildQuotaPoolRegistry } = require('./lib/quota-pool-registry.cjs');
 
 const FANOUT_FLAGS = [
   'specFolder', 'loopType', 'researchTopic', 'reviewFocus', 'reviewTarget', 'reviewTargetType', 'fanoutConfigJson', 'baseArtifactDir',
@@ -1058,6 +1060,9 @@ const SPECKIT_STATE_ENV_BY_KIND = {
 
 const activeLineageProcesses = new Set();
 const WAIT_CHECKPOINT_FILENAME = 'orchestration-wait-checkpoint.json';
+// A lineage waiting out a provider reset keeps its own checkpoint, so an operator
+// reading the lineage folder sees when it will run again.
+const QUOTA_WAIT_CHECKPOINT_FILENAME = 'quota-wait-checkpoint.json';
 const WAIT_CHECKPOINT_SCHEMA_VERSION = 1;
 const WAIT_SLEEP_CHUNK_MS = 200;
 const OBSERVABILITY_EVENTS_FILENAME = 'observability-events.jsonl';
@@ -2204,6 +2209,12 @@ function readGatewayProjectionRefusal(lineageDir, attemptStartedAtIso) {
   return null;
 }
 
+// A throttled request rate and a spent allowance need different operator
+// action, so the failure message names which one the provider reported.
+function quotaRefusalLabel(quotaExhaustion) {
+  return quotaExhaustion.kind === 'rate_limit' ? 'provider rate limited' : 'provider quota exhausted';
+}
+
 function attachGatewayProjectionRefusal(failure, record) {
   if (!record) return;
   failure.projectionRefused = true;
@@ -3150,6 +3161,32 @@ async function waitUntilCheckpointExpires({ checkpointPath, checkpoint, context,
   }
 
   atomicWriteJson(checkpointPath, buildWaitCheckpoint({ waitMs: 0, ...context }));
+}
+
+/**
+ * Hold a lineage until its provider's limit resets, through the same wait
+ * checkpoint a run-level wait writes, kept in the lineage's own folder.
+ *
+ * @param {Object} input - `{ lineageDir, label, delayMs, runId, loopType, specFolder, ledgerPath }`.
+ * @returns {Promise<void>} Resolves once the reset time has passed.
+ */
+async function waitForQuotaReset({ lineageDir, label, delayMs, runId, loopType, specFolder, ledgerPath }) {
+  const context = { runId, loopType, specFolder };
+  const checkpoint = buildWaitCheckpoint({ waitMs: delayMs, ...context });
+  if (checkpoint.status !== 'waiting') return;
+  fs.mkdirSync(lineageDir, { recursive: true });
+  const checkpointPath = path.join(lineageDir, QUOTA_WAIT_CHECKPOINT_FILENAME);
+  atomicWriteJson(checkpointPath, checkpoint);
+  // The quota action word, so a ledger reader can match this row to its retry row.
+  appendFanoutStatusLedger(ledgerPath, {
+    event: 'wait_until_reset',
+    at: new Date().toISOString(),
+    run_id: runId,
+    label,
+    next_run_at: checkpoint.nextRunAt,
+    remaining_delay_ms: checkpoint.remainingDelayMs,
+  });
+  await waitUntilCheckpointExpires({ checkpointPath, checkpoint, context });
 }
 
 async function resumeWaitingCheckpoint({ checkpointPath, ledgerPath, runId, loopType, specFolder }) {
@@ -5110,6 +5147,14 @@ async function main() {
   const rawGuardConfig = rawConfigWithCliBudgetOverrides(rawConfig, args);
   const stallWatchdogMs = normalizeStallWatchdogMs(rawGuardConfig);
   const lineageBudgetGuards = normalizeLineageBudgetGuards(rawGuardConfig);
+  // Built once for the run and checked here, so a broken pool entry stops the run before
+  // any lineage starts instead of surfacing on the first quota failure hours in.
+  let quotaPools;
+  try {
+    quotaPools = buildQuotaPoolRegistry(rawConfig && rawConfig.quotaPools);
+  } catch (error) {
+    throw inputError(`fan-out refused: ${error.message}`);
+  }
   const guardedAssignment = applyFlatPoolAssignmentGuard(parsedFanoutConfig);
   const fanoutConfig = guardedAssignment.config;
   const matrixExpandedLineages = expandLineages(fanoutConfig);
@@ -5253,7 +5298,9 @@ async function main() {
   for (const lineage of allLineages) {
     // A listed key the kind filter could never hand the child makes the grant a narrower promise
     // than the caller asked for, so it is refused under either widening policy.
-    for (const key of lineage.envGrant ?? []) {
+    // A quota pool's credential key is a grant the runner may apply on a reroute, so it
+    // passes the same filter check before the first dispatch.
+    for (const key of [...(lineage.envGrant ?? []), ...quotaPools.grantKeysFor(lineage)]) {
       // The per-kind filter is the one answer to what a child can receive, so the key is read
       // through it. The probe value is empty and never read: the filter keeps a key by its name.
       const carried = Object.prototype.hasOwnProperty.call(
@@ -5638,6 +5685,36 @@ async function main() {
     lagCeilingMs: fanoutConfig.lagCeilingMs,
     postExitGraceMs,
     initialRetryCounts,
+    quotaRecovery: {
+      registry: quotaPools.registry,
+      modelIdOf: (lineage) => quotaPools.profileIdOf(lineage),
+      // The row names both pools and the grant by its id, never a credential value.
+      reroute: ({ item, label }) => {
+        const outcome = quotaPools.rerouteLineage(item);
+        if (!outcome.applied) return outcome.reason;
+        appendFanoutStatusLedger(ledgerPath, {
+          event: 'quota_reroute',
+          at: new Date().toISOString(),
+          run_id: runId,
+          label,
+          from_pool: outcome.fromPool,
+          to_pool: outcome.toPool,
+          model: outcome.model,
+          grant_id: outcome.grantId,
+          reason: outcome.reason,
+        });
+        return true;
+      },
+      waitUntilReset: ({ label, delayMs }) => waitForQuotaReset({
+        lineageDir: path.join(lineagesDir, label),
+        label,
+        delayMs,
+        runId,
+        loopType,
+        specFolder,
+        ledgerPath,
+      }),
+    },
     getAttemptLiveness: (attempt) => lineageProcessLiveness.get(`${attempt.label}:${attempt.attempt}`) ?? { alive: true },
     onEvent: (event) => {
       const enrichedEvent = decorateSlotAccountingEvent(event, lineageSlotAccounting);
@@ -5826,11 +5903,15 @@ async function main() {
       const admittedCredentials = new Set(
         describeDispatchEnvGrant(lineage.kind, kindFilteredEnv, envGrantKey).keys,
       );
-      const grantedEnv = lineage.envGrant === null
+      // A lineage in a quota pool holds that pool's credential and nothing else, so a lineage
+      // moved to a second account can never carry the first account's key along.
+      const poolGrant = quotaPools.grantFor(lineage);
+      const effectiveGrant = poolGrant ? poolGrant.envGrant : lineage.envGrant;
+      const grantedEnv = effectiveGrant === null
         ? kindFilteredEnv
         : Object.fromEntries(Object.entries(kindFilteredEnv)
-          .filter(([key]) => !admittedCredentials.has(key) || lineage.envGrant.includes(key)));
-      const dispatchEnv = { ...grantedEnv, ...extraEnv };
+          .filter(([key]) => !admittedCredentials.has(key) || effectiveGrant.includes(key)));
+      const dispatchEnv = { ...grantedEnv, ...(poolGrant ? poolGrant.extraEnv : {}), ...extraEnv };
       // The row names what the child was handed, read from the env the spawn uses. A fan-out
       // lineage keeps no executor-audit receipt, so the grant id is never written.
       const envGrantKeys = describeDispatchEnvGrant(lineage.kind, dispatchEnv, envGrantKey).keys;
@@ -6259,7 +6340,7 @@ async function main() {
           : null;
         const failure = new Error(
           quotaExhaustion
-            ? `lineage ${lineage.label} ${reason}: provider quota exhausted (${redactProviderText(quotaExhaustion.cause)})`
+            ? `lineage ${lineage.label} ${reason}: ${quotaRefusalLabel(quotaExhaustion)} (${redactProviderText(quotaExhaustion.cause)})`
             : `lineage ${lineage.label} ${reason}`,
         );
         failure.label = lineage.label;
@@ -6268,7 +6349,9 @@ async function main() {
         failure.killedBySignal = killedBySignal;
         if (quotaExhaustion) {
           failure.quotaExhausted = true;
-          failure.reason = 'quota';
+          failure.quotaKind = quotaExhaustion.kind;
+          failure.quotaResetAt = parseQuotaResetAt(savedStderr, savedStdout);
+          failure.reason = quotaExhaustion.kind;
         }
         if (
           lineage.kind === 'cli-mistral-vibe'
@@ -6296,7 +6379,7 @@ async function main() {
         const failure = new Error(
           quotaExhaustion
             ? `lineage ${lineage.label} exited ${exitCode} without its expected artifact (${missingArtifacts.join(', ')}): `
-              + `provider quota exhausted (${redactProviderText(quotaExhaustion.cause)})`
+              + `${quotaRefusalLabel(quotaExhaustion)} (${redactProviderText(quotaExhaustion.cause)})`
             : `lineage ${lineage.label} exited ${exitCode} but did not produce expected artifact: ${missingArtifacts.join(', ')}`
               + (hint ? `; ${hint}` : ''),
         );
@@ -6307,7 +6390,9 @@ async function main() {
         failure.missingArtifacts = missingArtifacts;
         if (quotaExhaustion) {
           failure.quotaExhausted = true;
-          failure.reason = 'quota';
+          failure.quotaKind = quotaExhaustion.kind;
+          failure.quotaResetAt = parseQuotaResetAt(savedStderr);
+          failure.reason = quotaExhaustion.kind;
         } else if (pendingQuestion) {
           failure.needsInput = true;
           failure.reason = 'needs_input';

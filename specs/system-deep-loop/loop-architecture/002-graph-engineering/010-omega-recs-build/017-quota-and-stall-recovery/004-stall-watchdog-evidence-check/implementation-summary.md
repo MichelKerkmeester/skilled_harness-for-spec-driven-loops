@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Open with a hook: what changed and why it matters. One paragraph, impact first."
+description: "Every recorded stall_detected warning was joined to its lineage outcome: 160 of 264 later completed, so a kill-and-requeue follow-up is a no-go."
 trigger_phrases:
   - "stall watchdog evidence check implementation summary"
 importance_tier: "normal"
@@ -8,17 +8,28 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/004-stall-watchdog-evidence-check"
-    last_updated_at: "2026-12-17T06:16:53Z"
-    last_updated_by: "template-author"
-    recent_action: "Initialized Level 2 template"
-    next_safe_action: "Replace continuity placeholders"
+    last_updated_at: "2026-12-17T06:36:51Z"
+    last_updated_by: "generate-context"
+    recent_action: "Built phase 004: stall warnings joined to outcomes, No-go report written"
+    next_safe_action: "Fix 004 strict validation, then build 001"
+    packet_purpose: "Purpose: Decide from recorded evidence whether a stall warning predicts a hung lineage well enough to act on."
     blockers: []
-    key_files: []
+    key_files:
+      - "evidence/stall-report.md"
+      - "tasks.md"
+      - "acceptance-criteria.md"
     session_dedup:
-      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      fingerprint: "sha256:6364dfa1c91bed254897c438712578662f4472755b6fd13e7575d66bfe2c5512"
       session_id: "scaffold-004-stall-watchdog-evidence-check"
       parent_session_id: null
-    completion_pct: 0
+    session_ref:
+      runtime: "claude"
+      sessionId: "bea9f87c-16e4-46b2-bc4e-f1f0b0f3bd4f"
+      workspace: "/Users/michelkerkmeester/worktrees/public/726-omega-recs-build"
+      savedAt: "2026-12-17T06:36:51Z"
+      locatorKind: "transcript_path"
+      version: 1
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -37,6 +48,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 004-stall-watchdog-evidence-check |
+| **Status** | Complete |
 | **Completed** | 2026-12-17 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
@@ -45,62 +57,62 @@ _memory:
 
 <!-- ANCHOR:what-built -->
 ## What Was Built
-<!-- FILL: Open with the user-visible change in two sentences, then list each changed file. GOOD: `--keep 3` leaves three archives in `logs/archive`. A plain run leaves all ten. WEAK: Implemented the feature. -->
 
-[YOUR_VALUE_HERE: Opening hook: 2-3 sentences on what changed and why it matters. Lead with impact.]
+You now have an answer to whether the stall watchdog's warnings mark hung workers: they mostly do not. Of 264 recorded warnings, 160 lineages went on to complete, a median of 24.5 minutes later, so the warning stays a warning and no kill-and-requeue packet is opened.
 
 ### Phase 4: stall-watchdog-evidence-check
 
-[What this feature does and why it exists. 1-2 paragraphs. Use direct address.
-Explain what the user gains, not what files you touched.]
+A read-only join walked all 420 fan-out ledgers under `specs/` and closed each `stall_detected` warning on the same lineage's next terminal row. The full counts, timing and decision live in `evidence/stall-report.md`. No runtime file changed.
 
 ### Files Changed
 
 | File | Action | Purpose |
 |------|--------|---------|
-| [YOUR_VALUE_HERE: path] | [YOUR_VALUE_HERE: Created/Modified/Deleted] | [YOUR_VALUE_HERE: What this change accomplishes] |
+| `evidence/stall-report.md` | Created | Method, buckets, timing and the No-go decision |
+| `scratch/events.txt` | Created | Terminal event counts the join closes on |
+| `scratch/stall-join.py` | Created, then deleted | Throwaway read-only join |
 <!-- /ANCHOR:what-built -->
 
 ---
 
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
-<!-- FILL: Name the commands that proved it and the order they ran. GOOD: Ran `--keep 3` and a plain run, then the suite. All three passed. WEAK: Tested and shipped. -->
 
-[YOUR_VALUE_HERE: How was this tested, verified and shipped? What was the rollout approach?]
+The measured `rg` counts were rerun first (264 warnings in 175 ledgers). The join ran with `python3 -I` and printed buckets completed 160, failed 86, stopped 2 and no terminal row 16. A second run printed identical output, three warnings were traced by hand, and the script was deleted.
 <!-- /ANCHOR:how-delivered -->
 
 ---
 
 <!-- ANCHOR:decisions -->
 ## Key Decisions
-<!-- FILL: Write one decision per row. Give the reason, not the label. GOOD: Option over environment variable: one run can pick a different count without editing config. WEAK: Used the best approach. -->
 
 | Decision | Why |
 |----------|-----|
-| [YOUR_VALUE_HERE: What was decided] | [YOUR_VALUE_HERE: Active-voice rationale with specific reasoning] |
+| No-go on kill-and-requeue | 160 warned lineages completed against 16 that never reached a terminal row, so a kill at the warning would have ended ten finishing lineages for each stuck one |
+| Label stands in for executor kind | `started` rows name no kind, and the label is the closest field the ledgers carry |
 <!-- /ANCHOR:decisions -->
 
 ---
 
 <!-- ANCHOR:verification -->
 ## Verification
-<!-- FILL: Write one check per row with the exact output. GOOD: `ls logs/archive | wc -l` after `--keep 3`: 3. After a plain run: 10. Suite: PASSED. WEAK: All tests pass. -->
 
 | Check | Result |
 |-------|--------|
-| [YOUR_VALUE_HERE: Validation, lint, tests, manual check] | [YOUR_VALUE_HERE: PASS/FAIL with specifics] |
+| Warning total against measured `rg` total | PASS, 264 and 264 |
+| Bucket sum | PASS, 160 + 86 + 2 + 16 = 264 |
+| Rerun determinism | PASS, `diff` of two runs printed nothing |
+| Hand spot-check of three warnings | PASS, each landed in the bucket the rule gives |
+| Changes confined to this packet | PASS, `git status --short` listed only this packet besides `.cursor/` and `.dsh/` |
 <!-- /ANCHOR:verification -->
 
 ---
 
 <!-- ANCHOR:limitations -->
 ## Known Limitations
-<!-- FILL: Name one real limit and the workaround. GOOD: `--keep` deletes the older archives for good. Copy `logs/archive/` aside first when a run may cut too deep. WEAK: No limitations. -->
 
-1. **[YOUR_VALUE_HERE: Limitation]** [YOUR_VALUE_HERE: Specific detail with workaround if one exists.]
+1. **Failed rows carry no failure class.** The report cannot tell a timeout from another failure after a warning. Across all ledgers only 2 `timeout` classes appear, so the gap is small.
+2. **The script was deleted.** Its join rule is written out in the report's Method section, so a rerun can rebuild it in a few lines.
 <!-- /ANCHOR:limitations -->
 
 ---
-
-

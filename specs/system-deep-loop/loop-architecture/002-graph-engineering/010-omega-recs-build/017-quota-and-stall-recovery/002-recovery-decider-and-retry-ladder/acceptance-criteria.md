@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/002-recovery-decider-and-retry-ladder
 **Level:** 2
-**Status:** Draft
+**Status:** Complete
 **Date:** 2026-12-17
 <!-- /ANCHOR:metadata -->
 
@@ -51,12 +51,12 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver |
 |-------|-----|---------------------|--------------|--------|--------|
-| AC-001 | REQ-001 | Given a `rate_limit` failure with no reset and an empty registry, When `decideQuotaAction` runs for attempts one to four in one hour, Then it returns 60000, 300000 and 900000 ms delays and then `fail` | Ladder rows in `tests/unit/quota-recovery.vitest.ts` | Unmet | - |
-| AC-002 | REQ-002 | Given `reset_at` 2 hours out and 7 hours out, When it runs, Then it returns `wait_until_reset` and `fail` naming the reset time | Reset rows in the same file | Unmet | - |
-| AC-003 | REQ-003 | Given `exit`, `needs_input`, an unknown class, and `quota` with an empty registry, When it runs, Then each returns `fail` with no retry and the last names `no separate pool` | Final-class rows in the same file | Unmet | - |
-| AC-004 | REQ-004 | Given a delayed lineage and a fake clock, When the pool dequeues before the delay ends, Then the lineage is not started | New case in `tests/unit/fanout-pool.vitest.ts` | Unmet | - |
-| AC-005 | REQ-005 | Given a registry with a separate-pool target, When a `quota` failure is decided, Then it returns `reroute` naming that target | Reroute row in `tests/unit/quota-recovery.vitest.ts` | Unmet | - |
-| AC-006 | REQ-006 | Given a delayed retry, When the pool emits `retry_scheduled`, Then the event carries `quota_action` and `delay_ms` | Event shape case in `tests/unit/fanout-pool.vitest.ts` | Unmet | - |
+| AC-001 | REQ-001 | Given a `rate_limit` failure with no reset and an empty registry, When `decideQuotaAction` runs for attempts one to four in one hour, Then it returns 60000, 300000 and 900000 ms delays and then `fail` | `.skilled/skills/system-deep-loop/runtime/tests/unit/quota-recovery.vitest.ts:19` ladder rows and `.skilled/skills/system-deep-loop/runtime/tests/unit/quota-recovery.vitest.ts:30` cap row | Met | - |
+| AC-002 | REQ-002 | Given `reset_at` 2 hours out and 7 hours out, When it runs, Then it returns `wait_until_reset` and `fail` naming the reset time | `.skilled/skills/system-deep-loop/runtime/tests/unit/quota-recovery.vitest.ts:46` and `.skilled/skills/system-deep-loop/runtime/tests/unit/quota-recovery.vitest.ts:53` reset rows | Met | - |
+| AC-003 | REQ-003 | Given `exit`, `needs_input`, an unknown class, and `quota` with an empty registry, When it runs, Then each returns `fail` with no retry and the last names `no separate pool` | `.skilled/skills/system-deep-loop/runtime/tests/unit/quota-recovery.vitest.ts:69` and `.skilled/skills/system-deep-loop/runtime/tests/unit/quota-recovery.vitest.ts:77` final-class rows | Met | - |
+| AC-004 | REQ-004 | Given a delayed lineage and a fake clock, When the pool dequeues before the delay ends, Then the lineage is not started | `.skilled/skills/system-deep-loop/runtime/tests/unit/fanout-pool.vitest.ts:1615` fake-clock case | Met | - |
+| AC-005 | REQ-005 | Given a registry with a separate-pool target, When a `quota` failure is decided, Then it returns `reroute` naming that target | `.skilled/skills/system-deep-loop/runtime/tests/unit/quota-recovery.vitest.ts:90` reroute row | Met | - |
+| AC-006 | REQ-006 | Given a delayed retry, When the pool emits `retry_scheduled`, Then the event carries `quota_action` and `delay_ms` | `.skilled/skills/system-deep-loop/runtime/tests/unit/fanout-pool.vitest.ts:1638` asserts `quota_action` and `delay_ms` on `retry_scheduled` | Met | - |
 
 ### Status values
 
@@ -81,7 +81,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-This is a plan only; no criterion can be met until the operator approves the build.
+Every criterion is met by the cited tests and command output.
 <!-- /ANCHOR:closure -->

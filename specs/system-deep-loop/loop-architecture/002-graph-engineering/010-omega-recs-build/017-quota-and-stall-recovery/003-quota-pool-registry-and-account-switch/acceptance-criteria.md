@@ -39,7 +39,7 @@ _memory:
 
 **Packet:** system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/003-quota-pool-registry-and-account-switch
 **Level:** 2
-**Status:** Draft
+**Status:** Complete
 **Date:** 2026-12-17
 <!-- /ANCHOR:metadata -->
 
@@ -52,11 +52,11 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver |
 |-------|-----|---------------------|--------------|--------|--------|
-| AC-001 | REQ-001 | Given the change, When `rg -l 'resolveFallback\|createFallbackRouter' .skilled .opencode` runs, Then it lists a file under `runtime/scripts/` | Pasted output in `implementation-summary.md` | Unmet | - |
-| AC-002 | REQ-002 | Given a `quota` failure on pool A and pool B configured, When the reroute runs, Then the lineage requeues on pool B and its dispatch env holds pool B's key and not pool A's | Grant case in `tests/unit/quota-pool-registry.vitest.ts` | Unmet | - |
-| AC-003 | REQ-003 | Given only pool A configured, When a `quota` failure is decided, Then the lineage fails with a `no separate-pool fallback` reason | Single-pool case in the same file | Unmet | - |
-| AC-004 | REQ-004 | Given the doc corrections, When `rg -n 'shipped behavior' feature-catalog/executor/fallback-router.md` runs, Then it prints nothing, and `README.md` names the runtime caller | Command output in `implementation-summary.md` | Unmet | - |
-| AC-005 | REQ-005 | Given a reroute, When its ledger row is written, Then it names both pools and the grant id and holds no credential value | Ledger case in the test file | Unmet | - |
+| AC-001 | REQ-001 | Given the change, When `rg -l 'resolveFallback\|createFallbackRouter' .skilled .opencode` runs, Then it lists a file under `runtime/scripts/` | Output lists `.skilled/skills/system-deep-loop/runtime/scripts/lib/quota-pool-registry.cjs`, the call at `.skilled/skills/system-deep-loop/runtime/scripts/lib/quota-pool-registry.cjs:231`, pasted in `implementation-summary.md` | Met | - |
+| AC-002 | REQ-002 | Given a `quota` failure on pool A and pool B configured, When the reroute runs, Then the lineage requeues on pool B and its dispatch env holds pool B's key and not pool A's | Runner case at `.skilled/skills/system-deep-loop/runtime/tests/unit/fanout-run.vitest.ts:6227` (second attempt sees `DATA_HOME=<pool B>` and `SEES_OPENCODE_API_KEY=no`) and registry case at `.skilled/skills/system-deep-loop/runtime/tests/unit/quota-pool-registry.vitest.ts:56` | Met | - |
+| AC-003 | REQ-003 | Given only pool A configured, When a `quota` failure is decided, Then the lineage fails with a `no separate-pool fallback` reason | Runner case at `.skilled/skills/system-deep-loop/runtime/tests/unit/fanout-run.vitest.ts:6253` (terminal row `quota_reason` is `go-a pool exhausted, no separate-pool fallback configured for ...@go-a`) and registry case at `.skilled/skills/system-deep-loop/runtime/tests/unit/quota-pool-registry.vitest.ts:85` | Met | - |
+| AC-004 | REQ-004 | Given the doc corrections, When `rg -n 'shipped behavior' feature-catalog/executor/fallback-router.md` runs, Then it prints nothing, and `README.md` names the runtime caller | `rg` exit 1 with no output; `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/README.md:43` names `scripts/fanout-run.cjs` and `scripts/lib/quota-pool-registry.cjs` | Met | - |
+| AC-005 | REQ-005 | Given a reroute, When its ledger row is written, Then it names both pools and the grant id and holds no credential value | Row builder at `.skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:5696`; asserted at `.skilled/skills/system-deep-loop/runtime/tests/unit/fanout-run.vitest.ts:6243` (`from_pool`, `to_pool`, `grant_id: 'data-home:go-b'`) and `.skilled/skills/system-deep-loop/runtime/tests/unit/fanout-run.vitest.ts:6250` (no planted value in the ledger) | Met | - |
 
 ### Status values
 
@@ -81,7 +81,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-This is a plan only, and the account-switch question blocks the real grant names.
+Every criterion is met by the cited tests and command output. The account-switch question is answered and recorded in `spec.md` §10.
 <!-- /ANCHOR:closure -->

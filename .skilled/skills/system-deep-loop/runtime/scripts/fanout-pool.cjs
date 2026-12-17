@@ -11,6 +11,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { classifyLineageFailure } = require('./lib/cli-guards.cjs');
+const { QUOTA_ACTIONS, decideQuotaAction, isQuotaFamilyClass } = require('./lib/quota-recovery.cjs');
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 2. CONSTANTS
@@ -158,6 +159,7 @@ function buildFailureClassRollup(results) {
     unattributed_state_log: 0,
     needs_input: 0,
     quota: 0,
+    rate_limit: 0,
   };
   for (const result of results) {
     if (!result || result.status !== 'rejected') {
@@ -614,6 +616,12 @@ async function settleItem({
  *   defaults to 600000.
  * @param {Function} [options.nowMs] - Numeric clock priority aging reads; defaults to Date.now.
  * @param {string} [options.lagCeilingAction] - Optional `abort-requeue` action.
+ * @param {Object} [options.quotaRecovery] - How `rate_limit` and `quota` failures recover:
+ *   `registry` (quota pools, empty by default), `modelIdOf(item)`, `reroute({ item, index,
+ *   label, target })` returning true once the item points at the target or a string naming
+ *   why it refused, and
+ *   `waitUntilReset({ item, index, label, resetAtMs, delayMs })` awaited before a requeue.
+ *   These failures follow the recovery decision, not `maxRetries`.
  * @returns {Promise<Object>} { results: [...ordered], summary: { total,
  *   succeeded, failed, all_failed, concurrency, preempted } }.
  * @throws {TypeError} If items is not an array, worker is not a function, or a set
@@ -678,6 +686,13 @@ function runCappedPool(options) {
   // Requeues each label has already spent on a preempt, so a worker stuck on that answer
   // cannot requeue itself forever.
   const preemptRequeues = new Map();
+  const quotaRecovery = isRecord(options.quotaRecovery) ? options.quotaRecovery : {};
+  const quotaRegistry = isRecord(quotaRecovery.registry) ? quotaRecovery.registry : { models: [] };
+  // When each label last took a quota recovery, so the decider can cap them per hour.
+  const quotaRecoveryHistory = new Map();
+  // Items waiting out a provider limit sit here, off the queue, so they hold no slot and
+  // the pool stays open until each one is requeued.
+  const delayedItems = new Map();
 
   // STALL DETECTOR (not queue backpressure). The lag metric is the time since the pool
   // last made progress — i.e. since the last item settled (or pool start if nothing has
@@ -927,6 +942,11 @@ function runCappedPool(options) {
         return;
       }
 
+      if (isQuotaFamilyClass(result.error.failure_class)) {
+        handleQuotaFailure(activeAttempt, result);
+        return;
+      }
+
       const canRetry = result.error.retryable === true && retryCount < maxRetries;
       if (canRetry) {
         const nextRetryCount = retryCount + 1;
@@ -953,6 +973,105 @@ function runCappedPool(options) {
       result.retry_exhausted = result.error.retryable === true && retryCount >= maxRetries;
       results[index] = result;
       emitSettledResult(result, true);
+    };
+
+    const requeueDelayedItem = (index) => {
+      if (!delayedItems.has(index)) return;
+      const entry = delayedItems.get(index);
+      // A timer can fire a little early; the item still waits out its full delay.
+      const remainingMs = entry.notBeforeMs - Date.now();
+      if (remainingMs > 0 && entry.timer) {
+        entry.timer = setTimeout(() => requeueDelayedItem(index), remainingMs);
+        return;
+      }
+      delayedItems.delete(index);
+      if (resolved) return;
+      queue.push(index);
+      pump();
+    };
+
+    const delayRequeue = (index, label, decision) => {
+      const delayMs = Math.max(0, Math.floor(decision.delay_ms ?? 0));
+      const entry = { notBeforeMs: Date.now() + delayMs, timer: null };
+      delayedItems.set(index, entry);
+      const waitUntilReset = typeof quotaRecovery.waitUntilReset === 'function'
+        ? quotaRecovery.waitUntilReset
+        : null;
+      if (decision.action === QUOTA_ACTIONS.WAIT_UNTIL_RESET && waitUntilReset) {
+        entry.notBeforeMs = 0;
+        Promise.resolve()
+          .then(() => waitUntilReset({ item: items[index], index, label, resetAtMs: decision.reset_at, delayMs }))
+          .catch(() => {})
+          .then(() => requeueDelayedItem(index));
+        return;
+      }
+      // Left referenced on purpose: an unref'd timer would let the process exit while
+      // the pool still owes this item a run.
+      entry.timer = setTimeout(() => requeueDelayedItem(index), delayMs);
+    };
+
+    const handleQuotaFailure = (activeAttempt, result) => {
+      const { index, label, retryCount } = activeAttempt;
+      const nowMs = Date.now();
+      const history = quotaRecoveryHistory.get(label) || [];
+      const modelId = typeof quotaRecovery.modelIdOf === 'function' ? quotaRecovery.modelIdOf(items[index]) : undefined;
+      let decision = decideQuotaAction(result.error.failure_class, result.error.reset_at, quotaRegistry, {
+        nowMs,
+        recentRecoveryAtMs: history,
+        modelId,
+      });
+      if (decision.action === QUOTA_ACTIONS.REROUTE) {
+        const outcome = typeof quotaRecovery.reroute === 'function'
+          ? quotaRecovery.reroute({ item: items[index], index, label, target: decision.target, decision })
+          : false;
+        // A hook that refuses may say why, and that reason is what the terminal row keeps.
+        if (outcome !== true) {
+          const reason = typeof outcome === 'string' && outcome
+            ? outcome
+            : `reroute to ${decision.target} was not applied`;
+          decision = { action: QUOTA_ACTIONS.FAIL, reason };
+        }
+      }
+
+      if (decision.action === QUOTA_ACTIONS.FAIL) {
+        result.retry_attempts = retryCount;
+        result.retry_exhausted = false;
+        result.error.quota_action = decision.action;
+        result.error.quota_reason = decision.reason;
+        results[index] = result;
+        emitSettledResult(result, true);
+        return;
+      }
+
+      history.push(nowMs);
+      quotaRecoveryHistory.set(label, history);
+      const nextRetryCount = retryCount + 1;
+      retryCounts.set(label, nextRetryCount);
+      emitSettledResult(result, false);
+      const delayMs = decision.action === QUOTA_ACTIONS.REROUTE ? 0 : decision.delay_ms;
+      if (delayMs > 0) {
+        delayRequeue(index, label, decision);
+      } else {
+        queue.push(index);
+      }
+      if (emitEvent) {
+        emitEvent({
+          event: 'retry_scheduled',
+          label,
+          index,
+          at: normalizeTimestamp(now()),
+          retry_count: nextRetryCount,
+          next_attempt: nextRetryCount + 1,
+          max_retries: maxRetries,
+          failure_class: result.error.failure_class,
+          retry_verdict: result.error.retry_verdict,
+          quota_action: decision.action,
+          delay_ms: delayMs,
+          quota_reason: decision.reason,
+          ...(decision.target ? { quota_target: decision.target } : {}),
+          ...(Number.isFinite(decision.reset_at) ? { reset_at: new Date(decision.reset_at).toISOString() } : {}),
+        });
+      }
     };
 
     const buildPoolErrorResult = (activeAttempt, error) => ({
@@ -1084,7 +1203,7 @@ function runCappedPool(options) {
       if (resolved) {
         return;
       }
-      if (queue.length === 0 && active === 0) {
+      if (queue.length === 0 && active === 0 && delayedItems.size === 0) {
         resolved = true;
         clearLagCeilingTimer();
         clearPostExitWatchdogTimer();

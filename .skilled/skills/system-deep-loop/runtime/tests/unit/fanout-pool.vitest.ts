@@ -8,7 +8,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 // The pool hands each worker the item it queued, unchanged, so the item shape is part of
 // the worker contract rather than an opaque value the test has to re-narrow.
@@ -48,6 +48,12 @@ const {
     postExitGraceMs?: number;
     postExitPollMs?: number;
     getAttemptLiveness?: (attempt: { label: string; attempt: number }) => { alive: boolean; exitedAtMs?: number; pid?: number };
+    quotaRecovery?: {
+      registry?: { models: Array<{ id: string; quota_pool: string; fallback_target: string | null }> };
+      modelIdOf?: (item: PoolItem) => string;
+      reroute?: (input: { item: PoolItem; index: number; label: string; target: string }) => boolean;
+      waitUntilReset?: (input: { item: PoolItem; index: number; label: string; resetAtMs: number; delayMs: number }) => Promise<void>;
+    };
   }) => Promise<{
     results: Array<{
       label: string;
@@ -56,7 +62,7 @@ const {
       error?: {
         message: string;
         code?: string;
-        failure_class?: 'timeout' | 'exit' | 'salvage_miss' | 'artifact_miss' | 'projection_refusal' | 'unattributed_state_log' | 'needs_input' | 'quota';
+        failure_class?: 'timeout' | 'exit' | 'salvage_miss' | 'artifact_miss' | 'projection_refusal' | 'unattributed_state_log' | 'needs_input' | 'quota' | 'rate_limit';
         retry_verdict?: 'transient' | 'fatal';
         retryable?: boolean;
         aborted?: boolean;
@@ -295,7 +301,7 @@ describe('runCappedPool', () => {
       concurrency: { configured: 2, observed_peak: 0, mean_in_flight: 0 },
       preempted: 0,
       gauges: { lag: 0, pending: 0, failed: 0 },
-      failure_classes: { timeout: 0, exit: 0, salvage_miss: 0, artifact_miss: 0, projection_refusal: 0, unattributed_state_log: 0, needs_input: 0, quota: 0 },
+      failure_classes: { timeout: 0, exit: 0, salvage_miss: 0, artifact_miss: 0, projection_refusal: 0, unattributed_state_log: 0, needs_input: 0, quota: 0, rate_limit: 0 },
     });
   });
 
@@ -1035,6 +1041,7 @@ describe('runCappedPool', () => {
       unattributed_state_log: 0,
       needs_input: 0,
       quota: 0,
+      rate_limit: 0,
     });
   });
 
@@ -1088,6 +1095,7 @@ describe('runCappedPool', () => {
       unattributed_state_log: 0,
       needs_input: 0,
       quota: 0,
+      rate_limit: 0,
     });
   });
 
@@ -1122,6 +1130,7 @@ describe('runCappedPool', () => {
       unattributed_state_log: 0,
       needs_input: 1,
       quota: 0,
+      rate_limit: 0,
     });
     expect(events.filter((event) => event.event === 'retry_scheduled')).toEqual([]);
   });
@@ -1439,6 +1448,7 @@ describe('status ledger helpers', () => {
       unattributed_state_log: 0,
       needs_input: 0,
       quota: 0,
+      rate_limit: 0,
     });
   });
 
@@ -1456,6 +1466,7 @@ describe('status ledger helpers', () => {
       unattributed_state_log: 0,
       needs_input: 0,
       quota: 0,
+      rate_limit: 0,
     });
   });
 
@@ -1580,5 +1591,95 @@ describe('lineage liveness', () => {
     ]);
     const events = readFileSync(ledger, 'utf8').trim().split('\n').map((line) => JSON.parse(line));
     expect(events.filter((event) => event.event === 'orphan_requeued')).toHaveLength(1);
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// A provider limit is waited out off the queue, never retried inside its window.
+// ─────────────────────────────────────────────────────────────────────────────
+
+describe('runCappedPool — quota recovery', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  function rateLimitError(resetAt: number | null = null): Error {
+    return Object.assign(new Error('provider rate limited'), {
+      exitCode: 1,
+      quotaExhausted: true,
+      quotaKind: 'rate_limit',
+      quotaResetAt: resetAt,
+    });
+  }
+
+  it('does not requeue a rate-limited lineage before its 60 s delay ends', async () => {
+    vi.useFakeTimers();
+    const starts: number[] = [];
+    const events: Array<Record<string, unknown>> = [];
+    const pool = runCappedPool({
+      items: [{ label: 'throttled' }],
+      worker: async () => {
+        starts.push(Date.now());
+        if (starts.length === 1) throw rateLimitError();
+        return { ok: true };
+      },
+      onEvent: (event) => events.push(event),
+    });
+
+    await vi.advanceTimersByTimeAsync(59_000);
+    expect(starts).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(1_000);
+    const { results } = await pool;
+
+    expect(starts).toHaveLength(2);
+    expect(starts[1] - starts[0]).toBeGreaterThanOrEqual(60_000);
+    expect(results[0].status).toBe('fulfilled');
+    const retry = events.find((event) => event.event === 'retry_scheduled');
+    expect(retry).toMatchObject({ quota_action: 'retry_after_delay', delay_ms: 60_000, failure_class: 'rate_limit' });
+  });
+
+  it('waits for a known reset through the wait hook and records the action', async () => {
+    vi.useFakeTimers();
+    const resetAt = Date.now() + 2 * 60 * 60 * 1000;
+    const waits: Array<{ label: string; delayMs: number }> = [];
+    const events: Array<Record<string, unknown>> = [];
+    let calls = 0;
+    const { results } = await runCappedPool({
+      items: [{ label: 'reset-known' }],
+      worker: async () => {
+        calls += 1;
+        if (calls === 1) throw rateLimitError(resetAt);
+        return { ok: true };
+      },
+      onEvent: (event) => events.push(event),
+      quotaRecovery: {
+        waitUntilReset: async ({ label, delayMs }) => {
+          waits.push({ label, delayMs });
+        },
+      },
+    });
+
+    expect(results[0].status).toBe('fulfilled');
+    expect(waits).toEqual([{ label: 'reset-known', delayMs: 2 * 60 * 60 * 1000 }]);
+    expect(events.find((event) => event.event === 'retry_scheduled')).toMatchObject({
+      quota_action: 'wait_until_reset',
+      delay_ms: 2 * 60 * 60 * 1000,
+    });
+  });
+
+  it('fails a quota lineage with no separate pool and names why on the terminal row', async () => {
+    const events: Array<Record<string, unknown>> = [];
+    const { results } = await runCappedPool({
+      items: [{ label: 'spent' }],
+      maxRetries: 3,
+      worker: async () => {
+        throw Object.assign(new Error('quota exceeded'), { exitCode: 1, quotaExhausted: true, quotaKind: 'quota' });
+      },
+      onEvent: (event) => events.push(event),
+    });
+
+    expect(results[0].status).toBe('rejected');
+    expect(results[0].error).toMatchObject({ failure_class: 'quota', quota_action: 'fail', quota_reason: 'no separate-pool fallback configured' });
+    expect(events.filter((event) => event.event === 'retry_scheduled')).toHaveLength(0);
   });
 });

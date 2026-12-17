@@ -35,16 +35,22 @@
       "accounts"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "implementation-summary.md",
+      ".skilled/skills/system-deep-loop/runtime/scripts/lib/quota-pool-registry.cjs",
       ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
+      ".skilled/skills/system-deep-loop/runtime/scripts/lib/quota-recovery.cjs",
+      ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs",
       ".skilled/skills/system-deep-loop/runtime/feature-catalog/executor/fallback-router.md",
-      ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/README.md"
+      ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/README.md",
+      ".skilled/skills/system-deep-loop/runtime/tests/unit/quota-pool-registry.vitest.ts",
+      ".skilled/skills/system-deep-loop/runtime/tests/unit/fanout-run.vitest.ts",
+      ".skilled/skills/system-deep-loop/runtime/tests/unit/quota-recovery.vitest.ts"
     ],
     "entities": [
       {
@@ -78,9 +84,27 @@
         "source": "derived"
       },
       {
+        "name": "quota-pool-registry.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/lib/quota-pool-registry.cjs",
+        "source": "derived"
+      },
+      {
         "name": "fanout-run.cjs",
         "kind": "file",
         "path": ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "quota-recovery.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/lib/quota-recovery.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "fanout-pool.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs",
         "source": "derived"
       },
       {
@@ -93,6 +117,24 @@
         "name": "README.md",
         "kind": "doc",
         "path": ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "quota-pool-registry.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/unit/quota-pool-registry.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "fanout-run.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/unit/fanout-run.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "quota-recovery.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/unit/quota-recovery.vitest.ts",
         "source": "derived"
       },
       {
@@ -154,48 +196,12 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Data Flow Phase",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Current Role",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Checklist",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The measured search finds `resolveFallback` and `createFallbackRouter` only in `fallback-router.ts` and two test files, so the router never runs in a real fan-out",
     "created_at": "2026-12-17T06:16:51Z",
-    "last_save_at": "2026-12-17T06:28:36.248Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-17T07:41:10.870Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
@@ -204,13 +210,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:94c01d2e41654212219fd60f503ca5a9e552e6ca5721514a596f538dbc22c8b0",
+    "source_fingerprint": "sha256:cd0f665942891fbd14394fccb56fa4d8e588692e74471b69544d338c24a6b5b7",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "b03d39ebe755655693904de9dbc749c8c4d7d9dc376e709bdbf4706244524df6",
-      "plan.md": "ab93571630fda6468edc607232437a3c58401c971dd95b21191c3ab5ac38983c",
-      "tasks.md": "032c68e3904a149efad657505be7c03c350ab6f6e66f4821a778eae54796d078",
-      "implementation-summary.md": "b776d78791bcd0e36465449f858a10a35ea8757025b5de7292f82343f958a3fa"
+      "spec.md": "2c927579fc0ccbaa3531cae17e246d65dda72a1fa58a3afec378da6524521a44",
+      "plan.md": "11810f5ea19b5495e70c86b97fdce63248b1c0c81799be4ecbfedfb9e87e6db4",
+      "tasks.md": "e0de4c62cda218efed42b8f21381b040907ef82305cb452cfed4ee940d5fe387",
+      "implementation-summary.md": "dd6ed592c29f66e0352e7f9cfc2d25e64d26005db39ffe2ae5ff0a1ec57bef49"
     },
     "last_active_at": null
   }

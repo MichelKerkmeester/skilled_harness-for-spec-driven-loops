@@ -17,6 +17,7 @@
       "stall watchdog evidence check plan",
       "stall watchdog evidence check tasks",
       "stall watchdog evidence check acceptance criteria",
+      "004-stall-watchdog-evidence-check operator decisions",
       "stall watchdog evidence check implementation summary"
     ],
     "key_topics": [
@@ -31,16 +32,20 @@
       "tasks",
       "acceptance",
       "criteria",
-      "implementation"
+      "004-stall-watchdog-evidence-check"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "implementation-summary.md"
+      "decision-record.md",
+      "implementation-summary.md",
+      "evidence/stall-report.md",
+      "scratch/events.txt",
+      "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/004-stall-watchdog-evidence-check/evidence/stall-report.md"
     ],
     "entities": [
       {
@@ -68,9 +73,27 @@
         "source": "derived"
       },
       {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
         "name": "implementation-summary.md",
         "kind": "doc",
         "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "stall-report.md",
+        "kind": "doc",
+        "path": "evidence/stall-report.md",
+        "source": "derived"
+      },
+      {
+        "name": "events.txt",
+        "kind": "file",
+        "path": "scratch/events.txt",
         "source": "derived"
       },
       {
@@ -168,45 +191,29 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Verification Protocol",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Impact",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The measured search finds 264 `stalldetected` warnings in 175 of 419 ledgers, recorded between 2026-07-13 and 2026-12-16",
     "created_at": "2026-12-17T06:16:52Z",
-    "last_save_at": "2026-12-17T06:28:40.689Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-17T06:41:00.966Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:b7037aee1ebf0f08f4e5af846c78fec26b1b7e5ac4ac5af32facc3c81e47a1b1",
+    "source_fingerprint": "sha256:35f2447e18789dac826398bccc55765ebee9daeed8abb4425c1f77a036170e4f",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "ffbd2ca69d18a9d0e56b432062ee7fd2bd06b31c7b597e0d9da9943547d99c50",
+      "spec.md": "6df773d8aa6ffe0771742eee963db5067a036337a27c918022f5ad968d675d50",
       "plan.md": "cd01bbd5a5dd1271aa4ddd740c5700c70b1b99e030ecec3f46221389a4ac5be6",
-      "tasks.md": "a97052f9310ed9063cba84fcf790768f8ea93751183aa8dffdf41775814d8630",
-      "implementation-summary.md": "e12caa9e0db7fdddecc175e9741b55c100789945eca02576be21dbb8b87bc9b7"
+      "tasks.md": "04a458b9d7215b65ef3af19c4fd1016048841039a7098464b81ade5aa314a5f4",
+      "decision-record.md": "9eaa58df2ce644764833fa537fbb039c53a31e22605644e7b14142f649e67110",
+      "implementation-summary.md": "419a912dfef1d919a7b52f3158c9b5cfbf237a38320049e19ebff5f2c07e03a2"
     },
     "last_active_at": null
   }
