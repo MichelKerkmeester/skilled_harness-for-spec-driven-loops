@@ -185,7 +185,7 @@
         "source": "derived"
       },
       {
-        "name": "Spec Automation Turns Off Outside Commands",
+        "name": "Spec Automation Can Turn Off Outside Commands",
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
@@ -193,7 +193,7 @@
     ],
     "causal_summary": "The v4.2.2.0 changelog `.skilled/changelog/skilled/v4.2.2.0.md` is also the body of the published GitHub release `v4.2.2.0`",
     "created_at": "2026-12-17T20:55:01Z",
-    "last_save_at": "2026-12-17T21:29:27.270Z",
+    "last_save_at": "2026-12-17T21:46:29.805Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -204,14 +204,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:af44eec75ca49214921a7d7889958c62b618242f9d0f53981d40bab23cc63351",
+    "source_fingerprint": "sha256:d334bf064a3f7a4f1f8dd3bf1512da03f62f878ae60e4c3388e7598af536a3a5",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "d6b0f68e1b992e0612e019b8d0652456e11808bc775964b1aa0210cbde7de0e8",
+      "spec.md": "5d891727272647cb8c9c2d1b2df1d879193463669cfdf56d4e8868bca703fe19",
       "plan.md": "58b68d65e84036099078920fa0628fc39ff0b232f00fb309b69c2692684f0d08",
-      "tasks.md": "6a51a5fa684bd3b341d3c32a3007e7e754e6884e5e5dbb4ae3fcd80dc6cf7a96",
+      "tasks.md": "8023036febf0a7a3736f74db02e3020264eb511f9e6c753dd0f09e596b0aa752",
       "decision-record.md": "efdd75ea92a5c00847ceae99449b4ab4eb3fdf70d6065fc4bc16f28c45cf6920",
-      "implementation-summary.md": "6b6ee838bd5bfe8d1c8d9d0eca5d00b474b2b1c60f5a3519e63462263acd3dbc"
+      "implementation-summary.md": "38685500be267d968378d1c0129f29159e42914cf60636ef308a88f43dc1826f"
     },
     "last_active_at": null
   }

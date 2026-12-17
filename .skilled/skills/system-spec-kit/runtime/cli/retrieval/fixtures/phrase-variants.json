@@ -1,5 +1,5 @@
 {
-  "manifestHash": "982938e7594e441693e55a5b5c38c7e18037301e0e7a78256345665fdb2d138d",
+  "manifestHash": "7474d967139181e0e2d682c4fc611d2626aea597a0dceeebdb1bc07ffa71b375",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -1333,6 +1333,9 @@
     "004 plan vec store": [
       "004 plan vec store"
     ],
+    "004 recipe smoke and acceptance review": [
+      "004-recipe-smoke-and-acceptance review"
+    ],
     "004 reference evidence research operator decisions": [
       "004-reference-evidence-research operator decisions"
     ],
@@ -1737,6 +1740,9 @@
     ],
     "005 router empty block capture operator decisions": [
       "005-router-empty-block-capture operator decisions"
+    ],
+    "005 seatbelt nesting spike review": [
+      "005-seatbelt-nesting-spike review"
     ],
     "005 skill advisor documentation changelog index": [
       "005-skill-advisor-documentation changelog index"
@@ -2663,6 +2669,9 @@
     "008 v4 2 2 0 release notes priority operator decisions": [
       "008-v4-2-2-0-release-notes-priority operator decisions"
     ],
+    "008 vendor sandbox delegate review": [
+      "008-vendor-sandbox-delegate review"
+    ],
     "008 vitest baseline": [
       "008 vitest baseline"
     ],
@@ -2690,8 +2699,14 @@
     "009 ai council writer and round model operator decisions": [
       "009-ai-council-writer-and-round-model operator decisions"
     ],
+    "009 approval narrowing operator decisions": [
+      "009-approval-narrowing operator decisions"
+    ],
     "009 author loop review": [
       "009-author-loop review"
+    ],
+    "009 bot readiness report operator decisions": [
+      "009-bot-readiness-report operator decisions"
     ],
     "009 causal graph channel routing": [
       "009-causal-graph-channel-routing"
@@ -2935,6 +2950,9 @@
     ],
     "010 cocoindex code only": [
       "010 cocoindex code-only"
+    ],
+    "010 credential gateway review": [
+      "010-credential-gateway review"
     ],
     "010 cross phase review": [
       "010 cross-phase review"
@@ -9269,6 +9287,9 @@
     "adr 001 legacy tool bridge": [
       "ADR-001 legacy tool bridge"
     ],
+    "adr 001 seatbelt confinement": [
+      "ADR-001 seatbelt confinement"
+    ],
     "adr 002 code graph topology": [
       "ADR-002 code graph topology"
     ],
@@ -13503,6 +13524,9 @@
     ],
     "approval narrowing goal": [
       "approval narrowing goal"
+    ],
+    "approval narrowing implementation summary": [
+      "approval narrowing implementation summary"
     ],
     "approval narrowing plan": [
       "approval narrowing plan"
@@ -17860,6 +17884,24 @@
     "bot status": [
       "bot status"
     ],
+    "bot tabs": [
+      "bot tabs"
+    ],
+    "bot tabs acceptance criteria": [
+      "bot tabs acceptance criteria"
+    ],
+    "bot tabs goal": [
+      "bot tabs goal"
+    ],
+    "bot tabs implementation summary": [
+      "bot tabs implementation summary"
+    ],
+    "bot tabs plan": [
+      "bot tabs plan"
+    ],
+    "bot tabs tasks": [
+      "bot tabs tasks"
+    ],
     "bot template": [
       "bot template"
     ],
@@ -18187,6 +18229,9 @@
     "bots overnight improvement cycles": [
       "bots overnight improvement cycles"
     ],
+    "bots per bot tabs": [
+      "bots per-bot tabs"
+    ],
     "bots push and pull request": [
       "bots push and pull request"
     ],
@@ -18354,6 +18399,9 @@
     ],
     "bots stop run control": [
       "bots stop run control"
+    ],
+    "bots tab strip": [
+      "bots tab strip"
     ],
     "bots team roles approvers": [
       "bots team roles approvers"
@@ -18532,6 +18580,9 @@
     "bots ui new keys": [
       "bots ui new keys"
     ],
+    "bots ui open bot tabs": [
+      "bots ui open-bot tabs"
+    ],
     "bots ui own window": [
       "bots ui own window"
     ],
@@ -18593,9 +18644,6 @@
     ],
     "bots ui surface pairs": [
       "bots ui surface pairs"
-    ],
-    "bots ui tabs": [
-      "bots ui tabs"
     ],
     "bots ui terminal captures": [
       "bots ui terminal captures"
@@ -18863,6 +18911,9 @@
     ],
     "bridge liveness tasks f3": [
       "bridge liveness tasks F3"
+    ],
+    "bridge register summary": [
+      "bridge register summary"
     ],
     "bridge repair complete": [
       "bridge repair complete"
@@ -21494,6 +21545,9 @@
     ],
     "channel list alignment goal": [
       "channel list alignment goal"
+    ],
+    "channel list alignment implementation summary": [
+      "channel list alignment implementation summary"
     ],
     "channel list alignment plan": [
       "channel list alignment plan"
@@ -32788,6 +32842,9 @@
     "connect proxy domain allowlist": [
       "connect proxy domain allowlist"
     ],
+    "connect proxy run record": [
+      "connect proxy run record"
+    ],
     "consecutive liveness probe failures": [
       "consecutive liveness probe failures"
     ],
@@ -35606,6 +35663,9 @@
     ],
     "credential gateway plan": [
       "credential gateway plan"
+    ],
+    "credential gateway summary": [
+      "credential gateway summary"
     ],
     "credential gateway tasks": [
       "credential gateway tasks"
@@ -45592,6 +45652,9 @@
     "docs and pictures goal": [
       "docs and pictures goal"
     ],
+    "docs and pictures implementation summary": [
+      "docs and pictures implementation summary"
+    ],
     "docs and pictures plan": [
       "docs and pictures plan"
     ],
@@ -49118,6 +49181,9 @@
     "egress allowlist plan": [
       "egress allowlist plan"
     ],
+    "egress allowlist summary": [
+      "egress allowlist summary"
+    ],
     "egress allowlist tasks": [
       "egress allowlist tasks"
     ],
@@ -51528,6 +51594,9 @@
     ],
     "executor bridge plan": [
       "executor bridge plan"
+    ],
+    "executor bridge summary": [
+      "executor bridge summary"
     ],
     "executor bridge tasks": [
       "executor bridge tasks"
@@ -58326,6 +58395,9 @@
     "gateway contract remediation tasks": [
       "gateway contract remediation tasks"
     ],
+    "gateway cost capped maxcostusd": [
+      "gateway cost-capped maxCostUsd"
+    ],
     "gateway enforcement acceptance criteria": [
       "gateway enforcement acceptance criteria"
     ],
@@ -63887,6 +63959,9 @@
     "host deploy routine plan": [
       "host deploy routine plan"
     ],
+    "host deploy routine summary": [
+      "host deploy routine summary"
+    ],
     "host deploy routine tasks": [
       "host deploy routine tasks"
     ],
@@ -63901,6 +63976,9 @@
     ],
     "host queue dependency": [
       "host queue dependency"
+    ],
+    "host redeploy implementation summary": [
+      "host redeploy implementation summary"
     ],
     "host relative alias decision plan": [
       "host-relative alias decision plan"
@@ -76301,6 +76379,9 @@
     "memory proposal sightings acceptance criteria": [
       "memory proposal sightings acceptance criteria"
     ],
+    "memory proposal sightings decision": [
+      "memory proposal sightings decision"
+    ],
     "memory proposal sightings goal": [
       "memory proposal sightings goal"
     ],
@@ -84788,6 +84869,9 @@
     "own run sandboxes plan": [
       "own run sandboxes plan"
     ],
+    "own run sandboxes summary": [
+      "own run sandboxes summary"
+    ],
     "own run sandboxes tasks": [
       "own run sandboxes tasks"
     ],
@@ -86557,6 +86641,9 @@
     ],
     "per kind approver list": [
       "per kind approver list"
+    ],
+    "per kind approvers summary": [
+      "per-kind approvers summary"
     ],
     "per kind dispatchenv allowlist": [
       "per-kind dispatchEnv allowlist"
@@ -91444,6 +91531,9 @@
     ],
     "phase 9 bot readiness report": [
       "phase 9 bot readiness report"
+    ],
+    "phase 9 bot tabs": [
+      "phase 9 bot tabs"
     ],
     "phase 9 chat answer evidence": [
       "phase 9 chat answer evidence"
@@ -103698,6 +103788,9 @@
     "repairsuccesscoverage flag": [
       "repairSuccessCoverage flag"
     ],
+    "repeat skip event sink allowlist": [
+      "repeat skip event sink allowlist"
+    ],
     "repeatable drift verifier": [
       "repeatable drift verifier"
     ],
@@ -111619,6 +111712,9 @@
     "sandbox mutation test": [
       "sandbox mutation test"
     ],
+    "sandbox provider bots": [
+      "sandbox provider bots"
+    ],
     "sandbox state persistence": [
       "sandbox state persistence"
     ],
@@ -113196,6 +113292,9 @@
     ],
     "searchresult mutable default fix": [
       "searchresult mutable default fix"
+    ],
+    "seatbelt nesting decision": [
+      "seatbelt nesting decision"
     ],
     "seatbelt nesting spike": [
       "seatbelt nesting spike"
@@ -115503,11 +115602,17 @@
     "shared state lease plan": [
       "shared state lease plan"
     ],
+    "shared state lease summary": [
+      "shared state lease summary"
+    ],
     "shared state lease tasks": [
       "shared state lease tasks"
     ],
     "shared state service lease fencing": [
       "shared state service lease fencing"
+    ],
+    "shared state service lease fencing summary": [
+      "shared state service lease fencing summary"
     ],
     "shared synopsis extractor": [
       "shared synopsis extractor"
@@ -136272,6 +136377,9 @@
     "team roles plan": [
       "team roles plan"
     ],
+    "team roles summary": [
+      "team roles summary"
+    ],
     "team roles tasks": [
       "team roles tasks"
     ],
@@ -142661,6 +142769,9 @@
     ],
     "vendor sandbox delegate goal": [
       "vendor sandbox delegate goal"
+    ],
+    "vendor sandbox delegate implementation summary": [
+      "vendor sandbox delegate implementation summary"
     ],
     "vendor sandbox delegate plan": [
       "vendor sandbox delegate plan"

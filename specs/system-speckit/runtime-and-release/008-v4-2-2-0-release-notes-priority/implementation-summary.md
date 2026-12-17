@@ -58,7 +58,7 @@ The v4.2.2.0 changelog now opens with `/deep:loop` and the command-only spec aut
 
 ### Reprioritize the v4.2.2.0 changelog and release notes so loop improvements and command-only mode lead
 
-The title is now "v4.2.2.0, /deep:loop Arrives and Spec Automation Turns Off Outside Commands". The opening has four leads in priority order, Why This Release follows the same order, and the command-only switch has its own H2 with one added bullet saying the Skilled source keeps it off while a sandbox or vendoring project turns it on in its own flag file. The H2 sections and the 45 glance rows run Dynamic Deep Loops, Cost Tracking, Spec Automation Off Outside Commands, Spec Gate, Session Handover, Spec Validation, Runtime Hooks, Skill Advisor and Environment Settings, then the runtime, CLI, Obsidian, style, browser, code quality and benchmark sections. The breaking-changes box and Upgrade Notes are unchanged.
+The title is now "v4.2.2.0, /deep:loop Arrives and Spec Automation Can Turn Off Outside Commands". The opening has four leads in priority order, Why This Release follows the same order, and the command-only switch has its own H2 with one added bullet saying the Skilled source keeps it off while a sandbox or vendoring project turns it on in its own flag file. The H2 sections and the 45 glance rows run Dynamic Deep Loops, Cost Tracking, Spec Automation Can Turn Off Outside Commands, Spec Gate, Session Handover, Spec Validation, Runtime Hooks, Skill Advisor and Environment Settings, then the runtime, CLI, Obsidian, style, browser, code quality and benchmark sections. The breaking-changes box and Upgrade Notes are unchanged.
 
 ### Files Changed
 

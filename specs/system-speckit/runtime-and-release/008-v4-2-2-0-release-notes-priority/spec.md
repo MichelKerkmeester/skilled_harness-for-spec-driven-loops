@@ -62,7 +62,7 @@ $ grep -n '^title' v4.2.2.0.before.md
 
 ### In Scope
 - Retitle the changelog and rewrite its description and opening so loops and command-only mode lead.
-- Add an H2 "Spec Automation Off Outside Commands" holding the existing command-only H4.
+- Add an H2 "Spec Automation Can Turn Off Outside Commands" holding the existing command-only H4.
 - Reorder the H2 sections and the glance rows to the agreed priority.
 - Commit, push Skilled main and replace the body of the GitHub release `v4.2.2.0`.
 
@@ -89,7 +89,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | ID | Requirement | Acceptance Criteria |
 |----|-------------|---------------------|
 | REQ-001 | The changelog keeps its required shape | `check_changelog_shape.py` on the file prints `PASS` |
-| REQ-002 | Dynamic Deep Loops is the first feature H2 and command-only mode has its own H2 | `grep -n '^## '` lists Dynamic Deep Loops, Cost Tracking, then Spec Automation Off Outside Commands after the glance table |
+| REQ-002 | Dynamic Deep Loops is the first feature H2 and command-only mode has its own H2 | `grep -n '^## '` lists Dynamic Deep Loops, Cost Tracking, then Spec Automation Can Turn Off Outside Commands after the glance table |
 
 ### P1 - Required (complete OR user-approved deferral)
 

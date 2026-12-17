@@ -39,8 +39,8 @@ contextType: "general"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [x] T002 Retitle and rewrite the opening and Why This Release (`C`). Verify: `grep -n '^title' C` prints the "/deep:loop Arrives and Spec Automation Turns Off Outside Commands" title. [VERIFIED_AT:0ec588bd526]
-- [x] T003 Add the Spec Automation Off Outside Commands H2 and reorder the H2 sections and glance rows (`C`). Verify: `grep -n '^## ' C` lists Dynamic Deep Loops at line 157 as the first feature H2. [VERIFIED_AT:0ec588bd526]
+- [x] T002 Retitle and rewrite the opening and Why This Release (`C`). Verify: `grep -n '^title' C` prints the "/deep:loop Arrives and Spec Automation Can Turn Off Outside Commands" title. [VERIFIED_AT:0ec588bd526]
+- [x] T003 Add the Spec Automation Can Turn Off Outside Commands H2 and reorder the H2 sections and glance rows (`C`). Verify: `grep -n '^## ' C` lists Dynamic Deep Loops at line 157 as the first feature H2. [VERIFIED_AT:0ec588bd526]
 <!-- /ANCHOR:phase-2 -->
 
 ---
