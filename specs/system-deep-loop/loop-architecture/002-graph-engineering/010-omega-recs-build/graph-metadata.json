@@ -19,7 +19,8 @@
     "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs",
     "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/014-remove-cost-tracking",
     "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/015-open-ends",
-    "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/016-calibration-isolation-rerun"
+    "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/016-calibration-isolation-rerun",
+    "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery"
   ],
   "manual": {
     "depends_on": [],
@@ -219,17 +220,17 @@
     ],
     "causal_summary": "The omega study (`../009-omega-study/`) found 56 ways the system-deep-loop hub and its research, review and loop modes let a run look better than it is",
     "created_at": "2026-12-13T06:27:46Z",
-    "last_save_at": "2026-12-17T01:55:13.790Z",
+    "last_save_at": "2026-12-17T06:27:36.946Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:bfdd538311ffdf05f6104c35bb95931b15c4642064f100733be0c68b4463837a",
+    "source_fingerprint": "sha256:681fd55ab255c1e93d7ed52d583ea46a93ed8daebc1c21a9b913d83e0103564c",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "9fcbc0c822084b5f458b51b635c252940062eed8c347f198eabca6c5ec8a5e48",
+      "spec.md": "90c2f9da6b3b7278594d4c2cfe625c8b3ff73811b447a7a8de8cfff11ce285ad",
       "decision-record.md": "9deb707f342ad77f379ce606b0736a91496fc6771126a30ab4a3630bd1ba13a8"
     },
     "last_active_child_id": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/016-calibration-isolation-rerun",
