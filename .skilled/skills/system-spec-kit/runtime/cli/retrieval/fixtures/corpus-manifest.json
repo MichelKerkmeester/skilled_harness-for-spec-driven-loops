@@ -1,5 +1,5 @@
 {
-  "corpusHash": "8be0e1782f40faf98b45f6e33c120112bf5c500173686242b2bd1fad926671e8",
+  "corpusHash": "e1b3d7642d4bbaaf5ab95dad1fab25a023fc7509836596e702f7b4ddb1460d9f",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31379,
+  "includedPathCount": 31381,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -11891,6 +11891,7 @@
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/060-opencode-handover-parity/002-idle-continuation/tasks.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/060-opencode-handover-parity/spec.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/001-carry-operator-instruction/acceptance-criteria.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/001-carry-operator-instruction/decision-record.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/001-carry-operator-instruction/implementation-summary.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/001-carry-operator-instruction/plan.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/001-carry-operator-instruction/spec.md",
@@ -11912,6 +11913,7 @@
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/004-codex-app-server-research/research.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/004-codex-app-server-research/spec.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/004-codex-app-server-research/tasks.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/decision-record.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/spec.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/decision-record.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/goal.md",
@@ -31403,7 +31405,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "3d3d9d127d8de435dae9987fb10933790df74b77452897af0dfe8610a3fd168a",
+  "manifestHash": "f7d40bc3d4853fe9bd48e6c1b96256c51c9076feba8298b662a3d2a16033e6b0",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [

@@ -1,5 +1,5 @@
 {
-  "manifestHash": "3d3d9d127d8de435dae9987fb10933790df74b77452897af0dfe8610a3fd168a",
+  "manifestHash": "f7d40bc3d4853fe9bd48e6c1b96256c51c9076feba8298b662a3d2a16033e6b0",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -79,6 +79,9 @@
     ],
     "001 cache warning hooks": [
       "001-cache-warning-hooks"
+    ],
+    "001 carry operator instruction operator decisions": [
+      "001-carry-operator-instruction operator decisions"
     ],
     "001 cli freshness and smoke plan": [
       "001-cli-freshness-and-smoke plan"
@@ -7978,6 +7981,9 @@
     ],
     "060 create goal mode": [
       "060-create-goal-mode"
+    ],
+    "061 hapimatic lessons operator decisions": [
+      "061-hapimatic-lessons operator decisions"
     ],
     "065 deep research findings": [
       "065 deep research findings"
