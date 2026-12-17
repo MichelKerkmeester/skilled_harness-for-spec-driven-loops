@@ -21,7 +21,7 @@ _memory:
       - ".skilled/commands/deep/assets/deep-review.yaml"
       - ".skilled/commands/deep/assets/deep-loop.yaml"
     session_dedup:
-      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      fingerprint: "sha256:14acf09db8b6847ba29e3c44908670c1f620f9f028dba55bdd685783393c19b4"
       session_id: "scaffold-008-deep-loop-phased-folder"
       parent_session_id: null
     session_ref:

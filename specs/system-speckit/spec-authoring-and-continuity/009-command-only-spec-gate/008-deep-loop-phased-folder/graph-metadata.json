@@ -204,7 +204,7 @@
     ],
     "causal_summary": "The deep-loop commands bind whatever folder the operator names, so a run can land in a plain packet or start a new single-spec packet",
     "created_at": "2026-12-17T19:19:21Z",
-    "last_save_at": "2026-12-17T20:39:57.600Z",
+    "last_save_at": "2026-12-17T21:27:36.840Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -216,14 +216,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:7f93c3590e24ca4b3ea87bb9efa7305e7f26c82b3628fac125eee0715574c4ab",
+    "source_fingerprint": "sha256:4c668b00dc71345410f4cfb859bc91885ed20548d926423f0b6118f441a0c841",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "daa4d2e949834d2bb4d14a7d2068a9bfc4a6c6e90be0764b6afec40e8ab79c53",
       "plan.md": "0cdd51e56f2b7027c9d569067d32708176ea3a17395fec52224f1dd76c252858",
       "tasks.md": "80d2aea6c7c900642ac6aa31fe26c6425a2c83ed9e01f1023889cff0f4442158",
-      "decision-record.md": "934d2cdc7ef615c1734e89ce058afc4d3b129b0ef0511fef4797fd384de873ed",
-      "implementation-summary.md": "14acf09db8b6847ba29e3c44908670c1f620f9f028dba55bdd685783393c19b4"
+      "decision-record.md": "e8c9b5d8583edac7434930a7357ff445f4aded7c9191b8e0dca692fc0ae06543",
+      "implementation-summary.md": "3a21363d4aa87bf3d239b359c42bd9dce11281f5ebd86ee10bcbcf12ef79f8a4"
     },
     "last_active_at": null
   }

@@ -1,5 +1,5 @@
 {
-  "corpusHash": "98fafc598ebc333e4f9985d446f343288e74b5ae2113d41ece6af345bb15e1ec",
+  "corpusHash": "6be0d62b73777722d0a3016716d534f3d64dbc975bc41e5b088e7c7dc402efe2",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31397,
+  "includedPathCount": 31403,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -30386,6 +30386,12 @@
     "specs/system-speckit/runtime-and-release/007-v4-2-0-0-release-audit-research/research_archive/20261126T112816Z/resource-map.md",
     "specs/system-speckit/runtime-and-release/007-v4-2-0-0-release-audit-research/spec.md",
     "specs/system-speckit/runtime-and-release/007-v4-2-0-0-release-audit-research/tasks.md",
+    "specs/system-speckit/runtime-and-release/008-v4-2-2-0-release-notes-priority/decision-record.md",
+    "specs/system-speckit/runtime-and-release/008-v4-2-2-0-release-notes-priority/goal.md",
+    "specs/system-speckit/runtime-and-release/008-v4-2-2-0-release-notes-priority/implementation-summary.md",
+    "specs/system-speckit/runtime-and-release/008-v4-2-2-0-release-notes-priority/plan.md",
+    "specs/system-speckit/runtime-and-release/008-v4-2-2-0-release-notes-priority/spec.md",
+    "specs/system-speckit/runtime-and-release/008-v4-2-2-0-release-notes-priority/tasks.md",
     "specs/system-speckit/spec-authoring-and-continuity/001-goal-parent-single-limit/implementation-summary.md",
     "specs/system-speckit/spec-authoring-and-continuity/001-goal-parent-single-limit/plan.md",
     "specs/system-speckit/spec-authoring-and-continuity/001-goal-parent-single-limit/spec.md",
@@ -31421,7 +31427,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "c773d9d474e69e0a14bf04c0d3271efccbe197c884a8f17d349d69d8ae6eea8f",
+  "manifestHash": "6fec76b940c24ac3dea094c700f1c1e8c66fc03fa8d32ad655a525ac7af2aa4b",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -45489,6 +45495,10 @@
     },
     {
       "path": "specs/system-speckit/runtime-and-release/007-v4-2-0-0-release-audit-research/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/runtime-and-release/008-v4-2-2-0-release-notes-priority/scratch",
       "reason": "excluded directory"
     },
     {

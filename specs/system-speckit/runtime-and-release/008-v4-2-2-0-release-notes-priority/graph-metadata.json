@@ -1,0 +1,218 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-speckit/runtime-and-release/008-v4-2-2-0-release-notes-priority",
+  "spec_folder": "system-speckit/runtime-and-release/008-v4-2-2-0-release-notes-priority",
+  "parent_id": "system-speckit/runtime-and-release",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "v4 2 2 0 release notes priority",
+      "reprioritize the v4 2 2 0 changelog",
+      "v4 2 2 0 release notes priority plan",
+      "v4 2 2 0 release notes priority tasks",
+      "v4 2 2 0 release notes priority goal",
+      "008-v4-2-2-0-release-notes-priority operator decisions",
+      "v4 2 2 0 release notes priority implementation summary"
+    ],
+    "key_topics": [
+      "release",
+      "notes",
+      "priority",
+      "reprioritize",
+      "changelog",
+      "plan",
+      "tasks",
+      "goal",
+      "008-v4-2-2-0-release-notes-priority",
+      "operator",
+      "decisions",
+      "implementation"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      ".skilled/changelog/skilled/v4.2.2.0.md",
+      "specs/system-speckit/runtime-and-release/graph-metadata.json"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "v4.2.2.0.md",
+        "kind": "doc",
+        "path": ".skilled/changelog/skilled/v4.2.2.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "graph-metadata.json",
+        "kind": "config",
+        "path": "specs/system-speckit/runtime-and-release/graph-metadata.json",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Measured Behavior",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Why This Release",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Runtimes And",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Obsidian Retirement",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview One",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Single",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Data Flow The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Dynamic Deep Loops",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Spec Automation Turns Off Outside Commands",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The v4.2.2.0 changelog `.skilled/changelog/skilled/v4.2.2.0.md` is also the body of the published GitHub release `v4.2.2.0`",
+    "created_at": "2026-12-17T20:55:01Z",
+    "last_save_at": "2026-12-17T21:28:02.594Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:ff22a311028a9106be1f4d3dc0f8fc8f288800c4e4941f4df23d9d476595647f",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "d6b0f68e1b992e0612e019b8d0652456e11808bc775964b1aa0210cbde7de0e8",
+      "plan.md": "58b68d65e84036099078920fa0628fc39ff0b232f00fb309b69c2692684f0d08",
+      "tasks.md": "e98e34aac2f87ca2d814f4429e4b44e74c4d3a1f274ae522dedbf82192799a19",
+      "decision-record.md": "efdd75ea92a5c00847ceae99449b4ab4eb3fdf70d6065fc4bc16f28c45cf6920",
+      "implementation-summary.md": "ebc439be97a307706b8047575f19c04b23f4430ddfdcd52a6eacb17bbfa55b96"
+    },
+    "last_active_at": null
+  }
+}

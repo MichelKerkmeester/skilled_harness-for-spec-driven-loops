@@ -1,0 +1,27 @@
+{
+  "level": "1",
+  "specFolder": "system-speckit/runtime-and-release/008-v4-2-2-0-release-notes-priority",
+  "description": "Reprioritize the v4.2.2.0 changelog and release notes so loop improvements and command-only mode lead",
+  "keywords": [
+    "reprioritize",
+    "changelog",
+    "release",
+    "notes",
+    "loop",
+    "improvements",
+    "command-only",
+    "mode",
+    "lead"
+  ],
+  "lastUpdated": "2026-12-17T21:28:02.594Z",
+  "specId": "008",
+  "folderSlug": "v4-2-2-0-release-notes-priority",
+  "parentChain": [
+    "system-speckit",
+    "runtime-and-release"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "17-12-26_22-28__reordered-the-v4-2-2-0-changelog-so-loops-and.md"
+  ]
+}
