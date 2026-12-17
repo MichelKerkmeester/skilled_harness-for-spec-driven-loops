@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/014-executor-bridge"
-    last_updated_at: "2026-12-12T20:30:00Z"
-    last_updated_by: "claude-opus-5-5"
-    recent_action: "Authored the acceptance criteria for this phase"
-    next_safe_action: "Build the phase in its own worktree, then meet each criterion"
+    last_updated_at: "2026-12-17T07:35:00Z"
+    last_updated_by: "build-022-014"
+    recent_action: "Built and verified the executor bridge; all acceptance rows Met"
+    next_safe_action: "Conductor runs the whole suites, then dispatch review"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-      session_id: "plan-022-014"
+      session_id: "build-022-014"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -38,8 +38,8 @@ _memory:
 
 **Packet:** 014-executor-bridge
 **Level:** 2
-**Status:** Draft
-**Date:** 2026-12-12
+**Status:** Implemented
+**Date:** 2026-12-17
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -51,11 +51,13 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver |
 |-------|-----|---------------------|--------------|--------|--------|
-| AC-001 | REQ-001 | Given a pairing token, When it registers twice, Then the first succeeds and the second is refused | `(cd $R && npx vitest run tests/bridge.vitest.ts)` prints 0 failed, both cases included | Unmet | - |
-| AC-002 | REQ-002 | Given a ready run and a bridge, When the bridge polls, Then it runs the work and the record is reported | The claim-and-run case prints 0 failed | Unmet | - |
-| AC-003 | REQ-003 | Given a silent bridge, When the term lapses and it reports late, Then the report is refused | The lost-bridge case prints 0 failed with a fake clock | Unmet | - |
-| AC-004 | REQ-004 | Given an ordinary bot, When it fires, Then it runs locally as today | `(cd $R && npx vitest run tests/runner.vitest.ts)` prints 0 failed unchanged | Unmet | - |
-| AC-005 | REQ-005 | Given the seams, When the job installs, Then the units equal the goldens | `(cd $R && npx vitest run tests/systemd-backend.vitest.ts)` prints 0 failed with the bridge golden | Unmet | - |
+| AC-001 | REQ-001 | Given a pairing token, When it registers twice, Then the first succeeds and the second is refused | `(cd $R && npx vitest run --no-coverage tests/bridge.vitest.ts)` printed `Test Files 1 passed (1)`, `Tests 17 passed (17)`, 0 failed, exit 0; cases `registers a simulated second machine once and refuses a reused pairing token` and `names each bridge refusal cause` observe the CLI registration, vault token, single use and `pairing-token-used` refusal; `.skilled/skills/system-skilled-bots/runtime/tests/bridge.vitest.ts:127` | Met | - |
+| AC-002 | REQ-002 | Given a ready run and a bridge, When the bridge polls, Then it runs the work and the record is reported | The 17-test run printed 0 failed, exit 0; case `turns a shared-mode fire for runOn: any into a ready run, then claims, runs with the fake executor and reports the record` observes the VM fire queued with 0 local stub runs, the bridge claim running the stub once, the record stored by the service and the run marked done; `.skilled/skills/system-skilled-bots/runtime/tests/bridge.vitest.ts:294` | Met | - |
+| AC-003 | REQ-003 | Given a silent bridge, When the term lapses and it reports late, Then the report is refused | The 17-test run printed 0 failed, exit 0; case `reoffers a claim after the lease term and refuses a lost bridge late report lease-fenced` uses the fake clock, observes the re-claim with a higher token, the lost bridge's renew and late report refused `lease-fenced`, no stale record stored, and the new holder's report stored; `.skilled/skills/system-skilled-bots/runtime/tests/bridge.vitest.ts:474` | Met | - |
+| AC-004 | REQ-004 | Given an ordinary bot, When it fires, Then it runs locally as today | `(cd $R && npx vitest run --no-coverage tests/runner.vitest.ts)` printed `Test Files 1 passed (1)`, `Tests 109 passed (109)`, 0 failed, exit 0; the 17-test bridge run passed `runs a bot with runOn: any locally in local mode exactly as before` and `routes a shared-mode fire for a bot without runOn locally`; `.skilled/skills/system-skilled-bots/runtime/tests/bridge.vitest.ts:271` and `:280` | Met | - |
+| AC-005 | REQ-005 | Given the seams, When the job installs, Then the units equal the goldens | `(cd $R && npx vitest run --no-coverage tests/systemd-backend.vitest.ts)` printed `Test Files 1 passed (1)`, `Tests 20 passed (20)`, 0 failed, exit 0; the 17-test bridge run passed `renders the kept-alive bridge job as golden launchd and systemd units` (byte-for-byte `fixtures/systemd/bridge.plist` and `bridge.service`) and `installs and uninstalls the kept-alive bridge job through the installer seams`; the bridge golden lives in `bridge.vitest.ts` because `tests/systemd-backend.vitest.ts` is outside the allowed write paths; `.skilled/skills/system-skilled-bots/runtime/tests/bridge.vitest.ts:524` and `:540` | Met | - |
+
+Observed 2026-12-17 in the assigned worktree: `npx vitest run --no-coverage tests/bridge.vitest.ts` printed `Test Files 1 passed (1)`, `Tests 17 passed (17)`, 0 failed, exit 0. `npx vitest run --no-coverage tests/bridge.vitest.ts tests/cli-golden-output.vitest.ts tests/command-assets.vitest.ts` printed `Test Files 3 passed (3)`, `Tests 29 passed (29)`, 0 failed, exit 0. `npx vitest run --no-coverage tests/runner.vitest.ts` printed `Tests 109 passed (109)`, 0 failed, exit 0. `npm run typecheck` in `.skilled/skills/system-skilled-bots/runtime` exited 0 with no diagnostics. The whole bots vitest suite was not run because the dispatched worker bans whole-suite runs; the conductor's gate runs it.
 
 ### Status values
 
@@ -80,7 +82,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-Every row is Unmet until the phase is built in its own worktree and each criterion's command prints the stated result there.
+Every row is `Met` with the command's observed output recorded on 2026-12-17 in the assigned worktree.
 <!-- /ANCHOR:closure -->

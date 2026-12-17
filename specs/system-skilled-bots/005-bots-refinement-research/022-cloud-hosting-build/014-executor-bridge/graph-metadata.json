@@ -18,7 +18,9 @@
       "executor bridge plan",
       "executor bridge tasks",
       "executor bridge acceptance criteria",
-      "executor bridge goal"
+      "executor bridge goal",
+      "executor bridge summary",
+      "bridge register summary"
     ],
     "key_topics": [
       "executor",
@@ -35,14 +37,24 @@
       "goal"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
-      ".skilled/bin/bots.cjs"
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/runtime/lib/bridge.ts",
+      ".skilled/skills/system-skilled-bots/runtime/state-service/server.ts",
+      ".skilled/bin/bots.cjs",
+      ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/bridge.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/fixtures/systemd/bridge.plist",
+      ".skilled/skills/system-skilled-bots/runtime/tests/fixtures/systemd/bridge.service",
+      ".skilled/skills/system-skilled-bots/runtime/tests/fixtures/golden/cli-plain-output.txt",
+      ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+      "scratch/.gitkeep"
     ],
     "entities": [
       {
@@ -76,9 +88,69 @@
         "source": "derived"
       },
       {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "bridge.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/bridge.ts",
+        "source": "derived"
+      },
+      {
+        "name": "server.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/state-service/server.ts",
+        "source": "derived"
+      },
+      {
         "name": "bots.cjs",
         "kind": "file",
         "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "installer.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts",
+        "source": "derived"
+      },
+      {
+        "name": "bridge.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/bridge.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "bridge.plist",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/fixtures/systemd/bridge.plist",
+        "source": "derived"
+      },
+      {
+        "name": "bridge.service",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/fixtures/systemd/bridge.service",
+        "source": "derived"
+      },
+      {
+        "name": "cli-plain-output.txt",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/fixtures/golden/cli-plain-output.txt",
+        "source": "derived"
+      },
+      {
+        "name": "USER-GUIDE.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+        "source": "derived"
+      },
+      {
+        "name": ".gitkeep",
+        "kind": "file",
+        "path": "scratch/.gitkeep",
         "source": "derived"
       },
       {
@@ -128,71 +200,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Pattern An",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Data Flow Fire",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Current Role",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Checklist",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Protocol",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "Shared leases let two hosts agree who runs a bot, but a run still starts only on the machine whose schedule fired it",
     "created_at": "2026-12-12T19:16:42Z",
-    "last_save_at": "2026-12-12T19:37:48.843Z",
+    "last_save_at": "2026-12-17T07:43:02.539Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -200,14 +212,16 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "goal.md"
+      "goal.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:8c73733f9a72a95256c3cd0029dca85de39a32eef50fb81612b7e0f69957f300",
+    "source_fingerprint": "sha256:63b75168dfd4279f05a1c12e50e5d7252997b2505e817b12a6e60e5400296455",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "3d3c9da4f43484b38d22a93fb0e11f79201ad78184a99169d7e4f6e0ab6ab5b4",
+      "spec.md": "9131b278cd8b873328647013ca0e1cb43876c75d21d217acdba00ccd309a36cc",
       "plan.md": "f018154bc823f38afcb665534fa767e333965bd98caa1b840335dd7d5d45a20e",
-      "tasks.md": "73520533afdd54c99874aa1b71a4807d7b2d557514193c5072b97b5039b817f7"
+      "tasks.md": "d2d57c0695de918c0a293be58f20d98f6dd57d7a003c9d03130eefc0f7798d28",
+      "implementation-summary.md": "6da36b77c93244a5088ec52be0e9936c61824fee40283feacddab0810241b8a5"
     },
     "last_active_at": null
   }

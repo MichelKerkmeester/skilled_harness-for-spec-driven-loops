@@ -62,12 +62,13 @@ import { DEFAULT_INTAKE_PORT, pollStartExpressions } from './event-intake.js';
 import { CLICKUP_TEAM_ID_PATTERN } from './event-poll-clickup.js';
 import { findOnPath, HOST_TOOLS } from './host-tools.js';
 import { identityGuard, identityKey, PINNED_IDENTITY_ENV, shellIdentityGuard } from './identity.js';
-import { buildBotLabel, buildDaemonLabel, buildDrainLabel, buildGatewayLabel, buildIntakeLabel, buildListenLabel, buildTunnelLabel, GATEWAY_SUFFIX, LABEL_PREFIX, parseLabel, RESERVED_BOT_IDS } from './label.js';
+import { buildBotLabel, buildDaemonLabel, buildDrainLabel, buildGatewayLabel, buildIntakeLabel, buildListenLabel, buildTunnelLabel, GATEWAY_SUFFIX, identityFromSlug, identitySlug, LABEL_PREFIX, parseLabel, RESERVED_BOT_IDS } from './label.js';
+import { renderBridgePlist } from './bridge.js';
 import { FULL_ACCESS_ENV, pinnedFromPlist, QUICK_TUNNEL_WARNING, renderBotPlist, renderDaemonPlist, renderDrainPlist, renderGatewayPlist, renderIntakePlist, renderListenPlist, renderTunnelPlist, sameSchedule, scheduleFromPlist, SIGNAL_DAEMON_ADDRESS, stateHomeFromPlist, SMS_LISTEN_PORT, TEAMS_LISTEN_PORT, TUNNEL_NAME, TUNNEL_NAME_PATTERN, WEBPUSH_LISTEN_PORT, WHATSAPP_LISTEN_PORT } from './plist-render.js';
 import { GATEWAY_PORT } from './gateway.js';
 import { validatePosture } from './posture.js';
 import { processStopping } from './process-stop.js';
-import { readRepoConfig } from './repo-config.js';
+import { IDENTITY_PATTERN, readRepoConfig } from './repo-config.js';
 import { listClaimed, listInbox, queueFolders } from './request-queue.js';
 import { checkStartsFloor, cronExpressions } from './routine.js';
 import { resolveBotContext } from './run-context.js';
@@ -112,6 +113,36 @@ export const DRAIN_ID = RESERVED_BOT_IDS[0] as string;
 
 /** The id an install, enable or uninstall uses for the repository's kept-alive credential gateway job. */
 export const GATEWAY_ID = GATEWAY_SUFFIX;
+
+/** The id an install, enable or uninstall uses for the repository's kept-alive executor bridge job. */
+export const BRIDGE_ID = 'bridge';
+
+/** The label parts of a bridge job, kept beside the shared label parser so a bridge job needs no label change. */
+interface BridgeLabelParts {
+  kind: 'bridge';
+  identity: string;
+}
+
+type HubLabel = ParsedLabel | BridgeLabelParts;
+
+function buildBridgeLabel(identity: string): Result<string> {
+  if (!IDENTITY_PATTERN.test(identity)) return { ok: false, reason: 'identity-invalid', detail: 'expected owner/name' };
+  return { ok: true, value: `${LABEL_PREFIX}${identitySlug(identity)}.${BRIDGE_ID}` };
+}
+
+function parseBridgeLabel(label: string): BridgeLabelParts | null {
+  if (!label.startsWith(LABEL_PREFIX)) return null;
+  const parts = label.slice(LABEL_PREFIX.length).split('.');
+  if (parts.length !== 2 || parts[1] !== BRIDGE_ID) return null;
+  const identity = identityFromSlug(parts[0] ?? '');
+  return identity !== null && IDENTITY_PATTERN.test(identity) ? { kind: 'bridge', identity } : null;
+}
+
+function parseHubLabel(label: string): Result<HubLabel> {
+  const bridge = parseBridgeLabel(label);
+  if (bridge !== null) return { ok: true, value: bridge };
+  return parseLabel(label);
+}
 
 /** The prefix of the id an install, enable or uninstall uses for one channel listener's kept-alive job, as in `listen:telegram`. */
 export const LISTEN_ID_PREFIX = 'listen:';
@@ -188,7 +219,7 @@ export type { TunnelSpec } from './plist-render.js';
  * ids are bots, so a new job kind is added here and nowhere else.
  */
 export function isBotId(botId: string): boolean {
-  return botId !== DRAIN_ID && botId !== GATEWAY_ID && listenChannel(botId) === null && serviceJob(botId) === null && intakeProvider(botId) === null;
+  return botId !== DRAIN_ID && botId !== GATEWAY_ID && botId !== BRIDGE_ID && listenChannel(botId) === null && serviceJob(botId) === null && intakeProvider(botId) === null;
 }
 
 /**
@@ -205,10 +236,11 @@ function recordKey(botId: string): string {
   return service === null ? botId : `${service.kind}.${service.channel}`;
 }
 
-/** The id a parsed hub label stands for: a bot id, `drain`, `listen:<channel>`, `daemon:<channel>`, `tunnel:<channel>` or `intake:<provider>`. */
-function idOfLabel(parsed: ParsedLabel): string {
+/** The id a parsed hub label stands for: a bot id, `drain`, `listen:<channel>`, `daemon:<channel>`, `tunnel:<channel>`, `intake:<provider>` or `bridge`. */
+function idOfLabel(parsed: HubLabel): string {
   if (parsed.kind === 'drain') return DRAIN_ID;
   if (parsed.kind === 'gateway') return GATEWAY_ID;
+  if (parsed.kind === 'bridge') return BRIDGE_ID;
   if (parsed.kind === 'listen') return `${LISTEN_ID_PREFIX}${parsed.channel}`;
   if (parsed.kind === 'daemon') return `${DAEMON_ID_PREFIX}${parsed.channel}`;
   if (parsed.kind === 'tunnel') return `${TUNNEL_ID_PREFIX}${parsed.channel}`;
@@ -220,6 +252,7 @@ function idOfLabel(parsed: ParsedLabel): string {
 function labelFor(identity: string, botId: string): Result<string> {
   if (botId === DRAIN_ID) return buildDrainLabel(identity);
   if (botId === GATEWAY_ID) return buildGatewayLabel(identity);
+  if (botId === BRIDGE_ID) return buildBridgeLabel(identity);
   const channel = listenChannel(botId);
   if (channel !== null) return buildListenLabel(identity, channel);
   const provider = intakeProvider(botId);
@@ -353,7 +386,7 @@ export interface SkilledTreeInfo {
 /** One install record per bot, one for the drain job, one per channel listener job, one per service job and one per event intake job. */
 export interface InstallRecord {
   schemaVersion: 1;
-  agent: 'bot' | 'drain' | 'gateway' | 'listen' | 'daemon' | 'tunnel' | 'intake';
+  agent: 'bot' | 'drain' | 'gateway' | 'bridge' | 'listen' | 'daemon' | 'tunnel' | 'intake';
   botId: string;
   identity: string;
   labels: string[];
@@ -477,7 +510,7 @@ export interface InstallCheck {
 }
 
 interface Preflight {
-  agent: 'bot' | 'drain' | 'gateway' | 'listen' | 'daemon' | 'tunnel' | 'intake';
+  agent: 'bot' | 'drain' | 'gateway' | 'bridge' | 'listen' | 'daemon' | 'tunnel' | 'intake';
   identity: string;
   stateRoot: string;
   /**
@@ -708,7 +741,7 @@ function preflight(input: InstallInput, seams: InstallerSeams): Result<Preflight
   const env = input.env ?? process.env;
   const checkoutRoot = resolve(input.checkoutRoot);
   const service = serviceJob(input.botId);
-  const agent: Preflight['agent'] = input.botId === DRAIN_ID ? 'drain' : input.botId === GATEWAY_ID ? 'gateway' : listenChannel(input.botId) !== null ? 'listen' : intakeProvider(input.botId) !== null ? 'intake' : service !== null ? service.kind : 'bot';
+  const agent: Preflight['agent'] = input.botId === DRAIN_ID ? 'drain' : input.botId === GATEWAY_ID ? 'gateway' : input.botId === BRIDGE_ID ? 'bridge' : listenChannel(input.botId) !== null ? 'listen' : intakeProvider(input.botId) !== null ? 'intake' : service !== null ? service.kind : 'bot';
 
   const config = readRepoConfig(checkoutRoot);
   if (!config.ok) return config;
@@ -845,6 +878,11 @@ function preflight(input: InstallInput, seams: InstallerSeams): Result<Preflight
   }
   if (agent === 'gateway') {
     const label = buildGatewayLabel(identity.value.identity);
+    if (!label.ok) return label;
+    return { ok: true, value: { ...base, definition: null, definitionDigest: null, skillDigests: null, translation: null, label: label.value } };
+  }
+  if (agent === 'bridge') {
+    const label = buildBridgeLabel(identity.value.identity);
     if (!label.ok) return label;
     return { ok: true, value: { ...base, definition: null, definitionDigest: null, skillDigests: null, translation: null, label: label.value } };
   }
@@ -1020,7 +1058,7 @@ export function readInstallRecord(stateRoot: string, identity: string, botId: st
     if (parsed.schemaVersion !== 1) return null;
     // The record is plain JSON on disk, and its labels name the job files that enable bootstraps and
     // uninstall deletes, so a label that is not a hub label would reach outside the agents folder.
-    return Array.isArray(parsed.labels) && parsed.labels.every((label) => typeof label === 'string' && parseLabel(label).ok) ? parsed : null;
+    return Array.isArray(parsed.labels) && parsed.labels.every((label) => typeof label === 'string' && parseHubLabel(label).ok) ? parsed : null;
   } catch {
     return null;
   }
@@ -1089,7 +1127,7 @@ interface CheckoutJob {
   label: string;
   plistPath: string;
   job: Record<string, unknown>;
-  parsed: ParsedLabel;
+  parsed: HubLabel;
   /** The bot id, `drain` for the queue-drain job, `listen:<channel>` for a listener job or a service job's own id. */
   botId: string;
 }
@@ -1112,7 +1150,7 @@ function checkoutJobs(seams: InstallerSeams, checkoutRoot: string): CheckoutJob[
   }
   const jobs: CheckoutJob[] = [];
   for (const label of hubJobLabels(seams.agentsDir)) {
-    const parsed = parseLabel(label);
+    const parsed = parseHubLabel(label);
     if (!parsed.ok) continue;
     const plistPath = plistPathFor(seams, label);
     const job = readJobFile(seams, plistPath);
@@ -1486,6 +1524,19 @@ export function installSchedule(input: InstallInput): Result<InstallReport> {
   } else if (pre.agent === 'gateway') {
     // The gateway is the same kept-alive job as a listener, and it names no key: it reads its keys from the vault by name.
     rendered = renderGatewayPlist({
+      label: pre.label,
+      interpreter: pre.interpreter,
+      runnerPath,
+      checkoutRoot: pre.checkoutRoot,
+      skilledTree: pre.skilledTree,
+      logPath,
+      throttleSeconds: LISTEN_THROTTLE_SECONDS,
+      stateHome: pre.stateHome,
+      pinned,
+    });
+  } else if (pre.agent === 'bridge') {
+    // The bridge is a kept-alive outbound worker; it reads its machine token from the vault, never from its job file.
+    rendered = renderBridgePlist({
       label: pre.label,
       interpreter: pre.interpreter,
       runnerPath,
@@ -1981,7 +2032,7 @@ export function uninstallSchedule(input: Omit<InstallInput, 'skilledTree'>): Res
   // Sweep candidates: this identity's bot labels, and this checkout's bot jobs under any identity.
   const sweepable = new Map<string, { botId: string; identity: string; root: string | null }>();
   for (const label of hubJobLabels(seams.agentsDir)) {
-    const parsed = parseLabel(label);
+    const parsed = parseHubLabel(label);
     if (!parsed.ok || parsed.value.kind !== 'bot') continue;
     // Another repository's bots have no definition here, so only this identity's labels are swept.
     if (identityKey(parsed.value.identity) !== identityKey(identity)) continue;
@@ -2113,7 +2164,7 @@ export function checkInstalls(input: { stateRoot: string; identity: string; agen
   }
   for (const label of hubJobLabels(input.agentsDir)) {
     if (recorded.has(label)) continue;
-    const parsed = parseLabel(label);
+    const parsed = parseHubLabel(label);
     if (!parsed.ok || identityKey(parsed.value.identity) !== identityKey(input.identity)) continue;
     const botId = idOfLabel(parsed.value);
     rows.push({ botId, labels: [label], status: 'needs-reinstall', reasons: ['record-missing'] });
