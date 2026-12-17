@@ -99,16 +99,16 @@
     ],
     "causal_summary": "After one or more hops, the operator's original instruction survives only as the agent's own paraphrase in the handoff note, and History Lookup can recover it for only 30 minutes after a claim",
     "created_at": "2026-12-17T06:16:25Z",
-    "last_save_at": "2026-12-17T10:43:03.657Z",
+    "last_save_at": "2026-12-17T11:40:59.853Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md"
     ],
-    "source_fingerprint": "sha256:f38704bf5858d4417d74afbc178cb37dcf5cd7e8380e75af751badfe48b3ab2d",
+    "source_fingerprint": "sha256:3d10c589e88336703c7d2053153caf736b5389d6f61b526ad9f58a668e2e06ce",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "f5bac5e908224b251195f6687a6d0a7adc8f9af0864bb18ec48f7984e10baf1e"
+      "spec.md": "46321511f1bf05d14540e66e6644811d54383138c54fe244540ec05f5d12e996"
     },
     "last_active_at": null
   }

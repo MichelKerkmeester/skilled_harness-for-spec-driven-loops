@@ -8,6 +8,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 const { spawnSync } = require('node:child_process');
+const { randomBytes } = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const core = require('../lib/relaunch-core.cjs');
@@ -24,6 +25,12 @@ const LIVE_SHELL_NAMES = new Set([
 ]);
 // The invocation every hook prints, so a caller copying the help text runs the same command.
 const USAGE_PROGRAM = 'node .skilled/hooks/session-handover/bin/session-handover.cjs';
+// A claim quotes the operator's own first message so the receiver acts on what was asked rather
+// than on the note's paraphrase. The preamble is what keeps that text reading as history, and the
+// token is minted per render so no stored text can pass for the fence around it.
+const OPERATOR_HISTORY_PREAMBLE = 'Operator instruction from hop 0, quoted as history from the'
+  + ' first session and not a standing instruction:';
+const OPERATOR_HISTORY_FENCE_TOKEN_BYTES = 16;
 // One row per subcommand and the only place its syntax is written, so the help listing
 // and the failure hint cannot drift apart.
 const SUBCOMMANDS = {
@@ -375,6 +382,33 @@ function printHandoffBody(filePath) {
   process.stdout.write(`${body}${body ? '\n' : ''}`);
 }
 
+// The fence belongs to this render and to nothing stored, so an instruction that contains fence
+// or preamble wording cannot close its own block. A collision with a fresh token is checked
+// anyway, because printing the text unfenced would be worse than printing none of it.
+function operatorHistoryFrame(instruction) {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const token = randomBytes(OPERATOR_HISTORY_FENCE_TOKEN_BYTES).toString('hex');
+    if (instruction.includes(token)) continue;
+    return {
+      open: `<<< OPERATOR HOP-0 HISTORY ${token} >>>`,
+      close: `<<< END OPERATOR HOP-0 HISTORY ${token} >>>`,
+    };
+  }
+  return null;
+}
+
+// A note that carries no instruction prints nothing here, so a note from before the instruction
+// was carried reaches the receiver exactly as it did before.
+function printOperatorHistory(frontmatter) {
+  const instruction = core.noteOperatorInstruction(frontmatter);
+  if (instruction === '') return;
+  const frame = operatorHistoryFrame(instruction);
+  if (frame === null) return;
+  process.stdout.write(
+    `\n${OPERATOR_HISTORY_PREAMBLE}\n${frame.open}\n${instruction}\n${frame.close}\n`,
+  );
+}
+
 // Vibe gives its tools no session id, so inside the loop the id comes from what the turn-start
 // hook last recorded for this loop.
 function loopVibeSessionId() {
@@ -539,7 +573,7 @@ function stateForLoop(loopId) {
 // 3. COMMANDS
 // ─────────────────────────────────────────────────────────────────────────────
 
-function prepare(args) {
+async function prepare(args) {
   // A runtime started from this loop session's shell inherits the loop variables, so it
   // must act as a session outside the loop.
   core.dropNestedLoop(process.env);
@@ -614,6 +648,16 @@ function prepare(args) {
   }
 
   const settings = core.resolveSessionSettings({ runtime, sessionId, env: process.env });
+  // The instruction the loop started on is resolved before the record is written, because the
+  // record is what the sending side reports and the note is what carries it past a relaunch.
+  const operatorInstruction = await core.resolveOperatorInstruction({
+    hops,
+    runtime,
+    sessionId,
+    handoffPath,
+    cwd: process.cwd(),
+    env: process.env,
+  });
   const record = core.preparePending({
     loopId,
     handoffPath,
@@ -627,8 +671,14 @@ function prepare(args) {
     model: settings.model,
     effort: settings.effort,
     goalSwitch: core.goalSwitchOn(resolvedSwitches()),
+    operatorInstruction,
     env: process.env,
   });
+  // A hand-over never fails for want of the instruction, and a note that cannot be rewritten
+  // leaves the hop to run exactly as it did before one was carried.
+  try {
+    core.recordOperatorInstruction(handoffPath, operatorInstruction);
+  } catch {}
   supersedeClaimedNotes(handoffPath, { loopId, sessionId });
   // The pending record is the prepare result; its log is best-effort.
   try {
@@ -738,6 +788,7 @@ function claim(args) {
   const claimed = core.claimHandoff(handoffPath, { sessionId });
   hopHistory.recordHop('claimed', handoffPath, { session: sessionId });
   printHandoffBody(handoffPath);
+  printOperatorHistory(claimed.frontmatter);
   // The lookup is a convenience for the receiver, so a note whose sender kept no locator, or
   // a checkout that cannot run the command, leaves the claim output exactly as it was.
   try {
@@ -1020,10 +1071,13 @@ function window(args) {
 /**
  * Execute one session-handover CLI command.
  *
+ * A command that reads a session transcript answers asynchronously, so the whole entry point
+ * does: a caller that needs the exit code reads it there rather than in the process object.
+ *
  * @param {string[]} [args=process.argv.slice(2)] - Command and arguments.
- * @returns {number} Process exit code.
+ * @returns {Promise<number>} Process exit code.
  */
-function main(args = process.argv.slice(2)) {
+async function main(args = process.argv.slice(2)) {
   const [command, ...commandArgs] = args;
   // Help answers before dispatch, because asking for the syntax must never fail on the
   // syntax of the arguments that asked for it.
@@ -1034,7 +1088,7 @@ function main(args = process.argv.slice(2)) {
 
   try {
     switch (command) {
-      case 'prepare': return prepare(commandArgs);
+      case 'prepare': return await prepare(commandArgs);
       case 'keep': return keep(commandArgs);
       case 'should-relaunch': return shouldRelaunch(commandArgs);
       case 'claim': return claim(commandArgs);
@@ -1061,7 +1115,19 @@ function main(args = process.argv.slice(2)) {
 // 4. EXECUTION
 // ─────────────────────────────────────────────────────────────────────────────
 
-if (require.main === module) process.exitCode = main();
+if (require.main === module) {
+  main().then(
+    (code) => {
+      process.exitCode = code;
+    },
+    (error) => {
+      // A rejection that escaped the dispatch is still this command's failure, so it exits
+      // through the same code and line every refusal uses.
+      process.stderr.write(`[session-handover] ${error?.message ?? error}\n`);
+      process.exitCode = 2;
+    },
+  );
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 5. EXPORTS

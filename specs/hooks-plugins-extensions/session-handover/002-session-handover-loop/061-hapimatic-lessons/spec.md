@@ -108,7 +108,7 @@ Planned files. Each child's plan.md holds the detail.
 
 | Phase | Folder | Focus | Status |
 |-------|--------|-------|--------|
-| 1 | 001-carry-operator-instruction/ | Build: carry the hop-0 operator instruction verbatim | Pending |
+| 1 | 001-carry-operator-instruction/ | Build: carry the hop-0 operator instruction verbatim | Complete |
 | 2 | 002-decide-arm-truth-table/ | Build: one pure arm decision with a truth table | Pending |
 | 3 | 003-rate-limit-signal-research/ | Research: rate-limit signal and hop grace | Complete |
 | 4 | 004-codex-app-server-research/ | Research: Codex app-server against `codex exec` | Complete |

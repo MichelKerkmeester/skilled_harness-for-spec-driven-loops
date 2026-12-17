@@ -33,18 +33,19 @@
       "hops"
     ],
     "importance_tier": "normal",
-    "status": "planned",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "implementation-summary.md",
-      ".skilled/hooks/session-handover/bin/session-handover.cjs",
+      ".skilled/hooks/shared/session-readers/index.mjs",
       ".skilled/hooks/session-handover/lib/relaunch-core.cjs",
-      ".skilled/commands/speckit/handoff.md",
+      ".skilled/hooks/session-handover/bin/session-handover.cjs",
       ".skilled/hooks/session-handover/tests/relaunch-core.test.cjs",
-      ".skilled/hooks/session-handover/tests/session-handover-cli.test.cjs"
+      ".skilled/hooks/session-handover/tests/session-handover-cli.test.cjs",
+      ".skilled/commands/speckit/handoff.md"
     ],
     "entities": [
       {
@@ -78,9 +79,9 @@
         "source": "derived"
       },
       {
-        "name": "session-handover.cjs",
+        "name": "index.mjs",
         "kind": "file",
-        "path": ".skilled/hooks/session-handover/bin/session-handover.cjs",
+        "path": ".skilled/hooks/shared/session-readers/index.mjs",
         "source": "derived"
       },
       {
@@ -90,9 +91,9 @@
         "source": "derived"
       },
       {
-        "name": "handoff.md",
-        "kind": "doc",
-        "path": ".skilled/commands/speckit/handoff.md",
+        "name": "session-handover.cjs",
+        "kind": "file",
+        "path": ".skilled/hooks/session-handover/bin/session-handover.cjs",
         "source": "derived"
       },
       {
@@ -105,6 +106,12 @@
         "name": "session-handover-cli.test.cjs",
         "kind": "file",
         "path": ".skilled/hooks/session-handover/tests/session-handover-cli.test.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "handoff.md",
+        "kind": "doc",
+        "path": ".skilled/commands/speckit/handoff.md",
         "source": "derived"
       },
       {
@@ -184,17 +191,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "After one or more hops, the operator's original instruction survives only as the agent's paraphrase in the handoff note, and History Lookup works only for 30 minutes after a claim",
     "created_at": "2026-12-17T06:16:25Z",
-    "last_save_at": "2026-12-17T06:23:55.151Z",
+    "last_save_at": "2026-12-17T11:40:40.359Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -204,13 +205,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:00a80212b31b5c5fa83f78c8a930e5eb4ca8afdbb8a5a15866af553693d80532",
+    "source_fingerprint": "sha256:02dc78c17eb91c67909f6127bdd84eb85d3e31989e1c11323a3b6e766e014935",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "f92072511fb3cc940d7bd05d018986c14769089ae11eec17c29105d9770586a8",
+      "spec.md": "ec799c28f9d79726de60c4d6e3c7a0244b878b331a9b85bdd75e6432be2c1cea",
       "plan.md": "9e604f7813ac80bf5ffcb1e40cbcc6f13dd7e13571611d48d5b0d6d6d29f0dfd",
-      "tasks.md": "fc3bc91ea06c4447da50b9bf5220b8a8bb884a217db36041777f172293d99b0c",
-      "implementation-summary.md": "b981795db5b3acb6f3eb4c5632c660541de4d017715132cbc40060105ac27fec"
+      "tasks.md": "8a3af604cc650e235bc7fd65db4bae0749cae92ec810758138192a022a0c1f55",
+      "implementation-summary.md": "b8fb220ccf4e74ff101f11be19acab2c3bc2895e7133d72165d320622d048b17"
     },
     "last_active_at": null
   }

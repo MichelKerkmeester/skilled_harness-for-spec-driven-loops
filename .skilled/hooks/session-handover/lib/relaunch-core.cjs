@@ -12,7 +12,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { createHash, randomUUID } = require('node:crypto');
 const { spawnSync } = require('node:child_process');
-const { fileURLToPath } = require('node:url');
+const { fileURLToPath, pathToFileURL } = require('node:url');
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 2. CONSTANTS
@@ -59,6 +59,12 @@ const GOAL_RECORD_RUNTIMES = Object.freeze(['opencode', 'pi']);
 const GOAL_LOG_TAIL_BYTES = 262144;
 const GOAL_LOG_MAX_TAIL_BYTES = 16 * 1024 * 1024;
 const GOAL_LOG_SCAN_CHUNK_BYTES = 64 * 1024;
+// The instruction a session was started on is quoted back to every later session, so one budget
+// bounds what the note stores and what a claim prints instead of carrying a long prompt forward.
+const OPERATOR_INSTRUCTION_MAX_CHARS = 2000;
+// The note is the only artifact that outlives a hop, so it is what carries the instruction; the
+// relaunch record is gone by the time the next session starts.
+const OPERATOR_INSTRUCTION_FIELD = 'operator_instruction';
 const OPEN_CRITERION_PATTERN = /^[ \t]*-[ \t]+\[ \][ \t]+\S/m;
 const GOAL_LOG_PACKET_PATTERN = /specs\/(?:[A-Za-z0-9._-]+\/)+\d{3}-[a-z0-9]+(?:-[a-z0-9]+)*/g;
 const GOAL_LOG_MAX_CANDIDATES = 8;
@@ -1531,6 +1537,178 @@ function recordGoalPacket(filePath, goalPacket, { ended = false, root = '' } = {
   });
 }
 
+// Cut rather than refused, because a prompt over the budget still says what was asked. Every
+// store and every render goes through here, so one constant bounds both.
+function boundedOperatorInstruction(value) {
+  return typeof value === 'string' ? value.slice(0, OPERATOR_INSTRUCTION_MAX_CHARS) : '';
+}
+
+// The note's frontmatter holds one `key: value` line per field, so the instruction is JSON
+// encoded to keep its own line breaks inside that one line. A value that no longer decodes
+// reads as absent, which leaves the claim printing what it printed before this field existed.
+function encodeOperatorInstruction(instruction) {
+  return JSON.stringify(boundedOperatorInstruction(instruction));
+}
+
+function decodeOperatorInstruction(value) {
+  if (!nonEmptyString(value)) return '';
+  try {
+    const parsed = JSON.parse(value);
+    return typeof parsed === 'string' ? boundedOperatorInstruction(parsed) : '';
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * Write the operator's instruction onto the hand-off note.
+ *
+ * prepare owns this field the way it owns the goal fields, so the model never writes it. The
+ * note is the carrier because the relaunch record is consumed before the next session starts.
+ *
+ * @param {string} filePath - Hand-off note to update.
+ * @param {string} instruction - Text to store; an empty one removes the field.
+ * @returns {boolean} Whether the note changed.
+ */
+function recordOperatorInstruction(filePath, instruction) {
+  const bounded = boundedOperatorInstruction(instruction);
+  return withAppendLock(filePath, () => {
+    const text = readHandoffText(filePath);
+    const { frontmatter } = parseHandoff(text);
+    // A note that is no longer open belongs to another session's claim or to finished work,
+    // so its fields are not this hand-over's to rewrite.
+    if (frontmatter.status !== 'open') return false;
+    const held = Object.hasOwn(frontmatter, OPERATOR_INSTRUCTION_FIELD);
+    const value = bounded === '' ? null : encodeOperatorInstruction(bounded);
+    if (value === null ? !held : frontmatter[OPERATOR_INSTRUCTION_FIELD] === value) return false;
+    writeHandoffUpdate(filePath, updateFrontmatter(text, { [OPERATOR_INSTRUCTION_FIELD]: value }));
+    return true;
+  });
+}
+
+/**
+ * The instruction a note carries, for a claim or consume to quote back.
+ *
+ * @param {Object} frontmatter - Parsed note frontmatter.
+ * @returns {string} The stored instruction, or '' when the note carries none.
+ */
+function noteOperatorInstruction(frontmatter) {
+  return decodeOperatorInstruction(frontmatter?.[OPERATOR_INSTRUCTION_FIELD]);
+}
+
+// Every hop after the first inherits the instruction from the note the session claimed, because
+// its own first message is the claim seed rather than the operator.
+function carriedOperatorInstruction({ handoffPath, sessionId } = {}) {
+  if (!nonEmptyString(handoffPath) || !nonEmptyString(sessionId)) return '';
+  const claimed = lastClaimedNote(handoffPath, sessionId);
+  return claimed === null ? '' : noteOperatorInstruction(claimed);
+}
+
+// Each shared reader proves the session from the runtime's own locator, exactly as the history
+// lookup does: Claude, Codex and Vibe name a transcript or a session folder, while Pi and
+// OpenCode are keyed by the folder the session ran in, which the lookup resolves from the
+// checkout root above it.
+function sessionReaderLocator({ runtime, sessionId, cwd = process.cwd(), env = process.env } = {}) {
+  if (!nonEmptyString(runtime) || !nonEmptyString(sessionId)) return null;
+  try {
+    // The reader proves containment inside the store the same environment names, so the home it
+    // measures against is the one this capture found the transcript in.
+    const store = { home: nonEmptyString(env?.HOME) ? env.HOME : os.homedir(), env };
+    if (runtime === 'claude') {
+      const transcriptPath = claudeSessionLogPath(sessionId, env);
+      if (transcriptPath === null) return null;
+      // The reader measures containment from the store root it is given, and a relocated
+      // config directory is where the log was just found, so that directory is the root.
+      const configDirectory = nonEmptyString(env?.CLAUDE_CONFIG_DIR)
+        ? env.CLAUDE_CONFIG_DIR
+        : path.join(store.home, '.claude');
+      return { transcriptPath, ...store, claudeRoot: path.join(configDirectory, 'projects') };
+    }
+    if (runtime === 'codex') {
+      const transcriptPath = codexRolloutPath(sessionId, env);
+      return transcriptPath === null ? null : { transcriptPath, ...store };
+    }
+    if (runtime === 'vibe') {
+      const transcriptPath = vibeSessionFolder(sessionId, env);
+      return transcriptPath === null ? null : { transcriptPath, ...store };
+    }
+    const placement = loadLookupOffer().placeLookup(cwd);
+    if (placement === null) return null;
+    return { projectDir: placement.sessionDirectory ?? placement.workspace, ...store };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Read the operator's own first turn from the sending session.
+ *
+ * Only the projected user entries are read. The injected context a reader keeps apart is never
+ * consulted, and after the first hop that message is the claim seed rather than the operator.
+ *
+ * @param {Object} options - The session to read.
+ * @param {string} options.runtime - Runtime that owns the session.
+ * @param {string} options.sessionId - The session's identifier.
+ * @param {string} [options.cwd] - Folder the session ran in.
+ * @param {NodeJS.ProcessEnv} [options.env=process.env] - Environment carrying the log location.
+ * @returns {Promise<string>} The bounded first user turn, or '' when no reader proves one.
+ */
+async function captureOperatorInstruction({ runtime, sessionId, cwd, env } = {}) {
+  try {
+    const locator = sessionReaderLocator({ runtime, sessionId, cwd, env });
+    if (locator === null) return '';
+    const readers = await import(
+      pathToFileURL(path.join(SESSION_READERS_DIR, 'index.mjs')).href,
+    );
+    const loaded = await readers.readSession({ runtime, sessionId, ...locator });
+    if (loaded?.ok !== true || !Array.isArray(loaded.items)) return '';
+    const firstTurn = loaded.items.find((item) => item?.role === 'user');
+    if (!Array.isArray(firstTurn?.content)) return '';
+    const text = firstTurn.content
+      .filter((block) => block?.type === 'text' && typeof block.text === 'string')
+      .map((block) => block.text)
+      .join('\n')
+      .trim();
+    return boundedOperatorInstruction(text);
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * Resolve the operator's instruction for one prepare.
+ *
+ * The session that opens the loop captures it, and every hop after that copies the note's copy
+ * unchanged. A reader that refuses, a missing note or a store that cannot be read stores
+ * nothing, so prepare continues exactly as it did before the instruction was carried.
+ *
+ * @param {Object} options - The session that is preparing.
+ * @param {number} [options.hops=0] - Hops this session has completed.
+ * @param {string} options.runtime - Runtime that owns the session.
+ * @param {string} options.sessionId - The session's identifier.
+ * @param {string} options.handoffPath - Note this prepare is handing over with.
+ * @param {string} [options.cwd] - Folder the session ran in.
+ * @param {NodeJS.ProcessEnv} [options.env=process.env] - Runtime environment.
+ * @returns {Promise<string>} The instruction to store, or '' for none.
+ */
+async function resolveOperatorInstruction({
+  hops = 0,
+  runtime,
+  sessionId,
+  handoffPath,
+  cwd = process.cwd(),
+  env = process.env,
+} = {}) {
+  if (hops > 0) return carriedOperatorInstruction({ handoffPath, sessionId });
+  const captured = await captureOperatorInstruction({ runtime, sessionId, cwd, env });
+  // A loop started from a printed claim command counts no hops, yet its first message is the
+  // claim seed, so the instruction is the one the claimed note carried, not the seed.
+  if (captured.startsWith(CLAIM_SEED_PREFIX)) {
+    return carriedOperatorInstruction({ handoffPath, sessionId });
+  }
+  return captured;
+}
+
 /**
  * Store a pending record atomically so a wrapper never reads a partial state.
  *
@@ -1545,6 +1723,8 @@ function recordGoalPacket(filePath, goalPacket, { ended = false, root = '' } = {
  * @param {string} [options.model=''] - Model the sending session is using, when proven.
  * @param {string} [options.effort=''] - Effort the sending session is using, when proven.
  * @param {boolean} [options.goalSwitch] - The goal switch at prepare; omitted, no field is written.
+ * @param {string} [options.operatorInstruction=''] - The instruction the loop started on, when
+ *   this prepare resolved one; omitted from the record when empty.
  * @param {NodeJS.ProcessEnv} [options.env=process.env] - Runtime environment.
  * @param {Date|number|string} [options.now] - Clock value for deterministic records.
  * @returns {Object} The persisted pending record.
@@ -1560,9 +1740,11 @@ function preparePending({
   model = '',
   effort = '',
   goalSwitch,
+  operatorInstruction = '',
   env = process.env,
   now,
 }) {
+  const instruction = boundedOperatorInstruction(operatorInstruction);
   const record = {
     version: 1,
     status: 'pending',
@@ -1579,6 +1761,7 @@ function preparePending({
     // Consume reads the switch from here, since the note cannot tell a packet this prepare
     // wrote from one it left in place with the switch off.
     ...(typeof goalSwitch === 'boolean' ? { goalSwitch } : {}),
+    ...(instruction === '' ? {} : { operatorInstruction: instruction }),
   };
   ensureStateDir(env);
   // The write shares the lock every other record writer takes, so it cannot land between a
@@ -2765,6 +2948,10 @@ module.exports = {
   validSpecFolder,
   specFolderSuffix,
   parseClaimSeed,
+  OPERATOR_INSTRUCTION_MAX_CHARS,
+  noteOperatorInstruction,
+  recordOperatorInstruction,
+  resolveOperatorInstruction,
   goalPacketProblem,
   goalSwitchOn,
   goalRoots,
