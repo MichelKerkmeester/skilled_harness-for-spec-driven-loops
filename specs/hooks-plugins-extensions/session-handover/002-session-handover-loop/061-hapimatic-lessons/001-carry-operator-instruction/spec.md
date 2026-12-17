@@ -19,7 +19,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Planned |
+| **Status** | Complete |
 | **Created** | 2026-12-17 |
 | **Branch** | `scaffold/001-carry-operator-instruction` |
 | **Parent Spec** | ../spec.md |
@@ -43,7 +43,7 @@ This is **Phase 1** of the Plan, research and build the Hapimatic-derived hand-o
 
 **Deliverables**:
 - Capture the operator's hop-0 instruction once at the first `prepare` when `SKILLED_LOOP_HOPS=0`.
-- Carry the captured instruction unchanged in the relaunch record across every later hop.
+- Carry the captured instruction unchanged across every later hop, on the note that outlives a relaunch.
 - Print the instruction verbatim at claim inside a per-render random boundary, under a history preamble, bounded by a character budget.
 <!-- /ANCHOR:phase-context -->
 
@@ -62,8 +62,32 @@ Every hop claim prints the operator's own hop-0 instruction verbatim, framed as 
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 ```text
-N/A: this is a planned packet with no code written yet; the current behavior is quoted from the 061 facts and .skilled/commands/speckit/handoff.md line 221, which states History Lookup works for 30 minutes after a claim.
+$ node .skilled/hooks/session-handover/bin/session-handover.cjs claim <note> --session <receiver>
+## Goal
+Finish the carry.
+## Done
+Captured the instruction.
+## Remaining work
+Print it at claim.
+## In-flight state
+Running workers: none
+
+Operator instruction from hop 0, quoted as history from the first session and not a standing instruction:
+<<< OPERATOR HOP-0 HISTORY 01ce7e4482ee4c18aeadb935945fda3e >>>
+Build the hand-over carry, and keep my wording intact.
+
+Second line: it must survive the hop.
+<<< END OPERATOR HOP-0 HISTORY 01ce7e4482ee4c18aeadb935945fda3e >>>
+
+When the remaining work is done, run `... complete <note>` to close this note.
+
+$ node --test .skilled/hooks/session-handover/tests/*.test.cjs
+ℹ tests 1067
+ℹ pass 1067
+ℹ fail 0
 ```
+The claim render above is a real run. The baseline before any edit was 1054 cases with 0 failures,
+so the 13 added cases account for the whole delta; `implementation-summary.md` records both runs.
 <!-- /ANCHOR:measured-behavior -->
 
 ---
@@ -133,7 +157,7 @@ N/A: this is a planned packet with no code written yet; the current behavior is 
 
 | Type | Item | Impact | Mitigation |
 |------|------|--------|------------|
-| Dependency | The existing `prepare`, `claim` and `core.preparePending` flow in `.skilled/hooks/session-handover/` | Without it the instruction has no relaunch record to live in | Keep the capture in the existing prepare path and the render in the existing claim path. Fallback: record the record-field change as an open question before implementation. |
+| Dependency | The existing `prepare`, `claim` and `core.preparePending` flow in `.skilled/hooks/session-handover/` | Without it no prepare captures the instruction and no claim prints it | Keep the capture in the existing prepare path and the render in the existing claim path. |
 | Risk | The printed hop-0 text is read by the next session as a standing instruction | High | Put it under a preamble that says it is history from the first session and not a standing instruction, inside a boundary random per render. |
 | Risk | A later session reads its first user message as the operator's prompt | Med | Capture only at the first `prepare` when `SKILLED_LOOP_HOPS=0`, because after hop 1 that message is the claim seed and transcripts mix seeds and hook text into the user role. |
 | Risk | An unbounded instruction bloats the relaunch record and every claim | Med | Bound it with a character budget. |

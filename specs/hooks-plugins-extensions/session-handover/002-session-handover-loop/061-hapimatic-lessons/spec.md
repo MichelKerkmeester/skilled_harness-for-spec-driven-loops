@@ -10,15 +10,15 @@ _memory:
     packet_pointer: "hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons"
     last_updated_at: "2026-12-17T06:00:00Z"
     last_updated_by: "claude-opus"
-    recent_action: "Phase parent created, child phases own continuity"
-    next_safe_action: "Plan or resume a child phase folder"
+    recent_action: "All four phases complete: two drop verdicts, two builds verified"
+    next_safe_action: "Operator decides the merge and push of the build worktree"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "template-session"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -45,7 +45,7 @@ _memory:
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-17 |
 | **Branch** | `main` |
 | **Parent Spec** | `../spec.md` |
@@ -108,8 +108,8 @@ Planned files. Each child's plan.md holds the detail.
 
 | Phase | Folder | Focus | Status |
 |-------|--------|-------|--------|
-| 1 | 001-carry-operator-instruction/ | Build: carry the hop-0 operator instruction verbatim | Pending |
-| 2 | 002-decide-arm-truth-table/ | Build: one pure arm decision with a truth table | Pending |
+| 1 | 001-carry-operator-instruction/ | Build: carry the hop-0 operator instruction verbatim | Complete |
+| 2 | 002-decide-arm-truth-table/ | Build: one pure arm decision with a truth table | Complete |
 | 3 | 003-rate-limit-signal-research/ | Research: rate-limit signal and hop grace | Complete |
 | 4 | 004-codex-app-server-research/ | Research: Codex app-server against `codex exec` | Complete |
 

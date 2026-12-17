@@ -25,6 +25,7 @@ const {
   withdrawRecord,
   readRelaunchFile,
   shouldRelaunch,
+  decideArm,
   claimHandoff,
   completeHandoff,
   supersedeClaimed,
@@ -1166,6 +1167,109 @@ test('shouldRelaunch accepts hop zero below the default cap', (t) => {
     ),
     { relaunch: true },
   );
+});
+
+// One row per arm-time refusal, plus the arm itself and the rows that fix which gate answers
+// when several trip, so a reordered gate or a changed reason names a failing row here.
+test('decideArm reports the arm decision as a truth table', async (t) => {
+  const armed = { armed: true };
+  const liveShellChild = { command: 'bash', pid: 4242 };
+  const cleanNote = 'Running workers: none';
+  const rows = [
+    {
+      name: 'arms a session that trips no gate',
+      facts: {
+        loopId: LOOP_ID,
+        flagRuntime: 'claude',
+        envRuntime: 'claude',
+        inFlightState: cleanNote,
+        shellChild: null,
+        hops: 9,
+        maxHops: 10,
+      },
+      decision: armed,
+    },
+    {
+      name: 'arms a session that gathered no facts at all',
+      facts: undefined,
+      decision: armed,
+    },
+    {
+      name: 'refuses a runtime flag that contradicts the loop runtime',
+      facts: { loopId: LOOP_ID, flagRuntime: 'codex', envRuntime: 'claude' },
+      decision: {
+        armed: false,
+        reason: 'runtime-conflict',
+        flagRuntime: 'codex',
+        envRuntime: 'claude',
+      },
+    },
+    {
+      name: 'refuses a note that never says what is running',
+      facts: { loopId: LOOP_ID, inFlightState: 'No child process is running.' },
+      decision: { armed: false, reason: 'running-workers', problem: 'missing' },
+    },
+    {
+      name: 'refuses a running workers line that names neither none nor a pid',
+      facts: { loopId: LOOP_ID, inFlightState: 'Running workers: some job' },
+      decision: { armed: false, reason: 'running-workers', problem: 'malformed' },
+    },
+    {
+      name: 'refuses a loop runtime that still has a live shell child',
+      facts: { loopId: LOOP_ID, inFlightState: cleanNote, shellChild: liveShellChild },
+      decision: { armed: false, reason: 'shell-child', child: liveShellChild },
+    },
+    {
+      name: 'refuses a hop count that is not a whole number',
+      facts: { loopId: LOOP_ID, inFlightState: cleanNote, hops: Number('two') },
+      decision: { armed: false, reason: 'hop-count-invalid' },
+    },
+    {
+      name: 'refuses a hop count at the cap',
+      facts: { loopId: LOOP_ID, inFlightState: cleanNote, hops: 10, maxHops: 10 },
+      decision: { armed: false, reason: 'hop-cap', hops: 10 },
+    },
+    {
+      name: 'answers with the runtime conflict when every gate trips',
+      facts: {
+        loopId: LOOP_ID,
+        flagRuntime: 'codex',
+        envRuntime: 'claude',
+        inFlightState: 'Running workers: some job',
+        shellChild: liveShellChild,
+        hops: 10,
+        maxHops: 10,
+      },
+      decision: {
+        armed: false,
+        reason: 'runtime-conflict',
+        flagRuntime: 'codex',
+        envRuntime: 'claude',
+      },
+    },
+    {
+      name: 'answers with the note declaration before the shell child and the cap',
+      facts: {
+        loopId: LOOP_ID,
+        inFlightState: 'No child process is running.',
+        shellChild: liveShellChild,
+        hops: 10,
+        maxHops: 10,
+      },
+      decision: { armed: false, reason: 'running-workers', problem: 'missing' },
+    },
+    {
+      name: 'arms a session outside the loop whatever the hop count says',
+      facts: { inFlightState: cleanNote, hops: 99, maxHops: 1 },
+      decision: armed,
+    },
+  ];
+
+  for (const row of rows) {
+    await t.test(row.name, () => {
+      assert.deepEqual(decideArm(row.facts), row.decision);
+    });
+  }
 });
 
 test('appendLog writes exactly one formatted line for every call', (t) => {
@@ -3382,4 +3486,211 @@ test('usableGoalPacket is exported by the core', (t) => {
     '',
     'a relative cwd names no checkout',
   );
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// OPERATOR INSTRUCTION CARRY
+// ─────────────────────────────────────────────────────────────────────────────
+
+const HOP0_INSTRUCTION = [
+  'Carry my first message across every hop.',
+  '',
+  'It spans lines, it holds a colon: and it holds "quotes".',
+].join('\n');
+
+// A Claude transcript is the one reader store a case can write by hand, so it stands in for the
+// session a hook would read and carries the first user turn the capture looks for.
+function writeSessionLog(sandbox, sessionId, prompt) {
+  const configDirectory = path.join(sandbox.root, 'claude-config');
+  const logPath = path.join(configDirectory, 'projects', 'sandbox', `${sessionId}.jsonl`);
+  const turns = [
+    {
+      type: 'user',
+      uuid: 'operator-u1',
+      sessionId,
+      cwd: sandbox.repoRoot,
+      timestamp: '2026-10-16T11:58:00.000Z',
+      message: { role: 'user', content: prompt },
+    },
+    {
+      type: 'attachment',
+      uuid: 'operator-injected',
+      sessionId,
+      cwd: sandbox.repoRoot,
+      timestamp: '2026-10-16T11:58:00.500Z',
+      attachment: {
+        type: 'hook_additional_context',
+        content: ['Injected context that must never be captured.'],
+      },
+    },
+    {
+      type: 'assistant',
+      uuid: 'operator-a1',
+      parentUuid: 'operator-u1',
+      sessionId,
+      cwd: sandbox.repoRoot,
+      timestamp: '2026-10-16T11:58:01.000Z',
+      message: { role: 'assistant', content: [{ type: 'text', text: 'Understood.' }] },
+    },
+  ];
+  fs.mkdirSync(path.dirname(logPath), { recursive: true });
+  fs.writeFileSync(logPath, `${turns.map((turn) => JSON.stringify(turn)).join('\n')}\n`);
+  return { ...sandbox.env, CLAUDE_CONFIG_DIR: configDirectory };
+}
+
+test('preparePending writes the instruction field only when one was resolved', (t) => {
+  const sandbox = createSandbox(t);
+  const handoffPath = writeHandoff(sandbox);
+  const withInstruction = preparePending({
+    loopId: LOOP_ID,
+    handoffPath,
+    sessionId: SESSION_ID,
+    cwd: sandbox.repoRoot,
+    hops: 0,
+    operatorInstruction: HOP0_INSTRUCTION,
+    env: sandbox.env,
+    now: NOW,
+  });
+  assert.equal(withInstruction.operatorInstruction, HOP0_INSTRUCTION);
+
+  const withoutInstruction = preparePending({
+    loopId: LOOP_ID,
+    handoffPath,
+    sessionId: SESSION_ID,
+    cwd: sandbox.repoRoot,
+    hops: 1,
+    env: sandbox.env,
+    now: NOW,
+  });
+  assert.equal(Object.hasOwn(withoutInstruction, 'operatorInstruction'), false);
+  assert.deepEqual(
+    JSON.parse(fs.readFileSync(relaunchFilePath(LOOP_ID, sandbox.env), 'utf8')),
+    withoutInstruction,
+  );
+});
+
+test('a note round-trips the instruction unchanged, lines and quotes included', (t) => {
+  const sandbox = createSandbox(t);
+  const handoffPath = writeHandoff(sandbox);
+
+  assert.equal(relaunchCore.recordOperatorInstruction(handoffPath, HOP0_INSTRUCTION), true);
+  const stored = parseHandoff(readNote(handoffPath));
+  assert.equal(relaunchCore.noteOperatorInstruction(stored.frontmatter), HOP0_INSTRUCTION);
+  // The stored line stays one line, so the note's flat frontmatter still parses.
+  assert.equal(stored.frontmatter.status, 'open');
+  assert.equal(
+    readNote(handoffPath).split('\n').filter((line) => line.startsWith('operator_instruction:')).length,
+    1,
+  );
+  assert.equal(relaunchCore.recordOperatorInstruction(handoffPath, HOP0_INSTRUCTION), false);
+});
+
+test('an instruction over the budget is cut before it is stored or read', (t) => {
+  const sandbox = createSandbox(t);
+  const handoffPath = writeHandoff(sandbox);
+  const overBudget = 'x'.repeat(relaunchCore.OPERATOR_INSTRUCTION_MAX_CHARS + 500);
+
+  relaunchCore.recordOperatorInstruction(handoffPath, overBudget);
+  const stored = parseHandoff(readNote(handoffPath));
+  assert.equal(
+    relaunchCore.noteOperatorInstruction(stored.frontmatter),
+    overBudget.slice(0, relaunchCore.OPERATOR_INSTRUCTION_MAX_CHARS),
+  );
+});
+
+test('the capture reads the first user turn and never the injected context', async (t) => {
+  const sandbox = createSandbox(t);
+  const env = writeSessionLog(sandbox, SESSION_ID, HOP0_INSTRUCTION);
+
+  const captured = await relaunchCore.resolveOperatorInstruction({
+    hops: 0,
+    runtime: 'claude',
+    sessionId: SESSION_ID,
+    handoffPath: writeHandoff(sandbox),
+    cwd: sandbox.repoRoot,
+    env,
+  });
+
+  assert.equal(captured, HOP0_INSTRUCTION);
+  assert.equal(captured.includes('Injected context'), false);
+});
+
+test('a reader that cannot prove the session stores no instruction', async (t) => {
+  const sandbox = createSandbox(t);
+
+  const captured = await relaunchCore.resolveOperatorInstruction({
+    hops: 0,
+    runtime: 'claude',
+    sessionId: SESSION_ID,
+    handoffPath: writeHandoff(sandbox),
+    cwd: sandbox.repoRoot,
+    env: sandbox.env,
+  });
+
+  assert.equal(captured, '');
+});
+
+test('a later hop copies the instruction off the note it claimed, never its own log', async (t) => {
+  const sandbox = createSandbox(t);
+  // The two hops write their own notes, so each note is named for the session that wrote it.
+  const earlier = writeHandoff(sandbox, { sessionId: 'hop0-session-00000001' });
+  relaunchCore.recordOperatorInstruction(earlier, HOP0_INSTRUCTION);
+  const claimed = claimHandoff(earlier, { sessionId: SESSION_ID });
+  assert.equal(claimed.frontmatter.claimed_by, SESSION_ID);
+  // The later session's own first turn is the claim seed, so a capture would store that instead.
+  const env = writeSessionLog(
+    sandbox,
+    SESSION_ID,
+    `${'[session-handover] claim and continue handoff '}${earlier}`,
+  );
+
+  const carried = await relaunchCore.resolveOperatorInstruction({
+    hops: 2,
+    runtime: 'claude',
+    sessionId: SESSION_ID,
+    handoffPath: writeHandoff(sandbox, { sessionId: SESSION_ID }),
+    cwd: sandbox.repoRoot,
+    env,
+  });
+
+  assert.equal(carried, HOP0_INSTRUCTION);
+});
+
+test('a loop started from a claim command takes the instruction off the claimed note, not the seed', async (t) => {
+  const sandbox = createSandbox(t);
+  const earlier = writeHandoff(sandbox, { sessionId: 'hop0-session-00000001' });
+  relaunchCore.recordOperatorInstruction(earlier, HOP0_INSTRUCTION);
+  claimHandoff(earlier, { sessionId: SESSION_ID });
+  const env = writeSessionLog(
+    sandbox,
+    SESSION_ID,
+    `${'[session-handover] claim and continue handoff '}${earlier}`,
+  );
+
+  const resolved = await relaunchCore.resolveOperatorInstruction({
+    hops: 0,
+    runtime: 'claude',
+    sessionId: SESSION_ID,
+    handoffPath: writeHandoff(sandbox, { sessionId: SESSION_ID }),
+    cwd: sandbox.repoRoot,
+    env,
+  });
+
+  assert.equal(resolved, HOP0_INSTRUCTION);
+});
+
+test('a hop with no claimed note carries nothing rather than guessing', async (t) => {
+  const sandbox = createSandbox(t);
+  const env = writeSessionLog(sandbox, SESSION_ID, 'a claim seed the note never carried');
+
+  const carried = await relaunchCore.resolveOperatorInstruction({
+    hops: 1,
+    runtime: 'claude',
+    sessionId: SESSION_ID,
+    handoffPath: writeHandoff(sandbox, { sessionId: SESSION_ID }),
+    cwd: sandbox.repoRoot,
+    env,
+  });
+
+  assert.equal(carried, '');
 });

@@ -33,15 +33,15 @@
       "gates"
     ],
     "importance_tier": "normal",
-    "status": "planned",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "implementation-summary.md",
-      ".skilled/hooks/session-handover/bin/session-handover.cjs",
       ".skilled/hooks/session-handover/lib/relaunch-core.cjs",
+      ".skilled/hooks/session-handover/bin/session-handover.cjs",
       ".skilled/hooks/session-handover/tests/relaunch-core.test.cjs"
     ],
     "entities": [
@@ -76,15 +76,15 @@
         "source": "derived"
       },
       {
-        "name": "session-handover.cjs",
-        "kind": "file",
-        "path": ".skilled/hooks/session-handover/bin/session-handover.cjs",
-        "source": "derived"
-      },
-      {
         "name": "relaunch-core.cjs",
         "kind": "file",
         "path": ".skilled/hooks/session-handover/lib/relaunch-core.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "session-handover.cjs",
+        "kind": "file",
+        "path": ".skilled/hooks/session-handover/bin/session-handover.cjs",
         "source": "derived"
       },
       {
@@ -192,7 +192,7 @@
     ],
     "causal_summary": "The gates that decide whether `prepare` may arm a hand-over are scattered through `.skilled/hooks/session-handover/bin/session-handover.cjs`: the runtime-conflict check, the live shell child check, the running-workers note requirement and a duplicate hop-cap check each run in their own place",
     "created_at": "2026-12-17T06:16:26Z",
-    "last_save_at": "2026-12-17T06:29:01.071Z",
+    "last_save_at": "2026-12-17T12:07:14.894Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -202,13 +202,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:e77735bbc27a14d53701fd6d9430a2ff31edc8274f77f1fb28039af718023996",
+    "source_fingerprint": "sha256:259370f0410309ee19f63e9273d9436fdd47f78303ddd87d541c40000e2c6136",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "a39f084bcc7f2d9eb055cdb5718ef3db5da429d3ca5fa1fd5fce107567f7b13a",
-      "plan.md": "b28123c7a621fd079c4d0d584444e26b11dfb53e0155a6ed7df7745eb6c79403",
-      "tasks.md": "f0871e54db22192824bcd7c0c26e71dd41727ee27cdf595c330c7e461ebe4451",
-      "implementation-summary.md": "a22fc11ff032b87e950f7d83249098ab69b8e9194a0ea6f7737a7b2480e00846"
+      "spec.md": "f2e01e0497ea3243484e0dce6591fe75ce4e16b2fab03595274dcf1187b3e893",
+      "plan.md": "91c0477f1455b5506193c06be7038dab6643860a6a3ecf86ba9fb1438f537eb4",
+      "tasks.md": "993afdbccba264e9d9b46dcc03d9fe59ed32bda2dd3a0fa959746066f60d0003",
+      "implementation-summary.md": "e005f90fc54afeacaef1f2c2506b91c5ebb279e5f82cb7e44b1cf98a39115656"
     },
     "last_active_at": null
   }

@@ -8,6 +8,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 const { spawnSync } = require('node:child_process');
+const { randomBytes } = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const core = require('../lib/relaunch-core.cjs');
@@ -24,6 +25,12 @@ const LIVE_SHELL_NAMES = new Set([
 ]);
 // The invocation every hook prints, so a caller copying the help text runs the same command.
 const USAGE_PROGRAM = 'node .skilled/hooks/session-handover/bin/session-handover.cjs';
+// A claim quotes the operator's own first message so the receiver acts on what was asked rather
+// than on the note's paraphrase. The preamble is what keeps that text reading as history, and the
+// token is minted per render so no stored text can pass for the fence around it.
+const OPERATOR_HISTORY_PREAMBLE = 'Operator instruction from hop 0, quoted as history from the'
+  + ' first session and not a standing instruction:';
+const OPERATOR_HISTORY_FENCE_TOKEN_BYTES = 16;
 // One row per subcommand and the only place its syntax is written, so the help listing
 // and the failure hint cannot drift apart.
 const SUBCOMMANDS = {
@@ -302,7 +309,10 @@ function shellChildOfRuntime(
   )) || null;
 }
 
-function refuseForShellChild(loopId, runtime) {
+// Returns the live shell child of the loop runtime, or null when the runtime has none. A
+// runtime that cannot be found is logged and read as childless: the loop may have been
+// replaced, and a refusal would then outlive the condition it names.
+function shellChildOfLoop(loopId, runtime) {
   const rawClaudePid = runtime === 'claude' ? process.env.CLAUDE_PID : undefined;
   if (rawClaudePid !== undefined && rawClaudePid !== '') {
     const claudePid = Number(rawClaudePid);
@@ -318,15 +328,9 @@ function refuseForShellChild(loopId, runtime) {
     try {
       core.appendLog('running-work-check-skipped', { loopId });
     } catch {}
-    return;
+    return null;
   }
-  const child = shellChildOfRuntime(runtimePid, runtime, processes);
-  if (child) {
-    const name = runtime.charAt(0).toUpperCase() + runtime.slice(1);
-    throw new Error(
-      `${name} still has a live shell child (${child.command}, pid ${child.pid})`,
-    );
-  }
+  return shellChildOfRuntime(runtimePid, runtime, processes);
 }
 
 // The command still prints when the wrapper's template is unusable, in its plain form, so
@@ -373,6 +377,33 @@ function printHandoffBody(filePath) {
   if (!match) throw new Error('missing frontmatter fences');
   const body = text.slice(match[0].length).trim();
   process.stdout.write(`${body}${body ? '\n' : ''}`);
+}
+
+// The fence belongs to this render and to nothing stored, so an instruction that contains fence
+// or preamble wording cannot close its own block. A collision with a fresh token is checked
+// anyway, because printing the text unfenced would be worse than printing none of it.
+function operatorHistoryFrame(instruction) {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const token = randomBytes(OPERATOR_HISTORY_FENCE_TOKEN_BYTES).toString('hex');
+    if (instruction.includes(token)) continue;
+    return {
+      open: `<<< OPERATOR HOP-0 HISTORY ${token} >>>`,
+      close: `<<< END OPERATOR HOP-0 HISTORY ${token} >>>`,
+    };
+  }
+  return null;
+}
+
+// A note that carries no instruction prints nothing here, so a note from before the instruction
+// was carried reaches the receiver exactly as it did before.
+function printOperatorHistory(frontmatter) {
+  const instruction = core.noteOperatorInstruction(frontmatter);
+  if (instruction === '') return;
+  const frame = operatorHistoryFrame(instruction);
+  if (frame === null) return;
+  process.stdout.write(
+    `\n${OPERATOR_HISTORY_PREAMBLE}\n${frame.open}\n${instruction}\n${frame.close}\n`,
+  );
 }
 
 // Vibe gives its tools no session id, so inside the loop the id comes from what the turn-start
@@ -443,26 +474,10 @@ function recordGoalPacket({ handoffPath, noteCwd, specFolder, runtime, sessionId
   }
 }
 
-// A receiver re-runs the note's active command, so a worker its `Running workers:` line never
-// names is started a second time: prepare refuses a note that leaves the question unanswered.
-// A kept note goes back to the session that wrote it, which owns whatever it left behind, so
-// keep does not ask.
-const RUNNING_WORKERS_LINE = /^[ \t]*(?:-[ \t]+)?Running workers:(.*)$/m;
-const RUNNING_WORKERS_PID = /\bpid[ \t]+\d+/;
-
-function runningWorkersReason(inFlightState) {
-  const match = RUNNING_WORKERS_LINE.exec(inFlightState);
-  if (match === null) {
-    return 'handoff In-flight state needs a Running workers: line:'
-      + ' list each worker as pid <pid> log <path> collect <step>, or write Running workers: none';
-  }
-  const value = match[1].trim();
-  if (value.toLowerCase() === 'none' || RUNNING_WORKERS_PID.test(value)) return null;
-  return 'handoff Running workers: line must say none or name a pid <digits> entry';
-}
-
-// prepare and keep accept the same note, so they share one check of it.
-function validatedNote(options, runtime, { requireRunningWorkers = false } = {}) {
+// prepare and keep accept the same note, so they share one check of it. A caller that can
+// refuse the note checks it before the goal fields are written, so a refused note is left as
+// the session wrote it.
+function validatedNote(options, runtime, { checkNote } = {}) {
   if (!options['--handoff']) throw new Error('--handoff is required');
   const handoffPath = handoffPathWithinRepo(options['--handoff']);
   const sessionId = sessionIdFor(options, runtime);
@@ -507,12 +522,9 @@ function validatedNote(options, runtime, { requireRunningWorkers = false } = {})
       throw new Error(`spec_folder ${specFolder} does not exist in this repository`);
     }
   }
-  if (requireRunningWorkers) {
-    const reason = runningWorkersReason(inFlightState);
-    if (reason !== null) throw new Error(reason);
-  }
+  if (checkNote) checkNote(inFlightState);
   recordGoalPacket({ handoffPath, noteCwd, specFolder, runtime, sessionId });
-  return { handoffPath, sessionId, specFolder };
+  return { handoffPath, sessionId, specFolder, inFlightState };
 }
 
 // The refusal names the switch that turned the concern off, as the resolver reports it, so
@@ -530,6 +542,45 @@ function relaunchRefusal(decision, runtime) {
     + ` or SYSTEM_SESSION_HANDOVER_${runtime.toUpperCase()}_ENABLED=1 to turn it on`;
 }
 
+// A refusal names what the gate found in the words that gate has always used, so the operator's
+// habits and the notes they keep still match the message they see.
+function armRefusal(decision, runtime) {
+  if (decision.reason === 'runtime-conflict') {
+    return `--runtime ${decision.flagRuntime} conflicts with SKILLED_LOOP_RUNTIME ${decision.envRuntime}`;
+  }
+  if (decision.reason === 'running-workers') {
+    return decision.problem === 'missing'
+      ? 'handoff In-flight state needs a Running workers: line:'
+        + ' list each worker as pid <pid> log <path> collect <step>, or write Running workers: none'
+      : 'handoff Running workers: line must say none or name a pid <digits> entry';
+  }
+  if (decision.reason === 'shell-child') {
+    const name = runtime.charAt(0).toUpperCase() + runtime.slice(1);
+    return `${name} still has a live shell child`
+      + ` (${decision.child.command}, pid ${decision.child.pid})`;
+  }
+  if (decision.reason === 'hop-count-invalid') {
+    return 'SKILLED_LOOP_HOPS must be a non-negative integer';
+  }
+  return `session handover cannot arm (${decision.reason})`;
+}
+
+// A hop cap is a decline rather than a refusal: the wrapper would ignore any record this
+// session prepares while the killer it arms would still end the session, so the note stays
+// open for the operator's own claim and the session is told to continue here.
+function declineAtHopCap({ handoffPath, runtime, specFolder, loopId }) {
+  process.stdout.write(
+    '[session-handover] hop limit reached; continue in this session'
+      + ' (auto-compaction remains the fallback)\n',
+  );
+  printManualClaim(handoffPath, runtime, specFolder);
+  // The decline is the prepare result; its log is best-effort.
+  try {
+    core.appendLog('prepare-declined', { loopId, reason: 'hop-cap' });
+  } catch {}
+  return 3;
+}
+
 function stateForLoop(loopId) {
   if (typeof loopId !== 'string' || !loopId.trim()) throw new Error('--loop-id is required');
   return core.readRelaunchFile(loopId);
@@ -539,7 +590,7 @@ function stateForLoop(loopId) {
 // 3. COMMANDS
 // ─────────────────────────────────────────────────────────────────────────────
 
-function prepare(args) {
+async function prepare(args) {
   // A runtime started from this loop session's shell inherits the loop variables, so it
   // must act as a session outside the loop.
   core.dropNestedLoop(process.env);
@@ -555,13 +606,14 @@ function prepare(args) {
     throw new Error(`--runtime must be one of ${LOOP_RUNTIMES.join(', ')}`);
   }
   const loopId = process.env.SKILLED_LOOP_ID;
-  if (loopId && flagRuntime !== undefined && flagRuntime !== envRuntime) {
-    throw new Error(
-      `--runtime ${flagRuntime} conflicts with SKILLED_LOOP_RUNTIME ${envRuntime}`,
-    );
-  }
   // Inside the loop the exported runtime wins; outside it the flag names the runtime.
   const runtime = loopId ? envRuntime : (flagRuntime ?? envRuntime);
+  // Arming has one owner, consulted where its facts become known. The runtime it must not
+  // contradict is known here, before the note is judged, so a conflict writes nothing into
+  // the note it would refuse.
+  const runtimeFacts = { loopId, flagRuntime, envRuntime };
+  const conflicted = core.decideArm(runtimeFacts);
+  if (!conflicted.armed) throw new Error(armRefusal(conflicted, runtime));
 
   // A prepare that names no note is a usage error before it is a refusal.
   if (!options['--handoff']) throw new Error('--handoff is required');
@@ -571,11 +623,37 @@ function prepare(args) {
   const decision = hookFlagDecision('session-handover', undefined, undefined, { runtime });
   if (!decision.enabled) throw new Error(relaunchRefusal(decision, runtime));
 
-  const { handoffPath, sessionId, specFolder } = validatedNote(
-    options,
-    runtime,
-    { requireRunningWorkers: true },
-  );
+  const { handoffPath, sessionId, specFolder, inFlightState } = validatedNote(options, runtime, {
+    checkNote: (noteState) => {
+      const declared = core.decideArm({ ...runtimeFacts, inFlightState: noteState });
+      if (!declared.armed) throw new Error(armRefusal(declared, runtime));
+    },
+  });
+
+  // The rest of the facts are in hand now: the note's own declaration, a shell child of the
+  // loop runtime and the hop count. Outside the loop there is no runtime to inspect and no
+  // hop to count, so those facts stay out and cannot refuse a manual claim.
+  const facts = { ...runtimeFacts, inFlightState };
+  let hops = 0;
+  if (loopId) {
+    facts.shellChild = shellChildOfLoop(loopId, runtime);
+    const hopsValue = process.env.SKILLED_LOOP_HOPS;
+    hops = hopsValue === undefined || hopsValue === '' ? 0 : Number(hopsValue);
+    facts.hops = hops;
+    facts.maxHops = numericSwitch(
+      'SESSION_HANDOVER_MAX_HOPS',
+      core.DEFAULT_MAX_HOPS,
+      resolvedSwitches(),
+      { integer: true },
+    );
+  }
+  const arm = core.decideArm(facts);
+  if (!arm.armed) {
+    if (arm.reason === 'hop-cap') {
+      return declineAtHopCap({ handoffPath, runtime, specFolder, loopId });
+    }
+    throw new Error(armRefusal(arm, runtime));
+  }
 
   if (!loopId) {
     supersedeClaimedNotes(handoffPath, { sessionId });
@@ -583,37 +661,17 @@ function prepare(args) {
     return 3;
   }
 
-  refuseForShellChild(loopId, runtime);
-
-  const hopsValue = process.env.SKILLED_LOOP_HOPS;
-  const hops = hopsValue === undefined || hopsValue === '' ? 0 : Number(hopsValue);
-  if (!Number.isInteger(hops) || hops < 0) {
-    throw new Error('SKILLED_LOOP_HOPS must be a non-negative integer');
-  }
-
-  // At the hop cap the wrapper declines any record this session prepares, while the
-  // killer its record arms would still end the session. So decline here instead: the
-  // note stays open for the operator's own claim and nothing is armed.
-  const maxHops = numericSwitch(
-    'SESSION_HANDOVER_MAX_HOPS',
-    core.DEFAULT_MAX_HOPS,
-    resolvedSwitches(),
-    { integer: true },
-  );
-  if (hops >= maxHops) {
-    process.stdout.write(
-      '[session-handover] hop limit reached; continue in this session'
-        + ' (auto-compaction remains the fallback)\n',
-    );
-    printManualClaim(handoffPath, runtime, specFolder);
-    // The decline is the prepare result; its log is best-effort.
-    try {
-      core.appendLog('prepare-declined', { loopId, reason: 'hop-cap' });
-    } catch {}
-    return 3;
-  }
-
   const settings = core.resolveSessionSettings({ runtime, sessionId, env: process.env });
+  // The instruction the loop started on is resolved before the record is written, because the
+  // record is what the sending side reports and the note is what carries it past a relaunch.
+  const operatorInstruction = await core.resolveOperatorInstruction({
+    hops,
+    runtime,
+    sessionId,
+    handoffPath,
+    cwd: process.cwd(),
+    env: process.env,
+  });
   const record = core.preparePending({
     loopId,
     handoffPath,
@@ -627,8 +685,14 @@ function prepare(args) {
     model: settings.model,
     effort: settings.effort,
     goalSwitch: core.goalSwitchOn(resolvedSwitches()),
+    operatorInstruction,
     env: process.env,
   });
+  // A hand-over never fails for want of the instruction, and a note that cannot be rewritten
+  // leaves the hop to run exactly as it did before one was carried.
+  try {
+    core.recordOperatorInstruction(handoffPath, operatorInstruction);
+  } catch {}
   supersedeClaimedNotes(handoffPath, { loopId, sessionId });
   // The pending record is the prepare result; its log is best-effort.
   try {
@@ -738,6 +802,7 @@ function claim(args) {
   const claimed = core.claimHandoff(handoffPath, { sessionId });
   hopHistory.recordHop('claimed', handoffPath, { session: sessionId });
   printHandoffBody(handoffPath);
+  printOperatorHistory(claimed.frontmatter);
   // The lookup is a convenience for the receiver, so a note whose sender kept no locator, or
   // a checkout that cannot run the command, leaves the claim output exactly as it was.
   try {
@@ -1020,10 +1085,13 @@ function window(args) {
 /**
  * Execute one session-handover CLI command.
  *
+ * A command that reads a session transcript answers asynchronously, so the whole entry point
+ * does: a caller that needs the exit code reads it there rather than in the process object.
+ *
  * @param {string[]} [args=process.argv.slice(2)] - Command and arguments.
- * @returns {number} Process exit code.
+ * @returns {Promise<number>} Process exit code.
  */
-function main(args = process.argv.slice(2)) {
+async function main(args = process.argv.slice(2)) {
   const [command, ...commandArgs] = args;
   // Help answers before dispatch, because asking for the syntax must never fail on the
   // syntax of the arguments that asked for it.
@@ -1034,7 +1102,7 @@ function main(args = process.argv.slice(2)) {
 
   try {
     switch (command) {
-      case 'prepare': return prepare(commandArgs);
+      case 'prepare': return await prepare(commandArgs);
       case 'keep': return keep(commandArgs);
       case 'should-relaunch': return shouldRelaunch(commandArgs);
       case 'claim': return claim(commandArgs);
@@ -1061,7 +1129,19 @@ function main(args = process.argv.slice(2)) {
 // 4. EXECUTION
 // ─────────────────────────────────────────────────────────────────────────────
 
-if (require.main === module) process.exitCode = main();
+if (require.main === module) {
+  main().then(
+    (code) => {
+      process.exitCode = code;
+    },
+    (error) => {
+      // A rejection that escaped the dispatch is still this command's failure, so it exits
+      // through the same code and line every refusal uses.
+      process.stderr.write(`[session-handover] ${error?.message ?? error}\n`);
+      process.exitCode = 2;
+    },
+  );
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 5. EXPORTS
