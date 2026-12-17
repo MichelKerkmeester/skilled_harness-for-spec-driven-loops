@@ -1,5 +1,5 @@
 {
-  "corpusHash": "0bde618a963cf6225f9ad3ac248cdc7919ccee6a381dd8243b2b30cf246b7d72",
+  "corpusHash": "36ba4cf275a255d73ce4eba98a9bfc65a56957228604f4a84d01ae69fa23ef62",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31332,
+  "includedPathCount": 31339,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -6257,6 +6257,7 @@
     ".skilled/skills/system-cli-orchestration/cli-codex/changelog/v1.9.15.0.md",
     ".skilled/skills/system-cli-orchestration/cli-codex/changelog/v1.9.15.1.md",
     ".skilled/skills/system-cli-orchestration/cli-codex/changelog/v1.9.16.0.md",
+    ".skilled/skills/system-cli-orchestration/cli-codex/changelog/v1.9.17.0.md",
     ".skilled/skills/system-cli-orchestration/cli-codex/changelog/v1.9.2.0.md",
     ".skilled/skills/system-cli-orchestration/cli-codex/changelog/v1.9.3.0.md",
     ".skilled/skills/system-cli-orchestration/cli-codex/changelog/v1.9.4.0.md",
@@ -6688,6 +6689,7 @@
     ".skilled/skills/system-cli-orchestration/cli-opencode/changelog/v2.0.4.0.md",
     ".skilled/skills/system-cli-orchestration/cli-opencode/changelog/v2.0.5.0.md",
     ".skilled/skills/system-cli-orchestration/cli-opencode/changelog/v2.0.6.0.md",
+    ".skilled/skills/system-cli-orchestration/cli-opencode/changelog/v2.0.7.0.md",
     ".skilled/skills/system-cli-orchestration/cli-opencode/manual-testing-playbook/agent-routing/context-leaf-agent.md",
     ".skilled/skills/system-cli-orchestration/cli-opencode/manual-testing-playbook/agent-routing/deep-research-agent-iterations.md",
     ".skilled/skills/system-cli-orchestration/cli-opencode/manual-testing-playbook/agent-routing/deep-review-agent-audit.md",
@@ -6950,6 +6952,7 @@
     ".skilled/skills/system-cli-orchestration/cli-pi/changelog/v1.5.23.0.md",
     ".skilled/skills/system-cli-orchestration/cli-pi/changelog/v1.5.24.0.md",
     ".skilled/skills/system-cli-orchestration/cli-pi/changelog/v1.5.25.0.md",
+    ".skilled/skills/system-cli-orchestration/cli-pi/changelog/v1.5.26.0.md",
     ".skilled/skills/system-cli-orchestration/cli-pi/changelog/v1.5.3.0.md",
     ".skilled/skills/system-cli-orchestration/cli-pi/changelog/v1.5.4.0.md",
     ".skilled/skills/system-cli-orchestration/cli-pi/changelog/v1.5.5.0.md",
@@ -16325,6 +16328,10 @@
     "specs/system-cli-orchestration/model-rosters/011-devin-swe-2-1-only-roster/plan.md",
     "specs/system-cli-orchestration/model-rosters/011-devin-swe-2-1-only-roster/spec.md",
     "specs/system-cli-orchestration/model-rosters/011-devin-swe-2-1-only-roster/tasks.md",
+    "specs/system-cli-orchestration/model-rosters/012-gpt-6-3-astra-6-2-sol-roster/implementation-summary.md",
+    "specs/system-cli-orchestration/model-rosters/012-gpt-6-3-astra-6-2-sol-roster/plan.md",
+    "specs/system-cli-orchestration/model-rosters/012-gpt-6-3-astra-6-2-sol-roster/spec.md",
+    "specs/system-cli-orchestration/model-rosters/012-gpt-6-3-astra-6-2-sol-roster/tasks.md",
     "specs/system-cli-orchestration/opencode-platform/001-layer-3-own-paths-baseline/implementation-summary.md",
     "specs/system-cli-orchestration/opencode-platform/001-layer-3-own-paths-baseline/plan.md",
     "specs/system-cli-orchestration/opencode-platform/001-layer-3-own-paths-baseline/spec.md",
@@ -31356,7 +31363,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "60a2b7da949a55e1daa392fdcf9a7cd86335caa9004ab111e0ff8bf0aa4d0da9",
+  "manifestHash": "27e09104510adff9f2910c33777fc4559919de4e41ddb22df340daf1e9edaa85",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -37648,6 +37655,10 @@
     },
     {
       "path": "specs/system-cli-orchestration/model-rosters/011-devin-swe-2-1-only-roster/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-cli-orchestration/model-rosters/012-gpt-6-3-astra-6-2-sol-roster/scratch",
       "reason": "excluded directory"
     },
     {

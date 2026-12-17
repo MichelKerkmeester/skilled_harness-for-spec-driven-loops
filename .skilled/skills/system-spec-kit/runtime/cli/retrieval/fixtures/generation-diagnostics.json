@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 51,
     "missing-frontmatter": 7466,
-    "ok": 22232,
+    "ok": 22239,
     "valid-empty-list": 1583
   },
-  "documentsScanned": 31332,
+  "documentsScanned": 31339,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "60a2b7da949a55e1daa392fdcf9a7cd86335caa9004ab111e0ff8bf0aa4d0da9",
+  "manifestHash": "27e09104510adff9f2910c33777fc4559919de4e41ddb22df340daf1e9edaa85",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 48476,
+      "ok": 48491,
       "prose-sentence": 24,
       "single-token": 152,
       "stop-word-only": 1,
@@ -62561,6 +62561,10 @@
     },
     {
       "path": "specs/system-cli-orchestration/model-rosters/011-devin-swe-2-1-only-roster/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-cli-orchestration/model-rosters/012-gpt-6-3-astra-6-2-sol-roster/scratch",
       "reason": "excluded directory"
     },
     {
