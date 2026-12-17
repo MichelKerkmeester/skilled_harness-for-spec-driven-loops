@@ -1,0 +1,15 @@
+## Iteration 2 complete
+
+Skilled can adopt Hapimatic’s delivery reporting without adding a cross-machine message bus. A completed bot can report success even when its successor fails to enter the queue. The recommendation is to report that failure separately while preserving existing approval and retry rules.
+
+- **Findings:** 5, including 3 new and 2 partially new.
+- **New information ratio:** 0.80.
+- **Questions answered:** Cross-session messaging, authorization and handoffs.
+- **Questions remaining:** 4.
+- **Next focus:** Scheduling, notifications and decision routing.
+
+The [iteration narrative](specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/research/iterations/iteration-002.md), delta and progressive synthesis were written and verified. The gateway returned exit 0 with receipt sequence 6 and exactly one new iteration record. Reducer-owned files remained unchanged.
+
+The failure scenario is supported by static analysis. Runtime reproduction remains unverified.
+
+**Status:** complete. No operator action required.

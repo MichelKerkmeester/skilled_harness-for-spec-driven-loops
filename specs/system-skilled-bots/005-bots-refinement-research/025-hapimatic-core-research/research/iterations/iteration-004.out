@@ -1,0 +1,14 @@
+## Iteration 4 complete
+
+**Recommendation:** Record the model used to price token estimates separately from the configured model. Skilled’s unpinned Codex fixture demonstrates why this matters.
+
+- Six findings, five new and one partially new. `newInfoRatio` is 0.92.
+- Backend question answered. Two questions remain.
+- Gateway receipt verified with exit 0 and exactly one new iteration record.
+- All citations verified. Reducer-owned files unchanged.
+
+[Iteration findings](specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/research/iterations/iteration-004.md) · [Delta](specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/research/deltas/iter-004.jsonl) · [Progressive synthesis](specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/research/research.md)
+
+Verification was static. No live provider calls or implementation changes were made.
+
+**Next focus:** Web session search, task worktrees and Skilled’s isolation behavior. No operator action required.

@@ -1,0 +1,21 @@
+## Iteration 1 Complete
+
+**Recommendation:** Preserve verified provider reset times in Skilled’s existing request queue. This prevents premature retries during extended quota outages.
+
+- **Findings:** 6 new, 0 partial, 0 redundant
+- **newInfoRatio:** 1.00
+- **Questions answered:** Session persistence, outage recovery and rate-limit handling
+- **Questions remaining:** 5
+- **Next focus:** Cross-machine messaging and session handoffs
+
+**Artifacts written**
+
+- [Iteration findings](specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/research/iterations/iteration-001.md)
+- [Structured delta](specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/research/deltas/iter-001.jsonl)
+- [Progressive synthesis](specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/research/research.md)
+
+**Verification:** Gateway exited 0 with exactly one new iteration record. All 40 citation anchors resolved. Reducer-owned files remained unchanged. The gateway projection omits identity fields and encodes ruled-out directions, while the delta preserves the submitted record.
+
+**Status:** Complete. Findings rest on static analysis. No live outage was simulated.
+
+No operator action required.

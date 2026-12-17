@@ -1,0 +1,15 @@
+## Iteration 3 complete
+
+**Finding:** Keep Skilled’s existing scheduling, escalation and approval rules. Hapimatic’s automatic deadline choices are an observation only. No demonstrated Skilled failure justifies adopting them.
+
+- **Findings:** 5, including 4 new and 1 partially new.
+- **New information ratio:** 0.90.
+- **Questions answered:** Scheduling, notifications and decisions.
+- **Questions remaining:** 3.
+- **Next focus:** Backend execution and permission handling.
+
+**Verified:** The [iteration narrative](specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/research/iterations/iteration-003.md), delta and progressive synthesis exist. The gateway returned exit 0 and added exactly one iteration. All findings have citations. Reducer-owned files remained unchanged.
+
+The gateway projection omits identity fields and converts ruled-out text to references. The canonical delta retains the submitted values.
+
+**Status:** Complete. Static analysis only. No operator action required.

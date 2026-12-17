@@ -1,0 +1,2138 @@
+{
+  "sessionId": "2026-12-17T05:27:37Z",
+  "parentSessionId": null,
+  "lineageMode": "new",
+  "generation": 1,
+  "continuedFromRun": null,
+  "terminalStop": {
+    "stopReason": "error",
+    "totalIterations": 7,
+    "answeredCount": 6,
+    "totalQuestions": 6,
+    "timestamp": "2026-12-17T05:53:32.495Z"
+  },
+  "keyQuestions": [
+    {
+      "id": "question-1-how-does-hapimatic-core-keep-agent-sessions-alive-through-daemon-or-server-resta",
+      "inboxId": null,
+      "text": "How does hapimatic-core keep agent sessions alive through daemon or server restarts, outages and provider rate limits, and which of those mechanisms would close a gap in how Skilled bots runs, queues and resumes a bot run?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 1,
+      "resolved": true
+    },
+    {
+      "id": "question-2-how-does-hapimatic-core-let-one-session-read-message-or-start-another-session-ac",
+      "inboxId": null,
+      "text": "How does hapimatic-core let one session read, message or start another session across machines, and does Skilled bots lack an equivalent for bot-to-bot or bot-to-operator hand-off that the 021 channels build does not already cover?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 2,
+      "resolved": true
+    },
+    {
+      "id": "question-3-how-do-hapimatic-core-s-scheduler-notifications-and-decisions-inbox-work-and-wha",
+      "inboxId": null,
+      "text": "How do hapimatic-core's scheduler, notifications and decisions inbox work, and what do they do that Skilled bots' schedule mode, answer flow and approval ladder do not, after excluding what 021, 022 and 024 already build or rejected?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 3,
+      "resolved": true
+    },
+    {
+      "id": "question-4-how-does-hapimatic-core-drive-claude-code-codex-gemini-cli-and-opencode-as-backe",
+      "inboxId": null,
+      "text": "How does hapimatic-core drive Claude Code, Codex, Gemini CLI and OpenCode as backends (spawn, transcript capture, permission prompts, model and account selection), and what can Skilled bots' dispatch and executor layer take from that?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 4,
+      "resolved": true
+    },
+    {
+      "id": "question-5-what-do-hapimatic-core-s-web-app-session-list-transcript-search-and-per-session-",
+      "inboxId": null,
+      "text": "What do hapimatic-core's web app, session list, transcript search and per-session code isolation (its own copy of the code per task) offer that the bots TUI, bots status mode and bots run isolation lack?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 5,
+      "resolved": true
+    },
+    {
+      "id": "question-6-what-does-the-agpl-3-0-only-license-of-hapimatic-core-with-mit-happy-cli-parts-u",
+      "inboxId": null,
+      "text": "What does the AGPL-3.0-only license of hapimatic-core (with MIT happy-cli parts under cli/) allow Skilled to copy, and which recommendations must therefore be taken as ideas only?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 6,
+      "resolved": true
+    }
+  ],
+  "openQuestions": [],
+  "resolvedQuestions": [
+    {
+      "id": "question-1-how-does-hapimatic-core-keep-agent-sessions-alive-through-daemon-or-server-resta",
+      "inboxId": null,
+      "text": "How does hapimatic-core keep agent sessions alive through daemon or server restarts, outages and provider rate limits, and which of those mechanisms would close a gap in how Skilled bots runs, queues and resumes a bot run?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 1
+    },
+    {
+      "id": "question-2-how-does-hapimatic-core-let-one-session-read-message-or-start-another-session-ac",
+      "inboxId": null,
+      "text": "How does hapimatic-core let one session read, message or start another session across machines, and does Skilled bots lack an equivalent for bot-to-bot or bot-to-operator hand-off that the 021 channels build does not already cover?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 2
+    },
+    {
+      "id": "question-3-how-do-hapimatic-core-s-scheduler-notifications-and-decisions-inbox-work-and-wha",
+      "inboxId": null,
+      "text": "How do hapimatic-core's scheduler, notifications and decisions inbox work, and what do they do that Skilled bots' schedule mode, answer flow and approval ladder do not, after excluding what 021, 022 and 024 already build or rejected?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 3
+    },
+    {
+      "id": "question-4-how-does-hapimatic-core-drive-claude-code-codex-gemini-cli-and-opencode-as-backe",
+      "inboxId": null,
+      "text": "How does hapimatic-core drive Claude Code, Codex, Gemini CLI and OpenCode as backends (spawn, transcript capture, permission prompts, model and account selection), and what can Skilled bots' dispatch and executor layer take from that?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 4
+    },
+    {
+      "id": "question-5-what-do-hapimatic-core-s-web-app-session-list-transcript-search-and-per-session-",
+      "inboxId": null,
+      "text": "What do hapimatic-core's web app, session list, transcript search and per-session code isolation (its own copy of the code per task) offer that the bots TUI, bots status mode and bots run isolation lack?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 5
+    },
+    {
+      "id": "question-6-what-does-the-agpl-3-0-only-license-of-hapimatic-core-with-mit-happy-cli-parts-u",
+      "inboxId": null,
+      "text": "What does the AGPL-3.0-only license of hapimatic-core (with MIT happy-cli parts under cli/) allow Skilled to copy, and which recommendations must therefore be taken as ideas only?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 6
+    }
+  ],
+  "carriedForwardOpenQuestions": [],
+  "uncoveredQuestions": [],
+  "keyFindings": [
+    {
+      "id": "finding-1-5-a-queued-bot-can-become-eligible-while-quota-is-still-exhausted-dispatch-reduces",
+      "text": "A queued bot can become eligible while quota is still exhausted. Dispatch reduces a marked failure to a reason and marker. The drain supplies a ten-minute floor and the queue doubles from 30 seconds up to 15 minutes. A first refusal at 10:00 with a valid 11:00 reset permits another attempt at 10:10. Actual dispatch depends on the next drain and other guards. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:995] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:1183] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:261] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:55] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:77] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:805] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:859] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/services/autoRecoveryService.ts#L924]",
+      "addedAtIteration": 1,
+      "sources": []
+    },
+    {
+      "id": "finding-1-3-claude-detection-separates-spend-caps-from-usage-windows-and-prefers-structured-",
+      "text": "Claude detection separates spend caps from usage windows and prefers structured reset data. The server prefers an account lock, validates the fallback session deadline, staggers timers and checks for local control, ongoing work or an extended lock before sending a continuation. Timer state lives in memory and can disappear on restart. [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/claude/utils/rateLimitDetector.ts#L149] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/services/autoRecoveryService.ts#L156] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/services/autoRecoveryService.ts#L924] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/services/autoRecoveryService.ts#L961] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/services/autoRecoveryService.ts#L995] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/services/autoRecoveryService.ts#L1115]",
+      "addedAtIteration": 1,
+      "sources": []
+    },
+    {
+      "id": "finding-1-1-daemon-recovery-depends-on-the-backend-hapimatic-fetches-server-tags-before-reco",
+      "text": "Daemon recovery depends on the backend. Hapimatic fetches server tags before reconciling tmux windows, tracks active sessions and requests reconnection separately for shells without an agent. The README excludes Gemini and OpenCode from daemon restart persistence and warns of terminal Claude prompt replay after a server restart. Its broad survival claim cannot guarantee safe replay. [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/README.md#L30] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/README.md#L108] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/daemon/recoveryIntegration.ts#L599] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/daemon/recoveryIntegration.ts#L634]",
+      "addedAtIteration": 1,
+      "sources": []
+    },
+    {
+      "id": "finding-1-2-during-a-server-outage-a-surviving-cli-retries-its-socket-indefinitely-with-a-co",
+      "text": "During a server outage a surviving CLI retries its socket indefinitely with a configured one to five second delay range. It buffers outgoing messages and requests missed messages on reconnect. A delivery floor also triggers backfill on first connect. These mechanisms alone give no disk durability guarantee for a dead CLI. [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/api/apiSession.ts#L299] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/api/apiSession.ts#L319] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/api/apiSession.ts#L824] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/README.md#L112]",
+      "addedAtIteration": 1,
+      "sources": []
+    },
+    {
+      "id": "finding-1-6-recommendation-for-queued-provider-failures-only-carry-an-optional-verified-rese",
+      "text": "Recommendation for queued provider failures only. Carry an optional verified reset epoch from the executor error through dispatch and the failed outcome. Pass the larger of ten minutes and the remaining verified wait as minDelayMs. Reuse deferRequest so its existing backoff, request identity, attempt count and persisted notBefore survive a drain restart. Ignore missing, expired, malformed or out-of-window signals. Keep provider selection fixed and never retry a spend cap. The channel send ceiling, uncertain delivery rule, quarantined answers and schedule grace remain separate. [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/claude/utils/rateLimitDetector.ts#L164] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/services/autoRecoveryService.ts#L961] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:832] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:861] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/decision-record.md:42] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/decision-record.md:42] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/decision-record.md:62] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/decision-record.md:41] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/023-omega-research/research/research.md:82] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/decision-record.md:41] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/decision-record.md:42]",
+      "addedAtIteration": 1,
+      "sources": []
+    },
+    {
+      "id": "finding-1-4-skilled-already-holds-claims-with-working-children-retries-undispatched-claims-w",
+      "text": "Skilled already holds claims with working children, retries undispatched claims within limits and restricts replay after dispatch to opted-in recovery with a rolling cap of two per day. Otherwise it quarantines the claim. Answered questions can reuse Pi or Claude sessions. Reattaching every bot through tmux would bypass distinctions the drain already makes. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:650] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:671] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:696] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:214] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:763]",
+      "addedAtIteration": 1,
+      "sources": []
+    },
+    {
+      "id": "finding-2-1-hapimatic-separates-caller-credentials-from-session-identity-the-claude-mcp-tool",
+      "text": "Hapimatic separates caller credentials from session identity. The Claude MCP tool builds a POST to the peer session with text and optional localId. The client sends it through the capability endpoint. Internal dispatch forwards Authorization and the caller session header separately. The latter supplies provenance. For an identified restricted caller the hub refuses a bypass target before choosing the local or remote route. This check is conditional on caller classification. [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/claude/utils/hapiOrchestrationTools.ts#L229] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/claude/utils/startHappyServer.ts#L540] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/claude/utils/startHappyServer.ts#L560] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/capabilityCall.ts#L557] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/capabilityCall.ts#L563] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/messages.ts#L228] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/agentEscalation.ts#L501]",
+      "addedAtIteration": 2,
+      "sources": []
+    },
+    {
+      "id": "finding-2-3-history-reads-and-machine-starts-follow-different-paths-the-history-tool-pages-b",
+      "text": "History reads and machine starts follow different paths. The history tool pages by sequence. The remote GET branch forwards a federation credential and its receiver checks the token and looks up the session before paging. I found no equivalent caller namespace check in that handler. This is a route-level observation only. Effective access would need a separate end-to-end authorization check. Spawn names a machine and supplies parent identity. The machine route checks the machine and applies a permission ceiling before the engine calls the daemon through spawn-happy-session. A machine registered on the server and a session owned by another server are distinct cases. [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/claude/utils/hapiOrchestrationTools.ts#L290] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/messages.ts#L156] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/federation/sessionData.ts#L256] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/federation/sessionData.ts#L266] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/federation/sessionData.ts#L280] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/claude/utils/hapiOrchestrationTools.ts#L188] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/claude/utils/hapiOrchestrationTools.ts#L201] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/machines.ts#L405] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/machines.ts#L445] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/machines.ts#L867] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/sync/syncEngine.ts#L4878] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/sync/rpcGateway.ts#L289]",
+      "addedAtIteration": 2,
+      "sources": []
+    },
+    {
+      "id": "finding-2-5-report-a-failed-successor-enqueue-separately-from-predecessor-success-static-fai",
+      "text": "Report a failed successor enqueue separately from predecessor success. Static failure case for an approved A then B workflow. If the inbox rename for B fails after the seen marker lands, the queue returns enqueue-rename-failed. The drain skips B, ignores the list from followChain and can finish A as ran with a null reason. A later attempt with the same key can return duplicate and count B as started without an inbox file. Adapt the separate recipient outcome idea. Have queueReadySteps pass failed step IDs and queue reason codes through an optional diagnostic collector on followChain. Print one additional drain notice only on failure, keeping the existing ran line, return IDs and marker intact. Test by inducing a rename failure only for B and checking one notice, no B in the inbox and no retry. A normal enqueue and a genuine duplicate should stay quiet. This diagnostic is distinct from the previously studied marker removal and workflow approval notice. [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/federation/sessionData.ts#L375] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/federation/sessionData.ts#L402] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:224] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:233] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:566] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:568] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:818] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:821] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:296] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/011-open-work-loop/scratch/stage1-assessment.md:55] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/research/lineages/b-commands-opencode/iterations/iteration-001.md:17] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/decision-record.md:42] [INFERENCE: based on the retained marker, duplicate branch and ignored enqueue failure]",
+      "addedAtIteration": 2,
+      "sources": []
+    },
+    {
+      "id": "finding-2-4-skilled-covers-operator-replies-and-declared-dependencies-while-reserving-dispat",
+      "text": "Skilled covers operator replies and declared dependencies while reserving dispatch for the drain. Children can inspect chat transcripts and status. They cannot queue or answer another bot. Channel approvals handle actor refusals and can bind an answer token to an actor. A resume carries the parked conversation and chat. The drain checks workflow approval and dependencies, then targets the current checkout with a keyed step request. These paths cover an operator answer and ordered execution. Neither exposes an arbitrary live peer prompt or remote machine selector. Keep this boundary given the single VM, no bypass, no relay and opt-in escalation decisions. [SOURCE: .skilled/skills/system-skilled-bots/USER-GUIDE.md:1925] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-approval.ts:1353] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-approval.ts:1535] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/answer.ts:588] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/chain.ts:280] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/chain.ts:287] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:562] [SOURCE: .skilled/skills/system-skilled-bots/ARCHITECTURE.md:842] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/decision-record.md:40] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/decision-record.md:56] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/decision-record.md:61] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/decision-record.md:39] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/decision-record.md:42]",
+      "addedAtIteration": 2,
+      "sources": []
+    },
+    {
+      "id": "finding-2-2-the-owning-server-decides-whether-to-accept-a-forwarded-message-the-hub-finds-th",
+      "text": "The owning server decides whether to accept a forwarded message. The hub finds the node by session ID, supplies the caller namespace and forwards derived origin. The owner checks the federation token, session existence, namespace when supplied and active state. Older peers may omit the namespace. The owner reconstructs origin and can return a hook denial with ok false. Accepted sends return message ID, sequence, queue depth and estimated injection timing. Storage precedes the CLI socket event. During backfill the client holds live frames, so acceptance alone cannot establish that the agent acted. [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/messages.ts#L305] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/messages.ts#L310] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/messages.ts#L338] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/federation/sessionData.ts#L319] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/federation/sessionData.ts#L336] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/federation/shared.ts#L262] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/federation/sessionData.ts#L344] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/federation/sessionData.ts#L364] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/federation/sessionData.ts#L380] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/federation/sessionData.ts#L399] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/sync/messageService.ts#L348] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/sync/messageService.ts#L357] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/sync/messageService.ts#L548] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/api/apiSession.ts#L465]",
+      "addedAtIteration": 2,
+      "sources": []
+    },
+    {
+      "id": "finding-3-4-a-hapimatic-deadline-can-choose-an-option-skilled-expiry-ends-the-wait-without-g",
+      "text": "**A Hapimatic deadline can choose an option. Skilled expiry ends the wait without granting permission.** An eligible pin must name an existing option and carry low risk and reversible stakes. The automatic message uses a deadline ID and rechecks open status, revision, deadline, option and eligibility during recording. Skilled rejects expired answers. A live grant requires prior operator action with bounded hours, matches bot and kind and can be suppressed by flagged input or target mismatch. Silence supplies none of that authority. Treat automatic picks as an observation only. The hosting decision excludes executor permission bypass and Omega already studied withdrawal of obsolete questions. [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/shared/src/pins.ts#L379] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/store/pinDeadlineRules.ts#L60] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/sync/pinSubmission.ts#L1141] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/sync/pinSubmission.ts#L1147] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/sync/pinSubmission.ts#L1155] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/sync/pinSubmission.ts#L1166] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:320] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:599] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/answer.ts:353] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/answer.ts:453] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/approval-ladder.ts:80] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:2510] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:2514] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:2521] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/decision-record.md:42] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/023-omega-research/research/research.md:85] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/023-omega-research/research/research.md:89] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/023-omega-research/research/research.md:90]",
+      "addedAtIteration": 3,
+      "sources": []
+    },
+    {
+      "id": "finding-3-2-a-scheduled-delivery-and-a-decision-alert-have-separate-triggers-for-ordinary-ta",
+      "text": "**A scheduled delivery and a decision alert have separate triggers.** For ordinary tasks the executor sends the prompt, records delivered and can push a session link under the completion setting before the agent finishes. A failed push is logged. Heartbeats separately check the response and suppression. The notification hub separates questions from permissions and debounces new permission requests. The notification store coalesces recent open alerts by namespace, kind and key. That transaction does not establish that a scheduler push entered the inbox or that anyone answered it. [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/extensions/scheduler/scheduler/taskExecutor.ts#L472] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/extensions/scheduler/scheduler/taskExecutor.ts#L493] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/extensions/scheduler/scheduler/taskExecutor.ts#L499] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/extensions/scheduler/scheduler/taskExecutor.ts#L595] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/extensions/scheduler/scheduler/taskExecutor.ts#L879] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/extensions/scheduler/scheduler/taskExecutor.ts#L899] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/notifications/notificationHub.ts#L165] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/notifications/notificationHub.ts#L189] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/notifications/notificationHub.ts#L209] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/notifications/notificationHub.ts#L325] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/store/notifications.ts#L110] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/store/notifications.ts#L115]",
+      "addedAtIteration": 3,
+      "sources": []
+    },
+    {
+      "id": "finding-3-5-escalation-already-preserves-one-decision-across-skilled-chats-skilled-checks-th",
+      "text": "**Escalation already preserves one decision across Skilled chats.** Skilled checks the item before advancing to a due chat, cancels remaining escalation after settlement and compares repeat answer text and scope. The stored resume ID normally yields duplicate, with a recovery path for an unrun request. The resume carries the original conversation. This covers the same retry concern as Hapimatic’s submission lookup under a different identity. Keep opt-in escalation on the existing host. No demonstrated loss justifies broadcast or a new batch endpoint. [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/sync/pinSubmission.ts#L558] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/sync/pinSubmission.ts#L715] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-approval.ts:871] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-approval.ts:878] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-approval.ts:883] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-approval.ts:984] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-approval.ts:987] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/answer.ts:463] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/answer.ts:577] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/answer.ts:588] [SOURCE: .skilled/skills/system-skilled-bots/USER-GUIDE.md:457] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/model.rs:260] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/decision-record.md:61] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/decision-record.md:39]",
+      "addedAtIteration": 3,
+      "sources": []
+    },
+    {
+      "id": "finding-3-1-missed-fires-already-have-a-policy-in-skilled-hapimatic-checks-unrun-one-shots-w",
+      "text": "**Missed fires already have a policy in Skilled.** Hapimatic checks unrun one-shots within an hour at startup, excluding pending deferrals. For interval tasks more than 1.5 intervals late it logs up to 100 skips and advances from now. Skilled instead accounts for earlier slots in a bounded summary and applies the bot’s catch_up rule to the latest slot. Keep the run default. The prior decision explicitly rejected a tighter late-fire cutoff. [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/extensions/scheduler/scheduler/types.ts#L189] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/extensions/scheduler/scheduler/schedulerService.ts#L167] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/extensions/scheduler/scheduler/schedulerService.ts#L369] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/extensions/scheduler/scheduler/schedulerService.ts#L385] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/extensions/scheduler/scheduler/schedulerService.ts#L399] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/extensions/scheduler/scheduler/schedulerService.ts#L414] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/extensions/scheduler/scheduler/schedulerService.ts#L909] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/extensions/scheduler/scheduler/schedulerService.ts#L923] [SOURCE: .skilled/skills/system-skilled-bots/ARCHITECTURE.md:92] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/slot-accounting.ts:170] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/slot-accounting.ts:199] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1778] [SOURCE: .skilled/skills/system-skilled-bots/USER-GUIDE.md:543] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/decision-record.md:42]",
+      "addedAtIteration": 3,
+      "sources": []
+    },
+    {
+      "id": "finding-3-3-the-pins-tab-routes-live-prompts-back-to-their-original-controls-the-waiting-lan",
+      "text": "**The Pins tab routes live prompts back to their original controls.** The waiting lane includes prompts with links to their answering surface. Submit checks liveness again and rejects reserved answers. Telegram approval requires an active session and a matching request. Ordinary pin choices travel together as a session message. A closed pin drops out, a stale choice can be recorded as moot and a repeated submission can return the prior result. These are separate safeguards against answering an obsolete prompt or delivering a batch twice. [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/web/src/components/pins/LaneBox.tsx#L72] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/web/src/components/pins/ReservedPinParts.tsx#L98] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/web/src/components/pins/PinsSubmitDialog.tsx#L428] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/sync/pinPromptMirror.ts#L236] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/sync/pinSubmission.ts#L137] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/sync/pinSubmission.ts#L145] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/sync/pinSubmission.ts#L154] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/sync/pinSubmission.ts#L558] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/sync/pinSubmission.ts#L590] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/sync/pinSubmission.ts#L723] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/sync/pinSubmission.ts#L874] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/extensions/notifications-telegram/callbacks.ts#L76] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/extensions/notifications-telegram/callbacks.ts#L82] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/extensions/notifications-telegram/callbacks.ts#L88]",
+      "addedAtIteration": 3,
+      "sources": []
+    },
+    {
+      "id": "finding-4-4-account-selection-depends-on-the-provider-fresh-unpinned-claude-launches-can-use",
+      "text": "Account selection depends on the provider. Fresh unpinned Claude launches can use cached utilization within an Anthropic pool. A bound Codex login uses its own CODEX_HOME. Gemini checks the vault then the host key and refuses a missing key. OpenCode distinguishes native provider keys from gateway routing. Skilled instead passes login context to a metered-key guard and audits one headless invocation with stdout logged. Its executor enum includes Claude, Codex and OpenCode and lacks Gemini. No failing bot requiring Gemini or automatic account switching was established. [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/daemon/sessionSpawner.ts#L575] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/daemon/sessionSpawner.ts#L593] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/daemon/sessionSpawner.ts#L655] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/daemon/sessionSpawner.ts#L2730] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/daemon/sessionSpawner.ts#L2783] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/daemon/sessionSpawner.ts#L2791] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/daemon/sessionSpawnerHelpers.ts#L465] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/daemon/sessionSpawner.ts#L2716] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/agent/runners/opencodeConfig.ts#L114] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:2380] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:91] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:1014] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:1131] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:1149] [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:11]",
+      "addedAtIteration": 4,
+      "sources": []
+    },
+    {
+      "id": "finding-4-1-claude-code-launches-a-remote-query-with-a-model-and-a-tool-callback-the-sdk-spa",
+      "text": "Claude Code launches a remote query with a model and a tool callback. The SDK spawns the process and the launcher forwards converted messages. Applied settings are a separate signal. A stale response or missing effort suppresses that report, so the requested model alone cannot confirm what ran. [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/commands/claude.ts#L126] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/claude/claudeRemote.ts#L368] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/claude/claudeRemote.ts#L387] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/claude/claudeRemote.ts#L459] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/claude/sdk/query.ts#L1306] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/claude/claudeRemote.ts#L621] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/claude/claudeRemoteLauncher.ts#L1380] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/claude/claudeRemote.ts#L61]",
+      "addedAtIteration": 4,
+      "sources": []
+    },
+    {
+      "id": "finding-4-2-codex-selects-between-mcp-and-app-server-the-latter-starts-a-stdio-subprocess-st",
+      "text": "Codex selects between MCP and app-server. The latter starts a stdio subprocess. Start configuration carries approval policy and the optional model. The remote launcher installs separate permission and event handlers and sends session messages. Its usage attribution can come from metadata, which limits what a model label proves. [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/extensions/agent-codex/command.ts#L74] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/extensions/agent-codex/codex/codexTransport.ts#L131] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/extensions/agent-codex/codex/appServer/codexAppServerClient.ts#L206] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/extensions/agent-codex/codex/utils/codexStartConfig.ts#L75] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/extensions/agent-codex/codex/utils/codexStartConfig.ts#L80] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/extensions/agent-codex/codex/codexRemoteLauncher.ts#L744] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/extensions/agent-codex/codex/codexRemoteLauncher.ts#L730] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/extensions/agent-codex/codex/codexRemoteLauncher.ts#L526]",
+      "addedAtIteration": 4,
+      "sources": []
+    },
+    {
+      "id": "finding-4-3-gemini-registers-gemini-experimental-acp-opencode-registers-opencode-acp-both-us",
+      "text": "Gemini registers `gemini --experimental-acp`. OpenCode registers `opencode acp`. Both use the Agent Client Protocol runner, which attaches a permission adapter, updates model attribution from messages and forwards converted events through `sendCodexMessage` even for these two backends. Gemini takes its model from the environment. OpenCode takes a provider-qualified model and tool permissions from inline configuration. [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/extensions/agent-gemini/geminiCommand.ts#L49] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/extensions/agent-gemini/registerAgent.ts#L62] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/commands/opencode.ts#L42] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/agent/runners/opencode.ts#L42] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/agent/backends/acp/AcpStdioTransport.ts#L129] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/agent/runners/runAgentSession.ts#L223] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/agent/runners/runAgentSession.ts#L400] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/agent/runners/runAgentSession.ts#L413] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/daemon/sessionSpawner.ts#L2823] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/agent/runners/opencodeConfig.ts#L105]",
+      "addedAtIteration": 4,
+      "sources": []
+    },
+    {
+      "id": "finding-4-5-keep-permission-decisions-explicit-hapimatic-s-adapter-looks-for-reject-options-",
+      "text": "Keep permission decisions explicit. Hapimatic’s adapter looks for reject options on denial but its helper falls back to the first option when no kind matches. With only allow choices that could select an allow option. This is a static edge case, with no evidence of a live occurrence. Skilled already narrows tools at launch. The channel and hosting decisions exclude permission bypass and constrain GPT routing. [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/agent/permissionAdapter.ts#L34] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/agent/permissionAdapter.ts#L174] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/agent/backends/acp/AcpSdkBackend.ts#L329] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:1140] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/decision-record.md:40] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/decision-record.md:41] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/decision-record.md:41] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/decision-record.md:42]",
+      "addedAtIteration": 4,
+      "sources": []
+    },
+    {
+      "id": "finding-4-6-record-which-model-supplied-the-rate-for-a-token-estimate-hapimatic-keeps-model-",
+      "text": "Record which model supplied the rate for a token estimate. Hapimatic keeps model attribution alongside turn usage. Skilled’s unpinned Codex fixture expects $0.00228 and a null posture model. Dispatch resolves a default and pricing uses it, but the measured record retains only the amount and source string. The saved record alone cannot identify the rate row. Preserve the null pin and add an optional `pricingModel` to the measured cost only when token pricing succeeds, using the name already selected by `costFor`. Extend the fixture to check that name and an executor-reported dollar total to check absence. This identifies the estimate basis without asserting provider execution or changing billing. Omega and the follow-up decision cover caps and unpriced models. The prior cost build already fixed default pricing, leaving this narrower reporting gap. [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/agent/runners/runAgentSession.ts#L187] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/agent/runners/runAgentSession.ts#L406] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/extensions/agent-codex/codex/codexRemoteLauncher.ts#L600] [SOURCE: .skilled/skills/system-skilled-bots/runtime/tests/runner.vitest.ts:364] [SOURCE: .skilled/skills/system-skilled-bots/runtime/tests/runner.vitest.ts:366] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/posture.ts:168] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:974] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:2895] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-cost.ts:380] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-cost.ts:384] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:552] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:556] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/003-run-cost-capture/implementation-summary.md:165] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/023-omega-research/research/research.md:20] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/decision-record.md:41]",
+      "addedAtIteration": 4,
+      "sources": []
+    },
+    {
+      "id": "finding-5-3-a-soft-wrap-can-hide-a-tui-phrase-match-search-logical-text-and-map-the-hit-back",
+      "text": "**A soft wrap can hide a TUI phrase match. Search logical text and map the hit back to the first display row.** For a human message containing “release date”, narrow the text column until the two words occupy separate rows. The TUI wraps first and applies contains to each row. Neither row contains the phrase even though the CLI finds it. Hapimatic matches before presentation. Adopt only that ordering. In transcript_matches, use the existing message index and join metadata to reconstruct visible text across soft wraps, retaining row offsets. Preserve hard breaks, message boundaries and rendered Markdown. Test one hit at both widths with navigation to the first row and zero hits across separate messages. This is a static counterexample, untested in a running terminal. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs:41] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs:449] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs:469] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs:537] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs:757] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs:761] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/selection.rs:94] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/conversation.ts:1066] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/store/transcriptIndexStore.ts#L413] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/store/transcriptIndexMigrations.ts#L103]",
+      "addedAtIteration": 5,
+      "sources": []
+    },
+    {
+      "id": "finding-5-2-archive-search-operates-on-indexed-text-skilled-already-searches-across-a-bot-s-",
+      "text": "**Archive search operates on indexed text. Skilled already searches across a bot’s conversations.** The separate transcript page submits a query to /api/transcripts. The route scopes it by namespace and scrubs summaries. The Claude JSONL indexer folds subagents into a session row and upserts it. SQLite FTS5 maintains text through triggers and returns snippets. Skilled reads conversation JSONL for the selected bot and compares each message as a case-insensitive substring. These corpora and match rules differ. No measured latency justifies another index. [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/web/src/routes/settings/transcripts.tsx#L119] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/web/src/api/client.ts#L1762] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/transcripts.ts#L493] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/services/transcriptIndexer.ts#L34] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/services/transcriptIndexer.ts#L838] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/store/transcriptIndexMigrations.ts#L103] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/store/transcriptIndexStore.ts#L413] [SOURCE: .skilled/skills/system-skilled-bots/USER-GUIDE.md:833] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/conversation.ts:1063] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/conversation.ts:1066]",
+      "addedAtIteration": 5,
+      "sources": []
+    },
+    {
+      "id": "finding-5-4-both-systems-create-git-worktrees-hapimatic-also-offers-recovery-after-soft-dele",
+      "text": "**Both systems create Git worktrees. Hapimatic also offers recovery after soft deletion.** Hapimatic can add an existing branch or track a remote one. Cleanup attempts trash first and can fall back to hard removal. Recovery and expiry are separate paths. Skilled creates a numbered tree from a base commit, retains dirty trees, changed tips and branch stashes and uses unforced removal after inspection. Recovery after removal differs from retention before removal. No demonstrated loss justifies adopting a trash collector. [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/daemon/worktree.ts#L2261] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/daemon/worktree.ts#L3417] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/daemon/worktree.ts#L3431] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/daemon/worktree.ts#L3790] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/daemon/worktree.ts#L4007] [SOURCE: .skilled/skills/system-skilled-bots/ARCHITECTURE.md:621] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/isolation.ts:523] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/isolation.ts:687] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/isolation.ts:692] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/isolation.ts:696] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/isolation.ts:728]",
+      "addedAtIteration": 5,
+      "sources": []
+    },
+    {
+      "id": "finding-5-5-the-proposed-tui-change-fits-the-reviewed-decisions-and-differs-from-the-earlier",
+      "text": "**The proposed TUI change fits the reviewed decisions and differs from the earlier paging report.** Keep CLI output and the dark theme unchanged. The earlier TUI report concerns key handling while composing. Omega’s ranking and the reviewed build decisions surfaced no competing wrap-search change. This is a bounded assessment of the cited records. [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/decision-record.md:42] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/decision-record.md:43] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/decision-record.md:45] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/023-omega-research/research/research.md:37] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/decision-record.md:39] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/002-tui-ux-followup/research/research.md:137]",
+      "addedAtIteration": 5,
+      "sources": []
+    },
+    {
+      "id": "finding-5-1-the-web-list-filters-session-metadata-while-skilled-status-summarizes-runs-by-bo",
+      "text": "**The web list filters session metadata while Skilled status summarizes runs by bot.** The browser fetches sessions from a namespace-scoped cache backed by the sessions table. It filters names, issue titles, branches, paths, tags and emoji locally. Skilled status groups runs by identity and bot and prints the last run and branch. A session browser would offer different navigation. No demonstrated failure warrants adding a web service. [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/web/src/hooks/queries/useSessions.ts#L61] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/sessions.ts#L221] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/sync/syncEngine.ts#L1630] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/sync/sessionCache.ts#L1064] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/store/sessions.ts#L436] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/web/src/router.tsx#L340] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/web/src/lib/sessionSearchFilterSort.ts#L117] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/status.ts:364] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/status.ts:1033] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/status.ts:1039]",
+      "addedAtIteration": 5,
+      "sources": []
+    },
+    {
+      "id": "finding-6-4-across-unique-pinned-code-paths-in-the-first-five-finding-deltas-56-headers-say-",
+      "text": "Across unique pinned code paths in the first five finding deltas, 56 headers say AGPL alone and five combine MIT and AGPL. The mixed files are apiSession, startHappyServer, claudeRemote, SDK query and claudeRemoteLauncher. None carries MIT alone. The count excludes the README and describes this sample only. [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/api/apiSession.ts#L1] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/claude/utils/startHappyServer.ts#L1] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/claude/claudeRemote.ts#L1] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/claude/sdk/query.ts#L1] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/claude/claudeRemoteLauncher.ts#L1] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/research/deltas/iter-001.jsonl:2] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/research/deltas/iter-002.jsonl:2] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/research/deltas/iter-003.jsonl:2] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/research/deltas/iter-004.jsonl:2] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/research/deltas/iter-005.jsonl:2]",
+      "addedAtIteration": 6,
+      "sources": []
+    },
+    {
+      "id": "finding-6-2-agpl-permits-copying-under-conditions-preserve-notices-and-supply-the-license-fo",
+      "text": "AGPL permits copying under conditions. Preserve notices and supply the license for verbatim source. When conveying modified source, mark changes and dates and license the covered work as a whole under AGPL. Separate independent works in an aggregate remain distinct. Object distribution requires a corresponding source route under §6. Under §13 a modified version supporting remote interaction must prominently offer those users free network access to its corresponding source. Merely running the unmodified program does not trigger that modification clause. [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/LICENSE#L148] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/LICENSE#L186-L241] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/LICENSE#L543-L549] [SOURCE: https://spdx.org/licenses/AGPL-3.0-only.html]",
+      "addedAtIteration": 6,
+      "sources": []
+    },
+    {
+      "id": "finding-6-1-skilled-distributes-under-mit-hapimatic-s-root-and-cli-manifests-both-specify-ag",
+      "text": "Skilled distributes under MIT. Hapimatic’s root and CLI manifests both specify AGPL-3.0-only. The CLI carries some MIT material. Neither the separate toolkit nor the gateway exclusion grants rights to core code. [SOURCE: LICENSE:1] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/package.json#L6] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/package.json#L6] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/NOTICE#L7-L20] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/README.md#L255]",
+      "addedAtIteration": 6,
+      "sources": []
+    },
+    {
+      "id": "finding-6-3-the-cli-notice-identifies-ancestry-by-historical-path-mit-and-agpl-means-both-ap",
+      "text": "The CLI notice identifies ancestry by historical path. MIT AND AGPL means both apply to their respective contributions. Later files in listed directories may be AGPL alone. Moved original MIT material can retain MIT rights. For reuse, verify the exact passage against a pinned MIT upstream revision and retain Kirill Dubovitskiy’s copyright and permission notice in copies or substantial portions. Keep the full MIT text. No specific passage was verified here. [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/NOTICE#L4-L30] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/NOTICE#L57-L70] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/THIRD-PARTY-NOTICES.md#L11] [SOURCE: https://opensource.org/license/mit]",
+      "addedAtIteration": 6,
+      "sources": []
+    },
+    {
+      "id": "finding-6-6-use-only-the-behavior-for-pricing-and-search-both-the-shared-runner-and-codex-la",
+      "text": "Use only the behavior for pricing and search. Both the shared runner and Codex launcher carry AGPL headers, as does transcript storage. Write Skilled’s own rate lookup metadata and match logical messages across terminal wraps using existing local data. The wrap fix is a Skilled inference. There is no need to port an index or adapter. [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/agent/runners/runAgentSession.ts#L1] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/extensions/agent-codex/codex/codexRemoteLauncher.ts#L1] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/store/transcriptIndexStore.ts#L1] [SOURCE: https://www.copyright.gov/help/faq/faq-protect.html] [INFERENCE: applying the packet’s no-AGPL-copy constraint to the cited headers and earlier proposals]",
+      "addedAtIteration": 6,
+      "sources": []
+    },
+    {
+      "id": "finding-6-5-use-only-the-behavior-for-quota-resets-and-successor-handoffs-the-detector-and-r",
+      "text": "Use only the behavior for quota resets and successor handoffs. The detector and recovery service carry AGPL headers, as do the message route and service. Independently extend Skilled’s queue deadline and distinguish successor enqueue failure from predecessor success. The mixed client files do not clear either server implementation for MIT distribution. [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/claude/utils/rateLimitDetector.ts#L1] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/services/autoRecoveryService.ts#L1] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/messages.ts#L1] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/sync/messageService.ts#L1] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/research/iterations/iteration-002.md:21] [SOURCE: https://www.copyright.gov/help/faq/faq-protect.html] [INFERENCE: applying the packet’s no-AGPL-copy constraint to the cited headers and earlier proposals]",
+      "addedAtIteration": 6,
+      "sources": []
+    },
+    {
+      "id": "finding-7-5-add-a-failure-fixture-to-the-existing-spend-window-plan-with-a-5-cap-4-metered-a",
+      "text": "Add a failure fixture to the existing spend-window plan. With a $5 cap, $4 metered and $1 in a distinct gateway request, deny directory listing after the record write. A tolerant scan would count only $1. Require one unreadable-spend notice and a pause. A readable empty directory with the same gateway input must stay below cap. Have the evaluator distinguish listing failure from success and report skipped records that could affect the window as incomplete. Preserve tolerant status reads. No second ledger is needed. [INFERENCE: based on the status reader error branch and the planned two-source sum] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:825] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/010-cross-run-spend-window/plan.md:29] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/010-cross-run-spend-window/spec.md:115] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/010-cross-run-spend-window/spec.md:165] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/telemetry/executor.ts#L211-L216] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/023-omega-research/research/research.md:162] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/decision-record.md:41]",
+      "addedAtIteration": 7,
+      "sources": []
+    },
+    {
+      "id": "finding-7-1-hapimatic-keeps-stored-daily-aggregates-when-pruning-may-have-removed-part-of-a-",
+      "text": "Hapimatic keeps stored daily aggregates when pruning may have removed part of a day. It prunes raw events at boot after 90 days. Recovery compares the start of each UTC day with that cutoff, so even a partially retained day is excluded from historical recomputation. [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/store/telemetryRetention.ts#L14] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/store/telemetryStore.ts#L132] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/store/telemetryStore.ts#L486] [SOURCE: https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/telemetry/executor.ts#L194-L221]",
+      "addedAtIteration": 7,
+      "sources": []
+    },
+    {
+      "id": "finding-7-2-skilled-s-folder-limit-does-not-establish-a-loss-of-metered-cost-retention-delet",
+      "text": "Skilled’s folder limit does not establish a loss of metered cost. Retention deletes evidence folders and trims index rows. The runner records cost separately in the identity’s records directory. Rebuilding reads that directory. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:703] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:709] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:739] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:552] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:657] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:296] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:899]",
+      "addedAtIteration": 7,
+      "sources": []
+    },
+    {
+      "id": "finding-7-4-the-planned-window-counts-metered-records-alongside-gateway-requests-its-task-br",
+      "text": "The planned window counts metered records alongside gateway requests. Its task broadly covers unreadable inputs but the explicit pause requirement and acceptance test cover the ledger and window state. Neither test case exercises an unreadable metered history. This is a coverage gap in the plan. No deployed undercount was demonstrated. [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/010-cross-run-spend-window/plan.md:66] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/010-cross-run-spend-window/spec.md:154] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/010-cross-run-spend-window/tasks.md:50] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/010-cross-run-spend-window/spec.md:165] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/010-cross-run-spend-window/acceptance-criteria.md:63]",
+      "addedAtIteration": 7,
+      "sources": []
+    },
+    {
+      "id": "finding-7-3-the-status-reader-cannot-distinguish-an-empty-directory-from-a-failed-directory-",
+      "text": "The status reader cannot distinguish an empty directory from a failed directory listing. Both yield empty records and empty skipped paths. Individual invalid files appear in skipped paths. Checking only that list would miss a directory failure. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:819] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:825] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:836] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:839]",
+      "addedAtIteration": 7,
+      "sources": []
+    }
+  ],
+  "ruledOutDirections": [
+    {
+      "id": "ruled-out-2e244bf88125",
+      "text": "Broadcasting prompts to every chat",
+      "contentHash": "2e244bf88125",
+      "addedAtIteration": 3
+    },
+    {
+      "id": "ruled-out-a40675863f4f",
+      "text": "Replacing catch_up with a uniform missed-fire cutoff",
+      "contentHash": "a40675863f4f",
+      "addedAtIteration": 3
+    },
+    {
+      "id": "ruled-out-0b88ed3b8bb0",
+      "text": "Treating a deadline as a standing grant",
+      "contentHash": "0b88ed3b8bb0",
+      "addedAtIteration": 3
+    }
+  ],
+  "sourceReadIndex": [
+    {
+      "source": ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/ARCHITECTURE.md",
+      "iterations": [
+        2,
+        3,
+        5
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+      "iterations": [
+        2,
+        3,
+        5
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs",
+      "iterations": [
+        5
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/model.rs",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/selection.rs",
+      "iterations": [
+        5
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts",
+      "iterations": [
+        2,
+        3
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/lib/approval-ladder.ts",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/lib/chain.ts",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/lib/channel-approval.ts",
+      "iterations": [
+        2,
+        3
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/lib/conversation.ts",
+      "iterations": [
+        5
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts",
+      "iterations": [
+        1,
+        4
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts",
+      "iterations": [
+        5
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts",
+      "iterations": [
+        1,
+        2
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts",
+      "iterations": [
+        1,
+        2
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/lib/run-cost.ts",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts",
+      "iterations": [
+        7
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
+      "iterations": [
+        3,
+        4,
+        7
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/lib/slot-accounting.ts",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts",
+      "iterations": [
+        7
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/lib/status-index.ts",
+      "iterations": [
+        7
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/lib/status.ts",
+      "iterations": [
+        5
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/tests/runner.vitest.ts",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "LICENSE",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/LICENSE#L148",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/LICENSE#L186-L241",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/LICENSE#L543-L549",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/NOTICE#L7-L20",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/NOTICE#L8",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/README.md#L108",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/README.md#L112",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/README.md#L255",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/README.md#L30",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/THIRD-PARTY-NOTICES.md#L11",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/NOTICE#L4-L30",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/NOTICE#L57-L70",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/package.json#L6",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/agent/backends/acp/AcpSdkBackend.ts#L329",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/agent/backends/acp/AcpStdioTransport.ts#L129",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/agent/permissionAdapter.ts#L174",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/agent/permissionAdapter.ts#L34",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/agent/runners/opencode.ts#L42",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/agent/runners/opencodeConfig.ts#L105",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/agent/runners/opencodeConfig.ts#L114",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/agent/runners/runAgentSession.ts#L1",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/agent/runners/runAgentSession.ts#L187",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/agent/runners/runAgentSession.ts#L223",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/agent/runners/runAgentSession.ts#L400",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/agent/runners/runAgentSession.ts#L406",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/agent/runners/runAgentSession.ts#L413",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/api/apiSession.ts#L1",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/api/apiSession.ts#L299",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/api/apiSession.ts#L319",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/api/apiSession.ts#L465",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/api/apiSession.ts#L824",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/claude/claudeRemote.ts#L1",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/claude/claudeRemote.ts#L368",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/claude/claudeRemote.ts#L387",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/claude/claudeRemote.ts#L459",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/claude/claudeRemote.ts#L61",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/claude/claudeRemote.ts#L621",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/claude/claudeRemoteLauncher.ts#L1",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/claude/claudeRemoteLauncher.ts#L1380",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/claude/sdk/query.ts#L1",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/claude/sdk/query.ts#L1306",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/claude/utils/hapiOrchestrationTools.ts#L188",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/claude/utils/hapiOrchestrationTools.ts#L201",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/claude/utils/hapiOrchestrationTools.ts#L229",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/claude/utils/hapiOrchestrationTools.ts#L290",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/claude/utils/rateLimitDetector.ts#L1",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/claude/utils/rateLimitDetector.ts#L149",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/claude/utils/rateLimitDetector.ts#L164",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/claude/utils/startHappyServer.ts#L1",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/claude/utils/startHappyServer.ts#L540",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/claude/utils/startHappyServer.ts#L560",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/commands/claude.ts#L126",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/commands/opencode.ts#L42",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/daemon/recoveryIntegration.ts#L599",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/daemon/recoveryIntegration.ts#L634",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/daemon/sessionSpawner.ts#L2716",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/daemon/sessionSpawner.ts#L2730",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/daemon/sessionSpawner.ts#L2783",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/daemon/sessionSpawner.ts#L2791",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/daemon/sessionSpawner.ts#L2823",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/daemon/sessionSpawner.ts#L575",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/daemon/sessionSpawner.ts#L593",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/daemon/sessionSpawner.ts#L655",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/daemon/sessionSpawnerHelpers.ts#L465",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/daemon/worktree.ts#L2261",
+      "iterations": [
+        5
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/daemon/worktree.ts#L3417",
+      "iterations": [
+        5
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/daemon/worktree.ts#L3431",
+      "iterations": [
+        5
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/daemon/worktree.ts#L3790",
+      "iterations": [
+        5
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/daemon/worktree.ts#L4007",
+      "iterations": [
+        5
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/extensions/agent-codex/codex/appServer/codexAppServerClient.ts#L206",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/extensions/agent-codex/codex/codexRemoteLauncher.ts#L1",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/extensions/agent-codex/codex/codexRemoteLauncher.ts#L526",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/extensions/agent-codex/codex/codexRemoteLauncher.ts#L600",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/extensions/agent-codex/codex/codexRemoteLauncher.ts#L730",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/extensions/agent-codex/codex/codexRemoteLauncher.ts#L744",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/extensions/agent-codex/codex/codexTransport.ts#L131",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/extensions/agent-codex/codex/utils/codexStartConfig.ts#L75",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/extensions/agent-codex/codex/utils/codexStartConfig.ts#L80",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/extensions/agent-codex/command.ts#L74",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/extensions/agent-gemini/geminiCommand.ts#L49",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/cli/src/extensions/agent-gemini/registerAgent.ts#L62",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/package.json#L6",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/extensions/notifications-telegram/callbacks.ts#L76",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/extensions/notifications-telegram/callbacks.ts#L82",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/extensions/notifications-telegram/callbacks.ts#L88",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/extensions/scheduler/scheduler/schedulerService.ts#L167",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/extensions/scheduler/scheduler/schedulerService.ts#L369",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/extensions/scheduler/scheduler/schedulerService.ts#L385",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/extensions/scheduler/scheduler/schedulerService.ts#L399",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/extensions/scheduler/scheduler/schedulerService.ts#L414",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/extensions/scheduler/scheduler/schedulerService.ts#L909",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/extensions/scheduler/scheduler/schedulerService.ts#L923",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/extensions/scheduler/scheduler/taskExecutor.ts#L472",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/extensions/scheduler/scheduler/taskExecutor.ts#L493",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/extensions/scheduler/scheduler/taskExecutor.ts#L499",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/extensions/scheduler/scheduler/taskExecutor.ts#L595",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/extensions/scheduler/scheduler/taskExecutor.ts#L879",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/extensions/scheduler/scheduler/taskExecutor.ts#L899",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/extensions/scheduler/scheduler/types.ts#L189",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/notifications/notificationHub.ts#L165",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/notifications/notificationHub.ts#L189",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/notifications/notificationHub.ts#L209",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/notifications/notificationHub.ts#L325",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/services/autoRecoveryService.ts#L1",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/services/autoRecoveryService.ts#L1115",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/services/autoRecoveryService.ts#L156",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/services/autoRecoveryService.ts#L924",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/services/autoRecoveryService.ts#L961",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/services/autoRecoveryService.ts#L995",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/services/transcriptIndexer.ts#L34",
+      "iterations": [
+        5
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/services/transcriptIndexer.ts#L838",
+      "iterations": [
+        5
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/store/notifications.ts#L110",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/store/notifications.ts#L115",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/store/pinDeadlineRules.ts#L60",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/store/sessions.ts#L436",
+      "iterations": [
+        5
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/store/telemetryRetention.ts#L14",
+      "iterations": [
+        7
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/store/telemetryStore.ts#L132",
+      "iterations": [
+        7
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/store/telemetryStore.ts#L486",
+      "iterations": [
+        7
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/store/transcriptIndexMigrations.ts#L103",
+      "iterations": [
+        5
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/store/transcriptIndexStore.ts#L1",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/store/transcriptIndexStore.ts#L413",
+      "iterations": [
+        5
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/sync/messageService.ts#L1",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/sync/messageService.ts#L348",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/sync/messageService.ts#L357",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/sync/messageService.ts#L548",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/sync/pinPromptMirror.ts#L236",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/sync/pinSubmission.ts#L1141",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/sync/pinSubmission.ts#L1147",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/sync/pinSubmission.ts#L1155",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/sync/pinSubmission.ts#L1166",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/sync/pinSubmission.ts#L137",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/sync/pinSubmission.ts#L145",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/sync/pinSubmission.ts#L154",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/sync/pinSubmission.ts#L558",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/sync/pinSubmission.ts#L590",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/sync/pinSubmission.ts#L715",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/sync/pinSubmission.ts#L723",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/sync/pinSubmission.ts#L874",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/sync/rpcGateway.ts#L289",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/sync/sessionCache.ts#L1064",
+      "iterations": [
+        5
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/sync/syncEngine.ts#L1630",
+      "iterations": [
+        5
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/sync/syncEngine.ts#L4878",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/telemetry/executor.ts#L194-L221",
+      "iterations": [
+        7
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/telemetry/executor.ts#L211-L216",
+      "iterations": [
+        7
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/agentEscalation.ts#L501",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/capabilityCall.ts#L557",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/capabilityCall.ts#L563",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/federation/sessionData.ts#L256",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/federation/sessionData.ts#L266",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/federation/sessionData.ts#L280",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/federation/sessionData.ts#L319",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/federation/sessionData.ts#L336",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/federation/sessionData.ts#L344",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/federation/sessionData.ts#L364",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/federation/sessionData.ts#L375",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/federation/sessionData.ts#L380",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/federation/sessionData.ts#L399",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/federation/sessionData.ts#L402",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/federation/shared.ts#L262",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/machines.ts#L405",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/machines.ts#L445",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/machines.ts#L867",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/messages.ts#L1",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/messages.ts#L156",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/messages.ts#L228",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/messages.ts#L305",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/messages.ts#L310",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/messages.ts#L338",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/sessions.ts#L221",
+      "iterations": [
+        5
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/server/src/web/routes/transcripts.ts#L493",
+      "iterations": [
+        5
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/shared/src/pins.ts#L379",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/web/src/api/client.ts#L1762",
+      "iterations": [
+        5
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/web/src/components/pins/LaneBox.tsx#L72",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/web/src/components/pins/PinsSubmitDialog.tsx#L428",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/web/src/components/pins/ReservedPinParts.tsx#L98",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/web/src/hooks/queries/useSessions.ts#L61",
+      "iterations": [
+        5
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/web/src/lib/sessionSearchFilterSort.ts#L117",
+      "iterations": [
+        5
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/web/src/router.tsx#L340",
+      "iterations": [
+        5
+      ]
+    },
+    {
+      "source": "https://github.com/SolidPD/hapimatic-core/blob/dea4b466f670e2bb331ac9f84fa4b2609753d592/web/src/routes/settings/transcripts.tsx#L119",
+      "iterations": [
+        5
+      ]
+    },
+    {
+      "source": "https://opensource.org/license/mit",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": "https://spdx.org/licenses/AGPL-3.0-only.html",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": "https://www.copyright.gov/help/faq/faq-protect.html",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/005-bots-refinement-research/002-tui-ux-followup/research/research.md",
+      "iterations": [
+        5
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/005-bots-refinement-research/011-open-work-loop/scratch/stage1-assessment.md",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/decision-record.md",
+      "iterations": [
+        1,
+        2
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/decision-record.md",
+      "iterations": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/003-run-cost-capture/implementation-summary.md",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/decision-record.md",
+      "iterations": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/005-bots-refinement-research/023-omega-research/research/research.md",
+      "iterations": [
+        1,
+        3,
+        4,
+        5,
+        7
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/010-cross-run-spend-window/acceptance-criteria.md",
+      "iterations": [
+        7
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/010-cross-run-spend-window/plan.md",
+      "iterations": [
+        7
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/010-cross-run-spend-window/spec.md",
+      "iterations": [
+        7
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/010-cross-run-spend-window/tasks.md",
+      "iterations": [
+        7
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/decision-record.md",
+      "iterations": [
+        1,
+        3,
+        4,
+        5,
+        7
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/research/deltas/iter-001.jsonl",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/research/deltas/iter-002.jsonl",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/research/deltas/iter-003.jsonl",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/research/deltas/iter-004.jsonl",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/research/deltas/iter-005.jsonl",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/research/iterations/iteration-002.md",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/005-bots-refinement-research/decision-record.md",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/005-bots-refinement-research/research/lineages/b-commands-opencode/iterations/iteration-001.md",
+      "iterations": [
+        2
+      ]
+    }
+  ],
+  "confirmedClaims": [
+    {
+      "findingId": "f-iter002-004",
+      "iteration": 2,
+      "refs": [
+        ".skilled/skills/system-skilled-bots/ARCHITECTURE.md:842-842",
+        ".skilled/skills/system-skilled-bots/USER-GUIDE.md:1925-1925",
+        ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts:588-588",
+        ".skilled/skills/system-skilled-bots/runtime/lib/chain.ts:280-280",
+        ".skilled/skills/system-skilled-bots/runtime/lib/chain.ts:287-287",
+        ".skilled/skills/system-skilled-bots/runtime/lib/channel-approval.ts:1353-1353",
+        ".skilled/skills/system-skilled-bots/runtime/lib/channel-approval.ts:1535-1535",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:562-562",
+        "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/decision-record.md:40-40",
+        "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/decision-record.md:56-56",
+        "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/decision-record.md:61-61",
+        "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/decision-record.md:39-39",
+        "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/decision-record.md:42-42"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-005",
+      "iteration": 2,
+      "refs": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:296-296",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:566-566",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:568-568",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:818-818",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:821-821",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:224-224",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:233-233",
+        "specs/system-skilled-bots/005-bots-refinement-research/011-open-work-loop/scratch/stage1-assessment.md:55-55",
+        "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/decision-record.md:42-42",
+        "specs/system-skilled-bots/005-bots-refinement-research/research/lineages/b-commands-opencode/iterations/iteration-001.md:17-17"
+      ],
+      "trustTier": "weak"
+    }
+  ],
+  "rejectedPatterns": [],
+  "rejectedPatternIndex": {
+    "maxEntries": 100,
+    "fuzzyThreshold": 0.85,
+    "entries": []
+  },
+  "rejectedPatternWarnings": [],
+  "suppressedCandidates": [],
+  "minIdeaObservations": 2,
+  "observedIdeas": [],
+  "promotedIdeas": [],
+  "suppressedIdeas": [],
+  "blockedStopHistory": [],
+  "graphConvergenceScore": 0,
+  "graphDecision": null,
+  "graphBlockers": [],
+  "divergence": {
+    "started": [],
+    "completed": [],
+    "failed": [],
+    "overrides": [],
+    "saturatedDirections": [],
+    "remainingFrontier": [],
+    "currentFocus": "",
+    "activePivotId": null,
+    "activeSourceIteration": null
+  },
+  "evidenceIntegrity": {
+    "citations": [],
+    "findings": [
+      {
+        "findingId": "f-iter001-001",
+        "iteration": 1,
+        "oracleKind": "static_analysis",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-002",
+        "iteration": 1,
+        "oracleKind": "static_analysis",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-003",
+        "iteration": 1,
+        "oracleKind": "static_analysis",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-004",
+        "iteration": 1,
+        "oracleKind": "static_analysis",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-005",
+        "iteration": 1,
+        "oracleKind": "model_judgment",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-006",
+        "iteration": 1,
+        "oracleKind": "model_judgment",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-001",
+        "iteration": 2,
+        "oracleKind": "static_analysis",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-002",
+        "iteration": 2,
+        "oracleKind": "static_analysis",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-003",
+        "iteration": 2,
+        "oracleKind": "static_analysis",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-004",
+        "iteration": 2,
+        "oracleKind": "model_judgment",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-005",
+        "iteration": 2,
+        "oracleKind": "model_judgment",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter003-001",
+        "iteration": 3,
+        "oracleKind": "static_analysis",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter003-002",
+        "iteration": 3,
+        "oracleKind": "static_analysis",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter003-003",
+        "iteration": 3,
+        "oracleKind": "static_analysis",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter003-004",
+        "iteration": 3,
+        "oracleKind": "static_analysis",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter003-005",
+        "iteration": 3,
+        "oracleKind": "static_analysis",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter004-001",
+        "iteration": 4,
+        "oracleKind": "static_analysis",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter004-002",
+        "iteration": 4,
+        "oracleKind": "static_analysis",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter004-003",
+        "iteration": 4,
+        "oracleKind": "static_analysis",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter004-004",
+        "iteration": 4,
+        "oracleKind": "static_analysis",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter004-005",
+        "iteration": 4,
+        "oracleKind": "static_analysis",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter004-006",
+        "iteration": 4,
+        "oracleKind": "static_analysis",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter005-001",
+        "iteration": 5,
+        "oracleKind": "static_analysis",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter005-002",
+        "iteration": 5,
+        "oracleKind": "static_analysis",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter005-003",
+        "iteration": 5,
+        "oracleKind": "static_analysis",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter005-004",
+        "iteration": 5,
+        "oracleKind": "static_analysis",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter005-005",
+        "iteration": 5,
+        "oracleKind": "static_analysis",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter006-001",
+        "iteration": 6,
+        "oracleKind": "static_analysis",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter006-002",
+        "iteration": 6,
+        "oracleKind": "static_analysis",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter006-003",
+        "iteration": 6,
+        "oracleKind": "static_analysis",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter006-004",
+        "iteration": 6,
+        "oracleKind": "static_analysis",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter006-005",
+        "iteration": 6,
+        "oracleKind": "model_judgment",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter006-006",
+        "iteration": 6,
+        "oracleKind": "model_judgment",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter007-001",
+        "iteration": 7,
+        "oracleKind": "static_analysis",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter007-002",
+        "iteration": 7,
+        "oracleKind": "static_analysis",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter007-003",
+        "iteration": 7,
+        "oracleKind": "static_analysis",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter007-004",
+        "iteration": 7,
+        "oracleKind": "static_analysis",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter007-005",
+        "iteration": 7,
+        "oracleKind": "model_judgment",
+        "trustTier": "weak"
+      }
+    ],
+    "contaminatedIterations": []
+  },
+  "metrics": {
+    "iterationsCompleted": 7,
+    "openQuestions": 0,
+    "resolvedQuestions": 6,
+    "carriedForwardOpenQuestions": 0,
+    "keyFindings": 38,
+    "sourceFindings": 38,
+    "rejectedPatterns": 0,
+    "suppressedCandidates": 0,
+    "observedIdeas": 0,
+    "promotedIdeas": 0,
+    "suppressedIdeas": 0,
+    "convergenceScore": 0.9,
+    "coverageBySources": {
+      "code": 59,
+      "github.com": 179,
+      "opensource.org": 1,
+      "other": 30,
+      "spdx.org": 1,
+      "www.copyright.gov": 1
+    },
+    "completedPivots": 0,
+    "failedPivots": 0,
+    "pivotOverrides": 0
+  },
+  "corruptionWarnings": [],
+  "inboxPath": "/Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/research/inbox.jsonl",
+  "inboxWarnings": [],
+  "status": "COMPLETE",
+  "advisoryEvents": [],
+  "strategyWarnings": []
+}
