@@ -28,7 +28,8 @@
     "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build",
     "system-skilled-bots/005-bots-refinement-research/023-omega-research",
     "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build",
-    "system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research"
+    "system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research",
+    "system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build"
   ],
   "manual": {
     "depends_on": [],
@@ -222,7 +223,7 @@
     ],
     "causal_summary": "The `system-skilled-bots` skill grew through a nine-phase first build, an OpenBot parity build and six overnight fix cycles, and each of those reviewed its own units against its own plan",
     "created_at": "2026-12-09T21:31:14Z",
-    "last_save_at": "2026-12-17T06:01:35.227Z",
+    "last_save_at": "2026-12-17T08:09:48.800Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
