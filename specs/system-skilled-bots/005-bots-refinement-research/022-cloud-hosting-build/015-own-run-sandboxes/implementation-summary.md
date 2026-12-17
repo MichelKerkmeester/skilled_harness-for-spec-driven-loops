@@ -11,8 +11,8 @@ _memory:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/015-own-run-sandboxes"
     last_updated_at: "2026-12-17T00:00:00Z"
     last_updated_by: "codex-worker"
-    recent_action: "Built the own-run sandbox path, fake provider, vendor adapters, tests and architecture section"
-    next_safe_action: "Conductor runs the whole bots suite, runner suite and review, then closes the phase"
+    recent_action: "Fixed review findings F-001 through F-007"
+    next_safe_action: "Conductor runs the whole bots suite, then closes the phase"
     blockers: []
     key_files:
       - ".skilled/skills/system-skilled-bots/runtime/lib/sandbox.ts"
@@ -70,21 +70,23 @@ Bots can now run a bot in a fresh per-run sandbox when `sandbox.provider` is set
 
 ### Routing, bounds and destroy
 
-- `runtime/lib/dispatch.ts`: `dispatchHeadless` reads `bots/config.json` from the run working directory and routes a bot with `sandbox.provider` set (and not `off`) to `runSandboxedDispatch`; no new path runs when the key is absent.
+- `runtime/lib/dispatch.ts`: `dispatchHeadless` reads `bots/config.json` from the run working directory and routes a bot with `sandbox.provider` set (and not `off`) to `runSandboxedDispatch`; no new path runs when the key is absent. The same egress enforcement decision is applied before the sandbox route: a sandboxed run with `egress.enforce` on is refused `egress-unavailable` rather than silently dropping the allowlist. The route forwards `stdoutLogPath`, `onSpawn` and `onActivity`.
 - `runtime/lib/repo-config.ts`: `sandbox` block accepts `provider` (`off`, `fake`, `e2b`, `daytona`), optional loopback-or-https `apiBase`, `keySecret` and `template`, and refuses bad keys by name.
-- Bounds: the bound timer aborts provider exec at the bot's duration bound and destroys the sandbox, returning `timeout`; the gateway route uses `prepareGatewayRun` for its `maxCostUsd` cap and run token and settles the token after destroy. An external abort signal returns `stopped-by-operator`. Destroy retries three times; three failures write `receiptDir/sandbox-leaked.json`, append `sandbox-leaked` with the id to the state log, and print the leak line.
+- Bounds: the bound timer aborts provider exec at the bot's duration bound and destroys the sandbox, returning `timeout` (or `maxDurationReached` with class `budget` when the bound is the bot's budget); the E2B and Daytona adapters map aborted/timed-out exec calls to result flags and create-time bounds end with the bound reason rather than `sandbox-unavailable`; the gateway route uses `prepareGatewayRun` for its `maxCostUsd` cap and run token and settles the token after destroy. An external abort signal returns `stopped-by-operator`. Destroy retries three times; three failures write `receiptDir/sandbox-leaked.json`, append `sandbox-leaked` with the id to the state log, and print the leak line. Executor stdout is streamed to `stdoutLogPath`, `onActivity` fires on output chunks, and `onSpawn` receives the fake provider child pid.
+- Executor kinds: the sandboxed command builder handles every supported kind; Vibe's lineage folder is generated on the host, uploaded under the sandbox root and its paths rewritten, and read-only OpenCode resolves its agents inside the sandbox after the clone and refuses `read-only-unconfined` when the gap check fails.
 
 ### Vendor adapters
 
 - `runtime/lib/sandbox-e2b.ts`: `POST /sandboxes`, `POST /sandboxes/{id}/files`, `POST /sandboxes/{id}/commands`, `GET /sandboxes/{id}/files?path=...`, `DELETE /sandboxes/{id}` with `X-API-Key` resolved from the vault.
 - `runtime/lib/sandbox-daytona.ts`: the Daytona shapes with `Authorization: Bearer <vault key>`, `POST /sandboxes/{id}/process/execute`, and its create snapshot, labels and auto-stop interval.
-- Both adapters refuse with `sandbox-key-missing` before any HTTP request when the vault secret is absent; environment variables never stand in for the vault.
+- Both adapters refuse with `sandbox-key-missing` before any HTTP request when the vault secret is absent; environment variables never stand in for the vault. Every request carries a deadline joined to the caller signal (30 s ordinary, 10 s destroy by default), aborted/timed-out exec returns `{ aborted: true }` or `{ timedOut: true }` instead of rejecting, and stalled upload/download/destroy requests are bounded so destroy retries and leak recording still run.
 
 ### Documentation and tests
 
 - `ARCHITECTURE.md` adds the `Own per-run sandboxes` section and its trust boundary.
-- `tests/sandbox.vitest.ts` holds 17 cases: fake provider lifecycle and path escape, end-to-end runner clone/commit/007 push/destroy, empty input, absent provider, overhead bound, isolation files and env, gateway run token, every failure/destroy path, fake-clock bound, retry and leak recording, and executor setup refusals.
-- `tests/sandbox-adapters.vitest.ts` holds 7 cases: config parsing, E2B and Daytona recorded request shapes with vault keys, missing-key refusal, and the provider factory.
+- `USER-GUIDE.md` adds section 9.7 on `sandbox.provider` (providers, isolation, choosing it, off by default).
+- `tests/sandbox.vitest.ts` holds 23 cases: fake provider lifecycle and path escape, end-to-end runner clone/commit/007 push/destroy, empty input, absent provider, overhead bound, isolation files and env, gateway run token, every failure/destroy path, fake-clock bound, retry and leak recording, executor setup refusals, every supported executor kind, stdout/callback wiring, egress refusal, adapter bound aborts and budget-bound routing.
+- `tests/sandbox-adapters.vitest.ts` holds 9 cases: config parsing, E2B and Daytona recorded request shapes with vault keys, missing-key refusal, aborted/timed-out exec flags, bounded stalled requests, and the provider factory.
 
 ### Files Changed
 
@@ -99,6 +101,7 @@ Bots can now run a bot in a fresh per-run sandbox when `sandbox.provider` is set
 | `.skilled/skills/system-skilled-bots/runtime/tests/sandbox.vitest.ts` | Created | End-to-end, isolation, destroy, bound, retry and edge cases |
 | `.skilled/skills/system-skilled-bots/runtime/tests/sandbox-adapters.vitest.ts` | Created | Config and loopback-fake adapter request shapes |
 | `.skilled/skills/system-skilled-bots/ARCHITECTURE.md` | Modified | Sandboxed path and trust boundary |
+| `.skilled/skills/system-skilled-bots/USER-GUIDE.md` | Modified | `sandbox.provider` section 9.7 |
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -106,7 +109,7 @@ Bots can now run a bot in a fresh per-run sandbox when `sandbox.provider` is set
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-The failing tests in `tests/sandbox.vitest.ts` and `tests/sandbox-adapters.vitest.ts` were written first and run before the implementation existed; the run failed at import with both new test files reporting 0 tests. The implementation followed in the allowed runtime modules, and the named test command passed with 2 files, 24 tests, 0 failed, exit 0. `npm run typecheck` exited 0 on the final state. The packet docs were updated after the observed runs.
+The failing tests in `tests/sandbox.vitest.ts` and `tests/sandbox-adapters.vitest.ts` were written first and run before the implementation existed; the run failed at import with both new test files reporting 0 tests. The implementation followed in the allowed runtime modules, and the named test command passed with 2 files, 32 tests, 0 failed, exit 0. `npm run typecheck` exited 0. The review findings F-001 through F-007 were fixed test-first, the runner/dispatch/repo-config suite passed 3 files, 185 tests, 0 failed, exit 0, and the packet docs were updated after the observed runs.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -130,11 +133,12 @@ The failing tests in `tests/sandbox.vitest.ts` and `tests/sandbox-adapters.vites
 
 | Check | Result |
 |-------|--------|
-| `npx vitest run --no-coverage tests/sandbox.vitest.ts tests/sandbox-adapters.vitest.ts` in `$R` | 2 files passed, 24 tests passed, 0 failed, exit 0 (run on final state) |
+| `npx vitest run --no-coverage tests/sandbox.vitest.ts tests/sandbox-adapters.vitest.ts` in `$R` | 2 files passed, 32 tests passed, 0 failed, exit 0 (run on final state) |
 | `npm run typecheck` in `$R` | exit 0 on the final state |
+| `npx vitest run --no-coverage tests/runner.vitest.ts tests/dispatch.vitest.ts tests/repo-config.vitest.ts` in `$R` | 3 files passed, 185 tests passed, 0 failed, exit 0 |
 | `bash .../validate.sh specs/.../015-own-run-sandboxes --strict` | RESULT: PASSED after generated metadata repair and anchor fix |
 | CHK-011 / CHK-013 / CHK-030 grep checks | printed nothing, exit 0 |
-| Whole bots suite, runner suite, review file, USER-GUIDE update | pending: conductor / outside allowed write paths |
+| Whole bots suite, review phase | pending: conductor |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -142,9 +146,8 @@ The failing tests in `tests/sandbox.vitest.ts` and `tests/sandbox-adapters.vites
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-- Whole bots suite, runner suite and rollback verification wait on the conductor; this worker ran only the two named sandbox test files and typecheck.
-- `USER-GUIDE.md` is outside the worker's allowed write paths, so the user-facing `sandbox.provider` section is left to the conductor.
-- The review phase (`review/review.md` ending `COUNTS p0=0 p1=0`) runs separately.
+- Whole bots suite and rollback verification wait on the conductor; this worker ran the two named sandbox test files, the runner/dispatch/repo-config suite and typecheck.
+- The review file records `Review status: clean` with `COUNTS p0=0 p1=0 p2=3`; P2 findings F-008, F-009 and F-010 remain open for the conductor.
 - Live E2B and Daytona adapters are not exercised; only the local fake and loopback vendor fakes run, and live adapters wait on operator actions OA8 and OA10.
 <!-- /ANCHOR:limitations -->
 
@@ -152,6 +155,6 @@ The failing tests in `tests/sandbox.vitest.ts` and `tests/sandbox-adapters.vites
 
 ## Deviations and Follow-Ups
 
-- AC-004 (`tests/runner.vitest.ts` unchanged) and the whole bots suite rows stay pending because this worker is restricted to the named sandbox test files. The absent-provider case passed and the dispatch route only activates when `sandbox.provider` is present and not `off`.
-- `CHK-041` / `CHK-142` (`USER-GUIDE.md`) are not done: `USER-GUIDE.md` is outside the allowed write paths; the conductor should add the user-facing `sandbox.provider` section.
+- AC-004 was verified on the changed `dispatch.ts` and `repo-config.ts` with `tests/runner.vitest.ts tests/dispatch.vitest.ts tests/repo-config.vitest.ts` passing 3 files, 185 tests, 0 failed, exit 0; the whole bots suite row stays pending for the conductor.
+- `CHK-041` and `CHK-142` are done: `USER-GUIDE.md:2955` carries the `sandbox.provider` section.
 - `CHK-130` waits on the separate review phase.

@@ -2950,6 +2950,24 @@ A run polls up to the bot's `maxDurationMinutes` and ends `finished`, `failed` o
 
 When GitHub sends an opened `pull_request` event through intake to a GitHub listener (`bots intake listen github`), the handler matches the event's head branch against each delegated run's recorded vendor branch. A matching run records `pr: opened #<number> <url>` in `evidence.pullRequest` and its delivery gets the pull request URL marked delivered; an event on any other branch changes no run. The vendor VM does not enforce the bot's local posture, which is why this opt-in is for PR-only bots with no secrets and no provider keys.
 
+### 9.7 Run a bot in a per-run sandbox
+
+`sandbox.provider` in `bots/config.json` routes every bot run in the repository into a fresh per-run sandbox instead of the host checkout. It is off by default: leave `sandbox` out, or set `"provider": "off"`, and every run stays local as before.
+
+```json
+{
+  "sandbox": { "provider": "e2b" }
+}
+```
+
+The provider chooses where the run happens:
+
+- `fake` runs the sandbox as a fresh temp directory and child process on this host, for local tests and tryouts; it exercises the whole sandboxed path but isolates nothing from the host kernel.
+- `e2b` and `daytona` create a vendor cloud sandbox through the provider's REST API. They isolate the run from the host state root, vault and other checkouts; the vendor owns the VM boundary. The API key is read only from the vault (`e2b-api-key` or `daytona-api-key`, or the name in `keySecret`), never from the environment. Optional `apiBase` names an https REST root (http is allowed only to loopback for a test), and `template` names the base image or snapshot.
+- `"provider": "off"` keeps every run local.
+
+Inside a sandbox only the repository's base commit, the prompt and run-scoped tokens enter; the host state root, vault files, model API keys and App private key stay out. Choose `fake` for a local tryout with no account; turn a vendor provider on only after its live checks, because every sandbox bills while it exists. With `egress.enforce` on, a sandboxed run is refused `egress-unavailable` because the host's loopback egress proxy is not reachable from the sandbox. A sandbox past the bot's duration bound is destroyed; destroy is retried three times and a surviving sandbox is recorded `sandbox-leaked` with its id in the run receipts and state log.
+
 ---
 
 ## 10. TROUBLESHOOTING

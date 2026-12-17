@@ -54,6 +54,7 @@
       ".skilled/skills/system-skilled-bots/runtime/tests/sandbox.vitest.ts",
       ".skilled/skills/system-skilled-bots/runtime/tests/sandbox-adapters.vitest.ts",
       ".skilled/skills/system-skilled-bots/ARCHITECTURE.md",
+      ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
       ".skilled/bin/bots.cjs",
       "scratch/.gitkeep",
       "runtime/package.json"
@@ -150,6 +151,12 @@
         "source": "derived"
       },
       {
+        "name": "USER-GUIDE.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+        "source": "derived"
+      },
+      {
         "name": "bots.cjs",
         "kind": "file",
         "path": ".skilled/bin/bots.cjs",
@@ -196,17 +203,11 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Phase Context This",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "If bots acts on untrusted input such as public issues or external webhooks, a prompt-injected run on the host sits beside the state root, the secret vault and every other checkout",
     "created_at": "2026-12-12T19:16:44Z",
-    "last_save_at": "2026-12-17T00:08:25.605Z",
+    "last_save_at": "2026-12-17T05:31:56.016Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -217,13 +218,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ef2bc58a844b268be3211d8d51aef8b2e2bb765deeb7bb88e092ddc8d8b5aa0d",
+    "source_fingerprint": "sha256:6efb89f601cb06334c4b7477f00c83d59432e31bdf94c45d605a46e7b455a642",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "5ceae6de7f239927be4c9c6a9c0a7db98e978d749bd4aca6f9b25b200d869f6f",
       "plan.md": "5978f72f73439662c9c1f2a6cfeb150663e9ada7dc2ff00ff62792d026027a3b",
-      "tasks.md": "a95ad653308644e9d0d5fde801ac678bb6bdb6ce637cd5079ed0121604a50469",
-      "implementation-summary.md": "e960c0fdfe4bc073c6a06ec7c4d218a100d5e3ef989a7441e07e15a3ff4aa1e1"
+      "tasks.md": "774a7a49436371f836a0d4f4a4eebe7ac975be6f3e511f82b0d23c1aee669146",
+      "implementation-summary.md": "ebbe879536ec3bfc384b13249907a7cae6a2d83cf3388513b1018e8cba2d5335"
     },
     "last_active_at": null
   }

@@ -23,12 +23,22 @@ export const DEFAULT_E2B_API_BASE = 'https://api.e2b.dev';
 /** The vault secret E2B keys are stored under unless the config names another. */
 export const DEFAULT_E2B_KEY_SECRET = 'e2b-api-key';
 
+/** The longest an ordinary provider request may wait before it is aborted. */
+const DEFAULT_REQUEST_TIMEOUT_MS = 30_000;
+
+/** The longest a destroy request may wait, so retries and leak recording still run. */
+const DEFAULT_DESTROY_TIMEOUT_MS = 10_000;
+
 export interface E2BProviderInput {
   stateRoot: string;
   identity: string | null;
   config: SandboxConfig;
   env?: NodeJS.ProcessEnv;
   fetchImpl?: typeof fetch;
+  /** Overrides the per-request deadline; tests shorten it to prove a stalled provider is bounded. */
+  requestTimeoutMs?: number;
+  /** Overrides the destroy deadline; tests shorten it to prove a stalled provider is bounded. */
+  destroyTimeoutMs?: number;
 }
 
 interface JsonAnswer {
@@ -48,13 +58,48 @@ function apiKey(input: E2BProviderInput): string {
   return stored.value;
 }
 
-function signalFor(options: { signal?: AbortSignal; timeoutMs?: number } | undefined): AbortSignal | undefined {
-  const signals: AbortSignal[] = [];
-  if (options?.signal !== undefined) signals.push(options.signal);
-  if (options?.timeoutMs !== undefined && options.timeoutMs > 0) signals.push(AbortSignal.timeout(Math.max(1, options.timeoutMs)));
-  if (signals.length === 0) return undefined;
-  if (signals.length === 1) return signals[0] as AbortSignal;
-  return AbortSignal.any(signals);
+class RequestStoppedError extends Error {
+  readonly timedOut: boolean;
+
+  constructor(timedOut: boolean, detail: string) {
+    super(`sandbox-provider-error: ${timedOut ? 'request timed out' : 'request aborted'}${detail === '' ? '' : `: ${detail}`}`);
+    this.name = 'RequestStoppedError';
+    this.timedOut = timedOut;
+  }
+}
+
+interface RequestDeadline {
+  signal: AbortSignal;
+  timedOut: () => boolean;
+  dispose: () => void;
+}
+
+function createDeadline(callerSignal: AbortSignal | undefined, timeoutMs: number): RequestDeadline {
+  const controller = new AbortController();
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort(new DOMException('The operation timed out', 'TimeoutError'));
+  }, Math.max(1, timeoutMs));
+  timer.unref?.();
+  const onAbort = (): void => controller.abort(callerSignal?.reason);
+  if (callerSignal !== undefined) {
+    if (callerSignal.aborted) controller.abort(callerSignal.reason);
+    else callerSignal.addEventListener('abort', onAbort, { once: true });
+  }
+  return {
+    signal: controller.signal,
+    timedOut: () => timedOut,
+    dispose: () => {
+      clearTimeout(timer);
+      callerSignal?.removeEventListener('abort', onAbort);
+    },
+  };
+}
+
+interface SendOptions {
+  signal?: AbortSignal;
+  timeoutMs?: number;
 }
 
 async function sendRequest(
@@ -62,38 +107,57 @@ async function sendRequest(
   method: 'GET' | 'POST' | 'DELETE',
   path: string,
   body?: unknown,
-  signal?: AbortSignal,
+  options?: SendOptions,
 ): Promise<JsonAnswer> {
   const key = apiKey(input);
   const base = (input.config.apiBase ?? DEFAULT_E2B_API_BASE).replace(/\/+$/, '');
   const fetchImpl = input.fetchImpl ?? fetch;
-  let response: Response;
+  const timeoutMs = options?.timeoutMs !== undefined && options.timeoutMs > 0
+    ? options.timeoutMs
+    : input.requestTimeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS;
+  const deadline = createDeadline(options?.signal, timeoutMs);
   try {
-    response = await fetchImpl(`${base}${path}`, {
-      method,
-      headers: {
-        'X-API-Key': key,
-        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-      },
-      ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
-      ...(signal !== undefined ? { signal } : {}),
-    });
-  } catch (error: unknown) {
-    throw new Error(`sandbox-provider-error: ${error instanceof Error ? error.message : String(error)}`);
-  }
-  const text = await response.text();
-  let parsed: unknown = null;
-  if (text !== '') {
+    let response: Response;
     try {
-      parsed = JSON.parse(text);
-    } catch {
-      parsed = text;
+      response = await fetchImpl(`${base}${path}`, {
+        method,
+        headers: {
+          'X-API-Key': key,
+          ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        },
+        ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+        signal: deadline.signal,
+      });
+    } catch (error: unknown) {
+      if (deadline.signal.aborted) {
+        throw new RequestStoppedError(deadline.timedOut(), error instanceof Error ? error.message : String(error));
+      }
+      throw new Error(`sandbox-provider-error: ${error instanceof Error ? error.message : String(error)}`);
     }
+    let text: string;
+    try {
+      text = await response.text();
+    } catch (error: unknown) {
+      if (deadline.signal.aborted) {
+        throw new RequestStoppedError(deadline.timedOut(), error instanceof Error ? error.message : String(error));
+      }
+      throw new Error(`sandbox-provider-error: ${error instanceof Error ? error.message : String(error)}`);
+    }
+    let parsed: unknown = null;
+    if (text !== '') {
+      try {
+        parsed = JSON.parse(text);
+      } catch {
+        parsed = text;
+      }
+    }
+    if (response.status < 200 || response.status >= 300) {
+      throw new Error(`sandbox-provider-error: E2B ${method} ${path} answered HTTP ${response.status}`);
+    }
+    return { status: response.status, body: parsed };
+  } finally {
+    deadline.dispose();
   }
-  if (response.status < 200 || response.status >= 300) {
-    throw new Error(`sandbox-provider-error: E2B ${method} ${path} answered HTTP ${response.status}`);
-  }
-  return { status: response.status, body: parsed };
 }
 
 function asRecord(value: unknown): Record<string, unknown> {
@@ -120,7 +184,7 @@ export function createE2BProvider(input: E2BProviderInput): SandboxProvider {
         'POST',
         '/sandboxes',
         { templateID: request.image ?? input.config.template ?? 'base', timeout: seconds },
-        request.signal,
+        { ...(request.signal !== undefined ? { signal: request.signal } : {}) },
       );
       const body = asRecord(answer.body);
       if (typeof body.sandboxID !== 'string' || body.sandboxID === '') {
@@ -143,13 +207,26 @@ export function createE2BProvider(input: E2BProviderInput): SandboxProvider {
       if (options.env !== undefined) body.env = options.env;
       if (options.input !== undefined) body.input = options.input;
       if (options.timeoutMs !== undefined) body.timeoutMs = options.timeoutMs;
-      const answer = await sendRequest(
-        input,
-        'POST',
-        `/sandboxes/${encodeURIComponent(id)}/commands`,
-        body,
-        signalFor(options),
-      );
+      let answer: JsonAnswer;
+      try {
+        answer = await sendRequest(
+          input,
+          'POST',
+          `/sandboxes/${encodeURIComponent(id)}/commands`,
+          body,
+          {
+            ...(options.signal !== undefined ? { signal: options.signal } : {}),
+            ...(options.timeoutMs !== undefined ? { timeoutMs: options.timeoutMs } : {}),
+          },
+        );
+      } catch (error: unknown) {
+        if (error instanceof RequestStoppedError) {
+          return error.timedOut
+            ? { exitCode: null, stdout: '', stderr: '', timedOut: true }
+            : { exitCode: null, stdout: '', stderr: '', aborted: true };
+        }
+        throw error;
+      }
       const result = asRecord(answer.body);
       const exitCode = typeof result.exitCode === 'number' ? result.exitCode : result.exitCode === null ? null : 1;
       const mapped: { exitCode: number | null; stdout: string; stderr: string; timedOut?: boolean } = {
@@ -173,7 +250,9 @@ export function createE2BProvider(input: E2BProviderInput): SandboxProvider {
     },
 
     async destroy(id) {
-      await sendRequest(input, 'DELETE', `/sandboxes/${encodeURIComponent(id)}`);
+      await sendRequest(input, 'DELETE', `/sandboxes/${encodeURIComponent(id)}`, undefined, {
+        timeoutMs: input.destroyTimeoutMs ?? input.requestTimeoutMs ?? DEFAULT_DESTROY_TIMEOUT_MS,
+      });
     },
   };
 }

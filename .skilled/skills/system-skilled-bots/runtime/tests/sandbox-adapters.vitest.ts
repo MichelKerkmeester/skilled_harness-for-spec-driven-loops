@@ -71,6 +71,33 @@ async function loopbackApi(
   return { baseUrl: `http://127.0.0.1:${address.port}`, requests, close };
 }
 
+async function hangingApi(): Promise<{ baseUrl: string; close: () => Promise<void> }> {
+  const server: Server = createServer(() => {
+    // Intentionally never answers: the adapter deadline must end the request.
+  });
+  await new Promise<void>((resolveListen) => server.listen(0, '127.0.0.1', () => resolveListen()));
+  const address = server.address() as { port: number };
+  const close = (): Promise<void> => new Promise((resolveClose) => {
+    server.close(() => resolveClose());
+    server.closeAllConnections();
+  });
+  return { baseUrl: `http://127.0.0.1:${address.port}`, close };
+}
+
+async function boundedAgainstHang<T>(label: string, promise: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`${label} hung past ${ms}ms`)), ms);
+      }),
+    ]);
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
+}
+
 function storeApiKey(stateRoot: string, name: string, value: string): void {
   const stored = setSecret({ stateRoot, identity: IDENTITY, name, value, store: 'file', setBy: null, env: {}, ...FILE_VAULT });
   if (!stored.ok) throw new Error(`${stored.reason}: ${stored.detail ?? ''}`);
@@ -307,6 +334,62 @@ describe('the Daytona adapter', () => {
       expect(created.id).toBe('daytona-default');
     } finally {
       await api.close();
+    }
+  });
+});
+
+describe('adapter deadlines and abort handling', () => {
+  it('maps an aborted or timed-out exec to result flags instead of rejecting', async () => {
+    for (const name of ['e2b', 'daytona'] as const) {
+      const stateRoot = tempDir(`sandbox-${name}-abort-`);
+      storeApiKey(stateRoot, 'vendor-key', `vault ${name} abort key`);
+      const config: SandboxConfig = { provider: name, apiBase: 'http://127.0.0.1:1', keySecret: 'vendor-key' };
+      const fetchImpl: typeof fetch = async (_input, init) =>
+        await new Promise<Response>((_, reject) => {
+          const fail = (): void => {
+            const reason = init?.signal?.reason;
+            reject(reason instanceof Error ? reason : Object.assign(new Error('This operation was aborted'), { name: 'AbortError' }));
+          };
+          if (init?.signal?.aborted === true) fail();
+          else init?.signal?.addEventListener('abort', fail, { once: true });
+        });
+      const provider =
+        name === 'e2b'
+          ? createE2BProvider({ stateRoot, identity: IDENTITY, config, fetchImpl })
+          : createDaytonaProvider({ stateRoot, identity: IDENTITY, config, fetchImpl });
+
+      const controller = new AbortController();
+      const aborted = provider.exec('sbx-1', 'codex', [], { signal: controller.signal });
+      controller.abort();
+      expect(await aborted, `${name} abort`).toMatchObject({ exitCode: null, aborted: true });
+
+      const timedOut = await provider.exec('sbx-1', 'codex', [], { timeoutMs: 30 });
+      expect(timedOut, `${name} timeout`).toMatchObject({ exitCode: null, timedOut: true });
+    }
+  });
+
+  it('bounds upload, download and destroy when the provider never answers', async () => {
+    for (const name of ['e2b', 'daytona'] as const) {
+      const api = await hangingApi();
+      try {
+        const stateRoot = tempDir(`sandbox-${name}-hang-`);
+        storeApiKey(stateRoot, 'vendor-key', `vault ${name} hang key`);
+        const config: SandboxConfig = { provider: name, apiBase: api.baseUrl, keySecret: 'vendor-key' };
+        const provider =
+          name === 'e2b'
+            ? createE2BProvider({ stateRoot, identity: IDENTITY, config, requestTimeoutMs: 60 })
+            : createDaytonaProvider({ stateRoot, identity: IDENTITY, config, requestTimeoutMs: 60 });
+        const calls: Array<{ label: string; run: () => Promise<unknown> }> = [
+          { label: 'upload', run: () => provider.upload('sbx-1', '/tmp/a.txt', 'x') },
+          { label: 'download', run: () => provider.download('sbx-1', '/tmp/a.txt') },
+          { label: 'destroy', run: () => provider.destroy('sbx-1') },
+        ];
+        for (const call of calls) {
+          await expect(boundedAgainstHang(`${name} ${call.label}`, call.run(), 500)).rejects.toThrow(/sandbox-provider-error/);
+        }
+      } finally {
+        await api.close();
+      }
     }
   });
 });

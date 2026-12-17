@@ -1114,6 +1114,25 @@ export async function dispatchHeadless(input: DispatchInput): Promise<DispatchOu
   if (delegateKind !== null) return dispatchDelegate(input, delegateKind);
   const repoConfig = readRepoConfig(input.cwd);
   if (repoConfig.ok && repoConfig.value.sandbox !== undefined && repoConfig.value.sandbox.provider !== 'off') {
+    // A sandboxed child runs in another machine or namespace, so the host proxy cannot bound
+    // its egress. Enforce the same switch here and refuse rather than silently drop the allowlist.
+    const egress = egressEnvFor(input.egress);
+    if (!egress.ok) {
+      return { clean: false, reason: EGRESS_UNAVAILABLE, detail: egress.detail, class: 'environment', runnerExit: 0, stdout: '', stderr: '', elapsedMs: 0, dispatched: false };
+    }
+    if (egress.value !== null) {
+      return {
+        clean: false,
+        reason: EGRESS_UNAVAILABLE,
+        detail: 'egress.enforce is on, but a sandboxed run cannot reach the host egress proxy',
+        class: 'environment',
+        runnerExit: 0,
+        stdout: '',
+        stderr: '',
+        elapsedMs: 0,
+        dispatched: false,
+      };
+    }
     return runSandboxedDispatch({
       config: repoConfig.value.sandbox,
       repoConfig: repoConfig.value,
@@ -1129,6 +1148,7 @@ export async function dispatchHeadless(input: DispatchInput): Promise<DispatchOu
       ...(input.abortSignal !== undefined ? { abortSignal: input.abortSignal } : {}),
       stateLogPath: input.stateLogPath,
       receiptDir: input.receiptDir,
+      stdoutLogPath: input.stdoutLogPath,
       ...(input.onSpawn !== undefined ? { onSpawn: input.onSpawn } : {}),
       ...(input.onActivity !== undefined ? { onActivity: input.onActivity } : {}),
     });

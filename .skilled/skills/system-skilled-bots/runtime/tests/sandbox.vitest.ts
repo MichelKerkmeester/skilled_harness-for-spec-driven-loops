@@ -9,7 +9,7 @@
 // bound is checked with a fake clock. Nothing here touches a real vendor,
 // account, network service or keychain.
 
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { chmodSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -17,16 +17,20 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { execFileSync } from 'node:child_process';
 
 import { parseExecutorConfig } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
+import { dispatchHeadless } from '../lib/dispatch.js';
+import { EGRESS_UNAVAILABLE } from '../lib/egress.js';
 import { startGateway } from '../lib/gateway.js';
 import { readRepoConfig } from '../lib/repo-config.js';
+import { routeOutcome } from '../lib/request-drain.js';
 import { runBot } from '../lib/runner.js';
 import { readRunRecord } from '../lib/run-record.js';
+import { createE2BProvider } from '../lib/sandbox-e2b.js';
 import { createFakeSandboxProvider } from '../lib/sandbox-fake.js';
 import { runSandboxedDispatch, SANDBOX_LEAKED, SANDBOX_UNAVAILABLE } from '../lib/sandbox.js';
 import { setSecret } from '../lib/secrets.js';
 import { cleanupTemp, isolatedEnv, tempDir, writeConfig } from './support.js';
 import { generateTestKeyPair, startFakeGithub } from './support/fake-github.js';
-import { botWorld, commitAll, filesUnder, IDENTITY, writeBot } from './runner-support.js';
+import { botWorld, commitAll, filesUnder, IDENTITY, STUB_DIR, writeBot } from './runner-support.js';
 
 import type { SandboxConfig } from '../lib/repo-config.js';
 import type { SandboxExecOptions, SandboxProvider } from '../lib/sandbox.js';
@@ -195,6 +199,8 @@ async function directDispatch(
     prompt?: string;
     runId?: string;
     boundSeconds?: number;
+    boundIsBudget?: boolean;
+    executor?: ReturnType<typeof parseExecutorConfig>;
     abortSignal?: AbortSignal;
     receiptDir?: string;
     stateLogPath?: string;
@@ -212,12 +218,13 @@ async function directDispatch(
     repoConfig: read.value,
     stateRoot: world.stateRoot,
     identity: IDENTITY,
-    executor: EXECUTOR,
+    executor: options.executor ?? EXECUTOR,
     prompt: options.prompt ?? 'Write down the note.\n',
     runId: options.runId ?? 'run-sandbox-direct',
     cwd: world.checkoutRoot,
     parentEnv: options.parentEnv ?? world.env,
     boundSeconds: options.boundSeconds ?? 30,
+    ...(options.boundIsBudget !== undefined ? { boundIsBudget: options.boundIsBudget } : {}),
     ...(options.provider !== undefined ? { provider: options.provider } : {}),
     ...(options.abortSignal !== undefined ? { abortSignal: options.abortSignal } : {}),
     ...(options.receiptDir !== undefined ? { receiptDir: options.receiptDir } : {}),
@@ -293,8 +300,109 @@ describe('the sandboxed dispatch path through the runner', () => {
 
   it('runs an ordinary bot locally with no sandbox created when sandbox.provider is absent', async () => {
     const { world, fakeRoot } = await sandboxWorld({ config: {}, withGithub: false });
+    // Point the fake provider root beneath a regular file: any sandbox create attempt fails there.
+    const blocker = join(fakeRoot, 'not-a-directory');
+    writeFileSync(blocker, 'local\n');
+    world.env.SKILLED_BOTS_FAKE_SANDBOX_ROOT = join(blocker, 'sandbox-root');
     const outcome = await runBot(world.input('manual-ok'));
     expect(outcome.kind).toBe('completed');
+    expect(readFileSync(blocker, 'utf8')).toBe('local\n');
+    expect(existsSync(join(blocker, 'sandbox-root'))).toBe(false);
+  });
+
+  it('dispatches every supported executor kind inside the sandbox', async () => {
+    const piDir = tempDir('sandbox-pi-stub-');
+    const piPath = join(piDir, 'pi');
+    writeFileSync(piPath, '#!/bin/sh\nif [ "$1" = "--version" ]; then printf "pi 0.0.0\\n"; exit 0; fi\nexit 0\n');
+    chmodSync(piPath, 0o755);
+    const cases: Array<{ name: string; config: Parameters<typeof parseExecutorConfig>[0]; extraEnv?: NodeJS.ProcessEnv }> = [
+      { name: 'codex', config: { kind: 'cli-codex', sandboxMode: 'read-only', timeoutSeconds: 60 } },
+      { name: 'claude', config: { kind: 'cli-claude-code', sandboxMode: 'workspace-write', timeoutSeconds: 60 } },
+      { name: 'opencode', config: { kind: 'cli-opencode', sandboxMode: 'read-only', timeoutSeconds: 60 } },
+      {
+        name: 'pi',
+        config: { kind: 'cli-pi', sandboxMode: 'read-only', timeoutSeconds: 60 },
+        extraEnv: { PATH: [piDir, STUB_DIR, dirname(process.execPath), '/usr/bin', '/bin'].join(':') },
+      },
+      { name: 'vibe', config: { kind: 'cli-mistral-vibe', model: 'deepseek-flash', sandboxMode: 'read-only', timeoutSeconds: 60 } },
+    ];
+    for (const entry of cases) {
+      const { world, fakeRoot } = await sandboxWorld({
+        config: { sandbox: { provider: 'fake' } },
+        withGithub: false,
+        ...(entry.extraEnv !== undefined ? { extraEnv: entry.extraEnv } : {}),
+      });
+      const { provider, calls } = recordingProvider(fakeRoot);
+      const outcome = await directDispatch(world, {
+        provider,
+        executor: parseExecutorConfig(entry.config),
+        runId: `run-kind-${entry.name}`,
+      });
+      expect(outcome.clean, `${entry.name}: ${JSON.stringify(outcome)}`).toBe(true);
+      expect(calls.create, entry.name).toBe(1);
+      expect(calls.destroy, entry.name).toHaveLength(1);
+      expect(readdirSync(fakeRoot), entry.name).toEqual([]);
+    }
+  });
+
+  it('writes the executor stdout log and calls onSpawn and onActivity for a sandboxed run', async () => {
+    const { world, fakeRoot } = await sandboxWorld({ config: { sandbox: { provider: 'fake' } }, withGithub: false });
+    const outDir = tempDir('sandbox-stdout-log-');
+    const stdoutLogPath = join(outDir, 'nested', 'stdout.log');
+    let spawns = 0;
+    let pid = 0;
+    let activities = 0;
+    const outcome = await dispatchHeadless({
+      executor: EXECUTOR,
+      prompt: 'Work.\nSTUB:say=sandbox-hello\nSTUB:stderr=sandbox-note\n',
+      cwd: world.checkoutRoot,
+      runId: 'run-sandbox-stdout',
+      parentEnv: world.env,
+      boundSeconds: 10,
+      boundIsBudget: false,
+      stateLogPath: join(outDir, 'state.jsonl'),
+      receiptDir: join(outDir, 'receipts'),
+      stdoutLogPath,
+      onSpawn: (spawnedPid) => {
+        spawns += 1;
+        pid = spawnedPid;
+      },
+      onActivity: () => {
+        activities += 1;
+      },
+    });
+    expect(outcome.clean).toBe(true);
+    expect(spawns).toBe(1);
+    expect(pid).toBeGreaterThan(0);
+    expect(activities).toBeGreaterThan(0);
+    const log = readFileSync(stdoutLogPath, 'utf8');
+    expect(log).toContain('sandbox-hello');
+    expect(log).toContain('stub done');
+    expect(readdirSync(fakeRoot)).toEqual([]);
+  });
+
+  it('refuses a sandboxed run when egress enforcement is on', async () => {
+    const { world, fakeRoot } = await sandboxWorld({ config: { sandbox: { provider: 'fake' } }, withGithub: false });
+    const scratch = tempDir('sandbox-egress-');
+    const base = {
+      executor: EXECUTOR,
+      prompt: 'Work.\n',
+      cwd: world.checkoutRoot,
+      parentEnv: world.env,
+      boundSeconds: 10,
+      boundIsBudget: false,
+      stateLogPath: join(scratch, 'state.jsonl'),
+      receiptDir: join(scratch, 'receipts'),
+      stdoutLogPath: join(scratch, 'stdout.log'),
+    };
+    const noProxy = await dispatchHeadless({ ...base, runId: 'run-egress', egress: { enforce: true } });
+    expect(noProxy).toMatchObject({ clean: false, reason: EGRESS_UNAVAILABLE, dispatched: false });
+    const withProxy = await dispatchHeadless({
+      ...base,
+      runId: 'run-egress-proxy',
+      egress: { enforce: true, proxyUrl: 'http://127.0.0.1:47811' },
+    });
+    expect(withProxy).toMatchObject({ clean: false, reason: EGRESS_UNAVAILABLE, dispatched: false });
     expect(readdirSync(fakeRoot)).toEqual([]);
   });
 
@@ -561,5 +669,97 @@ describe('destroying the sandbox on every path', () => {
     expect(leak).toMatchObject({ event: SANDBOX_LEAKED, sandboxId: id, provider: 'fake', attempts: 3 });
     expect(readFileSync(stateLogPath, 'utf8')).toContain('sandbox-leaked');
     expect(readFileSync(stateLogPath, 'utf8')).toContain(id);
+  });
+});
+
+describe('sandbox bounds and real adapter aborts', () => {
+  it('classifies an E2B adapter bound abort as timeout', async () => {
+    const { world } = await sandboxWorld({ config: { sandbox: { provider: 'fake' } }, withGithub: false });
+    const stateRoot = tempDir('sandbox-e2b-abort-state-');
+    const stored = setSecret({ stateRoot, identity: IDENTITY, name: 'e2b-api-key', value: 'e2b test key', store: 'file', setBy: null, env: {}, platform: 'linux' });
+    expect(stored.ok).toBe(true);
+    const fetchImpl: typeof fetch = async (input, init) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+      const body = typeof init?.body === 'string' ? (JSON.parse(init.body) as { cmd?: string }) : null;
+      const json = (value: unknown, status = 200): Response =>
+        new Response(JSON.stringify(value), { status, headers: { 'content-type': 'application/json' } });
+      if (init?.method === 'DELETE') return new Response(null, { status: 204 });
+      if (init?.method === 'POST' && url.endsWith('/sandboxes')) return json({ sandboxID: 'sbx-abort' }, 201);
+      if (init?.method === 'POST' && url.includes('/files')) return new Response(null, { status: 204 });
+      if (init?.method === 'POST' && url.includes('/commands')) {
+        if (body?.cmd === 'codex') {
+          return await new Promise<Response>((_, reject) => {
+            const fail = (): void => reject(Object.assign(new Error('This operation was aborted'), { name: 'AbortError' }));
+            if (init?.signal?.aborted === true) fail();
+            else init?.signal?.addEventListener('abort', fail, { once: true });
+          });
+        }
+        return json({ exitCode: 0, stdout: '', stderr: '' });
+      }
+      return json({ contentBase64: '' });
+    };
+    const provider = createE2BProvider({
+      stateRoot,
+      identity: IDENTITY,
+      config: { provider: 'e2b', apiBase: 'http://127.0.0.1:1' },
+      fetchImpl,
+    });
+    const outcome = await directDispatch(world, { provider, runId: 'run-e2b-abort', boundSeconds: 0.25 });
+    expect(outcome).toMatchObject({ clean: false, reason: 'timeout', class: 'environment' });
+  });
+
+  it('reports timeout rather than sandbox-unavailable when the bound ends create', async () => {
+    const { world, fakeRoot } = await sandboxWorld({ config: { sandbox: { provider: 'fake' } }, withGithub: false });
+    const { provider } = recordingProvider(fakeRoot);
+    provider.create = (request) =>
+      new Promise((_, reject) => {
+        const fail = (): void => reject(Object.assign(new Error('This operation was aborted'), { name: 'AbortError' }));
+        if (request.signal?.aborted === true) fail();
+        else request.signal?.addEventListener('abort', fail, { once: true });
+      });
+    vi.useFakeTimers();
+    const pending = directDispatch(world, { provider, boundSeconds: 2, runId: 'run-create-abort' });
+    await vi.advanceTimersByTimeAsync(2_000);
+    const outcome = await pending;
+    expect(outcome).toMatchObject({ clean: false, reason: 'timeout', class: 'environment', dispatched: false });
+  });
+
+  it('records a budget-bound sandbox timeout as maxDurationReached and quarantines it even with retry_timeout', async () => {
+    vi.useFakeTimers();
+    const cases: Array<{ boundIsBudget: boolean; reason: string; failureClass: string; route: unknown }> = [
+      {
+        boundIsBudget: true,
+        reason: 'maxDurationReached',
+        failureClass: 'budget',
+        route: { kind: 'quarantine', reason: 'maxDurationReached', detail: null },
+      },
+      { boundIsBudget: false, reason: 'timeout', failureClass: 'environment', route: { kind: 'retry' } },
+    ];
+    for (const entry of cases) {
+      const { world, fakeRoot } = await sandboxWorld({ config: { sandbox: { provider: 'fake' } }, withGithub: false });
+      const { provider, calls } = recordingProvider(fakeRoot, { hungCodex: true });
+      const pending = directDispatch(world, {
+        provider,
+        boundSeconds: 2,
+        boundIsBudget: entry.boundIsBudget,
+        runId: entry.boundIsBudget ? 'run-budget' : 'run-timeout',
+      });
+      await vi.advanceTimersByTimeAsync(2_000);
+      const outcome = await pending;
+      expect(outcome).toMatchObject({ clean: false, reason: entry.reason, class: entry.failureClass });
+      expect(calls.destroy).toHaveLength(1);
+      const routed = routeOutcome(
+        {
+          kind: 'failed',
+          reason: outcome.reason as string,
+          class: outcome.class,
+          runId: 'run-1',
+          recordPath: null,
+          recursionGuard: false,
+        },
+        { retryTimeout: true },
+      );
+      expect(routed).toEqual(entry.route);
+    }
   });
 });

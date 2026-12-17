@@ -15,10 +15,10 @@
 // can find it before it bills.
 
 import { spawnSync } from 'node:child_process';
-import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join, sep } from 'node:path';
 
 import { resolveClaudePermissionMode } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
 import { prepareGatewayRun } from './gateway.js';
@@ -56,6 +56,7 @@ export const SANDBOX_ROOT = SANDBOX_VIRTUAL_ROOT;
 /** The clone inside a sandbox. */
 const SANDBOX_REPO_DIR = `${SANDBOX_VIRTUAL_ROOT}/work/repo`;
 const SANDBOX_WORK_DIR = `${SANDBOX_VIRTUAL_ROOT}/work`;
+const SANDBOX_LINEAGE_DIR = `${SANDBOX_WORK_DIR}/lineage`;
 const SANDBOX_HOME_DIR = `${SANDBOX_VIRTUAL_ROOT}/home`;
 const SANDBOX_TMP_DIR = `${SANDBOX_VIRTUAL_ROOT}/tmp`;
 const SANDBOX_BIN_DIR = `${SANDBOX_VIRTUAL_ROOT}/bin`;
@@ -88,6 +89,8 @@ export interface SandboxExecOptions {
   timeoutMs?: number;
   signal?: AbortSignal;
   onSpawn?: (pid: number) => void;
+  onStdout?: (chunk: string) => void;
+  onStderr?: (chunk: string) => void;
 }
 
 /** What one command inside a sandbox returned. */
@@ -143,6 +146,7 @@ export interface SandboxDispatchInput {
   abortSignal?: AbortSignal;
   stateLogPath?: string;
   receiptDir?: string;
+  stdoutLogPath?: string;
   onSpawn?: (pid: number) => void;
   onActivity?: () => void;
 }
@@ -159,6 +163,7 @@ interface SandboxBuiltCommand {
   command: string;
   args: string[];
   input?: string;
+  cwd?: string;
   env?: Record<string, string>;
   effectiveConfig?: { model?: string | null };
 }
@@ -176,28 +181,56 @@ interface DestroyLeakInfo {
 
 const requireCjs = createRequire(import.meta.url);
 
+interface OpencodeResolverRequest {
+  command: string;
+  cwd: string;
+  env: Record<string, string | undefined>;
+}
+
 interface FanoutModule {
   buildLineageCommand: (
     lineage: Record<string, unknown>,
     prompt: string,
     sandbox: string,
     permission: string,
-    options: { env: Record<string, string | undefined>; cwd: string; directoryRoot: string },
+    options: {
+      env: Record<string, string | undefined>;
+      cwd: string;
+      directoryRoot: string;
+      lineageDir?: string;
+      resolveOpencodeAgents?: (input: OpencodeResolverRequest) => unknown;
+    },
   ) => SandboxBuiltCommand;
+  opencodeReadOnlyGap: (agents: unknown, agentId: string) => string | null;
 }
 
 function fanoutModule(): FanoutModule {
   return requireCjs('../../../system-deep-loop/runtime/scripts/fanout-run.cjs') as FanoutModule;
 }
 
+const SANDBOX_OPENCODE_AGENT = 'build';
+
 function sandboxLineageCommand(input: {
   executor: ExecutorConfig;
   prompt: string;
   env: Record<string, string>;
   cwd: string;
+  lineageDir?: string | null;
+  onOpencodeResolver?: (request: OpencodeResolverRequest) => void;
 }): SandboxBuiltCommand {
   const fanout = fanoutModule();
   const sandbox = input.executor.sandboxMode ?? 'workspace-write';
+  // The sandbox resolves OpenCode's agents inside itself after the clone, so the
+  // host-side builder gets a placeholder that satisfies its local gap check.
+  const placeholderAgents = [
+    { id: SANDBOX_OPENCODE_AGENT, permissions: [{ action: '*', resource: '*', effect: 'deny' }] },
+  ];
+  const resolveOpencodeAgents = input.executor.kind === 'cli-opencode'
+    ? (request: OpencodeResolverRequest): unknown => {
+        input.onOpencodeResolver?.(request);
+        return placeholderAgents;
+      }
+    : undefined;
   const built = fanout.buildLineageCommand(
     {
       kind: input.executor.kind,
@@ -209,15 +242,55 @@ function sandboxLineageCommand(input: {
     input.prompt,
     sandbox,
     resolveClaudePermissionMode(sandbox),
-    { env: input.env, cwd: input.cwd, directoryRoot: input.cwd },
+    {
+      env: input.env,
+      cwd: input.cwd,
+      directoryRoot: input.cwd,
+      ...(input.lineageDir !== undefined && input.lineageDir !== null ? { lineageDir: input.lineageDir } : {}),
+      ...(resolveOpencodeAgents !== undefined ? { resolveOpencodeAgents } : {}),
+    },
   );
+  const hostLineageDir = input.lineageDir ?? null;
+  const mapPath = (value: string): string => {
+    if (hostLineageDir === null) return value;
+    if (value === hostLineageDir) return SANDBOX_LINEAGE_DIR;
+    if (value.startsWith(`${hostLineageDir}${sep}`) || value.startsWith(`${hostLineageDir}/`)) {
+      return `${SANDBOX_LINEAGE_DIR}${value.slice(hostLineageDir.length).replace(/\\/g, '/')}`;
+    }
+    return value;
+  };
+  const mappedEnv = built.env === undefined
+    ? undefined
+    : Object.fromEntries(Object.entries(built.env).map(([key, value]) => [key, mapPath(value)]));
   return {
     command: built.command,
-    args: built.args,
+    args: built.args.map(mapPath),
     ...(built.input !== undefined ? { input: built.input } : {}),
-    ...(built.env !== undefined ? { env: built.env } : {}),
+    ...(built.cwd !== undefined ? { cwd: mapPath(built.cwd) } : {}),
+    ...(mappedEnv !== undefined ? { env: mappedEnv } : {}),
     ...(built.effectiveConfig !== undefined ? { effectiveConfig: { model: built.effectiveConfig.model ?? null } } : {}),
   };
+}
+
+function listFilesRecursive(root: string, prefix = ''): Array<{ relative: string; full: string }> {
+  const out: Array<{ relative: string; full: string }> = [];
+  for (const entry of readdirSync(root, { withFileTypes: true })) {
+    const relative = prefix === '' ? entry.name : `${prefix}/${entry.name}`;
+    const full = join(root, entry.name);
+    if (entry.isDirectory()) out.push(...listFilesRecursive(full, relative));
+    else if (entry.isFile()) out.push({ relative, full });
+  }
+  return out;
+}
+
+async function uploadLineageTree(provider: SandboxProvider, id: string, hostDir: string): Promise<void> {
+  for (const file of listFilesRecursive(hostDir)) {
+    let content: string | Uint8Array = readFileSync(file.full);
+    if (file.relative === 'vibe-home/trusted_folders.toml') {
+      content = Buffer.from(content).toString('utf8').split(hostDir).join(SANDBOX_LINEAGE_DIR);
+    }
+    await provider.upload(id, `${SANDBOX_LINEAGE_DIR}/${file.relative}`, content);
+  }
 }
 
 function errorMessage(error: unknown): string {
@@ -537,7 +610,9 @@ export async function runSandboxedDispatch(input: SandboxDispatchInput): Promise
   const remainingMs = (): number => Math.max(1, boundMs - (Date.now() - started));
 
   const timeoutOutcome = (dispatched: boolean, extra: { stdout?: string; stderr?: string } = {}): SandboxDispatchOutcome =>
-    makeFailure('timeout', `sandbox exceeded its ${input.boundSeconds}s bound`, 'environment', dispatched, extra);
+    input.boundIsBudget === true
+      ? makeFailure('maxDurationReached', `sandbox exceeded its ${input.boundSeconds}s budget`, 'budget', dispatched, extra)
+      : makeFailure('timeout', `sandbox exceeded its ${input.boundSeconds}s bound`, 'environment', dispatched, extra);
   const stoppedOutcome = (dispatched: boolean, extra: { stdout?: string; stderr?: string } = {}): SandboxDispatchOutcome =>
     makeFailure(STOPPED_BY_OPERATOR, 'the run was stopped', 'operator', dispatched, extra);
 
@@ -565,12 +640,23 @@ export async function runSandboxedDispatch(input: SandboxDispatchInput): Promise
         if (gitToken !== null) env[SANDBOX_GIT_TOKEN_ENV] = gitToken;
 
         let built: SandboxBuiltCommand;
+        let lineageHostDir: string | null = null;
+        let opencodeProbe: OpencodeResolverRequest | null = null;
         try {
+          if (input.executor.kind === 'cli-mistral-vibe') {
+            lineageHostDir = join(scratchDir as string, 'lineage');
+            mkdirSync(lineageHostDir, { recursive: true });
+            lineageHostDir = realpathSync(lineageHostDir);
+          }
           built = sandboxLineageCommand({
             executor: input.executor,
             prompt: input.prompt,
             env,
             cwd: SANDBOX_REPO_DIR,
+            ...(lineageHostDir !== null ? { lineageDir: lineageHostDir } : {}),
+            onOpencodeResolver: (request) => {
+              opencodeProbe = request;
+            },
           });
         } catch (error: unknown) {
           const name = error instanceof Error ? error.name : '';
@@ -592,6 +678,8 @@ export async function runSandboxedDispatch(input: SandboxDispatchInput): Promise
               signal: controller.signal,
             });
           } catch (error: unknown) {
+            if (stopped) return stoppedOutcome(false);
+            if (timedOut) return timeoutOutcome(false);
             return makeFailure(SANDBOX_UNAVAILABLE, errorMessage(error), 'environment', false);
           }
           createdId = created.id;
@@ -612,7 +700,7 @@ export async function runSandboxedDispatch(input: SandboxDispatchInput): Promise
             const made = await provider.exec(
               createdId,
               'mkdir',
-              ['-p', SANDBOX_HOME_DIR, SANDBOX_TMP_DIR, SANDBOX_WORK_DIR, SANDBOX_BIN_DIR],
+              ['-p', SANDBOX_HOME_DIR, SANDBOX_TMP_DIR, SANDBOX_WORK_DIR, SANDBOX_BIN_DIR, SANDBOX_LINEAGE_DIR],
               { env: gitEnv, timeoutMs: remainingMs(), signal: controller.signal },
             );
             if (stopped) return stoppedOutcome(false);
@@ -622,6 +710,7 @@ export async function runSandboxedDispatch(input: SandboxDispatchInput): Promise
             }
             await provider.upload(createdId, SANDBOX_BUNDLE_IN, bundleBytes);
             await provider.upload(createdId, SANDBOX_HELPER_PATH, script);
+            if (lineageHostDir !== null) await uploadLineageTree(provider, createdId, lineageHostDir);
             if (stopped) return stoppedOutcome(false);
             if (timedOut) return timeoutOutcome(false);
 
@@ -633,6 +722,58 @@ export async function runSandboxedDispatch(input: SandboxDispatchInput): Promise
             if (timedOut || cloned.aborted === true) return timeoutOutcome(false);
             if (cloned.exitCode !== 0) {
               return makeFailure('error', `sandbox clone failed: ${clip(cloned.stderr || cloned.stdout)}`, 'environment', false);
+            }
+
+            if (opencodeProbe !== null) {
+              const probe = opencodeProbe as OpencodeResolverRequest;
+              const probeEnv: Record<string, string> = { ...env, ...(built.env ?? {}) };
+              for (const [key, value] of Object.entries(probe.env)) {
+                if (typeof value === 'string') probeEnv[key] = value;
+              }
+              let probed: SandboxExecResult;
+              try {
+                probed = await provider.exec(createdId, probe.command, ['debug', 'agents', '--standalone'], {
+                  cwd: SANDBOX_REPO_DIR,
+                  env: probeEnv,
+                  timeoutMs: remainingMs(),
+                  signal: controller.signal,
+                });
+              } catch (error: unknown) {
+                if (stopped) return stoppedOutcome(false);
+                if (timedOut) return timeoutOutcome(false);
+                return makeFailure(
+                  'read-only-unconfined',
+                  `cli-opencode read-only refused: the agent it would run could not be resolved: ${errorMessage(error)}`,
+                  'environment',
+                  false,
+                );
+              }
+              if (stopped) return stoppedOutcome(false);
+              if (timedOut || probed.timedOut === true) return timeoutOutcome(false);
+              if (probed.aborted === true) return stoppedOutcome(false);
+              if (probed.exitCode !== 0) {
+                return makeFailure(
+                  'read-only-unconfined',
+                  `cli-opencode read-only refused: the agent it would run could not be resolved: opencode debug agents failed (exit ${probed.exitCode === null ? 'signal' : String(probed.exitCode)}: ${clip(probed.stderr)})`,
+                  'environment',
+                  false,
+                );
+              }
+              let agents: unknown;
+              try {
+                agents = JSON.parse(probed.stdout);
+              } catch (error: unknown) {
+                return makeFailure(
+                  'read-only-unconfined',
+                  `cli-opencode read-only refused: the agent it would run could not be resolved: ${errorMessage(error)}`,
+                  'environment',
+                  false,
+                );
+              }
+              const gap = fanoutModule().opencodeReadOnlyGap(agents, SANDBOX_OPENCODE_AGENT);
+              if (gap !== null) {
+                return makeFailure('read-only-unconfined', `cli-opencode read-only refused: ${gap}`, 'environment', false);
+              }
             }
 
             const helper = await execGit(['-C', SANDBOX_REPO_DIR, 'config', 'credential.helper', '!sh ../../bin/git-credential-skilled-bot']);
@@ -651,18 +792,41 @@ export async function runSandboxedDispatch(input: SandboxDispatchInput): Promise
             if (timedOut) return timeoutOutcome(false);
 
             dispatched = true;
+            if (input.stdoutLogPath !== undefined) {
+              mkdirSync(dirname(input.stdoutLogPath), { recursive: true });
+              writeFileSync(input.stdoutLogPath, '');
+            }
+            let streamedStdout = false;
+            const writeStdoutChunk = (chunk: string): void => {
+              if (chunk === '') return;
+              streamedStdout = true;
+              if (input.stdoutLogPath !== undefined) appendFileSync(input.stdoutLogPath, chunk);
+              input.onActivity?.();
+            };
+            const noteStderrChunk = (chunk: string): void => {
+              if (chunk === '') return;
+              input.onActivity?.();
+            };
             let ran: SandboxExecResult;
             try {
               ran = await provider.exec(createdId, built.command, built.args, {
-                cwd: SANDBOX_REPO_DIR,
+                cwd: built.cwd ?? SANDBOX_REPO_DIR,
                 env: { ...env, ...(built.env ?? {}) },
                 ...(built.input !== undefined ? { input: built.input } : {}),
                 timeoutMs: remainingMs(),
                 signal: controller.signal,
+                onSpawn: (pid) => {
+                  input.onSpawn?.(pid);
+                },
+                onStdout: writeStdoutChunk,
+                onStderr: noteStderrChunk,
               });
             } catch (error: unknown) {
+              if (stopped) return stoppedOutcome(true);
+              if (timedOut) return timeoutOutcome(true);
               return makeFailure('error', errorMessage(error), 'environment', true, model !== null ? { model } : {});
             }
+            if (!streamedStdout && ran.stdout !== '') writeStdoutChunk(ran.stdout);
             if (timedOut || ran.timedOut === true) return timeoutOutcome(true, { stdout: ran.stdout, stderr: ran.stderr });
             if (stopped || ran.aborted === true) return stoppedOutcome(true, { stdout: ran.stdout, stderr: ran.stderr });
             if (ran.exitCode !== 0) {
@@ -722,6 +886,8 @@ export async function runSandboxedDispatch(input: SandboxDispatchInput): Promise
               ...(model !== null ? { model } : {}),
             };
           } catch (error: unknown) {
+            if (stopped) return stoppedOutcome(dispatched);
+            if (timedOut) return timeoutOutcome(dispatched);
             return makeFailure('error', errorMessage(error), 'environment', dispatched, model !== null ? { model } : {});
           }
         } finally {
@@ -763,7 +929,11 @@ export async function runSandboxedDispatch(input: SandboxDispatchInput): Promise
     try {
       result = await runWork();
     } catch (error: unknown) {
-      result = makeFailure('error', errorMessage(error), 'environment', false);
+      result = stopped
+        ? stoppedOutcome(false)
+        : timedOut
+          ? timeoutOutcome(false)
+          : makeFailure('error', errorMessage(error), 'environment', false);
     }
   } finally {
     clearTimeout(timer);

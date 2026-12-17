@@ -172,10 +172,14 @@ export function createFakeSandboxProvider(options: FakeSandboxProviderOptions = 
           finish({ exitCode: 127, stdout, stderr: `${stderr}${error.message}`, ...(timedOut ? { timedOut: true } : {}), ...(aborted ? { aborted: true } : {}) });
         });
         child.stdout?.on('data', (chunk: Buffer) => {
-          if (stdout.length < OUTPUT_CAP_BYTES) stdout += chunk.toString('utf8');
+          const text = chunk.toString('utf8');
+          if (stdout.length < OUTPUT_CAP_BYTES) stdout += text;
+          execOptions.onStdout?.(text);
         });
         child.stderr?.on('data', (chunk: Buffer) => {
-          if (stderr.length < OUTPUT_CAP_BYTES) stderr += chunk.toString('utf8');
+          const text = chunk.toString('utf8');
+          if (stderr.length < OUTPUT_CAP_BYTES) stderr += text;
+          execOptions.onStderr?.(text);
         });
         child.stdin?.on('error', () => {});
         if (execOptions.input !== undefined) child.stdin?.write(execOptions.input);
