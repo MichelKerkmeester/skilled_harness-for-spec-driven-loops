@@ -2,10 +2,11 @@
 // MODULE: Suite Shape Tests
 // ───────────────────────────────────────────────────────────────────
 //
-// The suite runs as two projects so the files that start processes never
-// take every core. This file holds the split to a partition: every suite
-// file belongs to exactly one project, and the process project never gets
-// more workers than the light one.
+// The suite runs as three projects so the files that start processes never
+// take every core and the files that assert a wall-clock bound run alone.
+// This file holds the split to a partition: every suite file belongs to
+// exactly one project, the process project never gets more workers than the
+// light one, and the timing project runs on one worker after both.
 
 import { readdirSync } from 'node:fs';
 
@@ -48,8 +49,8 @@ function matched(entry: ProjectTest, file: string): boolean {
 }
 
 describe('PF-02 suite shape', () => {
-  it('gives both projects a numeric worker cap', () => {
-    expect(PROJECTS).toHaveLength(2);
+  it('gives every project a numeric worker cap', () => {
+    expect(PROJECTS).toHaveLength(3);
     for (const entry of PROJECTS) expect(typeof entry.test?.maxWorkers).toBe('number');
   });
 
@@ -60,6 +61,11 @@ describe('PF-02 suite shape', () => {
   it('runs the light project first and the process project after it', () => {
     expect(project('light').sequence?.groupOrder).toBe(0);
     expect(project('process').sequence?.groupOrder).toBe(1);
+  });
+
+  it('runs the timing project last on one worker', () => {
+    expect(project('timing').sequence?.groupOrder).toBe(2);
+    expect(project('timing').maxWorkers).toBe(1);
   });
 
   it('puts every suite file in exactly one project', () => {
