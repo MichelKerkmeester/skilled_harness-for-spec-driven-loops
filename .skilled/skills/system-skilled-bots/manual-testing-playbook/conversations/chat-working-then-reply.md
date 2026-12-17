@@ -89,7 +89,7 @@ pb-chat · 1 bot ready
 No run yet
 ```
 
-- Expected: the two rows above are the welcome block's heading, centred over the transcript, with its key lines under it: `type + Enter`, `Alt+1 2 3`, `?`, `Esc /` and, while the mouse is captured, `click`.
+- Expected: the two rows above are the welcome block's heading, centred over the transcript, with its key lines under it: `type + Enter`, `Tab`, `?`, `/ Ctrl+P` and, while the mouse is captured, `click`.
 - Expected: the composer holds the keys, and its one row reads `❯   Message pb-chat`.
 
 ### Turn 2 -- the send goes out and the working line stands where the reply will

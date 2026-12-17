@@ -243,6 +243,36 @@ fn the_structure_section_matches_the_one_screen_as_built() {
     }
 }
 
+/// The whole document, not one section, records the surfaces the crate draws: the header line names
+/// its brand, the read age and its two flags and repeats no count, and the bots panel lists the
+/// shown bot on one line until the page is expanded over it.
+#[test]
+fn no_removed_surface_survives_anywhere_in_the_design() {
+    let document = crate_file("design/DESIGN.md");
+    let lower = document.to_lowercase();
+    for removed in [
+        "header counts",
+        "? n need you",
+        "◐ n working",
+        "✗ n failed",
+        "list over detail",
+        "detail_from",
+        "stacked panel the shown bot keeps its two lines",
+    ] {
+        assert!(
+            !lower.contains(removed),
+            "DESIGN.md still names the removed surface {removed:?}"
+        );
+    }
+    // The header line's parts are the ones the crate draws: the brand, the read age and the flags.
+    for role in ["app_title", "row_meta", "flag_failed", "flag_stale"] {
+        assert!(
+            lower.contains(role),
+            "DESIGN.md does not record the header line's role {role:?}"
+        );
+    }
+}
+
 /// A hex changed on either side alone is caught and named, and so is an ink only one side holds.
 #[test]
 fn a_one_sided_change_names_the_drifting_ink() {

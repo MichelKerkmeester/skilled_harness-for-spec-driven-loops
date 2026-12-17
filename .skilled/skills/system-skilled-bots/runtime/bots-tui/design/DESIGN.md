@@ -5,7 +5,7 @@ trigger_phrases:
   - "bots ui design md"
   - "bots tui dark theme tokens"
   - "bots ui claude code dark match"
-version: 1.1.0.0
+version: 1.2.0.0
 ---
 
 # Bots TUI dark page: Style Reference
@@ -79,8 +79,9 @@ Each row names an element, the role in `Roles` it draws with, its ink and its we
 | Element | Role | Ink | Weight |
 |---|---|---|---|
 | Brand on the header line | `app_title` | `text` | bold |
-| Header counts | `mark_needs_you`, `mark_working`, `mark_failed` | their state inks | `? N need you`, `◐ N working`, `✗ N failed`, each only above zero |
 | Read age at the header's right edge | `row_meta` | `faint` | regular |
+| Header warning flag | `flag_failed`, `flag_stale` | `error`, `stale` | regular, `status failed` or the stale age, drawn in place of the read age |
+| Waits in other identities | `mark_needs_you` | `needs_you` | regular, `<n> waiting elsewhere`, drawn in place of the read age |
 | Screen, column and list and detail rules | `pane_rule`, `pane_rule_focus`, `divider` | `rule` | regular |
 | Pane title | `pane_title`, `pane_title_focus` | `dim`, `text` while focused | regular, bold while focused, on its own row |
 | Group heading | `group_heading` | `dim` | regular |
@@ -116,7 +117,7 @@ The dark sheet sets `structure: Structure::Ruled`. The rules below follow from i
 - **Two columns from 60 columns.** From 60 columns the bots panel stands at the left of the body, a quarter of the inner width between 25 and 40 columns including its right-hand rule, and a `│` parts it from the page beside it with one blank column after the rule. Below 60 columns the layout stacks: the panel sits above the page under a rule across the body, the panel keeps at least 8 rows while the page keeps at least 9, and on a short frame the panel shrinks and gives its rows to the page; an expanded page leaves the shown bot's two lines. There is no third column.
 - **Pane titles as rows.** From 24 rows a pane's title stands on its own row under the screen rule, the focused pane's in the text ink and bold and the others in the secondary grey. A shorter frame keeps every row for content and sets the title on the rule.
 - **The header line** reads `bots` at its left edge and nothing else until its right edge, which carries the read age (`read 4s ago`) or the warning flag (`status failed`, `stale <age>`, `listener down: <channel>`) and the count of waits in other identities when one stands. The group headings in the bots panel carry the counts, so the header line repeats none of them.
-- **The bots panel** lists every bot once, under the heading of its most urgent group: Needs you, Failed and Working stand open, Scheduled, Done and Idle fold to a `▸` heading with a count until opened. A background bot takes two lines: its group's glyph, its name and an age, then its group's word and what it asks for now. The shown bot's row in the side-by-side panel stands on one line without its subtitle, because its tab and page already carry that text; group headings keep their counts. In the stacked panel the shown bot keeps its two lines.
+- **The bots panel** lists every bot once, under the heading of its most urgent group: Needs you, Failed and Working stand open, Scheduled, Done and Idle fold to a `▸` heading with a count until opened. A background bot takes two lines: its group's glyph, its name and an age, then its group's word and what it asks for now. The shown bot's row in the side-by-side panel stands on one line without its subtitle, because its tab and page already carry that text; group headings keep their counts. The unexpanded stacked panel lists the shown bot on that same one compact line; only while the page is expanded over the panel does its strip keep the name and news on two lines.
 - **The selection** of the picked row is the `#2a2726` band across the pane with the name in bold, drawn only in the zone that holds the keys: the bots panel after a walk or a click on it, the page otherwise. No `❯` and no edge mark draw in front of it. The 16-colour tier and mono draw the selected row in reverse video instead, because no band can draw there; an ASCII frame in colour keeps a plain `>` mark.
 - **The open-bot tabs** stand on the page's first row above the conversation, one tab per open bot in the order the bots were opened. Each tab carries only its state glyph, the bot's shown name and a `×` close mark; the active tab draws in reverse video in every tier, and the other tabs draw muted with their glyph in the group's ink. A narrow page draws whole tabs in a window around the active one and counts the hidden tabs at the ends with `‹N` and `N›`; only a lone tab too wide for the page cuts its name with an ellipsis. `Ctrl+Left` and `Ctrl+Right` switch tabs and wrap, `Ctrl+W` closes the active tab outside text entry, and a click on a tab shows that bot while a click on its close mark closes it. Opening a bot that already has a tab focuses its tab instead of adding another; tabs are session-local and do not survive a restart.
 - **The bot page** is one timeline newest at the bottom under the tabs. Its schedule line sits on top with `e edit · p pause` at the right, then the operator's messages, the bot's replies, run events with day lines and open questions in time order. The operator's line opens on a grey `❯` with its words on the `#373737` band across the pane's text width, and a reply opens on a `●`. The shown bot's current open question is pinned once as a numbered question card at the bottom of the conversation above the composer, filtered out of the timeline above; the card arms the least-granting reply on the first `Enter` and sends on the second.
@@ -136,7 +137,7 @@ The dark sheet sets `structure: Structure::Ruled`. The rules below follow from i
 |---|---|
 | Text `#f0f0f0`, secondary `#acacac`, faint `#8f8f8f` | `text`, `dim`, `faint` |
 | Hairline rules `#3f3f46` under the header line and over the footer | `rule` for the two screen rules and the column rule |
-| Needs-you in Claude orange `#d77757`, glyph and words | `needs_you` for the `?` mark and `? N need you` |
+| Needs-you in Claude orange `#d77757`, glyph and words | `needs_you` for the `?` mark on a bot's row and the count on its group heading |
 | Working `#facc15`, done `#10b981`, failed `#ef4444` | `working`, `done`, `failed_dot` |
 | Selected row: a soft `#2a2726` band, name in bold | the selection surface's fill and `row_picked` bold |
 | Links `#4493f8` | `accent` |

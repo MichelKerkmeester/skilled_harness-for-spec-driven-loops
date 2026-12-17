@@ -1,7 +1,7 @@
 ---
 title: "BOT-075 -- Every size from the floor to a wide desktop draws its own frame"
 description: "This scenario proves that 23x8 and 24x7 draw the one line `Too small · Ctrl+D exit` with `Ctrl+D` the only bound key, that 24x8 draws the three bands with a pane of four text rows, that 60x24 stands the bots panel beside the page while the status bar keeps whole labels by priority, that 132x30 keeps the bots panel beside the page and the open-bot tab row above the conversation, that 140x40 keeps the panel and seats the bot page's transcript on the composer with the empty rows above the turns, that the open-bot tab row holds the single `? pb-chat ×` tab at every width, and that a typed draft survives every resize."
-version: 1.1.8.0
+version: 1.1.9.0
 ---
 
 # BOT-075 -- Every size from the floor to a wide desktop draws its own frame
@@ -119,13 +119,13 @@ rm -rf "$W" && unset -f penv pbots pui
 - Expected: the body holds the chat pane open on the page with no rule drawn, and the pane keeps the row a rule would take above and below its text, so the pane has 4 text rows, which is what 24x8 gives once the strip, the status bar and those two rows are taken.
 - Expected: the screen opens on the bot page, so once the first status read has landed the open-bot tab row draws the single `? pb-chat ×` tab with its state glyph, shown name and close mark, and the header line on row 0 keeps ` bots` at the left and `read 0s ago` at its right edge. No digit labels or compact tab forms draw.
 - Expected: the composer's one bare row reads `❯   Message pb-ch…`, the hint cut with the pane's own ellipsis because 24 columns leave 18 text cells in the pane and the hint needs 19, and the bot's name stays whole on the pane's caption above it, so the floor still names the bot the send will go to; the composer draws no frame around it, because the framed composer needs 9 text rows and this pane has 4.
-- Expected: the pane's caption sits on the pane's first row, where a rule's title would stand, so a title too long for 24 columns is cut with the pane's own ellipsis.
+- Expected: the page's first row is the open-bot tab row, where a ruled pane's top edge would stand, and the page draws no caption below it: the tab row names the open bots and nothing more, so a bot's name too long for 18 text columns is the tab's own name cut with the pane's ellipsis.
 
 ### Turn 4 -- one send puts a row in Activity and a turn in the transcript
 
 - Action: at 60 columns by 24 rows on the bot page, press `Enter` if the composer reads `❯ Enter to type`, type `resize check`, press `Enter`, and wait for the reply.
 - Expected: while the send is out the working line reads `pb-chat · working…` with the elapsed time after it, drawn where the reply will land.
-- Expected: the reply lands under the sent line marked `●`, with the text `stub done` on the stub variant and the model's one line on the external one, and the pane's caption on its first row reads `pb-chat · resize check · 2 messages`, one message for the send and one for the reply, because the list read titles the conversation by its first human message and the pane's title carries that title after the bot's name.
+- Expected: the reply lands under the sent line marked `●`, with the text `stub done` on the stub variant and the model's one line on the external one, and the open-bot tab row on the page's first row keeps the `? pb-chat ×` tab unchanged: the tab carries the bot's state glyph, its shown name and its close mark, and no message count spends a cell there.
 - Expected: the right end of the status bar names the finished run as `✓ pb-chat done` for about five seconds and then goes blank, because the age of the last read stands at the right end of the header line and no second line draws under the bar.
 - Expected: within one poll the bots panel lists the bot under its group heading, and the page and bots panel show the run's state, which is what the next two turns read the bots panel and page from.
 
@@ -164,17 +164,17 @@ rm -rf "$W" && unset -f penv pbots pui
 
 - Action: at 140 columns by 40 rows press `Tab` for the bots panel and read the open-bot tab row, then resize to 55, to 40 and to 24 columns, reading the open-bot tab row and the header line at each, then press `Alt+N` at 24 columns and read the status bar.
 - Expected: at 140 columns the open-bot tab row draws the single `? pb-chat ×` tab on the page's title row, with its state glyph, shown name and close mark and the shown tab in reverse video, while the header line on row 0 opens with ` bots` and carries `read 0s ago` at its right edge one column in from the edge. The tab row carries no counts.
-- Expected: at 55 columns the same labels stay and the right-hand text is gone, because the row without it is the second form the strip tries.
+- Expected: at 55 columns the same labels stay, and the header line on row 0 still carries ` bots` at its left and `read 0s ago` at its right edge, because the header's right-hand text and the tab row are drawn independently and 55 columns still leave the age room beside the brand.
 - Expected: at 40 columns the open-bot tab row still draws the single `? pb-chat ×` tab on the page's title row, and the header line on row 0 still carries ` bots` at the left and `read 0s ago` at the right edge. No compact digit form draws.
 - Expected: at 24 columns the open-bot tab row still draws `? pb-chat ×` within the page's 18 text columns, and the header line on row 0 still carries ` bots` at the left and `read 0s ago` at the right edge, because both fit at the narrowest frame that draws a shell.
-- Expected: `Alt+N` moves the label to the tab it selects, so the word `Inbox` follows the digit `2` and every other tab stays a bare digit.
+- Expected: `Alt+N` opens the next question waiting on the operator and shows that question's bot on its page, so the page's tab row draws that bot's tab in reverse video and its pinned card takes the keys. No digit label and no `Inbox` word draws anywhere, because a tab carries a state glyph, a shown name and a close mark alone, and the screen has no Inbox pane.
 
 ### Turn 10 -- a draft typed in the composer survives every resize
 
 - Action: resize back to 140 columns by 40 rows, press `Tab` for the bot page, press `Enter` if the composer reads `❯ Enter to type`, type `draft survives`, then resize to 100 by 24, to 60 by 24, to 24 by 8, to 23 by 8, and back to 140 by 40.
 - Expected: every frame with room for the composer keeps the draft, so the composer's row reads `❯ draft survives` at 100 by 24 and at 60 by 24.
 - Expected: at 24 by 8 the shell still draws and keeps the draft in its one bare row, and at 23 by 8 the frame is the one too-small line, so the draft is out of sight and never lost.
-- Expected: back at 140 columns by 40 rows the composer draws `❯ draft survives` again and the pane's caption still reads `pb-chat · resize check · 2 messages`, so no resize sent, cleared or re-read the draft.
+- Expected: back at 140 columns by 40 rows the composer draws `❯ draft survives` again and the page's first row still carries the `? pb-chat ×` tab, so no resize sent, cleared or re-read the draft.
 
 ### Turn 11 -- the exit hint names the unsent draft and the second press leaves
 

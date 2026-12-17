@@ -48,7 +48,7 @@ Every other chat scenario in this group answers from the shipped stub executor, 
 
 > **Preconditions.** Run these in the shell that will run the screen, and record each: `command -v pi` prints a path; `pi auth check --provider opencode-go` prints `ready`; and `pi --list-models deepseek-v4.1-flash 2>/dev/null | grep -c '^opencode-go'` prints `1`, so that provider's catalog carries the model this bot names. Judge the send itself by its output text and never by an exit code alone, because the cli-pi packet recorded the same unauthenticated dispatch exiting `0` on one run and `1` on another, and a run that prints `No API key found for the selected model` never reached a model.
 
-> **The size matters.** Open the screen at 80 columns by 24 rows, which leaves 20 text rows in the pane, the terminal's rows less 4 for the tab strip, the status bar, the pane's caption row and one blank row. From 9 text rows the composer stands between its two grey rules, the top rule opening on `pb-live` at its left end. At 8 text rows or fewer, as at 92x12 and 24x8, it is one bare row with no frame. Under 24 columns or 8 rows the screen draws `Too small · Ctrl+D exit` alone, so the rows this scenario reads need the room.
+> **The size matters.** Open the screen at 80 columns by 24 rows, which leaves 20 text rows in the pane, the terminal's rows less 4 for the header line, the rule under it, the open-bot tab row and the status bar. From 9 text rows the composer stands between its two grey rules, the top rule opening on `pb-live` at its left end. At 8 text rows or fewer, as at 92x12 and 24x8, it is one bare row with no frame. Under 24 columns or 8 rows the screen draws `Too small · Ctrl+D exit` alone, so the rows this scenario reads need the room.
 
 ### Commands
 
@@ -93,7 +93,7 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 1 -- the screen opens on the chat with the composer holding the keys
 
 - Action: in the shell where step 1 defined `pui`, run `pui`, and look at the Chat tab once the first reads have landed.
-- Expected: the screen opens on the Chat tab, and the caption on the pane's first row reads `pb-live · 0 messages`, the chosen bot's id and the count of a conversation that holds no message. The tab strip above the body draws the brand and the four tabs, and no rule row sits under it.
+- Expected: the screen opens on the Chat tab, and the caption on the pane's first row reads `pb-live · 0 messages`, the chosen bot's id and the count of a conversation that holds no message. The page's title row carries the open-bot tab row with the one tab for `pb-live`, its state glyph, shown name and `×` close mark, the shown tab in reverse video, and no count stands on it. The header line on row 0 carries the brand at its left and the read age at its right end, with one full-width rule under it.
 - Expected: the welcome block stands inside the pane under its title while the transcript holds no turn, its send line reading `send to pb-live` under the key `type + Enter`, so the block names the send before the operator makes one.
 - Expected: the composer's row, between its two grey rules, reads `❯   Message pb-live`, the words a composer draws only while it holds the keys, and the top rule opens `── pb-live ─` at its left. Typing goes to `pb-live` with no key pressed first.
 

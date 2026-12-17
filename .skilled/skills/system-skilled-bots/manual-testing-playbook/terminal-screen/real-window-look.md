@@ -1,7 +1,7 @@
 ---
 title: "BOT-094 -- The desktop-grade look reads in a real terminal window at the desktop size and both phone grids"
 description: "This scenario proves that the desktop-grade look holds in a real terminal window: at 140 columns by 40 rows the band behind your own chat line reads as distinct from the page and the shown open-bot tab draws in reverse video, the bots panel's shown row and the selected row read as marked while the open-bot tab row, the status bar, the composer and the reply stand on the page, that a 24-bit background fill draws as a grey block, that open-bot tab key presses and a chat scroll draw no torn frame and no `?2026` text, that 46x36 still stacks the panel above the page and 92x12 still draws the bare composer, and that the same three frames are read headless in a private tmux server."
-version: 1.0.11.0
+version: 1.0.13.0
 ---
 
 # BOT-094 -- The desktop-grade look reads in a real terminal window at the desktop size and both phone grids
@@ -16,7 +16,7 @@ The operator builds the release binary, makes a throwaway world holding one chat
 
 Two protocol checks sit under the same window. A 24-bit background colour is printed straight to the shell, so the operator sees whether this terminal draws a true colour fill or remaps it, and the terminal's own name is printed beside it. Then the open-bot tab key presses and a chat scroll run in a fast rhythm, because the crate draws every frame inside a synchronized output bracket: a terminal that honours the bracket shows each frame whole, and one that does not shows the paint.
 
-The operator then resizes the window to 46 columns by 36 rows and to 92 columns by 12 rows, where the dock and the bare composer have to draw as the phone sizes scenario names them, and writes one line naming the display, the terminal, true colour and mode 2026. The block's third step reads the same three frames with no window at all, in a private tmux server, and greps the pane's caption at 140x40 and 46x36 and the composer row at 92x12, so a runner without a display records the frames and leaves the window turns as an operator step.
+The operator then resizes the window to 46 columns by 36 rows and to 92 columns by 12 rows, where the bots panel and the bare composer have to draw as the phone sizes scenario names them, and writes one line naming the display, the terminal, true colour and mode 2026. The block's third step reads the same three frames with no window at all, in a private tmux server, and greps the pane's caption at 140x40 and 46x36 and the composer row at 92x12, so a runner without a display records the frames and leaves the window turns as an operator step.
 
 ### Why This Matters
 
@@ -28,7 +28,7 @@ The waiver that left this check to the operator is why this is a scenario and no
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Prove the desktop-grade look holds in a real terminal window: the fills the screen carries read on the operator's display at 140x40, a true colour fill draws, the frame redraws whole under synchronized output mode 2026, the dock and the bare composer still draw at the two phone sizes, and the same three frames can be read by a run with no window.
+- Objective: Prove the desktop-grade look holds in a real terminal window: the fills the screen carries read on the operator's display at 140x40, a true colour fill draws, the frame redraws whole under synchronized output mode 2026, the stacked panel and the bare composer still draw at the two phone sizes, and the same three frames can be read by a run with no window.
 - Real user request: `Show me the look in my own terminal window, so I can see the raised panels and the colours for myself, and prove the phone sizes still draw right without opening a window at all.`
 - Prompt: `Show me the look in my own terminal window, so I can see the raised panels and the colours for myself, and prove the phone sizes still draw right without opening a window at all.`
 - Expected execution process: build the release binary, make the throwaway world with one chat bot, send `hello` once, open the screen in a real Terminal window at 140x40 and grade those fills against the published frames, print the 24-bit probe and the terminal's two variables, press the open-bot tab keys ten times and scroll the chat, resize to 46x36 and then to 92x12 to read the stacked panel and the bare composer, write the one line record, and read the same three frames from a private tmux server with the block's step 3.
@@ -109,12 +109,12 @@ pui
 # 3. The same three frames with no window, in a private tmux server on no user config.
 plook() { tmux -L pb-look -f /dev/null "$@"; }
 LOOK_CMD="env $WORLD_ENV TERM=xterm-256color '$UI' --repo '$W/checkout' --skilled-tree '$REPO_ROOT'"
-# The caption names the conversation only once the list read the pane makes on its own has landed, so
-# each title grep waits for it, up to twenty seconds, and prints the count and grep's own exit.
+# The open-bot tab row names the shown bot only once the page has a bot to show, so each tab grep
+# waits for it, up to twenty seconds, and prints the count and grep's own exit.
 plook_title() {
   COUNT=0; CODE=1
   for _ in $(seq 1 40); do
-    COUNT=$(plook capture-pane -p -t look | grep -c 'pb-chat · hello · 2 messages'); CODE=$?
+    COUNT=$(plook capture-pane -p -t look | grep -c 'pb-chat ×'); CODE=$?
     [ "$CODE" -eq 0 ] && break
     sleep 0.5
   done
@@ -139,7 +139,7 @@ rm -rf "$W" && unset -f penv pbots pui plook plook_title
 
 - Action: open a new Terminal window, size it to 140 columns by 40 rows, run `tput cols` and `tput lines` in it, then run `pui`.
 - Expected: `140` and then `40`. A window one column or one row away draws the neighbouring frame, so the size is read from the shell and not from the window.
-- Expected: the screen opens on the bot page with the caption `pb-chat · hello · 2 messages` on the chat pane's first row, and no rule draws around the chat pane: the bot, then the conversation's own title `hello` taken from its first human line, then the count of the two turns. The two turns sit at the bottom of the transcript just above the composer, because the screen puts a short transcript's empty rows above its first turn at every size: the blank text rows stand under the caption, then `❯ hello`, the operator's line behind the grey `❯` on its band, with its muted facts line under it, then the bot's reply, which reads `● stub done` under `EXECUTOR=stub` and is a non-empty model reply after the `●` under `EXECUTOR=pi`, with its own facts line under it as the newest row above the composer. The composer stands on the page between two grey rules: the top one opens `── pb-chat ─`, the row inside reads `❯   Message pb-chat` and nothing fills the row behind it. The status line under the frame names the checkout's branch, `2 messages` and, at 140 columns, the keys the input takes.
+- Expected: the screen opens on the bot page with the open-bot tab row on the page's first row and no caption under it: ` ✓ pb-chat × ` in reverse video, the bot's state glyph, its shown name and its close mark, and nothing else. No rule draws around the chat pane, and the conversation's own title `hello` never stands on a caption, because the page draws none. The two turns sit at the bottom of the transcript just above the composer, because the screen puts a short transcript's empty rows above its first turn at every size: the blank text rows stand under the tab row, then `❯ hello`, the operator's line behind the grey `❯` on its band, with its muted facts line under it, then the bot's reply, which reads `● stub done` under `EXECUTOR=stub` and is a non-empty model reply after the `●` under `EXECUTOR=pi`, with its own facts line under it as the newest row above the composer. The composer stands on the page between two grey rules and names no bot on either: the top rule carries only the hidden-row counts of a long draft, the row inside reads `❯   Message pb-chat` while the box holds the keys, and no status line stands under the frame, because the keys live on the screen's one status bar.
 - Action: press `Tab`.
 - Expected: the bots panel takes the keys and its `pb-chat` row stands on the selection band, with its group heading above it; the open-bot tab row on the page's title row still draws `? pb-chat ×` in reverse video, and the bots panel and page stand on the page.
 - Expected: judge every fill against the page on this display, beside the published desktop frame D13 and the published chat frame D04. Those frames were drawn under an emulated terminal and their fills are the computed values, so this turn is the only place the observed fill is graded. The one fill here is the grey band behind your own chat line; the shown open-bot tab draws in reverse video, and the bots panel row and the selected row are marked by ink and weight alone. The composer and the reply carry no fill and stand on the page. Record for each whether it reads as distinct from the page or disappears into it.
@@ -150,7 +150,7 @@ rm -rf "$W" && unset -f penv pbots pui plook plook_title
 - Action: `printf '\033[48;2;38;38;38m  raised  \033[0m\n'` and `echo "TERM_PROGRAM=$TERM_PROGRAM COLORTERM=$COLORTERM"`.
 - Expected: the first line prints `  raised  ` on a plain grey block, the same 24-bit value `#262626` the published desktop frames draw their raised surface with, so the probe and the frame ask one value of one display. A grey block is the pass. A coloured block means the terminal mapped the 24-bit colour onto its own palette, and no block at all means the fill was dropped.
 - Expected: the second line prints the terminal's identity, for example `TERM_PROGRAM=Apple_Terminal COLORTERM=` on macOS Terminal. An empty `COLORTERM` settles nothing about whether the terminal draws 24-bit colour, which is why the probe is the check and the variables are only the record: they are what a `TERM_PROGRAM` exclusion would key on.
-- Action: run `pui` again and wait for `pb-chat · hello · 2 messages` before the next turn.
+- Action: run `pui` again and wait for the ` pb-chat × ` tab before the next turn.
 
 ### Turn 3 -- ten tab switches and a scroll draw no torn frame
 
@@ -162,9 +162,9 @@ rm -rf "$W" && unset -f penv pbots pui plook plook_title
 ### Turn 4 -- the two phone sizes still draw in a real window
 
 - Action: resize the window to 46 columns by 36 rows, read the stacked bots panel and the page, then read the composer.
-- Expected: at 46x36 the pane's last six rows are the dock under one rule: the selected row's four detail lines and the blank row that keeps the status bar off the last of them, so the selected row's facts stay inside the bottom of the frame. The Chat pane keeps the caption `pb-chat · hello · 2 messages` on its first row above a framed composer whose row reads `❯   Message pb-chat`, and its two turns stand at the foot of the transcript directly above the frame's top edge, because the screen seats a short transcript's newest turn on the composer at every size.
+- Expected: at 46x36 the bots panel stacks above the page under one rule across the body, and the page under it keeps 16 text rows: the body holds 32 rows at this size, the panel takes 14 of them plus its own title row, and the page's two rules take the last two. No dock exists anywhere on the frame. The page's first row is the open-bot tab row ` ✓ pb-chat × `, the framed composer's row reads `❯   Message pb-chat`, and the two turns stand at the foot of the transcript directly above the frame's top edge, because the screen seats a short transcript's newest turn on the composer at every size.
 - Action: resize the window to 92 columns by 12 rows and stay on the bot page.
-- Expected: at 92x12 the pane holds eight text rows, its caption `pb-chat · hello · 2 messages` still stands on the pane's first row, and the composer is one bare row with no frame around it, reading `❯   Message pb-chat`, with the bot's reply still in view above it (`● stub done` under stub, the model's reply under pi) and no dock anywhere.
+- Expected: at 92x12 the panel stands beside the page in 25 columns and the page holds eight text rows, because 12 rows are under the 24 `TITLE_ROW_FROM_ROWS` names and eight are under the nine `COMPOSER_FRAMED_ROWS` names. The open-bot tab row ` ✓ pb-chat × ` stands on the page's first row, the composer is one bare row with no frame around it reading `❯   Message pb-chat`, and the bot's reply is still in view above it (`● stub done` under stub, the model's reply under pi).
 - Expected: both frames are the frames the phone sizes scenario names for those sizes. This turn is the same constants read in a window of the operator's own terminal rather than under an emulator, so a frame that differs here is a finding about this terminal and one more place the constants have to hold.
 
 ### Turn 5 -- the one line the run is read back from
@@ -176,12 +176,12 @@ rm -rf "$W" && unset -f penv pbots pui plook plook_title
 ### Expected
 
 - The block prints `exit=0` for the build, for the enable, for the send and for the session step 3 opens. The send's reply is `pb-chat › stub done` under `EXECUTOR=stub` and a non-empty model reply under `EXECUTOR=pi`, judged by its text and not by the exit alone.
-- Step 3 then prints three counts, each followed by `exit=0`: the caption `pb-chat · hello · 2 messages` on the chat pane's first row at 140x40, the same title after the resize to 46x36 and the composer row `Message pb-chat` after the resize to 92x12. Each title count is read after a wait of up to twenty seconds, so it grades the caption and never how fast the conversation list read landed. A count of `0` with `exit=1` is the one shape a fail takes there, and after the twenty seconds it means the caption never named the conversation at all.
+- Step 3 then prints three counts, each followed by `exit=0`: the ` pb-chat × ` tab on the page's first row at 140x40, the same tab after the resize to 46x36 and the composer row `Message pb-chat` after the resize to 92x12. Each tab count is read after a wait of up to twenty seconds, so it grades the tab row and never how fast the status read landed. A count of `0` with `exit=1` is the one shape a fail takes there, and after the twenty seconds it means the page showed no bot at all.
 - The kill line prints `exit=1` when the screen had already quit and its server ended with it, and `exit=0` when the server was still up and the kill ended it. The screen quits on the second `Ctrl+D`, so `1` is the expected end of step 3.
 - In the window at 140x40 the band behind your own line reads as distinct from the page and the shown open-bot tab draws in reverse video, while the open-bot tab row, the status bar, the composer, the reply and the bots panel stand on the page.
 - The 24-bit probe draws a grey block and the terminal's two variables print beside it.
 - Ten tab switches and a chat scroll draw no torn frame, no flicker and no `?2026`.
-- At 46x36 the dock draws under its rule with the selected row's four lines and the Chat composer stays framed under the pane's caption. At 92x12 the composer is one bare row reading `❯   Message pb-chat`, with the caption still on the pane's first row and no dock anywhere.
+- At 46x36 the bots panel stacks above the page under its rule and the page keeps 16 text rows with its tab row on the first row and the composer framed. At 92x12 the panel stands beside an eight-row page and the composer is one bare row reading `❯   Message pb-chat`.
 - The operator's one line names the display, the terminal and its version, `TERM_PROGRAM`, true colour, mode 2026 and the date.
 
 ### Evidence
@@ -190,7 +190,7 @@ Copy the three panes step 3 captured, each under the count and the `exit=` its g
 
 ### Pass / Fail
 
-- **Pass**: the three headless greps each print a count of 1 or more with `exit=0` (the pane's caption at 140x40 and at 46x36, the composer row at 92x12), and the operator's line records true colour and mode 2026 as fine.
+- **Pass**: the three headless greps each print a count of 1 or more with `exit=0` (the page's ` pb-chat × ` tab at 140x40 and at 46x36, the composer row at 92x12), and the operator's line records true colour and mode 2026 as fine.
 - **Fail**: a headless grep finds nothing or exits non-zero, the window does not take its size, a fill cannot be told from the page, a fill is dropped or remapped to the terminal's palette, a frame tears or flickers or prints `?2026`, or a phone size draws another size's frame.
 - **Skip**: a run without a window, such as an agent runner, records the five operator turns as `SKIP` with the blocker `operator window only` and the headless part as its own result. The scenario skips whole only when there is no interactive terminal, when `tmux` is missing, when `cargo` is missing or when the release binary fails to build, naming the missing piece as the blocker and the environment as the cause.
 
@@ -205,7 +205,7 @@ Copy the three panes step 3 captured, each under the count and the `exit=` its g
 7. The live send exits with `No API key found for the selected model`: the child reached `pi` with no credential for `opencode-go`. Judge the send by its output text rather than its exit code, then run `pi auth check --provider opencode-go` and log in again before the next send.
 8. A fill cannot be told from the page: read turn 2's probe first, because a remapped or dropped fill is a terminal fact and not a frame fact. If the probe draws its block, record the host terminal's own colour scheme beside the frame, because the screen draws one dark sheet whatever the host page is.
 9. A stray `?2026h` or `?2026l` shows, or a frame tears on a tab switch: the terminal does not honour synchronized output mode 2026. Read the `TERM_PROGRAM` turn 2 printed and add that terminal to an exclusion in the crate's terminal guard at `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs`, so the bracket is written only where the terminal honours it. That is the mitigation the waiver names, and it is a code change with its own review rather than a repair inside this run.
-10. The dock draws at 92x12, or the composer keeps its frame there: the window is on another size or the pane is on another tab. Read `tput cols` and `tput lines` again and read the phone sizes scenario's two frames.
+10. The composer is bare at 92x12 and the bots panel stands beside the page instead of over it: a framed composer or a stacked panel means the window is on another size. Read `tput cols` and `tput lines` again and read the phone sizes scenario's two frames.
 11. A headless grep prints `0`: the pane never drew its caption or the composer row. Run step 3 again with the kill line taken out, read the pane by hand with `tmux -L pb-look capture-pane -p -t look`, and look at the right end of the header line: a `status failed` or `stale <age>` flag there means the world's CLI never answered, which points at `node` on the path the block pins. A caption that reads `pb-chat · 2 messages` with the turns drawn is the caption before its conversation list read lands, or after that read failed, and the pane asks for the list once per new message: read `pbots chat pb-chat --list --json` and its exit, because the title comes from that read and never from the transcript.
 12. `duplicate session: look`: a private server from an earlier run is still up. Run `tmux -L pb-look kill-server` and run step 3 again.
 13. The kill line prints `exit=0` after two `Ctrl+D` presses: the screen was still up, so the two presses did not land inside the two second window or the second one never arrived. Send them again with a pause between, and read the frame before killing the server, because a screen that never left also never wrote its last frame.
@@ -219,19 +219,19 @@ Copy the three panes step 3 captured, each under the count and the `exit=` its g
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
-| `terminal-screen/phone-grid.md` | The two phone sizes, the dock and the bare composer this scenario reads in a real window |
+| `terminal-screen/phone-grid.md` | The two phone sizes, the stacked panel and the bare composer this scenario reads in a real window |
 | `conversations/live-bot-first-conversation.md` | The live `cli-pi` bot, its budget line and its three preconditions |
 
 ### Implementation And Test Anchors
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs` | `MIN_COLS` 24 at 12, `MIN_ROWS` 8 at 15, `CHROME_ROWS` 2 at 19, `SIDEBAR_FROM` 132 at 27, `DETAIL_FROM` 98 at 49, `DOCK_FROM_ROWS` 28 at 63, `DOCK_ROWS` 6 at 67, `DOCK_LINES` 4 at 71 and `COMPOSER_FRAMED_ROWS` 9 at 95, the constants the three headless sizes sit on |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs` | The synchronized output mode at 88, `write_sync_bracket` at 151, crossterm's `BeginSynchronizedUpdate` at 161, the bracket's begin and end at 435 and 441, and the test that pins `\x1b[?2026h` at 996 |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/pane_frame.rs` | The pane frame's title, list and detail rows, the open pane's caption at 321, the dock's rule at 397 and the composer's frame edges and the status line under them at 430 to 451 |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/body.rs` | The bot page drawn open on the page through `paint_open` at 61 |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs` | The composer's rules, `frame_edge` at 191 |
-| `terminal-screen/phone-grid.md` | The sizes, the dock rows, the bare composer row and the status bar this scenario re-reads in a window |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs` | `MIN_COLS` 24 at 12, `MIN_ROWS` 8 at 15, `CHROME_ROWS` 2 at 19, `RULED_SIDEBAR_FROM` 60 at 34, `STACKED_PANEL_MIN` 8 at 45, `STACKED_PAGE_MIN` 9 at 49, `STACKED_PANEL_FLOOR` 3 at 53, `STACKED_PANEL_EXPANDED` 2 at 57 and `COMPOSER_FRAMED_ROWS` 9 at 103, the constants the three headless sizes sit on |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs` | `write_sync_bracket` at 111, crossterm's `BeginSynchronizedUpdate` at 121 and `EndSynchronizedUpdate` at 123, and the tests that pin `\x1b[?2026h` at 740 and `\x1b[?2026l` at 745 |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/pane_frame.rs` | The page frame: `list_rect` at 67, `row_at` at 76, `band` at 126, `column_rule` at 178, `paint` at 201, `paint_open` at 215 and `paint_framed` at 228 |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs` | The page drawn open: `top_lines` at 100, `timeline_line` at 129 and `transcript_pad` at 173 |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs` | The composer's rules, `frame_edge` at 188 |
+| `terminal-screen/phone-grid.md` | The sizes, the stacked panel's rows, the bare composer row and the status bar this scenario re-reads in a window |
 | `conversations/live-bot-first-conversation.md` | The live bot file, its budget line, its preconditions and the reason `HOME` is left alone |
 
 The real-window check and the waiver that saved it for the operator are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/011-desktop-grade-look/decision-record.md:633] and [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/011-desktop-grade-look/decision-record.md:662]. The operator's confirmation under Q136 is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/decision-record.md:172] and [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/decision-record.md:2385]. What only a real window shows, the 1.10 step and the untested true colour and mode 2026, is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/011-desktop-grade-look/design/visual-spec.md:290]. The raised, chrome and selection steps every fill is derived at are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/011-desktop-grade-look/design/visual-spec.md:100]. The 140x40 desktop window the published frames are drawn at is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/011-desktop-grade-look/design/visual-spec.md:312].

@@ -101,7 +101,7 @@ cd / && rm -rf "$W" && unset -f bot
 
 ### Turn 1 -- the full column names the aliases
 
-- Action: press `Alt+1`, wait for the first read and copy the bots column at the left of the body.
+- Action: wait for the first read and copy the bots panel at the left of the body.
 - Expected: three bot lines whose names read `helper`, `hal` and `pb-plain`; no line reads `pb-chat` or `pb-hal`.
 
 ### Expected

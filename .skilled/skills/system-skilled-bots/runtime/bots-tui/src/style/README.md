@@ -5,7 +5,7 @@ trigger_phrases:
   - "bots-ui style sheet"
   - "change a colour a weight or a glyph"
   - "terminal style inks and roles"
-version: 1.0.0.2
+version: 1.0.0.3
 ---
 
 # bots-tui src/style: the style sheet and its resolver
@@ -180,14 +180,17 @@ A sentence, a label and a key label stay in the file that holds them. A glyph in
 | `CHROME_ROWS` | 2 | The rows the two bands around the body take, the header line and the status bar. |
 | `BODY_MARGIN` | 1 | The page columns at each side of the body, so a pane's rule never sits on the terminal's edge. |
 | `TITLE_ROW_FROM_ROWS` | 24 | The frame rows from which each pane takes a title row under the rule beneath the header line, rather than its title on that rule. |
-| `RULED_SIDEBAR_FROM` | 100 | The width from which the frame draws the bots column beside the pane. |
+| `RULED_SIDEBAR_FROM` | 60 | The width from which the frame draws the bots column beside the pane; below it the bots panel stacks above the page instead. |
 | `RULED_SIDEBAR_MIN` | 25 | The fewest columns the bots column takes, its rule included. |
 | `RULED_SIDEBAR_MAX` | 40 | The most columns the bots column takes, its rule included; between the two it takes a quarter of the frame. |
 | `PANEL_MAX_COLS` | 100 | A panel's widest width. |
 | `PANEL_MARGIN` | 2 | The columns a panel gives up to the body. |
 | `PANEL_PADDING` | 1 | The columns of padding inside a panel border. |
-| `COMPOSER_FRAMED_ROWS` | 9 | The pane's text rows from which the composer draws its two rules and the status line under it. |
-| `CHAT_ASK_ROWS` | 16 | The body rows from which the chat pane folds its bot's open ask above the composer, at every width. |
+| `STACKED_PANEL_MIN` | 8 | The fewest rows the bots panel keeps above the page below `RULED_SIDEBAR_FROM`, its title row included. |
+| `STACKED_PAGE_MIN` | 9 | The fewest rows the page keeps under a stacked panel, its title row and its bottom rule included. |
+| `STACKED_PANEL_FLOOR` | 3 | The fewest rows a stacked panel shrinks to on a short terminal before the frame drops it and gives the page every row. |
+| `STACKED_PANEL_EXPANDED` | 2 | The rows a stacked panel keeps above its rule while the page is expanded. |
+| `COMPOSER_FRAMED_ROWS` | 9 | The pane's text rows from which the composer draws its two rules. |
 | `COMPOSER_MAX_ROWS` | 6 | The rows the composer grows to at most. |
 | `HELP_CELL` | 24 | The columns one help label holds. |
 | `HELP_DESCRIPTION_MIN` | 16 | The fewest columns a key's description keeps beside its cell before it moves under the key. |

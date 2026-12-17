@@ -6,7 +6,7 @@ trigger_phrases:
   - "bots ui"
   - "bots ui open-bot tabs"
   - "answer a bot from the terminal screen"
-version: 1.1.0.0
+version: 1.1.1.0
 ---
 
 # Terminal screen
@@ -57,7 +57,7 @@ A bot reads by its alias wherever the screen names it, taken from `alias` on its
 
 `Alt+N` opens the next waiting question as a card on its bot's page, oldest first, focusing that bot's tab. The card is pinned at the bottom of the conversation above the composer and its item is filtered out of the timeline above; it captures the item id, its options and the item as it stood, so a refresh cannot retarget the answer. The first `Enter` arms the least-granting reply (`Approve once`, never a standing grant) and the second `Enter` sends it; a digit picks and arms that numbered reply, `y` approves once on a question with no listed replies, `n` denies, `t` opens a typed answer the first `Enter` arms and the second sends, and `Esc` steps back one thing at a time. A landed answer closes the card and leaves a receipt on the page naming the next waiting question, until the next successful inbox read.
 
-A refusal keeps the card open with the first stderr line and the answer keys live with the typed line kept; `item-unknown`, `item-expired`, `item-withdrawn` and `item-answered-differently` close the card, or an item no longer listed as open does. A granted decision adds one row, `Approve and stop asking for <kind> from <bot> until <time>`, whose confirm line reads `Approve this and stop asking for <kind> from <bot> until <time>?` and waits for a second `Enter` or `y`. The call is `<program> answer --scope <once|deny> --repo <repo> -- <item-id> <text>`, with `--scope always --expires 1` for a standing grant. An answer has a 30-second deadline and it is not a kill: the worker stops waiting, reports that the answer may have landed and names the command to re-run it, and leaves the child running.
+A refusal keeps the card open with the first stderr line and the answer keys live with the typed line kept; `item-unknown`, `item-expired`, `item-withdrawn` and `item-answered-differently` close the card, or an item no longer listed as open does. A granted decision adds one row, `Approve and stop asking for <kind> from <bot> until <time>`, whose confirm line reads `Approve this and stop asking for <kind> from <bot> until <time>?`, is sent by `Enter` alone and reads `Enter confirms · Esc back · nothing is written yet`, with `Esc` to back out and `y` unbound while the line stands. The call is `<program> answer --scope <once|deny> --repo <repo> -- <item-id> <text>`, with `--scope always --expires 1` for a standing grant. An answer has a 30-second deadline and it is not a kill: the worker stops waiting, reports that the answer may have landed and names the command to re-run it, and leaves the child running.
 
 A read has a 10-second deadline and is killed at it. The screen polls every 5 seconds while something changes and every 10 seconds once a poll found nothing new, and a key pulls the next poll to at most 5 seconds away.
 

@@ -45,6 +45,7 @@
       "goal.md",
       "implementation-summary.md",
       "scratch/capture/harness.log",
+      "scratch/capture/capture-desktop-128.log",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/design_md.rs",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/README.md",
@@ -56,8 +57,7 @@
       ".skilled/skills/system-skilled-bots/assets/screenshots/terminal-screen/before-after.html",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/mockups.md",
       ".skilled/skills/system-skilled-bots/ARCHITECTURE.md",
-      ".skilled/skills/system-skilled-bots/feature-catalog/feature-catalog.md",
-      ".skilled/skills/system-skilled-bots/feature-catalog/terminal-screen/terminal-screen.md"
+      ".skilled/skills/system-skilled-bots/feature-catalog/feature-catalog.md"
     ],
     "entities": [
       {
@@ -100,6 +100,12 @@
         "name": "harness.log",
         "kind": "file",
         "path": "scratch/capture/harness.log",
+        "source": "derived"
+      },
+      {
+        "name": "capture-desktop-128.log",
+        "kind": "file",
+        "path": "scratch/capture/capture-desktop-128.log",
         "source": "derived"
       },
       {
@@ -197,17 +203,11 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Problem Statement",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "DESIGN.md mentions tabs 18 times, `keys/README.md` documents `SHELLSPLIT` and Alt+1..4, and the 116 desktop and 16 mobile screenshots all show the tabbed screen",
     "created_at": "2026-12-12T16:56:18Z",
-    "last_save_at": "2026-12-17T09:46:25.003Z",
+    "last_save_at": "2026-12-17T10:27:20.653Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -218,13 +218,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:6eddbb14172c4a24f4da0e912a012b0c0bd361b29ff25e156fec389d18127141",
+    "source_fingerprint": "sha256:4d1d8c0e80a5ed6bccca6c68843707c1152421b5b2ab9ce6a214aee1de61b2cf",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "774962198128ca79d5725f8a4b86d2fd1f7d396101165b7c57985a2aad77eea8",
       "plan.md": "fa2300cfaa4144044d479918a83a38f6d7d0614c680668bba231405b6a5a9c91",
-      "tasks.md": "3ef18cae5fa10f9ad2d6f04eed02fb2ca117cd91def359ad9c525256ed2a847e",
-      "implementation-summary.md": "b35b815d6806bd3c42ff8af05e27a1f1c69683203bc5f011c7ca3f4f37c87e6b"
+      "tasks.md": "628f605521cc799cc27258e2a44ffb40eefb6f28466cc357ac20843569d242a9",
+      "implementation-summary.md": "a10542779bb72c3f01ecc6c8cfecd693b7b09a0fa366ad846f918dfce6a0ea35"
     },
     "last_active_at": null
   }
