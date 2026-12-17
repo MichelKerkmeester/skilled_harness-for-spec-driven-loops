@@ -53,6 +53,7 @@ D002 and D005 carry the operator's instructions. D001, D003 and D004 are plannin
 | Q011 | Each remaining bots child (022/012-015, 021/018 onward, 024/006, 007 and 009-012, 019/008) is built in its own sk-git numbered worktree off the integration branch and merged into it, as 022/009 and 022/011 were. | Not stated. | Asking before each child's workspace; building children directly on the integration branch | The worktree-versus-branch choice for the rest of the wave |
 | Q012 | 022/009 accepts the fail-closed crash window: a bots runner that dies between spending a one-time approval and starting its child loses that approval, and the operator approves again; spec.md Out of Scope is amended to say so. | Not stated. | Recording the claiming request id with the spend so the same request can finish its claim after a crash | 022/009 spec.md Out of Scope, review-4 R3-001 |
 | Q013 | Resolve the 024/006 merge's lone USER-GUIDE.md frontmatter version conflict by raising the merged guide to 1.2.125.0. | Not stated. | Keeping 1.2.124.0; aborting the merge | Merge commit cd900322f37 |
+| Q014 | Conflicts while merging reviewed children into the integration branch are resolved by the coordinator, keeping both sides where each adds a separate thing, and halt for the operator only where both sides change the same logic; the bots, Rust and deep-loop suites must pass after each batch. | Not stated. | Halting on each conflict; aborting and leaving the merges to the operator | Merge batch 1: baeb405286f, 8ded862c0e5, 5045d9116d4, e783375b738 |
 | D005 | Until 06:00 on 2026-12-17 the coordinator takes the recommended option at every decision instead of asking, and records each here. Merging the integration branch into main and pushing to origin still wait for the operator. | The operator's directive before sleeping on 2026-12-16: "dont stop and wait for me to answer questions untill i wake up at 06:00 do as recced untill than get whole scope of work complete epic and remainingphases to perfect implementation, verified, tested and alligned". | Asking at each decision overnight | This record, D006 to D011 |
 | D006 | 022/015 builds now: merge-014 is dropped from build-015's `after` in the 022 loop.md and the loop is rebound. | The spec orders 015 after 014 for research reasons only, and the two phases share no file. Taken as recommended under D005. | Building 015 after 014 merges | specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/loop.md |
 | D007 | 022/014's worktree is created from the review-clean 022/013 branch, not from the integration branch. | 014 modifies the state-service file 013 creates, and stacking removes 013's merge and suite from 014's critical path. Taken as recommended under D005. | Waiting for 013's merge | The 014 worktree base |
@@ -61,6 +62,10 @@ D002 and D005 carry the operator's instructions. D001, D003 and D004 are plannin
 | D010 | Workers keep running on opencode 2.5.1 and vibe 3.2.4, the deep-loop runtime's pin; amending the cli skill docs' version text is a follow-up. | Every build this session ran on those binaries, and the runtime pins vibe 3.2.4. Taken as recommended under D005. | Halting dispatch until the binaries match the skill-doc pins | Dispatch routes |
 | D011 | 024/011 adds an exported `verifiedByErrors(paths)` wrapper to the deep-loop documentation drift checker, a behavior-preserving split of its verified-by rule, and its spec's Out of Scope is amended to say so. | The rule was not callable over a file list, which blocked the phase; the split keeps one rule for both skills instead of a copy in the bots test. Taken as recommended under D005. | Stopping the phase as blocked; copying the rule into the bots test | 024/011 spec.md Out of Scope, check-documentation-drift.cjs |
 | D012 | Two whole-suite flakes are fixed at the test: the vault's same-name race asserts that one whole value wins instead of deriving the winner from finish stamps, and the spend-window timing case takes the fastest of five calls instead of three, keeping its 200 ms bound. | Both failed 022 merge-012's whole-suite verify at load 20 and pass alone. The race oracle cannot know the last committer from stamps taken after each write returns. Taken as recommended under D005. | Raising the timing bound; skipping either test | runtime/tests/secrets.vitest.ts, runtime/tests/spend-window.vitest.ts |
+| D013 | 022/014's worktree 768 is created from the integration branch, not from the 022/013 branch, which reverses D007 for this phase. | 013 merged into the integration branch in batch 1 before 014 started, so the integration branch already holds everything 014 builds on. | Stacking 014 on the 013 branch as D007 planned | The 768 worktree base |
+| D014 | 024/007's withdrawn rule keeps the fatigue notice open while its bot is disabled: `withdrawnCause` returns `bot-disabled` for every question except the one the fatigue check writes, and REQ-001 is read with that exception. | The fatigue notice is raised exactly when the runtime disables the bot, and `bots enable` and the operator answer it while the switch is still set, so the plain rule would withdraw the one question that asks to lift the switch. Found by the batch 1 whole-suite run on the integration branch. | Withdrawing the fatigue notice with the rest, which leaves a fatigued bot with no question to answer | runtime/lib/needs-you.ts withdrawnCause |
+| Q015 | 022/013's lease timing case reads NFR-P01 at the 99th percentile: the 99th percentile of 1,000 loopback acquire and renew calls stays under 50 ms, instead of the maximum. | The maximum failed only under whole-suite parallel load (53 ms in the 769 run, 195 ms on the integration branch) and passed alone, so one pause failed the suite while a slow service still fails the percentile. | Keeping the maximum and running the case serially; leaving the flake | runtime/tests/shared-lease.vitest.ts, 022/013 spec.md NFR-P01 |
+| Q016 | A queued continuation is superseded when the bot's last run id differs from the run it names and starts in the same second or later, instead of only when the last id sorts higher. | Run ids carry a second stamp and a random suffix, so two runs in one second sorted by chance and the until-continue case failed 2 of 12 runs alone. The cost is at most one skipped continuation. | Millisecond run ids; deferring to a child phase | runtime/lib/runner.ts continuation check |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -334,6 +339,66 @@ Abort the merge
 Answer:
 ```text
 Bump to 1.2.125.0 (Recommended)
+```
+
+### Q014
+<!-- source: claude:e0320e6c-f1fe-4bfb-a985-bcd8dc3720cd:toolu_01KF8e2cy2XPRZWMnYutgATo:0 -->
+
+Question:
+```text
+Merge batch 1 into the bots integration branch (679) stopped on a conflict in answer.ts: each side added one name to the same import line, so keeping both is the fix. Seven more files are changed on both sides in this batch, so more conflicts are likely. How should I handle conflicts while merging the reviewed children into 679 (not main)?
+```
+
+Options:
+```text
+Resolve, rerun suite (Recommended)
+Stop on each conflict
+Abort, you merge
+```
+
+Answer:
+```text
+Resolve, rerun suite (Recommended)
+```
+
+### Q015
+<!-- source: claude:645ac871-7837-4bdb-a0d8-89635b43fed0:AskUserQuestion:0 -->
+
+Question:
+```text
+The shared-lease timing test (022/013, NFR-P01: "Acquire and renew answer in under 50 ms on loopback, measured over 1,000 calls") asserts the MAX of 1,000 calls is under 50 ms. Under the full bots suite's parallel load one call took 53 ms; alone it passes. How should the test read NFR-P01?
+```
+
+Options:
+```text
+p99 under 50 ms (Recommended)
+Keep max, run serially
+Leave as is
+```
+
+Answer:
+```text
+p99 under 50 ms (Recommended)
+```
+
+### Q016
+<!-- source: claude:645ac871-7837-4bdb-a0d8-89635b43fed0:AskUserQuestion:1 -->
+
+Question:
+```text
+Bots continuation bug on the integration branch (679): run ids are `YYYYMMDDTHHMMSSZ-<random hex>` (runner.ts:511-514), so two runs started in the same second sort at random. The continuation check `last > series.previous` (runner.ts:2108) then lets a continuation run after a newer same-second run, or would refuse it wrongly. The until-continue test fails 2 of 12 runs alone. How should I fix it?
+```
+
+Options:
+```text
+Superseded on any other id (Recommended)
+Millisecond run ids
+Defer to a child phase
+```
+
+Answer:
+```text
+Superseded on any other id (Recommended)
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->

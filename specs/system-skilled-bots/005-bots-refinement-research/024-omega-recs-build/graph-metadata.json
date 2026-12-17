@@ -203,7 +203,7 @@
     ],
     "causal_summary": "The Omega research (`../023-omega-research/research/research.md`, sections 1 to 5) ranks seventeen small ideas bots should take from the Omega agent framework",
     "created_at": "2026-12-13T08:27:15Z",
-    "last_save_at": "2026-12-16T23:56:48.097Z",
+    "last_save_at": "2026-12-17T07:05:23.501Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -211,11 +211,11 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:165b09d2b0ab9164c50c42ebf41285fd90ddff3a3d536c5393cb745992414d24",
+    "source_fingerprint": "sha256:de847dc9319652056ef35550ba6bd92df9c1531ad47d96c28e3cdfcafeed7334",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "ae980c183faf2c390eced7c6d2ae2a74ce102473b02bde4b8244b41d6c9db3f9",
-      "decision-record.md": "cf753bc99c29b24a5797f3603fc26a2eda9945c263d34ff0ead60822d021e3ff"
+      "decision-record.md": "8278a5396400f71882fe89e6ad8258860c11d057351582ac68246fd1dae64412"
     },
     "last_active_child_id": "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/009-bot-readiness-report",
     "last_active_at": "2026-12-16T18:42:44.439Z"

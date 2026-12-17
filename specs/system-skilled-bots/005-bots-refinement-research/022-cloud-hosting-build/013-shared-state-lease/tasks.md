@@ -195,7 +195,7 @@ N/A: this phase fixes no reported finding, so no finding class applies.
 <!-- ANCHOR:perf-verify -->
 ## L3+: Performance Verification
 
-- [x] CHK-110 [P1] The NFR-P01 bound holds. Verify: the timing case over 1,000 acquire and renew calls asserts under 50 ms each and prints 0 failed. Evidence: `answers acquire and renew in under 50 ms over 1,000 loopback calls` passed in the 17-test run, 0 failed, exit 0, asserting the maximum of 1,000 measured calls was under 50 ms.
+- [x] CHK-110 [P1] The NFR-P01 bound holds. Verify: the timing case over 1,000 acquire and renew calls asserts under 50 ms each and prints 0 failed. Evidence: `answers acquire and renew in under 50 ms at the 99th percentile over 1,000 loopback calls` passed in the 17-test run, 0 failed, exit 0. The case first asserted the maximum, which failed only under whole-suite load (53 ms and 195 ms), so on the operator's answer of 2026-12-17 it asserts the 99th percentile of the 1,000 calls under 50 ms.
 <!-- /ANCHOR:perf-verify -->
 
 ---

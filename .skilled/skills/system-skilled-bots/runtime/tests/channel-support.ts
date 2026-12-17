@@ -14,10 +14,11 @@
 // operator's own answers and no provider is ever called.
 
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { Readable } from 'node:stream';
 
+import { approveDefinition, digestOf } from '../lib/approval.js';
 import { checkDeclared, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, CHANNEL_NAMES, writeChannelConfig } from '../lib/channel.js';
 import { createDiscordTransport } from '../lib/channel-discord.js';
 import { attachmentsFolder } from '../lib/channel-format.js';
@@ -112,6 +113,20 @@ export function temporaryStateRoot(): TemporaryStateRoot {
   };
   const stateRoot = userStateRoot({ stateRoot: null }, env);
   return { root, checkoutRoot, stateHome, stateRoot, identity: CHANNEL_IDENTITY, env };
+}
+
+/**
+ * Write a minimal definition for one bot into a channel world's checkout and
+ * approve it, so items written for that bot do not read as withdrawn.
+ */
+export function approveChannelBot(world: TemporaryStateRoot, botId: string): void {
+  const folder = join(world.checkoutRoot, 'bots', botId);
+  mkdirSync(folder, { recursive: true });
+  const path = join(folder, 'BOT.md');
+  if (!existsSync(path)) {
+    writeFileSync(path, `---\nid: ${botId}\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: shared\n---\nReport on the notes folder.\n`);
+  }
+  approveDefinition({ stateRoot: world.stateRoot, identity: world.identity, checkoutRoot: world.checkoutRoot, botId, definitionDigest: digestOf(readFileSync(path)), by: 'enable' });
 }
 
 // ───────────────────────────────────────────────────────────────────

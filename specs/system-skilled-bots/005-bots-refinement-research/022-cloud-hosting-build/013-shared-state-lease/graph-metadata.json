@@ -206,7 +206,7 @@
     ],
     "causal_summary": "A run lease is reclaimed when its local pid dies, and the state root never syncs between machines, so leases cannot coordinate two hosts",
     "created_at": "2026-12-12T19:16:40Z",
-    "last_save_at": "2026-12-17T00:31:52.590Z",
+    "last_save_at": "2026-12-17T06:40:07.221Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -217,13 +217,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:4231cb02210e7d889678560641cd64c28b830970324a777167f8e07a6b965baa",
+    "source_fingerprint": "sha256:4ba6e7849c69c24aa4dfd45ce1337f608b2243e24439555cc64c8e2b465a20a8",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "7ed6e6196d9a6699bd28599fd2ab02bf75091b7840e24719dbcf9b428e4891de",
+      "spec.md": "b79c7c0acb680510c263e6656831ef5a733d1a01140709e63cf101da030a4a17",
       "plan.md": "175b5a5f630d9850448d2ea429cff890d3e021f7836e9cf91c57c861405df03f",
-      "tasks.md": "9f9d1aa451c0b7c903e4cd57f15d8530b0ab3bdc7b9081a70d8244f4edce81dd",
-      "implementation-summary.md": "86ccfa6d4f6b42c2f2085024e1b28ad58b9690ee57fedc849494dd612127c553"
+      "tasks.md": "dda7f4199c8aabac89949e7c9d0c3eae29c825bd42033fe7dd42906ea43518cf",
+      "implementation-summary.md": "19579cef14b6943741030bbaca796ae0f89aa37c8919da8a455b3591704e5179"
     },
     "last_active_at": null
   }

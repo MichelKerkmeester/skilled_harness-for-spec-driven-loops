@@ -149,7 +149,7 @@ No whole-suite vitest run was performed because the dispatched worker bans whole
 
 | NFR | Target | Result |
 |-----|--------|--------|
-| NFR-P01 | Acquire and renew under 50 ms on loopback over 1,000 calls | `answers acquire and renew in under 50 ms over 1,000 loopback calls` measured 1,000 calls (500 acquire, 500 renew) and asserted the maximum under 50 ms; passed |
+| NFR-P01 | Acquire and renew under 50 ms on loopback over 1,000 calls | `answers acquire and renew in under 50 ms at the 99th percentile over 1,000 loopback calls` measures 1,000 calls (500 acquire, 500 renew) and asserts the 99th percentile under 50 ms, read so on the operator's answer of 2026-12-17 after the maximum failed under whole-suite load; passed |
 | NFR-S01 | Per-host bearer token, loopback bind by default | Missing or wrong bearer token returns 401; server binds `127.0.0.1` unless `host` is configured; auth case passed |
 | NFR-R01 | SQLite with WAL and restart preserves leases and counters | Server sets WAL and `synchronous = FULL`; restart case closed and reopened the same file and read holder, token, state write and higher next token back |
 <!-- /ANCHOR:verification -->

@@ -372,6 +372,7 @@ export const FAILED_RUN_REASONS: readonly string[] = Object.freeze([
   RESULT_EVENT_UNRECORDED,
   'runner-error',
   RUNNER_KILLED,
+  'lease-fenced',
   COST_CAPPED,
   GATEWAY_UNAVAILABLE,
   EGRESS_UNAVAILABLE,
@@ -510,6 +511,12 @@ export { generationStampFile, writeGenerationStamp };
 export function newRunId(now: Date = new Date()): string {
   const stamp = now.toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
   return `${stamp}-${randomBytes(4).toString('hex')}`;
+}
+
+/** The start-second stamp a run id begins with, which sorts by start across runs. */
+function runIdSecond(runId: string): string {
+  const dash = runId.indexOf('-');
+  return dash === -1 ? runId : runId.slice(0, dash);
 }
 
 /** The exit code a CLI returns for an outcome. */
@@ -2099,13 +2106,15 @@ async function runSeeded(
     );
   }
   // A continuation goes on from the run it names. A newer run of the bot since then has already
-  // gone on from there, so the continuation is refused rather than repeat that work. Run ids sort
-  // by their start, and only a newer one counts: the run that queued this continuation records
-  // itself after queueing it, so a drain may read an older last run here.
+  // gone on from there, so the continuation is refused rather than repeat that work. A run id
+  // starts with its start second, and only a run from that second or later counts: the run that
+  // queued this continuation records itself after queueing it, so a drain may read an older last
+  // run here. Two runs in one second share a stamp and their random suffixes sort by chance, so any
+  // other run from the same second counts as newer; at worst that skips one continuation.
   const series = request.kind === 'queued' && request.source === CONTINUE_SOURCE ? parseContinueKey(request.eventKey) : null;
   if (series !== null) {
     const last = readRoutineState(context.stateRoot, context.identity, input.botId).state.lastRunId;
-    if (last !== null && last > series.previous) {
+    if (last !== null && last !== series.previous && runIdSecond(last) >= runIdSecond(series.previous)) {
       return await refusalRecord(context.stateRoot, seed, 'continuation-superseded', `run ${last} is newer than run ${series.previous}`, null, null);
     }
   }

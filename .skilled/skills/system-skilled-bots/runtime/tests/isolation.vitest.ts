@@ -32,10 +32,11 @@ import {
   resolveWorktreeBase,
   worktreeSlug,
 } from '../lib/isolation.js';
+import { approvalKeyOf, readApproval } from '../lib/approval.js';
 import { checkoutLine, WORKING_PLACE_PREFIX, workingPlaceLine } from '../lib/dispatch.js';
 import { leaseFile, leaseKey, runBot } from '../lib/runner.js';
 import { readNeedsYouItem, writeNeedsYouItem } from '../lib/needs-you.js';
-import { readRunRecord } from '../lib/run-record.js';
+import { readRunRecord, writeRunRecord } from '../lib/run-record.js';
 import { identityStatePaths, recordFile } from '../lib/state-root.js';
 import { cleanupTemp, isolatedEnv, REAL_CHECKOUT, tempDir, tempRepo, tempSkilledTree } from './support.js';
 import { approveBots, botWorld, IDENTITY, stubReceipt, waitFor, writeBot } from './runner-support.js';
@@ -51,6 +52,18 @@ const RUNTIME = resolve(import.meta.dirname, '..');
 const HALF_PROVISIONED_STUB = join(FIXTURES, 'naming-stub', 'half-provisioned.sh');
 const RECORD_CALLS_STUB = join(FIXTURES, 'naming-stub', 'record-calls.sh');
 const REAPER = resolve(import.meta.dirname, '..', '..', '..', '..', 'bin', 'worktree-reaper.sh');
+
+/** Point a parked record's approval key at the approval now in force, so a fixture that re-approves reaches the path under test. */
+function syncParkedApproval(world: BotWorld, runId: string): void {
+  const approval = readApproval(world.stateRoot, IDENTITY, 'needs-decision');
+  const read = readRunRecord(world.stateRoot, IDENTITY, runId);
+  if (!read.ok) throw new Error(read.reason);
+  const written = writeRunRecord(world.stateRoot, {
+    ...read.value.record,
+    identity: { ...read.value.record.identity, approvalKey: approval === null ? null : approvalKeyOf(approval) },
+  });
+  if (!written.ok) throw new Error(written.reason);
+}
 
 /** The item as a real answer leaves it: the answer and its grant written together, with one scope, actor and instant. */
 function answeredAs(item: NeedsYouItem, text: string, extra: Partial<NeedsYouItem> = {}): NeedsYouItem {
@@ -676,6 +689,7 @@ describe('a parked worktree run and its resume', () => {
     writeFileSync(definition, readFileSync(definition, 'utf8').replace('isolation: shared', 'isolation: worktree'));
     // The operator approved the new posture, so the resume reaches the posture check rather than the drift gate.
     approveBots(world);
+    syncParkedApproval(world, parked.runId);
     const item = readNeedsYouItem(world.stateRoot, IDENTITY, parked.itemId);
     if (!item.ok) throw new Error(item.reason);
     writeNeedsYouItem(world.stateRoot, answeredAs(item.value, 'merge'));

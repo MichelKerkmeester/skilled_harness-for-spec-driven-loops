@@ -40,7 +40,7 @@ import {
 } from '../lib/needs-you.js';
 import { runBot } from '../lib/runner.js';
 import { grantsFolder, identityStatePaths, needsYouFile, readLiveGrant, writeStandingGrant } from '../lib/state-root.js';
-import { botWorld, IDENTITY } from './runner-support.js';
+import { approveBots, botWorld, IDENTITY } from './runner-support.js';
 import { cleanupTemp } from './support.js';
 
 import type { CommandBuilder } from '../lib/dispatch.js';
@@ -97,6 +97,7 @@ function store(world: BotWorld, item: NeedsYouItem): NeedsYouItem {
 }
 
 function approved(world: BotWorld, item: NeedsYouItem, actor = 'ada'): NeedsYouItem {
+  approveBots(world);
   const answered = answerItem({
     checkoutRoot: world.checkoutRoot,
     itemId: item.id,
@@ -640,6 +641,7 @@ describe('standing grant eligibility with merge and deploy mentions', () => {
 describe('terminal-only standing grants', () => {
   it('refuses always from channel surfaces for an ungated kind and grants it from the terminal', () => {
     const world = botWorld();
+    approveBots(world);
     expect(rosterAdd(world.stateRoot, IDENTITY, 'ada', 'owner').ok).toBe(true);
     const prepared = preparedItem(baseItem(), { to: 'ops@example.com' });
     store(world, prepared);
@@ -685,6 +687,7 @@ describe('terminal-only standing grants', () => {
 
   it('keeps always from a channel working for a gated kind', () => {
     const world = botWorld();
+    approveBots(world);
     expect(rosterAdd(world.stateRoot, IDENTITY, 'ada', 'owner').ok).toBe(true);
     const item = store(world, baseItem({ question: 'Pay the invoice?' }));
 
