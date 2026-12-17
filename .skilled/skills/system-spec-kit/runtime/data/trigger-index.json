@@ -1,5 +1,5 @@
 {
-  "manifestHash": "5a4a7421887d3c54326f0807be1fa2fac9820ffd2040f9a5c23ab65f7c9fadfa",
+  "manifestHash": "79ac9545519042d81099ea753539041429b8ebd140714d74da4d314aaebb490c",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -104991,11 +104991,6 @@
     "mistral support": [
       10630
     ],
-    "mistral vibe": [
-      1933,
-      2063,
-      2194
-    ],
     "mistral vibe chat automation": [
       13264
     ],
@@ -105016,6 +105011,11 @@
     ],
     "mistral vibe dispatch mode": [
       2193,
+      2194
+    ],
+    "mistral vibe in print mode": [
+      1933,
+      2063,
       2194
     ],
     "mistral vibe integration": [

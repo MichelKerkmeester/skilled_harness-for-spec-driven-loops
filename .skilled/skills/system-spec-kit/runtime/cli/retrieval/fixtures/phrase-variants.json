@@ -1,5 +1,5 @@
 {
-  "manifestHash": "5a4a7421887d3c54326f0807be1fa2fac9820ffd2040f9a5c23ab65f7c9fadfa",
+  "manifestHash": "79ac9545519042d81099ea753539041429b8ebd140714d74da4d314aaebb490c",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -77460,9 +77460,6 @@
     "mistral support": [
       "mistral support"
     ],
-    "mistral vibe": [
-      "mistral vibe"
-    ],
     "mistral vibe chat automation": [
       "mistral vibe chat automation"
     ],
@@ -77483,6 +77480,9 @@
     ],
     "mistral vibe dispatch mode": [
       "Mistral Vibe Dispatch Mode"
+    ],
+    "mistral vibe in print mode": [
+      "mistral vibe in print mode"
     ],
     "mistral vibe integration": [
       "mistral vibe integration"
