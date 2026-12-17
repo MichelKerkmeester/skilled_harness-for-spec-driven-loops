@@ -1,5 +1,5 @@
 {
-  "manifestHash": "3949b3f9f3f833e4e351db56c4aa039dc3d16a04d9bac8d14b84c62de25e5d72",
+  "manifestHash": "2516d23598b77147d246eeab76308dcb914193d665094d5d97135a094f82ae1b",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -933,6 +933,9 @@
     ],
     "003 post program quality pass rollup": [
       "003-post-program-quality-pass rollup"
+    ],
+    "003 quota pool registry and account switch operator decisions": [
+      "003-quota-pool-registry-and-account-switch operator decisions"
     ],
     "003 quoted path self binding operator decisions": [
       "003-quoted-path-self-binding operator decisions"

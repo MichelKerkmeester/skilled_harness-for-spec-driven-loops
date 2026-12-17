@@ -18,6 +18,7 @@
       "quota pool registry and account switch plan",
       "quota pool registry and account switch tasks",
       "quota pool registry and account switch acceptance criteria",
+      "003-quota-pool-registry-and-account-switch operator decisions",
       "quota pool registry and account switch implementation summary"
     ],
     "key_topics": [
@@ -41,6 +42,7 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "decision-record.md",
       "implementation-summary.md",
       ".skilled/skills/system-deep-loop/runtime/scripts/lib/quota-pool-registry.cjs",
       ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
@@ -50,7 +52,11 @@
       ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/README.md",
       ".skilled/skills/system-deep-loop/runtime/tests/unit/quota-pool-registry.vitest.ts",
       ".skilled/skills/system-deep-loop/runtime/tests/unit/fanout-run.vitest.ts",
-      ".skilled/skills/system-deep-loop/runtime/tests/unit/quota-recovery.vitest.ts"
+      ".skilled/skills/system-deep-loop/runtime/tests/unit/quota-recovery.vitest.ts",
+      ".skilled/skills/system-deep-loop/runtime/tests/_support/no-default-quota-pools.ts",
+      "tests/_support/README.md",
+      ".skilled/skills/system-deep-loop/runtime/vitest.config.ts",
+      ".skilled/skills/system-deep-loop/runtime/tests/_support/README.md"
     ],
     "entities": [
       {
@@ -75,6 +81,12 @@
         "name": "acceptance-criteria.md",
         "kind": "doc",
         "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
         "source": "derived"
       },
       {
@@ -138,6 +150,18 @@
         "source": "derived"
       },
       {
+        "name": "no-default-quota-pools.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/_support/no-default-quota-pools.ts",
+        "source": "derived"
+      },
+      {
+        "name": "vitest.config.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-deep-loop/runtime/vitest.config.ts",
+        "source": "derived"
+      },
+      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -178,29 +202,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Pattern Registry",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The measured search finds `resolveFallback` and `createFallbackRouter` only in `fallback-router.ts` and two test files, so the router never runs in a real fan-out",
     "created_at": "2026-12-17T06:16:51Z",
-    "last_save_at": "2026-12-17T07:41:10.870Z",
+    "last_save_at": "2026-12-17T10:06:07.369Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -208,15 +214,17 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:cd0f665942891fbd14394fccb56fa4d8e588692e74471b69544d338c24a6b5b7",
+    "source_fingerprint": "sha256:06fd1976365c4904b02115907cbeaeec97b188e2078e5afec43bc3ff02b6d88a",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "2c927579fc0ccbaa3531cae17e246d65dda72a1fa58a3afec378da6524521a44",
+      "spec.md": "c7d0aed405910d59bfeba2fe75f23e672a80e4ae0b85501f856f29920a69a8e4",
       "plan.md": "11810f5ea19b5495e70c86b97fdce63248b1c0c81799be4ecbfedfb9e87e6db4",
-      "tasks.md": "e0de4c62cda218efed42b8f21381b040907ef82305cb452cfed4ee940d5fe387",
-      "implementation-summary.md": "dd6ed592c29f66e0352e7f9cfc2d25e64d26005db39ffe2ae5ff0a1ec57bef49"
+      "tasks.md": "a95525f410db2437f4e3eb1bf1eeb85a7b269652b9257b1027351f23fb372ea9",
+      "decision-record.md": "5c918071465918e3b36aeec58015dab5f77e32fa975d67d8207693ae5efa1fb3",
+      "implementation-summary.md": "d436e7c4d38deb2b109d09d0a70fdac3da7f938017013bbdc7d5499f62ef8c0d"
     },
     "last_active_at": null
   }

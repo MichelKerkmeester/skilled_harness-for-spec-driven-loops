@@ -29,7 +29,7 @@ const {
   maybeThrowTestFault,
   validateNamespaceValue,
 } = require('./lib/cli-guards.cjs');
-const { buildQuotaPoolRegistry } = require('./lib/quota-pool-registry.cjs');
+const { buildQuotaPoolRegistry, resolveQuotaPoolsSource } = require('./lib/quota-pool-registry.cjs');
 
 const FANOUT_FLAGS = [
   'specFolder', 'loopType', 'researchTopic', 'reviewFocus', 'reviewTarget', 'reviewTargetType', 'fanoutConfigJson', 'baseArtifactDir',
@@ -5149,9 +5149,17 @@ async function main() {
   const lineageBudgetGuards = normalizeLineageBudgetGuards(rawGuardConfig);
   // Built once for the run and checked here, so a broken pool entry stops the run before
   // any lineage starts instead of surfacing on the first quota failure hours in.
+  // A config without its own quotaPools takes the operator's default pools file, so the
+  // accounts are declared once rather than in every run's config.
   let quotaPools;
   try {
-    quotaPools = buildQuotaPoolRegistry(rawConfig && rawConfig.quotaPools);
+    const poolSource = resolveQuotaPoolsSource(rawConfig);
+    quotaPools = buildQuotaPoolRegistry(poolSource.pools);
+    if (poolSource.source && poolSource.source !== 'config' && quotaPools.pools.length > 0) {
+      process.stderr.write(
+        `[fanout-run] quota pools: ${quotaPools.pools.map((pool) => pool.id).join(', ')} from ${poolSource.source}\n`,
+      );
+    }
   } catch (error) {
     throw inputError(`fan-out refused: ${error.message}`);
   }

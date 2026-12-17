@@ -20,10 +20,20 @@ const CREDENTIAL_ENV_PATTERN = /^[A-Z][A-Z0-9_]*$/;
 // Two accounts on one subscription run the same model, so a router profile names the
 // model and the pool together; a bare model id could not tell the accounts apart.
 const PROFILE_SEPARATOR = '@';
-// A standalone OpenCode client reads its provider credentials from
-// $XDG_DATA_HOME/opencode/auth.json, so one data home per pool is one account per pool.
+// A standalone OpenCode client reads its credentials from $XDG_DATA_HOME/opencode, so one
+// data home per pool is one account per pool. OpenCode 2 keeps a login in the credential
+// table of opencode.db; older clients kept it in auth.json, so either counts as a login.
 const OPENCODE_DATA_SUBDIR = 'opencode';
 const OPENCODE_AUTH_FILE = 'auth.json';
+const OPENCODE_DB_FILE = 'opencode.db';
+// A data home only switches the account of an OpenCode client. Other kinds reach the same
+// model ids with their own keys, so a pool never claims their lineages.
+const POOLED_KIND = 'cli-opencode';
+// A run whose config names no quotaPools reads this file, so the operator declares the
+// accounts once for every run. The env override names another file, and an empty value
+// turns the default off.
+const QUOTA_POOLS_FILE_ENV = 'DEEP_LOOP_QUOTA_POOLS_FILE';
+const DEFAULT_QUOTA_POOLS_FILE = path.join('.local', 'share', 'opencode-pools', 'quota-pools.json');
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 3. HELPERS
@@ -43,6 +53,29 @@ function expandHome(dir) {
   if (dir === '~') return os.homedir();
   if (dir.startsWith('~/')) return path.join(os.homedir(), dir.slice(2));
   return path.resolve(dir);
+}
+
+// Reads the credential table without writing, so a running client's store is left as it is.
+// A file that is not an OpenCode database, or a Node without node:sqlite, counts as no login.
+function dataHomeHasDbLogin(dbPath) {
+  if (!fs.existsSync(dbPath)) return false;
+  let db = null;
+  try {
+    const { DatabaseSync } = require('node:sqlite');
+    db = new DatabaseSync(dbPath, { readOnly: true });
+    const row = db.prepare('SELECT COUNT(*) AS n FROM credential').get();
+    return Number(row && row.n) > 0;
+  } catch {
+    return false;
+  } finally {
+    if (db) db.close();
+  }
+}
+
+function dataHomeHasLogin(resolvedHome) {
+  const dataDir = path.join(resolvedHome, OPENCODE_DATA_SUBDIR);
+  return fs.existsSync(path.join(dataDir, OPENCODE_AUTH_FILE))
+    || dataHomeHasDbLogin(path.join(dataDir, OPENCODE_DB_FILE));
 }
 
 function poolError(index, id, message) {
@@ -76,15 +109,15 @@ function normalizePool(raw, index, options) {
       throw poolError(index, id, 'dataHome must be a non-empty path');
     }
     resolvedHome = expandHome(dataHome.trim());
-    const authPath = path.join(resolvedHome, OPENCODE_DATA_SUBDIR, OPENCODE_AUTH_FILE);
     // A missing login would fail every rerouted attempt with an auth error, so the run
     // refuses at start and says how to create the login instead.
-    if (options.checkDataHome && !fs.existsSync(authPath)) {
+    if (options.checkDataHome && !dataHomeHasLogin(resolvedHome)) {
       throw poolError(
         index,
         id,
-        `dataHome has no ${OPENCODE_DATA_SUBDIR}/${OPENCODE_AUTH_FILE}; `
-          + `log in once with: XDG_DATA_HOME=${resolvedHome} opencode auth login`,
+        `dataHome has no OpenCode login (no credential in ${OPENCODE_DATA_SUBDIR}/${OPENCODE_DB_FILE} `
+          + `or ${OPENCODE_DATA_SUBDIR}/${OPENCODE_AUTH_FILE}); `
+          + `log in once with: XDG_DATA_HOME=${resolvedHome} opencode --standalone auth login`,
       );
     }
   }
@@ -156,6 +189,7 @@ function buildQuotaPoolRegistry(rawPools, options = {}) {
   // pool declared for its model, so config order says which account is spent first.
   function poolForLineage(lineage) {
     if (!lineage) return null;
+    if (typeof lineage.kind === 'string' && lineage.kind !== POOLED_KIND) return null;
     if (typeof lineage.quotaPool === 'string' && poolsById.has(lineage.quotaPool)) {
       return poolsById.get(lineage.quotaPool);
     }
@@ -258,6 +292,40 @@ function buildQuotaPoolRegistry(rawPools, options = {}) {
   };
 }
 
+/**
+ * The pool list a run uses: the config's own `quotaPools` when it names the key, even as
+ * an empty list, else the operator's default pools file when one exists.
+ *
+ * The file holds a pool list, or an object with a `quotaPools` list.
+ *
+ * @param {Object|null|undefined} rawConfig - The parsed fan-out config.
+ * @param {Object} [env] - Environment to read the file override and HOME from.
+ * @returns {{pools:Array<Object>|null|undefined, source:string|null}} `source` is
+ *   `config`, the file path, or null when the run has no pools.
+ * @throws {Error} Naming the file when it is not valid JSON or holds no pool list.
+ */
+function resolveQuotaPoolsSource(rawConfig, env = process.env) {
+  if (rawConfig && Object.prototype.hasOwnProperty.call(rawConfig, 'quotaPools')) {
+    return { pools: rawConfig.quotaPools, source: 'config' };
+  }
+  const override = env[QUOTA_POOLS_FILE_ENV];
+  if (override === '') return { pools: null, source: null };
+  const home = env.HOME || os.homedir();
+  const filePath = override ? expandHome(override) : path.join(home, DEFAULT_QUOTA_POOLS_FILE);
+  if (!fs.existsSync(filePath)) return { pools: null, source: null };
+  let parsed;
+  try {
+    parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  } catch (error) {
+    throw new Error(`quotaPools file ${filePath} is not valid JSON: ${error.message}`);
+  }
+  const pools = Array.isArray(parsed) ? parsed : parsed && parsed.quotaPools;
+  if (!Array.isArray(pools)) {
+    throw new Error(`quotaPools file ${filePath} must hold a pool list or { "quotaPools": [...] }`);
+  }
+  return { pools, source: filePath };
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // 5. EXPORTS
 // ─────────────────────────────────────────────────────────────────────────────
@@ -265,4 +333,6 @@ function buildQuotaPoolRegistry(rawPools, options = {}) {
 module.exports = {
   buildQuotaPoolRegistry,
   profileIdFor,
+  resolveQuotaPoolsSource,
+  QUOTA_POOLS_FILE_ENV,
 };

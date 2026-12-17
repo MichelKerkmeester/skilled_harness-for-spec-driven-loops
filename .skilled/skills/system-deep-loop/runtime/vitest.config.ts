@@ -29,6 +29,7 @@ const shared = {
   environment: 'node' as const,
   setupFiles: [
     path.resolve(import.meta.dirname, 'tests', '_support', 'skip-fsync.ts'),
+    path.resolve(import.meta.dirname, 'tests', '_support', 'no-default-quota-pools.ts'),
   ],
   testTimeout: TEST_TIMEOUT_MS,
   teardownTimeout: TEARDOWN_TIMEOUT_MS,

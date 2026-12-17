@@ -10,7 +10,8 @@ import { createRequire } from 'node:module';
 import { afterEach, describe, expect, it } from 'vitest';
 
 const requireCjs = createRequire(import.meta.url);
-const { buildQuotaPoolRegistry } = requireCjs('../../scripts/lib/quota-pool-registry.cjs');
+const { buildQuotaPoolRegistry, resolveQuotaPoolsSource } = requireCjs('../../scripts/lib/quota-pool-registry.cjs');
+const { DatabaseSync } = requireCjs('node:sqlite');
 const { decideQuotaAction } = requireCjs('../../scripts/lib/quota-recovery.cjs');
 
 const MODEL = 'opencode-go/deepseek-v4.1-flash';
@@ -21,6 +22,20 @@ function loggedInDataHome(): string {
   tempDirs.push(dir);
   mkdirSync(join(dir, 'opencode'), { recursive: true });
   writeFileSync(join(dir, 'opencode', 'auth.json'), '{}');
+  return dir;
+}
+
+// OpenCode 2 keeps a login as a row in opencode.db, not in auth.json.
+function dbDataHome(credentialRows: number): string {
+  const dir = mkdtempSync(join(tmpdir(), 'quota-pool-db-home-'));
+  tempDirs.push(dir);
+  mkdirSync(join(dir, 'opencode'), { recursive: true });
+  const db = new DatabaseSync(join(dir, 'opencode', 'opencode.db'));
+  db.exec('CREATE TABLE credential (id text PRIMARY KEY, integration_id text, label text NOT NULL, value text NOT NULL)');
+  for (let i = 0; i < credentialRows; i += 1) {
+    db.prepare('INSERT INTO credential VALUES (?, ?, ?, ?)').run(`cred_${i}`, 'opencode', 'Default', '{}');
+  }
+  db.close();
   return dir;
 }
 
@@ -126,6 +141,63 @@ describe('quota-pool-registry', () => {
     tempDirs.push(empty);
 
     expect(() => buildQuotaPoolRegistry([{ id: 'go-b', model: MODEL, dataHome: empty }]))
-      .toThrow(`log in once with: XDG_DATA_HOME=${empty} opencode auth login`);
+      .toThrow(`log in once with: XDG_DATA_HOME=${empty} opencode --standalone auth login`);
+  });
+
+  it('accepts a data home whose login is a credential row in opencode.db', () => {
+    const pools = buildQuotaPoolRegistry([{ id: 'go-b', model: MODEL, dataHome: dbDataHome(1) }]);
+
+    expect(pools.pools.map((pool: { id: string }) => pool.id)).toEqual(['go-b']);
+  });
+
+  it('refuses a data home whose opencode.db holds no credential', () => {
+    expect(() => buildQuotaPoolRegistry([{ id: 'go-b', model: MODEL, dataHome: dbDataHome(0) }]))
+      .toThrow(/go-b \(entry 0\): dataHome has no OpenCode login/);
+  });
+
+  it('leaves a lineage of another kind out of every pool, since a data home only switches OpenCode', () => {
+    const pools = twoPools(loggedInDataHome());
+
+    expect(pools.grantFor({ label: 'pi-seat', kind: 'cli-pi', model: MODEL })).toBeNull();
+    expect(pools.grantFor({ label: 'oc-seat', kind: 'cli-opencode', model: MODEL })).toMatchObject({ poolId: 'go-a' });
+  });
+});
+
+describe('resolveQuotaPoolsSource', () => {
+  function homeWithPoolsFile(contents: string): string {
+    const home = mkdtempSync(join(tmpdir(), 'quota-pool-file-home-'));
+    tempDirs.push(home);
+    const dir = join(home, '.local', 'share', 'opencode-pools');
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, 'quota-pools.json'), contents);
+    return home;
+  }
+  const filePools = [{ id: 'go-a', model: MODEL, credentialEnv: 'OPENCODE_API_KEY' }];
+
+  it('reads the default pools file when the config names no quotaPools', () => {
+    const home = homeWithPoolsFile(JSON.stringify({ quotaPools: filePools }));
+
+    expect(resolveQuotaPoolsSource({ executors: [] }, { HOME: home })).toEqual({
+      pools: filePools,
+      source: join(home, '.local', 'share', 'opencode-pools', 'quota-pools.json'),
+    });
+  });
+
+  it('keeps the config\'s own quotaPools, even an empty list, over the file', () => {
+    const home = homeWithPoolsFile(JSON.stringify(filePools));
+
+    expect(resolveQuotaPoolsSource({ quotaPools: [] }, { HOME: home })).toEqual({ pools: [], source: 'config' });
+  });
+
+  it('turns the default off with an empty override', () => {
+    const home = homeWithPoolsFile(JSON.stringify(filePools));
+
+    expect(resolveQuotaPoolsSource({}, { HOME: home, DEEP_LOOP_QUOTA_POOLS_FILE: '' })).toEqual({ pools: null, source: null });
+  });
+
+  it('names the file when it is not valid JSON', () => {
+    const home = homeWithPoolsFile('{ not json');
+
+    expect(() => resolveQuotaPoolsSource({}, { HOME: home })).toThrow(/quotaPools file .*quota-pools\.json is not valid JSON/);
   });
 });

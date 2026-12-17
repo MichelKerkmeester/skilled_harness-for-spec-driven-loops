@@ -24,6 +24,7 @@ The setup reaches two places. The Vitest worker loads the patch directly. Every 
 | File | Responsibility |
 |---|---|
 | `skip-fsync.ts` | The Vitest setup file. It loads the preload into the current worker with `createRequire(import.meta.url)(preload)`, then appends `--require "<absolute path to skip-fsync-preload.cjs>"` to `NODE_OPTIONS`. It skips the append when the flag is already there. |
+| `no-default-quota-pools.ts` | A second Vitest setup file. It sets `DEEP_LOOP_QUOTA_POOLS_FILE` to an empty string, so a fan-out runner a test spawns never reads the operator's default quota pools file and never reroutes through real accounts. |
 | `skip-fsync-preload.cjs` | Replaces `fs.fsyncSync` and `fs.fdatasyncSync` with no-ops, then calls `syncBuiltinESMExports()` so ESM `node:fs` imports see the patch. CommonJS with `'use strict'`. |
 
 ---
@@ -55,6 +56,7 @@ node child processes spawned by a test                patched on startup
 |---|---|
 | Patched calls | Only `fs.fsyncSync` and `fs.fdatasyncSync`. Async `fs.fsync`, `fs.fdatasync` and `FileHandle.sync()` still flush. |
 | Child processes | Any `node` process that inherits a test's environment gets the patch, tools included. A child started with an environment that drops `NODE_OPTIONS` runs with real fsync. |
+| Default quota pools | A runner child started with an environment that drops `DEEP_LOOP_QUOTA_POOLS_FILE` reads `$HOME/.local/share/opencode-pools/quota-pools.json`. The hermetic test env points `HOME` at a temp folder, so that path is empty there. |
 | Real fsync | Remove the `setupFiles` entry from `vitest.config.ts` to run the suite against real fsync. |
 
 ---

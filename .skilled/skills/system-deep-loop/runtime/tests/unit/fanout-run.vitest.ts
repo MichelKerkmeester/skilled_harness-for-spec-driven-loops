@@ -6286,8 +6286,50 @@ describe('fanout-run.cjs — quota pool reroute', () => {
     );
 
     expect(result.exitCode).toBe(3);
-    expect(`${result.stdout}${result.stderr}`).toMatch(/quotaPools go-b \(entry 0\): dataHome has no opencode\/auth\.json/);
+    expect(`${result.stdout}${result.stderr}`).toMatch(/quotaPools go-b \(entry 0\): dataHome has no OpenCode login/);
     expect(readdirSync(baseDir)).toEqual([]);
+  });
+
+  it('reroutes through the default pools file when the config names no quotaPools', async () => {
+    const dataHome = makeTempDir('fanout-run-pool-file-home-');
+    mkdirSync(join(dataHome, 'opencode'), { recursive: true });
+    writeFileSync(join(dataHome, 'opencode', 'auth.json'), '{}');
+    const poolsFile = join(makeTempDir('fanout-run-pool-file-'), 'quota-pools.json');
+    writeFileSync(poolsFile, JSON.stringify({
+      quotaPools: [
+        { id: 'go-a', model: POOL_MODEL, credentialEnv: 'OPENCODE_API_KEY', fallback: 'go-b' },
+        { id: 'go-b', model: POOL_MODEL, dataHome },
+      ],
+    }));
+    const binDir = makeTempDir('fanout-run-pool-file-bin-');
+    writePoolStub(binDir);
+    const baseDir = makeTempDir('fanout-run-pool-file-base-');
+    const hermetic = useHermeticEnv('pool-file');
+    const env = envWithBin(hermetic, binDir);
+    for (const key of Object.keys(env)) {
+      if (key.startsWith('OPENCODE_') || key === 'XDG_DATA_HOME') delete env[key];
+    }
+    env['OPENCODE_API_KEY'] = 'planted-api-key-value';
+    env['DEEP_LOOP_QUOTA_POOLS_FILE'] = poolsFile;
+    const result = await spawnCjs(
+      fanoutRunScript,
+      [
+        '--spec-folder', 'specs/test-fanout-run-quota-pool-file',
+        '--loop-type', 'research',
+        '--fanout-config-json', JSON.stringify({
+          executors: [{ label: 'pool-seat', kind: 'cli-opencode', model: POOL_MODEL, count: 1 }],
+          concurrency: 1,
+        }),
+        '--base-artifact-dir', baseDir,
+      ],
+      { cwd: hermetic.tmpDir, env, timeoutMs: 60_000 },
+    );
+
+    expect(result.exitCode, result.stderr).toBe(0);
+    expect(result.stderr).toContain(`quota pools: go-a, go-b from ${poolsFile}`);
+    const rows = readFileSync(join(baseDir, 'orchestration-status.log'), 'utf8').trim().split('\n')
+      .map((line) => JSON.parse(line) as Record<string, unknown>);
+    expect(rows.find((row) => row.event === 'quota_reroute')).toMatchObject({ from_pool: 'go-a', to_pool: 'go-b' });
   });
 });
 
