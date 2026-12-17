@@ -8,6 +8,7 @@ import { chmodSync, existsSync, readdirSync, statSync, writeFileSync } from 'nod
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { approveDefinition } from '../lib/approval.js';
 import { holdForBot, listNeedsYouItems, needsYouExpiry, writeNeedsYouItem } from '../lib/needs-you.js';
 import {
   disabledCause,
@@ -572,6 +573,7 @@ describe('IO-21 fatigue threshold', () => {
 
   it('finds an open notice whose question names a reason and raises no second one', () => {
     const stateRoot = tempDir('bots-state-');
+    approveDefinition({ stateRoot, identity: IDENTITY, checkoutRoot: '/nonexistent-bots-checkout', botId: BOT, definitionDigest: 'sha256:abc', by: 'enable' });
     const now = new Date('2026-11-25T02:00:00Z');
     failedWith(stateRoot, 'r01', failureAt(1), 'timeout');
     failedWith(stateRoot, 'r02', failureAt(2), 'timeout');

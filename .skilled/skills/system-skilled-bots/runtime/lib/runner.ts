@@ -372,6 +372,7 @@ export const FAILED_RUN_REASONS: readonly string[] = Object.freeze([
   RESULT_EVENT_UNRECORDED,
   'runner-error',
   RUNNER_KILLED,
+  'lease-fenced',
   COST_CAPPED,
   GATEWAY_UNAVAILABLE,
   EGRESS_UNAVAILABLE,

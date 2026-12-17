@@ -375,6 +375,12 @@ function shiftedPayload(payload: FixturePayload): FixturePayload {
 
 /** Write the fixture's three items into a world, under the world's own identity. */
 function writeInboxFixture(world: BotWorld): void {
+  for (const botId of new Set(INBOX_FIXTURE.items.map((item) => item.botId))) {
+    if (!existsSync(join(world.checkoutRoot, 'bots', botId, 'BOT.md'))) {
+      writeBot(world, botId, `---\nid: ${botId}\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: shared\n---\nInbox fixture bot.\n`);
+    }
+  }
+  approveBots(world);
   for (const item of INBOX_FIXTURE.items) {
     const written = writeNeedsYouItem(world.stateRoot, shiftedItem(item));
     if (!written.ok) throw new Error(written.reason);
@@ -504,6 +510,7 @@ describe('bots inbox', () => {
 
   it('prints the grant on the item line and its json row', () => {
     const world = botWorld();
+    approveBots(world);
     const born: NeedsYouGrant = { kind: 'post', action: 'Ship the release?', rung: 'kind', scope: null, grantedBy: null, grantedAt: null };
     const granted = writeGrantedItem(world, 'manual-ok', 'Ship the release?', born);
     const bare = writeGrantedItem(world, 'manual-ok', 'Ship the release?', null);
@@ -876,6 +883,7 @@ function fatigueGrant(): NeedsYouGrant {
 
 /** Write the fatigue item a stopped routine bot leaves, and stop the bot the way the streak did. */
 function writeFatiguedCrash(world: BotWorld, now: Date): NeedsYouItem {
+  approveBots(world);
   const item: NeedsYouItem = {
     id: 'fatigue-1',
     runId: 'fatigue-1',
@@ -1156,6 +1164,7 @@ describe('bots answer', () => {
 describe('bots answer --scope', () => {
   it('grant-scope-unsupported', () => {
     const world = botWorld();
+    approveBots(world);
     const born: NeedsYouGrant = { kind: 'post', action: 'Ship the release?', rung: 'kind', scope: null, grantedBy: null, grantedAt: null };
     const item = writeGrantedItem(world, 'manual-ok', 'Ship the release?', born);
 

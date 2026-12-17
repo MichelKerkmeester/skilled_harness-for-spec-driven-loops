@@ -42,7 +42,7 @@ import { readSeenRecord, REPLIES } from '../lib/channel.js';
 import { needsYouExpiry, readNeedsYouItem, writeNeedsYouItem } from '../lib/needs-you.js';
 import { newRunId } from '../lib/runner.js';
 import { setSecret } from '../lib/secrets.js';
-import { temporaryStateRoot } from './channel-support.js';
+import { approveChannelBot, temporaryStateRoot } from './channel-support.js';
 import { cleanupTemp } from './support.js';
 
 import type { IncomingHttpHeaders, Server } from 'node:http';
@@ -286,6 +286,7 @@ function roomLines(world: TemporaryStateRoot, room = ROOM): string[] {
 
 /** An open needs-you item with two named options, so a reply picks one by its number. */
 function openItem(world: TemporaryStateRoot): NeedsYouItem {
+  approveChannelBot(world, 'digest');
   const now = new Date();
   const id = newRunId(now);
   const item: NeedsYouItem = {
