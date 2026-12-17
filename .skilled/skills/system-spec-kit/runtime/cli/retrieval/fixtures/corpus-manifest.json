@@ -1,5 +1,5 @@
 {
-  "corpusHash": "3687273366f30cdd93bdaf817b40895646e4b4ff2b9a92f94c249ffc04e235c5",
+  "corpusHash": "f0d2e1f498f71351ac7f8c041fa0f54e13695a412edd26abbe1fe0ac057cb542",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31378,
+  "includedPathCount": 31379,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -30905,6 +30905,7 @@
     "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/003-cli-fanout-output-audit/spec.md",
     "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/003-cli-fanout-output-audit/tasks.md",
     "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/004-parallel-task-overlap-check/acceptance-criteria.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/004-parallel-task-overlap-check/decision-record.md",
     "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/004-parallel-task-overlap-check/goal.md",
     "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/004-parallel-task-overlap-check/implementation-summary.md",
     "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/004-parallel-task-overlap-check/plan.md",
@@ -31402,7 +31403,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "a91c3eaba76fddeff1b41199ec021e3ab2fda80710c73bf65698046a9bb15222",
+  "manifestHash": "8c6a2e3cc77486c4a67644bfcefe0b51c975684050a9ce8ac05698921df305a3",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
