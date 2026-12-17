@@ -215,7 +215,7 @@
     ],
     "causal_summary": "The spec-gate hook raises the Gate 3 spec-folder question on any turn it classifies as a write, so an agent in ordinary conversation stops to ask for a packet before small edits",
     "created_at": "2026-12-16T07:57:42Z",
-    "last_save_at": "2026-12-17T20:40:01.803Z",
+    "last_save_at": "2026-12-17T21:27:36.920Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -230,6 +230,6 @@
       "research/research.md": "6e005fae59ee40d2cb6b9f430a2f8c49832a94bc5b7d0d72ffa914c935ea4fe0"
     },
     "last_active_child_id": "system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/008-deep-loop-phased-folder",
-    "last_active_at": "2026-12-17T19:29:54.851Z"
+    "last_active_at": "2026-12-17T21:27:36.920Z"
   }
 }
