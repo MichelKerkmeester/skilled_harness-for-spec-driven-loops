@@ -75,7 +75,7 @@ Pure rule, thin caller.
 | `.skilled/commands/speckit/assets/speckit-implement.yaml` | consumer, it fans out at `:486` and requires the metadata at `:102` and `:400` | update | `python3 -c "import yaml;d=yaml.safe_load(open('.skilled/commands/speckit/assets/speckit-implement.yaml'));print('overlap_guard' in d['workflow']['step_6_development']['pre_phase_parallel_check'])"` prints `True` |
 | `.skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh` | judges one packet's structure | not a consumer | `rg -n 'overlap' .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh` prints no line |
 | `.skilled/skills/system-spec-kit/runtime/cli/spec/README.md` | lists each script in its KEY FILES table | update | `rg -c 'parallel-task-overlap.mjs' .skilled/skills/system-spec-kit/runtime/cli/spec/README.md` prints 1 |
-| `.skilled/skills/system-deep-loop/runtime/lib/write-set-conflict-graph/` | considered alternative, shipped and unused per its README `:36` | not a consumer | `rg -n 'write-set-conflict-graph' .skilled/commands/speckit .skilled/skills/system-spec-kit/runtime --glob '!**/node_modules/**'` prints no line |
+| `.skilled/skills/system-deep-loop/runtime/lib/write-set-conflict-graph/` | considered alternative, shipped and unused per its README `:36` | not a consumer | `rg -n 'write-set-conflict-graph' .skilled/commands/speckit .skilled/skills/system-spec-kit/runtime --glob '!**/node_modules/**' --glob '!**/*.json'` prints no line |
 
 Required inventories:
 - Same-class producers: `rg -n 'touched-files' .skilled/commands/speckit` prints the four declaration lines in `plan.md` and the three asset YAMLs, and none of them is a checker.

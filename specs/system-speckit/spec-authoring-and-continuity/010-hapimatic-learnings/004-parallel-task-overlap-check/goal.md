@@ -56,10 +56,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `cd .skilled/skills/system-spec-kit/runtime && npx vitest run tests/parallel-task-overlap.vitest.ts` exits 0.
-- [ ] `python3 -c "import yaml;d=yaml.safe_load(open('.skilled/commands/speckit/assets/speckit-implement.yaml'));print('overlap_guard' in d['workflow']['step_6_development']['pre_phase_parallel_check'])"` prints `True`.
-- [ ] `rg -n 'write-set-conflict-graph' .skilled/commands/speckit .skilled/skills/system-spec-kit/runtime/cli --glob '!**/node_modules/**'` prints no line.
-- [ ] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/004-parallel-task-overlap-check --strict --quiet` prints `RESULT: PASSED`.
+- [x] `cd .skilled/skills/system-spec-kit/runtime && npx vitest run tests/parallel-task-overlap.vitest.ts` exits 0.
+- [x] `python3 -c "import yaml;d=yaml.safe_load(open('.skilled/commands/speckit/assets/speckit-implement.yaml'));print('overlap_guard' in d['workflow']['step_6_development']['pre_phase_parallel_check'])"` prints `True`.
+- [x] `rg -n 'write-set-conflict-graph' .skilled/commands/speckit .skilled/skills/system-spec-kit/runtime/cli --glob '!**/node_modules/**' --glob '!**/*.json'` prints no line.
+- [x] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/004-parallel-task-overlap-check --strict --quiet` prints `RESULT: PASSED`.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -79,13 +79,14 @@ and findings belong here.
 | Fan-out surface read | Done | `.skilled/commands/speckit/assets/speckit-implement.yaml:479` and `:486`, with no `overlap` match in that file |
 | Metadata contract read | Done | `.skilled/commands/speckit/plan.md:80` names `touched-files` and `:85` shows its inline form |
 | Considered alternative read | Done | `.skilled/skills/system-deep-loop/runtime/lib/write-set-conflict-graph/README.md:36` records no sibling importer |
-| Rule, command, test and guard | Pending | Blocked on a build pass, which this packet does not start |
+| Rule, command, test and guard | Done | `tests/parallel-task-overlap.vitest.ts` 17 passed, the guard parses back as `True`, the review returned `VERDICT: PASS` |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| `implementation-summary.md` left as scaffolded | This packet is planning only, so the build record stays empty by design |
+| Unwired check excludes `*.json` | Generated path indexes list every file in the repository and held `write-set-conflict-graph` before this change, so criterion 3 now passes `--glob '!**/*.json'` |
+| NFR-P02 cannot hold | 200 groups need about 17 KB against the 4 KB cap, so the cap waits on an operator decision |
 | The guard reports `unchecked` as well as groups | Only 9 of the 5627 `tasks.md` files under `specs/` carry `touched-files`, so a groups-only answer would have read as a clean pass |
 | Severity names consequence, not confidence | `high` means two tasks name one file, `medium` that a pattern covers a named path, `low` that two patterns share a prefix and may collide |
 <!-- /ANCHOR:log -->

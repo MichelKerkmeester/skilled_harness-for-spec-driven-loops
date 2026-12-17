@@ -20,7 +20,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-17 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |
@@ -147,7 +147,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 - **SC-001**: `npx vitest run tests/parallel-task-overlap.vitest.ts` from `.skilled/skills/system-spec-kit/runtime` exits 0 with every truth-table row passing.
 - **SC-002**: `rg -c 'overlap_guard' .skilled/commands/speckit/assets/speckit-implement.yaml` prints at least 1, and the block sits under `workflow.step_6_development.pre_phase_parallel_check`.
-- **SC-003**: `rg -n 'write-set-conflict-graph' .skilled/commands/speckit .skilled/skills/system-spec-kit/runtime --glob '!**/node_modules/**'` prints no line, so the considered alternative stayed unwired.
+- **SC-003**: `rg -n 'write-set-conflict-graph' .skilled/commands/speckit .skilled/skills/system-spec-kit/runtime --glob '!**/node_modules/**' --glob '!**/*.json'` prints no line, so the considered alternative stayed unwired.
 <!-- /ANCHOR:success-criteria -->
 
 ---
