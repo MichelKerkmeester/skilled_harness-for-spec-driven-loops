@@ -1,5 +1,5 @@
 {
-  "manifestHash": "6e91d94f71ac6f653fd5873a1267077109f12fb63a49c4765d0f95e0d3b08385",
+  "manifestHash": "1ad12dd2c94171090995de541424d92d6e6db7fe75320cef342ee5ac172b91a0",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -785,6 +785,9 @@
     ],
     "003 causal reducer": [
       "003 causal reducer"
+    ],
+    "003 cli fanout output audit operator decisions": [
+      "003-cli-fanout-output-audit operator decisions"
     ],
     "003 cli hermes deprecation operator decisions": [
       "003-cli-hermes-deprecation operator decisions"
@@ -20213,6 +20216,21 @@
     "carried forward question filter": [
       "carried forward question filter"
     ],
+    "carry operator instruction": [
+      "carry operator instruction"
+    ],
+    "carry operator instruction acceptance criteria": [
+      "carry operator instruction acceptance criteria"
+    ],
+    "carry operator instruction implementation summary": [
+      "carry operator instruction implementation summary"
+    ],
+    "carry operator instruction plan": [
+      "carry operator instruction plan"
+    ],
+    "carry operator instruction tasks": [
+      "carry operator instruction tasks"
+    ],
     "carry the deep loop offer in the advisor": [
       "carry the deep loop offer in the advisor"
     ],
@@ -29930,6 +29948,24 @@
     "codex and pi capture tasks": [
       "codex and pi capture tasks"
     ],
+    "codex app server research": [
+      "codex app server research"
+    ],
+    "codex app server research acceptance criteria": [
+      "codex app server research acceptance criteria"
+    ],
+    "codex app server research implementation summary": [
+      "codex app server research implementation summary"
+    ],
+    "codex app server research plan": [
+      "codex app server research plan"
+    ],
+    "codex app server research tasks": [
+      "codex app server research tasks"
+    ],
+    "codex app server verdict": [
+      "codex app-server verdict"
+    ],
     "codex apply patch alignment halt": [
       "codex apply_patch alignment halt"
     ],
@@ -30085,6 +30121,9 @@
     ],
     "codex exec command reference": [
       "codex exec command reference"
+    ],
+    "codex exec json gap": [
+      "codex exec json gap"
     ],
     "codex exec mcp approval policy never": [
       "codex exec mcp approval policy never"
@@ -37293,6 +37332,21 @@
     ],
     "debug workflow doctrine": [
       "debug workflow doctrine"
+    ],
+    "decide arm truth table": [
+      "decide arm truth table"
+    ],
+    "decide arm truth table acceptance criteria": [
+      "decide arm truth table acceptance criteria"
+    ],
+    "decide arm truth table implementation summary": [
+      "decide arm truth table implementation summary"
+    ],
+    "decide arm truth table plan": [
+      "decide arm truth table plan"
+    ],
+    "decide arm truth table tasks": [
+      "decide arm truth table tasks"
     ],
     "decidequotaaction recovery verdict": [
       "decideQuotaAction recovery verdict"
@@ -61903,6 +61957,9 @@
     "hapimatic learnings spec kit improvements": [
       "hapimatic learnings spec-kit improvements"
     ],
+    "hapimatic lessons phase parent spec": [
+      "hapimatic lessons phase parent spec"
+    ],
     "hapimatic r4 chat search": [
       "hapimatic r4 chat search"
     ],
@@ -70762,6 +70819,9 @@
     ],
     "machine friendly cli json": [
       "machine friendly cli json"
+    ],
+    "machine readable rate limit signal": [
+      "machine readable rate limit signal"
     ],
     "machine readable task list": [
       "machine-readable task list"
@@ -87278,6 +87338,9 @@
     "phase 1 carried by rule": [
       "phase 1 carried by rule"
     ],
+    "phase 1 carry operator instruction": [
+      "phase 1 carry operator instruction"
+    ],
     "phase 1 chain step loss notice": [
       "phase 1 chain step loss notice"
     ],
@@ -88637,6 +88700,9 @@
     "phase 2 coverage gaps": [
       "phase 2 coverage gaps"
     ],
+    "phase 2 decide arm truth table": [
+      "phase 2 decide arm truth table"
+    ],
     "phase 2 decision worklist": [
       "phase 2 decision worklist"
     ],
@@ -89570,6 +89636,9 @@
     "phase 3 quota pool registry and account switch": [
       "phase 3 quota pool registry and account switch"
     ],
+    "phase 3 rate limit signal research": [
+      "phase 3 rate limit signal research"
+    ],
     "phase 3 refuse single lineage fanout run": [
       "phase 3 refuse single lineage fanout run"
     ],
@@ -89824,6 +89893,9 @@
     ],
     "phase 4 code review and dispatch policy": [
       "phase 4 code review and dispatch policy"
+    ],
+    "phase 4 codex app server research": [
+      "phase 4 codex app server research"
     ],
     "phase 4 command contract and readme": [
       "phase 4 command contract and readme"
@@ -98152,8 +98224,32 @@
     "rate limit failure class": [
       "rate_limit failure class"
     ],
+    "rate limit hop grace verdict": [
+      "rate limit hop grace verdict"
+    ],
+    "rate limit hop grace verdict summary": [
+      "rate limit hop grace verdict summary"
+    ],
     "rate limit retry ladder": [
       "rate limit retry ladder"
+    ],
+    "rate limit signal research": [
+      "rate limit signal research"
+    ],
+    "rate limit signal research acceptance criteria": [
+      "rate limit signal research acceptance criteria"
+    ],
+    "rate limit signal research implementation summary": [
+      "rate limit signal research implementation summary"
+    ],
+    "rate limit signal research plan": [
+      "rate limit signal research plan"
+    ],
+    "rate limit signal research tasks": [
+      "rate limit signal research tasks"
+    ],
+    "rate limit signal runtime table": [
+      "rate limit signal runtime table"
     ],
     "ratified transition versioning rollback policy": [
       "ratified transition versioning rollback policy"
