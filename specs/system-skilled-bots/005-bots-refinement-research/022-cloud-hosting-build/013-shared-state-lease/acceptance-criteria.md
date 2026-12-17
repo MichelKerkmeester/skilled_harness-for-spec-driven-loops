@@ -8,17 +8,21 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/013-shared-state-lease"
-    last_updated_at: "2026-12-12T20:30:00Z"
-    last_updated_by: "claude-opus-5-5"
-    recent_action: "Authored the acceptance criteria for this phase"
-    next_safe_action: "Build the phase in its own worktree, then meet each criterion"
+    last_updated_at: "2026-12-17T00:45:00Z"
+    last_updated_by: "build-022-013"
+    recent_action: "Built and verified the phase; all acceptance rows Met"
+    next_safe_action: "Conductor review and merge"
     blockers: []
-    key_files: []
+    key_files:
+      - ".skilled/skills/system-skilled-bots/runtime/state-service/server.ts"
+      - ".skilled/skills/system-skilled-bots/runtime/state-service/schema.sql"
+      - ".skilled/skills/system-skilled-bots/runtime/lib/shared-lease.ts"
+      - ".skilled/skills/system-skilled-bots/runtime/tests/shared-lease.vitest.ts"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-      session_id: "plan-022-013"
+      session_id: "build-022-013"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -38,8 +42,8 @@ _memory:
 
 **Packet:** 013-shared-state-lease
 **Level:** 3
-**Status:** Draft
-**Date:** 2026-12-12
+**Status:** Implemented
+**Date:** 2026-12-17
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -51,12 +55,14 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver |
 |-------|-----|---------------------|--------------|--------|--------|
-| AC-001 | REQ-001 | Given two clients, When both acquire at once, Then one wins and one is refused | `(cd $R && npx vitest run tests/shared-lease.vitest.ts)` prints 0 failed, the race case run 100 times | Unmet | - |
-| AC-002 | REQ-002 | Given a lapsed holder, When host B acquires and host A writes, Then A is fenced | The lapse and fence case prints 0 failed with a fake clock | Unmet | - |
-| AC-003 | REQ-003 | Given local mode, When the runner suite runs, Then it passes unchanged | `(cd $R && npx vitest run tests/runner.vitest.ts)` prints 0 failed unchanged | Unmet | - |
-| AC-004 | REQ-004 | Given held leases, When the service restarts, Then the same holders and counters are read back | The restart case prints 0 failed | Unmet | - |
-| AC-005 | REQ-005 | Given no token, When a client calls, Then 401 | The auth case prints 0 failed | Unmet | - |
-| AC-006 | REQ-006 | Given no service, When a fire starts, Then it is refused | The unreachable case prints 0 failed | Unmet | - |
+| AC-001 | REQ-001 | Given two clients, When both acquire at once, Then one wins and one is refused | `(cd $R && npx vitest run --no-coverage tests/shared-lease.vitest.ts)` printed `Test Files 1 passed (1)`, `Tests 13 passed (13)`, 0 failed, exit 0; race case `lets exactly one of two hosts win each of 100 races and names the holder on lease-held` ran 100 races; `.skilled/skills/system-skilled-bots/runtime/tests/shared-lease.vitest.ts:151` | Met | - |
+| AC-002 | REQ-002 | Given a lapsed holder, When host B acquires and host A writes, Then A is fenced | The 13-test run printed 0 failed, exit 0; case `after a 90 s lapse gives host B a higher token and refuses host A lease-fenced` uses the fake clock and observes host A's write and renew refused `lease-fenced`; `.skilled/skills/system-skilled-bots/runtime/tests/shared-lease.vitest.ts:173` | Met | - |
+| AC-003 | REQ-003 | Given local mode, When the runner suite runs, Then it passes unchanged | `(cd $R && npx vitest run --no-coverage tests/runner.vitest.ts)` printed `Test Files 1 passed (1)`, `Tests 109 passed (109)`, 0 failed, exit 0, matching the pre-edit baseline of 109 passed; `tests/host-deploy.vitest.ts` also printed `Tests 22 passed (22)`, 0 failed, exit 0; host file state-mode case at `.skilled/skills/system-skilled-bots/runtime/tests/shared-lease.vitest.ts:335` confirms absent and `local` keep the pid lease | Met | - |
+| AC-004 | REQ-004 | Given held leases, When the service restarts, Then the same holders and counters are read back | The 13-test run printed 0 failed, exit 0; case `keeps every held lease and fence counter across a service restart` closed and reopened the same SQLite file and read back the holder, token, persisted state write and higher next token; `.skilled/skills/system-skilled-bots/runtime/tests/shared-lease.vitest.ts:239` | Met | - |
+| AC-005 | REQ-005 | Given no token, When a client calls, Then 401 | The 13-test run printed 0 failed, exit 0; case `refuses a request without a valid host bearer token with 401` observes 401 for missing and wrong tokens and the client's `unauthorized` refusal; `.skilled/skills/system-skilled-bots/runtime/tests/shared-lease.vitest.ts:213` | Met | - |
+| AC-006 | REQ-006 | Given no service, When a fire starts, Then it is refused | The 13-test run printed 0 failed, exit 0; case `refuses a fire state-service-unavailable when the shared service is unreachable and runs nothing` observes `kind: refused`, `cause: state-service-unavailable`, no local lease and zero stub runs; `.skilled/skills/system-skilled-bots/runtime/tests/shared-lease.vitest.ts:356` | Met | - |
+
+Observed 2026-12-17 in the assigned worktree: `npx vitest run --no-coverage tests/shared-lease.vitest.ts` printed `Test Files 1 passed (1)`, `Tests 13 passed (13)`, 0 failed, exit 0. `npx vitest run --no-coverage tests/runner.vitest.ts` printed `Test Files 1 passed (1)`, `Tests 109 passed (109)`, 0 failed, exit 0 before and after the edits. `npx vitest run --no-coverage tests/host-deploy.vitest.ts` printed `Test Files 1 passed (1)`, `Tests 22 passed (22)`, 0 failed, exit 0. `npm run typecheck` in `.skilled/skills/system-skilled-bots/runtime` exited 0 with no diagnostics. The whole bots vitest suite and the deep-loop vitest suite were not run because the dispatched worker bans whole-suite runs; the conductor's merge gate runs them.
 
 ### Status values
 
@@ -81,7 +87,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-Every row is Unmet until the phase is built in its own worktree and each criterion's command prints the stated result there.
+Every row is `Met` with the command's observed output recorded on 2026-12-17 in the assigned worktree.
 <!-- /ANCHOR:closure -->

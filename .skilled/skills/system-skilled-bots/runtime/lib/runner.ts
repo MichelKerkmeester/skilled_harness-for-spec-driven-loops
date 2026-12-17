@@ -106,7 +106,7 @@ import { delegateEnabled, readRepoConfig } from './repo-config.js';
 import { enqueueRequest } from './request-queue.js';
 import { buildRequest } from './request-record.js';
 import { openResultLedger, resultEventKey, sendResultEvent } from './result-ledger.js';
-import { checkShellIdentity, EXIT_CODES, REFUSAL_CAUSES, resolveBotContext } from './run-context.js';
+import { checkShellIdentity, EXIT_CODES, REFUSAL_CAUSES as BASE_REFUSAL_CAUSES, resolveBotContext } from './run-context.js';
 import { disabledCause, evaluateFatigue, failureStreak, raiseFailureNotice, readRoutineState, recordLastRun, recordUntilOutcome, streakWasTold } from './routine-state.js';
 import { cronExpressions } from './routine.js';
 import { readRunCost } from './run-cost.js';
@@ -115,6 +115,7 @@ import { childGroupAlive, endChildGroup, readStopRequest, settleRunChild, stopFi
 import { SEATBELT_NESTED, SEATBELT_UNAVAILABLE } from './seatbelt.js';
 import { createSecretMatcher, encodedSecretForms, unwrapEncodedRuns } from './secret-matcher.js';
 import { resolveSecret, secretEnvKey } from './secrets.js';
+import { SharedLeaseClient, startSharedLeaseRenewal } from './shared-lease.js';
 import { loadSkillReferences, loadSkills, renderSkillsPrompt, resolveSkillPins } from './skills.js';
 import { evaluateSpendWindow } from './spend-window.js';
 import { HELD_SLOT_REASON, misfireDetail, recordScheduledFire } from './slot-accounting.js';
@@ -175,9 +176,18 @@ const STOP = lifecycleTaxonomy.STOP_REASONS;
 // The exit codes, the refusal causes and the bot context are named in run-context, so a verb that
 // only reads loads them without the runner. They stay exported here for the callers that already
 // read them from the runner.
-export { checkShellIdentity, EXIT_CODES, REFUSAL_CAUSES, resolveBotContext };
+export { checkShellIdentity, EXIT_CODES, resolveBotContext };
 export { POSTCHECK_FAILED };
 export type { BotContext, RefusalCause };
+
+/** Every cause a run can refuse on, including the shared state service's own. */
+export type RunRefusalCause = RefusalCause | 'state-service-unavailable';
+
+/** The refusal taxonomy with the shared state service's refusal added. */
+export const REFUSAL_CAUSES = Object.freeze({
+  ...BASE_REFUSAL_CAUSES,
+  'state-service-unavailable': { reason: 'state-service-unavailable', class: 'environment' as FailureClass },
+});
 
 /** The text a precheck prints to signal a silent refusal. */
 export const PRECHECK_SILENT_MARKER = '[SILENT]';
@@ -369,7 +379,7 @@ export const FAILED_RUN_REASONS: readonly string[] = Object.freeze([
 
 /** The outcome of one run, which is a refusal, a failure, a completed run or a parked run. */
 export type RunOutcome =
-  | { kind: 'refused'; cause: RefusalCause; detail: string | null; runId: string | null; recordPath: string | null; itemId: string | null }
+  | { kind: 'refused'; cause: RunRefusalCause; detail: string | null; runId: string | null; recordPath: string | null; itemId: string | null }
   | { kind: 'failed'; reason: string; class: FailureClass | null; runId: string; recordPath: string | null; recursionGuard: boolean }
   | {
       kind: 'completed';
@@ -682,7 +692,7 @@ function withReleaseFailure(detail: string | null, releaseFailure: string | null
 function refusalRecord(
   stateRoot: string,
   seed: RecordSeed,
-  cause: RefusalCause,
+  cause: RunRefusalCause,
   detail: string | null,
   itemId: string | null,
   leaseNonce: string | null,
@@ -1467,10 +1477,12 @@ interface HeldLease {
   sidePath: string;
   nonce: string | null;
   stopHeartbeat: () => void;
+  /** Release a shared lease through the state service; absent for the local pid lease. */
+  releaseShared?: () => Promise<void>;
 }
 
 /** Free a run's lease: its heartbeat, its own stop request, its side file and the lease itself. */
-function releaseRunLease(held: HeldLease, runId: string): void {
+async function releaseRunLease(held: HeldLease, runId: string): Promise<void> {
   held.stopHeartbeat();
   try {
     // A stop request names one run, so this run's own is removed with it and no later run reads it.
@@ -1482,6 +1494,14 @@ function releaseRunLease(held: HeldLease, runId: string): void {
     rmSync(held.sidePath, { force: true });
   } catch {
     // A side file that cannot be removed must not keep the lease held.
+  }
+  if (held.releaseShared !== undefined) {
+    try {
+      await held.releaseShared();
+    } catch {
+      // An unreachable service leaves the lease to its 90 s term; the run itself has ended.
+    }
+    return;
   }
   releaseLoopLock(held.lease, process.pid, held.nonce ?? undefined);
 }
@@ -1504,7 +1524,7 @@ interface RunSignalWatch {
   /** Hand over the lease the run now holds, so a run that cannot close in time still frees it. */
   hold(held: HeldLease): void;
   /** Free the held lease, once: by the run's own flow, or by the handler for a run that could not. */
-  release(): void;
+  release(): Promise<void>;
   /** The run has written its record and freed its lease. Removes the handlers, or once a signal was caught, lets it go on. */
   close(): void;
 }
@@ -1554,10 +1574,11 @@ function watchRunSignals(stateRoot: string, seed: RecordSeed): RunSignalWatch {
     detach();
     if (caught !== null && !signalOwnedElsewhere(caught)) process.kill(process.pid, caught);
   };
-  const release = (): void => {
+  const release = (): Promise<void> => {
     const lease = held;
     held = null;
-    if (lease !== null) releaseRunLease(lease, seed.runId);
+    if (lease === null) return Promise.resolve();
+    return releaseRunLease(lease, seed.runId);
   };
   // The run's flow is waiting on something that has not ended, so the handler closes the run in
   // its place: the record, unless the flow wrote one, then the lease. A record that cannot be
@@ -1577,7 +1598,7 @@ function watchRunSignals(stateRoot: string, seed: RecordSeed): RunSignalWatch {
       process.stderr.write(`bots: ${seed.botId} run ${seed.runId} was killed by ${signal} and its record could not be written: ${error instanceof Error ? error.message : String(error)}\n`);
     }
     signalClosedRuns.add(seed.runId);
-    release();
+    void release();
   };
   const handle = async (signal: NodeJS.Signals): Promise<void> => {
     try {
@@ -1759,11 +1780,12 @@ async function runSeeded(
   // A standby host fires no unattended run: a schedule or a queued request
   // stays for the active host, while a manual run is the operator's own act.
   // An invalid host file refuses unattended runs the same way rather than
-  // silently counting as active.
+  // silently counting as active. A manual run with an invalid file still runs
+  // on the local lease, as it did before the state mode existed.
+  const hostResult = readHostResult(context.stateRoot);
   if (request.kind !== 'manual') {
-    const host = readHostResult(context.stateRoot);
-    if (!host.ok) return refusalRecord(context.stateRoot, seed, 'host-file-invalid', host.detail ?? null, null, null);
-    if (host.value.role === 'standby') {
+    if (!hostResult.ok) return refusalRecord(context.stateRoot, seed, 'host-file-invalid', hostResult.detail ?? null, null, null);
+    if (hostResult.value.role === 'standby') {
       return refusalRecord(
         context.stateRoot,
         seed,
@@ -1774,6 +1796,7 @@ async function runSeeded(
       );
     }
   }
+  const hostRecord = hostResult.ok ? hostResult.value : null;
 
   // An unattended run trusts nothing a drifted file says, its trigger included, so this comes first.
   // The references come from the same bytes as the digest, so a listed reference the approval never pinned is refused too.
@@ -2012,66 +2035,120 @@ async function runSeeded(
   // A run signalled before its lease takes none: it has nothing started to end.
   const signalledEarly = watch.caught();
   if (signalledEarly !== null) return closeSignalledRun(context.stateRoot, seed, signalledEarly, null);
-  const acquired = acquireLoopLock(lease, {
-    ownerPid: process.pid,
-    ...(ownStartToken() !== null ? { ownerStartToken: ownStartToken() as string } : {}),
-    startedAtIso: nowIso,
-    ttlMs,
-    lastHeartbeatIso: nowIso,
-    packetId: key,
-    runtimeKind: 'main',
-    ownerKind: 'process',
-    phase: 'running',
-  });
-  if (!acquired.acquired) {
-    return refusalRecord(
-      context.stateRoot,
-      seed,
-      'lease-held',
-      acquired.holder === undefined ? null : `held by pid ${acquired.holder.ownerPid}`,
-      null,
-      null,
-    );
-  }
-  const nonce = acquired.lock.acquireNonce ?? null;
   const sidePath = `${lease}.run.json`;
+  const sharedState = hostRecord?.state?.mode === 'shared' ? hostRecord.state : null;
+  let nonce: string | null = null;
+  let reclaimedLocal: { ownerPid: number; ownerStartToken: string | undefined } | undefined;
+  let sharedClient: SharedLeaseClient | null = null;
+  let sharedToken: number | null = null;
+  if (sharedState !== null) {
+    const stateUrl = sharedState.url;
+    const stateToken = sharedState.token;
+    if (stateUrl === undefined || stateToken === undefined) {
+      return refusalRecord(context.stateRoot, seed, 'state-service-unavailable', 'shared state mode needs state.url and state.token in host.json', null, null);
+    }
+    const client = new SharedLeaseClient({ url: stateUrl, host: hostRecord?.name ?? '', token: stateToken });
+    const acquiredShared = await client.acquire(key);
+    if (!acquiredShared.ok) {
+      if (acquiredShared.reason === 'lease-held') {
+        return refusalRecord(context.stateRoot, seed, 'lease-held', `held by ${acquiredShared.detail ?? 'another host'}`, null, null);
+      }
+      const detail = acquiredShared.detail === undefined ? acquiredShared.reason : `${acquiredShared.reason}: ${acquiredShared.detail}`;
+      return refusalRecord(context.stateRoot, seed, 'state-service-unavailable', detail, null, null);
+    }
+    sharedClient = client;
+    sharedToken = acquiredShared.value.token;
+    nonce = String(acquiredShared.value.token);
+  } else {
+    const acquired = acquireLoopLock(lease, {
+      ownerPid: process.pid,
+      ...(ownStartToken() !== null ? { ownerStartToken: ownStartToken() as string } : {}),
+      startedAtIso: nowIso,
+      ttlMs,
+      lastHeartbeatIso: nowIso,
+      packetId: key,
+      runtimeKind: 'main',
+      ownerKind: 'process',
+      phase: 'running',
+    });
+    if (!acquired.acquired) {
+      return refusalRecord(
+        context.stateRoot,
+        seed,
+        'lease-held',
+        acquired.holder === undefined ? null : `held by pid ${acquired.holder.ownerPid}`,
+        null,
+        null,
+      );
+    }
+    nonce = acquired.lock.acquireNonce ?? null;
+    if (acquired.reclaimed !== undefined) {
+      reclaimedLocal = { ownerPid: acquired.reclaimed.ownerPid, ownerStartToken: acquired.reclaimed.ownerStartToken };
+    }
+  }
 
   // The lease is held from here, so every exit path below releases it, and so does the signal
   // handler for a signalled run that cannot close in time.
   let heartbeat: ReturnType<typeof setInterval> | null = null;
+  let stopSharedRenew: (() => void) | null = null;
+  const heldClient = sharedClient;
+  const heldToken = sharedToken;
   watch.hold({
     lease,
     sidePath,
     nonce,
     stopHeartbeat: () => {
       if (heartbeat !== null) clearInterval(heartbeat);
+      stopSharedRenew?.();
     },
+    ...(heldClient !== null && heldToken !== null
+      ? {
+          releaseShared: async () => {
+            await heldClient.release(key, heldToken);
+          },
+        }
+      : {}),
   });
   try {
-    if (acquired.reclaimed !== undefined) {
-      const closed = closeKilledRun(context.stateRoot, lease, acquired.reclaimed.ownerPid, acquired.reclaimed.ownerStartToken, env);
+    if (reclaimedLocal !== undefined) {
+      const closed = closeKilledRun(context.stateRoot, lease, reclaimedLocal.ownerPid, reclaimedLocal.ownerStartToken, env);
       deliverTerminal(input, context.stateRoot, context.identity, closed);
     }
     writeStateAtomic(sidePath, { ownerPid: process.pid, acquireNonce: nonce, seed } satisfies LeaseSideFile);
-    // A timer per run rather than the loop lock's one shared heartbeat, because two runs
-    // can now be in flight in one process and the shared heartbeat serves only the latest.
-    // A refresh that returns false means the lease is no longer this run's, so another run
-    // of the bot may start. The run is not stopped, because ending it mid-dispatch would lose
-    // its work; it says so once on stderr and stops refreshing a lease it no longer holds.
-    heartbeat = setInterval(() => {
-      let refreshed: boolean;
-      try {
-        refreshed = refreshRunLease(lease, nonce);
-      } catch {
-        // A refresh that throws leaves the lease to its TTL, and the next tick tries again.
-        return;
-      }
-      if (!refreshed) {
-        process.stderr.write(`bots: ${input.botId} run ${seed.runId} lost its lease; another run of the bot may start beside it\n`);
-        if (heartbeat !== null) clearInterval(heartbeat);
-      }
-    }, input.leaseHeartbeatMs ?? LEASE_HEARTBEAT_INTERVAL_MS);
-    heartbeat.unref();
+    if (heldClient !== null && heldToken !== null) {
+      // The shared lease renews through the service on the same interval; a refused token
+      // says so once on stderr and ends the renewal, while the run carries on to close.
+      const renewal = startSharedLeaseRenewal({
+        client: heldClient,
+        key,
+        token: heldToken,
+        intervalMs: input.leaseHeartbeatMs ?? LEASE_HEARTBEAT_INTERVAL_MS,
+        onLost: () => {
+          process.stderr.write(`bots: ${input.botId} run ${seed.runId} lost its lease; another run of the bot may start beside it\n`);
+        },
+      });
+      stopSharedRenew = renewal.stop;
+    } else {
+      // A timer per run rather than the loop lock's one shared heartbeat, because two runs
+      // can now be in flight in one process and the shared heartbeat serves only the latest.
+      // A refresh that returns false means the lease is no longer this run's, so another run
+      // of the bot may start. The run is not stopped, because ending it mid-dispatch would lose
+      // its work; it says so once on stderr and stops refreshing a lease it no longer holds.
+      heartbeat = setInterval(() => {
+        let refreshed: boolean;
+        try {
+          refreshed = refreshRunLease(lease, nonce);
+        } catch {
+          // A refresh that throws leaves the lease to its TTL, and the next tick tries again.
+          return;
+        }
+        if (!refreshed) {
+          process.stderr.write(`bots: ${input.botId} run ${seed.runId} lost its lease; another run of the bot may start beside it\n`);
+          if (heartbeat !== null) clearInterval(heartbeat);
+        }
+      }, input.leaseHeartbeatMs ?? LEASE_HEARTBEAT_INTERVAL_MS);
+      heartbeat.unref();
+    }
 
     if (readSwitch(context.stateRoot, context.identity, input.botId, 'paused') !== null) {
       return refusalRecord(context.stateRoot, seed, 'paused', null, null, nonce);
@@ -3263,6 +3340,6 @@ async function runSeeded(
     return closeFailedRun(context.stateRoot, seed, nonce, error, watch.caught());
   } finally {
     // Once only: a signal handler that closed the run in its place has freed the lease already.
-    watch.release();
+    await watch.release();
   }
 }

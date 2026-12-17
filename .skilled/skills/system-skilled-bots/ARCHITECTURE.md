@@ -641,6 +641,12 @@ A run is one call of `runBot` and ends in exactly one record, even when somethin
 
 A failed run tells its delivery targets only when no earlier failure of the same streak was handed to a channel, and each later failure records the no-send entry with evidence `failure-streak`. A refusal never counts toward the streak and a classed refusal is never quiet `[built: routine-clock]`. A local-only bot gets one `failure-notice` inbox item on the first failure in a row instead, and `bots answer <item> dismiss` closes it and queues no run.
 
+### Shared mode and the fence rule
+
+Local mode stays the default: with `state.mode` absent or `local` in the host file `host.json` under the state root, the runner keeps today's pid lease unchanged. Setting `state.mode` to `shared` names a shared state service base URL in `state.url` and this host's own bearer token in `state.token`; the service at `runtime/state-service/server.ts` listens on loopback unless the operator binds a tunnel address and refuses any request without a registered host token with 401.
+
+The service keeps one row per bot lease and one monotonic fence counter per lease key in SQLite with WAL. Acquire is one compare-and-swap transaction: a live lease answers `lease-held` with the holder's host name, while a lapsed lease after its 90 s term can be taken by another host with a strictly higher fence token. The runner's client in `runtime/lib/shared-lease.ts` renews the lease on its heartbeat and releases it on every exit; with the service unreachable a shared-mode fire is refused `state-service-unavailable` before anything runs. Every run state write through the service carries the current fence token, and a write from a lapsed or replaced holder is refused `lease-fenced`. Leases, fence counters and accepted run state writes survive a service restart.
+
 ### Needs-you, answers and the approval ladder
 
 A bot cannot wait for a person. When its child prints the decision marker, the runner writes a needs-you item and exits with code 5. No process waits for the answer (`runtime/lib/needs-you.ts:344`, `runtime/lib/run-record.ts:38`).
