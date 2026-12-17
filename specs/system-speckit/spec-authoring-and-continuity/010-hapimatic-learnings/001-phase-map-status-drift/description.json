@@ -1,0 +1,19 @@
+{
+  "specFolder": "system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/001-phase-map-status-drift",
+  "description": "Phase 1: phase-map-status-drift",
+  "keywords": [
+    "phase",
+    "phase-map-status-drift"
+  ],
+  "lastUpdated": "2026-12-17T06:18:13.587Z",
+  "specId": "001",
+  "folderSlug": "phase-map-status-drift",
+  "parentChain": [
+    "system-speckit",
+    "spec-authoring-and-continuity",
+    "010-hapimatic-learnings"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

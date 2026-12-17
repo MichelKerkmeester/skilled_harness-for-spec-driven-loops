@@ -1,0 +1,19 @@
+{
+  "specFolder": "system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/002-evidence-state-fingerprint",
+  "description": "Phase 2: evidence-state-fingerprint",
+  "keywords": [
+    "phase",
+    "evidence-state-fingerprint"
+  ],
+  "lastUpdated": "2026-12-17T06:18:17.633Z",
+  "specId": "002",
+  "folderSlug": "evidence-state-fingerprint",
+  "parentChain": [
+    "system-speckit",
+    "spec-authoring-and-continuity",
+    "010-hapimatic-learnings"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}
