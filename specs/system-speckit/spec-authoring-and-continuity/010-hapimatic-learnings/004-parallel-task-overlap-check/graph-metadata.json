@@ -202,7 +202,7 @@
     ],
     "causal_summary": "`/speckit:implement` fans parallel work out without ever comparing the files those tasks say they will write: `.skilled/commands/speckit/assets/speckit-implement.yaml:486` opens `onparalleldispatch` and `:490` tells the caller to spawn agents in a single message, while the string `overlap` appears nowhere in that file",
     "created_at": "2026-12-17T06:18:20Z",
-    "last_save_at": "2026-12-17T12:10:12.294Z",
+    "last_save_at": "2026-12-17T12:21:18.531Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -214,14 +214,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:798af9a3c4e37dc43894702e0af631d528435105c2dafebdccbd9aec5fac0c07",
+    "source_fingerprint": "sha256:9018e54bb6ee39f81706010f5ddd89af22807d2a1fa131ca97c3a2cf5f932098",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "b0003324ad5046407ffa06fc4d2201e9290041424417ff6302c5eba38da0cad7",
       "plan.md": "290760bd19811b8de0ed5a99dc0030e52fdd5706fcc74dbde44b5b2d51341ef2",
       "tasks.md": "292cbbeec0b6541373ea2b8143532bec8a5827a3d97646e3b013779b4e9f32f5",
-      "decision-record.md": "7af6839b7d19103d1148e1752c05ee70e0ffadaaa873bd87ee61a26471337fff",
-      "implementation-summary.md": "e47125a0445d0897cd579ab047557f6502b36c1b1846ad1dd794f12c1cfc341c"
+      "decision-record.md": "e5d25fa2f470eb7facfa4c9115f393c359c7473bac8ece82dd39dbb259a67bc2",
+      "implementation-summary.md": "b8c47789dd78780c7cb524bcf7d5bf979d544004c73e631ead75206d67145060"
     },
     "last_active_at": null
   }

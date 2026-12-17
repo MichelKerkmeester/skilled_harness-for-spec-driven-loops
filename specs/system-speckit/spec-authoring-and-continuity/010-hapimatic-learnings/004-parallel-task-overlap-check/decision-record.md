@@ -36,6 +36,7 @@ _memory:
 |----|---------|-----|------------|------------|
 | Q001 | Build phase 004 next, after phase 003 was done and pushed. | Not stated. | None | implementation-summary.md |
 | Q002 | Raise NFR-P02's output cap from 4 KB to 32 KB instead of truncating the group list. | 200 groups print 24320 bytes and no layout fits under about 17 KB, while the serializer needs every group. | None | spec.md |
+| Q003 | Push phase 004 with SPECKIT_SKIP_PREPUSH_ROUTE_GATE=1 once, leaving the system-deep-loop and system-skilled-bots re-mint to their owners. | The flagged drift was already on origin/main, in hubs these commits do not touch. | None | 6a60d9df422 |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -83,6 +84,26 @@ Leave it recorded
 Answer:
 ```text
 Raise cap to 32 KB (Recommended)
+```
+
+### Q003
+<!-- source: claude:79722012-7a54-40fa-b982-ac54bccbe5f1:toolu_01PL4VBRgSLGxZHkwJxDFUAy:0 -->
+
+Question:
+```text
+The push of 004 (ed45f5f4625 and 6a60d9df422) was blocked by the pre-push route gate. It flags system-deep-loop and system-skilled-bots for re-mint, hubs these commits don't touch, and the drift is already on origin/main. Another session owns system-skilled-bots work. How should the push go ahead?
+```
+
+Options:
+```text
+Override gate once (Recommended)
+Re-mint both hubs first
+Hold the push
+```
+
+Answer:
+```text
+Override gate once (Recommended)
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->
