@@ -196,7 +196,7 @@
     ],
     "causal_summary": "Spec-kit trusts several claims it never checks",
     "created_at": "2026-12-17T06:18:10Z",
-    "last_save_at": "2026-12-17T10:26:49.589Z",
+    "last_save_at": "2026-12-17T11:07:38.917Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -211,6 +211,6 @@
       "decision-record.md": "edbef9c65462acee2a15af826b09ff530a1671d2393cfdb8182d6fee73f01b28"
     },
     "last_active_child_id": "system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/003-cli-fanout-output-audit",
-    "last_active_at": "2026-12-17T10:26:49.589Z"
+    "last_active_at": "2026-12-17T11:07:38.917Z"
   }
 }

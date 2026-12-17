@@ -206,7 +206,7 @@
     ],
     "causal_summary": "The cli fan-out runner accepts each lineage's own state log as the record of what that child did",
     "created_at": "2026-12-17T06:18:18Z",
-    "last_save_at": "2026-12-17T10:27:32.342Z",
+    "last_save_at": "2026-12-17T11:07:38.794Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -218,14 +218,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:a2b7fa2b0942e2d0a48a0e78c22c3e303c4da9c022acfc8b477b3c199472685f",
+    "source_fingerprint": "sha256:56b066c3e8c8d2660a1d54ffd32141691f1185a70fe43493b1c6f2c82d558089",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "467ab409a6ff7cf6da11afd0884adb5e553cd9e66175b4af45e8a0853d809b38",
       "plan.md": "ea0b04de6db0cfaac4bcc2d0ed332eb1509d50e58725a4f53892c2e39dc70107",
       "tasks.md": "41783e5694b07c6a1563995786c83a44fadbb585bb83341ea3057222f892d48d",
-      "decision-record.md": "5175f8c7b8c0139c1e41458e01721160f9d8cda0a183fc1111ac5e5068667774",
-      "implementation-summary.md": "961d47fca4cc713cefb8b8648f11398650a83905d5f14e0c4392e7bd0fdafb99"
+      "decision-record.md": "ef723f6f4ca3197797b35303eb222d8e1f45050d1daccef9d704d3abf98eee02",
+      "implementation-summary.md": "9f609bc9926f8f955b41ccd4cbd72d781c6afddedf1e328b486990cf5273b5de"
     },
     "last_active_at": null
   }

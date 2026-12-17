@@ -35,6 +35,9 @@ _memory:
 | ID | Decided | Why | Supersedes | Carried by |
 |----|---------|-----|------------|------------|
 | Q001 | Record admission checks the ledger frame behind each state row against its mode registry and the dispatched session id, not the state row itself. | Not stated. | None | REQ-003 |
+| Q002 | Rebase phase 003 onto origin/main and push it, accepting the historical-lane rejection risk. | Not stated. | None | implementation-summary.md, plan.md |
+| Q003 | Record the phase 003 push answer in this packet's decision record. | Not stated. | None | decision-record.md |
+| Q004 | List the 99 sessions with unsaved operator answers for triage instead of leaving or adopting them. | Not stated. | None | decision-record.md |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -57,6 +60,64 @@ Options: none
 Answer:
 ```text
 Check frames (Recommended)
+```
+
+### Q002
+<!-- source: claude:c26178e3-110f-4e07-a73f-220c9f9522df:toolu_01ETeLodohb5g3gtL8erRY5a:0 -->
+
+Question:
+```text
+Phase 003 (fan-out record admission) is committed locally as ec86dd48bc8 and f559f508090. Full runtime suite 4534 passed / 0 failed, Vibe review found nothing, strict validation passes. origin/main has 2 commits that local main doesn't, so a push needs a rebase first. Risk: on disk, admission would reject 632 of 1,087 historical lanes (104 of 251 since the closeout fix), so the next real fan-out may hit the rollback trigger. Push?
+```
+
+Options:
+```text
+Rebase and push (Recommended)
+Keep local, don't push
+```
+
+Answer:
+```text
+Rebase and push (Recommended)
+```
+
+### Q003
+<!-- source: claude:c26178e3-110f-4e07-a73f-220c9f9522df:toolu_011jiEQsPi5FM9VkeN3hBtYq:1 -->
+
+Question:
+```text
+This session's push answer ("Rebase and push") is not in 003's decision record yet, according to the stop hook. Record it now?
+```
+
+Options:
+```text
+Record it (Recommended)
+Skip it
+```
+
+Answer:
+```text
+Record it (Recommended)
+```
+
+### Q004
+<!-- source: claude:c26178e3-110f-4e07-a73f-220c9f9522df:toolu_011jiEQsPi5FM9VkeN3hBtYq:0 -->
+
+Question:
+```text
+The save's orphan scan lists 99 earlier sessions whose AskUserQuestion answers were never written into a decision record. Those sessions ended without a save. What should happen with them?
+```
+
+Options:
+```text
+Leave them (Recommended)
+List them for triage
+Adopt specific ones
+```
+
+Answer:
+```text
+List them for triage
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->
