@@ -362,7 +362,7 @@ Resolve, rerun suite (Recommended)
 ```
 
 ### Q015
-<!-- source: claude:645ac871-7837-4bdb-a0d8-89635b43fed0:AskUserQuestion:0 -->
+<!-- source: claude:645ac871-7837-4bdb-a0d8-89635b43fed0:toolu_017w3yigCTWLioU72uHSemiC:0 -->
 
 Question:
 ```text
@@ -382,7 +382,7 @@ p99 under 50 ms (Recommended)
 ```
 
 ### Q016
-<!-- source: claude:645ac871-7837-4bdb-a0d8-89635b43fed0:AskUserQuestion:1 -->
+<!-- source: claude:645ac871-7837-4bdb-a0d8-89635b43fed0:toolu_01DTmkDWRX5Bb4yCyZSVos43:0 -->
 
 Question:
 ```text
