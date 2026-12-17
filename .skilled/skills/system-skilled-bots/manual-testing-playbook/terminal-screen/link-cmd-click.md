@@ -50,7 +50,7 @@ The failure half matters as much as the success half. The opener is spawned by n
 
 > **One reserved address.** The only address the open turns can reach is `https://example.com/docs`. The `example.com` domain is reserved for examples in documentation, so a passing run proves the hand-off to the browser without touching a real site. No other turn in this scenario opens anything.
 
-> **The size matters.** Resize the terminal to at least 100 columns by 30 rows before the first turn. The reply draws on one row at this width, so the link is one word under the pointer rather than two halves of a wrap, and a wrapped link is one a modified click cannot open whole.
+> **The size matters.** Resize the terminal to at least 60 columns by 30 rows before the first turn. The reply draws on one row at this width, so the link is one word under the pointer rather than two halves of a wrap, and a wrapped link is one a modified click cannot open whole.
 
 > **The key and the program differ by platform.** The modified key is `Cmd` on macOS and `Ctrl` elsewhere, and a terminal that reports the key as `Super` is taken as well. The opener program is `open` on macOS and `xdg-open` elsewhere. Read both once in the help panel's `Mouse` section and use this machine's pair throughout.
 

@@ -85,7 +85,7 @@ grep -o '"role":"[a-z]*","text":"[^"]*"' "$CHAT"; echo "exit=$?"
 rm -rf "$W" && unset -f penv pbots pui
 ```
 
-### Turn 1 -- the composer takes the keys on the Chat tab
+### Turn 1 -- the composer takes the keys on the bot page
 
 - Action: open the screen and wait for the first status read to choose the bot.
 - Expected: once the bot is chosen the composer holds the keys, and its one row reads `❯   Message pb-chat`.
@@ -123,7 +123,7 @@ rm -rf "$W" && unset -f penv pbots pui
 - Action: press `Esc`, then press `r` to read the conversation again.
 - Expected: the composer's row reads `❯ bot-unknown: pb-chat`, the refusal drawn in place of the draft.
 - Expected: the read that `r` asks for is refused as `bot-unknown`, so the notice row says the refusal in words with the retry key at rest, `✗ pb-chat is not a bot in this repository. · r retry`, and the row under it reads `Pick another bot in the bots list, or run /bots:create.`
-- Expected: the status bar names `Alt+1..4 tabs` first and keeps `↑↓ scroll`, `/ commands`, `? help`, `t title` and `Ctrl+D exit`, with no `Enter type`, because the main `Enter` row binds only while the composer is not held, so `Enter` does nothing. The bar no longer names `[ ] cycle` or `PgUp/PgDn page`, which still work.
+- Expected: the status bar names `Ctrl+←→ tabs` first and keeps `↑↓ scroll`, `/ commands`, `? help`, `t title` and `Ctrl+D exit`, with no `Enter type`, because the main `Enter` row binds only while the composer is not held, so `Enter` does nothing. The bar no longer names `[ ] cycle` or `PgUp/PgDn page`, which still work.
 - Expected: `Tab` gives the bots panel the keys, the way out the next step names, and `Tab` gives them back to the page.
 
 ### Turn 7 -- the conversation on disk holds both turns and no refused line

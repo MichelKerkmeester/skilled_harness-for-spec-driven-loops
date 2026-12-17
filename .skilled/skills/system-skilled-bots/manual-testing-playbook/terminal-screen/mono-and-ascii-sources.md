@@ -96,15 +96,15 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 1 -- `NO_COLOR` with a value draws the frame with no colour
 
 - Action: launch with `NO_COLOR=1 pui` at 80 columns by 24 rows. Wait until the composer's one row reads `❯   Message pb-chat`, press `Esc`, so the composer reads `❯ Enter to type`, then press `Ctrl+D` twice to leave.
-- Expected: the whole frame draws with no colour, because `NO_COLOR` set to a value that is not empty is a request for mono, and the environment can only add mono, never take it away. Weights do the work instead: the ` bots` brand and the active tab label stay bold, no chip or band draws, and the `❯` marks stay.
-- Expected: the welcome block still reads `pb-chat · 1 bot ready` and names the key lines `type + Enter`, `Alt+1 2 3`, `?`, `Esc /` and `click`, because `NO_COLOR` changes no mouse flag: `TERM` is `xterm-256color` and stdout is a terminal.
+- Expected: the whole frame draws with no colour, because `NO_COLOR` set to a value that is not empty is a request for mono, and the environment can only add mono, never take it away. Weights do the work instead: the ` bots` brand stays bold, the open-bot tab row keeps its glyphs and rules with the shown tab in reverse video, no chip or band draws, and the `❯` marks stay.
+- Expected: the welcome block still reads `pb-chat · 1 bot ready` and names the key lines `type + Enter`, `Tab`, `?`, `/ Ctrl+P` and `click`, because `NO_COLOR` changes no mouse flag: `TERM` is `xterm-256color` and stdout is a terminal.
 - Expected: the first `Ctrl+D` press draws `Second Ctrl+D quits` at the status bar's right end, and the second one leaves.
 
 ### Turn 2 -- `TERM=dumb` forces mono and leaves the mouse alone
 
 - Action: from the shell, run `penv TERM=dumb "$UI" --repo "$W/checkout" --skilled-tree "$REPO_ROOT"`. The world's `pui` sets `TERM` from the environment, so the launch goes through `penv` to hold `TERM=dumb`. Wait for the composer, press `Esc`, then press `Ctrl+D` twice.
 - Expected: the frame draws with no colour, because `env_mono` reads a `TERM` of `dumb` as a request for mono.
-- Expected: the welcome block names no `click` line: its key lines are `type + Enter`, `Alt+1 2 3`, `?` and `Esc /` only, because a dumb terminal cannot report the mouse and capture is turned off for it.
+- Expected: the welcome block names no `click` line: its key lines are `type + Enter`, `Tab`, `?` and `/ Ctrl+P` only, because a dumb terminal cannot report the mouse and capture is turned off for it.
 - Expected: every glyph and label is the one Turn 1 drew, because mono keeps them.
 
 ### Turn 3 -- `--mono` forces mono and keeps the mouse
@@ -137,7 +137,7 @@ rm -rf "$W" && unset -f penv pbots pui
 
 - Action: from the shell, launch `pui --ascii`, wait for the composer, and read the composer's frame. Press `Esc`, read the status bar and the composer's prompt, then press `Ctrl+D` twice.
 - Expected: the composer's two rules draw `-` in place of `─`, with no corner and no side, because the dark page draws the composer between two plain rules, and nothing draws an `=` underline.
-- Expected: the status bar reads `Alt+1..4 tabs  ^v scroll  Enter type  / commands  ? help  t title  Ctrl+D exit`: the keys keep the spaces between them, because the bar separates them with a space and not a glyph, and the last pass maps the `↑` and `↓` of the `↑↓ scroll` label to `^` and `v`. `t title` is not drawn at 80 columns, because the bar keeps only the labels that fit and drops its lowest priority keys first, and the `?` key's own list still names the key.
+- Expected: the status bar reads `Ctrl+←→ tabs  ^v scroll  Enter type  / commands  ? help  t title  Ctrl+D exit`: the keys keep the spaces between them, because the bar separates them with a space and not a glyph, and the last pass maps the `↑` and `↓` of the `↑↓ scroll` label to `^` and `v`. `t title` is not drawn at 80 columns, because the bar keeps only the labels that fit and drops its lowest priority keys first, and the `?` key's own list still names the key.
 - Expected: the composer at rest reads `> Enter to type`, because the `❯` mark draws `>`, and the frame keeps its colour, because `--ascii` is not a mono source.
 - Expected: the last pass over every cell replaces any symbol the per-site choices left with its fallback from the table, and a symbol with no fallback draws `?`. The table: `·` `-`, `…` `.`, `→` `>`, `←` `<`, `↑` `^`, `↓` `v`, `❯` `>`, `›` `>`, `─` `-`, `│` `|`, `●` `!`, `◑` `*`, `◌` `o`, `⊘` `-`, `⎿` `\`, any other box-drawing run `+`, and anything else `?`.
 - Expected: no cell of the frame holds a byte at or above 0x80, because the pass runs after everything else has drawn.

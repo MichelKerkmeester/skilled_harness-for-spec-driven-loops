@@ -7,7 +7,7 @@ trigger_phrases:
   - "80x24 120x40 frames"
 importance_tier: "important"
 contextType: "implementation"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Terminal screen mockups
@@ -24,15 +24,16 @@ The frames are ours. openhuman's client is the design reference and is GPL-3.0-o
 
 | Row | 80x24 | 120x40 | Content |
 |-----|-------|--------|---------|
-| 1 | 1 | 1 | Header line: the brand, the bots that need you, work and failed, each only above zero, then a flag, the count waiting elsewhere or the read age at its right |
-| 2 | 2-23 | 2-39 | Body band, 22 rows at 80x24 and 38 at 120x40: the pane inside it, or the overlay panel over it |
-| 3 | 2 | 2 | Pane top rule, the title drawn into it |
-| 4 | 3-22 | 3-38 | Pane text, 20 rows at 80x24 and 36 at 120x40 |
-| 5 | 23 | 39 | Pane bottom rule |
-| 6 | 24 | 40 | Status bar left: the bound keys of the current context, the selected row's action first |
-| 7 | 24 | 40 | Status bar right: one status line, the exit hint, a toast, the newest failure, a flag the strip could not hold or a finished run, and blank when none stands |
+| 1 | 1 | 1 | Header line: the brand `bots` at its left and nothing else until a flag, the count waiting elsewhere or the read age at its right. It repeats no count, because the panel's group headings carry them |
+| 2 | 2 | 2 | The rule under the header line, on its own row from 24 rows and set on that rule below 24 |
+| 3 | 3-23 | 3-39 | Body band, 21 rows at 80x24 and 37 at 120x40: the panel and the page at once, or a sheet over them |
+| 4 | 3 | 3 | Pane top rule, the pane's title drawn into it on a short frame |
+| 5 | 4-22 | 4-38 | Pane text, 19 rows at 80x24 and 35 at 120x40 |
+| 6 | 23 | 39 | Pane bottom rule |
+| 7 | 24 | 40 | Status bar left: the bound keys of the current context, the selected row's action first |
+| 8 | 24 | 40 | Status bar right: one status line, the exit hint, a toast, the newest failure, a flag the header could not hold or a finished run, and blank when none stands |
 
-The body is 22 rows at 80x24 and 38 rows at 120x40, and the pane's own rule takes two of them, so a list draws 20 lines at 80x24 and 36 at 120x40, which is what `body_rows()` gives. A list body splits once the main region is `DETAIL_FROM`, 98 columns, wide: the list and the detail of the selected row each take half the region, one column apart, and beside the bots column the list keeps its fixed width and the detail takes the rest. A narrower list docks four lines of the same detail inside its own pane when the body has rows to spare. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/pane.rs:120-127] The split is the one openhuman draws for its transcript and composer, narrowed to a list and a detail pane. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/render.rs:20-40]
+The body is 21 rows at 80x24 and 37 at 120x40, and the page's own rules take two of them, so the page draws 19 text rows at 80x24 and 35 at 120x40, which is what `body_rows()` gives. From 60 columns the body is two regions: the bots panel at its left, a quarter of the terminal's width between 25 and 40 columns including its right rule, and the bot page beside it. Below 60 columns the panel stacks above the page instead, sharing the body's rows. There is no list body and no detail region: a page holds one bot's timeline, and the conversation's fields dock under the transcript when `d` asks for them. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/frame.rs:63-83] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs:510-561]
 
 One status bar row holds the keys at its left and one status line at its right, because the packet requires every bound key to be drawn in the frame that binds it and the bar is the one row the frame gives it. The keys are generated from the key table in context order, so a key with no label cannot be bound and the selected row's action leads the line. A key that does not fit is dropped whole by priority rather than wrapped, and the bar narrows its three-column gap to two before it drops one. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/footer_keys.rs:129-194]
 

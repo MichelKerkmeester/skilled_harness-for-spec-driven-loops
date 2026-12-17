@@ -104,7 +104,7 @@ An inbox that cannot be listed is not an empty inbox, so that read exits 1 with 
 
 ### The Terminal Screen
 
-`bots ui` opens the interactive screen. It is the operator's verb and never the status mode's, because it takes over the terminal and answers items from the Inbox tab. It exits 4 when the crate is absent, the binary is not built or the binary speaks another payload contract, 1 when the binary does not start, and otherwise the screen's own exit code. At a terminal and outside a bot run, a missing binary first offers `cargo build --release --locked`, and only a typed `yes` runs it. It passes `--mono` when `NO_COLOR` is set and `--ascii` when `--ascii` is given. [`terminal-screen.md`](./terminal-screen.md) carries its keys, glyphs, panes, payloads and size floor.
+`bots ui` opens the interactive screen. It is the operator's verb and never the status mode's, because it takes over the terminal and answers items in place, on the question card at the bottom of the open bot's page. It exits 4 when the crate is absent, the binary is not built or the binary speaks another payload contract, 1 when the binary does not start, and otherwise the screen's own exit code. At a terminal and outside a bot run, a missing binary first offers `cargo build --release --locked`, and only a typed `yes` runs it. It passes `--mono` when `NO_COLOR` is set and `--ascii` when `--ascii` is given. [`terminal-screen.md`](./terminal-screen.md) carries its keys, glyphs, panes, payloads and size floor.
 
 ---
 

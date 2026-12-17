@@ -53,9 +53,9 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `cargo test --locked --test design_md` prints 0 failed.
-- [ ] Every changed doc passes `validate_document.py`.
-- [ ] The contact sheet count equals the PNG count on disk.
+- [x] `cargo test --locked --test design_md` prints 0 failed. Observed 2026-12-17: 3 passed, 0 failed, exit 0.
+- [x] Every changed doc passes `validate_document.py`. Observed 2026-12-17: all 55 changed `.md` files exit 0 (packet docs with `--type spec`).
+- [x] The contact sheet count equals the PNG count on disk. Observed 2026-12-17: 177 `<img>` tags against 177 PNGs on disk.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -72,6 +72,8 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Phase planned | Done | Spec docs written 2026-12-12; nothing built yet |
+| Baseline | Done | Planning baseline recorded in spec.md: 116 desktop pictures and 16 mobile pictures. Checkout at phase start (2026-12-17): 125 desktop pictures, 16 mobile pictures and 35 component pictures. Capture harness copied into `scratch/capture/` and `--help` names `--no-window` |
+| Built | Done | Final checks on 2026-12-17: `cargo test --locked --test design_md` 3 passed; `cargo test --locked` 1192 passed, 0 failed; `npm run typecheck` exit 0; desktop 125 and phone 16 captures `--no-window` exit 0; gallery 5 passed; `BOTS_FRAMES_ACCEPT=1 design/write-frames.sh` exit 0; `validate.sh --strict` RESULT: PASSED |
 
 ### Deviations and findings
 

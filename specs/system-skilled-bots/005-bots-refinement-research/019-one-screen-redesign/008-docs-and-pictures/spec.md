@@ -22,7 +22,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Implemented |
 | **Created** | 2026-12-12 |
 | **Branch** | `worktrees/679-bots-claude-code-dark-match` |
 | **Parent Spec** | ../spec.md |
@@ -101,6 +101,7 @@ $ ls .skilled/skills/system-skilled-bots/assets/screenshots/terminal-screen/mobi
 | `.skilled/skills/system-skilled-bots/assets/screenshots/terminal-screen/`, `components/` | Modify | Pictures, contact sheet, index |
 | `$C/design/mockups.md`, `chat-mockups.md` and their packet copies | Modify | Regenerated frames |
 | `.skilled/skills/system-skilled-bots/assets/screenshots/terminal-screen/before-after.html` | Create | The before and after page |
+| `.skilled/skills/system-skilled-bots/feature-catalog/terminal-screen/terminal-screen.md`, `feature-catalog/feature-catalog.md`, `.skilled/skills/system-skilled-bots/ARCHITECTURE.md`, `skilled-bot-status/references/status-and-inbox.md` | Modify | One-screen wording in place of the four tabs (scope widened by the operator on 2026-12-17) |
 <!-- /ANCHOR:scope -->
 
 ---

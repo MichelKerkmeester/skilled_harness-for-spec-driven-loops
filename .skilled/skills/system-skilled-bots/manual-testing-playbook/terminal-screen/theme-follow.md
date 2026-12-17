@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-129`. It names the world, the s
 
 ## 1. OVERVIEW
 
-The operator runs the screen inside tmux at 100 columns by 30 rows, with the pane's output logged to a file, and types `abc` into the composer. tmux sends the bytes a terminal sends when it switches its colour scheme, `CSI ? 997 ; 2 n`, together with `def` in one write, and pastes `ghi`. The composer reads `abcdefghi` and the frame keeps its colours. tmux then sends the same report cut across two writes and types `jkl`: the composer reads `abcdefghijkl`, with no byte of either report typed. The screen's descriptor 0 names a pseudo-terminal other than the tmux pane it runs on, and a resize of the pane to 120 columns redraws the frame 20 columns wider. The log shows the screen never turned the reports on and never asked for its background. A second run sends no report and sees the frame unchanged.
+The operator runs the screen inside tmux at 60 columns by 30 rows, with the pane's output logged to a file, and types `abc` into the composer. tmux sends the bytes a terminal sends when it switches its colour scheme, `CSI ? 997 ; 2 n`, together with `def` in one write, and pastes `ghi`. The composer reads `abcdefghi` and the frame keeps its colours. tmux then sends the same report cut across two writes and types `jkl`: the composer reads `abcdefghijkl`, with no byte of either report typed. The screen's descriptor 0 names a pseudo-terminal other than the tmux pane it runs on, and a resize of the pane to 120 columns redraws the frame 20 columns wider. The log shows the screen never turned the reports on and never asked for its background. A second run sends no report and sees the frame unchanged.
 
 The scenario runs twice, once per executor variant: the stub variant with a stand-in executor, and the external variant with a real `cli-pi` bot on opencode-go `deepseek-v4.1-flash`.
 
@@ -46,7 +46,7 @@ The screen draws one dark sheet and asks the terminal nothing about its page. A 
 
 > **Two executor variants.** Set `VARIANT=stub` for a stand-in executor, or `VARIANT=external` for a real `cli-pi` bot on opencode-go `deepseek-v4.1-flash`. The external variant needs the `pi` CLI logged in to opencode-go and network access.
 
-> **The sizes matter.** Open at 100 columns by 30 rows inside tmux. `send-keys -H` writes a report's bytes to the screen exactly as a terminal sends them, and `pipe-pane -O` logs every byte the screen writes, so the scenario needs no terminal that switches by itself.
+> **The sizes matter.** Open at 60 columns by 30 rows inside tmux. `send-keys -H` writes a report's bytes to the screen exactly as a terminal sends them, and `pipe-pane -O` logs every byte the screen writes, so the scenario needs no terminal that switches by itself.
 
 ### Commands
 
@@ -104,7 +104,7 @@ rm -rf "$W" && unset -f bot
 ### Turn 1 -- a stray report costs no key
 
 - Action: wait for the composer to read `Message pb-chat`, run `fds 1`, press `Enter`, type `abc` with `$T send-keys -t follow abc`, read the pane with `$T capture-pane -e -p -t follow > before.txt`, run `report 64 65 66`, which sends the report and `def` in one write, then `$T set-buffer ghi; $T paste-buffer -p -t follow`. Run `report_head`, wait a tenth of a second, run `report_tail 6a 6b 6c`, which ends the report and types `jkl`, wait one second and read the pane into `after.txt`. Run `$T resize-window -t follow -x 120 -y 30`, wait one second and read the pane into `wide.txt`. Press `Ctrl+D` twice, kill the server and read the log with `LC_ALL=C grep -c $'\x1b\\[?2031h' "$W/out-1.bin"` and `LC_ALL=C grep -c $'\x1b\\]11;?' "$W/out-1.bin"`.
-- Expected: `$W/stdin-1.txt` names a terminal other than `$W/ctty-1.txt`, `after.txt` holds the same colour sequences as `before.txt` and its composer row reads `abcdefghijkl`, no row of either read holds `997` or `[?`, the longest row of `wide.txt` is 119 cells wide, the 120-column pane less the frame's blank page column (99 at 100 columns), and both log counts are `0`.
+- Expected: `$W/stdin-1.txt` names a terminal other than `$W/ctty-1.txt`, `after.txt` holds the same colour sequences as `before.txt` and its composer row reads `abcdefghijkl`, no row of either read holds `997` or `[?`, the longest row of `wide.txt` is 119 cells wide, the 120-column pane less the frame's blank page column (99 at 60 columns), and both log counts are `0`.
 
 ### Turn 2 -- a terminal that sends no report keeps the frame
 

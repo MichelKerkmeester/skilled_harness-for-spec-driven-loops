@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.126.0
+version: 1.2.128.0
 ---
 
 # Skilled Bots User Guide
@@ -1220,7 +1220,7 @@ After a pull or `/doctor:update`, the bots it touched refuse their next unattend
 
 ## 6. THE TERMINAL APP
 
-The screen draws the same status, activity, inbox and routines reads the CLI prints, in one frame that refreshes every 5 seconds while something changes and every 10 seconds once nothing has for a poll, and it answers a needs-you item without leaving the terminal. A refresh costs one process, because one child answers every surface it asks for. This section builds it, names every key and walks one answer and one chat message.
+The screen draws the bots runtime as one screen: a grouped bots panel, one open-bot tab row, and the open bot's page with its timeline and pinned question card. It refreshes every 5 seconds while something changes and every 10 seconds once nothing has for a poll, and it answers a needs-you item in place without leaving the terminal. A refresh costs one process, because one child answers every merged surface it asks for. This section builds it, describes the screen, names the keys and walks one answer and one chat message.
 
 ### 6.1 Build and open it
 
@@ -1259,298 +1259,120 @@ bots ui --terminal ghostty
 
 ### 6.2 What you see
 
-The screen opens on the Chat tab with the message line ready, so you can type and press `Enter` at once. It talks to the bot you last chatted with in this repository, else the only bot, else the first one. Every key you type there is text, a digit included, so a message may start with `1` to `4`.
+The screen opens on the shown bot's page with the message box ready, so you can type and press `Enter` at once. The first status read picks the bot you last chatted with in this repository, else the only bot, else the first in sorted order. Every key you type there is text, a digit included.
 
-While the conversation has no message yet, a welcome block sits in the middle of the transcript space, above the message line. It names the bot, how many bots are ready and the bot's last run, then the main keys: `type + Enter` to send, `Alt+1 2 3` for the other tabs, `?` for every key, `Esc /` for the command menu and, while the screen holds the mouse, `click` for any tab, row or button. Each key line also takes a click. It says so instead when the conversation is still loading, when the read failed, or when the repository has no bot yet, where it names `/bots:create`. On a short window it drops lines from the bottom and then shows only `? help`. The empty message line reads `Message <bot>` while you type.
+The frame has three bands. The header line on the first row holds the brand `bots` at the left and the age of the screen's read, as `read 4s ago`, or a warning flag at the right: `status failed`, `stale <age>`, `listener down: <channels>`, or `2 waiting elsewhere` when other repositories hold items. The group headings in the bots panel carry the bot counts, so the header line repeats none of them. The body takes the rows between, and the status bar on the last row names the keys of the focused zone at the left and one status line at the right. The dark page is the only theme, framed by two full-width grey rules, with no boxes.
 
-In an open ask, a click on a choice does what its number and `Enter` do: `Deny` answers at once, and the choice that stops asking for a while opens its confirm line first, which only `Enter` (or a click on `Enter confirm` on the status bar) accepts.
+**The bots panel** stands at the left of the body from 60 columns, a quarter of the inner width between 25 and 40 columns including its right rule, and stacks above the page below 60 columns. It lists every bot of this repository once under the heading of its most urgent group: Needs you, Failed and Working open, Scheduled, Done and Idle folded to a `▸` heading with a count until opened. Each background row takes two lines: its group glyph, name, alias when it has one and age, then its group word and what it asks for now. The active bot's row is one compact line without that subtitle, in the side-by-side panel and in the unexpanded stacked panel alike, and only a page expanded over the stacked panel keeps the shown bot's two lines; the stacked panel carries its `Bots N` title. A filter narrows the panel and names its text and hidden count on the title. A click on a bot's line shows that bot, as `Alt+J` and `Alt+K` do, and a click on a folded heading opens it.
 
-A chat failure stands on its own row just above the message line: its mark, what went wrong and the key that acts on it, `Enter sends it again` for a send whose text is back in the line, a refused one or a run that failed, or `r retry` (`Esc r retry` while you type) for a failed read. A click on that key does the same. The status bar at the bottom keeps the notices about the whole screen. On a short window the failure moves to the status bar. A click in the message line starts typing, and once you type it puts the caret on the character you clicked.
+**The open-bot tabs** stand on the page's first row above the conversation: one tab per open bot in the order opened, each with its state glyph, shown name and `×` close mark. The active tab draws in reverse video, inactive tabs draw muted, and a narrow row windows whole tabs around the active one with hidden-tab counts `‹N` and `N›` at the ends. Opening a bot that already has a tab focuses it rather than adding another. `Ctrl+Left` and `Ctrl+Right` switch tabs and wrap, also while you type; `Ctrl+W` closes the active tab outside text entry; a click on a tab shows that bot and a click on its close mark closes it. Tabs live only for the session and never survive a restart.
 
-The tab bar holds four tabs, and `Alt+1` to `Alt+4` picks one, also while you type a message. A terminal sends `Alt+1` as `Esc` then the digit, so `Esc` followed by `1` does the same:
+**The bot page** is one timeline newest at the bottom under the tabs. The schedule line sits on top with `e edit · p pause` at the right, then your messages, the bot's replies, run events with day lines and open questions in time order. Your line opens on a grey `❯` with its words on the `#373737` band across the pane; a reply opens on `●`. The shown bot's current open question is pinned once as a numbered question card at the bottom of the conversation above the composer, and is filtered out of the timeline above. A link in a reply draws its text and target, `the handbook (https://example.com/docs)` for `[the handbook](https://example.com/docs)`, and `Cmd`-click or `Ctrl`-click opens an `http` or `https` link. A block quote draws behind `▎`, a task item draws `✓` or `○`, and a table draws bold headers over a rule with padded columns and no pipe.
 
-- `1 Activity` groups the rows under one heading per group, with the state marker, the bot's name and a time column. When the whole list is taller than its pane, the quiet groups, Scheduled, Done, Stopped and Recurring, fold to one heading line each, `▸ Done 4`, so what needs you and what failed stay on one screen. A folded heading takes the selection like a row: while it or one of its rows is selected the group opens, its heading reading `▾ Done 4`, and it folds again once the selection leaves it. A click on a folded heading opens it the same way. Under `--ascii` the marks are `+` and `-`. A failed or a stopped row carries why it ended on a second line in the quiet ink, such as `    timed out after 300s`, where the runtime's activity read names a reason; a read that names none leaves the row on its one line. A done run you have not looked at yet draws its `✓` and its bot name in bold, and drops the weight once you show that bot. A working row says what its run is doing on a second line, read from the run's output log and never its text: `    last assistant 3s ago · 2.0 KB` names the last event the run printed, how long ago and how much it has written, `last output` stands in for a run that prints plain text, and `no output yet` for one that has written nothing. A working row whose run died and left its executor child holding the bot names that instead, `    leftover-child · child pid <n> of a run that died holds the bot until <deadline>; bots stop <bot> ends it now`, and draws nothing of what the run was doing. A read from a runtime that names no progress leaves the row on its one line.
-- `2 Inbox` lists the items waiting on your answer, one row each with the bot, the state, the age and the question.
-- `3 Routines` lists every bot with a routine block in four lines when it has a next fire and three when it does not: the bot's name with its start at the row's right end, then `    <does>`, with ` · until <until>` appended when the routine carries one, then `    next <wait> · <date>` or `    due <age> · <date>` when it has a next fire, then `    <switch>`, followed, when there is a last run, by ` · last run <outcome>` or ` · last <n> runs failed` once the streak reaches two and by ` · 1 slot missed` or ` · <n> slots missed` when any slots were missed, then a blank line.
-- `4 Chat` holds one conversation with one bot. A link in a reply draws its text and then its target in brackets, `the handbook (https://example.com/docs)` for `[the handbook](https://example.com/docs)`, so the target is readable and a `Cmd`-click or `Ctrl`-click opens it. A block quote draws behind a bar, `▎ quoted text`, with no `>`. A task item draws `✓` for a checked one and `○` for an open one in place of `[x]` and `[ ]`. A table draws its header in bold over a rule, with each column padded to its widest cell and no pipe, and a table wider than the pane keeps its rows as typed. A `---` line draws as a rule across the reply.
+**The composer** stands at the foot of the page between two plain rules with `❯` in front of the draft. Its top rule carries only hidden-row counts when one stands and names no bot; the empty box reads `Message <bot>`. In a short pane the rules drop and the composer draws one bare row.
 
-`2 Inbox` counts the items waiting on you, as `2 Inbox (2)`. `1 Activity` counts the bots whose run ended since you last looked at that bot, as `1 Activity (1)`. A bot counts as looked at while the main pane shows it: the chat is that bot's, or the selected row belongs to it. The runs that were already there when the screen opened count as seen. When the terminal reports focus, a run that ends while the screen's window or pane has lost the focus stays counted until the focus comes back, and then counts as seen if its bot is still shown. A terminal that reports no focus counts it as seen at once, as before.
+**The status bar** holds the keys of the focused zone in the quiet grey and one line at its right: the exit hint, a toast, the first line of a failure with its re-run command, the warning the header could not hold, or a run that just finished (`✓ hello done` or `✗ hello failed` for five seconds, several runs counted as `+1`).
 
-From 100 columns a column of bots stands at the left of the body, a quarter of the terminal's width and between 25 and 40 columns. Below 100 columns no column draws. The column lists every bot this repository defines, by what they ask of you: the bots with a question waiting first, then a bot whose run failed and you have not looked at, then the bots at work, then the rest, each group with the newest change first, and last a bot that has never run, with the idle mark `○` after its name and `No run yet` under it. A bot whose run ended since you last looked at it ends its first line with `new`. A click on a bot's line shows that bot, as `Alt+J` and `Alt+K` do: on Chat its conversation, and on a list its first row. On a list the keys pass over a bot the list holds no row for, such as one that never ran. While you step or click through the column, a failed bot you have just looked at keeps its place, so the walk never skips the bots after it; any other key or click ends the walk and the bot moves down.
+**The panels** dock under a rule at the bottom of the page: the command menu, help, the health page, the settings sheet, the run-detail sheet and the conversation fields. `Alt+S` or the menu's health entry opens the health page: a block per bot that needs a look with its state word, a missing or moved path, its reinstall reasons, the command to copy and never run, its holder and launchd jobs not loaded, a line per listener down, or `Nothing needs a look.`; `Up`, `Down`, `PgUp` and `PgDn` scroll it, and `Esc` or `Alt+S` closes it. `Ctrl+P` or `/` opens the command menu, which filters on any printable character and runs an entry on `Enter`; its six verbs (`run`, `stop`, `pause`, `resume`, `enable`, `disable`) wait on a confirm line until `Enter` or `y`.
 
-`bots ui --bell` posts a desktop notification for each question that starts waiting while the screen is open, named by its bot and the first words of the question, such as `bots: pb-ask asks: Ship the release notes now?`, with `(+1 more)` when one read brings two. An item answered and another raised between two reads still rings for the new one, and an item rings once however many reads list it. iTerm2, WezTerm and Ghostty show an OSC 9 notification, Kitty its own OSC 99 one, tmux gets the wrapped form and the plain bell, and any other terminal the plain bell. A failure notice the runtime files for a failed run rings as `bots: <bot> run failed`, never as a question. Started with `--bell-failed`, the binary also posts `bots: <bot> run failed` once for each run that fails while it is open and left no failure notice, so one failure posts one notice. `bots ui --bell-failed` passes the switch to the binary.
+The menu also carries grants, runs, old questions and the shown bot's named conversations:
 
-The notification and the bell wait for you to look away. The screen asks its terminal to report focus, and while the terminal reports the screen focused a new question or failed run posts nothing, then or later, because you can already see it. A terminal that reports no focus rings as before. Inside tmux, `set -g focus-events on` passes the reports through; with it off the screen hears none and rings as before.
+- `revoke` lists each live standing grant as `<bot>: <kind> without asking until <time>`. The menu reads `bots grants list --json` as it opens. `Enter` opens a confirm line naming the grant, and only a second `Enter` or `y` runs `bots grants revoke <grant-id>`; `Esc` steps back and revokes nothing.
+- `run detail` lists the shown bot's newest ten runs. `Enter` opens the run on the run-detail sheet from `bots runs show <run-id> --json`, naming the bot, its `since approval` line (`2 of 2 runs done` or `no runs yet`), why it ended, when it started and how long it ran, what it cost, its steps, its answer and its evidence folder. `Up`, `Down`, `PgUp` and `PgDn` scroll it and `Esc` closes it.
+- `expired` opens or folds the page's expired and withdrawn questions. They fold into one line such as `▸ 30 expired questions · Ctrl+P expired shows them`; with both kinds the line counts each as `▸ 2 expired, 1 withdrawn`. Opened, the line reads `▾` and the questions follow as cards. A withdrawn card reads `Withdrawn` with its cause (`bot removed`, `bot disabled` or `approval changed`) and takes no answer.
 
-`Alt+S`, or the `Alt+S health` entry of the command menu, opens the health page, docked under the pane as the help panel is. It draws a block for each bot that needs a look, in the bots column's order: the bot's name and state word, then what it needs, such as a checkout path that is missing or moved, why its schedule needs a reinstall, the command that repairs it on a line of its own for you to copy, the item that holds it, and each launchd job that is not loaded. The screen only shows the command and never runs it. A listener that is down gets one line, and with nothing to name the page reads `Nothing needs a look.`. `Up`, `Down`, `PgUp` and `PgDn` scroll it, and `Esc` or `Alt+S` closes it. The warning at the tab strip's right end stays as it is.
+`bots ui --bell` posts a desktop notification for each question that starts waiting while the screen is open, named by its bot and the first words of the question, with `(+1 more)` when one read brings two; `--bell-failed` also posts `bots: <bot> run failed` once for each run that fails while it is open. Terminals show OSC 9 (Kitty OSC 99), tmux the wrapped form, and any other the plain bell. Notices and the bell wait while the terminal reports the screen focused. Inside tmux, `set -g focus-events on` passes focus reports through.
 
-Three more commands in the menu (`Ctrl+P`, or `/` from the panel or the page) act on grants, runs and old questions without a second terminal:
-
-- `revoke` lists each live standing grant, as `<bot>: <kind> without asking until <time>`. The menu reads `bots grants list --json` each time it opens. `Enter` on an entry opens a confirm line, `Revoke grant <grant-id>, which lets <bot> <kind> without asking? Nothing is revoked before Enter or y.`, and only a second `Enter` or `y` runs `bots grants revoke <grant-id>`. `Esc` steps back to the list and revokes nothing. A revoke that lands says `Revoked grant <grant-id>; <bot> asks again` on the status row and reads the grants again, and a refusal such as `bots: grant-unknown: <id>` takes the status row.
-- `run detail` lists the shown bot's newest ten runs, as `<state> (<reason>) <age>: <run-id>`. `Enter` opens the run on the health page's sheet, titled `Run <run-id>`, from `bots runs show <run-id> --json`. The sheet names the bot, its `since approval` success line (`2 of 2 runs done`, or `no runs yet`), why the run ended, when it started with how long it ran and what it cost, its steps (where it started from, each delivery, a tree it kept and how it ended), its answer and the folder its evidence is in. `Up`, `Down`, `PgUp` and `PgDn` scroll it and `Esc` closes it.
-- `expired` opens or folds the page's expired and withdrawn questions. A question that can no longer be answered, because the read says it expired, its time ran out or its bot or approval changed, draws on the page as part of one line, `▸ 30 expired questions · Ctrl+P expired shows them`, rather than as a card of its own. Both kinds share one folded group: with both present the line counts each as in `▸ 2 expired, 1 withdrawn · Ctrl+P expired shows them`, and with withdrawn only it names `1 withdrawn question`. The `Ctrl+P expired` hint is drawn only when the chat pane can hold it: the 80x24 frame shows the short `· Ctrl+P expired` hint, the 70x16 and 60x14 frames show the heading alone, and a pane in between can show the command-only `Ctrl+P expired`. The `needs you:` turn that asked it folds into the line too. Opened, the line reads `▾` and the questions follow it as cards; the same command folds them again. A card you opened with `Alt+N` stays on the page as its own card while you are on it. A withdrawn card reads `Withdrawn` with its cause in words (`bot removed`, `bot disabled` or `approval changed`), offers only `Esc leaves the card`, and takes no answer.
-
-The frame has three bands. The tab strip on the first row holds the brand, the four tabs with the one you are on drawn in periwinkle and bold, and at its right end the age of the screen's read, as `read 4s ago`. The panes fill the rows between. The screen follows Claude Code's dark mode, so nothing is boxed: a grey rule runs the full width under the tab strip and another over the status bar, each list pane's bold title stands on the top rule, and a grey `│` parts a list from the pane beside it. The Activity title counts what needs you, what works and what failed, the Inbox title counts what waits and what expired, and the pane beside a list names the selected bot and what it does now. The Chat pane draws no rule: its caption stands as plain text on its first row and names the bot, the conversation's title when it has one and the message count. The status bar on the last row names the keys that act now, key and label in one quiet grey, and its right end holds a failure, a toast, a finished run or the exit hint while one stands.
-
-The frame below is the Activity tab with rows, at 80 columns by 24 rows:
-
-```text
- bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat              read 0s ago
-── Activity · 2 need you · 1 working · 1 failed ────────────────────────────────
-   Needs you 2
-   ❯ ● hello                                                           2m ago
-       Ship the release?
-     ● digest                                                          9m ago
-       Which channel?
-
-   Working 1
-     ◑ nightly-report                                                     24s
-
-   ▸ Scheduled 2
-   ▸ Done 1
-   ▸ Stopped 1
-
-   Failed 1
-     ✗ nightly-report                                                  4m ago
-
-   ▸ Recurring 2
-
-
-
-────────────────────────────────────────────────────────────────────────────────
- Enter answer   Alt+1..4 tabs   ↑↓ select   / commands   ? help   Ctrl+D exit
-```
-
-From 100 columns the selected row's details stand in a pane of their own beside the list. With no flag standing, open items in other repositories this state root serves draw at the strip's right end in place of the read age as one count, `2 waiting elsewhere`, in the ink of the Inbox count; it is a count and no question text, and a read that names none keeps the read age. The strip's right end carries a flag in place of the read age while one stands: `status failed` when the status read failed, `stale <age>` when the index is stale or `listener down: <channel>, <channel>` when a listener is down, each channel listed once and sorted. A strip too narrow for its tabs and the flag drops the brand and collapses the other tabs to their digits, and a flag it still cannot hold moves to the status bar.
-
-A failed read never blanks a pane that has rows. The rows from the last good read stay on screen and the pane title reads `<Pane> · stale <age>` in place of its counts, where the age is the largest whole unit that fits: `59s`, `2m`, `3h` or `2d`.
-
-The screen shows this repository's bots only. The status read names the checkout's identity and the bots it defines, so another repository's runs, items and bots draw nowhere, and Chat offers only a bot this repository defines. With none, Chat reads `No bots installed.` and reads no transcript.
-
-A repository with no bot draws a check page on the Activity, Inbox and Routines tabs once a status read has landed. Its title reads `First run · no bot in this repository yet`, and its body reads:
-
-```text
-  ✓ bots CLI       answered the status read
-  ✓ status index   built
-  ✗ bot            none installed: /bots:create writes the first one
-
-  bots setup sets up this repository and its first bot.
-  The tabs fill in once a bot is installed.
-```
-
-The index line reads `  ✗ status index   not built yet: bots status --rebuild builds it` until the index is built.
+The screen shows this repository's bots only; the status read names the checkout's identity and its defined bots, so another repository's runs, items and bots draw nowhere. A repository with no bot draws a check page once a status read lands, titled `First run · no bot in this repository yet`, naming the checklist, `bots setup`, and that the page fills in once a bot is installed.
 
 ### 6.3 Keys
 
 Every key below is bound in one context, and a key outside its context does nothing. A key with no binding never approves and never denies, so a mistyped key cannot answer an item.
 
-**The main screen**, on the Activity, Routines and Chat tabs with no overlay, no command menu and no help panel:
+**Panel and page**:
 
 | Key | Action |
 |---|---|
-| `Alt+1` to `Alt+4` | Pick the Activity, Inbox, Routines or Chat tab |
-| `[` and `]` | Cycle tabs, the fallback where Alt does not reach the terminal, such as macOS Terminal |
-| `Ctrl+P` or `/` | Open the command menu |
+| `Tab` | Move the keys between the bots panel and the page; while typing, leave the draft and give the keys to the panel |
+| `Up` and `Down` | In the panel, show the bot above or below; on the page, scroll the timeline one line |
+| `Enter` | In the panel, open the shown bot's tab and give the page the keys (below 60 columns expand the page over the stacked panel); on the page, start typing a message |
+| `Esc` | On the page, give the keys back to the panel (below 60 columns the first `Esc` gives the panel its rows back); in typing, leave typing and keep the draft |
+| `Ctrl+Left` and `Ctrl+Right` | Switch to the previous or next open-bot tab, wrapping, also while typing |
+| `Ctrl+W` | Close the active open-bot tab outside text entry; while typing, delete the word before the caret |
+| `PgUp` and `PgDn` | Page the timeline one window keeping one line in view |
+| `Home` and `End` | Jump to the first entry or to the newest entry |
+| `Ctrl+F` and `Ctrl+O` | Search the transcript, or open the read-only transcript viewer |
+| `t` | Rename the conversation on screen |
+| `d` | Open the conversation's fields under the transcript; `d` or `Esc` closes them |
+| `Alt+H` | Turn code colouring in replies off or back on |
+| `Alt+N` | Open the next waiting question as a card on its bot's page, focusing its tab, oldest first; keeps a half-typed answer |
+| `Alt+J` and `Alt+K` | Show the next or previous bot in the panel's order, wrapping |
+| `Alt+S` | Open the health page |
+| `e` and `p` | Open the shown bot's `BOT.md` in `VISUAL`, else `EDITOR`; pause or resume the shown bot after the menu's confirm line |
+| `a` | Ask about a failed run: put `Run <run id> failed: <reason>. What went wrong?` in the composer, sending nothing until `Enter`; bound only while the shown bot's last run failed and it takes chat |
+| `Ctrl+P` or `/` | Open the command menu. `Ctrl+P` also opens it while typing and from an open panel, closing that panel first |
 | `?` | Open the key help panel |
-| `r` | Read the visible tab again at once |
-| `d` | Open the selected row's detail over the whole body on the Activity and Routines tabs, where the body draws no detail column beside the list, and `d` or `Esc` closes it with the same row still selected |
-| `Esc` | Return to the tab and row a drill left, after a first `Esc` closes an open prompt, menu, help panel or detail, and do nothing where no drill is pending |
-| `Ctrl+C` and `Ctrl+D` | Exit on a second press, the first draws an exit hint. The status bar names `Ctrl+D exit` only, and help lists both |
-| `Ctrl+L` | Repaint the whole screen |
-| `Ctrl+Z` | Suspend the screen to the shell, and stay and say so where the shell holds no job control |
-| `Alt+N` | Open the next question that waits on you on the Inbox tab, from any tab and while you type a message, as 6.4 describes. On macOS the terminal must send Option as Meta, or Option types a character instead |
-| `a` | Ask a bot about its failed run. The Chat tab opens on that bot with `Run <run id> failed: <reason>. What went wrong?` in the composer, and nothing is sent until you press `Enter`. The run is the selected failed row on the Activity tab, and the shown bot's last run on the Routines and Chat tabs. The key is bound only while such a run of a bot you can chat with is in reach, and only then do the help panel and the command menu list `a ask`, and the status bar where it has room. A draft already in the composer is set aside as `Ctrl+S` sets one aside; when one is set aside already, the composer is left as it was and the status bar says so |
-| `Alt+J` and `Alt+K` | Show the next or the previous bot in the bots column's order, wrapping: on Chat its conversation, on a list its first row. On macOS the terminal must send Option as Meta, or Option types a character instead |
-| `Alt+S` | Open the health page: what each bot and listener needs from you. `Esc` or `Alt+S` closes it. On macOS the terminal must send Option as Meta, or Option types a character instead |
-| `Alt+H` | On the Chat tab, turn the colouring of a reply's fenced code blocks off and back on |
-| `d` | On the Chat tab, open the conversation's fields in a panel docked under the transcript at every width, and `d` or `Esc` closes it |
-
-**The Inbox tab**, with no overlay, no command menu and no help panel:
-
-| Key | Action |
-|---|---|
-| `Alt+1` to `Alt+4` | Pick the Activity, Inbox, Routines or Chat tab |
-| `[` and `]` | Cycle tabs |
-| `Ctrl+P` or `/` | Open the command menu |
-| `?` | Open the key help panel |
-| `r` | Read the visible tab again at once |
-| `d` | Open the selected item's detail over the whole body, where the body draws no detail column beside the list, and `d` or `Esc` closes it with the same row still selected |
-| `Esc` | Return to the tab and row a drill left, after a first `Esc` closes an open prompt, menu, help panel or detail, and do nothing where no drill is pending |
-| `Ctrl+C` and `Ctrl+D` | Exit on a second press, the first draws an exit hint |
-| `Ctrl+L` | Repaint the whole screen |
-| `Ctrl+Z` | Suspend the screen to the shell, and stay and say so where the shell holds no job control |
-| `Alt+N` | Open the next question that waits on you. On macOS the terminal must send Option as Meta, or Option types a character instead |
-| `a` | Ask the selected item's bot about its failed last run, as on the main screen. Bound only while that bot's last run failed and you can chat with it |
-| `Alt+J` and `Alt+K` | Select the first item of the next or the previous bot in the bots column's order. On macOS the terminal must send Option as Meta, or Option types a character instead |
-| `Alt+S` | Open the health page, as on the main screen |
-
-**A list**, on the Activity, Inbox and Routines tabs:
-
-| Key | Action |
-|---|---|
-| `Up` and `Down` | Select the row above or below |
-| `j` and `k` | Select the row below or above |
-| `PgUp` and `PgDn` | Page up or down |
-| `Enter` | Open the selected item on the Inbox tab, the bot's open prompt from a needs-you Activity row and a routine's last run on Activity from Routines |
-
-`Enter` opens on the Activity, Inbox and Routines tabs. The Chat tab draws no list, so `Enter` there starts typing a message instead. The status bar leads with what `Enter` does on the selected row: `Enter answer` on a needs-you row of the Activity tab and `Enter open` on the Inbox tab. A list offers select, page and open with no filter of its own. The row filter is the menu command `filter <text>`.
-
-**The command menu**:
-
-| Key | Action |
-|---|---|
-| `Up` and `Down` | Select the entry above or below |
-| Any printable character | Filter the entries: those whose name or a detail word starts with the text first, then those that hold it anywhere, then those whose name's words start with its letters in order. A key entry matches on its label alone, and an `answer` entry starts a word only on its bot's name |
-| `Backspace` | Delete the last filter character |
-| `Enter` | Run a read command or a key entry at once, and draw a confirm line for `run`, `stop`, `pause`, `resume`, `enable` and `disable` |
-| `Enter` or `y`, on the confirm line | Send the confirmed verb, only while its line is shown whole |
-| `Esc`, on the confirm line | Go back to the list, sending nothing |
-| `Esc` | Close the menu |
-| `Ctrl+C` | Close the menu |
-| `Ctrl+L` | Repaint the whole screen |
-| `Ctrl+Z` | Suspend the screen to the shell, and stay and say so where the shell holds no job control |
-| `Ctrl+D` | Exit |
-
-The menu lists one entry per command, and only the commands that run where you opened it. The six operator verbs come first, `run`, `stop`, `pause`, `resume`, `enable` and `disable`, each drawn with the `bots <verb> -- <bot>` line it sends, and they are offered only when the tab you opened the menu from names a bot. `stop` ends the bot's run in flight through `bots stop`, and a bot with nothing running says so on the status bar. On the Chat tab `print` follows the verbs as the seventh entry: it writes the conversation on screen to your shell as plain text when the screen exits, each of your lines after `> ` and each reply as written, so your terminal's own search and copy work on it after you quit, and an empty conversation prints one line on stderr instead. `bot` follows when that bot is one the status read lists and `filter` follows on the Activity, Inbox and Routines tabs. Then, on every tab, comes one `answer` entry per question that waits on you, oldest first, each described as `<bot>: <question>`. `Enter` on one lands where `Alt+N` would, on the Inbox tab with that item selected and its prompt open, and sends nothing. After the commands the menu lists the keys of the context it was opened from, the main screen, the inbox or a list, each named by its key label and described by its help text. A label that names several keys is not listed, so `Alt+1` to `Alt+4` tabs, `[` and `]` cycle, the arrow keys and `PgUp` and `PgDn` page stay out, and the keys that open the menu stay out too, as do `Ctrl+C exit` and `Ctrl+D exit`, which quit only on a second press of the same key. No prompt key such as approve or deny is ever listed. `Enter` on a key entry runs what that key does there, so `Enter open` opens the selected item's prompt on the Inbox tab and drills on the Activity and Routines tabs, and `r refresh` reads the visible tab again. A verb still waits on its confirm line. Typing narrows the list to the entries whose name or a detail word starts with the text, then to the ones that hold it anywhere, then to the ones whose name's words start with its letters in order, so `nw` finds `Alt+N next waiting`. A key entry matches on its label only. An `answer` entry counts a word start on its bot's name only: a word of its question that starts with the text lists it among the ones that hold the text, so `ref` keeps `r refresh` on top and armed. `Enter` runs the armed row, and a filter that matches only inside a word or by first letters arms none until you press an arrow. Every letter of an entry's name that the filter matched draws bold, each first letter for a first-letters match, in Mono and ASCII too. The panel is as tall as its own content, up to the main pane's height, and as wide as the main pane less two columns. Its title reads `Commands`, and its title line carries `<selected> of <n>`, which reads `0 of 0` when the filter matches nothing. A filter that matches nothing draws `Nothing matches <filter>.` under the blank line. Each of the six operator verbs draws a confirm line first, `confirm  Send bots <verb> -- <bot>? Nothing is sent before Enter or y.` A line the panel cannot hold whole falls back to the compact form without the `confirm  ` label, and a line that fits neither is hidden, so the next key sends nothing. While the filter is open every printable key is text, so `[`, `]` and `?` filter the list instead of cycling tabs.
-
-**The help panel**, opened by `?`:
-
-| Key | Action |
-|---|---|
-| `Up` and `Down` | Scroll one row |
-| `PgUp` and `PgDn` | Page by the panel's own height |
-| `?` or `Esc` | Close the panel |
-| `Ctrl+C` | Close the panel |
+| `r` | Read the bots and the page again at once |
+| `Ctrl+C` and `Ctrl+D` | Exit on a second press; the first draws an exit hint. While typing, `Ctrl+C` leaves the line instead |
 | `Ctrl+L` | Repaint the whole screen |
 | `Ctrl+Z` | Suspend the screen to the shell, and stay and say so where the shell holds no job control |
 
-The panel draws no title of its own: the first row under its rule is the first of the tab's keys, then a group for each mode that tab draws beside it: `Command menu` on every tab, `Answering a prompt` on the Inbox tab and `Typing a message` on the Chat tab. The three ways out, `Ctrl+D exit`, `Ctrl+L redraw` and `Ctrl+Z suspend`, are named once in the first group.
-
-**The Chat tab**:
-
-| Key | Action |
-|---|---|
-| `Up` and `Down` | Scroll the transcript one line, counted from the lines the window shows. When the newest reply is taller than the window, the first `Up` keeps the same lines in view and gives the last row to a `Jump to bottom` line. Each further `Up` brings one earlier line in, and one `Down` from the first `Up` returns to the window at rest. The scroll never shows the lines under such a reply, which `Ctrl+O` reads |
-| `PgUp` and `PgDn` | Scroll the transcript one window less one line, so the first line in view before the page is the last line in view after it. A page up from the window at rest ends on the line that window opened on |
-| `Home` and `End` | Jump to the first message or to the newest, which follows new messages again |
-| `Ctrl+F` | Search the transcript, also while typing: type to highlight every match, `Enter` to jump to the newest, then `n` and `N` for the next older and newer, and `Esc` to close it with the scroll put back |
-| `Ctrl+R` | While typing, search the lines sent before, newest first: type to narrow, `Ctrl+R` again for an older match, `Enter` to keep it in the draft without sending, `Esc` to put the draft back. The search covers this session's history only, seeded from the conversation |
-| `Ctrl+O` | Open the transcript viewer, also while typing: the whole transcript full screen and read-only, scrolled with the arrows, `PgUp`, `PgDn`, `Home` and `End`, so a reply taller than the screen is read whole. `Esc` or `Ctrl+O` closes it, with the window and the draft as they were |
-| `Enter` | Start typing a message to the chosen bot |
-| `t` | Rename the conversation on screen: a `title:` prompt opens in the row above the message line, `Enter` runs `bots chat --rename <title>`, with `--conversation <name>` on a named conversation, and `Esc` closes it with nothing run. A refusal, such as a title that is too long or holds a stored secret, shows on the row above the message line |
-
-**The Chat tab, while typing**:
+**Typing a message**:
 
 | Key | Action |
 |---|---|
 | Any printable character | Add it to the message |
-| `@` at a word start | Open the file list. Once a letter follows the `@`, it first lists each bot's alias and then its id as `@<name>` rows for the names that start with what you typed, and `Enter` on one puts it in place of what you typed. Then come the files: the files of the folder you started `bots ui` in, from `git ls-files` inside a repository or a four-level walk outside one, either given up as `no files` after two seconds, dot paths left out, every path read and at most 200 matches shown, with no file read. Type to narrow it, so a file deep in a large repository is found by its name, `Up` and `Down` to move, `Enter` to put the highlighted path in place of the `@` and what you typed, without sending. `Esc`, a space or a `Backspace` past the `@` closes it and keeps your text, and with no match it says `no files` |
-| `Enter` while a reply is still coming | Queue the message: it waits, muted, right above the message line and goes out as typed once the reply is in. One message waits at a time. If the first send fails, both go back into the message line, the failed one first |
-| `Ctrl+G` | Edit the message in your own editor, `VISUAL` or else `EDITOR`. The screen steps aside until the editor exits, then what you saved is the message. With neither set, or an editor that fails, the status bar says so and the message stays |
-| `Enter` | Send the message, unless a send is already out |
-| `Left` and `Right` | Move the caret one character |
-| `Home` and `End` | Move the caret to the start or the end of its line |
-| `Up` and `Down` | Move the caret between draft rows, and recall a sent line from the first or the last row |
-| `Ctrl+J` | Add a line feed |
-| `Shift+Enter` | Add a line feed where the terminal grants disambiguated keys. Elsewhere it arrives as `Enter` and sends |
-| `Alt+Enter` | Add a line feed where the terminal sends Option as Meta |
-| `\` then `Enter` | Replace the backslash just before the caret with a line feed, in every terminal |
-| `Ctrl+A` and `Ctrl+E` | Move the caret to the start or the end of its line |
-| `Ctrl+W` | Delete the word before the caret and keep it for `Ctrl+Y` |
-| `Ctrl+K` | Delete from the caret to the end of its line and keep it for `Ctrl+Y` |
-| `Ctrl+Y` | Put back the text the last `Ctrl+K` or `Ctrl+W` removed |
-| `Alt+B` and `Alt+F` | Move the caret one word back or forward where the terminal sends Option as Meta |
-| `Alt+D` | Delete the word after the caret where the terminal sends Option as Meta |
+| `@` at a word start | Open the alias, id and file list; `Up` and `Down` move the highlight, `Enter` inserts the highlighted name or path and sends nothing, `Esc`, a space or `Backspace` past the `@` closes it |
+| `Enter` | Send the message, unless a send is already out; while a send is out, one line queues behind it |
+| `Ctrl+J`, `Shift+Enter`, `Alt+Enter`, or `\` then `Enter` | Add a line feed |
+| `Up` and `Down` | Move the caret between draft rows, and recall a sent line from the first or last row |
+| `Left`, `Right`, `Home`, `End`, `Ctrl+A`, `Ctrl+E` | Move the caret one character or to the line ends |
+| `Ctrl+R` | Search the sent history newest first |
+| `Ctrl+W`, `Ctrl+K`, `Ctrl+Y` | Delete the word before the caret or to the end of the line, and put the killed text back |
+| `Alt+B`, `Alt+F`, `Alt+D` | Move one word back or forward, or delete the next word where the terminal sends Option as Meta |
 | `Ctrl+U` | Clear the draft and keep it as the newest history line |
-| `Ctrl+S` | Set the draft aside, bring it back or swap it with the draft. The top edge of the composer's frame reads `stash` while a draft is set aside |
+| `Ctrl+S` | Set the draft aside, bring it back or swap it with the draft; the composer's top edge reads `stash` while one is set aside |
+| `Ctrl+G` | Open the draft in `VISUAL`, else `EDITOR` on an owner-only temp file; the screen steps aside until the editor exits |
 | `Backspace` | Delete the character before the caret, or the whole paste chip when the caret is just after one |
-| `Esc` or `Ctrl+C` | Leave typing and keep the draft |
-| `Ctrl+L` | Repaint the whole screen |
-| `Ctrl+Z` | Suspend the screen to the shell, and stay and say so where the shell holds no job control |
-| `Ctrl+D` | Exit |
+| `?` on an empty draft | Open the key help panel; with text typed, `?` is a letter |
+| `Esc` or `Ctrl+C` | Leave typing and keep the draft; while a send is out, `Esc` stops it and ends its run |
 
-**The answer overlay**:
+**The question card**: `Up` and `Down` move the cursor a reply; `1` to `9` pick the reply at that position; `y` approves once on a question with no listed replies and `n` denies; `t` starts a typed answer; `Enter` arms the reply under the cursor and a second `Enter` sends the armed reply while the card and reply draw whole; a click on a reply arms it and a click on the armed reply sends it; `PgUp` and `PgDn` page the timeline to the card's last line; `Esc` steps back one thing at a time; `Tab` takes back anything armed and gives the keys to the panel; `Ctrl+C` closes the card keeping a typed answer. On a decision that carries a grant, the grant row offers `Approve and stop asking for <kind> from <bot> until <time>` and opens a confirm line that `Enter` alone sends. `y` is bound before that line opens and does nothing while it stands, `Esc` backs out, and no other key answers it. The card draws its status line while it says more than the answer is ready: `typing · single-key shortcuts paused`, `sending…  keys locked`, `waiting for Enter · nothing is written yet`, `read the ask first`, the refusal's first stderr line, or, once the item takes no answer, `Expired · takes no answer · Esc leaves the card`, `Withdrawn · <cause> · takes no answer · Esc leaves the card` or `Answered elsewhere · Esc leaves the card`, and `Enter confirms · Esc back · nothing is written yet` while the grant confirm line stands
 
-| Key | Action |
-|---|---|
-| `Up` and `Down` | Move the cursor up or down a row |
-| `Enter` | Pick the row under the cursor and nothing when no row is under it |
-| `1` to `9` | Pick the row at that position |
-| `y` | Approve once, on a decision only, and only while the question's last line is in view |
-| `n` | Deny |
-| `t` | Start a typed answer |
-| `Enter`, on the grant row's confirm line | Send the standing approval, only while the whole line is shown |
-| `Esc`, on the grant row's confirm line | Go back to the grant row, writing nothing |
-| Any printable character, while typing | Add it to the typed answer |
-| `Enter`, while typing | Send the typed answer |
-| `Left` and `Right`, while typing | Move the caret in the typed answer |
-| `Home` and `End`, while typing | Move the caret to the start or the end of its line |
-| `Backspace`, while typing | Delete the character before the caret |
-| `Ctrl+A`, `Ctrl+E`, `Ctrl+W`, `Ctrl+K`, `Ctrl+Y`, `Alt+B`, `Alt+F` and `Alt+D`, while typing | Edit the typed answer as the chat keys edit a message |
-| `PgUp` and `PgDn` | Move the view up or down its own height |
-| `Esc` | Close the overlay |
-| `Ctrl+C` | Close the overlay |
-| `Ctrl+L` | Repaint the whole screen |
-| `Ctrl+Z` | Suspend the screen to the shell, and stay and say so where the shell holds no job control |
-| `Ctrl+D` | Exit |
+**The command menu**: `Up` and `Down` select an entry, any printable character filters it, `Backspace` deletes the last filter character, `Enter` runs a read command or key entry at once and opens a confirm line for a verb, `y` runs the confirm line while it is shown whole, `Esc` closes the menu or steps back from a confirm line, and `Ctrl+C` closes it.
 
-Both shapes draw one numbered list. A decision lists `Approve once`, `Deny` and `Type an answer…`, and a choice lists each option, `Deny` and `Type an answer…`. A decision that carries a grant lists one row more, `Approve and stop asking for <kind> from <bot> until <time>`, where the time is the reader's own clock: `HH:MM` on the same local day, `1 Dec 23:14` in the same local year and `1 Dec 2026 23:14` beyond it. The grant lasts one hour, so the row usually reads `until <HH:MM>`. The row is offered only when the item carries no kind of its own, its grant kind is not `other` and the overlay is not typing. `y` binds only on a decision, and `n` and `t` bind on both.
+**The too-small screen**, below 24 columns or 8 rows, binds only `Ctrl+D`.
 
-**The too-small screen**, below 24 columns or 8 rows:
+### 6.4 Answer an item from the card
 
-| Key | Action |
-|---|---|
-| `Ctrl+D` | Exit |
+You answer without leaving the bot's page, and the card leaves the moment the answer lands.
 
-`[`, `]`, `?`, `/`, `j`, `k`, `r` and the tab keys are text while you type, so press `Esc` first to change tabs. A paste into the message keeps its line feeds and never sends it, while a paste into a typed answer joins its lines with spaces. A paste of more than ten lines draws in the message as one chip, `[pasted N lines]`, and the send puts the whole paste back in its place. The chip is one unit: the caret steps over it, a delete that touches it takes it whole, and it keeps its paste while the message, the set-aside draft or the put-back text holds it.
+1. Press `Alt+N` to open the next waiting question as a numbered card at the bottom of its bot's page, focusing that bot's open-bot tab. Pressed again it walks to the next waiting question oldest first and wraps; a half-typed answer is kept.
+2. Move with `Up` and `Down`, or press `1` to `9` to pick a reply. `y` approves once on a question with no list, `n` denies, `t` starts a typed answer that the first `Enter` arms and the second sends.
+3. Press `Enter` to arm the reply under the cursor; nothing is sent yet. Press `Enter` again to send the armed reply while the card and reply draw whole. A click arms a reply and a click on the armed reply sends it.
 
-### 6.4 Answer an item from the Inbox tab
+A refusal keeps the card open with the first stderr line and the answer keys live, with the typed line kept. `item-unknown`, `item-expired`, `item-withdrawn` and `item-answered-differently`, or an item no longer listed as open, close the card. An answer that ends clean leaves a receipt on the page naming the next waiting question, and the page keeps the receipt until the next successful inbox read. A standing grant sends `bots answer --scope always --expires 1 --repo <checkout> -- <id> <text>` after its confirm line. An answer has a 30-second deadline and is not killed; a timeout reports `bots-ui: answer timed out after 30s, it may have landed` and draws the `Re-run: bots answer ...` command. Read the item again with `bots inbox` before rerunning it, because the first answer may still land.
 
-You get the item answered without leaving the screen, and the row keeps the outcome word until the next poll.
+### 6.5 Chat from the page
 
-1. Press `Alt+2` to open the Inbox tab. `]` cycles to it where Alt does not reach the terminal.
-2. Press `Up` or `Down` to select the item. The selection is the item's id rather than a row number, so the next refresh can reorder rows without moving the selection under your finger.
-3. Press `Enter` to open the overlay. It captures the item's id, its options and the item as it stood, so a refresh cannot retarget the answer.
-4. Answer with one key. `y` approves once, `n` denies, `1` to `9` picks that option and `t` starts a typed answer that `Enter` sends. On a decision that carries a grant, `1` to `9` on the grant row opens its confirm line instead of sending.
+You get one conversation with one bot, read and written from the screen, and replies land in the same conversation file the CLI reads.
 
-The overlay draws its status line under the list, and it stands only while it says more than that the answer is ready: `typing · single-key shortcuts paused`, `sending…  keys locked`, `waiting for Enter · nothing is written yet` while the grant row's confirm line is open, `read the ask first` while the question's last line is out of view, where `y` sends nothing until `PgDn` brings that line back, the refusal's first stderr line or `This item is no longer open. Esc closes.` While a send is out every answer key is a no-op. A landed answer closes the overlay and puts the outcome word on the row: `denied` for a deny, `approved` for an approve and `answered` for a typed line or a picked option. The word stays until the next successful inbox read, which is the next 5-second poll.
+1. Pick a bot in the bots panel: `Tab` gives the panel the keys, `Up` and `Down` show a bot, and `Enter` opens its tab and gives the page the keys. A click on a bot's row or its open-bot tab shows it too. With no bot chosen the page asks you to press Tab and pick one in the bots list; no key opens a second bot list.
+2. To read another conversation of the shown bot, press `Ctrl+P` and type `conversation`. The menu reads the bot's conversation list with `bots chat --list --json --repo <checkout> -- <bot>` and lists the bot's own conversation while a named one is shown, then each named conversation as `<name>: <title>` or `<name>`. `Enter` on one reads it by name, and a chosen conversation adds `--conversation <name>` to the read and the send.
+3. Press `Enter` to start typing. The composer stands between two plain rules with `❯` in front of the draft, and its placeholder reads `Message <bot>`. The active tab carries the bot's state glyph and shown name and its close mark.
+4. Type the message and press `Enter` to send. `Left` and `Right` move the caret, `Home` and `End` move it to the line ends, `Up` and `Down` move between draft rows and recall a sent line, `Ctrl+J` adds a line feed, `Ctrl+U` clears the draft, `Ctrl+S` stashes it and `Backspace` deletes a character. `Esc` or `Ctrl+C` leaves typing and keeps the draft.
 
-**Answer one after another.** `Alt+N` opens the next question that waits on you from any tab, the Chat composer included, which keeps its draft. It selects the Inbox tab and opens the oldest waiting item, in the inbox's oldest-first order. Pressed again in the open prompt it moves to the item after, and after the last it wraps to the first. A prompt `Alt+N` opened moves on by itself: once its answer lands, the next waiting item opens instead of the prompt closing, and when nothing waits the status bar reads `nothing waits on you` for about three seconds. A prompt opened with `Enter` closes on a landed answer as before. An answer you were typing when `Alt+N` moved on is kept, and the prompt opens on it again when the walk comes back to its item. `Alt+N` clears an Inbox row filter, so the item it opens is never hidden behind one.
+A bot reads by its alias wherever the screen names it: the bots panel, the open-bot tabs, a reply's facts line, the working line, the welcome block, the question card, the composer placeholder and the status bar. The alias comes from the status read's `alias` on the bot's row, else its `checkout.aliases` map, and only an alias of 1 to 32 lowercase letters, digits and dashes that clashes with no bot id or other alias draws; otherwise the bot reads by its id. A compact tile is the shortest leading part of the shown name no other shown name shares.
 
-A refusal keeps the overlay open with the first stderr line in the panel and in the status bar, and the answer keys are live again with the typed line kept. Four refusals move the overlay to gone instead: `item-unknown`, `item-expired`, `item-withdrawn` and `item-answered-differently`. Any other refusal moves it to gone too when the item is no longer listed as open.
+Press `t` to rename the conversation on screen. Type or paste the title and press `Enter`; the status bar reads `Renamed to <title>` and the list follows once read again. `Esc` closes the prompt and runs nothing. A title the CLI refuses keeps the old one and its reason shows above the message line.
 
-On a decision that carries a grant, the list holds one row more. Picking that row opens a confirm line under it, `Approve this and stop asking for <kind> from <bot> until <time>?`, and the panel's status line reads `waiting for Enter · nothing is written yet`. `Enter` sends `bots answer --scope always --expires 1 --repo <checkout> -- <id> approve`, and the row takes the outcome word `approved`, the same as an approve once. `Esc` writes nothing and puts the cursor back on the grant row.
+Each send is one `bots chat <bot> --message -` call with the line on stdin, so the message never sits in a process table. The send runs on its own thread and process group, so the panel and page keep reading while a run lasts minutes. A send that exits 0, 1 or 5 appended a reply and the page reads the conversation again; exit 6 saved the line and queued it behind a busy bot, so the line stays out of the draft and the page draws the CLI's notice; exit 2 or 4 appended nothing and its first stderr line shows in the notice row with the line back in the draft. A failed run's line goes back as well, though the line and failed reply are in the conversation, so `Enter` sends it again. Quitting never waits for a send: the run goes on and its reply lands in the conversation file. Switching tabs keeps each bot's draft, scroll, answer and conversation state, and a send that lands for a background tab stays in that tab.
 
-An answer has a 30-second deadline and it is not a kill. The screen stops waiting and reports `bots-ui: answer timed out after 30s, it may have landed`, and the answer may still land. A timeout or a cancel leaves the outcome unknown, and only then does the prompt draw the command it sent above its status line, wrapped to the panel width: `Re-run: bots answer --scope <once|deny> --repo <checkout> -- <id> <text>`. A standing grant sends `--scope always --expires 1`, so its line reads `Re-run: bots answer --scope always --expires 1 --repo <checkout> -- <id> <text>`. A panel too short to show it hides the line behind the `↓n` count until `PgDn` pages to it. The status bar also shows the same command when the whole line fits. Read the item again with `bots inbox` before you run that command, because the first answer may have landed after the screen stopped waiting.
-
-`PgUp` and `PgDn` page the view by the panel's own height and drop a cursor whose row the page left behind. A digit on a row out of view moves the cursor there and sends nothing, and `Enter` on a row out of view pages toward it and sends nothing. The same holds for `Enter` on a confirm line out of view. Opening the confirm line moves the view the least it takes to show the grant row and the whole line, and where both do not fit the confirm line comes into view from its first line.
-
-The panel docks to the bottom of the main pane under one rule, as tall as its content plus a blank row once the pane has 20 rows, never taller than the pane, and as wide as the pane less two columns. It draws the question and each option as its own line, and content that does not fit pages through the view with a marker row that counts the hidden lines. A line break in the question is written as `?`, and text wraps at word breaks to the panel width so nothing is cut.
-
-### 6.5 Chat from the Chat tab
-
-You get one conversation with one bot, read and written from the screen, and the reply lands in the same conversation file the CLI reads.
-
-1. Pick the bot in the bots panel: `Tab` gives the panel the keys, `Up` and `Down` show the bot above or below, and `Tab` gives the keys back to its page. With no bot chosen the page reads `  No bot chosen. Press Tab and pick one in the bots list.` No key opens a bot list of its own.
-2. To read another conversation of the shown bot, press `Ctrl+P` and type `conversation`. The menu reads the bot's conversation list with `bots chat --list --json --repo <checkout> -- <bot>` as it opens and lists the bot's own conversation while a named one is shown, then each named conversation the page does not show, as `<name>: <title>` or `<name>`. `Enter` on one reads it by name, and a chosen conversation adds `--conversation <name>` to the read and to the send.
-3. Press `Enter` to start typing. In a pane of 9 text rows or more the composer stands between two grey rules, its top rule reading `── <bot> ────`. The draft's first row starts `❯ `, with a status line under the frame that gives the branch, the message count and what waits on you. Outside typing it reads `❯ Enter to type`, an empty draft while typing shows the dim hint `Message <bot>`, and the draft wraps to at most 6 rows, with the rows it cannot show counted on the frame's edges. A smaller pane keeps one bare row with no frame, `❯ Enter to type` in main mode and `❯ <draft>` while typing.
-4. Type the message and press `Enter` to send. `Left` and `Right` move the caret one character. `Home` and `End` move it to the start or the end of its line. `Up` and `Down` move it between draft rows and recall a sent line from the first or the last row. `Ctrl+J` adds a line feed, `Ctrl+U` clears the draft and keeps it as the newest history line and `Backspace` deletes the character before the caret. `Ctrl+S` sets the draft aside to write another one, and a second `Ctrl+S` brings it back. `Esc` or `Ctrl+C` leaves typing and keeps the draft.
-
-The screen opens on the bot you last chatted with, else the only bot, else the first in sorted order.
-
-A bot reads by its alias wherever the screen names it, in the bots column and its tiles, the Activity, Inbox and Routines rows, a reply's line, the message line and the pane's title, and by `<alias> (<id>)` in the details beside a list and in the conversation fields, so the id the CLI takes is always in reach. A bot with no alias reads by its id as before, and so does a bot whose alias is another bot's id or is shared with another bot, because the CLI reads an id first. Every confirm line for a write names both, as `to helper (pb-chat)`. The pane's title names the conversation's title when it has one, as `helper · Standup notes · 4 messages`. A title is cleaned before it draws: control characters become a space, invisible direction and joining marks leave, and a long or wide title is cut to the pane with `…`.
-
-Press `t` to rename the conversation on screen. Type or paste the title and press `Enter`; the status bar reads `Renamed to <title>` and the pane's title follows once the list is read again. `Esc` closes the prompt and runs nothing. A title that the CLI refuses keeps the old one, and its reason shows above the message line. A title may start with `-`.
-
-Each send is one `bots chat <bot> --message -` call with the line on stdin, so the message never sits in a process table. The send runs on a thread of its own, so the other tabs keep reading while a run lasts minutes. A send that exits 0, 1 or 5 appended a reply, so the pane reads the conversation again. A send that exits 6 saved the line and waits for the bot, so the pane reads the conversation again and the line does not go back into the draft. A send that exits 2 or 4 appended nothing, so its first stderr line shows in the status bar and the line goes back into the draft, but only while you are still on the bot and conversation it was sent from. A send that exits 1 with a failed run puts the line back as well, although the line and the failed reply are already in the conversation, so `Enter` sends it again as a new message. `Ctrl+U` clears the draft when you do not want that. After a switch it goes into no other draft. On another conversation of the same bot `Up` still recalls it, because the history belongs to the bot. Quitting never waits for a send: the run goes on and its reply lands in the conversation file.
-
-The pane reads the conversation when the tab opens, when you choose a bot, on every refresh while the tab is open and after each send, each with a 10-second deadline, and it reads the conversation list when the command menu opens, when a conversation's messages land before its list was read or before the list holds it, and after a rename. A read that fails keeps the messages from the last successful read on screen and says so.
-
-Two things to know before you rely on it. A send in flight stays bound to the bot and the conversation it was sent to, so that bot's caption ends with `· working` and its transcript ends with the working line, `<bot> · working… <t> · Esc to stop`, until the reply lands, and switching bots leaves the new bot's caption and transcript without either.
+The page reads the shown bot's timeline with `bots show --json --repo <checkout> -- <bot>`, the board with `bots list --json --repo <checkout>`, and the transcript with `bots chat --transcript --json --repo <checkout> -- <bot>`, each under a 10-second deadline and refreshed on the poll. A failed read keeps the rows of the last good read on screen and says so.
 
 ### 6.6 Plain output and small terminals
 
-You get a screen that reads on a terminal without colour, without Unicode glyphs and at a small size.
+You get a screen that reads without colour, without Unicode glyphs, and at a small size.
 
 `--ascii` draws every cell from the ASCII set:
 
@@ -1558,37 +1380,23 @@ You get a screen that reads on a terminal without colour, without Unicode glyphs
 bots ui --ascii
 ```
 
-`*` is `working`, `+` is `done`, `x` is `failed`, `!` is `needs_you`, `-` is `stopped`, `o` is `scheduled`, `r` is `recurring`, `?` is `unknown`, `>` is the focus mark and `-` is the rule. A last pass over the frame replaces whatever is left, so a `·` separator draws ` - ` and the pane rules, the command menu and the overlay borders draw `+`, `-` and `|`. A symbol with no fallback of its own draws `?`. No path that draws can leave a byte at or above 0x80 on the screen. That pass reads your own non-ASCII text as well, so a draft or a reply holding an accent or an emoji draws `?` in its place, while `--mono` keeps every glyph and drops only the colour, which is the switch to reach for when the words you type leave ASCII.
+`*` is `working`, `+` is `done`, `x` is `failed`, `!` is `needs_you`, `-` is `stopped`, `o` is `scheduled`, `r` is `recurring`, `?` is `unknown`, `>` is the prompt mark and `-` is the rule. A last pass over the frame replaces whatever is left, so no path that draws can leave a byte at or above 0x80 on the screen. That pass reads your own non-ASCII text as well, so a draft or reply holding an accent or emoji draws `?`; `--mono` keeps every glyph and drops only colour.
 
-`--mono` draws the screen without colour, and the binary also draws mono when `NO_COLOR` is set to a value that is not empty or when `TERM` is `dumb`. `bots ui` passes `--mono` only when `NO_COLOR` is a value that is not empty, and the binary reads both variables itself, so a direct run draws mono too. In Mono all twelve colours reset. The frame keeps the same glyphs and the same labels, so a Mono frame reads the same as a System one.
+`--mono` draws without colour, and the binary also draws mono when `NO_COLOR` is set to a non-empty value or `TERM` is `dumb`. In mono every colour and background drops and every weight stays, so bold and dim still carry meaning.
 
-`--theme` opens the screen in one of three themes, and `system` is the default:
+`--theme` opens the screen in `system` (the default), `dark` or `mono`:
 
 ```bash
 bots ui --theme mono
 ```
 
-`system` and `dark` both draw Claude Code's dark theme, and `mono` draws no colour. Your own turn opens on a grey `❯` with its words on a dark grey band, and a reply opens on `●`. `NO_COLOR`, `TERM=dumb` and a piped stdout still draw without colour whatever the theme. The screen draws dark only: a theme name it no longer draws still opens the screen, draws dark and prints `the light theme was removed; drawing dark` once on stderr. The screen asks the terminal nothing about its page. It reads your keys through a small pseudo-terminal it puts in front of its terminal library, so a colour-scheme report a terminal sends unasked never reaches that library and never costs a key, and the editor `Ctrl+G` opens still gets your real terminal. A lone `Esc` reaches the screen up to 15 ms later than a key, because it could be the start of such a report. A reply on the Chat tab draws its headings, lists, bold, italic and code as structure, and a fenced block tagged with its language draws in colour until `Alt+H` turns that off.
+`system` and `dark` both draw the dark page, and `mono` draws no colour. The screen draws dark only: an old request for light still opens the screen, draws dark and prints `the light theme was removed; drawing dark` once on stderr. The screen asks the terminal nothing about its page; a pseudo-terminal interposer in front of its terminal library takes stray colour-scheme reports out so they never cost a key.
 
-`bots ui --no-motion` passes `--no-motion` to the binary, which then draws no animation, the same as `BOTS_NO_MOTION=1`, which `bots ui` also passes through.
+`bots ui --no-motion` passes `--no-motion` to the binary, which holds the working mark still and redraws once a second while a reply is on its way, the same as `BOTS_NO_MOTION=1`. `bots ui --no-mouse` leaves the mouse to the terminal; `--mouse` is accepted and changes nothing. While the screen holds the mouse: a wheel step scrolls the open panel or the timeline, a click on an open-bot tab shows that bot or closes it on its `×`, a click on a bot row or footer key acts as the key does, a drag selects text and copies it on release, a double-click selects a word, path or link, a triple-click selects a line, `Ctrl+Shift+C` copies again and `Cmd`-click (`Ctrl`-click off macOS) opens an `http` or `https` link. The copy goes to `pbcopy` on macOS, `wl-copy`, `xclip` or `xsel` on Linux, the tmux buffer inside tmux, and OSC 52 over SSH outside tmux. Under `--no-mouse` the terminal's own selection and copy-on-select keep working. The native selection key is `Fn`-drag in macOS Terminal, `Option`-drag in iTerm2 and `Shift`-drag elsewhere.
 
-The screen takes the mouse by default. `--no-mouse` leaves it to the terminal:
+The screen draws in a terminal of at least 24 columns and 8 rows. Below either bound the frame draws one line and nothing else, taking the longest form that fits: `Too small <cols>x<rows> · needs 24x8 · Ctrl+D exit` where the width holds it, `Too small · Ctrl+D exit` from 23 columns, and `Ctrl+D exit` alone under that. `Ctrl+D` is the only key bound there. At 24 by 8 the three bands draw with four text rows inside the pane's rule. From 60 columns the bots panel stands beside the page; below 60 columns the panel stacks above the page, keeping at least 8 rows while the page keeps at least 9. From 24 rows each pane draws its title row under the rule; a shorter frame sets the title on the rule.
 
-```bash
-bots ui --no-mouse
-```
-
-`--mouse` is still accepted and changes nothing. `TERM=dumb`, a piped stdout and an input that is not a terminal never take the mouse. While the screen holds it: a wheel step scrolls the open help panel one row, walks the command menu one entry while no confirm line is drawn, moves the prompt's cursor, moves a list's selection and scrolls the chat transcript one line, also while a message is typed, and a click on a tab's digit or label selects that tab the same as its Alt key, also while you type a message, which keeps the draft, or a list row the same as the arrow keys, while a click on a folded heading selects it and opens its group, a click on a bot in the bots column, full or compact, shows that bot, and a click on a pane's rule, an open heading, a blank row or the detail pane selects nothing. A click keeps the window a list draws, so a second click on the same row selects it again. While the screen holds the mouse it also selects text itself, as Claude Code's fullscreen mode does: drag across the transcript or a panel to select, double-click a word, a file path or a link to select it and triple-click a line to select the line. The selection draws reversed and is copied when you let go, and `Ctrl+Shift+C` copies it again. A copy from the transcript reads as the messages were written: a wrapped line joins back into one, so a long link pastes whole, and the turns' marks and facts lines stay out. The copy goes to `pbcopy` on macOS and to `wl-copy`, `xclip` or `xsel` on Linux, and inside tmux to the tmux paste buffer as well, loaded with `-w` so tmux 3.2 and later pass it on to your terminal's clipboard while tmux's `set-clipboard` is `on` or `external`, the default. Over SSH (`SSH_CONNECTION` set) outside tmux it goes to your own terminal's clipboard through OSC 52. Inside tmux over SSH the tmux path alone carries it, since tmux drops an OSC 52 a program writes unless `set-clipboard` is `on`. A short line on the status bar names where the copy went, says OSC 52 was sent, since a terminal never confirms it, or says why the copy failed. An arrow key, `Enter`, typing, a wheel step, a tab change, a resize or a read that changes the text under the selection clears it. `Cmd`-click on macOS, or `Ctrl`-click elsewhere, opens an `http` or `https` link in a reply in your browser, from either part of a link the transcript wraps, and a plain click on a link selects nothing. While the transcript is scrolled up a `Jump to bottom` line stands above the input, and a click on it or `End` jumps back to the newest message. A reply taller than the transcript shows from its start, and its last row says how much of it is below, `↓ 26 more lines · Ctrl+O read all`, where `Ctrl+O` opens the transcript viewer to read it whole. The scroll never shows those lines. The first `Up` keeps the same lines in view and gives that last row to a `Jump to bottom` line, and `Down` returns to the window at rest. To use the terminal's own selection instead, hold the key your terminal takes for it while you drag: `Fn` in macOS Terminal, `Option` in iTerm2 and `Shift` in VS Code and most other terminals, as Claude Code's own fullscreen guide lists them. Help names the one for the terminal `TERM_PROGRAM` reports as `Fn-drag native select`, `Option-drag native select` or `Shift-drag native select`. Under `--no-mouse` the screen never captures the mouse, so the terminal's own text selection and its copy-on-select keep working, and a wheel or click report that still arrives, from a terminal another program left in mouse mode, does nothing. Help lists `wheel scroll`, `click select`, the selection, copy and link keys and the native selection key in a `Mouse` group only while the mouse is captured, and capture is turned off on every exit and on `Ctrl+Z`, and on again when the screen continues.
-
-Set `BOTS_NO_MOTION=1` to hold the working mark still. The spinner then draws the working mark `◑` and the screen redraws once a second instead of four times while a reply is on its way, which suits a slow link or a screen reader. Run the binary directly with `--no-motion` for the same.
-
-```bash
-BOTS_NO_MOTION=1 bots ui
-```
-
-The screen draws in a terminal of at least 24 columns and 8 rows. Below either bound the frame draws one line and nothing else, taking the longest form that fits: `Too small <cols>x<rows> · needs 24x8 · Ctrl+D exit` where the width holds it, `Too small · Ctrl+D exit` from 23 columns, and `Ctrl+D exit` alone under that. `Ctrl+D` is the only key bound there. At 24 by 8 the three bands draw with four text rows inside the pane's rule. Below 100 columns the list draws across the whole width, from 100 columns the selected row's details stand in a pane of their own beside it, one blank column past the list's rule, and from 132 columns the bots pane stands at the left.
-
-A narrow terminal loses whole labels rather than cutting one in half, and it keeps them by priority rather than from the right: `Ctrl+D exit` first, then `? help` and `Enter send`, then the other close and quit keys, then the rest in the line's order. The selected row's own action, such as `Enter answer`, stays first. So `Ctrl+D exit` survives a status bar too narrow for the help key, and a label that does not fit is skipped rather than ending the line. On Activity with a waiting row selected the bar reads `Enter answer   Alt+1..4 tabs   ↑↓ select   / commands   ? help   Ctrl+D exit` at 80 columns, `Enter answer  Alt+1..4 tabs  ? help  Ctrl+D exit` at 60 and `Enter answer  ? help  Ctrl+D exit` at 40.
+A narrow status bar loses whole labels rather than cutting one, keeping them by priority: `Ctrl+D exit` first, then `? help`, then the other close keys, then the rest. A label that does not fit is skipped rather than ending the line.
 
 ### 6.7 When it will not open
 
@@ -1610,7 +1418,7 @@ bots: ui-contract-mismatch: <path> speaks contract <code>, this verb speaks cont
 
 A binary that does not start at all prints `bots: ui did not start: <reason>` and the verb exits 1.
 
-Two of the three name the CLI reads that show the same data, `ui-unavailable` and `ui-not-built`. The contract mismatch does not. The screen reads `bots status`, `bots activity`, `bots inbox` and `bots routines`, so run those four while the screen is down.
+Two of the three name the CLI reads that show the same data, `ui-unavailable` and `ui-not-built`. The contract mismatch does not. The screen reads `bots status`, `bots activity`, `bots inbox`, `bots routines`, `bots list` and `bots show`, so run those while the screen is down.
 
 ---
 
@@ -2399,7 +2207,7 @@ bots: item <item-id> answered; resume request <request-id> enqueued
 
 The run parks at exit 5 and leaves the work it had done in place. The inbox row names the item, the bot, the kind of action it approves, the rung that made the bot ask and the scope granted. The indented line under it is the question the bot asked. `bots answer` records your choice and queues the run that continues from the parked point, and `bots drain` runs it.
 
-You can answer the same item from the Inbox tab of the terminal app, which section 6.4 walks through, or from a linked chat, which section 7 covers. An item answered on another surface stays as it was answered. A different answer sent later from a chat gets the reply `Item <item-id> was already answered at <time> from another surface. Your answer was not recorded.`
+You can answer the same item from the question card on the bot's page in the terminal app, which section 6.4 walks through, or from a linked chat, which section 7 covers. An item answered on another surface stays as it was answered. A different answer sent later from a chat gets the reply `Item <item-id> was already answered at <time> from another surface. Your answer was not recorded.`
 
 **Stops when:** you answer and the resumed run finishes. A run that parks again raises a second item, so one loop can ask several times.
 

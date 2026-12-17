@@ -18,7 +18,8 @@
       "docs and pictures plan",
       "docs and pictures tasks",
       "docs and pictures acceptance criteria",
-      "docs and pictures goal"
+      "docs and pictures goal",
+      "docs and pictures implementation summary"
     ],
     "key_topics": [
       "docs",
@@ -32,19 +33,31 @@
       "acceptance",
       "criteria",
       "goal",
-      "design"
+      "implementation"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "implementation-summary.md",
+      "scratch/capture/harness.log",
+      "scratch/capture/capture-desktop-128.log",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/design_md.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/README.md",
       ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
-      "specs/system-skilled-bots/005-bots-refinement-research/012-tui-style-trials/scratch/harness/capture.sh",
-      ".skilled/bin/bots.cjs"
+      ".skilled/skills/system-skilled-bots/skilled-bot-status/references/terminal-screen.md",
+      ".skilled/skills/system-skilled-bots/assets/screenshots/terminal-screen/contact-sheet.html",
+      ".skilled/skills/system-skilled-bots/assets/screenshots/terminal-screen/index.md",
+      ".skilled/skills/system-skilled-bots/assets/screenshots/components/index.md",
+      ".skilled/skills/system-skilled-bots/assets/screenshots/terminal-screen/before-after.html",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/mockups.md",
+      ".skilled/skills/system-skilled-bots/ARCHITECTURE.md",
+      ".skilled/skills/system-skilled-bots/feature-catalog/feature-catalog.md"
     ],
     "entities": [
       {
@@ -78,21 +91,87 @@
         "source": "derived"
       },
       {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "harness.log",
+        "kind": "file",
+        "path": "scratch/capture/harness.log",
+        "source": "derived"
+      },
+      {
+        "name": "capture-desktop-128.log",
+        "kind": "file",
+        "path": "scratch/capture/capture-desktop-128.log",
+        "source": "derived"
+      },
+      {
+        "name": "DESIGN.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md",
+        "source": "derived"
+      },
+      {
+        "name": "design_md.rs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/design_md.rs",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/README.md",
+        "source": "derived"
+      },
+      {
         "name": "USER-GUIDE.md",
         "kind": "doc",
         "path": ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
         "source": "derived"
       },
       {
-        "name": "capture.sh",
-        "kind": "script",
-        "path": "specs/system-skilled-bots/005-bots-refinement-research/012-tui-style-trials/scratch/harness/capture.sh",
+        "name": "terminal-screen.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/skilled-bot-status/references/terminal-screen.md",
         "source": "derived"
       },
       {
-        "name": "bots.cjs",
+        "name": "contact-sheet.html",
         "kind": "file",
-        "path": ".skilled/bin/bots.cjs",
+        "path": ".skilled/skills/system-skilled-bots/assets/screenshots/terminal-screen/contact-sheet.html",
+        "source": "derived"
+      },
+      {
+        "name": "index.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/assets/screenshots/terminal-screen/index.md",
+        "source": "derived"
+      },
+      {
+        "name": "before-after.html",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/assets/screenshots/terminal-screen/before-after.html",
+        "source": "derived"
+      },
+      {
+        "name": "mockups.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/mockups.md",
+        "source": "derived"
+      },
+      {
+        "name": "ARCHITECTURE.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/ARCHITECTURE.md",
+        "source": "derived"
+      },
+      {
+        "name": "feature-catalog.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/feature-catalog/feature-catalog.md",
         "source": "derived"
       },
       {
@@ -124,77 +203,11 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Problem Statement",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview Docs",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Pattern Docs",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Data Flow The",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "DESIGN.md mentions tabs 18 times, `keys/README.md` documents `SHELLSPLIT` and Alt+1..4, and the 116 desktop and 16 mobile screenshots all show the tabbed screen",
     "created_at": "2026-12-12T16:56:18Z",
-    "last_save_at": "2026-12-12T17:24:09.800Z",
+    "last_save_at": "2026-12-17T10:27:20.653Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -202,14 +215,16 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "goal.md"
+      "goal.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:192e00d49150fd40f8640d89c02be38fbefc64e695e4b504d4f6cdae4ac4cb89",
+    "source_fingerprint": "sha256:4d1d8c0e80a5ed6bccca6c68843707c1152421b5b2ab9ce6a214aee1de61b2cf",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "23b005cfd23ba6916304a2a90b9ce2b93556773bfed82d4599c84eaeaa4329a3",
+      "spec.md": "774962198128ca79d5725f8a4b86d2fd1f7d396101165b7c57985a2aad77eea8",
       "plan.md": "fa2300cfaa4144044d479918a83a38f6d7d0614c680668bba231405b6a5a9c91",
-      "tasks.md": "4247efb9013ad250382ab525571ab290bcbf3d2ff2c70c090e99e008be9659ae"
+      "tasks.md": "628f605521cc799cc27258e2a44ffb40eefb6f28466cc357ac20843569d242a9",
+      "implementation-summary.md": "a10542779bb72c3f01ecc6c8cfecd693b7b09a0fa366ad846f918dfce6a0ea35"
     },
     "last_active_at": null
   }

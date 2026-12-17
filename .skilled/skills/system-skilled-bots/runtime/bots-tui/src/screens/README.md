@@ -14,9 +14,9 @@ version: 1.0.3.0
 
 ## 1. OVERVIEW
 
-`screens/` decides what stands where on the frame and in which order the frame is drawn. It reads a `State` and the `Options`, splits the terminal area into three bands, splits the body beside the bots pane, draws each band and hands the main pane to the bot page. Nothing here holds state, opens a file or starts a process.
+`screens/` decides what stands where on the frame and in which order the frame is drawn. It reads a `State` and the `Options`, splits the terminal area into three bands, splits the body beside the bots panel, draws each band and hands the main pane to the bot page. Nothing here holds state, opens a file or starts a process.
 
-`mod.rs` holds the band split, the bots pane, the draw order and the ASCII pass, and paints the page in the main pane. `bot_panel.rs` builds the bots panel and `bot_page.rs` builds the shown bot's page from the parts in `components/`, and each returns the lines it built rather than drawing them.
+`mod.rs` holds the band split, the bots panel, the draw order and the ASCII pass, and paints the page in the main pane. `bot_panel.rs` builds the bots panel and `bot_page.rs` builds the shown bot's page from the parts in `components/`, and each returns the lines it built rather than drawing them.
 
 ---
 
@@ -26,8 +26,8 @@ The three bands are fixed. The body takes the rows the other two leave, so a fra
 
 ```text
 band      rows            what draws there
-top       row 0           the header line: the brand, the counts of the bots that need you, work and failed, and the read age or a flag
-body      rows 1 .. h-2   the bots panel behind one rule at its right edge, and the shown bot's page beside it, open on its own rows
+top       row 0           the header line: the brand and the read age or a flag
+body      rows 1 .. h-2   the grouped bots panel, the open-bot tabs and the shown bot's page (rows 2 .. h-2 under the full-width rule on a frame of 24 rows or more)
 footer    row h-1         the status bar: the keys at the left, and a toast, the exit hint, a failure or a finished run at the right
 ```
 
@@ -60,7 +60,7 @@ The pane draws before the command menu, so an open menu covers the body. The ans
 
 `skip_covered_columns` is the last step of every frame. It marks the blank column a wide glyph covers as one the frame's diff leaves alone, because a terminal has already carried its cursor past both of the glyph's columns by the time such a blank arrives: written as a cell of its own, the blank and the cell after it land one column to the right and take the character the row holds there. The mark changes no symbol, so no row redraws in full.
 
-The main pane is the body less the bots pane and the blank column after it. While the repository has a status read and no bot, `mod.rs` draws the first-run check page there in place of the bot page, so a repository with no bot still says how to set one up.
+The main pane is the body less the bots panel and the blank column after it. While the repository has a status read and no bot, `mod.rs` draws the first-run check page there in place of the bot page, so a repository with no bot still says how to set one up.
 
 ---
 
@@ -68,9 +68,9 @@ The main pane is the body less the bots pane and the blank column after it. Whil
 
 ```text
 src/screens/
-├── mod.rs       # the band split, the bots pane, the draw order, the size floor and the last two passes
-├── bot_panel.rs # the bots panel: the bots by attention, grouped and folded
-├── bot_page.rs  # the bot page: title, schedule line, timeline, card and composer
+├── mod.rs       # the band split, the bots panel, the draw order, the size floor and the last two passes
+├── bot_panel.rs # the bots panel: every bot once, grouped and folded
+├── bot_page.rs  # the bot page: open-bot tabs, schedule line, timeline, card and composer
 └── README.md
 ```
 
@@ -81,13 +81,13 @@ src/screens/
 | File | Item | What it owns |
 |---|---|---|
 | `mod.rs` | `draw` | Clears the area, waits for the first size, builds the theme, draws the size floor or the shell, runs the ASCII pass and marks the covered columns last. |
-| `mod.rs` | `draw_shell` | Draws the three shell bands, the bots pane, the body, the six panels and the transcript viewer in the order above. |
+| `mod.rs` | `draw_shell` | Draws the three shell bands, the bots panel, the body, the six panels and the transcript viewer in the order above. |
 | `mod.rs` | `ascii_pass` | Gives every non-ASCII cell its stand-in and blanks the cells a wide symbol covered. |
 | `mod.rs` | `skip_covered_columns` | Marks the blank column a wide glyph covers as one the frame's diff skips, so an incremental write cannot shift the rest of the row. |
 | `bot_page.rs` | `chat_pane` | Builds the transcript window and the composer, and returns them as a `Body` and an optional `Composer`. |
 | `bot_page.rs` | `chat_line`, `STALE_NOTE` | Turns one `ChatLine` into a line through the scroll marker, the turn, the working line or the stale note. |
 
-A pane screen builds a `Body` and never draws it. `pane_frame::Body` carries the title and the lines, and `pane_frame::Composer` carries the draft rows and the caret. In a tall body it also carries the frame's top edge titled with the bot's shown name, its alias when it has one and its id otherwise, its bottom edge and the status line under it.
+A pane screen builds a `Body` and never draws it. `pane_frame::Body` carries the title and the lines, and `pane_frame::Composer` carries the draft rows and the caret. In a tall body it also carries the frame's two plain edges and the status line under it; the top edge names no bot because the open-bot tab already carries its name.
 
 ---
 

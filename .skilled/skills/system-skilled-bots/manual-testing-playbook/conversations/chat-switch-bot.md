@@ -42,7 +42,7 @@ One composer serves every bot, so the caption on the pane's first row, the trans
 
 > **Executor stand-in.** `pui` and `pbots` put the shipped test executor first on `PATH`, so both bots' `runtime: {kind: cli-codex}` resolves to a stub that never calls a model. The stub answers every send with the one line `stub done`, so both bots reply with the same words and the facts lines are what tell them apart here.
 
-> **The size matters.** Open the screen at 80 columns by 24 rows, which leaves the pane 20 text rows, the terminal's rows less the tab strip, the status bar, the pane's caption row and one blank row. The composer draws between its two grey rules from 9 text rows and as one bare row at 8 or fewer, and a terminal under 24 columns or 8 rows draws the too-small line alone, `Too small · Ctrl+D exit` from 23 columns and `Ctrl+D exit` under that, so the rows this scenario reads need the room.
+> **The size matters.** Open the screen at 80 columns by 24 rows, which leaves the pane 20 text rows, the terminal's rows less the header line, the rule under it, the open-bot tab row and the status bar. The composer draws between its two grey rules from 9 text rows and as one bare row at 8 or fewer, and a terminal under 24 columns or 8 rows draws the too-small line alone, `Too small · Ctrl+D exit` from 23 columns and `Ctrl+D exit` under that, so the rows this scenario reads need the room.
 
 > **A send is fast.** The stub answers in well under a second, so the working line is drawn for a frame at most and a slow eye may never catch it. The turns, the pane title and the two reads are the pass, and the working line is read from the frame that catches it.
 

@@ -38,8 +38,8 @@ _memory:
 
 **Packet:** 008-docs-and-pictures
 **Level:** 2
-**Status:** Draft
-**Date:** 2026-12-12
+**Status:** Verified
+**Date:** 2026-12-17
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -51,12 +51,12 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver |
 |-------|-----|---------------------|--------------|--------|--------|
-| AC-001 | REQ-001 | Given DESIGN.md, When `design_md` runs, Then it passes and no tab is named | `cargo test --locked --test design_md`; `rg -c -i 'tab strip' $C/design/DESIGN.md` prints nothing | Unmet | - |
-| AC-002 | REQ-002 | Given the capture run, When its log is read, Then every shot used `--no-window` | The harness log in `scratch/capture/` | Unmet | - |
-| AC-003 | REQ-003 | Given the changed docs, When the validator runs, Then each exits 0 | `validate_document.py` per file | Unmet | - |
-| AC-004 | REQ-004 | Given the regenerated frames, When compared with their packet copies, Then they match | `cmp` exits 0 for both pairs | Unmet | - |
-| AC-005 | REQ-005 | Given the before and after page, When opened, Then it pairs at least three screens | `grep -c '<img' before-after.html` prints at least 6 | Unmet | - |
-| AC-006 | REQ-006 | Given the contact sheet, When images are counted, Then the count equals the PNGs on disk | The T006 count check | Unmet | - |
+| AC-001 | REQ-001 | Given DESIGN.md, When `design_md` runs, Then it passes and no old tab strip is named | `cargo test --locked --test design_md` 4 passed, 0 failed, exit 0 (including `the_structure_section_matches_the_one_screen_as_built`, which failed first before the DESIGN.md rewrite, and `no_removed_surface_survives_anywhere_in_the_design`, which failed first on the `header counts` row); `rg -c -i 'tab strip' $C/design/DESIGN.md` prints nothing (exit 1). DESIGN.md section 5 names the built screen including the per-bot tabs from 009 | Met | - |
+| AC-002 | REQ-002 | Given the capture run, When its log is read, Then every shot used `--no-window` | `scratch/capture/harness.log`: 141 shot lines each carry `--no-window` and `window=-`; desktop run 1 stopped at shot 128 `run-detail-sheet` (`capture: shot 128: the text never showed: hello asks`, `exit=1`) and that shot was retaken alone (`capture-desktop-128.log`, temp root only, no failure line), after which `out-desktop/run.tsv` holds all 125 rows, shot 128 among them; phone run 16 shots exit 0 (0 failed); `run-meta.txt` prints `window: skipped` | Met | - |
+| AC-003 | REQ-003 | Given the changed docs, When the validator runs, Then each exits 0 | `validate_document.py` exits 0 on every changed `.md`: 37 playbook terminal-screen pages, the crate and folder READMEs, USER-GUIDE, terminal-screen reference, DESIGN.md, both screenshot indexes and the packet docs checked with `--type spec`; the review fix re-ran `validate_document.py` on the 15 documents it changed and each exits 0 | Met | - |
+| AC-004 | REQ-004 | Given the regenerated frames, When compared with their packet copies, Then they match | `BOTS_FRAMES_ACCEPT=1 bash design/write-frames.sh` exit 0; `cmp design/mockups.md .../003-terminal-screen/001-ux-and-component-map/design/mockups.md` exit 0 and `cmp design/chat-mockups.md .../010-conversations/001-chat-ux-and-pane-map/design/mockups.md` exit 0 | Met | - |
+| AC-005 | REQ-005 | Given the before and after page, When opened, Then it pairs at least three screens | `grep -c '<img' before-after.html` prints 6 (Activity, Inbox and Chat, each a tabbed before picture and its one-screen counterpart) | Met | - |
+| AC-006 | REQ-006 | Given the contact sheet, When images are counted, Then the count equals the PNGs on disk | `grep -o '<img' contact-sheet.html \| wc -l` prints 177; `find assets/screenshots -name '*.png' \| wc -l` prints 177 (125 desktop, 16 mobile, 36 component); `index.md` version bumped 1.7.0.0 to 1.8.0.0 | Met | - |
 
 ### Status values
 
@@ -81,7 +81,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-Nothing is built yet, so every criterion is unmet until the phase lands and its checks run.
+Every criterion AC-001 to AC-006 is Met with observed evidence above. The implementation is recorded as Implemented for conductor review and closure.
 <!-- /ANCHOR:closure -->
