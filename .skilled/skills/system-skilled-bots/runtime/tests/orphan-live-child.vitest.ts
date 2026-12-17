@@ -10,7 +10,7 @@
 // the dead drain would have enforced has passed, the group is ended the way a
 // timeout ends it, and the orphan is judged as before.
 
-import { spawn, spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -22,7 +22,7 @@ import { enqueueFromCheckout, readQuarantineReasons } from '../lib/request-queue
 import { leaseFile, leaseKey, newRunId, runBot } from '../lib/runner.js';
 import { identityStatePaths } from '../lib/state-root.js';
 import { drain, entries, queueOf } from './queue-support.js';
-import { approveBots, botWorld, IDENTITY, writeBot } from './runner-support.js';
+import { approveBots, botWorld, deadPid, groupAlive, IDENTITY, writeBot } from './runner-support.js';
 import { cleanupTemp } from './support.js';
 
 import type { CommandBuilder } from '../lib/dispatch.js';
@@ -41,12 +41,6 @@ afterEach(() => {
   cleanupTemp();
 });
 
-function deadPid(): number {
-  const child = spawnSync(process.execPath, ['-e', '']);
-  if (child.pid === undefined) throw new Error('the exited child reported no pid');
-  return child.pid;
-}
-
 /** A child that leads a process group of its own and works for a minute, as an executor child does. */
 function liveGroup(): number {
   const child = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 60_000)'], { detached: true, stdio: 'ignore' });
@@ -54,15 +48,6 @@ function liveGroup(): number {
   if (child.pid === undefined) throw new Error('no pid');
   groups.push(child.pid);
   return child.pid;
-}
-
-function groupAlive(pgid: number): boolean {
-  try {
-    process.kill(-pgid, 0);
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 function bot(id: string, extra: string[]): string {

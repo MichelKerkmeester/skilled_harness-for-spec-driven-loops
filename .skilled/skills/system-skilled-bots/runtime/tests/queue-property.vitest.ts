@@ -13,7 +13,6 @@
 // in a long message and checks that no part reaches the provider twice.
 // The seed and the run count are fixed, so a failure repeats exactly.
 
-import { spawnSync } from 'node:child_process';
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -28,7 +27,7 @@ import { setSecret } from '../lib/secrets.js';
 import { identityStatePaths } from '../lib/state-root.js';
 import { temporaryStateRoot } from './channel-support.js';
 import { drain, entries, plantDispatchEvidence, queueOf } from './queue-support.js';
-import { botWorld, IDENTITY } from './runner-support.js';
+import { botWorld, deadPid, IDENTITY } from './runner-support.js';
 import { cleanupTemp } from './support.js';
 
 import type { FetchLike } from '../lib/channel-telegram.js';
@@ -54,13 +53,6 @@ const stepArb: fc.Arbitrary<Step> = fc.oneof(
   fc.record({ op: fc.constant('crash' as const), pick: fc.nat({ max: 8 }), dispatched: fc.boolean() }),
   fc.record({ op: fc.constant('tick' as const), ms: fc.integer({ min: 0, max: 3 * 60 * 60_000 }) }),
 );
-
-/** The pid of a child that has already exited, so no live process holds it. */
-function deadPid(): number {
-  const child = spawnSync(process.execPath, ['-e', '']);
-  if (child.pid === undefined) throw new Error('the exited child reported no pid');
-  return child.pid;
-}
 
 /** The request ids in one queue folder, sidecars and reason files left out. */
 function idsIn(folder: string): string[] {

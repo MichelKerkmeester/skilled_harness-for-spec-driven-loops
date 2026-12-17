@@ -7,7 +7,7 @@
 // The operator must be able to see it in the activity read and end it with
 // `bots stop`, and a group that outlives SIGKILL is never reported as ended.
 
-import { spawn, spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -17,7 +17,7 @@ import { settleRunChild } from '../lib/run-control.js';
 import { leaseFile, leaseKey, newRunId } from '../lib/runner.js';
 import { identityStatePaths } from '../lib/state-root.js';
 import { activityReport } from '../lib/status.js';
-import { BOTS_CLI, botWorld, IDENTITY } from './runner-support.js';
+import { BOTS_CLI, botWorld, deadPid, groupAlive, IDENTITY } from './runner-support.js';
 import { cleanupTemp } from './support.js';
 
 import type { BotWorld } from './runner-support.js';
@@ -35,27 +35,12 @@ afterEach(() => {
   cleanupTemp();
 });
 
-function deadPid(): number {
-  const child = spawnSync(process.execPath, ['-e', '']);
-  if (child.pid === undefined) throw new Error('the exited child reported no pid');
-  return child.pid;
-}
-
 function liveGroup(): number {
   const child = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 60_000)'], { detached: true, stdio: 'ignore' });
   child.unref();
   if (child.pid === undefined) throw new Error('no pid');
   groups.push(child.pid);
   return child.pid;
-}
-
-function groupAlive(pgid: number): boolean {
-  try {
-    process.kill(-pgid, 0);
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 /** Plant the lease and side file a run leaves when it dies with its child still working. */
