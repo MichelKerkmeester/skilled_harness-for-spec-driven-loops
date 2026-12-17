@@ -128,5 +128,49 @@
       "expectedTop": "system-cli-orchestration",
       "branch": "runtime-surface"
     }
+  ],
+  "promptImprovementCases": [
+    {
+      "id": "prompt-improvement-codex-cli-executor",
+      "prompt": "Improve this prompt for a Codex CLI executor",
+      "expectedTop": "sk-prompt",
+      "branch": "prompt-improvement"
+    },
+    {
+      "id": "prompt-improvement-question-vibe-print-mode",
+      "prompt": "Can you improve this prompt for a Mistral Vibe print-mode dispatch?",
+      "expectedTop": "sk-prompt",
+      "branch": "prompt-improvement"
+    },
+    {
+      "id": "prompt-improvement-mistral-vibe-print-mode",
+      "prompt": "Improve this prompt for a one-task Mistral Vibe print-mode dispatch",
+      "expectedTop": "sk-prompt",
+      "branch": "prompt-improvement"
+    },
+    {
+      "id": "prompt-improvement-possessive-codex",
+      "prompt": "Improve Codex's prompt for the CLI executor",
+      "expectedTop": "sk-prompt",
+      "branch": "prompt-improvement"
+    },
+    {
+      "id": "prompt-improvement-handoff-ask-codex",
+      "prompt": "Ask codex to improve the prompt in the eval harness",
+      "expectedTop": "system-cli-orchestration",
+      "branch": "prompt-improvement-handoff"
+    },
+    {
+      "id": "prompt-improvement-handoff-use-codex-rewrite",
+      "prompt": "Use codex to rewrite the prompt template in src/prompts.ts",
+      "expectedTop": "system-cli-orchestration",
+      "branch": "prompt-improvement-handoff"
+    },
+    {
+      "id": "prompt-improvement-handoff-delegate-vibe-refine",
+      "prompt": "Delegate to vibe: refine the system prompt in agent.md",
+      "expectedTop": "system-cli-orchestration",
+      "branch": "prompt-improvement-handoff"
+    }
   ]
 }

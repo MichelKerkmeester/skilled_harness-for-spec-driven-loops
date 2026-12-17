@@ -6,7 +6,8 @@
   "children_ids": [
     "system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/001-runtime-code-and-tests",
     "system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/002-docs-and-registries",
-    "system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/003-regeneration-and-alignment-sweep"
+    "system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/003-regeneration-and-alignment-sweep",
+    "system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/004-residue-and-machine-cleanup"
   ],
   "manual": {
     "depends_on": [],
@@ -126,17 +127,17 @@
     ],
     "causal_summary": "Hermes Agent was wired in as a seventh CLI runtime: the `cli-hermes` executor mode, a `.hermes/` folder of 67 generated skill copies, 44 prompt stubs and a repo-guards plugin, session-relaunch adapters, dispatch rules and deep-loop executor support",
     "created_at": "2026-11-07T10:34:38Z",
-    "last_save_at": "2026-12-11T15:09:08.745Z",
+    "last_save_at": "2026-12-17T09:00:16.539Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:26a4ef9df5af70c767cf6d0c8dc6ba631adf60e993af116b06946cdbf9ff32fe",
+    "source_fingerprint": "sha256:fe055946d0da26932fe0dc0414bfac5a037a0e1a20b41ae014d8937ab199e2d4",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "220b649960edcb352f2b3b97bc9abf52033e57742d1fc33345ffc418e3f05c32",
+      "spec.md": "d99d28f03db31ad39242a02f5041526ccb2347f6d04d91b982de6703ec56d8c7",
       "decision-record.md": "22de09c8c94bac0eb95ffa915c4ff825f3f8142526248cf386e0d71b327c9af1"
     },
     "last_active_at": null

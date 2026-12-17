@@ -1,3 +1,6 @@
+// ───────────────────────────────────────────────────────────────────
+// MODULE: MCP Browser Use Registry Compiler
+// ───────────────────────────────────────────────────────────────────
 'use strict';
 
 const crypto = require('node:crypto');

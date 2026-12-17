@@ -36,6 +36,7 @@ import type {
   HealthProjectionResult,
   HealthProjectionState,
   HealthSignal,
+  HealthSignalKind,
   ModeHealthAdapterDefinition,
   QualityHealthObservation,
   RegisteredModeHealthAdapter,
@@ -828,7 +829,7 @@ describe('health degeneration harness', () => {
     expect(Object.values(shared.projector.snapshot().healthyWindowStreaks)).toEqual([1]);
     sharedLineageBResults.push(shared.projector.apply(lastValue(lineageBInputs)));
     separateLineageBResults.push(separateB.projector.apply(lastValue(lineageBInputs)));
-    const lineageBDegenerationKinds = new Set([
+    const lineageBDegenerationKinds = new Set<HealthSignalKind>([
       HealthSignalKinds.MODE_COLLAPSE,
       HealthSignalKinds.NOVELTY_STARVATION,
       HealthSignalKinds.QUALITY_DECAY,

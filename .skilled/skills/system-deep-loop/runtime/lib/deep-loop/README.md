@@ -40,7 +40,7 @@ deep-loop/
 | `evidence-contract.ts` | Validates dispatch-boundary evidence metadata. |
 | `executor-audit.ts` | Records executor provenance and dispatch failure evidence. |
 | `executor-config.ts` | Parses executor configuration, kinds and sandbox mappings. |
-| `fallback-router.ts` | Routes execution to the configured fallback executor. |
+| `fallback-router.ts` | Picks a separate-pool fallback model or a fail-fast reason. Its one runtime caller is the fan-out quota reroute in `scripts/fanout-run.cjs`, through `scripts/lib/quota-pool-registry.cjs`. |
 | `fanout-effect-dispatch.ts` | Routes each fan-out executor spawn through the effect gateway, recording an intent before the subprocess runs and a confirmation after. A resumed lineage gets a fresh `:redispatch-<n>` effect id, so it never collides with the first dispatch. |
 | `finding-identity.cjs` | Groups findings into identities and cross-lineage clusters. `groupFindingIdentities` joins findings on one file whose stopword-stripped titles overlap at 0.5 or more into one keyed identity, so a defect several lineages filed under their own ids counts once. `groupFindingClusters` joins rows carrying one finding key as that merged finding, and any other pair when its 5-character-or-longer content tokens overlap at 0.15 or more and both cite one shared normalized anchor, transitively, under an `fcl-` key that ignores arrival order. A cross-lineage pair meeting only one of those signals returns as a synthesis candidate, the first 50 by overlap. |
 | `fs-durability.ts` | Holds `fsyncPath` and `makeTempPath` for the atomic writers in `atomic-state.ts` and `jsonl-repair.ts`. `loop-lock.ts` keeps its own copies because it also loads under native type stripping. |

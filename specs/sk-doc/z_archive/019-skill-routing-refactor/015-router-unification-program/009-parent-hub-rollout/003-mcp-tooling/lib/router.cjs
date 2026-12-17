@@ -1,3 +1,6 @@
+// ───────────────────────────────────────────────────────────────────
+// MODULE: MCP Tooling Router
+// ───────────────────────────────────────────────────────────────────
 'use strict';
 
 // This router scores directly against the bespoke routingModel that

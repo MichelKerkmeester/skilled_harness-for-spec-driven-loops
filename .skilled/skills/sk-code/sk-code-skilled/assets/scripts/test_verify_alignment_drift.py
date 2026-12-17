@@ -359,6 +359,27 @@ class VerifyAlignmentDriftTests(unittest.TestCase):
             self.assertEqual(1, result.returncode)
             self.assertIn("skills/demo/SKILL.md", result.stdout)
 
+    def test_check_router_skips_skill_copies_in_the_overlay_folder(self) -> None:
+        # An overlay source keeps only the files it replaces, so its routes resolve at
+        # the destination. The folder `.skilled-overlays.json` names is skipped, and a
+        # folder of the same shape it does not name is still checked.
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            (root / ".skilled-overlays.json").write_text('{ "overlayDir": "overlays" }', encoding="utf-8")
+            source = root / "overlays" / "framework" / "skills" / "demo"
+            self._write_router_fixture(source, "references/shared/missing.md", create_target=False)
+
+            result = self.run_cli(root, ["--check-router"])
+            self.assertEqual(0, result.returncode)
+            self.assertNotIn("ROUTER-DEAD-PATH", result.stdout)
+
+            other = root / "skilled-overlays" / "framework" / "skills" / "demo"
+            self._write_router_fixture(other, "references/shared/missing.md", create_target=False)
+
+            result = self.run_cli(root, ["--check-router"])
+            self.assertEqual(1, result.returncode)
+            self.assertIn("skilled-overlays/framework/skills/demo/SKILL.md", result.stdout)
+
     def test_router_check_is_off_by_default(self) -> None:
         # Without --check-router the verifier never parses the SKILL.md router,
         # so a dead route is invisible and the default invocation stays clean.

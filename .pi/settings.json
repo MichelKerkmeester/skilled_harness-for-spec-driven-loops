@@ -12,7 +12,10 @@
   "enabledModels": [
     "mistral/deepseek-v4-1-flash-1017",
     "opencode-go/deepseek-v4.1-flash",
-    "openai/gpt-6-luna"
+    "opencode-go/muse-ember-1.1",
+    "openai/gpt-6-luna",
+    "openai/gpt-6.2-sol",
+    "openai/gpt-6.3-astra"
   ],
   "packages": [
     "extensions/pi-cache-optimizer",

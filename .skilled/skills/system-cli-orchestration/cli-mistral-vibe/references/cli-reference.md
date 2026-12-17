@@ -1,6 +1,6 @@
 ---
 title: "Mistral Vibe CLI - Print-Mode Command Reference"
-description: "The pinned vibe 3.2.1 print-mode surface: how a prompt reaches the process, the flag set, the four budgets, the composed dispatch shape, the three output payloads, the export.json outcome record, the exit taxonomy and the process names a recursion guard matches."
+description: "The pinned vibe 3.2.4 print-mode surface: how a prompt reaches the process, the flag set, the four budgets, the composed dispatch shape, the three output payloads, the export.json outcome record, the exit taxonomy and the process names a recursion guard matches."
 trigger_phrases:
   - "vibe print mode flags"
   - "vibe cli reference"
@@ -9,12 +9,12 @@ trigger_phrases:
   - "vibe prompt sources"
 importance_tier: important
 contextType: implementation
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # Mistral Vibe CLI - Print-Mode Command Reference
 
-Open this file before composing or checking a `vibe` print-mode command line. Everything it states was captured from a 3.2.1 run in this repository or read from the code that writes the record, so a flag absent here is a flag print mode does not have. A statement that cites `research.md` or one of the 3.1.2 captures was settled on 3.1.2 and re-proved on 3.2.1 only where the 3.2.1 capture notes say so.
+Open this file before composing or checking a `vibe` print-mode command line. Everything it states was captured from a 3.2.4 run in this repository or read from the code that writes the record, so a flag absent here is a flag print mode does not have. A statement that cites `research.md` or one of the 3.1.2 captures was settled on 3.1.2 and re-proved on 3.2.4 only where the 3.2.4 capture notes say so.
 
 ---
 
@@ -51,7 +51,7 @@ The flag list and the exit taxonomy are a source read of the installed package a
 
 | Field | Value | Source |
 |---|---|---|
-| Version | `3.2.1` | `export.json` field `vibe_version`, saved in `specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/025-vibe-3-2-1-repin/evidence/export-first-turn.json` |
+| Version | `3.2.4` | `export.json` field `vibe_version`, saved in `specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/025-vibe-3-2-1-repin/evidence/export-first-turn.json` |
 | Launcher | `~/.local/bin/vibe` | `specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/001-deep-research/research/lineages/mistral-deepseek/research.md` |
 | Install | uv tool venv, package `mistral-vibe` | `research.md` section 2 |
 | Record schema | `schema_version` `1` | `export.json` |
@@ -90,10 +90,10 @@ A `-p TEXT` or `--prompt-file` dispatch ends with `</dev/null`, so an inherited 
 | Flag | Meaning | Grounding |
 |---|---|---|
 | `--model ALIAS` | Picks a model row by alias. An id with no row exits 1 with `Error: Unknown model: <id>. Available: <aliases>` | `catalog.md` |
-| `--agent NAME` | Picks an agent profile for the run. 3.2.1 still accepts approval-policy names here for compatibility, and a dispatch uses neither | `vibe-help.txt` |
-| `--approval-policy NAME` | New in 3.2.1: `ask`, `accept-edits`, `smart-approve`, `auto-approve` or a custom policy. Not adopted, because the default is `accept-edits` and `--auto-approve` already covers the one other posture a dispatch needs | `capture-notes.md` |
-| `--thinking LEVEL` | New in 3.2.1: overrides the model row's `thinking` for the run. A dispatch omits it, and the closed-roster rule refuses any level but `max` | `export-thinking-low.json` |
-| `--auto-approve` | Pre-approves tool calls so nothing waits on a human. 3.2.1 starts the auto-approve agent for it, and `config.tools` in `export.json` is `{}` | `export-auto-approve-bash.json` |
+| `--agent NAME` | Picks an agent profile for the run. 3.2.4 still accepts approval-policy names here for compatibility, and a dispatch uses neither | `vibe-help.txt` |
+| `--approval-policy NAME` | New in 3.2.4: `ask`, `accept-edits`, `smart-approve`, `auto-approve` or a custom policy. Not adopted, because the default is `accept-edits` and `--auto-approve` already covers the one other posture a dispatch needs | `capture-notes.md` |
+| `--thinking LEVEL` | New in 3.2.4: overrides the model row's `thinking` for the run. A dispatch omits it, and the closed-roster rule refuses any level but `max` | `export-thinking-low.json` |
+| `--auto-approve` | Pre-approves tool calls so nothing waits on a human. 3.2.4 starts the auto-approve agent for it, and `config.tools` in `export.json` is `{}` | `export-auto-approve-bash.json` |
 | `--smart-approve` | Routes approvals through the smart-approve utility model | `research.md` section 3 |
 | `--trust` | Trusts the working directory for this run. It does not reach a `.vibe/config.toml` in a parent folder, so the repository config applies only through the home's `trusted_folders.toml` | `trust-probe.md` |
 | `--enabled-tools` | Narrows the tool set to the named tools | `research.md` section 3 |
@@ -108,7 +108,7 @@ The export echoes the effective configuration, so a caller confirms what a tool 
 
 ### Model Aliases
 
-`--model` takes an alias, and an alias resolves only against a model row in the run's config. With a fresh empty `VIBE_HOME` and no `config.toml`, an alias exits 1 with `Error: Unknown model: <id>. Available: deepseek-v4-1-flash-1017, mistral-large-4-0, zai-glm-5-3, zai-glm-5-3-flash` on vibe 3.2.1, where vibe 3.2.1 listed only `mistral-medium-3.5` (`catalog.md`, `025-vibe-3-2-1-repin/evidence/capture-notes.md`).
+`--model` takes an alias, and an alias resolves only against a model row in the run's config. With a fresh empty `VIBE_HOME` and no `config.toml`, an alias exits 1 with `Error: Unknown model: <id>. Available: deepseek-v4-1-flash-1017, mistral-large-4-0, zai-glm-5-3, zai-glm-5-3-flash` on vibe 3.2.4, where vibe 3.1.2 listed only `mistral-medium-3.5` (`catalog.md`, `025-vibe-3-2-1-repin/evidence/capture-notes.md`).
 
 So the selectable set is the hand-written alias plus the catalog rows, and closing it to the roster takes `allowed_models`. A dispatch names `deepseek-flash`, and the roster detail lives in [providers-and-models.md](./providers-and-models.md).
 
@@ -129,7 +129,7 @@ A budget that trips stops the run without finishing it, which is exit 3 in the t
 
 The model row's `thinking` field is the effort, and the `deepseek-flash` row carries `"thinking": "max"` beside a `thinking_levels` ladder of `off`, `low`, `medium`, `high` and `max` (`export-first-turn.json`).
 
-Vibe 3.2.1 added `--thinking <LEVEL>`, which overrides the row. A run with `--thinking low` recorded the `deepseek-flash` row at `thinking` `low` in its `export.json` (`export-thinking-low.json`), and a run with `--thinking max` recorded `max` (`export-thinking-max-explicit.json`). The 3.1.2 statement that no reasoning flag exists is therefore false on 3.2.1.
+Vibe 3.2.4 added `--thinking <LEVEL>`, which overrides the row. A run with `--thinking low` recorded the `deepseek-flash` row at `thinking` `low` in its `export.json` (`export-thinking-low.json`), and a run with `--thinking max` recorded `max` (`export-thinking-max-explicit.json`). The 3.1.2 statement that no reasoning flag exists is therefore false on 3.2.4.
 
 A dispatch passes no `--thinking`, so the row's `max` stands. The `vibe-closed-roster` rule refuses any `--thinking` value other than `max`, and a caller confirms the effective level from `config.models["deepseek-flash"].thinking` in `export.json`.
 
@@ -206,7 +206,7 @@ A clean stdout proves nothing about completion. A denied tool call returns to th
 
 | Field | What it holds | Captured value |
 |---|---|---|
-| `vibe_version` | The running version | `3.2.1` |
+| `vibe_version` | The running version | `3.2.4` |
 | `schema_version` | The record schema | `1` |
 | `outcome` | The run's verdict word | `finished` |
 | `stop_reason` | Why the run stopped, when it did not finish | `null` |

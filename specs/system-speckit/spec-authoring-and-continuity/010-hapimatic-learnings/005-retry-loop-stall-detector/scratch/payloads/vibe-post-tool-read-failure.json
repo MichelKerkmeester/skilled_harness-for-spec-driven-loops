@@ -1,0 +1,16 @@
+{
+  "session_id": "391efddb-ada7-091f-8a60-f7979ec0bedb",
+  "cwd": "/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/rls-capture/vibe",
+  "parent_session_id": null,
+  "hook_event_name": "post_tool",
+  "tool_name": "file_system.read_file",
+  "tool_call_id": "gUF0qI02w",
+  "tool_input": {
+    "file_path": "/nonexistent/file.txt"
+  },
+  "tool_status": "failure",
+  "tool_output": null,
+  "tool_output_text": "File not found at: /nonexistent/file.txt",
+  "tool_error": "File not found at: /nonexistent/file.txt",
+  "duration_ms": 42
+}

@@ -90,6 +90,7 @@ The following content lives only in `.skilled/commands/speckit/assets/speckit-im
 ## 6. WORKFLOW SUMMARY
 
 The YAML workflow requires prior planning artifacts, executes implementation tasks, verifies acceptance-criteria rows and the tasks checklist, writes completion artifacts, refreshes context, and closes the implementation pass.
+Before it fans `[P]` tasks out, its overlap guard runs `parallel-task-overlap.mjs` on `tasks.md` and runs the tasks that share a claimed file one at a time, in ascending id order.
 When it writes spec docs, it follows `.skilled/skills/system-spec-kit/references/workflows/spec-authoring-card.md` and fills every `[YOUR_VALUE_HERE: ...]` token before the status leaves Draft.
 
 Its `validate.sh --strict` calls also run warn-only rules.

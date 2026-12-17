@@ -12,7 +12,7 @@ trigger_phrases:
   - "pi opencode-go deepseek route"
 importance_tier: normal
 contextType: implementation
-version: 1.5.20.0
+version: 1.5.22.0
 ---
 
 # cli-pi Providers, Models & Invocation
@@ -58,13 +58,15 @@ The table below is the closed roster for cli-pi dispatch, sourced from the machi
 
 ### openai
 
-Pi's built-in provider for the ChatGPT sign-in, carrying the GPT-6 personas and GPT-6.1 Terra. See the effort cross-map in §4. Pi 1.0 lists this sign-in under `openai`. The `openai-codex` name earlier Pi versions used is gone, and a dispatch to it now fails with "No API key found for openai-codex" (checked 2026-10-04 on Pi 1.0.2, where `openai/gpt-6-luna` answered). Pi exposes the base persona slugs only (no `-fast` / `-pro` speed tiers). All three ids come from Pi's own model catalog (`~/.pi/agent/models-store.json`), so `.pi/models.json` defines no `openai` models, and `pi --list-models gpt-6` confirms they resolve. Pi's catalog gained `gpt-6.1-terra` only after `pi update --models` on 2026-10-27. Before that refresh, a dispatch warned `Model "gpt-6.1-terra" not found for provider "openai". Using custom model id.` and still answered.
+Pi's built-in provider for the ChatGPT sign-in, carrying the GPT-6 personas, GPT-6.1 Terra, GPT-6.2 Sol and GPT-6.3 Astra. See the effort cross-map in §4. Pi 1.0 lists this sign-in under `openai`. The `openai-codex` name earlier Pi versions used is gone, and a dispatch to it now fails with "No API key found for openai-codex" (checked 2026-10-04 on Pi 1.0.2, where `openai/gpt-6-luna` answered). Pi exposes the base persona slugs only (no `-fast` / `-pro` speed tiers). All five ids come from Pi's own model catalog (`~/.pi/agent/models-store.json`), so `.pi/models.json` defines no `openai` models, and `pi --list-models gpt-6` confirms they resolve. Pi's catalog gained `gpt-6.1-terra` only after `pi update --models` on 2026-10-27. Before that refresh, a dispatch warned `Model "gpt-6.1-terra" not found for provider "openai". Using custom model id.` and still answered.
 
 | Model id | Notes |
 |----------|-------|
 | `gpt-6-sol` | GPT-6 Sol |
 | `gpt-6-luna` | GPT-6 Luna |
 | `gpt-6.1-terra` | GPT-6.1 Terra. Dispatch-verified 2026-10-27: `pi -p --offline --model openai/gpt-6.1-terra --thinking low` replied `OK` |
+| `gpt-6.2-sol` | GPT-6.2 Sol, the newest Sol. `pi --list-models` listed it under `openai` on 2026-12-17 with a 272K context and 128K output |
+| `gpt-6.3-astra` | GPT-6.3 Astra, the newest Astra. `pi --list-models` listed it under `openai` on 2026-12-17 with a 272K context and 128K output |
 
 ### minimax
 
@@ -76,11 +78,12 @@ MiniMax Direct API passthrough.
 
 ### opencode-go
 
-OpenCode Go gateway passthrough. It carries exactly one model, the default for a direct cli-pi dispatch and the deep-loop fan-out default for unpinned cli-opencode lineages. Pi authenticates this provider from `~/.pi/agent/auth.json`. Select it with `--model opencode-go/deepseek-v4.1-flash`.
+OpenCode Go gateway passthrough. It carries two models. DeepSeek V4.1 Flash is the default for a direct cli-pi dispatch and the deep-loop fan-out default for unpinned cli-opencode and cli-pi lineages. Muse Ember 1.1 is a pinned choice. Pi authenticates this provider from `~/.pi/agent/auth.json`. Select a model with `--model opencode-go/<id>`.
 
 | Model id | Notes |
 |----------|-------|
-| `deepseek-v4.1-flash` | DeepSeek V4.1 Flash 1214 release, the only model on this provider. Reasoning and images, context 1M, output 384K. Pin `--thinking max`, the tier this route carries. **The deep-loop fan-out reaches this route through the provider-qualified literal `opencode-go/deepseek-v4.1-flash`**, which dispatches as `--model opencode-go/deepseek-v4.1-flash` at `--thinking max`. It is the cli-pi default. |
+| `deepseek-v4.1-flash` | DeepSeek V4.1 Flash 1214 release. Reasoning and images, context 1M, output 384K. Pin `--thinking max`, the tier this route carries. **The deep-loop fan-out reaches this route through the provider-qualified literal `opencode-go/deepseek-v4.1-flash`**, which dispatches as `--model opencode-go/deepseek-v4.1-flash` at `--thinking max`. It is the cli-pi default. |
+| `muse-ember-1.1` | Meta's Muse Ember 1.1. Reasoning and images, context 1M, output 270K. **Pi 1.10.0 ships a stale catalog** that lists only `muse-ember-1.1-free`, which the gateway now refuses with `410 ModelDeprecated ... Use muse-ember-1.1 instead`, and a request for the bare id resolves to that stale row. `.pi/models.json` therefore declares `muse-ember-1.1` under its `opencode-go` block, priced at Meta's list rate of $0.07 in, $0.35 out and $0.002 cached per million tokens. It takes all six `--thinking` levels from `minimal` to `max` (§4). On 2026-12-17 `pi -p --offline --model opencode-go/muse-ember-1.1` replied `OK` at each of the six. The deep-loop fan-out reaches it through the provider-qualified literal `opencode-go/muse-ember-1.1`. The Zen id `opencode/muse-ember-1.1-free` is off this roster, because the gateway answers Pi with `429 FreeUsageLimitError` and says free models work only in OpenCode |
 
 ### mistral
 
@@ -126,7 +129,7 @@ pi -p "<prompt>" \
   --thinking max --mode text --offline </dev/null
 ```
 
-Do not fabricate a model outside the roster when composing a cli-pi dispatch. If the task has no model-specific requirement, use the default above, and pick another row from the authenticated roster (§2) only for a reason you state. The deep-loop fan-out default for unpinned cli-opencode lineages is `opencode-go/deepseek-v4.1-flash`. Since 2026-10-22 the pi-blackhole worker model is `opencode-go/deepseek-v4.1-flash` at `high`.
+Do not fabricate a model outside the roster when composing a cli-pi dispatch. If the task has no model-specific requirement, use the default above, and pick another row from the authenticated roster (§2) only for a reason you state. The deep-loop fan-out default for unpinned cli-opencode and cli-pi lineages is `opencode-go/deepseek-v4.1-flash`. Since 2026-10-22 the pi-blackhole worker model is `opencode-go/deepseek-v4.1-flash` at `high`.
 
 ---
 
@@ -151,6 +154,11 @@ The GPT-6 tiers are reachable through Pi's `openai` provider, but Pi's `--thinki
 | `gpt-6-sol` | `ultra` | Partially — Pi's `--thinking` scale stops at `max`; `ultra` has no Pi-side value |
 | `gpt-6-luna` | `max` | Yes — `max` is the top of Pi's own scale |
 | `gpt-6.1-terra` | `ultra` | Partially. Pi's `--thinking` scale stops at `max`, so `ultra` has no Pi-side value |
+| `gpt-6.2-sol` | `ultra` | Partially. Pi's `--thinking` scale stops at `max`, so `ultra` has no Pi-side value |
+| `gpt-6.3-astra` | `ultra` | Partially. Pi's `--thinking` scale stops at `max`, so neither `ultra` nor Codex's `persistent` mode has a Pi-side value |
+
+### Muse Ember 1.1 through `opencode-go`
+Muse Ember 1.1 maps each `--thinking` level to the same name, `minimal` through `max`, so every Pi level above `off` reaches the model. `off` maps to no level, because the model has no off level of its own, and a turn at `off` still answered. Each of the six levels and `off` answered one live turn on 2026-12-17. The deep-loop fan-out passes a lineage's requested effort through unchanged, and its `ultra` maps to Pi's `max`.
 
 Confirm the target model actually honors the requested tier before assuming it changes behavior — the contract pin did not exhaustively test every model/tier pairing.
 
@@ -175,6 +183,18 @@ SYSTEM_SPEC_GATE_ENFORCE=0 AI_SESSION_CHILD=1 PI_BLACKHOLE_PASSIVE=true \
 - **`</dev/null` before the redirects, on every non-interactive run.** Pi reads stdin at startup; without an EOF it waits forever, printing nothing. That is indistinguishable from a slow model, so the cost of omitting it is a hang nobody diagnoses rather than an error anyone sees.
 - `--offline` — pass explicitly for any automated/CI dispatch; `pi --verbose` without `--offline` hung 2+ minutes with no reachable network path in the pinned contract. See [cli-reference.md](./cli-reference.md) §7 and [integration-patterns.md](./integration-patterns.md) §15.
 - **Exit code is never an availability/auth signal** — an identical unauthenticated `pi -p` returned exit `0` then exit `1` across runs. Classify the captured output text (`No API key found...`), never the exit code. See [cli-reference.md](./cli-reference.md) §9.
+
+**Account failover for `opencode-go` models.** Pi reads its `opencode-go` key from its agent folder's `auth.json` and ignores `OPENCODE_API_KEY`, so a spent account is left by switching folders. Run the same command through the deep-loop failover helper to do that automatically:
+
+```bash
+SYSTEM_SPEC_GATE_ENFORCE=0 AI_SESSION_CHILD=1 PI_BLACKHOLE_PASSIVE=true \
+  node .skilled/skills/system-deep-loop/runtime/scripts/quota-failover-run.cjs pi -p "<prompt>" \
+  --model opencode-go/deepseek-v4.1-flash \
+  --thinking max --mode text --offline \
+  </dev/null > stdout.log 2> stderr.log
+```
+
+It runs the call with `PI_CODING_AGENT_DIR` set to the first account in `~/.local/share/opencode-pools/quota-pools.json` whose data home holds a `pi-agent/auth.json` and is not marked exhausted. On a usage-limit reply it marks that account until the reset pi prints and retries on the next one. With no such account the command runs unchanged. The deep-loop fan-out applies the same pools to its cli-pi lineages.
 
 Select the headless contract deliberately: `--mode text` (print), `--mode json` (JSONL event stream), or `--mode rpc` (persistent JSONL protocol) — RPC is not a print-mode alias. See [integration-patterns.md](./integration-patterns.md) §4/§6/§7.
 

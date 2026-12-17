@@ -2,7 +2,7 @@
 name: cli-pi
 description: "Pi CLI executor for guarded headless coding, JSON/RPC integration, native skills/extensions, and community-package delegation."
 allowed-tools: [Bash, Read, Glob, Grep]
-version: 1.5.25.0
+version: 1.5.27.0
 ---
 
 # Pi CLI Orchestrator - Cross-AI Task Delegation
@@ -63,7 +63,7 @@ That runner accepts only the `research` and `review` loop types, so a single bui
 Do not add a packet-local wrapper, spawn path, or command builder.
 
 **Four providers are reachable:** `opencode-go` (the default for a direct dispatch as `--model opencode-go/deepseek-v4.1-flash --thinking max`), `openai` (the ChatGPT sign-in, named `openai-codex` before Pi 1.0), `minimax` and `mistral` (the operator's Mistral subscription, a Pi builtin, direct dispatch only).
-`.pi/models.json` declares no custom provider and carries only compat overrides. Generic setup, credential and removal guidance is in [.pi/custom-providers.md](../../../../.pi/custom-providers.md).
+`.pi/models.json` declares no custom provider. It carries compat overrides and one model, `muse-ember-1.1`, added to the builtin `opencode-go` block because Pi's own catalog lists only a deprecated id for it. Generic setup, credential and removal guidance is in [.pi/custom-providers.md](../../../../.pi/custom-providers.md).
 
 **Closed roster: non-roster models are FORBIDDEN.** Dispatch ONLY the models in [references/providers-and-models.md](./references/providers-and-models.md) §2. That file is the single place the ids, thinking ceilings and per-provider id shapes are recorded, and this file names the providers without restating their models.
 The deep-loop fan-out hard-rejects any off-roster id (`isPiModelAllowed` over `PI_SUPPORTED_MODELS`). Even a direct `pi --model` invocation must not use an unlisted id.

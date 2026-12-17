@@ -1271,7 +1271,7 @@ describe('deep-research typed ledger schema', () => {
     expect(verified).toHaveLength(cases.length);
     for (const [index, entry] of verified.entries()) {
       const [, field, value] = cases[index];
-      expect(entry.event.stored.envelope.payload.data[field]).toEqual(value);
+      expect((entry.event.stored.envelope.payload.data as Record<string, unknown>)[field]).toEqual(value);
     }
   });
 

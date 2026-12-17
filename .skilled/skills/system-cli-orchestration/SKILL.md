@@ -27,7 +27,7 @@ Use this skill (through the hub) for any cross-AI CLI dispatch. Invoke it as `sy
 | **cli-claude-code** | workflow | Claude Code CLI orchestration: Anthropic-backed extended thinking, surgical code editing, structured JSON-schema output, agent delegation, cross-AI second opinions | `system-cli-orchestration/cli-claude-code/` |
 | **cli-codex** | workflow | Codex CLI orchestration: OpenAI-backed coding, review, and web research; fails closed when `codex` is absent | `system-cli-orchestration/cli-codex/` |
 | **cli-pi** | workflow | Pi CLI orchestration: guarded headless print, JSON event, RPC, native-resource, and community-package dispatch; fails closed when `pi` is absent | `system-cli-orchestration/cli-pi/` |
-| **cli-mistral-vibe** | workflow | Mistral Vibe (`vibe`) CLI orchestration: pinned print-mode one-task dispatch (`vibe -p`) over a closed single-alias `deepseek-flash` roster, `export.json` outcome record, cross-AI second opinions. Experimental: the pin is `vibe 3.2.1`, ACP (`vibe-acp`) is deferred, and behavior outside the saved captures stays UNKNOWN. Fails closed when `vibe` is absent, not the pinned version, or `MISTRAL_API_KEY` is unset | `system-cli-orchestration/cli-mistral-vibe/` |
+| **cli-mistral-vibe** | workflow | Mistral Vibe (`vibe`) CLI orchestration: pinned print-mode one-task dispatch (`vibe -p`) over a closed single-alias `deepseek-flash` roster, `export.json` outcome record, cross-AI second opinions. Experimental: the pin is `vibe 3.2.4`, ACP (`vibe-acp`) is deferred, and behavior outside the saved captures stays UNKNOWN. Fails closed when `vibe` is absent, not the pinned version, or `MISTRAL_API_KEY` is unset | `system-cli-orchestration/cli-mistral-vibe/` |
 
 ### When NOT to Use
 

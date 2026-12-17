@@ -92,9 +92,12 @@ export function createAdapterShim(kind: AdapterKind, mode: string): AdapterShimF
   }), 'utf8');
   copyFileSync(join(shimDir, SHIM_BY_KIND[kind]), join(binDir, BINARY_BY_KIND[kind]));
   copyFileSync(join(shimDir, 'adapter-shim-core.cjs'), join(binDir, 'adapter-shim-core.cjs'));
-  copyFileSync(
-    join(shimDir, '..', '..', '..', 'helpers', 'completed-lineage-state.cjs'),
+  // A re-export, not a copy: the helper loads the ledger schemas relative to its own
+  // folder and resolves tsx from the runtime, neither of which a temp bin dir has.
+  writeFileSync(
     join(binDir, 'completed-lineage-state.cjs'),
+    `module.exports = require(${JSON.stringify(join(shimDir, '..', '..', '..', 'helpers', 'completed-lineage-state.cjs'))});\n`,
+    'utf8',
   );
   chmodSync(join(binDir, BINARY_BY_KIND[kind]), 0o755);
   return {

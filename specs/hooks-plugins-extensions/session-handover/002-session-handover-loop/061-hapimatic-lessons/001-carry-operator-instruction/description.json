@@ -1,0 +1,22 @@
+{
+  "level": "2",
+  "specFolder": "hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/001-carry-operator-instruction",
+  "description": "Phase 1: carry-operator-instruction",
+  "keywords": [
+    "phase",
+    "carry-operator-instruction"
+  ],
+  "lastUpdated": "2026-12-17T12:50:08.166Z",
+  "specId": "001",
+  "folderSlug": "carry-operator-instruction",
+  "parentChain": [
+    "hooks-plugins-extensions",
+    "session-handover",
+    "002-session-handover-loop",
+    "061-hapimatic-lessons"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "17-12-26_13-50__built-the-hop-0-operator-instruction-carry.md"
+  ]
+}

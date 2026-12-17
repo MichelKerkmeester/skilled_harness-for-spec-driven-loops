@@ -7,7 +7,7 @@ description: "Verify the shared behavior benchmark runner registers the three De
 expected_intent: UNKNOWN
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
-version: "1.0.0.0"
+version: "1.0.1.0"
 ---
 
 # RB-006: Behavior Benchmark Flash Legs, Effort, Key Vault and Quarantine
@@ -20,7 +20,7 @@ The hub owns the shared behavior benchmark harness under `shared/behavior-benchm
 
 A schema-v2 contract with an `outcome` block opts into the sealed key tree. For the run the runner stages the tree into a runner-private vault under the OS temp directory, resolves key reads from the vault, and restores the tree after scoring on every exit path. The vault marker records the original tree location, owner pid and tracked skip-worktree paths; handled `SIGINT` and `SIGTERM` kill the subject process tree, restore the tree and exit `130` and `143`. Startup recovery self-heals a missing tree from a dead owner's vault only after verifying file list and hashes, leaves a live run's vault alone, keeps the vault and marker when verification or a flag clear fails, and refuses with exit `2` when the tree is missing with no recoverable marker. The key path never enters argv, env or a prompt, and a canary or key-path hit in raw output or a scored artifact voids the run.
 
-A keyed run whose isolation snapshot finds a changed path outside its fixture and output directory is voided with `outcome.status: "void"` and `outcome.reason: "isolation_violation"`; the same void applies when the isolation probe could not run, with `isolation.clean: false`. Created paths are moved under `<out-dir>/quarantine/` instead of deleted, empty ancestor directories the child created are removed, changed files return to their pre-run content including pre-existing dirty or untracked bytes, and a clean tracked path restores its committed file type and mode. When `BEHAVIOR_BENCH_PRIVATE_DIR` names an absolute directory outside the repository root, a voided run also writes its unredacted transcript and raw stdout copy there, while the public transcript stays redacted and the private path never appears in the result JSON. A relative value or one inside the repository root exits `2` before spawn.
+A keyed run whose isolation snapshot finds a changed path outside its fixture and output directory is voided with `outcome.status: "void"` and `outcome.reason: "isolation_violation"`; the same void applies when the isolation probe could not run, with `isolation.clean: false`. Created paths are moved under `<out-dir>/quarantine/` instead of deleted, empty ancestor directories the child created are removed, created empty subdirectories inside a non-truncated ignored tree are moved under quarantine and removed empty subdirectories there are recreated from the pre-run snapshot with both paths listed in `isolation.violations`, changed files return to their pre-run content including pre-existing dirty or untracked bytes, and a clean tracked path restores its committed file type and mode. When `BEHAVIOR_BENCH_PRIVATE_DIR` names an absolute directory outside the repository root, a voided run also writes its unredacted transcript and raw stdout copy there, while the public transcript stays redacted and the private path never appears in the result JSON. A relative value or one inside the repository root exits `2` before spawn.
 
 ---
 
@@ -159,7 +159,7 @@ set -e
 | 4 | `key-vault.exit` shows `exit=2` with `vault-before` equal to `vault-after`; `key-vault.stderr` starts `[behavior-bench-run] outcome key: cannot read` and names a `behavior-bench-key-vault-` vault path and the missing key id; `/tmp/dlw-RB-006/out-key-vault` does not exist. |
 | 5 | `private-relative.exit` reads `exit=2`, `private-relative.stderr` carries `BEHAVIOR_BENCH_PRIVATE_DIR must be an absolute path outside the repository root`, and `/tmp/dlw-RB-006/out-private-relative` does not exist. |
 | 6 | `private-inside.exit` reads `exit=2`, `private-inside.stderr` carries `BEHAVIOR_BENCH_PRIVATE_DIR must be outside the repository root`, and `/tmp/dlw-RB-006/out-private-inside` does not exist. |
-| 7 | `runner-test.log` ends with `behavior-bench-run.test.cjs: all assertions passed` followed by `exit=0`, and `git-timeout-test.log` reports `pass 5`, `fail 0` and `exit=0`. The main suite asserts the three Flash leg argv and preflight, effort rendering and result fields, key-vault staging/restore/crash self-heal, out-of-fixture quarantine with `void`/`isolation_violation`, and the `BEHAVIOR_BENCH_PRIVATE_DIR` voided-run copy. |
+| 7 | `runner-test.log` ends with `behavior-bench-run.test.cjs: all assertions passed` followed by `exit=0`, and `git-timeout-test.log` reports `pass 5`, `fail 0` and `exit=0`. The main suite asserts the three Flash leg argv and preflight, effort rendering and result fields, key-vault staging/restore/crash self-heal, out-of-fixture quarantine with `void`/`isolation_violation`, and the `BEHAVIOR_BENCH_PRIVATE_DIR` voided-run copy. Its keyed isolation and child-exit cases run against disposable checkout or temp roots, so background advisor state writes in the active checkout do not void them. |
 
 ### Evidence
 

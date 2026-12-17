@@ -17,6 +17,7 @@
       "unified local alignment plan",
       "unified local alignment tasks",
       "unified local alignment goal",
+      "008-unified-local-alignment operator decisions",
       "unified local alignment implementation summary"
     ],
     "key_topics": [
@@ -31,7 +32,7 @@
       "plan",
       "tasks",
       "goal",
-      "implementation"
+      "008-unified-local-alignment"
     ],
     "importance_tier": "normal",
     "status": "complete",
@@ -40,6 +41,7 @@
       "plan.md",
       "tasks.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md",
       ".skilled/commands/local-alignment.md",
       ".skilled/commands/assets/local-alignment/resolve-mode.cjs",
@@ -72,6 +74,12 @@
         "name": "goal.md",
         "kind": "doc",
         "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
         "source": "derived"
       },
       {
@@ -187,33 +195,29 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The operator runs two alignment commands, `/local-skilled-alignment` for what a git change broke and `/local-doc-alignment` for whether a topic's docs match its code",
     "created_at": "2026-12-12T14:57:39Z",
-    "last_save_at": "2026-12-16T12:03:29.723Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-17T12:54:03.094Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ae502eab16c16ac7a5371334ffb28c050c598ec7f5a07d9a5a366eea4547a2d3",
+    "source_fingerprint": "sha256:78b7b0b25dc0dfe50442cc9a60b34f366f1c4741c5e12a11542ad5462c0b5f65",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "d1e412d222e0f5bcb92ce588a961417066663ee6c9a51158855917715072f330",
       "plan.md": "1f77e772295a480d371e3c9e9ca9ddeccc7656c287f1871d8c07f6c3c9bc409a",
       "tasks.md": "6d3bd0f35f2364f118da064378726cc4602b3dd650c34f25244a5da1b07eea71",
-      "implementation-summary.md": "bc3edab640d5d01fe6c7563c219a0c3c5e48a5dfa457083691360d2951bb30ea"
+      "decision-record.md": "0a296a6c8e5c533f33b4606ee69f179481f0d25cb30b9d2bfef31bedfe15ae31",
+      "implementation-summary.md": "a06c46d78ae65098d5ae004895acbaf3f4cac99b55b9f3b60c53c9f5a313005f"
     },
     "last_active_at": null
   }

@@ -27,7 +27,9 @@
     "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build",
     "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build",
     "system-skilled-bots/005-bots-refinement-research/023-omega-research",
-    "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build"
+    "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build",
+    "system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research",
+    "system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build"
   ],
   "manual": {
     "depends_on": [],
@@ -221,7 +223,7 @@
     ],
     "causal_summary": "The `system-skilled-bots` skill grew through a nine-phase first build, an OpenBot parity build and six overnight fix cycles, and each of those reviewed its own units against its own plan",
     "created_at": "2026-12-09T21:31:14Z",
-    "last_save_at": "2026-12-17T21:08:14.918Z",
+    "last_save_at": "2026-12-17T21:24:05.593Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -232,10 +234,10 @@
       "implementation-summary.md",
       "research/research.md"
     ],
-    "source_fingerprint": "sha256:111cf82817546c7aab147298b2cfb3118634186924886a61c72e3f6c15ede6e5",
+    "source_fingerprint": "sha256:5a134ba81102e0fca6de21642e7d5f42920806a439c508a34fca8dc8b36c0388",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "1ff06d7d894d73aeba6b82280b14a396908ea933da767d92d8307aaf5d04858d",
+      "spec.md": "40758bd3630fa65da6de06cad6a154e0befa8e6ef2b634f26ac60cf4eaf1d063",
       "plan.md": "2201390e0bf8e16747eefdc686f577f6d651e2c5d2be411efd4c0cd2d077cb4f",
       "tasks.md": "f75243341a0237d4f6805766db76ccb0271e87ff81618e499786e0aea04b4b89",
       "decision-record.md": "51800e34fafc26ea59d34c711182e05d29a8713fb6a7e9dbdf49857c73deccdd",

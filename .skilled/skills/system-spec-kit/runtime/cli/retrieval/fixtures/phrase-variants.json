@@ -1,5 +1,5 @@
 {
-  "manifestHash": "5c24d83dee6ebb350f5852dc27de1035f2f5d9244688ebe33497fac812afcf3a",
+  "manifestHash": "c773d9d474e69e0a14bf04c0d3271efccbe197c884a8f17d349d69d8ae6eea8f",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -79,6 +79,9 @@
     ],
     "001 cache warning hooks": [
       "001-cache-warning-hooks"
+    ],
+    "001 carry operator instruction operator decisions": [
+      "001-carry-operator-instruction operator decisions"
     ],
     "001 cli freshness and smoke plan": [
       "001-cli-freshness-and-smoke plan"
@@ -205,6 +208,9 @@
     ],
     "001 peck teachings adoption rollup": [
       "001-peck-teachings-adoption rollup"
+    ],
+    "001 phase map status drift operator decisions": [
+      "001-phase-map-status-drift operator decisions"
     ],
     "001 plan flag routing": [
       "001 plan flag routing"
@@ -566,6 +572,9 @@
     "002 doctor update orchestrator rollup": [
       "002-doctor-update-orchestrator rollup"
     ],
+    "002 evidence state fingerprint operator decisions": [
+      "002-evidence-state-fingerprint operator decisions"
+    ],
     "002 fix additional release readiness findings": [
       "002-fix-additional-release-readiness-findings"
     ],
@@ -780,6 +789,9 @@
     "003 causal reducer": [
       "003 causal reducer"
     ],
+    "003 cli fanout output audit operator decisions": [
+      "003-cli-fanout-output-audit operator decisions"
+    ],
     "003 cli hermes deprecation operator decisions": [
       "003-cli-hermes-deprecation operator decisions"
     ],
@@ -933,6 +945,9 @@
     ],
     "003 post program quality pass rollup": [
       "003-post-program-quality-pass rollup"
+    ],
+    "003 quota pool registry and account switch operator decisions": [
+      "003-quota-pool-registry-and-account-switch operator decisions"
     ],
     "003 quoted path self binding operator decisions": [
       "003-quoted-path-self-binding operator decisions"
@@ -1306,6 +1321,9 @@
     "004 p2 triage implementation summary": [
       "004-p2-triage implementation summary"
     ],
+    "004 parallel task overlap check operator decisions": [
+      "004-parallel-task-overlap-check operator decisions"
+    ],
     "004 per part cursor review": [
       "004-per-part-cursor review"
     ],
@@ -1380,6 +1398,9 @@
     ],
     "004 skill advisor production hardening rollup": [
       "004-skill-advisor-production-hardening rollup"
+    ],
+    "004 stall watchdog evidence check operator decisions": [
+      "004-stall-watchdog-evidence-check operator decisions"
     ],
     "004 stress test folder completion": [
       "004-stress-test-folder-completion"
@@ -1707,6 +1728,9 @@
     ],
     "005 resource leaks tasks": [
       "005 resource leaks tasks"
+    ],
+    "005 retry loop stall detector operator decisions": [
+      "005-retry-loop-stall-detector operator decisions"
     ],
     "005 review 015 pt 01": [
       "005 review 015 pt 01"
@@ -2341,6 +2365,9 @@
     "008 command surfacing build operator decisions": [
       "008-command-surfacing-build operator decisions"
     ],
+    "008 deep loop phased folder operator decisions": [
+      "008-deep-loop-phased-folder operator decisions"
+    ],
     "008 deep research review": [
       "008 deep-research review"
     ],
@@ -2629,6 +2656,9 @@
     ],
     "008 track subtrack regrouping operator decisions": [
       "008-track-subtrack-regrouping operator decisions"
+    ],
+    "008 unified local alignment operator decisions": [
+      "008-unified-local-alignment operator decisions"
     ],
     "008 vitest baseline": [
       "008 vitest baseline"
@@ -2959,6 +2989,9 @@
     ],
     "010 half auto upgrade doc alignment resource map": [
       "010-half-auto-upgrade-doc-alignment resource map"
+    ],
+    "010 hapimatic learnings operator decisions": [
+      "010-hapimatic-learnings operator decisions"
     ],
     "010 history secret redaction operator decisions": [
       "010-history-secret-redaction operator decisions"
@@ -4575,6 +4608,9 @@
     ],
     "017 playbook quality audit": [
       "017 playbook quality audit"
+    ],
+    "017 quota and stall recovery operator decisions": [
+      "017-quota-and-stall-recovery operator decisions"
     ],
     "017 remediation program": [
       "017 remediation program"
@@ -7952,6 +7988,12 @@
     "060 create goal mode": [
       "060-create-goal-mode"
     ],
+    "060 opencode handover parity operator decisions": [
+      "060-opencode-handover-parity operator decisions"
+    ],
+    "061 hapimatic lessons operator decisions": [
+      "061-hapimatic-lessons operator decisions"
+    ],
     "065 deep research findings": [
       "065 deep research findings"
     ],
@@ -8597,6 +8639,21 @@
     "accessible before after report": [
       "accessible before after report"
     ],
+    "account failover dispatch": [
+      "account failover dispatch"
+    ],
+    "account failover dispatch acceptance criteria": [
+      "account failover dispatch acceptance criteria"
+    ],
+    "account failover dispatch implementation summary": [
+      "account failover dispatch implementation summary"
+    ],
+    "account failover dispatch plan": [
+      "account failover dispatch plan"
+    ],
+    "account failover dispatch tasks": [
+      "account failover dispatch tasks"
+    ],
     "accuracy neutral vocabulary fix": [
       "accuracy neutral vocabulary fix"
     ],
@@ -8957,11 +9014,17 @@
     "add gpt 6 1 terra to cli codex": [
       "add gpt 6 1 terra to cli codex"
     ],
+    "add gpt 6 3 astra to cli codex": [
+      "add gpt 6 3 astra to cli codex"
+    ],
     "add hy4 flash free to the cli opencode": [
       "add hy4 flash free to the cli opencode"
     ],
     "add manual testing scenarios checkpoint enrichment frontproxy worktree": [
       "add manual testing scenarios checkpoint enrichment frontproxy worktree"
+    ],
+    "add muse ember to cli pi": [
+      "add muse ember to cli pi"
     ],
     "add natural language change setting triggers for doctor": [
       "add natural language change setting triggers for doctor"
@@ -8992,6 +9055,9 @@
     ],
     "add the mistral vibe and dsh runtimes": [
       "add the mistral vibe and dsh runtimes"
+    ],
+    "add the module header to the headerless compiled routing code files": [
+      "add the module header to the headerless compiled routing code files"
     ],
     "add the nine hub router json phrases": [
       "add the nine hub router json phrases"
@@ -15445,6 +15511,9 @@
     "automatic handoff note": [
       "automatic handoff note"
     ],
+    "automatic opencode go account failover for single dispatches": [
+      "automatic opencode go account failover for single dispatches"
+    ],
     "automatic spec session selection": [
       "automatic spec-session selection"
     ],
@@ -18034,6 +18103,9 @@
     "bots hub wiring": [
       "bots hub wiring"
     ],
+    "bots hyphen parity and astra cost": [
+      "bots hyphen parity and astra cost"
+    ],
     "bots inbox": [
       "bots inbox"
     ],
@@ -20183,6 +20255,21 @@
     "carried forward question filter": [
       "carried forward question filter"
     ],
+    "carry operator instruction": [
+      "carry operator instruction"
+    ],
+    "carry operator instruction acceptance criteria": [
+      "carry operator instruction acceptance criteria"
+    ],
+    "carry operator instruction implementation summary": [
+      "carry operator instruction implementation summary"
+    ],
+    "carry operator instruction plan": [
+      "carry operator instruction plan"
+    ],
+    "carry operator instruction tasks": [
+      "carry operator instruction tasks"
+    ],
     "carry the deep loop offer in the advisor": [
       "carry the deep loop offer in the advisor"
     ],
@@ -20794,6 +20881,30 @@
     ],
     "cg remediation branch fixes": [
       "cg-remediation branch fixes"
+    ],
+    "chain step loss notice": [
+      "chain step loss notice"
+    ],
+    "chain step loss notice acceptance criteria": [
+      "chain step loss notice acceptance criteria"
+    ],
+    "chain step loss notice goal": [
+      "chain step loss notice goal"
+    ],
+    "chain step loss notice implementation summary": [
+      "chain step loss notice implementation summary"
+    ],
+    "chain step loss notice plan": [
+      "chain step loss notice plan"
+    ],
+    "chain step loss notice provider reset delay": [
+      "chain step loss notice provider reset delay"
+    ],
+    "chain step loss notice tasks": [
+      "chain step loss notice tasks"
+    ],
+    "chain step lost notice": [
+      "chain step lost notice"
     ],
     "change a colour a weight or a glyph": [
       "change a colour a weight or a glyph"
@@ -22316,6 +22427,24 @@
     ],
     "chat reply to prompt": [
       "chat reply to prompt"
+    ],
+    "chat search wrapped rows": [
+      "chat search wrapped rows"
+    ],
+    "chat search wrapped rows acceptance criteria": [
+      "chat search wrapped rows acceptance criteria"
+    ],
+    "chat search wrapped rows goal": [
+      "chat search wrapped rows goal"
+    ],
+    "chat search wrapped rows implementation summary": [
+      "chat search wrapped rows implementation summary"
+    ],
+    "chat search wrapped rows plan": [
+      "chat search wrapped rows plan"
+    ],
+    "chat search wrapped rows tasks": [
+      "chat search wrapped rows tasks"
     ],
     "chat send worker": [
       "chat send worker"
@@ -25090,6 +25219,9 @@
     "cli codex 1 9 16 0": [
       "cli-codex 1.9.16.0"
     ],
+    "cli codex 1 9 17 0": [
+      "cli-codex 1.9.17.0"
+    ],
     "cli codex 1 9 2 0": [
       "cli-codex 1.9.2.0"
     ],
@@ -25317,6 +25449,9 @@
     ],
     "cli codex v1 9 16 0": [
       "cli-codex v1.9.16.0"
+    ],
+    "cli codex v1 9 17 0": [
+      "cli-codex v1.9.17.0"
     ],
     "cli codex v1 9 2 0": [
       "cli-codex v1.9.2.0"
@@ -25699,6 +25834,24 @@
     ],
     "cli family propagation complete": [
       "cli-* family propagation complete"
+    ],
+    "cli fanout output audit": [
+      "cli fanout output audit"
+    ],
+    "cli fanout output audit acceptance criteria": [
+      "cli fanout output audit acceptance criteria"
+    ],
+    "cli fanout output audit goal": [
+      "cli fanout output audit goal"
+    ],
+    "cli fanout output audit implementation summary": [
+      "cli fanout output audit implementation summary"
+    ],
+    "cli fanout output audit plan": [
+      "cli fanout output audit plan"
+    ],
+    "cli fanout output audit tasks": [
+      "cli fanout output audit tasks"
     ],
     "cli freshness and smoke": [
       "cli freshness and smoke"
@@ -26171,6 +26324,12 @@
     "cli opencode 2 0 6 0": [
       "cli-opencode 2.0.6.0"
     ],
+    "cli opencode 2 0 7 0": [
+      "cli-opencode 2.0.7.0"
+    ],
+    "cli opencode 2 0 8 0": [
+      "cli-opencode 2.0.8.0"
+    ],
     "cli opencode authoring complete": [
       "cli-opencode authoring complete"
     ],
@@ -26459,6 +26618,12 @@
     "cli opencode v2 0 6 0": [
       "cli-opencode v2.0.6.0"
     ],
+    "cli opencode v2 0 7 0": [
+      "cli-opencode v2.0.7.0"
+    ],
+    "cli opencode v2 0 8 0": [
+      "cli-opencode v2.0.8.0"
+    ],
     "cli opencode version detection": [
       "cli-opencode version detection"
     ],
@@ -26587,6 +26752,12 @@
     ],
     "cli pi 1 5 25 0": [
       "cli-pi 1.5.25.0"
+    ],
+    "cli pi 1 5 26 0": [
+      "cli-pi 1.5.26.0"
+    ],
+    "cli pi 1 5 27 0": [
+      "cli-pi 1.5.27.0"
     ],
     "cli pi 1 5 3 0": [
       "cli-pi 1.5.3.0"
@@ -26816,6 +26987,12 @@
     ],
     "cli pi v1 5 25 0": [
       "cli-pi v1.5.25.0"
+    ],
+    "cli pi v1 5 26 0": [
+      "cli-pi v1.5.26.0"
+    ],
+    "cli pi v1 5 27 0": [
+      "cli-pi v1.5.27.0"
     ],
     "cli pi v1 5 3 0": [
       "cli-pi v1.5.3.0"
@@ -29810,6 +29987,24 @@
     "codex and pi capture tasks": [
       "codex and pi capture tasks"
     ],
+    "codex app server research": [
+      "codex app server research"
+    ],
+    "codex app server research acceptance criteria": [
+      "codex app server research acceptance criteria"
+    ],
+    "codex app server research implementation summary": [
+      "codex app server research implementation summary"
+    ],
+    "codex app server research plan": [
+      "codex app server research plan"
+    ],
+    "codex app server research tasks": [
+      "codex app server research tasks"
+    ],
+    "codex app server verdict": [
+      "codex app-server verdict"
+    ],
     "codex apply patch alignment halt": [
       "codex apply_patch alignment halt"
     ],
@@ -29965,6 +30160,9 @@
     ],
     "codex exec command reference": [
       "codex exec command reference"
+    ],
+    "codex exec json gap": [
+      "codex exec json gap"
     ],
     "codex exec mcp approval policy never": [
       "codex exec mcp approval policy never"
@@ -31743,6 +31941,18 @@
     ],
     "compiled routing lock recovery": [
       "compiled routing lock recovery"
+    ],
+    "compiled routing module headers": [
+      "compiled routing module headers"
+    ],
+    "compiled routing module headers implementation summary": [
+      "compiled routing module headers implementation summary"
+    ],
+    "compiled routing module headers plan": [
+      "compiled routing module headers plan"
+    ],
+    "compiled routing module headers tasks": [
+      "compiled routing module headers tasks"
     ],
     "compiled routing nine hubs": [
       "compiled routing nine hubs"
@@ -34370,6 +34580,24 @@
     ],
     "cosine trigger matching": [
       "cosine trigger matching"
+    ],
+    "cost pricing model": [
+      "cost pricing model"
+    ],
+    "cost pricing model acceptance criteria": [
+      "cost pricing model acceptance criteria"
+    ],
+    "cost pricing model goal": [
+      "cost pricing model goal"
+    ],
+    "cost pricing model implementation summary": [
+      "cost pricing model implementation summary"
+    ],
+    "cost pricing model plan": [
+      "cost pricing model plan"
+    ],
+    "cost pricing model tasks": [
+      "cost pricing model tasks"
     ],
     "cost sidecar claim removed": [
       "cost sidecar claim removed"
@@ -37144,6 +37372,24 @@
     "debug workflow doctrine": [
       "debug workflow doctrine"
     ],
+    "decide arm truth table": [
+      "decide arm truth table"
+    ],
+    "decide arm truth table acceptance criteria": [
+      "decide arm truth table acceptance criteria"
+    ],
+    "decide arm truth table implementation summary": [
+      "decide arm truth table implementation summary"
+    ],
+    "decide arm truth table plan": [
+      "decide arm truth table plan"
+    ],
+    "decide arm truth table tasks": [
+      "decide arm truth table tasks"
+    ],
+    "decidequotaaction recovery verdict": [
+      "decideQuotaAction recovery verdict"
+    ],
     "decision": [
       "decision"
     ],
@@ -39104,6 +39350,9 @@
     "deep loop modes and commands tasks": [
       "deep loop modes and commands tasks"
     ],
+    "deep loop muse ember": [
+      "deep loop muse ember"
+    ],
     "deep loop offer in hint": [
       "deep loop offer in hint"
     ],
@@ -39182,6 +39431,24 @@
     "deep loop phase 017 tasks": [
       "deep-loop phase 017 tasks"
     ],
+    "deep loop phase parent enforcement": [
+      "deep loop phase parent enforcement"
+    ],
+    "deep loop phased folder": [
+      "deep loop phased folder"
+    ],
+    "deep loop phased folder acceptance criteria": [
+      "deep loop phased folder acceptance criteria"
+    ],
+    "deep loop phased folder implementation summary": [
+      "deep loop phased folder implementation summary"
+    ],
+    "deep loop phased folder plan": [
+      "deep loop phased folder plan"
+    ],
+    "deep loop phased folder tasks": [
+      "deep loop phased folder tasks"
+    ],
     "deep loop placeholder check": [
       "deep-loop placeholder check"
     ],
@@ -39202,6 +39469,9 @@
     ],
     "deep loop promotion integrity": [
       "deep loop promotion integrity"
+    ],
+    "deep loop quota recovery": [
+      "deep loop quota recovery"
     ],
     "deep loop reach calibration": [
       "deep loop reach calibration"
@@ -50868,6 +51138,24 @@
     "evidence sidecar decision": [
       "evidence sidecar decision"
     ],
+    "evidence state fingerprint": [
+      "evidence state fingerprint"
+    ],
+    "evidence state fingerprint acceptance criteria": [
+      "evidence state fingerprint acceptance criteria"
+    ],
+    "evidence state fingerprint goal": [
+      "evidence state fingerprint goal"
+    ],
+    "evidence state fingerprint implementation summary": [
+      "evidence state fingerprint implementation summary"
+    ],
+    "evidence state fingerprint plan": [
+      "evidence state fingerprint plan"
+    ],
+    "evidence state fingerprint tasks": [
+      "evidence state fingerprint tasks"
+    ],
     "evidence substance checker fix plan": [
       "evidence substance checker fix plan"
     ],
@@ -52880,6 +53168,12 @@
     "fan out quota failure class": [
       "fan-out quota failure class"
     ],
+    "fan out quota recovery": [
+      "fan-out quota recovery"
+    ],
+    "fan out record admission": [
+      "fan-out record admission"
+    ],
     "fan out research closes complete": [
       "fan-out research closes complete"
     ],
@@ -53072,6 +53366,9 @@
     "fanout lineage in process": [
       "fanout lineage in-process"
     ],
+    "fanout lineage record admission": [
+      "fanout lineage record admission"
+    ],
     "fanout live search shipped": [
       "fanout live search shipped"
     ],
@@ -53167,6 +53464,12 @@
     ],
     "fanout read only containment devin cursor": [
       "fanout read-only containment devin cursor"
+    ],
+    "fanout record admission plan": [
+      "fanout record admission plan"
+    ],
+    "fanout record admission tasks": [
+      "fanout record admission tasks"
     ],
     "fanout registry projection": [
       "fanout registry projection"
@@ -60382,6 +60685,24 @@
     "gpt 6 1 terra roster tasks": [
       "gpt 6 1 terra roster tasks"
     ],
+    "gpt 6 2 sol roster": [
+      "gpt 6 2 sol roster"
+    ],
+    "gpt 6 3 astra 6 2 sol roster implementation summary": [
+      "gpt 6 3 astra 6 2 sol roster implementation summary"
+    ],
+    "gpt 6 3 astra codex roster": [
+      "gpt 6.3 astra codex roster"
+    ],
+    "gpt 6 3 astra roster": [
+      "gpt 6 3 astra roster"
+    ],
+    "gpt 6 3 astra roster plan": [
+      "gpt 6 3 astra roster plan"
+    ],
+    "gpt 6 3 astra roster tasks": [
+      "gpt 6 3 astra roster tasks"
+    ],
     "gpt 6 astra roster": [
       "gpt-6-astra roster"
     ],
@@ -61678,6 +61999,39 @@
     "hanging process reporter named handle": [
       "hanging-process reporter named handle"
     ],
+    "hapimatic core recommendations build": [
+      "hapimatic-core recommendations build"
+    ],
+    "hapimatic core research": [
+      "hapimatic core research"
+    ],
+    "hapimatic core research implementation summary": [
+      "hapimatic core research implementation summary"
+    ],
+    "hapimatic core research plan": [
+      "hapimatic core research plan"
+    ],
+    "hapimatic core research tasks": [
+      "hapimatic core research tasks"
+    ],
+    "hapimatic learnings phase parent spec": [
+      "hapimatic learnings phase parent spec"
+    ],
+    "hapimatic learnings spec kit improvements": [
+      "hapimatic learnings spec-kit improvements"
+    ],
+    "hapimatic lessons phase parent spec": [
+      "hapimatic lessons phase parent spec"
+    ],
+    "hapimatic r4 chat search": [
+      "hapimatic r4 chat search"
+    ],
+    "hapimatic recs build phase parent spec": [
+      "hapimatic recs build phase parent spec"
+    ],
+    "hapimatic research bots": [
+      "hapimatic research bots"
+    ],
     "har file analysis": [
       "har file analysis"
     ],
@@ -62794,6 +63148,9 @@
     ],
     "hono security fix": [
       "hono security fix"
+    ],
+    "honor provider reset time": [
+      "honor provider reset time"
     ],
     "hook": [
       "hook"
@@ -70526,6 +70883,9 @@
     "machine friendly cli json": [
       "machine friendly cli json"
     ],
+    "machine readable rate limit signal": [
+      "machine readable rate limit signal"
+    ],
     "machine readable task list": [
       "machine-readable task list"
     ],
@@ -77445,9 +77805,6 @@
     "mistral support": [
       "mistral support"
     ],
-    "mistral vibe": [
-      "mistral vibe"
-    ],
     "mistral vibe chat automation": [
       "mistral vibe chat automation"
     ],
@@ -77468,6 +77825,9 @@
     ],
     "mistral vibe dispatch mode": [
       "Mistral Vibe Dispatch Mode"
+    ],
+    "mistral vibe in print mode": [
+      "mistral vibe in print mode"
     ],
     "mistral vibe integration": [
       "mistral vibe integration"
@@ -78956,6 +79316,21 @@
     ],
     "multiplexed validator rule split": [
       "multiplexed validator rule split"
+    ],
+    "muse ember 1 1 roster": [
+      "muse ember 1 1 roster"
+    ],
+    "muse ember 1 1 roster implementation summary": [
+      "muse ember 1 1 roster implementation summary"
+    ],
+    "muse ember 1 1 roster on cli opencode": [
+      "muse ember 1 1 roster on cli opencode"
+    ],
+    "muse ember 1 1 roster plan": [
+      "muse ember 1 1 roster plan"
+    ],
+    "muse ember 1 1 roster tasks": [
+      "muse ember 1 1 roster tasks"
     ],
     "must carry may carry": [
       "MUST carry MAY carry"
@@ -80915,6 +81290,9 @@
     "obsidian mode registry entry": [
       "obsidian mode-registry entry"
     ],
+    "obsidian mode retired": [
+      "obsidian mode retired"
+    ],
     "obsidian on demand checklists": [
       "obsidian on-demand checklists"
     ],
@@ -82268,8 +82646,14 @@
     "opencode go single model deepseek v4 1 flash": [
       "opencode-go single model deepseek v4.1 flash"
     ],
+    "opencode go two accounts": [
+      "opencode go two accounts"
+    ],
     "opencode go usage limit fan out": [
       "opencode-go usage limit fan-out"
+    ],
+    "opencode go usage limit switch account": [
+      "opencode go usage limit switch account"
     ],
     "opencode goal": [
       "opencode-goal",
@@ -82310,6 +82694,9 @@
     ],
     "opencode goal wall clock cap": [
       "opencode goal wall clock cap"
+    ],
+    "opencode gpt 6 3 astra": [
+      "opencode gpt 6.3 astra"
     ],
     "opencode handover parity phase parent spec": [
       "opencode handover parity phase parent spec"
@@ -82400,6 +82787,9 @@
     ],
     "opencode multi agent workflow": [
       "opencode multi-agent workflow"
+    ],
+    "opencode muse ember 1 1": [
+      "opencode muse ember 1.1"
     ],
     "opencode native surfaces": [
       "opencode native surfaces"
@@ -85130,6 +85520,24 @@
     "parallel syntax pool stderr": [
       "parallel syntax pool stderr"
     ],
+    "parallel task overlap check": [
+      "parallel task overlap check"
+    ],
+    "parallel task overlap check acceptance criteria": [
+      "parallel task overlap check acceptance criteria"
+    ],
+    "parallel task overlap check goal": [
+      "parallel task overlap check goal"
+    ],
+    "parallel task overlap check implementation summary": [
+      "parallel task overlap check implementation summary"
+    ],
+    "parallel task overlap check plan": [
+      "parallel task overlap check plan"
+    ],
+    "parallel task overlap check tasks": [
+      "parallel task overlap check tasks"
+    ],
     "parallel work streams": [
       "parallel work streams"
     ],
@@ -86999,6 +87407,12 @@
     "phase 1 carried by rule": [
       "phase 1 carried by rule"
     ],
+    "phase 1 carry operator instruction": [
+      "phase 1 carry operator instruction"
+    ],
+    "phase 1 chain step loss notice": [
+      "phase 1 chain step loss notice"
+    ],
     "phase 1 channel ux and message map": [
       "phase 1 channel ux and message map"
     ],
@@ -87134,6 +87548,9 @@
     "phase 1 per doc versions": [
       "phase 1 per doc versions"
     ],
+    "phase 1 phase map status drift": [
+      "phase 1 phase map status drift"
+    ],
     "phase 1 ponytail deep research": [
       "phase 1 ponytail deep research"
     ],
@@ -87142,6 +87559,9 @@
     ],
     "phase 1 quality mode research": [
       "phase 1 quality mode research"
+    ],
+    "phase 1 quota error classes and reset parse": [
+      "phase 1 quota error classes and reset parse"
     ],
     "phase 1 relocation engine": [
       "phase 1 relocation engine"
@@ -88349,6 +88769,9 @@
     "phase 2 coverage gaps": [
       "phase 2 coverage gaps"
     ],
+    "phase 2 decide arm truth table": [
+      "phase 2 decide arm truth table"
+    ],
     "phase 2 decision worklist": [
       "phase 2 decision worklist"
     ],
@@ -88381,6 +88804,9 @@
     ],
     "phase 2 engine framework root source layout": [
       "phase 2 engine framework root source layout"
+    ],
+    "phase 2 evidence state fingerprint": [
+      "phase 2 evidence state fingerprint"
     ],
     "phase 2 exempt and rewrite guard": [
       "phase 2 exempt and rewrite guard"
@@ -88496,6 +88922,9 @@
     "phase 2 playbook path repair": [
       "phase 2 playbook path repair"
     ],
+    "phase 2 provider reset delay": [
+      "phase 2 provider reset delay"
+    ],
     "phase 2 quality hygiene policy": [
       "phase 2 quality hygiene policy"
     ],
@@ -88516,6 +88945,9 @@
     ],
     "phase 2 rebuild fanout removal tasks": [
       "phase 2 rebuild fanout removal tasks"
+    ],
+    "phase 2 recovery decider and retry ladder": [
+      "phase 2 recovery decider and retry ladder"
     ],
     "phase 2 references and mockups": [
       "phase 2 references and mockups"
@@ -88916,6 +89348,9 @@
     "phase 25 goal binding record and launcher": [
       "phase 25 goal binding record and launcher"
     ],
+    "phase 25 hapimatic core research": [
+      "phase 25 hapimatic core research"
+    ],
     "phase 25 release notes and doc sync": [
       "phase 25 release notes and doc sync"
     ],
@@ -89033,6 +89468,9 @@
     "phase 3 chat pane and proof": [
       "phase 3 chat pane and proof"
     ],
+    "phase 3 chat search wrapped rows": [
+      "phase 3 chat search wrapped rows"
+    ],
     "phase 3 check and template canon": [
       "phase 3 check and template canon"
     ],
@@ -89050,6 +89488,9 @@
     ],
     "phase 3 cli deepseek harness skill packet": [
       "phase 3 cli deepseek harness skill packet"
+    ],
+    "phase 3 cli fanout output audit": [
+      "phase 3 cli fanout output audit"
     ],
     "phase 3 closure gate": [
       "phase 3 closure gate"
@@ -89260,6 +89701,12 @@
     ],
     "phase 3 question destination intent": [
       "phase 3 question destination intent"
+    ],
+    "phase 3 quota pool registry and account switch": [
+      "phase 3 quota pool registry and account switch"
+    ],
+    "phase 3 rate limit signal research": [
+      "phase 3 rate limit signal research"
     ],
     "phase 3 refuse single lineage fanout run": [
       "phase 3 refuse single lineage fanout run"
@@ -89516,6 +89963,9 @@
     "phase 4 code review and dispatch policy": [
       "phase 4 code review and dispatch policy"
     ],
+    "phase 4 codex app server research": [
+      "phase 4 codex app server research"
+    ],
     "phase 4 command contract and readme": [
       "phase 4 command contract and readme"
     ],
@@ -89545,6 +89995,9 @@
     ],
     "phase 4 convert plain skill": [
       "phase 4 convert plain skill"
+    ],
+    "phase 4 cost pricing model": [
+      "phase 4 cost pricing model"
     ],
     "phase 4 crash path fallback": [
       "phase 4 crash path fallback"
@@ -89669,6 +90122,9 @@
     "phase 4 opencode devin live capture": [
       "phase 4 opencode devin live capture"
     ],
+    "phase 4 parallel task overlap check": [
+      "phase 4 parallel task overlap check"
+    ],
     "phase 4 pi ambiguous denial": [
       "phase 4 pi ambiguous denial"
     ],
@@ -89704,6 +90160,9 @@
     ],
     "phase 4 regeneration changelog and sweep": [
       "phase 4 regeneration changelog and sweep"
+    ],
+    "phase 4 residue and machine cleanup": [
+      "phase 4 residue and machine cleanup"
     ],
     "phase 4 review second opinion": [
       "phase 4 review second opinion"
@@ -89747,6 +90206,9 @@
     "phase 4 split fanout run": [
       "phase 4 split fanout run"
     ],
+    "phase 4 stall watchdog evidence check": [
+      "phase 4 stall watchdog evidence check"
+    ],
     "phase 4 symlink relink after unlink": [
       "phase 4 symlink relink after unlink"
     ],
@@ -89773,6 +90235,9 @@
     ],
     "phase 4 vibe contract pin": [
       "phase 4 vibe contract pin"
+    ],
+    "phase 4 vitest suites green on main": [
+      "phase 4 vitest suites green on main"
     ],
     "phase 4 vocabulary single source": [
       "phase 4 vocabulary single source"
@@ -90040,6 +90505,9 @@
     ],
     "phase 5 resume detection and single workflow": [
       "phase 5 resume detection and single workflow"
+    ],
+    "phase 5 retry loop stall detector": [
+      "phase 5 retry loop stall detector"
     ],
     "phase 5 review output additions": [
       "phase 5 review output additions"
@@ -90782,6 +91250,9 @@
     "phase 8 consolidation decision tasks": [
       "phase 8 consolidation decision tasks"
     ],
+    "phase 8 deep loop phased folder": [
+      "phase 8 deep loop phased folder"
+    ],
     "phase 8 deferred surface items": [
       "phase 8 deferred surface items"
     ],
@@ -91248,6 +91719,9 @@
     "phase documentation map rows": [
       "phase documentation map rows"
     ],
+    "phase documentation map status validator": [
+      "phase documentation map status validator"
+    ],
     "phase five advisor integration": [
       "phase five advisor integration"
     ],
@@ -91343,6 +91817,27 @@
     ],
     "phase map rows never filled": [
       "phase map rows never filled"
+    ],
+    "phase map status drift": [
+      "phase map status drift"
+    ],
+    "phase map status drift acceptance criteria": [
+      "phase map status drift acceptance criteria"
+    ],
+    "phase map status drift evidence fingerprint fanout audit": [
+      "phase map status drift evidence fingerprint fanout audit"
+    ],
+    "phase map status drift goal": [
+      "phase map status drift goal"
+    ],
+    "phase map status drift implementation summary": [
+      "phase map status drift implementation summary"
+    ],
+    "phase map status drift plan": [
+      "phase map status drift plan"
+    ],
+    "phase map status drift tasks": [
+      "phase map status drift tasks"
     ],
     "phase map sync normalization": [
       "phase map sync normalization"
@@ -91636,6 +92131,9 @@
     "phase0 dispatch anchor tasks": [
       "phase0 dispatch anchor tasks"
     ],
+    "phased folder cjs": [
+      "phased-folder.cjs"
+    ],
     "phased spec documentation": [
       "phased spec documentation"
     ],
@@ -91725,6 +92223,9 @@
     ],
     "pi agent delegation": [
       "pi agent delegation"
+    ],
+    "pi agent folder per account": [
+      "pi agent folder per account"
     ],
     "pi ambiguous denial": [
       "pi ambiguous denial"
@@ -92294,6 +92795,9 @@
     "pi goal symlink plan": [
       "pi goal symlink plan"
     ],
+    "pi gpt 6 3 astra": [
+      "pi gpt 6.3 astra"
+    ],
     "pi guard classification": [
       "pi guard classification"
     ],
@@ -92431,6 +92935,9 @@
     ],
     "pi models json overlay": [
       "pi models.json overlay"
+    ],
+    "pi muse ember 1 1": [
+      "pi muse ember 1.1"
     ],
     "pi native skills": [
       "pi native skills"
@@ -96357,6 +96864,24 @@
     "provider map flip": [
       "provider map flip"
     ],
+    "provider reset delay": [
+      "provider reset delay"
+    ],
+    "provider reset delay acceptance criteria": [
+      "provider reset delay acceptance criteria"
+    ],
+    "provider reset delay goal": [
+      "provider reset delay goal"
+    ],
+    "provider reset delay implementation summary": [
+      "provider reset delay implementation summary"
+    ],
+    "provider reset delay plan": [
+      "provider reset delay plan"
+    ],
+    "provider reset delay tasks": [
+      "provider reset delay tasks"
+    ],
     "provider singleton invalidation": [
       "provider singleton invalidation"
     ],
@@ -96365,6 +96890,9 @@
     ],
     "provider unavailable": [
       "provider unavailable"
+    ],
+    "provider unavailable reset wait": [
+      "provider-unavailable reset wait"
     ],
     "provider unavailable wait": [
       "provider unavailable wait"
@@ -97564,8 +98092,50 @@
     "quiet working run": [
       "quiet working run"
     ],
+    "quota and stall recovery phase parent spec": [
+      "quota and stall recovery phase parent spec"
+    ],
+    "quota error classes and reset parse": [
+      "quota error classes and reset parse"
+    ],
+    "quota error classes and reset parse acceptance criteria": [
+      "quota error classes and reset parse acceptance criteria"
+    ],
+    "quota error classes and reset parse implementation summary": [
+      "quota error classes and reset parse implementation summary"
+    ],
+    "quota error classes and reset parse plan": [
+      "quota error classes and reset parse plan"
+    ],
+    "quota error classes and reset parse tasks": [
+      "quota error classes and reset parse tasks"
+    ],
+    "quota failover run": [
+      "quota failover run"
+    ],
     "quota pool fallback": [
       "quota pool fallback"
+    ],
+    "quota pool registry": [
+      "quota pool registry"
+    ],
+    "quota pool registry and account switch": [
+      "quota pool registry and account switch"
+    ],
+    "quota pool registry and account switch acceptance criteria": [
+      "quota pool registry and account switch acceptance criteria"
+    ],
+    "quota pool registry and account switch implementation summary": [
+      "quota pool registry and account switch implementation summary"
+    ],
+    "quota pool registry and account switch plan": [
+      "quota pool registry and account switch plan"
+    ],
+    "quota pool registry and account switch tasks": [
+      "quota pool registry and account switch tasks"
+    ],
+    "quota retry ladder": [
+      "quota retry ladder"
     ],
     "quote safe executor normalization": [
       "quote-safe executor normalization"
@@ -97731,6 +98301,36 @@
     ],
     "ratchet run": [
       "ratchet run"
+    ],
+    "rate limit failure class": [
+      "rate_limit failure class"
+    ],
+    "rate limit hop grace verdict": [
+      "rate limit hop grace verdict"
+    ],
+    "rate limit hop grace verdict summary": [
+      "rate limit hop grace verdict summary"
+    ],
+    "rate limit retry ladder": [
+      "rate limit retry ladder"
+    ],
+    "rate limit signal research": [
+      "rate limit signal research"
+    ],
+    "rate limit signal research acceptance criteria": [
+      "rate limit signal research acceptance criteria"
+    ],
+    "rate limit signal research implementation summary": [
+      "rate limit signal research implementation summary"
+    ],
+    "rate limit signal research plan": [
+      "rate limit signal research plan"
+    ],
+    "rate limit signal research tasks": [
+      "rate limit signal research tasks"
+    ],
+    "rate limit signal runtime table": [
+      "rate limit signal runtime table"
     ],
     "ratified transition versioning rollback policy": [
       "ratified transition versioning rollback policy"
@@ -99317,6 +99917,9 @@
     "record loop result": [
       "record loop result"
     ],
+    "record model that priced a run cost": [
+      "record model that priced a run cost"
+    ],
     "record my chat reply as a decision routing": [
       "record my chat reply as a decision routing"
     ],
@@ -99451,6 +100054,21 @@
     ],
     "recover iteration from stdout": [
       "recover iteration from stdout"
+    ],
+    "recovery decider and retry ladder": [
+      "recovery decider and retry ladder"
+    ],
+    "recovery decider and retry ladder acceptance criteria": [
+      "recovery decider and retry ladder acceptance criteria"
+    ],
+    "recovery decider and retry ladder implementation summary": [
+      "recovery decider and retry ladder implementation summary"
+    ],
+    "recovery decider and retry ladder plan": [
+      "recovery decider and retry ladder plan"
+    ],
+    "recovery decider and retry ladder tasks": [
+      "recovery decider and retry ladder tasks"
     ],
     "recovery manifest removed": [
       "recovery manifest removed"
@@ -102401,6 +103019,9 @@
     "remove hermes from docs": [
       "remove hermes from docs"
     ],
+    "remove hermes from macbook": [
+      "remove hermes from macbook"
+    ],
     "remove huggingface transformers dependency": [
       "remove huggingface transformers dependency"
     ],
@@ -104820,6 +105441,9 @@
     "reset stuck embedding rows": [
       "reset stuck embedding rows"
     ],
+    "resetat parse": [
+      "resetAt parse"
+    ],
     "resetparserhealth production": [
       "resetParserHealth production"
     ],
@@ -104882,6 +105506,18 @@
     ],
     "residual routing failures": [
       "residual routing failures"
+    ],
+    "residue and machine cleanup": [
+      "residue and machine cleanup"
+    ],
+    "residue and machine cleanup implementation summary": [
+      "residue and machine cleanup implementation summary"
+    ],
+    "residue and machine cleanup plan": [
+      "residue and machine cleanup plan"
+    ],
+    "residue and machine cleanup tasks": [
+      "residue and machine cleanup tasks"
     ],
     "residue baseline": [
       "residue baseline"
@@ -104958,6 +105594,9 @@
     ],
     "resolvedfindings closure probe": [
       "resolvedFindings closure probe"
+    ],
+    "resolvefallback runtime caller": [
+      "resolveFallback runtime caller"
     ],
     "resolveipcsocketpath ancestor realpath": [
       "resolveIpcSocketPath ancestor realpath"
@@ -106137,6 +106776,33 @@
     ],
     "retry lineage tasks": [
       "retry lineage tasks"
+    ],
+    "retry loop stall": [
+      "retry loop stall"
+    ],
+    "retry loop stall detector": [
+      "retry loop stall detector"
+    ],
+    "retry loop stall detector acceptance criteria": [
+      "retry loop stall detector acceptance criteria"
+    ],
+    "retry loop stall detector goal": [
+      "retry loop stall detector goal"
+    ],
+    "retry loop stall detector implementation summary": [
+      "retry loop stall detector implementation summary"
+    ],
+    "retry loop stall detector plan": [
+      "retry loop stall detector plan"
+    ],
+    "retry loop stall detector tasks": [
+      "retry loop stall detector tasks"
+    ],
+    "retry loop stall hook": [
+      "retry-loop-stall hook"
+    ],
+    "retry loop stall state": [
+      "retry loop stall state"
     ],
     "retry manager drain": [
       "retry manager drain"
@@ -110889,6 +111555,9 @@
     ],
     "same request nudge tasks": [
       "same request nudge tasks"
+    ],
+    "same tool failed three times": [
+      "same tool failed three times"
     ],
     "same user boundary": [
       "same-user boundary"
@@ -129674,8 +130343,32 @@
     "staleness signals declared": [
       "staleness signals declared"
     ],
+    "stall detected ledger analysis": [
+      "stall_detected ledger analysis"
+    ],
     "stall watchdog": [
       "stall watchdog"
+    ],
+    "stall watchdog evidence": [
+      "stall watchdog evidence"
+    ],
+    "stall watchdog evidence check": [
+      "stall watchdog evidence check"
+    ],
+    "stall watchdog evidence check acceptance criteria": [
+      "stall watchdog evidence check acceptance criteria"
+    ],
+    "stall watchdog evidence check implementation summary": [
+      "stall watchdog evidence check implementation summary"
+    ],
+    "stall watchdog evidence check plan": [
+      "stall watchdog evidence check plan"
+    ],
+    "stall watchdog evidence check tasks": [
+      "stall watchdog evidence check tasks"
+    ],
+    "stall watchdog evidence report": [
+      "stall watchdog evidence report"
     ],
     "stamp migration tasks": [
       "stamp migration tasks"
@@ -132717,6 +133410,12 @@
     "system deep loop 2 3 2 0": [
       "system-deep-loop 2.3.2.0"
     ],
+    "system deep loop 2 3 3 0": [
+      "system-deep-loop 2.3.3.0"
+    ],
+    "system deep loop 2 3 4 0": [
+      "system-deep-loop 2.3.4.0"
+    ],
     "system deep loop advisor": [
       "system-deep-loop advisor"
     ],
@@ -133013,6 +133712,12 @@
     ],
     "system deep loop v2 3 2 0": [
       "system-deep-loop v2.3.2.0"
+    ],
+    "system deep loop v2 3 3 0": [
+      "system-deep-loop v2.3.3.0"
+    ],
+    "system deep loop v2 3 4 0": [
+      "system-deep-loop v2.3.4.0"
     ],
     "system deep research bugs": [
       "system deep research bugs"
@@ -133734,6 +134439,9 @@
     "system skilled bots 1 0 1 0": [
       "system-skilled-bots 1.0.1.0"
     ],
+    "system skilled bots 1 0 2 0": [
+      "system-skilled-bots 1.0.2.0"
+    ],
     "system skilled bots architecture": [
       "system-skilled-bots architecture"
     ],
@@ -133772,6 +134480,9 @@
     ],
     "system skilled bots v1 0 1 0": [
       "system-skilled-bots v1.0.1.0"
+    ],
+    "system skilled bots v1 0 2 0": [
+      "system-skilled-bots v1.0.2.0"
     ],
     "system skilled doctor 1 0 0 0": [
       "system-skilled-doctor 1.0.0.0"
@@ -134390,6 +135101,9 @@
     ],
     "system spec kit 2 19 0 0": [
       "system-spec-kit 2.19.0.0"
+    ],
+    "system spec kit 2 19 1 0": [
+      "system-spec-kit 2.19.1.0"
     ],
     "system spec kit 2 6 1 0": [
       "system-spec-kit 2.6.1.0"
@@ -135083,6 +135797,9 @@
     ],
     "system spec kit v2 19 0 0": [
       "system-spec-kit v2.19.0.0"
+    ],
+    "system spec kit v2 19 1 0": [
+      "system-spec-kit v2.19.1.0"
     ],
     "system spec kit v2 2 0 0": [
       "system-spec-kit v2.2.0.0"
@@ -137494,6 +138211,9 @@
     "token per relevant row": [
       "token per relevant row"
     ],
+    "token priced cost pricing model": [
+      "token priced cost pricing model"
+    ],
     "token reduction": [
       "token reduction"
     ],
@@ -138085,6 +138805,9 @@
     ],
     "transcript search plan": [
       "transcript search plan"
+    ],
+    "transcript search soft wrap": [
+      "transcript search soft wrap"
     ],
     "transfer three forms": [
       "transfer three forms"
@@ -143516,6 +144239,18 @@
     "vitest suite triage 009 phase 011": [
       "vitest suite triage 009 phase 011"
     ],
+    "vitest suites green on main": [
+      "vitest suites green on main"
+    ],
+    "vitest suites green on main implementation summary": [
+      "vitest suites green on main implementation summary"
+    ],
+    "vitest suites green on main plan": [
+      "vitest suites green on main plan"
+    ],
+    "vitest suites green on main tasks": [
+      "vitest suites green on main tasks"
+    ],
     "vitest triage ledger": [
       "vitest triage ledger"
     ],
@@ -144753,6 +145488,9 @@
     ],
     "workflow assets literal replacement": [
       "workflow assets literal replacement"
+    ],
+    "workflow chain step enqueue failure": [
+      "workflow chain step enqueue failure"
     ],
     "workflow check json": [
       "workflow check json"

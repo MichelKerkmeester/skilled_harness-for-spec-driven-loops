@@ -29,6 +29,8 @@ function makeExecutor(): ExecutorConfig {
     serviceTier: null,
     sandboxMode: null,
     timeoutSeconds: 60,
+    agentPersona: null,
+    liveTools: { webSearch: 'inherit', mcpServers: [] },
     governor: null,
   };
 }

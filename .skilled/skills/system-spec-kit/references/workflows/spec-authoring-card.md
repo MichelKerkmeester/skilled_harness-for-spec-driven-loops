@@ -8,7 +8,7 @@ trigger_phrases:
   - "fill a spec scaffold"
 importance_tier: important
 contextType: implementation
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # Spec Authoring Card
@@ -139,6 +139,7 @@ Rules:
 - End with `Verify:` and the command plus its expected output.
 - Put the tasks in the order you will run them.
 - Mark a task `[x]` only after its verify command printed the expected output.
+- When `spec.md` declares a Watch Set, append `[VERIFIED_AT:<sha>]` to a task you mark `[x]`, naming the commit the verify ran at.
 
 Acceptance: every task line, open or done, ends with a `Verify:` clause.
 Verify: `rg -c '^- \[[ xB]\] T[0-9].*Verify: ' <packet folder>/tasks.md` and `rg -c '^- \[[ xB]\] T[0-9]' <packet folder>/tasks.md` print the same number.

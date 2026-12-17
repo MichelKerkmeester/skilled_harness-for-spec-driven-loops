@@ -107,6 +107,28 @@ def is_unscanned_record_path(path: str) -> bool:
     return False
 
 
+def overlay_source_dir(abs_root: str) -> Optional[str]:
+    """The overlay folder a vendoring project keeps beside its Skilled tree, or None.
+
+    `.skilled-overlays.json` at the root names it in `overlayDir`, and without
+    that file the engine's default `skilled-overlays` folder counts when present.
+    """
+    name = "skilled-overlays"
+    try:
+        with open(os.path.join(abs_root, ".skilled-overlays.json"), "r", encoding="utf-8") as handle:
+            configured = json.load(handle).get("overlayDir")
+        if isinstance(configured, str) and configured.strip():
+            name = configured.strip()
+    except (OSError, ValueError, AttributeError):
+        pass
+    candidate = os.path.abspath(os.path.join(abs_root, name))
+    return candidate if os.path.isdir(candidate) else None
+
+
+def is_within(path: str, folder: str) -> bool:
+    return os.path.commonpath([path, folder]) == folder
+
+
 def is_test_fixture_path(path: str) -> bool:
     """Whether `path` sits in a `fixtures` folder inside a `tests` folder."""
     dirs = [part.lower() for part in path.replace("\\", "/").split("/") if part][:-1]
@@ -1058,6 +1080,7 @@ def check_router_paths(roots: Iterable[str]) -> List[Finding]:
     for root in roots:
         abs_root = os.path.realpath(root)
         tracked = tracked_paths(abs_root)
+        overlay_dir = overlay_source_dir(abs_root)
         for current_root, dirs, files in os.walk(abs_root):
             dirs[:] = [entry for entry in dirs if entry not in EXCLUDED_DIRS]
             if "SKILL.md" not in files:
@@ -1069,6 +1092,10 @@ def check_router_paths(roots: Iterable[str]) -> List[Finding]:
             if is_unscanned_record_path(os.path.relpath(real, abs_root)):
                 # A SKILL.md copied into spec evidence records what a run saw, so its
                 # routes are not live and rewriting it would falsify the record.
+                continue
+            if overlay_dir and is_within(os.path.abspath(skill_md), overlay_dir):
+                # An overlay source is a partial copy whose siblings live only at its
+                # destination, so its routes resolve after apply and are checked there.
                 continue
             if is_test_fixture_path(os.path.relpath(real, abs_root)):
                 # A test fixture SKILL.md is shaped to trip a router check on purpose,

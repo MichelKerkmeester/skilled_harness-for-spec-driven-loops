@@ -1,0 +1,16 @@
+$ rg -n "QUOTA|'quota'" scripts tests   (run from the runtime folder, 2026-12-17)
+update  scripts/lib/cli-guards.cjs:39:  QUOTA: 'quota',
+update  scripts/lib/cli-guards.cjs:253:const QUOTA_EXHAUSTION_PATTERNS = Object.freeze([
+update  scripts/lib/cli-guards.cjs:262:const QUOTA_STDOUT_TAIL_LINES = 40;
+update  scripts/lib/cli-guards.cjs:278:    ? stdoutText.split(/\r?\n/).slice(-QUOTA_STDOUT_TAIL_LINES)
+update  scripts/lib/cli-guards.cjs:283:    if (QUOTA_EXHAUSTION_PATTERNS.some((pattern) => pattern.test(line))) {
+update  scripts/lib/cli-guards.cjs:313:    failureClass = LINEAGE_FAILURE_CLASSES.QUOTA;
+update  scripts/fanout-run.cjs:6271:          failure.reason = 'quota';
+update  scripts/fanout-run.cjs:6310:          failure.reason = 'quota';
+update (phase 002, with the pool rollup)  tests/unit/fanout-pool.vitest.ts:59:        failure_class?: 'timeout' | 'exit' | 'salvage_miss' | 'artifact_miss' | 'projection_refusal' | 'unattributed_state_log' | 'needs_input' | 'quota';
+keep  tests/unit/cli-guards-needs-input.vitest.ts:104:    expect(result.failure_class).toBe('quota');
+keep  tests/unit/fanout-run.vitest.ts:7597:          executors: [{ label: 'quota', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 }],
+keep  tests/unit/fanout-run.vitest.ts:7602:        '--only-lineage', 'quota',
+keep  tests/unit/fanout-run.vitest.ts:7646:    const logsDir = join(baseDir, 'lineages', 'quota', 'logs');
+keep  tests/unit/fanout-run.vitest.ts:7681:    const lineageDir = join(baseDir, 'lineages', 'quota');
+keep  tests/unit/fanout-run.vitest.ts:7716:    const log = readFileSync(join(baseDir, 'lineages', 'quota', 'logs', 'fanout-lineage.out'), 'utf8');

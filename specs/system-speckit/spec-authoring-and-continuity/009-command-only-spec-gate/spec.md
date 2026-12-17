@@ -11,17 +11,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate"
-    last_updated_at: "2026-12-16T08:00:00Z"
-    last_updated_by: "speckit-plan"
-    recent_action: "Phase parent created, child phases own continuity"
-    next_safe_action: "Plan or resume a child phase folder"
+    last_updated_at: "2026-12-16T23:30:00Z"
+    last_updated_by: "claude-opus-5-5"
+    recent_action: "Closed phase 006, the last open phase, so every child is Complete"
+    next_safe_action: "None. The epic is Complete"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "template-session"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -48,7 +48,7 @@ _memory:
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-16 |
 | **Branch** | `main` |
 | **Parent Spec** | None (top-level packet in the `system-speckit/spec-authoring-and-continuity` track) |
@@ -113,13 +113,14 @@ Ship one opt-in switch, `SYSTEM_SPEC_GATE_COMMAND_ONLY`, under which ordinary tu
 
 | Phase | Folder | Focus | Status |
 |-------|--------|-------|--------|
-| 1 | 001-hook-core-flag/ | Core reads the switch and returns early at both Gate 3 entrypoints | Pending |
-| 2 | 002-flag-registry-and-docs/ | Hooks README, env example, resolver tests and the ENV-REFERENCE row | Pending |
-| 3 | 003-agents-md-wording/ | Five flag-conditional AGENTS.md passages and the regenerated manifest | Pending |
-| 4 | 004-command-wording/ | Every tracked command passage that hands the folder question to Gate 3 | Pending |
-| 5 | 005-runtime-tests/ | Automated tests on five runtimes plus live smoke, OpenCode in both modes | Pending |
-| 6 | 006-sandbox-and-barter-rollout/ | Off in source, on in sandboxes, on in Barter through overlays | Pending |
-| 7 | 007-alignment-fixes/ | [Phase 7 scope] | Pending |
+| 1 | 001-hook-core-flag/ | Core reads the switch and returns early at both Gate 3 entrypoints | Complete |
+| 2 | 002-flag-registry-and-docs/ | Hooks README, env example, resolver tests and the ENV-REFERENCE row | Complete |
+| 3 | 003-agents-md-wording/ | Five flag-conditional AGENTS.md passages and the regenerated manifest | Complete |
+| 4 | 004-command-wording/ | Every tracked command passage that hands the folder question to Gate 3 | Complete |
+| 5 | 005-runtime-tests/ | Automated tests on five runtimes plus live smoke, OpenCode in both modes | Complete |
+| 6 | 006-sandbox-and-barter-rollout/ | Off in source, on in sandboxes, on in Barter through overlays | Complete |
+| 7 | 007-alignment-fixes/ | Fixes from the local alignment run over the switch: docs, env templates, catalogs, tests and CI inputs | Complete |
+| 8 | 008-deep-loop-phased-folder/ | The deep commands place every run in a child phase of a phase parent and scaffold its follow-up phases | Complete |
 
 ### Phase Transition Rules
 
@@ -137,7 +138,8 @@ Ship one opt-in switch, `SYSTEM_SPEC_GATE_COMMAND_ONLY`, under which ordinary tu
 | 003-agents-md-wording | 004-command-wording | AGENTS.md wording is conditional and the manifest check passes | `node .skilled/commands/doctor/scripts/agents-md-check.cjs` exits 0 |
 | 004-command-wording | 005-runtime-tests | No tracked command passage names Gate 3 as the folder-question owner | The phase 004 grep inventory has no row left at `reword` |
 | 005-runtime-tests | 006-sandbox-and-barter-rollout | Flag tests pass on all five runtimes and the live smoke is recorded | Each test command in phase 005 exits 0 |
-| 006-sandbox-and-barter-rollout | 007-alignment-fixes | [Criteria TBD] | [Verification TBD] |
+| 006-sandbox-and-barter-rollout | 007-alignment-fixes | The Skilled source stays off and Barter runs the switch at a pin whose core reads it | `(cd barter/ai-speckit && node .skilled/commands/doctor/scripts/overlay-engine.cjs status)` prints `RESULT: PASSED` |
+| 007-alignment-fixes | 008-deep-loop-phased-folder | Every surface the alignment run checked describes command-only mode the way the code behaves | `validate.sh 007-alignment-fixes --strict` prints `RESULT: PASSED` |
 <!-- /ANCHOR:phase-map -->
 
 ---

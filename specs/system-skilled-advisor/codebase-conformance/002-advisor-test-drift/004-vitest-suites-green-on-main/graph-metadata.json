@@ -1,0 +1,215 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-advisor/codebase-conformance/002-advisor-test-drift/004-vitest-suites-green-on-main",
+  "spec_folder": "system-skilled-advisor/codebase-conformance/002-advisor-test-drift/004-vitest-suites-green-on-main",
+  "parent_id": "system-skilled-advisor/codebase-conformance/002-advisor-test-drift",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "vitest suites green on main",
+      "phase 4 vitest suites green on main",
+      "vitest suites green on main plan",
+      "vitest suites green on main tasks",
+      "vitest suites green on main implementation summary"
+    ],
+    "key_topics": [
+      "vitest",
+      "suites",
+      "green",
+      "main",
+      "phase",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary",
+      "failed",
+      "full",
+      "skilled"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-advisor/runtime/scripts/routing-accuracy/doctor-prompts.jsonl",
+      ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/fixtures/adapter-suite.ts",
+      ".skilled/skills/system-deep-loop/runtime/tests/unit/check-documentation-drift.vitest.ts",
+      ".skilled/skills/system-spec-kit/runtime/cli/tests/helpers/upgrade-legacy-harness.ts",
+      ".skilled/skills/system-deep-loop/runtime/tsconfig.tests.json",
+      "tests/helpers/upgrade-legacy-harness.ts"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "doctor-prompts.jsonl",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-advisor/runtime/scripts/routing-accuracy/doctor-prompts.jsonl",
+        "source": "derived"
+      },
+      {
+        "name": "adapter-suite.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/fixtures/adapter-suite.ts",
+        "source": "derived"
+      },
+      {
+        "name": "check-documentation-drift.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/unit/check-documentation-drift.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "upgrade-legacy-harness.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-spec-kit/runtime/cli/tests/helpers/upgrade-legacy-harness.ts",
+        "source": "derived"
+      },
+      {
+        "name": "tsconfig.tests.json",
+        "kind": "config",
+        "path": ".skilled/skills/system-deep-loop/runtime/tsconfig.tests.json",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Skilled",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Setup",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Test",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Data Flow Each",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The vitest suites failed on main in the full Skilled clone, so nobody could tell a real regression from noise",
+    "created_at": "2026-12-17T05:23:45Z",
+    "last_save_at": "2026-12-17T07:39:04.399Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:025d98751d69c2f7f60107f063ac1bf8f556e7e7ba07f0fdfdf53839ee80ee9c",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "dc32a1a9d9e9467195afbb3f8ccdf4e92adbc64ae1e985ea4add10c6a86c0ddc",
+      "plan.md": "0a5fa68eb1876e562e8132877a3654352f1f4170c5bacd68462bed884a049b92",
+      "tasks.md": "56300868f9dfce1962ae09bdc9ab932f2b0e2a579e3a2a2a9d8fd0c76ba85c02",
+      "implementation-summary.md": "c675a75672769fb6dba0344832c94d2338c410754f9946f864b3ad8af089f25d"
+    },
+    "last_active_at": null
+  }
+}

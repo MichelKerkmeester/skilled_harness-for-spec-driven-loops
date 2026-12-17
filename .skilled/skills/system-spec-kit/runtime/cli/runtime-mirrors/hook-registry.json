@@ -14,6 +14,7 @@
         "Stop",
         "SessionEnd",
         "PostToolUse",
+        "PostToolUseFailure",
         "PreCompact"
       ]
     },
@@ -560,6 +561,37 @@
       },
       "pi": {
         "extension": "post-edit-quality.ts"
+      }
+    },
+    {
+      "id": "retry-loop-stall",
+      "concern": "Advise once when the same tool fails three times in a row",
+      "bindings": {
+        "claude": [
+          {
+            "event": "PostToolUse",
+            "group": 6,
+            "slot": 0,
+            "matcher": "",
+            "runner": "node",
+            "script": ".skilled/hooks/retry-loop-stall/claude/retry-loop-stall.cjs",
+            "timeout": 5,
+            "fallback": "envelope"
+          },
+          {
+            "event": "PostToolUseFailure",
+            "group": 0,
+            "slot": 0,
+            "matcher": "",
+            "runner": "node",
+            "script": ".skilled/hooks/retry-loop-stall/claude/retry-loop-stall.cjs",
+            "timeout": 5,
+            "fallback": "envelope"
+          }
+        ]
+      },
+      "pi": {
+        "extension": "retry-loop-stall.ts"
       }
     },
     {

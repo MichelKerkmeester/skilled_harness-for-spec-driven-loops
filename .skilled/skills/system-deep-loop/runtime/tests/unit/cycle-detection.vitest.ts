@@ -163,7 +163,7 @@ function claimProjection(
     last_applied_ledger_sequence: iteration,
   };
   const projectionDigest = claimProjectionDigest(state);
-  const core: Omit<ClaimContinuityFrontier, 'frontier_digest'> = {
+  const core = {
     schema_version: CLAIM_CONTINUITY_SCHEMA_VERSION,
     continuity_identity_frontier_digest: digest({ refs: refs.map((ref) => ref.id) }),
     identity_projection_digest: identityProjectionDigest,
@@ -186,7 +186,7 @@ function claimProjection(
       final_digest: digest({ projectionDigest, iteration }),
     },
     claim_projection_digest: projectionDigest,
-  };
+  } satisfies Omit<ClaimContinuityFrontier, 'frontier_digest'>;
   return {
     state,
     frontier: {

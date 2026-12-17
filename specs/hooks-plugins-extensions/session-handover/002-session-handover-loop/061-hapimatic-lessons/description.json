@@ -1,0 +1,29 @@
+{
+  "level": "2",
+  "specFolder": "hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons",
+  "description": "Plan, research and build the Hapimatic-derived hand-over and orchestration improvements a second review kept",
+  "keywords": [
+    "plan",
+    "research",
+    "hapimatic-derived",
+    "hand-over",
+    "orchestration",
+    "improvements",
+    "second",
+    "review",
+    "kept"
+  ],
+  "lastUpdated": "2026-12-17T12:49:51.703Z",
+  "specId": "061",
+  "folderSlug": "hapimatic-lessons",
+  "parentChain": [
+    "hooks-plugins-extensions",
+    "session-handover",
+    "002-session-handover-loop"
+  ],
+  "memorySequence": 2,
+  "memoryNameHistory": [
+    "17-12-26_13-49__researched-hapimatic-core-lessons-for-the-hand.md",
+    "17-12-26_13-49__researched-hapimatic-core-lessons-for-the-hand.md"
+  ]
+}

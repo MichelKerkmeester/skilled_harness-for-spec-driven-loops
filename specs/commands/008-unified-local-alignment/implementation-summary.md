@@ -8,16 +8,24 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "commands/008-unified-local-alignment"
-    last_updated_at: "2026-12-12T14:57:38Z"
-    last_updated_by: "claude-code"
+    last_updated_at: "2026-12-17T12:54:03Z"
+    last_updated_by: "generate-context"
     recent_action: "Built /local-alignment, the aliases and the mirrors, and verified them with tests and a live run"
     next_safe_action: "None. Retire the aliases when the operator decides"
+    packet_purpose: "Purpose: One `/local-alignment` command runs either check from its argument and can chain the topic checks a change touches, with the old names kept as aliases."
     blockers: []
     key_files: []
     session_dedup:
-      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      fingerprint: "sha256:8b93e0581b74dd1be55755d19d43b146645464f795e37ef1aff8f025f54f7ec7"
       session_id: "scaffold-008-unified-local-alignment"
       parent_session_id: null
+    session_ref:
+      runtime: "claude"
+      sessionId: "804dc005-f014-40d1-9c3f-76948b4f591e"
+      workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
+      savedAt: "2026-12-17T12:54:03Z"
+      locatorKind: "transcript_path"
+      version: 1
     completion_pct: 100
     open_questions: []
     answered_questions: []

@@ -1,8 +1,9 @@
-// ╔══════════════════════════════════════════════════════════════════════════╗
-// ║ COMPONENT: Route-Gold Compatibility Projector                           ║
-// ║ PURPOSE: Adapt typed decisions to the frozen scorer observation shape.  ║
-// ╚══════════════════════════════════════════════════════════════════════════╝
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Route-Gold Compatibility Projector
+// ───────────────────────────────────────────────────────────────────
 'use strict';
+
+// Adapt typed decisions to the frozen scorer observation shape.
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 1. IMPORTS

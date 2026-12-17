@@ -50,14 +50,14 @@
       ".opencode/plugins/tests/session-handover.test.cjs",
       ".skilled/hooks/session-handover/lib/nudge.cjs",
       "scratch/probe-idle-continuation.mjs",
+      ".skilled/hooks/hook-flags.env",
       "scratch/live-probe-2.5.1.jsonl",
       "scratch/idle-probe-plugin.js",
       ".skilled/hooks/session-handover/tests/adapter-conformance.test.cjs",
       ".opencode/plugins/README.md",
       ".opencode/plugins/ARCHITECTURE.md",
       ".opencode/plugins/tests/README.md",
-      ".skilled/hooks/session-handover/README.md",
-      ".skilled/hooks/session-handover/handoff-protocol.md"
+      ".skilled/hooks/session-handover/README.md"
     ],
     "entities": [
       {
@@ -133,6 +133,12 @@
         "source": "derived"
       },
       {
+        "name": "hook-flags.env",
+        "kind": "file",
+        "path": ".skilled/hooks/hook-flags.env",
+        "source": "derived"
+      },
+      {
         "name": "live-probe-2.5.1.jsonl",
         "kind": "file",
         "path": "scratch/live-probe-2.5.1.jsonl",
@@ -160,12 +166,6 @@
         "name": "ARCHITECTURE.md",
         "kind": "doc",
         "path": ".opencode/plugins/ARCHITECTURE.md",
-        "source": "derived"
-      },
-      {
-        "name": "handoff-protocol.md",
-        "kind": "doc",
-        "path": ".skilled/hooks/session-handover/handoff-protocol.md",
         "source": "derived"
       },
       {
@@ -207,7 +207,7 @@
     ],
     "causal_summary": "The plugin delivers the nudge only inside a model request, through its `experimental.chat.system.transform` handler",
     "created_at": "2026-12-16T09:59:43Z",
-    "last_save_at": "2026-12-16T15:12:35.538Z",
+    "last_save_at": "2026-12-17T12:54:06.811Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -218,13 +218,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:706bcfcb96281ea3316504370af7fedc27ceb469d7e4f864d4fdce4c55d536bf",
+    "source_fingerprint": "sha256:22fd24adaf2887cb15d4783abe27035e14102d76528cd40f21b3e68e3d6d3d63",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "8d4536b9627f55fb0fcdd030b39bcedb0530e117d799457050adf9dc0845d0d1",
       "plan.md": "fea425450a8554dd799bb0995f14eaf873bc1c4f685294b68ceba86b510cc9ec",
       "tasks.md": "4e9771a80683eb4566971cef460b05cfed5cae07040b4d961306aa7f5d93359f",
-      "implementation-summary.md": "89cc9d14f7e55d098fec72d9349ff5675603ef2b770440c0235b497ead9b09e1"
+      "implementation-summary.md": "60c77e1750604f023b0f760df380639f0e65bea565a31a2b242a05f05aa0731b"
     },
     "last_active_at": null
   }

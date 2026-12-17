@@ -1,0 +1,19 @@
+{
+  "specFolder": "system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/002-provider-reset-delay",
+  "description": "Phase 2: provider-reset-delay",
+  "keywords": [
+    "phase",
+    "provider-reset-delay"
+  ],
+  "lastUpdated": "2026-12-17T06:14:05.783Z",
+  "specId": "002",
+  "folderSlug": "provider-reset-delay",
+  "parentChain": [
+    "system-skilled-bots",
+    "005-bots-refinement-research",
+    "026-hapimatic-recs-build"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

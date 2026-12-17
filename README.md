@@ -26,12 +26,12 @@ Built for Claude Code, Codex, OpenCode, Pi Agent and Mistral Vibe.
 
 - **Gate System** - five gates check every request before the agent acts: prior context, the right skill, a spec folder, workflow tiebreakers and the reply rules
 - **Skill Advisor** - routes every prompt to the right skill and workflow using lane fusion and a live skill graph, so you never need to remember a command
-- **Spec Kit Framework** - spec folders with plans, tasks and a 43-rule validator, grouped into tracks, sub-tracks and phases, with progress saved into each folder and found again by keyword search after any reset or compaction
+- **Spec Kit Framework** - spec folders with plans, tasks and a 45-rule validator, grouped into tracks, sub-tracks and phases, with progress saved into each folder and found again by keyword search after any reset or compaction
 - **Session Handover** - endless sessions: near the context limit, the work moves to a fresh session in the same terminal, which keeps the goal, the session name, the running command, the launch flags and, except on Vibe, the model
 - **Autonomous Deep Loops** - dynamic loops that `/deep:loop` builds on demand for the packet that owns the work, then research and review loops that run unattended and stop only when their own evidence says done
 - **CLI Orchestration** - hand work to another AI CLI on its own subscription, with any provider and model you have set up
-- **14 On-Demand Skills** - eight parent hubs with 44 modes, plus standalone skills for specs, git and prompts
-- **25 Shared Hooks** - session handover, goals, routing, quality checks, git and secret guards, running in all five runtimes through one thin adapter each
+- **14 On-Demand Skills** - eight parent hubs with 43 modes, plus standalone skills for specs, git and prompts
+- **26 Shared Hooks** - session handover, goals, routing, quality checks, git and secret guards, running in all five runtimes through one thin adapter each
 - **11 Specialized Agents** - focused roles for implementation, review, research, docs, design and orchestration
 - **17 Doctor Commands** - install Skilled in your own project, check the setup and keep it current
 - **Code Mode MCP** - external MCP tools called through one TypeScript interface
@@ -147,7 +147,7 @@ From request to documented result:
                                 ▼
          ┌──────────────────────────────────────────┐
          │    HOOKS, PLUGINS + EXTENSIONS           │
-         │  25 shared hooks, one thin adapter in    │
+         │  26 shared hooks, one thin adapter in    │
          │  each of the 8 runtimes                  │
          │                                          │
          │  Enforce the gates, guard secrets and    │
@@ -261,6 +261,8 @@ A loop can also spread across several AI CLIs at once. Each executor runs its ow
 
 Research and review also share a behavior benchmark that scores a live run on a review, research or loop fixture. It runs eight executor legs, including three DeepSeek V4.1 Flash routes: `opencode-go-flash`, `vibe-flash` and `pi-opencode-go-flash`. `--effort max|high` sets the reasoning effort for `opencode-go-flash` and `pi-opencode-go-flash`, default `max`, while `vibe-flash` stays max-only, and every result records its command start: `prompt`, `prompt-slash` on Claude Code or `inline-command-body` elsewhere.
 
+Before a keyed run spawns, the runner snapshots its fixture into a private temp copy and restores it exactly in the same cleanup path that restores the key vault, rewriting changed files, deleting run-created files and recreating deleted ones. A keyed run refuses a fixture that is not pristine with exit code 4: in a git checkout `git status --porcelain -- <fixture>` must be empty, outside git the previous run's snapshot is the comparison, and a failed git probe also refuses. A disposable staged copy is deleted after that restore and writes no fixture baseline.
+
 A keyed benchmark run stages its sealed answer keys out of the checkout into a runner-private vault and restores them after scoring. A run that writes outside its fixture and output folder is voided as an isolation violation, its stray paths move to `--out-dir/quarantine/`, and changed files are restored. Setting `BEHAVIOR_BENCH_PRIVATE_DIR` to an absolute path outside the repository keeps an unredacted transcript and raw stdout copy of a voided run there for diagnosis.
 
 ### CLI Orchestration
@@ -270,6 +272,8 @@ Your main CLI does not have to handle every task itself. The CLI orchestration h
 This lets you mix subscriptions. You can work in one CLI and send research, reviews or bulk work to another, billed to that CLI's own plan. The bridges are provider agnostic. Each CLI runs whatever providers and models you have set up in it. That is why Skilled supports five runtimes: whichever plans you already pay for, one runtime is your main CLI and the others receive the work you hand off.
 
 You ask for it in plain words, for example "use cli-opencode to review this diff". The advisor routes the request to the matching bridge. The bridge checks that its CLI is installed and that the dispatch passes its hard rules, then runs it. The deep loops use the same bridges, so one research or review run can spread its passes across several models. [Runtimes And CLI Bridges](#10--runtimes-and-cli-bridges) lists all five.
+
+You can also declare more than one OpenCode Go account. When one reaches its usage limit, OpenCode, Pi and fan-out calls move to the next account with quota left. Every later call skips the spent account until it resets. The [fallback router](.skilled/skills/system-deep-loop/runtime/feature-catalog/executor/fallback-router.md) entry explains the setup.
 
 ### Create And Update Skills, Agents And Commands
 
@@ -283,7 +287,7 @@ Updating works the same way as creating. Name the component and the change, and 
 
 ## 6. 🧰 SKILLS
 
-Fourteen skills ship with Skilled. Gate 2 loads one when the advisor matches it to a task. Eight of them are parent hubs. A hub holds several modes and routes each request to the mode that fits, 44 modes in all. The other six skills work on their own.
+Fourteen skills ship with Skilled. Gate 2 loads one when the advisor matches it to a task. Eight of them are parent hubs. A hub holds several modes and routes each request to the mode that fits, 43 modes in all. The other six skills work on their own.
 
 ### Parent Hubs
 
@@ -307,7 +311,7 @@ Fourteen skills ship with Skilled. Gate 2 loads one when the advisor matches it 
 
 **[system-spec-kit](.skilled/skills/system-spec-kit/README.md)** owns spec folders, documentation levels, the validator, continuity and lexical search. Every file change goes through it.
 
-**[system-skilled-advisor](.skilled/skills/system-skilled-advisor/README.md)** routes each prompt to the skill that fits, through a daemon-backed CLI. A list or show prompt now reaches any skill whose own intent signal of three or more words it matches at phrase boundaries.
+**[system-skilled-advisor](.skilled/skills/system-skilled-advisor/README.md)** routes each prompt to the skill that fits, through a daemon-backed CLI. A list or show prompt now reaches any skill whose own intent signal of three or more words it matches at phrase boundaries. A request that opens by asking to improve a prompt routes to `sk-prompt` even when the prompt targets a CLI executor, while a request that opens by naming the executor stays a handoff to `system-cli-orchestration`. A doctor prompt about the spec gate or a setting change reaches `system-skilled-doctor`, with `/doctor:env` behind a setting change, and a read-only question about the spec gate stays with `system-spec-kit`.
 
 **[system-skilled-doctor](.skilled/skills/system-skilled-doctor/README.md)** gets Skilled into your own project and keeps it working there. It owns all seventeen doctor commands: eleven for installing, linking, updating and checking a project, including the overlays that carry a copied project's own changes through each update, and six that check one skill's own setup.
 
@@ -395,6 +399,12 @@ When the agent calls an external MCP tool directly, this hook adds an advisory t
 
 Read more in the [MCP route guard README](.skilled/hooks/mcp-route-guard/README.md).
 
+#### Native MCP Advisory
+
+At session start, this hook finds MCP servers registered natively in the runtime rather than through Code Mode, and asks the agent to offer moving them into `.utcp_config.json`. It changes no config itself. Declining a server records its name so later sessions skip it. Vibe has no native MCP config, so it has no adapter.
+
+Read more in the [native MCP advisory README](.skilled/hooks/native-mcp-advisory/README.md).
+
 #### Subagent Dispatch Guard
 
 Before the agent hands a task to a subagent, this guard checks for a deep loop that repeats itself. On Claude Code it also applies the model policy for subagents.
@@ -430,6 +440,12 @@ Read more in the [spec gate README](.skilled/hooks/spec-gate/README.md).
 This hook fires when the agent claims a task is done. It looks for the proof behind the claim and names what is missing. It advises and never blocks.
 
 Read more in the [completion evidence README](.skilled/hooks/completion-evidence/README.md).
+
+#### Retry Loop Stall
+
+When one tool fails three times in a row in a session, this hook tells the agent once to stop retrying and escalate. A success on that tool resets its count. It advises and never blocks. Codex has no adapter, because its tool results look the same whether a call failed or succeeded.
+
+Read more in the [retry loop stall README](.skilled/hooks/retry-loop-stall/README.md).
 
 #### Post-Edit Quality
 

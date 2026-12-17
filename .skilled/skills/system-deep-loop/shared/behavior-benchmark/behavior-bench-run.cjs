@@ -3478,6 +3478,7 @@ function ignoredDirectorySignature(absDir) {
 function inspectIgnoredDirectory(absDir, repoRoot, originals = null) {
   const rootSignature = ignoredDirectorySignature(absDir);
   const manifest = [];
+  const directories = [];
   const digests = new Map();
   const pendingOriginals = [];
   const visitedMetadata = [];
@@ -3540,6 +3541,9 @@ function inspectIgnoredDirectory(absDir, repoRoot, originals = null) {
       }
       recordVisited(full, stat);
       if (stat.isDirectory() && !stat.isSymbolicLink()) {
+        const rel = path.relative(repoRoot, full).split(path.sep).join('/');
+        directories.push(rel);
+        if (originals) originals.set(rel, { type: 'directory', mode: stat.mode & 0o7777 });
         walk(full, depth + 1);
         if (truncated) return;
       } else {
@@ -3554,6 +3558,7 @@ function inspectIgnoredDirectory(absDir, repoRoot, originals = null) {
   const visitedDigest = crypto.createHash('sha256').update(visitedMetadata.join('\n')).digest('hex');
   const signature = rootSignature + ':' + visitedDigest;
   manifest.sort();
+  directories.sort();
   if (originals) {
     for (const { rel, full } of pendingOriginals) {
       const original = snapshotIsolationOriginal(full);
@@ -3567,7 +3572,7 @@ function inspectIgnoredDirectory(absDir, repoRoot, originals = null) {
       }
     }
   }
-  return { manifest, digests, signature, truncated };
+  return { manifest, directories, digests, signature, truncated };
 }
 
 function snapshotIsolationOriginal(absPath) {
@@ -3663,8 +3668,9 @@ function gitIsolationSnapshot(repoRoot) {
  * when both sides carry digests, every pre-existing path is compared by digest
  * too so an in-place edit to a file that was already dirty before the run is a
  * violation rather than skipped because its path was in the before set. For an
- * ignored directory the directory signature is compared too, so an empty
- * subdirectory created or removed inside a non-truncated tree is a violation.
+ * ignored directory the directory signature and directory entries are compared
+ * too, so an empty subdirectory created or removed inside a non-truncated tree
+ * is a violation of that directory path.
  *
  * @param {Set<string>|{paths: Set<string>, digests: Map<string, string>, ignoredTrees?: Map<string, Object>}|null} before - Paths or snapshot before the run.
  * @param {string[]|{paths: Set<string>, digests: Map<string, string>}|null} after - Paths or snapshot after the run.
@@ -3778,6 +3784,21 @@ function isolationViolations(before, after, fixtureDir, outDir, repoRoot) {
             if (beforeMemberDigests.get(memberPath) !== afterMemberDigests.get(memberPath)) {
               addViolation(memberPath);
             }
+          }
+        }
+        if (!beforeTree.truncated && !afterTree.truncated
+            && Array.isArray(beforeTree.directories) && Array.isArray(afterTree.directories)) {
+          const beforeDirectories = new Set(beforeTree.directories);
+          const afterDirectories = new Set(afterTree.directories);
+          for (const addedDirectory of afterTree.directories) {
+            if (beforeDirectories.has(addedDirectory)) continue;
+            const parent = path.posix.dirname(addedDirectory);
+            if (parent !== '.' && afterDirectories.has(parent) && !beforeDirectories.has(parent)) continue;
+            addViolation(addedDirectory);
+          }
+          for (const removedDirectory of beforeTree.directories) {
+            if (afterDirectories.has(removedDirectory)) continue;
+            addViolation(removedDirectory);
           }
         }
         if (beforeTree.signature !== afterTree.signature) {
@@ -3923,6 +3944,11 @@ function pruneEmptyIsolationParents(absPath, repoAbs, beforeSnapshot) {
 
 function restoreIsolationOriginal(absPath, original) {
   fs.mkdirSync(path.dirname(absPath), { recursive: true });
+  if (original.type === 'directory') {
+    fs.mkdirSync(absPath, { recursive: true });
+    if (typeof original.mode === 'number') fs.chmodSync(absPath, original.mode);
+    return;
+  }
   if (original.type === 'symlink') {
     fs.symlinkSync(original.target, absPath);
     return;
@@ -3939,6 +3965,8 @@ function restoreIsolationOriginal(absPath, original) {
  * before-snapshot originals; clean tracked paths fall back to HEAD. An ignored
  * tree is never moved as a whole; when its bounded walk truncated, the created
  * paths inside it could not be identified and are reported as left in place.
+ * For a non-truncated ignored tree, created directories are moved to quarantine
+ * and removed directories are recreated from the before-snapshot originals.
  *
  * @param {string[]} violations - Paths reported by the isolation check.
  * @param {string} repoRoot - Repository root the run executed in.
@@ -3993,6 +4021,24 @@ function quarantineIsolationViolations(
     }
     const original = originals ? originals.get(relativeKey) : null;
     if (original) {
+      if (original.type === 'directory') {
+        let existingStat = null;
+        try {
+          existingStat = fs.lstatSync(abs);
+        } catch {
+          existingStat = null;
+        }
+        if (existingStat && !existingStat.isDirectory()) {
+          const root = ensureQuarantineRoot();
+          const destPath = quarantineDestinationPath(root, relativePath);
+          if (!isWithinDirectory(root, path.resolve(destPath))) continue;
+          copyIsolationEntry(abs, destPath, redaction);
+          fs.rmSync(abs, { recursive: true, force: true });
+          existingStat = null;
+        }
+        if (!existingStat) restoreIsolationOriginal(abs, original);
+        continue;
+      }
       if (isolationPathExists(abs)) {
         const root = ensureQuarantineRoot();
         const destPath = quarantineDestinationPath(root, relativePath);

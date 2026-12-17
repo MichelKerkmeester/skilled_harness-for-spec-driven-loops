@@ -483,11 +483,20 @@ workflow:
       decision_logic: "Check override phrases → session preference → sequential deps → calculate complexity → <20% direct, >=20%+2 domains → ask user"
       modes: { confirm: "ask at ask_min, as decision_logic states", auto: "direct: take the fallback and list it under Defaults taken", autopilot: "direct: take the fallback" }
       child_dispatch: "When child_dispatch applies, do not ask. Take direct, the fallback below, and record the decision in the lineage directory."
+      overlap_guard:
+        order: "Run before on_parallel_dispatch, every time this check decides to fan [P] tasks out."
+        command: "node .skilled/skills/system-spec-kit/runtime/cli/spec/parallel-task-overlap.mjs [SPEC_FOLDER]/tasks.md"
+        reads: "The touched-files list of the agent | deps | touched-files comment on a [P] task row or on the line just above it. The command prints one JSON object with groups and unchecked."
+        on_groups: "Every task id named in any group runs one at a time, in ascending id order, before or after the fan-out and never inside it. Every other [P] task still fans out in one message."
+        severity_is_advisory: "Group membership alone serializes. A high, medium or low severity only ranks which group to read first, so a low group serializes its tasks too."
+        on_unchecked: "A [P] task named in unchecked has no readable claim list, so it stays parallel. Count it in the dispatch note."
+        on_exit_nonzero: "Exit 2 means tasks.md was missing or unreadable. Do not fan out: run the phase's tasks in sequence and name the usage line in the dispatch note."
       on_parallel_dispatch:
         agents:
           - { name: "implementation_agent", focus: "Core implementation tasks from tasks.md" }
           - { name: "test_agent", focus: "Test implementation and validation" }
         dispatch_note: "Spawn agents in SINGLE message for parallel execution"
+        overlap_record: "The dispatch note names the task ids overlap_guard serialized, with each group's path and severity, and the count of unchecked [P] tasks."
         warning: "Development tasks may have dependencies - verify task order"
       fallback: "Proceed with activities below if dispatch fails or user chooses direct"
     activities:

@@ -1,3 +1,6 @@
+// ───────────────────────────────────────────────────────────────────
+// MODULE: System Skilled Bots Registry Compiler
+// ───────────────────────────────────────────────────────────────────
 'use strict';
 
 const crypto = require('node:crypto');

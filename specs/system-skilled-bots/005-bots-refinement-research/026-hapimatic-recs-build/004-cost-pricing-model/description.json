@@ -1,0 +1,19 @@
+{
+  "specFolder": "system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/004-cost-pricing-model",
+  "description": "Phase 4: cost-pricing-model",
+  "keywords": [
+    "phase",
+    "cost-pricing-model"
+  ],
+  "lastUpdated": "2026-12-17T06:14:07.582Z",
+  "specId": "004",
+  "folderSlug": "cost-pricing-model",
+  "parentChain": [
+    "system-skilled-bots",
+    "005-bots-refinement-research",
+    "026-hapimatic-recs-build"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

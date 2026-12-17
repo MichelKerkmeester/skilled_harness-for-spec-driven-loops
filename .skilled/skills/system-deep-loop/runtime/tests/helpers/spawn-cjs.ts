@@ -322,7 +322,7 @@ function diffEnvelope(expected: ScriptRunEnvelope, actual: ScriptRunEnvelope): s
 /**
  * Generates a unique namespace for a script run with timestamp and random nonce.
  */
-export function uniqueNamespace(scriptName: ScriptName, loopType: ScriptNamespace['loopType'] = 'review'): ScriptNamespace {
+export function uniqueNamespace(scriptName: string, loopType: ScriptNamespace['loopType'] = 'review'): ScriptNamespace {
   const nonce = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
   return {
     specFolder: `specs/118-007-${scriptName}-${nonce}`,

@@ -59,6 +59,7 @@ The `lib/` child contains CLI-only guards and writer-lock helpers.
 | `loop-lock.cjs` | Adapts shared loop-lock acquisition, heartbeat, reclaim and release to the CLI. |
 | `opencode-version.cjs` | Resolves the OpenCode binary from `$OPENCODE_BIN`, else the first `opencode` on PATH, parses `--version` into `v2` or `unknown` and refuses a dispatch on any version other than OpenCode 2. `fanout-run.cjs` uses it to build the `run` line. |
 | `query.cjs` | Queries coverage gaps, contradictions and stored graph state. |
+| `quota-failover-run.cjs` | Runs one `opencode` or `pi` call on the first OpenCode Go account in the operator's quota pools whose account is not marked exhausted. On a usage-limit failure it marks the account in the shared state file and retries on the next pool. Takes `<opencode\|pi>` and then the CLI's own arguments, runs a model no pool declares unchanged and exits with the child's code. |
 | `record-iteration-evidence.cjs` | Writes the evidence sidecar per accepted iteration after post-dispatch validation: citation bindings, seal, read coverage, trust tier and evidence use. Takes `--loop-type research\|review`, `--artifact-dir <dir>`, `--iteration <N>` and `[--json]`, prints `OK evidence/iter-NNN.json` or the sidecar JSON on `--json`, and exits 0 when it writes the sidecar and 2 on a usage error or a capture failure. |
 | `reduce-state.cjs` | Reduces durable state records into a current runtime projection. |
 | `render-command-contract.cjs` | Renders the command contract used by validation and dispatch. |

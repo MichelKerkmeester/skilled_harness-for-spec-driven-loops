@@ -1,30 +1,34 @@
 ---
 title: "Executor Delegation and Workflow-Owner Guard"
-description: "A prompt that hands work to a CLI executor lifts the CLI hub to the route, unless it also names a deep-loop or spec-kit workflow, which then stays first with the hub directly beneath it."
+description: "A prompt that hands work to a CLI executor lifts the CLI hub to the route, unless it also names a deep-loop or spec-kit workflow, which then stays first with the hub directly beneath it; a request that opens by asking to improve a prompt routes to sk-prompt even when it targets an executor."
 trigger_phrases:
   - "executor delegation and workflow-owner guard"
   - "executor delegation"
   - "workflow-owner guard"
   - "delegate this refactor to codex"
   - "split delegation phrasing"
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # Executor Delegation and Workflow-Owner Guard
 
 ## 1. OVERVIEW
 
-A prompt that hands work to a CLI executor lifts the CLI hub to the route, unless it also names a deep-loop or spec-kit workflow, which then stays first with the hub directly beneath it.
+A prompt that hands work to a CLI executor lifts the CLI hub to the route, unless it also names a deep-loop or spec-kit workflow, which then stays first with the hub directly beneath it. A request that opens by asking to improve a prompt is prompt-engineering work and routes to `sk-prompt` even when the prompt targets a CLI executor.
 
-The executor is the HOW of a workflow. "Run a deep review with cli-codex as the executor" asks for the deep-review loop and names the CLI that runs inside it, so the caller must start the loop and not a bare CLI dispatch. A prompt that names only the executor, such as "delegate this refactor to codex", routes to the `system-cli-orchestration` hub, whose compiled route names the executor mode as its target.
+The executor is the HOW of a workflow. "Run a deep review with cli-codex as the executor" asks for the deep-review loop and names the CLI that runs inside it, so the caller must start the loop and not a bare CLI dispatch. A prompt that names only the executor, such as "delegate this refactor to codex", routes to the `system-cli-orchestration` hub, whose compiled route names the executor mode as its target. A request that opens by naming the executor and then asks for prompt work, such as "Ask codex to improve the prompt in the eval harness", stays a handoff and routes to that hub.
 
 ---
 
 ## 2. HOW IT WORKS
 
+### Prompt-Improvement Requests
+
+A prompt that opens with an improvement verb (`improve`, `enhance`, `rewrite`, `refine`, `optimize` or `structure`) within three words before `prompt` is prompt-engineering work. The opener may carry a leading `please` or a question phrase such as `Can you`, `Could you`, `Would you` or `Will you`, and the target may be possessive, as in "Improve Codex's prompt for the CLI executor". The resolver returns no handoff, and a CLI hub that led the normal lanes drops below the next passing candidate so `sk-prompt` takes the route. The request that opens by naming the executor before the prompt-improvement verb, such as "Ask codex to improve the prompt in the eval harness", "Use codex to rewrite the prompt template in src/prompts.ts" or "Delegate to vibe: refine the system prompt in agent.md", stays a handoff to `system-cli-orchestration`.
+
 ### Resolving The Executor
 
-The resolver runs after fusion, once confidence and uncertainty are settled. It reads an alias table built from metadata: each live executor's intent signals, trigger phrases and name variants, the model-profile registry, and the archived metadata of retired executors. A named retired executor makes the advisor abstain, so the request never falls back to the code hub or another live executor. A direct alias such as `cli-codex` routes on its own. An executor noun such as `codex` routes when a delegation cue sits in the prompt (`use`, `ask`, `run`, `dispatch`, `delegate to`, `hand off to`) or when it is the target of a split handoff. A negative guard keeps the code hub's own opencode surface, such as "opencode standards" or a `.skilled/` path, from reading as a handoff.
+The resolver runs after fusion, once confidence and uncertainty are settled. It reads an alias table built from metadata: each live executor's intent signals, trigger phrases and name variants, the model-profile registry, and the archived metadata of retired executors. A named retired executor makes the advisor abstain, so the request never falls back to the code hub or another live executor. A direct alias such as `cli-codex` routes on its own. An executor noun such as `codex` routes when a delegation cue sits in the prompt (`use`, `ask`, `run`, `dispatch`, `delegate to`, `hand off to`) or when it is the target of a split handoff. A negative guard keeps the code hub's own opencode surface, such as "opencode standards" or a `.skilled/` path, from reading as a handoff. A prompt-improvement opener returns no handoff before surface masking, and the Python fallback mirrors both that guard and the CLI-hub demotion.
 
 ### Split Delegation Phrasing
 
@@ -46,16 +50,16 @@ Before the hub takes first place, the advisor looks for a workflow owner: a pass
 
 | File | Layer | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-advisor/runtime/lib/scorer/executor-delegation.ts` | Shared | Alias table, resolver, split handoff, lift and workflow-owner guard |
+| `.skilled/skills/system-skilled-advisor/runtime/lib/scorer/executor-delegation.ts` | Shared | Alias table, resolver, split handoff, prompt-improvement guard and hub demotion, lift and workflow-owner guard |
 | `.skilled/skills/system-skilled-advisor/runtime/lib/scorer/fusion.ts` | Shared | Calls the override once per ranking run, after every abstention gate |
 | `.skilled/skills/system-skilled-advisor/runtime/lib/scorer/lanes/explicit.ts` | Shared | Research-loop and review-loop evidence the guard reads |
-| `.skilled/skills/system-skilled-advisor/runtime/scripts/skill_advisor.py` | Script | Python mirror of the resolver, the split handoff and the workflow-owner guard |
+| `.skilled/skills/system-skilled-advisor/runtime/scripts/skill_advisor.py` | Script | Python mirror of the resolver, the split handoff, the prompt-improvement guard and hub demotion, and the workflow-owner guard |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-advisor/runtime/tests/scorer/executor-delegation.vitest.ts` | Vitest | Resolver, split handoff, prose rejection and workflow-owner ordering |
+| `.skilled/skills/system-skilled-advisor/runtime/tests/scorer/executor-delegation.vitest.ts` | Vitest | Resolver, split handoff, prose rejection, prompt-improvement routing and workflow-owner ordering |
 | `.skilled/skills/system-skilled-advisor/runtime/tests/scorer/executor-delegation-cache.vitest.ts` | Vitest | Alias table cache |
 | `.skilled/skills/system-skilled-advisor/runtime/tests/parity/fixtures/executor-delegation-cases.json` | Fixture | Shared TypeScript and Python delegation cases |
 | `.skilled/skills/system-skilled-advisor/runtime/tests/scorer/route-gates.vitest.ts` | Vitest | Loop vocabulary the guard depends on |

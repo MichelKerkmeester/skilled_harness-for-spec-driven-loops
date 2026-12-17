@@ -56,6 +56,10 @@ For `:confirm` or no suffix, the consolidated setup prompt in the presentation c
 > Acquire `{spec_folder}/research/.deep-research.lock` before `folder_state` classification and keep `research/research.md` as the source of truth for any generated findings sync.
 > Targeted strict validation after deep-research spec mutations uses the Node validation orchestrator.
 
+### PHASED SPEC FOLDER (HARD RULE)
+
+Every new run writes into a child phase of a phase parent, so the research has a parent to hang its implementation phases on. Setup never binds the folder the operator named as it stands. It passes the answer or the `--spec-folder` value to `node .skilled/skills/system-deep-loop/runtime/scripts/phased-folder.cjs resolve --mode research --candidate '<path>' --topic '<research_topic>' --apply`, adding `--resume` when `lineage_mode` is `resume` or `--extend` is present, and binds `spec_folder` to the printed `runFolder`. Under `--dry-run` it runs without `--apply`. Exit 2 (`refuse` or `needs-folder`) binds nothing: in `:auto` stop and print the reason, and in `:confirm` ask the folder question again with that reason. A track gets a new phase parent, a phase parent or one of its children gets the next child, and a plain packet is refused. The workflow's first step checks the bound folder again, and synthesis appends the follow-up phases the conclusion calls for.
+
 ### AUTONOMOUS EXECUTION DIRECTIVE (:auto)
 
 > Read this first. It is an imperative to you, the executor — not background information.

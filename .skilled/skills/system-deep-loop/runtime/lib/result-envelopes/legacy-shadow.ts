@@ -90,6 +90,9 @@ export function projectLegacySalvageShadow(input: LegacySalvageShadowInput): Leg
 export interface LegacyFailureShadow {
   readonly exit_code: number | null;
   readonly failure_class: 'artifact_miss' | 'exit' | 'salvage_miss' | 'timeout';
+  // None of these classes reads a provider reset time, so it is always null here; the
+  // field exists so a shadow row has the same shape as the live classification.
+  readonly reset_at: null;
   readonly retry_verdict: 'fatal' | 'transient';
   readonly retryable: boolean;
   readonly salvage: { readonly failed: number; readonly salvaged: number } | null;
@@ -118,6 +121,7 @@ export function classifyLegacyFailureShadow(input: LegacyFailureShadowInput): Le
   return Object.freeze({
     exit_code: normalizedExitCode,
     failure_class: failureClass,
+    reset_at: null,
     retry_verdict: retryable ? 'transient' : 'fatal',
     retryable,
     salvage: input.salvage === null ? null : { ...input.salvage },

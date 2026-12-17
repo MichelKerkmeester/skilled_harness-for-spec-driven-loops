@@ -32,6 +32,7 @@ validation/
 +-- ephemeral-pointer-audit.mjs             # Comment-hygiene guard (sk-code §4 enforcement)
 +-- continuity-freshness.ts                 # Continuity timestamp freshness validator
 +-- evidence-marker-audit.ts                # Evidence-marker parser, report and optional rewrap tool
++-- evidence-state-fingerprint.ts           # Warns when a watched path moved past a verified row's commit
 +-- generated-metadata-drift.ts             # validate.sh bridge for the generated-metadata drift gate
 +-- generated-metadata-integrity.ts         # validate.sh bridge for the generated-metadata integrity check
 +-- unactioned-recorded-failure-audit.mjs   # Finds recorded failures with no nearby remediation link
@@ -47,6 +48,7 @@ validation/
 | `ephemeral-pointer-audit.mjs` | Standalone, dependency-free Node ESM guard that scans code comments only and flags pointers to ephemeral artifacts. Durable WHY comments and external standards (SHA-256, UTF-16, CWE, RFC) are explicitly allowed; the perishable traceability id is what it forbids. |
 | `continuity-freshness.ts` | Compares `_memory.continuity.last_updated_at` against the `graph-metadata.json` save time and reports lag. |
 | `evidence-marker-audit.ts` | Parses evidence markers while ignoring fenced and inline code; read-only unless `--rewrap` is supplied. |
+| `evidence-state-fingerprint.ts` | Reads the `spec.md` Watch Set and the commit each `[x]` task or `Met` acceptance row records, and warns when a watched path changed after that commit or the row's text no longer matches its digest. Warn-only; `SPECKIT_EVIDENCE_STATE_FINGERPRINT=0` turns it off. |
 | `generated-metadata-drift.ts` | Re-derives a spec folder and compares stored `description.json` / `causal_summary` against a fresh derivation, ignoring volatile timestamps; report-only until the drift gate graduates to a hard failure. |
 | `generated-metadata-integrity.ts` | Validates `description.json` and `graph-metadata.json` against the shared schemas plus path-prefix and status-enum invariants; report-only until the migration graduates the rule to a hard error. |
 | `unactioned-recorded-failure-audit.mjs` | Scans markdown for recorded-failure language (FAIL, contradiction, drift, unactioned) with no nearby remediation link, biased toward over-flagging. |

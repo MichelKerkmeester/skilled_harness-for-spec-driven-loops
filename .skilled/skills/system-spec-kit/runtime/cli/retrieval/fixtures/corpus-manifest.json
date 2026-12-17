@@ -1,5 +1,5 @@
 {
-  "corpusHash": "309c07ea7dd2f4b61f7def68b34f01d3037673a3688469050e6c5647c6c5e63a",
+  "corpusHash": "98fafc598ebc333e4f9985d446f343288e74b5ae2113d41ece6af345bb15e1ec",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31233,
+  "includedPathCount": 31397,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -136,6 +136,7 @@
     ".skilled/hooks/post-edit-quality/lib/README.md",
     ".skilled/hooks/post-edit-quality/pi/README.md",
     ".skilled/hooks/post-edit-quality/tests/README.md",
+    ".skilled/hooks/retry-loop-stall/README.md",
     ".skilled/hooks/session-cleanup/README.md",
     ".skilled/hooks/session-handover/README.md",
     ".skilled/hooks/session-handover/bin/README.md",
@@ -167,6 +168,7 @@
     ".skilled/skills/.state/doctor-update/README.md",
     ".skilled/skills/.state/goal/README.md",
     ".skilled/skills/.state/loop-guard/README.md",
+    ".skilled/skills/.state/retry-loop-stall/README.md",
     ".skilled/skills/.state/smart-router-telemetry/README.md",
     ".skilled/skills/.state/spec-gate/README.md",
     ".skilled/skills/mcp-browser-use/README.md",
@@ -6257,6 +6259,7 @@
     ".skilled/skills/system-cli-orchestration/cli-codex/changelog/v1.9.15.0.md",
     ".skilled/skills/system-cli-orchestration/cli-codex/changelog/v1.9.15.1.md",
     ".skilled/skills/system-cli-orchestration/cli-codex/changelog/v1.9.16.0.md",
+    ".skilled/skills/system-cli-orchestration/cli-codex/changelog/v1.9.17.0.md",
     ".skilled/skills/system-cli-orchestration/cli-codex/changelog/v1.9.2.0.md",
     ".skilled/skills/system-cli-orchestration/cli-codex/changelog/v1.9.3.0.md",
     ".skilled/skills/system-cli-orchestration/cli-codex/changelog/v1.9.4.0.md",
@@ -6688,6 +6691,8 @@
     ".skilled/skills/system-cli-orchestration/cli-opencode/changelog/v2.0.4.0.md",
     ".skilled/skills/system-cli-orchestration/cli-opencode/changelog/v2.0.5.0.md",
     ".skilled/skills/system-cli-orchestration/cli-opencode/changelog/v2.0.6.0.md",
+    ".skilled/skills/system-cli-orchestration/cli-opencode/changelog/v2.0.7.0.md",
+    ".skilled/skills/system-cli-orchestration/cli-opencode/changelog/v2.0.8.0.md",
     ".skilled/skills/system-cli-orchestration/cli-opencode/manual-testing-playbook/agent-routing/context-leaf-agent.md",
     ".skilled/skills/system-cli-orchestration/cli-opencode/manual-testing-playbook/agent-routing/deep-research-agent-iterations.md",
     ".skilled/skills/system-cli-orchestration/cli-opencode/manual-testing-playbook/agent-routing/deep-review-agent-audit.md",
@@ -6950,6 +6955,8 @@
     ".skilled/skills/system-cli-orchestration/cli-pi/changelog/v1.5.23.0.md",
     ".skilled/skills/system-cli-orchestration/cli-pi/changelog/v1.5.24.0.md",
     ".skilled/skills/system-cli-orchestration/cli-pi/changelog/v1.5.25.0.md",
+    ".skilled/skills/system-cli-orchestration/cli-pi/changelog/v1.5.26.0.md",
+    ".skilled/skills/system-cli-orchestration/cli-pi/changelog/v1.5.27.0.md",
     ".skilled/skills/system-cli-orchestration/cli-pi/changelog/v1.5.3.0.md",
     ".skilled/skills/system-cli-orchestration/cli-pi/changelog/v1.5.4.0.md",
     ".skilled/skills/system-cli-orchestration/cli-pi/changelog/v1.5.5.0.md",
@@ -7144,6 +7151,8 @@
     ".skilled/skills/system-deep-loop/changelog/v2.3.0.3.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.1.0.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.2.0.md",
+    ".skilled/skills/system-deep-loop/changelog/v2.3.3.0.md",
+    ".skilled/skills/system-deep-loop/changelog/v2.3.4.0.md",
     ".skilled/skills/system-deep-loop/deep-loop/README.md",
     ".skilled/skills/system-deep-loop/deep-loop/ROUTER.md",
     ".skilled/skills/system-deep-loop/deep-loop/SKILL.md",
@@ -8110,6 +8119,7 @@
     ".skilled/skills/system-skilled-bots/benchmark/reports/README.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.0.0.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.0.1.0.md",
+    ".skilled/skills/system-skilled-bots/changelog/v1.0.2.0.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/activity/activity-report.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/apps/per-bot-apps.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/conversations/bot-conversations.md",
@@ -8813,6 +8823,7 @@
     ".skilled/skills/system-spec-kit/changelog/v2.18.0.1.md",
     ".skilled/skills/system-spec-kit/changelog/v2.18.1.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.19.0.0.md",
+    ".skilled/skills/system-spec-kit/changelog/v2.19.1.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.2.0.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.3.0.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.4.0.0.md",
@@ -10100,6 +10111,7 @@
     "specs/commands/007-alignment-lane-runner/002-devin-lane/spec.md",
     "specs/commands/007-alignment-lane-runner/002-devin-lane/tasks.md",
     "specs/commands/007-alignment-lane-runner/spec.md",
+    "specs/commands/008-unified-local-alignment/decision-record.md",
     "specs/commands/008-unified-local-alignment/goal.md",
     "specs/commands/008-unified-local-alignment/implementation-summary.md",
     "specs/commands/008-unified-local-alignment/plan.md",
@@ -11880,7 +11892,33 @@
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/060-opencode-handover-parity/002-idle-continuation/plan.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/060-opencode-handover-parity/002-idle-continuation/spec.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/060-opencode-handover-parity/002-idle-continuation/tasks.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/060-opencode-handover-parity/decision-record.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/060-opencode-handover-parity/spec.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/001-carry-operator-instruction/acceptance-criteria.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/001-carry-operator-instruction/decision-record.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/001-carry-operator-instruction/implementation-summary.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/001-carry-operator-instruction/plan.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/001-carry-operator-instruction/spec.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/001-carry-operator-instruction/tasks.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/002-decide-arm-truth-table/acceptance-criteria.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/002-decide-arm-truth-table/implementation-summary.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/002-decide-arm-truth-table/plan.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/002-decide-arm-truth-table/spec.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/002-decide-arm-truth-table/tasks.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/003-rate-limit-signal-research/acceptance-criteria.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/003-rate-limit-signal-research/implementation-summary.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/003-rate-limit-signal-research/plan.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/003-rate-limit-signal-research/research.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/003-rate-limit-signal-research/spec.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/003-rate-limit-signal-research/tasks.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/004-codex-app-server-research/acceptance-criteria.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/004-codex-app-server-research/implementation-summary.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/004-codex-app-server-research/plan.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/004-codex-app-server-research/research.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/004-codex-app-server-research/spec.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/004-codex-app-server-research/tasks.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/decision-record.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/spec.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/decision-record.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/goal.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/research/research.md",
@@ -13945,6 +13983,10 @@
     "specs/sk-code/quality-and-review-modes/004-portable-code-modes/016-repository-config-in-skill/spec.md",
     "specs/sk-code/quality-and-review-modes/004-portable-code-modes/016-repository-config-in-skill/tasks.md",
     "specs/sk-code/quality-and-review-modes/004-portable-code-modes/spec.md",
+    "specs/sk-code/quality-and-review-modes/005-compiled-routing-module-headers/implementation-summary.md",
+    "specs/sk-code/quality-and-review-modes/005-compiled-routing-module-headers/plan.md",
+    "specs/sk-code/quality-and-review-modes/005-compiled-routing-module-headers/spec.md",
+    "specs/sk-code/quality-and-review-modes/005-compiled-routing-module-headers/tasks.md",
     "specs/sk-code/verification-guards/001-code-conformance-alignment/001-conformance-rulings-and-gate-repair/decision-record.md",
     "specs/sk-code/verification-guards/001-code-conformance-alignment/001-conformance-rulings-and-gate-repair/frozen-directory-manifest.md",
     "specs/sk-code/verification-guards/001-code-conformance-alignment/001-conformance-rulings-and-gate-repair/implementation-summary.md",
@@ -16321,6 +16363,14 @@
     "specs/system-cli-orchestration/model-rosters/011-devin-swe-2-1-only-roster/plan.md",
     "specs/system-cli-orchestration/model-rosters/011-devin-swe-2-1-only-roster/spec.md",
     "specs/system-cli-orchestration/model-rosters/011-devin-swe-2-1-only-roster/tasks.md",
+    "specs/system-cli-orchestration/model-rosters/012-gpt-6-3-astra-6-2-sol-roster/implementation-summary.md",
+    "specs/system-cli-orchestration/model-rosters/012-gpt-6-3-astra-6-2-sol-roster/plan.md",
+    "specs/system-cli-orchestration/model-rosters/012-gpt-6-3-astra-6-2-sol-roster/spec.md",
+    "specs/system-cli-orchestration/model-rosters/012-gpt-6-3-astra-6-2-sol-roster/tasks.md",
+    "specs/system-cli-orchestration/model-rosters/013-muse-ember-1-1-roster/implementation-summary.md",
+    "specs/system-cli-orchestration/model-rosters/013-muse-ember-1-1-roster/plan.md",
+    "specs/system-cli-orchestration/model-rosters/013-muse-ember-1-1-roster/spec.md",
+    "specs/system-cli-orchestration/model-rosters/013-muse-ember-1-1-roster/tasks.md",
     "specs/system-cli-orchestration/opencode-platform/001-layer-3-own-paths-baseline/implementation-summary.md",
     "specs/system-cli-orchestration/opencode-platform/001-layer-3-own-paths-baseline/plan.md",
     "specs/system-cli-orchestration/opencode-platform/001-layer-3-own-paths-baseline/spec.md",
@@ -17034,6 +17084,10 @@
     "specs/system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/003-regeneration-and-alignment-sweep/plan.md",
     "specs/system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/003-regeneration-and-alignment-sweep/spec.md",
     "specs/system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/003-regeneration-and-alignment-sweep/tasks.md",
+    "specs/system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/004-residue-and-machine-cleanup/implementation-summary.md",
+    "specs/system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/004-residue-and-machine-cleanup/plan.md",
+    "specs/system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/004-residue-and-machine-cleanup/spec.md",
+    "specs/system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/004-residue-and-machine-cleanup/tasks.md",
     "specs/system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/decision-record.md",
     "specs/system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/spec.md",
     "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/001-deep-research/decision-record.md",
@@ -19084,6 +19138,36 @@
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/016-calibration-isolation-rerun/plan.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/016-calibration-isolation-rerun/spec.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/016-calibration-isolation-rerun/tasks.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/001-quota-error-classes-and-reset-parse/acceptance-criteria.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/001-quota-error-classes-and-reset-parse/implementation-summary.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/001-quota-error-classes-and-reset-parse/plan.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/001-quota-error-classes-and-reset-parse/spec.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/001-quota-error-classes-and-reset-parse/tasks.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/002-recovery-decider-and-retry-ladder/acceptance-criteria.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/002-recovery-decider-and-retry-ladder/implementation-summary.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/002-recovery-decider-and-retry-ladder/plan.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/002-recovery-decider-and-retry-ladder/spec.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/002-recovery-decider-and-retry-ladder/tasks.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/003-quota-pool-registry-and-account-switch/acceptance-criteria.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/003-quota-pool-registry-and-account-switch/decision-record.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/003-quota-pool-registry-and-account-switch/implementation-summary.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/003-quota-pool-registry-and-account-switch/plan.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/003-quota-pool-registry-and-account-switch/spec.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/003-quota-pool-registry-and-account-switch/tasks.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/004-stall-watchdog-evidence-check/acceptance-criteria.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/004-stall-watchdog-evidence-check/decision-record.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/004-stall-watchdog-evidence-check/evidence/stall-report.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/004-stall-watchdog-evidence-check/implementation-summary.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/004-stall-watchdog-evidence-check/plan.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/004-stall-watchdog-evidence-check/spec.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/004-stall-watchdog-evidence-check/tasks.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/005-account-failover-dispatch/acceptance-criteria.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/005-account-failover-dispatch/implementation-summary.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/005-account-failover-dispatch/plan.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/005-account-failover-dispatch/spec.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/005-account-failover-dispatch/tasks.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/decision-record.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/spec.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/decision-record.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/spec.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/context-index.md",
@@ -19411,6 +19495,10 @@
     "specs/system-skilled-advisor/codebase-conformance/002-advisor-test-drift/003-playbook-inventory-reconciliation/plan.md",
     "specs/system-skilled-advisor/codebase-conformance/002-advisor-test-drift/003-playbook-inventory-reconciliation/spec.md",
     "specs/system-skilled-advisor/codebase-conformance/002-advisor-test-drift/003-playbook-inventory-reconciliation/tasks.md",
+    "specs/system-skilled-advisor/codebase-conformance/002-advisor-test-drift/004-vitest-suites-green-on-main/implementation-summary.md",
+    "specs/system-skilled-advisor/codebase-conformance/002-advisor-test-drift/004-vitest-suites-green-on-main/plan.md",
+    "specs/system-skilled-advisor/codebase-conformance/002-advisor-test-drift/004-vitest-suites-green-on-main/spec.md",
+    "specs/system-skilled-advisor/codebase-conformance/002-advisor-test-drift/004-vitest-suites-green-on-main/tasks.md",
     "specs/system-skilled-advisor/codebase-conformance/002-advisor-test-drift/spec.md",
     "specs/system-skilled-advisor/codebase-conformance/002-advisor-test-drift/timeline.md",
     "specs/system-skilled-advisor/codebase-conformance/003-align-runtime-code-with-sk-code-skilled/acceptance-criteria.md",
@@ -22201,6 +22289,37 @@
     "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/goal.md",
     "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/loop.md",
     "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/research/research.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/001-chain-step-loss-notice/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/001-chain-step-loss-notice/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/001-chain-step-loss-notice/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/001-chain-step-loss-notice/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/001-chain-step-loss-notice/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/001-chain-step-loss-notice/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/002-provider-reset-delay/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/002-provider-reset-delay/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/002-provider-reset-delay/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/002-provider-reset-delay/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/002-provider-reset-delay/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/002-provider-reset-delay/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/003-chat-search-wrapped-rows/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/003-chat-search-wrapped-rows/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/003-chat-search-wrapped-rows/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/003-chat-search-wrapped-rows/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/003-chat-search-wrapped-rows/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/003-chat-search-wrapped-rows/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/004-cost-pricing-model/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/004-cost-pricing-model/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/004-cost-pricing-model/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/004-cost-pricing-model/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/004-cost-pricing-model/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/004-cost-pricing-model/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/spec.md",
     "specs/system-skilled-bots/005-bots-refinement-research/decision-record.md",
     "specs/system-skilled-bots/005-bots-refinement-research/implementation-summary.md",
     "specs/system-skilled-bots/005-bots-refinement-research/plan.md",
@@ -30772,9 +30891,54 @@
     "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/007-alignment-fixes/plan.md",
     "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/007-alignment-fixes/spec.md",
     "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/007-alignment-fixes/tasks.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/008-deep-loop-phased-folder/acceptance-criteria.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/008-deep-loop-phased-folder/decision-record.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/008-deep-loop-phased-folder/goal.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/008-deep-loop-phased-folder/implementation-summary.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/008-deep-loop-phased-folder/plan.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/008-deep-loop-phased-folder/spec.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/008-deep-loop-phased-folder/tasks.md",
     "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/goal.md",
     "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/research/research.md",
     "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/spec.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/001-phase-map-status-drift/acceptance-criteria.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/001-phase-map-status-drift/decision-record.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/001-phase-map-status-drift/goal.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/001-phase-map-status-drift/implementation-summary.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/001-phase-map-status-drift/plan.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/001-phase-map-status-drift/spec.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/001-phase-map-status-drift/tasks.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/002-evidence-state-fingerprint/acceptance-criteria.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/002-evidence-state-fingerprint/decision-record.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/002-evidence-state-fingerprint/goal.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/002-evidence-state-fingerprint/implementation-summary.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/002-evidence-state-fingerprint/plan.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/002-evidence-state-fingerprint/spec.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/002-evidence-state-fingerprint/tasks.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/003-cli-fanout-output-audit/acceptance-criteria.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/003-cli-fanout-output-audit/decision-record.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/003-cli-fanout-output-audit/goal.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/003-cli-fanout-output-audit/implementation-summary.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/003-cli-fanout-output-audit/plan.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/003-cli-fanout-output-audit/spec.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/003-cli-fanout-output-audit/tasks.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/004-parallel-task-overlap-check/acceptance-criteria.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/004-parallel-task-overlap-check/decision-record.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/004-parallel-task-overlap-check/goal.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/004-parallel-task-overlap-check/implementation-summary.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/004-parallel-task-overlap-check/plan.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/004-parallel-task-overlap-check/spec.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/004-parallel-task-overlap-check/tasks.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/005-retry-loop-stall-detector/acceptance-criteria.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/005-retry-loop-stall-detector/decision-record.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/005-retry-loop-stall-detector/goal.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/005-retry-loop-stall-detector/implementation-summary.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/005-retry-loop-stall-detector/plan.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/005-retry-loop-stall-detector/spec.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/005-retry-loop-stall-detector/tasks.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/decision-record.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/goal.md",
+    "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/spec.md",
     "specs/system-speckit/spec-folder-tooling/001-spec-folder-lifecycle/001-spec-root-resolution-hardening/001-resolver-registry-and-preflight/plan.md",
     "specs/system-speckit/spec-folder-tooling/001-spec-folder-lifecycle/001-spec-root-resolution-hardening/001-resolver-registry-and-preflight/spec.md",
     "specs/system-speckit/spec-folder-tooling/001-spec-folder-lifecycle/001-spec-root-resolution-hardening/001-resolver-registry-and-preflight/tasks.md",
@@ -31257,7 +31421,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "5c24d83dee6ebb350f5852dc27de1035f2f5d9244688ebe33497fac812afcf3a",
+  "manifestHash": "c773d9d474e69e0a14bf04c0d3271efccbe197c884a8f17d349d69d8ae6eea8f",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -31465,6 +31629,14 @@
     },
     {
       "path": ".skilled/hooks/post-edit-quality/vibe/post-edit-quality.mjs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/hooks/retry-loop-stall/opencode/retry-loop-stall.js",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/hooks/retry-loop-stall/vibe/retry-loop-stall.mjs",
       "reason": "symlink not followed"
     },
     {
@@ -34056,6 +34228,22 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/001-carry-operator-instruction/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/002-decide-arm-truth-table/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/003-rate-limit-signal-research/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/004-codex-app-server-research/scratch",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/research/lineages",
       "reason": "excluded directory"
     },
@@ -35517,6 +35705,10 @@
     },
     {
       "path": "specs/sk-code/quality-and-review-modes/004-portable-code-modes/016-repository-config-in-skill/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-code/quality-and-review-modes/005-compiled-routing-module-headers/scratch",
       "reason": "excluded directory"
     },
     {
@@ -37548,6 +37740,14 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/system-cli-orchestration/model-rosters/012-gpt-6-3-astra-6-2-sol-roster/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-cli-orchestration/model-rosters/013-muse-ember-1-1-roster/scratch",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/system-cli-orchestration/model-rosters/z_archive",
       "reason": "excluded directory"
     },
@@ -38325,6 +38525,10 @@
     },
     {
       "path": "specs/system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/003-regeneration-and-alignment-sweep/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/004-residue-and-machine-cleanup/scratch",
       "reason": "excluded directory"
     },
     {
@@ -39188,6 +39392,26 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/001-quota-error-classes-and-reset-parse/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/002-recovery-decider-and-retry-ladder/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/003-quota-pool-registry-and-account-switch/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/004-stall-watchdog-evidence-check/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/005-account-failover-dispatch/scratch",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/scratch",
       "reason": "excluded directory"
     },
@@ -39501,6 +39725,10 @@
     },
     {
       "path": "specs/system-skilled-advisor/codebase-conformance/001-advisor-audit-and-state-containment/002-advisor-surface-audit/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-advisor/codebase-conformance/002-advisor-test-drift/004-vitest-suites-green-on-main/scratch",
       "reason": "excluded directory"
     },
     {
@@ -41541,6 +41769,58 @@
     },
     {
       "path": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/012-regression-fixture-candidates/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/research/deep-research-audit-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/research/deep-research-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/research/deltas",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/research/dispatch-receipts",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/research/evidence",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/research/iterations",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/research/locks-and-fencing-v1",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/research/prompts",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/001-chain-step-loss-notice/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/002-provider-reset-delay/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/003-chat-search-wrapped-rows/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/004-cost-pricing-model/scratch",
       "reason": "excluded directory"
     },
     {
@@ -45608,7 +45888,31 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/008-deep-loop-phased-folder/scratch",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/001-phase-map-status-drift/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/002-evidence-state-fingerprint/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/003-cli-fanout-output-audit/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/004-parallel-task-overlap-check/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/005-retry-loop-stall-detector/scratch",
       "reason": "excluded directory"
     },
     {

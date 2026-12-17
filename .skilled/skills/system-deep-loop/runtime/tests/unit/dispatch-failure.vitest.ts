@@ -43,6 +43,9 @@ describe('dispatch-failure end-to-end', () => {
       serviceTier: 'priority',
       sandboxMode: null,
       timeoutSeconds: 900,
+      governor: null,
+      agentPersona: null,
+      liveTools: { webSearch: 'inherit', mcpServers: [] },
     };
 
     withTempPaths(({ iterationFile, stateLogPath }) => {
@@ -76,6 +79,9 @@ describe('dispatch-failure end-to-end', () => {
       serviceTier: 'standard',
       sandboxMode: null,
       timeoutSeconds: 900,
+      governor: null,
+      agentPersona: null,
+      liveTools: { webSearch: 'inherit', mcpServers: [] },
     };
 
     withTempPaths(({ stateLogPath }) => {

@@ -1,0 +1,13 @@
+## Iteration 5 Complete
+
+**Five findings** — four new and one partially new. `newInfoRatio` is 0.90.
+
+The actionable finding is that TUI transcript search can miss phrases split across wrapped lines. Search logical message text and map matches back to display rows. This is a static finding awaiting runtime reproduction.
+
+Skilled already supports cross-conversation search and worktree isolation. No additional web service or transcript index is justified by this comparison.
+
+**Verification passed.** The narrative, delta and progressive synthesis were written. Gateway receipt 12 was verified against the ledger, with exactly one new iteration record. All findings have citations. Reducer-owned files remain unchanged.
+
+**Status** — complete. Five of six questions are answered. Licensing remains the next research focus.
+
+No operator action required.

@@ -1,0 +1,24 @@
+{
+  "level": "2",
+  "specFolder": "system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings",
+  "description": "Hapimatic learnings: five spec-kit improvement phases",
+  "keywords": [
+    "hapimatic",
+    "learnings",
+    "five",
+    "spec-kit",
+    "improvement",
+    "phases"
+  ],
+  "lastUpdated": "2026-12-17T08:57:59.963Z",
+  "specId": "010",
+  "folderSlug": "hapimatic-learnings",
+  "parentChain": [
+    "system-speckit",
+    "spec-authoring-and-continuity"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "17-12-26_09-57__hapimatic-learnings-010-parent-adopting-four.md"
+  ]
+}

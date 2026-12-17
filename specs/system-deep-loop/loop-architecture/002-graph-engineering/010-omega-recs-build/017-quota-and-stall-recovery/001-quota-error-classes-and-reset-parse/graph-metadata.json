@@ -1,0 +1,222 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/001-quota-error-classes-and-reset-parse",
+  "spec_folder": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/001-quota-error-classes-and-reset-parse",
+  "parent_id": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "quota error classes and reset parse",
+      "phase 1 quota error classes and reset parse",
+      "rate_limit failure class",
+      "resetAt parse",
+      "quota error classes and reset parse plan",
+      "quota error classes and reset parse tasks",
+      "quota error classes and reset parse acceptance criteria",
+      "quota error classes and reset parse implementation summary"
+    ],
+    "key_topics": [
+      "quota",
+      "error",
+      "classes",
+      "reset",
+      "parse",
+      "phase",
+      "failure",
+      "class",
+      "resetat",
+      "plan",
+      "tasks",
+      "acceptance"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-deep-loop/runtime/scripts/lib/cli-guards.cjs",
+      ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
+      ".skilled/skills/system-deep-loop/runtime/tests/unit/cli-guards-quota-classes.vitest.ts",
+      ".skilled/skills/system-deep-loop/runtime/tests/unit/cli-guards-needs-input.vitest.ts",
+      ".skilled/skills/system-deep-loop/runtime/tests/unit/fanout-claude-stream-json.vitest.ts",
+      ".skilled/skills/system-deep-loop/runtime/lib/result-envelopes/legacy-shadow.ts",
+      "scratch/quota-readers.txt",
+      "scratch/reset-lines.txt"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "cli-guards.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/lib/cli-guards.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "fanout-run.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "cli-guards-quota-classes.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/unit/cli-guards-quota-classes.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "cli-guards-needs-input.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/unit/cli-guards-needs-input.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "fanout-claude-stream-json.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/unit/fanout-claude-stream-json.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "legacy-shadow.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-deep-loop/runtime/lib/result-envelopes/legacy-shadow.ts",
+        "source": "derived"
+      },
+      {
+        "name": "quota-readers.txt",
+        "kind": "file",
+        "path": "scratch/quota-readers.txt",
+        "source": "derived"
+      },
+      {
+        "name": "reset-lines.txt",
+        "kind": "file",
+        "path": "scratch/reset-lines.txt",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Too Many Requests",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Pure",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Data Flow Lineage",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "`QUOTAEXHAUSTIONPATTERNS` in `cli-guards.cjs` includes `/too\\s+many\\s+requests/i` (line 260), so a plain 429 is reported as allowance exhaustion",
+    "created_at": "2026-12-17T06:16:49Z",
+    "last_save_at": "2026-12-17T07:42:19.022Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:a0e6f7815c0471ef655492c91ce3a6ef63e5d2f5f7abd8e70ee9e1ed37954dda",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "17afd5d2be0566fe543d670fe5090655321a610579ea71d4e5ac270a1db8fea7",
+      "plan.md": "fa02ffa9b69a3d61383c68d06d0d2d002172ef005e162c8c8ec9483b89abe72a",
+      "tasks.md": "e6f18be18279a41930d9d611883cacc668dbd3c1233b72baa69549c9cb3ac344",
+      "implementation-summary.md": "2d2910c74db3caca4ea750696f7b4d77d400ba6657f7579bb562176fa7815111"
+    },
+    "last_active_at": null
+  }
+}

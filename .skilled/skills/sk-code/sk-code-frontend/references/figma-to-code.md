@@ -7,7 +7,7 @@ trigger_phrases:
   - "implement a figma design in code"
 importance_tier: important
 contextType: implementation
-version: 1.0.10.0
+version: 1.0.11.0
 ---
 
 # Figma to Code Translation
@@ -119,7 +119,7 @@ Use these read-only transports in order:
 3. `figma-ds-cli`, which requires Figma Desktop and its daemon. For the Pass 1 frame image, the documented form is `figma-ds-cli export node <nodeId> -o ./out/frame.png -s 1`. Its read-only Pass 4 commands include `node bindings` and `var list`. Its read-only Pass 5 commands include `a11y contrast`, `a11y touch`, `a11y text`, `a11y focus` and `a11y audit`. Confirm exact group flags with the documented help before relying on them.
 4. A static export already in the packet, marked as possibly stale.
 
-The official Figma MCP is a native runtime connection, and Figma's OAuth allowlist keeps it out of Code Mode. The `mcp-figma` skill documents all three routes and which runtime can reach each in its `references/mcp-wiring.md`.
+The official Figma MCP is a native runtime connection, and Figma's OAuth allowlist keeps it out of Code Mode. The `mcp-figma` skill documents all three routes and which runtime can reach each in `mcp-tooling/mcp-figma/references/mcp-wiring.md`.
 
 ### Passes by Figma Transport
 

@@ -1,0 +1,227 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/003-chat-search-wrapped-rows",
+  "spec_folder": "system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/003-chat-search-wrapped-rows",
+  "parent_id": "system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "chat search wrapped rows",
+      "phase 3 chat search wrapped rows",
+      "transcript search soft wrap",
+      "hapimatic r4 chat search",
+      "chat search wrapped rows plan",
+      "chat search wrapped rows tasks",
+      "chat search wrapped rows acceptance criteria",
+      "chat search wrapped rows goal",
+      "chat search wrapped rows implementation summary"
+    ],
+    "key_topics": [
+      "chat",
+      "search",
+      "wrapped",
+      "rows",
+      "phase",
+      "transcript",
+      "soft",
+      "wrap",
+      "hapimatic",
+      "plan",
+      "tasks",
+      "acceptance"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/chat.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/answer_flow/card.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/answer_flow/prompt_list.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/chat/flow.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/gallery/chat.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/gallery/timeline.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/panes/budget.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/render_keys.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/architecture.rs"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "chat.rs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs",
+        "source": "derived"
+      },
+      {
+        "name": "card.rs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/answer_flow/card.rs",
+        "source": "derived"
+      },
+      {
+        "name": "prompt_list.rs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/answer_flow/prompt_list.rs",
+        "source": "derived"
+      },
+      {
+        "name": "flow.rs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/chat/flow.rs",
+        "source": "derived"
+      },
+      {
+        "name": "timeline.rs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/gallery/timeline.rs",
+        "source": "derived"
+      },
+      {
+        "name": "budget.rs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/panes/budget.rs",
+        "source": "derived"
+      },
+      {
+        "name": "render_keys.rs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/render_keys.rs",
+        "source": "derived"
+      },
+      {
+        "name": "architecture.rs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/architecture.rs",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Pure",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "`transcriptmatches` tests each drawn `ChatLine::Text` row in isolation at `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs:718-734`, checking `text.line.tolowercase().contains(&needle)` at `:730`",
+    "created_at": "2026-12-17T06:14:06Z",
+    "last_save_at": "2026-12-17T06:29:39.032Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:35afc56350108f2c88b3e315a2a6249bc93399bed58cd9eb4102a3273dfded36",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "3a9b6098e87b700cc163de4b50e76e4fc256d12b29b6ad51d8e6f746447b1667",
+      "plan.md": "fbeebf15ad3625a27b82d2bec75394e8a6a2888e7ef91eaa2e8d7e1f8caaf607",
+      "tasks.md": "ac75fcf05ea9bc20132b4c3f2a9b215222f23baed05ca6352b4e13a25beed07f",
+      "implementation-summary.md": "d232a9ac4365eabed9263d9029109e55b2ded2429a8f4ae46275dfb64dd83541"
+    },
+    "last_active_at": null
+  }
+}

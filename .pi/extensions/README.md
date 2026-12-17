@@ -64,6 +64,7 @@ extensions/
 +-- dispatch-preflight-lint.ts     # Blocks or warns on a dispatch hard-rule breach
 +-- dispatch-audit.ts              # Records a completed dispatch
 +-- post-edit-quality.ts           # Appends post-edit findings and a stale-dist banner
++-- retry-loop-stall.ts            # Appends one advisory at the third failure in a row
 +-- completion-evidence.ts         # Queues an unevidenced claim onto the next prompt
 +-- decision-capture.ts            # Queues each answer and counts what is pending
 +-- ask-surface-guard.ts           # Sends a prose option menu back to be asked properly
@@ -100,6 +101,7 @@ extensions/
 | `dispatch-audit.ts` | `tool_result` on `bash` | `.skilled/hooks/cli-dispatch/lib/dispatch-audit.mjs` | Writes a redacted record of a completed dispatch to the shared audit log and leaves the result alone. |
 | `post-edit-quality.ts` | `tool_result` on `edit` and `write` | `.skilled/hooks/post-edit-quality/lib/post-edit-router.cjs` | Appends the routed checks' findings and a stale-dist banner to the tool result. |
 | `completion-evidence.ts` | `turn_end` | `.skilled/skills/system-spec-kit/runtime/hooks/lib/completion-evidence-sentinel.cjs` | Holds a claim that lacks evidence and sends it as context with the next prompt. Never blocks. |
+| `retry-loop-stall.ts` | `tool_result` on every tool | `.skilled/hooks/retry-loop-stall/lib/retry-loop-stall.cjs` | Counts consecutive `isError` results per tool and appends one advisory to the result at the third. A success clears the count. |
 | `decision-capture.ts` | `tool_result` on `question` and `ask_user_question`, `turn_end` | `.skilled/hooks/decision-capture/bin/sweep-pi.mjs`, `.skilled/hooks/decision-capture/lib/capture-core.mjs` | Queues each answer for the decision record. At the end of an interactive turn it notifies the number of answers still pending. |
 | `ask-surface-guard.ts` | `agent_end` | `.skilled/hooks/ask-surface-guard/lib/ask-surface-core.cjs` | When a run ends in a typed option menu and no question tool ran, starts one follow-up turn that asks through it. Requires a UI. |
 | `mcp-route-guard.ts` | `tool_call` on `mcp_*` | `.skilled/hooks/mcp-route-guard/lib/mcp-route-guard.cjs` | Returns the route warnings as a `reason` on the call. |

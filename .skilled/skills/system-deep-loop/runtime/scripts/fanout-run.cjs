@@ -24,10 +24,17 @@ const {
   classifyExitCode,
   detectPendingQuestion,
   detectQuotaExhaustion,
+  parseQuotaResetAt,
   assertKnownFlags,
   maybeThrowTestFault,
   validateNamespaceValue,
 } = require('./lib/cli-guards.cjs');
+const { buildQuotaPoolRegistry, resolveQuotaPoolsSource } = require('./lib/quota-pool-registry.cjs');
+const {
+  createQuotaAccountState,
+  exhaustedUntilMs,
+  resolveQuotaStateFile,
+} = require('./lib/quota-account-state.cjs');
 
 const FANOUT_FLAGS = [
   'specFolder', 'loopType', 'researchTopic', 'reviewFocus', 'reviewTarget', 'reviewTargetType', 'fanoutConfigJson', 'baseArtifactDir',
@@ -1058,6 +1065,9 @@ const SPECKIT_STATE_ENV_BY_KIND = {
 
 const activeLineageProcesses = new Set();
 const WAIT_CHECKPOINT_FILENAME = 'orchestration-wait-checkpoint.json';
+// A lineage waiting out a provider reset keeps its own checkpoint, so an operator
+// reading the lineage folder sees when it will run again.
+const QUOTA_WAIT_CHECKPOINT_FILENAME = 'quota-wait-checkpoint.json';
 const WAIT_CHECKPOINT_SCHEMA_VERSION = 1;
 const WAIT_SLEEP_CHUNK_MS = 200;
 const OBSERVABILITY_EVENTS_FILENAME = 'observability-events.jsonl';
@@ -2204,6 +2214,12 @@ function readGatewayProjectionRefusal(lineageDir, attemptStartedAtIso) {
   return null;
 }
 
+// A throttled request rate and a spent allowance need different operator
+// action, so the failure message names which one the provider reported.
+function quotaRefusalLabel(quotaExhaustion) {
+  return quotaExhaustion.kind === 'rate_limit' ? 'provider rate limited' : 'provider quota exhausted';
+}
+
 function attachGatewayProjectionRefusal(failure, record) {
   if (!record) return;
   failure.projectionRefused = true;
@@ -2250,6 +2266,199 @@ function findUnledgeredStateLog({ loopType, lineageDir, stateRead }) {
   const rows = stateRead.parseError ? 'rows' : `${rowCount} row${rowCount === 1 ? '' : 's'}`;
   return `${path.basename(stateRead.statePath)} holds ${rows} but ${LEDGER_DIR_BY_LOOP_TYPE[loopType]} `
     + 'holds no records: the lineage wrote its state log without the append gateway';
+}
+
+// The ledger event the append gateway writes for one finished iteration. A state
+// row of type `iteration` is the projection of exactly this event.
+const ITERATION_EVENT_TYPE_BY_LOOP_TYPE = {
+  research: 'deep-research.ledger.iteration-completed',
+  review: 'deep-review.ledger.iteration-recorded',
+};
+
+// Row fields that name the run a row belongs to. `run` is left out on purpose: both
+// loops use it as the iteration counter, so it never names a session.
+const RECORD_IDENTITY_FIELDS = ['sessionId', 'runId'];
+
+// The scope fields a ledger event names its run by. A research event's lineageId may
+// name the root run as its parent, so it is not an identity claim about this lane.
+const FRAME_IDENTITY_FIELDS = ['runId', 'sessionId'];
+
+const MAX_ADMISSION_VALUE_LENGTH = 120;
+
+/**
+ * Decode every ledger frame of a lineage into the event it carries.
+ *
+ * A frame whose file or event bytes cannot be read comes back with `event: null`,
+ * so it is never counted as backing a state row.
+ *
+ * @param {string} loopType - The loop type, research or review.
+ * @param {string} lineageDir - The lineage directory.
+ * @returns {{name:string, event:Object|null}[]} One entry per frame file, in sequence order.
+ */
+function readLineageLedgerEvents(loopType, lineageDir) {
+  const ledgerName = LEDGER_DIR_BY_LOOP_TYPE[loopType];
+  if (!ledgerName) return [];
+  const framesDir = path.join(lineageDir, ledgerName, 'frames');
+  let names;
+  try {
+    names = fs.readdirSync(framesDir).filter((name) => name.endsWith('.frame')).sort();
+  } catch {
+    return [];
+  }
+  return names.map((name) => {
+    try {
+      const frame = JSON.parse(fs.readFileSync(path.join(framesDir, name), 'utf8'));
+      const event = JSON.parse(Buffer.from(frame.canonical_event_bytes, 'base64').toString('utf8'));
+      return { name, event: isRecord(event) ? event : null };
+    } catch {
+      return { name, event: null };
+    }
+  });
+}
+
+// A research event scopes its iteration directly; a review event carries the whole
+// projected row, iteration included, as its data.
+function frameIteration(event) {
+  const scope = event?.payload?.scope;
+  if (Number.isInteger(scope?.iteration)) return scope.iteration;
+  const projected = event?.payload?.data?.record;
+  return Number.isInteger(projected?.iteration) ? projected.iteration : null;
+}
+
+function frameSessionMismatch(event, sessionId) {
+  const scope = event?.payload?.scope;
+  if (!isRecord(scope)) return null;
+  const field = FRAME_IDENTITY_FIELDS.find((name) => typeof scope[name] === 'string' && scope[name] !== sessionId);
+  return field ? { field, value: scope[field] } : null;
+}
+
+/**
+ * Count, per iteration, the iteration events in a lineage's ledger that name this lane's session.
+ *
+ * Counts per iteration replace the lineage-wide frame count as the proof that a state
+ * row came through the append gateway: one genuine frame no longer vouches for rows
+ * of other iterations written straight to the file.
+ *
+ * @param {string} loopType - The loop type, research or review.
+ * @param {{name:string, event:Object|null}[]} frames - The decoded ledger frames.
+ * @param {string} sessionId - The session id the runner dispatched this lane under.
+ * @returns {Map<number, {name:string, event:Object}[]>} The bound frames for each iteration.
+ */
+function countIterationFrames(loopType, frames, sessionId) {
+  const eventType = ITERATION_EVENT_TYPE_BY_LOOP_TYPE[loopType];
+  const bound = new Map();
+  for (const frame of frames || []) {
+    if (!frame.event || frame.event.event_type !== eventType) continue;
+    if (frameSessionMismatch(frame.event, sessionId)) continue;
+    const iteration = frameIteration(frame.event);
+    if (iteration === null) continue;
+    bound.set(iteration, [...(bound.get(iteration) || []), frame]);
+  }
+  return bound;
+}
+
+// The field a frame's payload breaks, or null when the event's field rules accept it.
+function frameFieldFailure(schema, event) {
+  try {
+    schema.registry.validatePayload(event.event_type, event.event_version, event.payload);
+    return null;
+  } catch (error) {
+    const named = error?.details?.field;
+    if (typeof named === 'string') return named;
+    const stem = event?.payload?.stem;
+    const data = event?.payload?.data;
+    const mistyped = typeof schema.findMistypedField === 'function' && isRecord(data)
+      ? schema.findMistypedField(stem, data)
+      : null;
+    return mistyped ? `data.${mistyped}` : 'payload';
+  }
+}
+
+function recordEventName(record) {
+  if (record.type === 'event' && typeof record.event === 'string') return record.event;
+  return typeof record.type === 'string' ? record.type : 'untyped row';
+}
+
+function admissionValue(value) {
+  const text = String(redactProviderText(value));
+  return text.length > MAX_ADMISSION_VALUE_LENGTH ? `${text.slice(0, MAX_ADMISSION_VALUE_LENGTH)}...` : text;
+}
+
+/**
+ * Admit a lane's state-log rows, or name the first one that fails.
+ *
+ * The state log is a projection, so its rows are judged through what stands behind
+ * them. A row that names a run must name the session the runner dispatched this lane
+ * under. Every iteration row must have an iteration event in this lineage's ledger
+ * that names the same session, and that event must pass the field rules its mode's
+ * ledger schema declares. A row written straight to the file fails the second rule,
+ * and a row another run wrote fails the first.
+ *
+ * @param {Object[]} records - The lane's parsed state-log rows.
+ * @param {Object} params - Inputs.
+ * @param {string} params.loopType - The loop type, research or review.
+ * @param {string} params.sessionId - The session id the runner dispatched this lane under.
+ * @param {{name:string, event:Object|null}[]} params.frames - The decoded ledger frames.
+ * @param {{registry:Object, findMistypedField:Function|null}} params.schema - The mode's ledger schema.
+ * @returns {{event:string, field:string, detail:string}|null} The first failure, or null when every row is admitted.
+ */
+function admitLineageRecords(records, { loopType, sessionId, frames, schema }) {
+  const eventType = ITERATION_EVENT_TYPE_BY_LOOP_TYPE[loopType];
+  if (!eventType || !schema || typeof sessionId !== 'string' || sessionId === '') return null;
+
+  for (const [index, record] of (records || []).entries()) {
+    if (!isRecord(record)) continue;
+    const field = RECORD_IDENTITY_FIELDS.find((name) => typeof record[name] === 'string' && record[name] !== sessionId);
+    if (!field) continue;
+    const event = recordEventName(record);
+    return {
+      event,
+      field,
+      detail: `state row ${index + 1} (${event}) names ${field} ${admissionValue(record[field])}, `
+        + `not this lane's session ${sessionId}`,
+    };
+  }
+
+  const bound = countIterationFrames(loopType, frames, sessionId);
+  for (const iteration of [...retainIterationRecords(records).keys()].sort((left, right) => left - right)) {
+    const backing = bound.get(iteration) || [];
+    if (backing.length === 0) {
+      return {
+        event: eventType,
+        field: 'iteration',
+        detail: `iteration ${iteration} has no ${eventType} event for session ${sessionId} in `
+          + `${LEDGER_DIR_BY_LOOP_TYPE[loopType]}: the row was not written through the append gateway`,
+      };
+    }
+    for (const frame of backing) {
+      const field = frameFieldFailure(schema, frame.event);
+      if (field) {
+        return {
+          event: eventType,
+          field,
+          detail: `iteration ${iteration} event ${frame.name} (${eventType}) fails its field rules at ${field}`,
+        };
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * Load the field rules of both mode ledger schemas, the same modules the append gateway validates writes with.
+ *
+ * @returns {Promise<Object<string, {registry:Object, findMistypedField:Function|null}>>} The schema per loop type.
+ */
+async function loadLedgerSchemas() {
+  const research = await import('../lib/deep-research-ledger-schema/deep-research-ledger-schema.ts');
+  const review = await import('../lib/deep-review-ledger-schema/index.ts');
+  return {
+    research: {
+      registry: research.createDeepResearchEventRegistry(),
+      findMistypedField: research.findMistypedDeepResearchField,
+    },
+    review: { registry: review.createDeepReviewEventRegistry(), findMistypedField: null },
+  };
 }
 
 function findMissingLineageStateLog(loopType, lineageDir) {
@@ -3150,6 +3359,32 @@ async function waitUntilCheckpointExpires({ checkpointPath, checkpoint, context,
   }
 
   atomicWriteJson(checkpointPath, buildWaitCheckpoint({ waitMs: 0, ...context }));
+}
+
+/**
+ * Hold a lineage until its provider's limit resets, through the same wait
+ * checkpoint a run-level wait writes, kept in the lineage's own folder.
+ *
+ * @param {Object} input - `{ lineageDir, label, delayMs, runId, loopType, specFolder, ledgerPath }`.
+ * @returns {Promise<void>} Resolves once the reset time has passed.
+ */
+async function waitForQuotaReset({ lineageDir, label, delayMs, runId, loopType, specFolder, ledgerPath }) {
+  const context = { runId, loopType, specFolder };
+  const checkpoint = buildWaitCheckpoint({ waitMs: delayMs, ...context });
+  if (checkpoint.status !== 'waiting') return;
+  fs.mkdirSync(lineageDir, { recursive: true });
+  const checkpointPath = path.join(lineageDir, QUOTA_WAIT_CHECKPOINT_FILENAME);
+  atomicWriteJson(checkpointPath, checkpoint);
+  // The quota action word, so a ledger reader can match this row to its retry row.
+  appendFanoutStatusLedger(ledgerPath, {
+    event: 'wait_until_reset',
+    at: new Date().toISOString(),
+    run_id: runId,
+    label,
+    next_run_at: checkpoint.nextRunAt,
+    remaining_delay_ms: checkpoint.remainingDelayMs,
+  });
+  await waitUntilCheckpointExpires({ checkpointPath, checkpoint, context });
 }
 
 async function resumeWaitingCheckpoint({ checkpointPath, ledgerPath, runId, loopType, specFolder }) {
@@ -4567,10 +4802,15 @@ const PI_ALLOWED_MODELS = new Set([
   // DeepSeek V4.1 Flash through opencode-go, the default pi model. The literal names its
   // provider, so it maps to exactly one route.
   'opencode-go/deepseek-v4.1-flash',
+  // Muse Ember 1.1 through opencode-go, declared in .pi/models.json because Pi's shipped
+  // catalog lists only a deprecated free id for it.
+  'opencode-go/muse-ember-1.1',
   'minimax-m3',
   'gpt-6-luna',
   'gpt-6-sol',
   'gpt-6.1-terra',
+  'gpt-6.2-sol',
+  'gpt-6.3-astra',
   // OpenRouter carries exactly one model; the id keeps its upstream provider path so
   // `${provider}/${model}` composes the full openrouter/<upstream>/<model> selector.
   'deepseek/deepseek-v4-flash-vision-exp',
@@ -4588,10 +4828,13 @@ const PI_DEFAULT_MODEL = 'opencode-go/deepseek-v4.1-flash';
 // synchronous and unit-testable, matching this file's per-kind convention.
 const PI_MODEL_PROVIDERS = new Map([
   ['opencode-go/deepseek-v4.1-flash', 'opencode-go'],
+  ['opencode-go/muse-ember-1.1', 'opencode-go'],
   ['minimax-m3', 'minimax'],
   ['gpt-6-luna', 'openai'],
   ['gpt-6-sol', 'openai'],
   ['gpt-6.1-terra', 'openai'],
+  ['gpt-6.2-sol', 'openai'],
+  ['gpt-6.3-astra', 'openai'],
   // The model id already carries its upstream provider path, so `${provider}/${model}` yields
   // the 3-segment openrouter/<upstream>/<model> selector Pi's OpenRouter roster expects.
   ['deepseek/deepseek-v4-flash-vision-exp', 'openrouter'],
@@ -4601,6 +4844,7 @@ const PI_MODEL_PROVIDERS = new Map([
 // exact selector Pi lists for it instead: opencode-go names the model bare.
 const PI_MODEL_SELECTORS = new Map([
   ['opencode-go/deepseek-v4.1-flash', 'opencode-go/deepseek-v4.1-flash'],
+  ['opencode-go/muse-ember-1.1', 'opencode-go/muse-ember-1.1'],
 ]);
 // Map each shared reasoningEffort level to the name Pi's `--thinking` uses (from the
 // installed `pi --help`): the config's 'none' is Pi's 'off', and the config's 'ultra'
@@ -5031,6 +5275,8 @@ async function main() {
   // fail-closed intent is recorded before the subprocess runs and a
   // confirmation after, into the effect ledger the enablement step reads.
   const { dispatchExecutorEffect } = await import('../lib/deep-loop/fanout-effect-dispatch.ts');
+  // The field rules the append gateway validates ledger writes with, reused to admit a lane's records.
+  const ledgerSchemas = await loadLedgerSchemas();
 
   maybeThrowTestFault();
 
@@ -5110,6 +5356,26 @@ async function main() {
   const rawGuardConfig = rawConfigWithCliBudgetOverrides(rawConfig, args);
   const stallWatchdogMs = normalizeStallWatchdogMs(rawGuardConfig);
   const lineageBudgetGuards = normalizeLineageBudgetGuards(rawGuardConfig);
+  // Built once for the run and checked here, so a broken pool entry stops the run before
+  // any lineage starts instead of surfacing on the first quota failure hours in.
+  // A config without its own quotaPools takes the operator's default pools file, so the
+  // accounts are declared once rather than in every run's config.
+  let quotaPools;
+  try {
+    const poolSource = resolveQuotaPoolsSource(rawConfig);
+    // Exhausted accounts are read from and written to the shared state file, so a run
+    // skips an account an earlier run or a single dispatch already found spent.
+    quotaPools = buildQuotaPoolRegistry(poolSource.pools, {
+      accountState: createQuotaAccountState({ filePath: resolveQuotaStateFile() }),
+    });
+    if (poolSource.source && poolSource.source !== 'config' && quotaPools.pools.length > 0) {
+      process.stderr.write(
+        `[fanout-run] quota pools: ${quotaPools.pools.map((pool) => pool.id).join(', ')} from ${poolSource.source}\n`,
+      );
+    }
+  } catch (error) {
+    throw inputError(`fan-out refused: ${error.message}`);
+  }
   const guardedAssignment = applyFlatPoolAssignmentGuard(parsedFanoutConfig);
   const fanoutConfig = guardedAssignment.config;
   const matrixExpandedLineages = expandLineages(fanoutConfig);
@@ -5253,7 +5519,9 @@ async function main() {
   for (const lineage of allLineages) {
     // A listed key the kind filter could never hand the child makes the grant a narrower promise
     // than the caller asked for, so it is refused under either widening policy.
-    for (const key of lineage.envGrant ?? []) {
+    // A quota pool's credential key is a grant the runner may apply on a reroute, so it
+    // passes the same filter check before the first dispatch.
+    for (const key of [...(lineage.envGrant ?? []), ...quotaPools.grantKeysFor(lineage)]) {
       // The per-kind filter is the one answer to what a child can receive, so the key is read
       // through it. The probe value is empty and never read: the filter keeps a key by its name.
       const carried = Object.prototype.hasOwnProperty.call(
@@ -5638,6 +5906,51 @@ async function main() {
     lagCeilingMs: fanoutConfig.lagCeilingMs,
     postExitGraceMs,
     initialRetryCounts,
+    quotaRecovery: {
+      registry: quotaPools.registry,
+      modelIdOf: (lineage) => quotaPools.profileIdOf(lineage),
+      onQuotaExhausted: ({ item, label, resetAtMs }) => {
+        const pool = quotaPools.poolForLineage(item);
+        if (!pool) return;
+        const nowMs = Date.now();
+        const untilMs = exhaustedUntilMs({ resetAtMs, nowMs });
+        quotaPools.markPoolExhausted(pool, untilMs);
+        appendFanoutStatusLedger(ledgerPath, {
+          event: 'quota_account_exhausted',
+          at: new Date(nowMs).toISOString(),
+          run_id: runId,
+          label,
+          pool: pool.id,
+          until: new Date(untilMs).toISOString(),
+        });
+      },
+      // The row names both pools and the grant by its id, never a credential value.
+      reroute: ({ item, label }) => {
+        const outcome = quotaPools.rerouteLineage(item);
+        if (!outcome.applied) return outcome.reason;
+        appendFanoutStatusLedger(ledgerPath, {
+          event: 'quota_reroute',
+          at: new Date().toISOString(),
+          run_id: runId,
+          label,
+          from_pool: outcome.fromPool,
+          to_pool: outcome.toPool,
+          model: outcome.model,
+          grant_id: outcome.grantId,
+          reason: outcome.reason,
+        });
+        return true;
+      },
+      waitUntilReset: ({ label, delayMs }) => waitForQuotaReset({
+        lineageDir: path.join(lineagesDir, label),
+        label,
+        delayMs,
+        runId,
+        loopType,
+        specFolder,
+        ledgerPath,
+      }),
+    },
     getAttemptLiveness: (attempt) => lineageProcessLiveness.get(`${attempt.label}:${attempt.attempt}`) ?? { alive: true },
     onEvent: (event) => {
       const enrichedEvent = decorateSlotAccountingEvent(event, lineageSlotAccounting);
@@ -5826,11 +6139,15 @@ async function main() {
       const admittedCredentials = new Set(
         describeDispatchEnvGrant(lineage.kind, kindFilteredEnv, envGrantKey).keys,
       );
-      const grantedEnv = lineage.envGrant === null
+      // A lineage in a quota pool holds that pool's credential and nothing else, so a lineage
+      // moved to a second account can never carry the first account's key along.
+      const poolGrant = quotaPools.grantFor(lineage);
+      const effectiveGrant = poolGrant ? poolGrant.envGrant : lineage.envGrant;
+      const grantedEnv = effectiveGrant === null
         ? kindFilteredEnv
         : Object.fromEntries(Object.entries(kindFilteredEnv)
-          .filter(([key]) => !admittedCredentials.has(key) || lineage.envGrant.includes(key)));
-      const dispatchEnv = { ...grantedEnv, ...extraEnv };
+          .filter(([key]) => !admittedCredentials.has(key) || effectiveGrant.includes(key)));
+      const dispatchEnv = { ...grantedEnv, ...(poolGrant ? poolGrant.extraEnv : {}), ...extraEnv };
       // The row names what the child was handed, read from the env the spawn uses. A fan-out
       // lineage keeps no executor-audit receipt, so the grant id is never written.
       const envGrantKeys = describeDispatchEnvGrant(lineage.kind, dispatchEnv, envGrantKey).keys;
@@ -6259,7 +6576,7 @@ async function main() {
           : null;
         const failure = new Error(
           quotaExhaustion
-            ? `lineage ${lineage.label} ${reason}: provider quota exhausted (${redactProviderText(quotaExhaustion.cause)})`
+            ? `lineage ${lineage.label} ${reason}: ${quotaRefusalLabel(quotaExhaustion)} (${redactProviderText(quotaExhaustion.cause)})`
             : `lineage ${lineage.label} ${reason}`,
         );
         failure.label = lineage.label;
@@ -6268,7 +6585,9 @@ async function main() {
         failure.killedBySignal = killedBySignal;
         if (quotaExhaustion) {
           failure.quotaExhausted = true;
-          failure.reason = 'quota';
+          failure.quotaKind = quotaExhaustion.kind;
+          failure.quotaResetAt = parseQuotaResetAt(savedStderr, savedStdout);
+          failure.reason = quotaExhaustion.kind;
         }
         if (
           lineage.kind === 'cli-mistral-vibe'
@@ -6296,7 +6615,7 @@ async function main() {
         const failure = new Error(
           quotaExhaustion
             ? `lineage ${lineage.label} exited ${exitCode} without its expected artifact (${missingArtifacts.join(', ')}): `
-              + `provider quota exhausted (${redactProviderText(quotaExhaustion.cause)})`
+              + `${quotaRefusalLabel(quotaExhaustion)} (${redactProviderText(quotaExhaustion.cause)})`
             : `lineage ${lineage.label} exited ${exitCode} but did not produce expected artifact: ${missingArtifacts.join(', ')}`
               + (hint ? `; ${hint}` : ''),
         );
@@ -6307,7 +6626,9 @@ async function main() {
         failure.missingArtifacts = missingArtifacts;
         if (quotaExhaustion) {
           failure.quotaExhausted = true;
-          failure.reason = 'quota';
+          failure.quotaKind = quotaExhaustion.kind;
+          failure.quotaResetAt = parseQuotaResetAt(savedStderr);
+          failure.reason = quotaExhaustion.kind;
         } else if (pendingQuestion) {
           failure.needsInput = true;
           failure.reason = 'needs_input';
@@ -6410,6 +6731,30 @@ async function main() {
         failure.timedOut = false;
         failure.salvage = salvage;
         failure.reason = completion.failure || 'no_iteration_records';
+        throw failure;
+      }
+
+      // A lane's own records are admitted only when each is backed by a ledger event this
+      // lane's session wrote and that event passes its mode's field rules. A plain throw is
+      // fatal, not retried: a second attempt would read the same records.
+      const admissionFailure = stateRead.missing || stateRead.parseError
+        ? null
+        : admitLineageRecords(stateRead.records, {
+          loopType,
+          sessionId,
+          frames: readLineageLedgerEvents(loopType, lineageDir),
+          schema: ledgerSchemas[loopType],
+        });
+      if (admissionFailure) {
+        const failure = new Error(
+          `lineage ${lineage.label} record_admission_failed: ${admissionFailure.detail}`,
+        );
+        failure.label = lineage.label;
+        failure.exitCode = exitCode;
+        failure.timedOut = false;
+        failure.salvage = salvage;
+        failure.reason = 'record_admission_failed';
+        failure.admission = admissionFailure;
         throw failure;
       }
 
@@ -6575,6 +6920,10 @@ module.exports = {
   runLineageProcess,
   forcedDepthIterationViolation,
   retainIterationRecords,
+  admitLineageRecords,
+  countIterationFrames,
+  readLineageLedgerEvents,
+  loadLedgerSchemas,
   findEmptyLineageRegistry,
   iterationNumbersOnDisk,
   CODEX_DEFAULT_MODEL,

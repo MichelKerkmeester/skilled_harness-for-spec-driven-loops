@@ -19,7 +19,8 @@
     "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs",
     "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/014-remove-cost-tracking",
     "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/015-open-ends",
-    "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/016-calibration-isolation-rerun"
+    "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/016-calibration-isolation-rerun",
+    "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery"
   ],
   "manual": {
     "depends_on": [],
@@ -219,20 +220,20 @@
     ],
     "causal_summary": "The omega study (`../009-omega-study/`) found 56 ways the system-deep-loop hub and its research, review and loop modes let a run look better than it is",
     "created_at": "2026-12-13T06:27:46Z",
-    "last_save_at": "2026-12-16T06:00:29.428Z",
+    "last_save_at": "2026-12-17T16:06:30.144Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:fa3cbfc81cd17c82ac8aea42397771a91d6aa6b6b133b07bc6d24fd10d5f6466",
+    "source_fingerprint": "sha256:ffb473d62d33ed61b2c3eece362e514e468f361b2c893aa75ac8478b61c575d8",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "9fcbc0c822084b5f458b51b635c252940062eed8c347f198eabca6c5ec8a5e48",
-      "decision-record.md": "b3be5a448fb7d561c91dc8d2d8225dd70fe0f5683dc1ed849fea1ba18b68a194"
+      "spec.md": "7a9a31fc96d29528353f0371b65081a46a0b041761e2095b50c2544b32b4458f",
+      "decision-record.md": "9deb707f342ad77f379ce606b0736a91496fc6771126a30ab4a3630bd1ba13a8"
     },
-    "last_active_at": "2026-12-16T06:00:29.428Z",
-    "last_active_child_id": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/016-calibration-isolation-rerun"
+    "last_active_child_id": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery",
+    "last_active_at": "2026-12-17T16:06:30.144Z"
   }
 }

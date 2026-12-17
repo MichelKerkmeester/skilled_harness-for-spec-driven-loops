@@ -56,7 +56,7 @@ const fanoutRun = requireCjs('../../../scripts/fanout-run.cjs') as {
     lineageDir: string,
     sessionId: string,
     lineage: Record<string, unknown>,
-    researchTopic: string | null,
+    researchTopic: string | null | undefined,
     options?: Record<string, unknown>,
   ): string;
 };

@@ -1,0 +1,20 @@
+{
+  "level": "1",
+  "specFolder": "system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research",
+  "description": "Phase 25: hapimatic-core-research",
+  "keywords": [
+    "phase",
+    "hapimatic-core-research"
+  ],
+  "lastUpdated": "2026-12-17T05:54:44.101Z",
+  "specId": "025",
+  "folderSlug": "hapimatic-core-research",
+  "parentChain": [
+    "system-skilled-bots",
+    "005-bots-refinement-research"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "17-12-26_06-54__deep-research-on-hapimatic-core-finished-after-7.md"
+  ]
+}

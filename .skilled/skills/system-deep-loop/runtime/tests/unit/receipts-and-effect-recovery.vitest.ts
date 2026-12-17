@@ -873,14 +873,15 @@ describe('effect ordering and idempotency', () => {
         rootDirectory: fixture.targetRoot,
         now: () => new Date(T2),
       });
-      return Object.freeze({
+      const counted: EffectAdapter<AtomicFileEffectRequest> = {
         descriptor: adapter.descriptor,
         execute(intent, request, key): Promise<EffectObservation> {
           executions += 1;
           return adapter.execute(intent, request, key);
         },
         reconcile: (intent, request) => adapter.reconcile(intent, request),
-      });
+      };
+      return Object.freeze(counted);
     };
     const [first, second] = await Promise.all([
       effectGateway(harness).execute(fixture.execution, createAdapter()),

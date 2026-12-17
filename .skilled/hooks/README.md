@@ -46,6 +46,7 @@ Two switches silence a concern: the master `SYSTEM_HOOKS_DISABLED` and the conce
 | `dispatch-guard` | `SYSTEM_DISPATCH_GUARD_DISABLED` | `SYSTEM_DISPATCH_DISABLED` (both concerns) | enabled | deny (preflight) | wired |
 | `post-edit-quality` | `SK_CODE_POST_EDIT_QUALITY_DISABLED` | none | enabled | warn | wired |
 | `task-dispatch` | `SYSTEM_TASK_DISPATCH_DISABLED` | none | enabled | warn / deny | wired |
+| `retry-loop-stall` | `SYSTEM_RETRY_LOOP_STALL_DISABLED` | none | enabled | inject (advisory) | wired |
 | `mcp-route-guard` | `MCP_ROUTE_GUARD_DISABLED` | none | enabled | warn / audit | wired |
 | `native-mcp-advisory` | `SYSTEM_NATIVE_MCP_ADVISORY_DISABLED` | none | enabled | inject (advisory) | wired |
 | `overlay-guard` | `SYSTEM_OVERLAY_GUARD_DISABLED` | none | enabled | deny | wired |
@@ -156,6 +157,7 @@ hooks/
 +-- native-mcp-advisory/             # native MCP migration advisory at session start
 +-- overlay-guard/                   # refusal of edits to overlay-owned files
 +-- post-edit-quality/               # comment hygiene and dist checks on write
++-- retry-loop-stall/                # one advisory at the third failure in a row
 +-- session-cleanup/                 # teardown cleanup and OpenCode startup guards
 +-- session-handover/                # hand-over to a fresh session
 +-- session-lifecycle/               # session start, stop and compaction context
@@ -243,6 +245,7 @@ For the why behind each absence, see [the coverage rationale](./coverage-rationa
 | `native-mcp-advisory` | ✓ covered | ✓ covered | ✓ covered | ✓ covered | n/a: Vibe has no native MCP config section |
 | `overlay-guard` | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered |
 | `post-edit-quality` | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered |
+| `retry-loop-stall` | ✓ covered | n/a: codex 0.177 runs the shell as a code-mode `exec` script whose `PostToolUse` output reads the same for a pass and a fail, so no failure marker reaches a hook | ✓ covered | ✓ covered | ✓ covered |
 | `session-lifecycle` | ✓ covered | ✓ covered | by-design: session events run inside the concern plugins (`system-skilled-advisor`, `opencode-goal`, `session-cleanup`) | ✓ covered | ✓ covered |
 | `session-handover` | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered |
 | `skill-advisor` | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered |
@@ -298,13 +301,19 @@ Run from the repository root.
 node --test .skilled/hooks/shared/hook-flags.test.cjs .skilled/hooks/cli-dispatch/lib/dispatch-rule-checks.test.mjs
 ```
 
-Expected result: `pass 95` and `fail 0` in the summary.
+Expected result: `pass 93` and `fail 0` in the summary.
 
 ```bash
 node --test .skilled/hooks/decision-capture/bin/runtime-refusal.test.mjs
 ```
 
 Expected result: `pass 6` and `fail 0`. This suite reads the coverage matrix above, so a matrix edit that breaks its cell vocabulary fails here.
+
+```bash
+node --test .skilled/hooks/retry-loop-stall/lib/retry-loop-stall.test.cjs
+```
+
+Expected result: `pass 16` and `fail 0`. The suite spawns the Claude adapter, so it also proves both switches silence a host run.
 
 ```bash
 .skilled/node_modules/.bin/vitest run --root .skilled/hooks/cli-dispatch/lib dispatch-audit.test.mjs

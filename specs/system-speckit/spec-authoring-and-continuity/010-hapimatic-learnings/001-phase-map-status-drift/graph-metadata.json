@@ -1,0 +1,233 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/001-phase-map-status-drift",
+  "spec_folder": "system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/001-phase-map-status-drift",
+  "parent_id": "system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "phase map status drift",
+      "phase 1 phase map status drift",
+      "phase documentation map status validator",
+      "phase map status drift plan",
+      "phase map status drift tasks",
+      "phase map status drift acceptance criteria",
+      "phase map status drift goal",
+      "001-phase-map-status-drift operator decisions",
+      "phase map status drift implementation summary"
+    ],
+    "key_topics": [
+      "phase",
+      "map",
+      "status",
+      "drift",
+      "documentation",
+      "validator",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "001-phase-map-status-drift"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-spec-kit/runtime/cli/rules/check-phase-map-status-drift.sh",
+      ".skilled/skills/system-spec-kit/runtime/cli/lib/validator-registry.json",
+      ".skilled/skills/system-spec-kit/runtime/cli/lib/dist-freshness.cjs",
+      ".skilled/skills/system-spec-kit/runtime/cli/tests/phase-map-status-drift.vitest.ts",
+      ".skilled/commands/speckit/assets/speckit-complete.yaml",
+      ".skilled/commands/speckit/complete.md",
+      ".skilled/skills/system-spec-kit/README.md",
+      ".skilled/skills/system-spec-kit/runtime/cli/spec/README.md",
+      "tests/phase-map-status-drift.vitest.ts",
+      "lib/status-classifier.sh",
+      "lib/dist-freshness.cjs",
+      "runtime/cli/spec/sync-phase-map-status.ts",
+      "runtime/cli/dist/spec/sync-phase-map-status.js"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "check-phase-map-status-drift.sh",
+        "kind": "script",
+        "path": ".skilled/skills/system-spec-kit/runtime/cli/rules/check-phase-map-status-drift.sh",
+        "source": "derived"
+      },
+      {
+        "name": "validator-registry.json",
+        "kind": "config",
+        "path": ".skilled/skills/system-spec-kit/runtime/cli/lib/validator-registry.json",
+        "source": "derived"
+      },
+      {
+        "name": "dist-freshness.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-spec-kit/runtime/cli/lib/dist-freshness.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "phase-map-status-drift.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-spec-kit/runtime/cli/tests/phase-map-status-drift.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "speckit-complete.yaml",
+        "kind": "config",
+        "path": ".skilled/commands/speckit/assets/speckit-complete.yaml",
+        "source": "derived"
+      },
+      {
+        "name": "complete.md",
+        "kind": "doc",
+        "path": ".skilled/commands/speckit/complete.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-spec-kit/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "status-classifier.sh",
+        "kind": "script",
+        "path": "lib/status-classifier.sh",
+        "source": "derived"
+      },
+      {
+        "name": "sync-phase-map-status.ts",
+        "kind": "code",
+        "path": "runtime/cli/spec/sync-phase-map-status.ts",
+        "source": "derived"
+      },
+      {
+        "name": "sync-phase-map-status.js",
+        "kind": "code",
+        "path": "runtime/cli/dist/spec/sync-phase-map-status.js",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The phase map is the one place a phase parent states which child is done, and nothing validates it",
+    "created_at": "2026-12-17T06:18:11Z",
+    "last_save_at": "2026-12-17T08:03:54.444Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:89b2e8a99da0a7f25650c9b29f9f28430a48d9201a5f7e0cd3008c29d78c6cd9",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "7540f2c81e974aaff158b517a5579af568eceb5526cfb5e0823e6f32b6979c0e",
+      "plan.md": "849f813b98c1de26e4dbdc6f058f838c86570ca2df3acf15f3feb908217df732",
+      "tasks.md": "480c3557aad792993351fc5b8871a06ccfbc12bac020b3402c69c5c1e186e45c",
+      "decision-record.md": "9235e1604db50de3a6183d6d0995d1b91372a9d05b77b39c01601879a66ffa56",
+      "implementation-summary.md": "507b330c02b21b9decb829bd2fc63706bd1f11ac6b706628aa44f96b6c7f756b"
+    },
+    "last_active_at": null
+  }
+}

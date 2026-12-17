@@ -1,0 +1,21 @@
+{
+  "level": "2",
+  "specFolder": "system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/008-deep-loop-phased-folder",
+  "description": "Phase 8: deep-loop-phased-folder",
+  "keywords": [
+    "phase",
+    "deep-loop-phased-folder"
+  ],
+  "lastUpdated": "2026-12-17T19:29:54.765Z",
+  "specId": "008",
+  "folderSlug": "deep-loop-phased-folder",
+  "parentChain": [
+    "system-speckit",
+    "spec-authoring-and-continuity",
+    "009-command-only-spec-gate"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "17-12-26_20-29__built-phased-folder-cjs-resolve-followups-with-14.md"
+  ]
+}

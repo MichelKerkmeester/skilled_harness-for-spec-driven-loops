@@ -54,6 +54,10 @@ This command is **general-agent based**. Do not use the Task tool to spawn the g
 
 In `:auto` mode, an explicit `--restart` or `--lineage-mode=restart` flag (invocation form `--restart|--lineage-mode=restart`) is operator authorization to archive the resolved review packet before fan-out or phase init. So is `--rereview`, which implies `--restart`. Do not ask for a second confirmation; preserve rollback by moving the timestamped archive directory back to `review/` if needed.
 
+### PHASED SPEC FOLDER (HARD RULE)
+
+Every new run writes into a child phase of a phase parent, so the review has a parent to hang its remediation phases on. Setup never binds the folder the operator named as it stands. It passes the answer or the `--spec-folder` value to `node .skilled/skills/system-deep-loop/runtime/scripts/phased-folder.cjs resolve --mode review --candidate '<path>' --topic '<review_target>' --apply`, adding `--resume` when `lineage_mode` is `resume` or `--extend` or `--rereview` is present, and binds `spec_folder` to the printed `runFolder`. Under `--dry-run` it runs without `--apply`. Exit 2 (`refuse` or `needs-folder`) binds nothing: in `:auto` stop and print the reason, and in `:confirm` ask the folder question again with that reason. A track gets a new phase parent, a phase parent or one of its children gets the next child, and a plain packet is refused. The workflow's first step checks the bound folder again, and synthesis appends the follow-up phases the verdict calls for.
+
 ### AUTONOMOUS EXECUTION DIRECTIVE (:auto)
 
 > Read this first. It is an imperative to you, the executor — not background information.

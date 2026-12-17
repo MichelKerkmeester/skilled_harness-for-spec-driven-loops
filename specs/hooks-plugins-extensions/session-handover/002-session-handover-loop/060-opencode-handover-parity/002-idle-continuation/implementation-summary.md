@@ -8,16 +8,24 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "hooks-plugins-extensions/session-handover/002-session-handover-loop/060-opencode-handover-parity/002-idle-continuation"
-    last_updated_at: "2026-12-16T09:59:44Z"
-    last_updated_by: "template-author"
+    last_updated_at: "2026-12-17T12:54:06Z"
+    last_updated_by: "generate-context"
     recent_action: "Built and verified the idle continuation"
     next_safe_action: "Validate the parent and both children, then commit when the operator asks"
+    packet_purpose: "Purpose: An OpenCode session whose turn ends near its context limit gets the nudge in a follow-up request without an operator prompt, at most once per nudge."
     blockers: []
     key_files: []
     session_dedup:
-      fingerprint: "sha256:2b1b2071a9651382004b043653c608893059997b38421ce139ac3ff36acabe26"
+      fingerprint: "sha256:e9d53acf74f7081f89aa1bff3e6fd390aff0fdebcfe5adc369d5b5b6e86047c6"
       session_id: "scaffold-002-idle-continuation"
       parent_session_id: null
+    session_ref:
+      runtime: "claude"
+      sessionId: "804dc005-f014-40d1-9c3f-76948b4f591e"
+      workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
+      savedAt: "2026-12-17T12:54:06Z"
+      locatorKind: "transcript_path"
+      version: 1
     completion_pct: 100
     open_questions: []
     answered_questions: []

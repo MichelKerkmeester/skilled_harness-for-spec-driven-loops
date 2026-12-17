@@ -1,0 +1,16 @@
+{
+  "tool": "read",
+  "codemode": false,
+  "sessionID": "ses_d7bfab1b6ffeF16jFfQ02z9rmi",
+  "agent": "build",
+  "messageID": "msg_2840555bc001aY3zFD4fV9PNS6",
+  "id": "p91mk6qh3",
+  "input": {
+    "path": "/nonexistent/file.txt"
+  },
+  "status": "error",
+  "error": {
+    "_tag": "Tool.Error",
+    "message": "File not found: /nonexistent/file.txt\n\nThe folder /nonexistent does not exist. The nearest folder that does is /."
+  }
+}

@@ -77,6 +77,16 @@ export const DEFAULT_CONFIG: FastModeConfig = {
       serviceTier: DEFAULT_SERVICE_TIER,
     },
     {
+      provider: "openai",
+      model: "gpt-6.2-sol",
+      serviceTier: DEFAULT_SERVICE_TIER,
+    },
+    {
+      provider: "openai",
+      model: "gpt-6.3-astra",
+      serviceTier: DEFAULT_SERVICE_TIER,
+    },
+    {
       provider: "openai-codex",
       model: "gpt-5.4",
       serviceTier: DEFAULT_SERVICE_TIER,

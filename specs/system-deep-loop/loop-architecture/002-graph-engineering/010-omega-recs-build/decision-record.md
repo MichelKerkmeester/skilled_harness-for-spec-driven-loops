@@ -153,6 +153,9 @@ Twelve Level 2 children build 51 recommendations, and many of them edit the same
 | Q009 | Should cost tracking stay? "Remove all cost tracking." | Not stated. | None | `014-remove-cost-tracking` |
 | Q010 | Which branch should this follow-up work happen on? "Work on the current branch." | Not stated. | None | `spec.md` |
 | Q011 | Calibrate on Vibe, OpenCode Go and Pi with DeepSeek Flash high or max, drop every cost cap mention, fix all open ends, then run the local alignment loop with DeepSeek Flash max until no findings remain. | Not stated. Evidence: numbered_list, option not_applicable, overlap 5, imperative false, shift false. | None | 013-deepseek-calibration-legs |
+| Q012 | Where do packet 008's 16 waiting captured answers go? "Save into 008 (Recommended)." | Not stated. | None | `../008-dynamic-loop-mode/decision-record.md` |
+| Q013 | How should the alignment loop count findings once merges keep adding main's work to the range? "Fix everything": findings from main's merged work are fixed too, not only findings from the omega commits. | Not stated. | Q011 stop rule, widened to every in-scope finding | commits `b818b6137e2`, `0d5f6fc3b54` |
+| Q014 | What happens to the prompt-improve guard that did not hold in the shared advisor scorer? "Fix it properly": the guard works in the native scorer and in the Python fallback. | Not stated. | None | advisor commit `b818b6137e2` |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -254,6 +257,42 @@ Answer:
 3: fix all open ends
 
 When done run /local skilled alignment loop with deepsek flash max on work done untill nonfindings surface
+```
+
+### Q012
+
+Question:
+```text
+Packet 008 (dynamic-loop-mode) has 16 of your older answers waiting in decision capture. Saving them writes into packet 008's own folder, outside the packet 010 work I'm bound to. What should happen to them?
+```
+
+Answer:
+```text
+Save into 008 (Recommended)
+```
+
+### Q013
+
+Question:
+```text
+Pass 8 found 30 in-scope findings: about 17 from our own omega commits and about 13 from main's work that came in through merges (spec-gate lift, Vibe 3.2.4 pin, Pi defaults docs). Merging main keeps adding new main work to the range, so 'zero in-scope' may never arrive. How should the loop count findings from here?
+```
+
+Answer:
+```text
+Fix everything
+```
+
+### Q014
+
+Question:
+```text
+The al7 prompt-improve guard in the shared advisor scorer doesn't do its job: 'Improve this prompt for a Codex CLI executor' still routes to cli-orchestration, because normal scoring ranks the hub first even after the handoff override is cancelled. Fixing it properly means a deeper shared-scorer change plus a Python mirror. What should happen to it?
+```
+
+Answer:
+```text
+Fix it properly
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->

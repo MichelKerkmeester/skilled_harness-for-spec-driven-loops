@@ -13,7 +13,7 @@ For `:auto`, show no prompt. Resolve setup from the table below. Ask a targeted 
 | Field | Required | Default | Targeted-ask when |
 |-------|----------|---------|-------------------|
 | situation | Yes, unless the packet resumes | none | `$ARGUMENTS` holds nothing besides the mode suffix and flags, or names only things the agent cannot find or read in the workspace |
-| spec_folder | Yes | the `--spec-folder` value, else the folder already bound in this session | neither is present |
+| spec_folder | Yes | the runFolder `phased-folder.cjs resolve --mode loop --resume --apply` prints for the `--spec-folder` value, else for the folder already bound in this session | neither is present, or resolve exits 2 |
 | execution_mode | Yes | the attached suffix | never in `:auto` |
 
 A situation that names a missing report, decision, finding, file path or prior result asks for that reference by name. Never fill it from conversation history, open files or a guess.
@@ -23,12 +23,12 @@ A situation that names a missing report, decision, finding, file path or prior r
 ```text
 Deep loop setup
 1. Situation: what should this loop finish? One sentence.
-2. Owning spec folder: A) <detected folder>  B) another folder: <path>  C) a new packet
+2. Owning spec folder, always a child phase of a phase parent: A) <detected phase parent or phase child>  B) another phase parent or phase child: <path>  C) a new phase parent in a track: <track path>
 3. Execution mode: A) :confirm, show the drafted loop and wait  B) :auto, start once the contract check and the verify review pass
 Reply: "<situation>; A; A"
 ```
 
-A loop lives in a packet, so the folder question has no skip option. Omit question 1 when the gate already bound the situation, and question 3 when a suffix is attached.
+A loop lives in a packet, so the folder question has no skip option. Every answer goes through `phased-folder.cjs resolve --mode loop --resume --apply`, and `spec_folder` binds to the runFolder it prints. A plain packet is refused, and exit 2 asks question 2 again with the printed reason. Omit question 1 when the gate already bound the situation, and question 3 when a suffix is attached.
 
 ### Auto Fail-Fast Display
 

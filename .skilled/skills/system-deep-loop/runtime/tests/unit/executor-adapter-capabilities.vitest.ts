@@ -21,7 +21,12 @@ import {
   EXECUTOR_KIND_FLAG_SUPPORT,
   resolveClaudePermissionMode,
 } from '../../lib/deep-loop/executor-config.js';
-import type { ExecutorKind, ExecutorLogFormat, ExecutorQuestionSurface } from '../../lib/deep-loop/executor-config.js';
+import type {
+  ExecutorAdapterCapability,
+  ExecutorKind,
+  ExecutorLogFormat,
+  ExecutorQuestionSurface,
+} from '../../lib/deep-loop/executor-config.js';
 import { detectFromAncestry } from '../../lib/deep-loop/executor-audit.js';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
@@ -280,7 +285,7 @@ describe('executor adapter capability record', () => {
   });
 
   it.each(cliKinds)('%s: a requested sandbox mode changes the command the way the record says', (kind) => {
-    const record = EXECUTOR_ADAPTER_CAPABILITIES[kind];
+    const record: ExecutorAdapterCapability = EXECUTOR_ADAPTER_CAPABILITIES[kind];
     const build = makeBuilder();
     const byMode = Object.fromEntries(
       SANDBOX_MODES.map((mode) => [mode, tryBuild(() => build(kind, mode))]),

@@ -10,7 +10,8 @@
     "system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/004-command-wording",
     "system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/005-runtime-tests",
     "system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/006-sandbox-and-barter-rollout",
-    "system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/007-alignment-fixes"
+    "system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/007-alignment-fixes",
+    "system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/008-deep-loop-phased-folder"
   ],
   "manual": {
     "depends_on": [],
@@ -43,7 +44,7 @@
       "commands"
     ],
     "importance_tier": "important",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "goal.md",
@@ -60,11 +61,11 @@
       "004-command-wording/goal.md",
       "005-runtime-tests/goal.md",
       "006-sandbox-and-barter-rollout/goal.md",
+      "007-alignment-fixes/goal.md",
+      "008-deep-loop-phased-folder/goal.md",
       "barter/ai-speckit/overlays/framework/hooks/hook-flags.env",
       ".skilled/hooks/hook-flags.env",
-      ".skilled/commands/doctor/scripts/agents-md-manifest.cjs",
-      ".skilled/commands/doctor/scripts/agents-md-check.cjs",
-      ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs"
+      ".skilled/commands/doctor/scripts/agents-md-manifest.cjs"
     ],
     "entities": [
       {
@@ -134,18 +135,6 @@
         "source": "derived"
       },
       {
-        "name": "agents-md-check.cjs",
-        "kind": "file",
-        "path": ".skilled/commands/doctor/scripts/agents-md-check.cjs",
-        "source": "derived"
-      },
-      {
-        "name": "spec-gate-core.test.mjs",
-        "kind": "file",
-        "path": ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -200,21 +189,33 @@
         "source": "derived"
       },
       {
-        "name": "In Progress",
-        "kind": "proper_noun",
+        "name": "the",
+        "kind": "key_phrase",
         "path": "goal.md",
         "source": "derived"
       },
       {
-        "name": "the",
-        "kind": "key_phrase",
+        "name": "1. DURABLE DIRECTIVE",
+        "kind": "heading",
         "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "Decisions",
+        "kind": "heading",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "Only Spec Gate",
+        "kind": "proper_noun",
+        "path": "research/research.md",
         "source": "derived"
       }
     ],
     "causal_summary": "The spec-gate hook raises the Gate 3 spec-folder question on any turn it classifies as a write, so an agent in ordinary conversation stops to ask for a packet before small edits",
     "created_at": "2026-12-16T07:57:42Z",
-    "last_save_at": "2026-12-16T14:41:30.474Z",
+    "last_save_at": "2026-12-17T20:40:01.803Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -222,13 +223,13 @@
       "goal.md",
       "research/research.md"
     ],
-    "source_fingerprint": "sha256:5d0f35da49078ceac69b6b87adae89caa8665916bf6bc53c4e056e9cbac95f36",
+    "source_fingerprint": "sha256:e7ffb409989e88946dba50c238e68a1e657d381411678ce6c10a6338ca142294",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "f918eecbeef04b9e5d323c1074ab7a2abbcc3d27e98c78d885ad477543843cbb",
+      "spec.md": "f44ad6877f8b78a230ff4ddb5f79b46460bab699cbf7ab76085b633aa8774d1c",
       "research/research.md": "6e005fae59ee40d2cb6b9f430a2f8c49832a94bc5b7d0d72ffa914c935ea4fe0"
     },
-    "last_active_child_id": "system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/005-runtime-tests",
-    "last_active_at": "2026-12-16T09:39:16.689Z"
+    "last_active_child_id": "system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/008-deep-loop-phased-folder",
+    "last_active_at": "2026-12-17T19:29:54.851Z"
   }
 }

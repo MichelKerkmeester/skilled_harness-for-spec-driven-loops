@@ -1,0 +1,25 @@
+{
+  "event": {
+    "type": "tool_result",
+    "toolName": "bash",
+    "toolCallId": "chatcmpl-tool-99bc9a65b53c9af3",
+    "input": {
+      "command": "ls /nonexistent-dir-xyz",
+      "displaySummary": "Listing a non-existent directory"
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "ls: /nonexistent-dir-xyz: No such file or directory\n\n\nCommand exited with code 1"
+      }
+    ],
+    "structuredContent": {
+      "output": "ls: /nonexistent-dir-xyz: No such file or directory\n",
+      "truncated": false,
+      "exit_code": 1,
+      "wall_time_seconds": 0
+    },
+    "isError": true
+  },
+  "sid": "01a28405-a396-77f6-8ed1-a21d758c838b"
+}

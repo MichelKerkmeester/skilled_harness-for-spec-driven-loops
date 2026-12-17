@@ -1,0 +1,22 @@
+{
+  "specFolder": "sk-code/quality-and-review-modes/005-compiled-routing-module-headers",
+  "description": "Add the MODULE header to the headerless compiled-routing code files",
+  "keywords": [
+    "module",
+    "header",
+    "headerless",
+    "compiled-routing",
+    "code",
+    "files"
+  ],
+  "lastUpdated": "2026-12-16T22:15:19.573Z",
+  "specId": "005",
+  "folderSlug": "compiled-routing-module-headers",
+  "parentChain": [
+    "sk-code",
+    "quality-and-review-modes"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

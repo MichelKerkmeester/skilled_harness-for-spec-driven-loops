@@ -53,7 +53,7 @@ import {
 } from './doctor-helper-handoff.js';
 import { loadAdvisorProjection } from './projection.js';
 import { SCORING_CALIBRATION } from './scoring-constants.js';
-import { isReadOnlyExplainer, matchesPhraseBoundary, tokenizePrompt } from './text.js';
+import { isReadOnlyExplainer, isSettingChangePrompt, matchesPhraseBoundary, mentionsDoctorCommand, tokenizePrompt } from './text.js';
 import {
   DEFAULT_SCORER_WEIGHTS,
   SCORER_LANES,
@@ -699,9 +699,16 @@ export function readOnlyRouteAllowed(
   // The spec gate and its command-only switch are spec-kit's own hook, so a question about why
   // the gate asked, stayed silent or allowed a write is answered there. Only a read-only question
   // is lifted, and only the spaced form counts: a runtime's hyphenated "spec-gate" guard test is
-  // the dispatch hub's.
+  // the dispatch hub's. A question about a doctor command stays with the doctor skill.
   if (skillId === 'system-spec-kit' && isReadOnlyExplainer(promptLower)
+    && !mentionsDoctorCommand(promptLower)
     && /\b(spec gate|command-only (?:switch|spec gate|mode))\b/.test(promptLower)) {
+    return true;
+  }
+  // A question about which doctor command to run, or what one checks, asks about the
+  // doctor skill's own command surface, so the skill answers it off the read-only floor.
+  if (skillId === 'system-skilled-doctor' && !readOnlyBridgeLifts
+    && mentionsDoctorCommand(promptLower)) {
     return true;
   }
   // Captured operator answers wait in a queue that spec-kit's save step owns, so a show or list
@@ -884,6 +891,13 @@ function primaryIntentBonus(
   if (/\bphase folder\b/.test(promptLower)) {
     if (recommendation.skill === 'system-spec-kit') return R.phaseFolderSpecKitBonus;
   }
+  // A plain request to change a Skilled setting belongs to the doctor skill that owns
+  // /doctor:env, even when the setting name (a session handover threshold) matches the
+  // spec workflow's handover vocabulary.
+  if (isSettingChangePrompt(promptLower)) {
+    if (recommendation.skill === 'system-skilled-doctor') return R.settingChangeDoctorBonus;
+    if (recommendation.skill === 'system-spec-kit') return R.settingChangeSpecKitPenalty;
+  }
   return 0;
 }
 
@@ -1009,11 +1023,22 @@ export function keepPassingSkillsAboveDoctorBridges(
   });
   const leadPhraseBridge = ranked[leadPhraseBridgeIndex];
   if (leadPhraseBridge) {
-    return [
-      leadPhraseBridge,
-      ...ranked.slice(0, leadPhraseBridgeIndex),
-      ...ranked.slice(leadPhraseBridgeIndex + 1),
-    ];
+    // A lead phrase puts the command ahead of an unrelated passing skill. When the
+    // command's own owner skill passes, the skill is the subject and keeps its place;
+    // the bridge still reaches the brief through the normal placement below.
+    const ownerSkillId = commandRowFor(leadPhraseBridge.skill)?.ownerSkillId;
+    const ownerPassing = ownerSkillId !== undefined && ranked.some((recommendation) => (
+      recommendation.kind === 'skill'
+      && recommendation.skill === ownerSkillId
+      && recommendation.passes_threshold
+    ));
+    if (!ownerPassing) {
+      return [
+        leadPhraseBridge,
+        ...ranked.slice(0, leadPhraseBridgeIndex),
+        ...ranked.slice(leadPhraseBridgeIndex + 1),
+      ];
+    }
   }
 
   const passingSkillCount = ranked.filter((recommendation) => (

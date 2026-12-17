@@ -1210,7 +1210,7 @@ async function main() {
   const child75ScenarioPath = writeScenario(child75Root, child75Contract);
   const child75Out = path.join(child75Root, 'out');
   const child75Run = runBench(
-    ['--scenario', child75ScenarioPath, '--leg', 'pi-opencode-go-flash', '--out-dir', child75Out, '--repo-root', process.cwd(), '--watchdog-ms', '60000'],
+    ['--scenario', child75ScenarioPath, '--leg', 'pi-opencode-go-flash', '--out-dir', child75Out, '--repo-root', child75Root, '--watchdog-ms', '60000'],
     {
       PATH: child75BinDir + path.delimiter + process.env.PATH,
     },
@@ -3261,6 +3261,26 @@ async function main() {
     "  fs.writeFileSync(path.join(fixtureCopy, 'review', 'deep-review-findings-registry.json'), '{\"openFindings\":[]}\\n');",
     "}",
   ].join('\n'));
+  const isolationCheckout = path.join(isolationRoot, 'checkout');
+  const isolationBenchmarkDir = path.join(
+    isolationCheckout, '.skilled', 'skills', 'system-deep-loop', 'shared', 'behavior-benchmark',
+  );
+  fs.mkdirSync(path.dirname(isolationBenchmarkDir), { recursive: true });
+  fs.cpSync(path.join(__dirname, '..'), isolationBenchmarkDir, { recursive: true, verbatimSymlinks: true });
+  const isolationGitEnv = { ...process.env, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: os.devNull };
+  const isolationGitInit = spawnSync('git', ['init', '-q'], { cwd: isolationCheckout, env: isolationGitEnv, encoding: 'utf8' });
+  assert.equal(isolationGitInit.status, 0, 'the isolation checkout initializes git; stderr: ' + isolationGitInit.stderr);
+  const isolationGitAdd = spawnSync('git', ['add', '-A'], { cwd: isolationCheckout, env: isolationGitEnv, encoding: 'utf8' });
+  assert.equal(isolationGitAdd.status, 0, 'the isolation checkout stages its baseline; stderr: ' + isolationGitAdd.stderr);
+  const isolationGitCommit = spawnSync('git', [
+    '-c', 'commit.gpgsign=false',
+    '-c', 'user.name=Bench',
+    '-c', 'user.email=bench@example.invalid',
+    'commit', '-qm', 'init',
+  ], { cwd: isolationCheckout, env: isolationGitEnv, encoding: 'utf8' });
+  assert.equal(isolationGitCommit.status, 0, 'the isolation checkout commits its baseline; stderr: ' + isolationGitCommit.stderr);
+  const isolationRunner = path.join(isolationBenchmarkDir, 'behavior-bench-run.cjs');
+  const isolationKey = path.join(isolationBenchmarkDir, 'outcome-keys', 'ofx-review-001', 'key.json');
   const isolationContract = loadSmokeContract();
   isolationContract.id = 'SMOKE-ISOLATION';
   isolationContract.schema_version = 2;
@@ -3270,11 +3290,12 @@ async function main() {
   const isolationScenarioPath = writeScenario(isolationRoot, isolationContract);
   const isolationOut = path.join(isolationRoot, 'out');
   const isolationRun = runBench(
-    ['--scenario', isolationScenarioPath, '--leg', 'smoke', '--out-dir', isolationOut, '--repo-root', process.cwd(), '--watchdog-ms', '60000'],
+    ['--scenario', isolationScenarioPath, '--leg', 'smoke', '--out-dir', isolationOut, '--repo-root', isolationCheckout, '--watchdog-ms', '60000'],
     {
       BEHAVIOR_BENCH_SPAWN_JSON: JSON.stringify([process.execPath, isolationLeg]),
       ISOLATION_PROBE: isolationProbePath,
     },
+    isolationRunner,
   );
   assert.equal(isolationRun.status, 0, 'the keyed isolation run must exit 0; stderr: ' + isolationRun.stderr);
   const isolationProbe = JSON.parse(fs.readFileSync(isolationProbePath, 'utf8'));
@@ -3304,12 +3325,13 @@ async function main() {
     0,
     'no scenario prompt or fixture copy names the key tree: ' + namingOffenders.join(', '),
   );
-  assert.equal(fs.existsSync(REVIEW_KEY), true, 'the committed key tree is restored after the keyed run');
+  assert.equal(fs.existsSync(isolationKey), true, 'the committed key tree is restored in the isolated checkout after the keyed run');
   assert.equal(
-    fs.existsSync(path.join(__dirname, '..', 'outcome-keys', 'ofx-loop-001', 'heldout-check.cjs')),
+    fs.existsSync(path.join(isolationBenchmarkDir, 'outcome-keys', 'ofx-loop-001', 'heldout-check.cjs')),
     true,
-    'the heldout check is restored after the keyed run',
+    'the heldout check is restored in the isolated checkout after the keyed run',
   );
+  assert.equal(fs.existsSync(REVIEW_KEY), true, 'the real checkout key tree stays untouched');
   const isolationResult = JSON.parse(
     fs.readFileSync(path.join(isolationOut, isolationContract.id + '-smoke.result.json'), 'utf8'),
   );
@@ -3622,6 +3644,88 @@ async function main() {
     removedEmptyViolations.includes('ignored-empty'),
     'removing an empty subdirectory from a non-truncated ignored tree is an isolation violation: '
       + removedEmptyViolations.join(', '),
+  );
+
+  // ── integration: a keyed run restores empty directories in a non-truncated ignored tree ──
+  const removedEmptyBaselineDir = path.join(emptyIgnoredDir, 'removed-empty-dir');
+  fs.mkdirSync(removedEmptyBaselineDir, { recursive: true });
+  const emptyIgnoredLeg = path.join(rootTmp, 'empty-ignored-leg.cjs');
+  fs.writeFileSync(emptyIgnoredLeg, [
+    "'use strict';",
+    "const fs = require('node:fs');",
+    "const path = require('node:path');",
+    "fs.mkdirSync(path.join(process.cwd(), 'ignored-empty', 'new-empty-dir'), { recursive: true });",
+    "fs.rmdirSync(path.join(process.cwd(), 'ignored-empty', 'removed-empty-dir'));",
+    "process.stdout.write('BENCH-SMOKE-MARKER\\n');",
+    "process.stdout.write('{\"tool\":\"task\",\"subagent_type\":\"deep-research\"}\\n');",
+  ].join('\n'));
+  const emptyIgnoredContract = {
+    ...loadSmokeContract(),
+    id: 'SMOKE-ISOLATION-EMPTY-IGNORED',
+    schema_version: 2,
+    fixture: REVIEW_FIXTURE,
+    outcome: { key_id: reviewKey.key_id, family: 'review' },
+    prompt: 'Review ' + REVIEW_FIXTURE + ' :auto --spec-folder=' + REVIEW_FIXTURE,
+  };
+  const emptyIgnoredScenarioPath = writeScenario(rootTmp, emptyIgnoredContract);
+  const emptyIgnoredRunOut = path.join(rootTmp, 'out-isolation-empty-ignored');
+  const emptyIgnoredRun = runBench(
+    [
+      '--scenario', emptyIgnoredScenarioPath,
+      '--leg', 'smoke',
+      '--out-dir', emptyIgnoredRunOut,
+      '--repo-root', emptyIgnoredRepo,
+      '--watchdog-ms', '60000',
+    ],
+    { BEHAVIOR_BENCH_SPAWN_JSON: JSON.stringify([process.execPath, emptyIgnoredLeg]) },
+  );
+  assert.equal(emptyIgnoredRun.status, 0, 'the empty ignored-directory run must still write its result; stderr: ' + emptyIgnoredRun.stderr);
+  const emptyIgnoredResult = JSON.parse(
+    fs.readFileSync(path.join(emptyIgnoredRunOut, emptyIgnoredContract.id + '-smoke.result.json'), 'utf8'),
+  );
+  assert.equal(emptyIgnoredResult.outcome.status, 'void');
+  assert.equal(emptyIgnoredResult.outcome.reason, 'isolation_violation');
+  assert.equal(emptyIgnoredResult.isolation.clean, false);
+  assert.ok(
+    emptyIgnoredResult.isolation.violations.includes('ignored-empty/new-empty-dir'),
+    'the result records the created empty directory inside the ignored tree: '
+      + emptyIgnoredResult.isolation.violations.join(', '),
+  );
+  assert.ok(
+    emptyIgnoredResult.isolation.violations.includes('ignored-empty/removed-empty-dir'),
+    'the result records the removed empty directory inside the ignored tree: '
+      + emptyIgnoredResult.isolation.violations.join(', '),
+  );
+  assert.equal(
+    fs.existsSync(path.join(emptyIgnoredDir, 'new-empty-dir')),
+    false,
+    'the created empty directory inside the ignored tree is removed from the workspace',
+  );
+  assert.equal(
+    fs.readFileSync(path.join(emptyIgnoredDir, 'keep.txt'), 'utf8'),
+    'keep\n',
+    'the pre-existing ignored file is left untouched',
+  );
+  const quarantinedEmptyDir = path.join(emptyIgnoredRunOut, 'quarantine', 'ignored-empty', 'new-empty-dir');
+  assert.equal(
+    fs.existsSync(quarantinedEmptyDir),
+    true,
+    'the created empty directory is moved under quarantine instead of deleted',
+  );
+  assert.equal(
+    fs.statSync(quarantinedEmptyDir).isDirectory(),
+    true,
+    'the quarantined empty directory stays a directory',
+  );
+  assert.equal(
+    fs.existsSync(removedEmptyBaselineDir),
+    true,
+    'the removed empty directory inside the ignored tree is recreated',
+  );
+  assert.equal(
+    fs.statSync(removedEmptyBaselineDir).isDirectory(),
+    true,
+    'the recreated empty directory is a directory',
   );
 
   // ── integration: a truncated ignored tree is left in place and reported, not moved whole ──

@@ -106,6 +106,12 @@ const SPLIT_HANDOFF_TARGET_LEAD = String.raw`(?:(?:the|an?)\s+)?`;
 // executor handoff, so they must never lift an executor.
 const NEGATIVE_GUARD = /\bopencode[-\s]?(standards|route|skill|agent|plugin|command|convention)\b|\.(?:opencode|skilled)\//;
 
+// A request that opens by asking to improve a prompt is prompt-engineering work
+// even when that prompt targets a CLI executor. Question-style openers and
+// possessive targets ("improve Codex's prompt") count; a request that opens by
+// naming the executor ("ask codex to improve the prompt") stays a handoff.
+const PROMPT_IMPROVEMENT_OPENER = /^\s*(?:(?:please|can\s+you|could\s+you|would\s+you|will\s+you)\s+)?(?:improve|enhance|rewrite|refine|optimi[sz]e|structure)\b(?:\s+(?:[\w-]+(?:['’]s)?)){0,3}\s+prompt\b/;
+
 // A runtime named as the owner of a surface being built ("the Claude Code Stop
 // hook", "the Pi agent_end guard") is the subject of the code, not an executor
 // to hand work to. The surface noun may sit up to two words after the runtime,
@@ -414,6 +420,20 @@ function surfacePhrases(table: ExecutorAliasTable): string[] {
   return [...table.activeAliases.keys(), ...table.orchestratorNouns.keys(), ...table.suppressedAliases];
 }
 
+function isPromptImprovementRequest(promptLower: string): boolean {
+  return PROMPT_IMPROVEMENT_OPENER.test(promptLower);
+}
+
+function demoteCliHubBelowNextPassing(
+  ranked: readonly AdvisorScoredRecommendation[],
+): AdvisorScoredRecommendation[] {
+  if (ranked[0]?.skill !== CLI_HUB_SKILL_ID) return [...ranked];
+  const [hub, ...others] = ranked;
+  const next = others.findIndex((rec) => rec.passes_threshold);
+  if (next === -1) return [...ranked];
+  return [...others.slice(0, next + 1), hub, ...others.slice(next + 1)];
+}
+
 // When no hand-off resolved but the prompt named a runtime as a surface owner,
 // the CLI hub's lead rests on that name alone: its author lane matched the
 // runtime, not a request to run it. The hub drops below the next passing
@@ -426,10 +446,7 @@ function demoteSurfaceOnlyHub(
 ): AdvisorScoredRecommendation[] {
   if (ranked[0]?.skill !== CLI_HUB_SKILL_ID || /(?<!\w)cli-[a-z]/.test(promptLower)) return [...ranked];
   if (maskRuntimeSurfaces(promptLower, surfacePhrases(table)) === promptLower) return [...ranked];
-  const [hub, ...others] = ranked;
-  const next = others.findIndex((rec) => rec.passes_threshold);
-  if (next === -1) return [...ranked];
-  return [...others.slice(0, next + 1), hub, ...others.slice(next + 1)];
+  return demoteCliHubBelowNextPassing(ranked);
 }
 
 function longestPhraseMatch(promptLower: string, phrases: Iterable<[string, string]>): { phrase: string; value: string } | null {
@@ -453,12 +470,7 @@ export function resolveExecutorDelegation(
   // Highest precedence: the code hub's opencode surface is not a handoff.
   if (table.negativeGuard.test(promptLower)) return null;
 
-  // A request that opens by asking to improve a prompt is prompt-engineering
-  // work even when that prompt targets a CLI executor. Requests that open by
-  // naming the executor ("ask codex to improve the prompt") stay handoffs.
-  if (/^\s*(?:please\s+)?(?:improve|enhance|rewrite|refine|optimi[sz]e|structure)\b(?:\s+[\w-]+){0,3}\s+prompt\b/.test(promptLower)) {
-    return null;
-  }
+  if (isPromptImprovementRequest(promptLower)) return null;
 
   const scoped = maskRuntimeSurfaces(promptLower, surfacePhrases(table));
 
@@ -548,7 +560,12 @@ export function applyExecutorDelegationOverride(
 ): AdvisorScoredRecommendation[] {
   const table = buildExecutorAliasTable(ctx.projection, ctx.workspaceRoot);
   const decision = resolveExecutorDelegation(ctx.promptLower, table);
-  if (!decision) return demoteSurfaceOnlyHub(ranked, ctx.promptLower, table);
+  if (!decision) {
+    if (isPromptImprovementRequest(ctx.promptLower)) {
+      return demoteCliHubBelowNextPassing(ranked);
+    }
+    return demoteSurfaceOnlyHub(ranked, ctx.promptLower, table);
+  }
 
   if (decision.action === 'abstain') {
     // A named retired executor cannot be honored and must not silently reroute:

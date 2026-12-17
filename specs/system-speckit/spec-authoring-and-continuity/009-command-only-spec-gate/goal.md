@@ -11,17 +11,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate"
-    last_updated_at: "2026-12-16T09:00:00Z"
-    last_updated_by: "scaffold"
-    recent_action: "Authored the durable directive"
-    next_safe_action: "Execute against the completion criteria"
+    last_updated_at: "2026-12-16T23:30:00Z"
+    last_updated_by: "claude-opus-5-5"
+    recent_action: "Met all five completion criteria after phase 006 closed"
+    next_safe_action: "None. The epic is Complete"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "670c1523-e1d2-4c31-8b60-b2560370f240"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -69,6 +69,8 @@ phase and binds as if written here.
 | 004-command-wording | `004-command-wording/goal.md` |
 | 005-runtime-tests | `005-runtime-tests/goal.md` |
 | 006-sandbox-and-barter-rollout | `006-sandbox-and-barter-rollout/goal.md` |
+| 007-alignment-fixes | `007-alignment-fixes/goal.md` |
+| 008-deep-loop-phased-folder | `008-deep-loop-phased-folder/goal.md` |
 
 **Precedence.** Decisions above outrank child detail. Child detail outranks any
 summary of it. Name a conflict rather than resolving it silently.
@@ -82,11 +84,11 @@ string, not these files.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate --recursive --strict` prints `RESULT: PASSED`
-- [ ] `node --test tests/hooks/*.test.mjs` run from `.skilled/skills/system-spec-kit/runtime` exits 0 with `# fail 0`
-- [ ] `node --test .vibe/plugins/repo-guards/tests/spec-gate.test.mjs` and `env -u AI_SESSION_CHILD -u SYSTEM_SPEC_GATE_ENFORCE node .opencode/plugins/tests/system-spec-gate.test.cjs` each exit 0
-- [ ] `node .skilled/commands/doctor/scripts/agents-md-check.cjs` exits 0
-- [ ] `rg -n '^SYSTEM_SPEC_GATE_COMMAND_ONLY=' .skilled/hooks/hook-flags.env.example` prints nothing, and `rg -n '^SYSTEM_SPEC_GATE_COMMAND_ONLY=1' barter/ai-speckit/overlays/framework/hooks/hook-flags.env` prints one line
+- [x] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate --recursive --strict` prints `RESULT: PASSED`
+- [x] `node --test tests/hooks/*.test.mjs` run from `.skilled/skills/system-spec-kit/runtime` exits 0 with `# fail 0`
+- [x] `node --test .vibe/plugins/repo-guards/tests/spec-gate.test.mjs` and `env -u AI_SESSION_CHILD -u SYSTEM_SPEC_GATE_ENFORCE node .opencode/plugins/tests/system-spec-gate.test.cjs` each exit 0
+- [x] `node .skilled/commands/doctor/scripts/agents-md-check.cjs` exits 0
+- [x] `rg -n '^SYSTEM_SPEC_GATE_COMMAND_ONLY=' .skilled/hooks/hook-flags.env.example` prints nothing, and `rg -n '^SYSTEM_SPEC_GATE_COMMAND_ONLY=1' barter/ai-speckit/overlays/framework/hooks/hook-flags.env` prints one line
 <!-- /ANCHOR:completion -->
 
 ---
@@ -102,8 +104,9 @@ and findings belong here.
 
 | Item | State | Evidence |
 |------|-------|----------|
-| Six-phase plan authored | In Progress | Child planning docs written, validation pending |
+| Phase plan authored | Done | Seven children planned, phase 007 added for the alignment fixes |
 | Phases 003 and 004 closed, 005 part done | Done | 003 and 004 validate strict RESULT: PASSED, Claude 18/18 Codex 19/19 OpenCode 17/17 |
+| Epic closed | Done | Phase 006 closed on 2026-12-16. Recursive strict validate printed RESULT: PASSED for the parent and all seven children, hooks tests 236 pass 0 fail 3 skipped, Vibe 9/9, OpenCode 17/17, agents-md-check STATUS=OK findings=0, and the Barter flag is on at pin d6b07b99438 |
 
 ### Deviations and findings
 

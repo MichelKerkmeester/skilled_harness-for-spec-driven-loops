@@ -108,6 +108,7 @@ Summary of the files touched across all phases. Per-phase detail lives in each c
 | 1 | 001-runtime-code-and-tests/ | Remove Hermes from runtime code and tests | Complete |
 | 2 | 002-docs-and-registries/ | Remove Hermes from docs, registries and runtime mirrors | Complete |
 | 3 | 003-regeneration-and-alignment-sweep/ | Regenerate derived indexes and sweep for residue | Complete |
+| 4 | 004-residue-and-machine-cleanup/ | Remove the last live residues and the user-level install on the Mac | Complete |
 
 ### Phase Transition Rules
 
@@ -122,6 +123,7 @@ Summary of the files touched across all phases. Per-phase detail lives in each c
 |------|-----|----------|--------------|
 | 001-runtime-code-and-tests | 002-docs-and-registries | Touched suites match baseline | Rerun of each baseline command |
 | 002-docs-and-registries | 003-regeneration-and-alignment-sweep | Hub gate passes without the mode | Per-hub gate with the hub path |
+| 003-regeneration-and-alignment-sweep | 004-residue-and-machine-cleanup | A residue sweep lists only history and third-party mentions | `git grep -il hermes` outside specs and changelogs |
 <!-- /ANCHOR:phase-map -->
 
 ---

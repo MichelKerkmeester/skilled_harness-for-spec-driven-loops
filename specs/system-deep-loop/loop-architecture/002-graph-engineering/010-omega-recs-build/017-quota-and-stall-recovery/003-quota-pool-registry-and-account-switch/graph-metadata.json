@@ -1,0 +1,231 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/003-quota-pool-registry-and-account-switch",
+  "spec_folder": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/003-quota-pool-registry-and-account-switch",
+  "parent_id": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "quota pool registry and account switch",
+      "phase 3 quota pool registry and account switch",
+      "resolveFallback runtime caller",
+      "opencode go two accounts",
+      "quota pool registry and account switch plan",
+      "quota pool registry and account switch tasks",
+      "quota pool registry and account switch acceptance criteria",
+      "003-quota-pool-registry-and-account-switch operator decisions",
+      "quota pool registry and account switch implementation summary"
+    ],
+    "key_topics": [
+      "quota",
+      "pool",
+      "registry",
+      "account",
+      "switch",
+      "phase",
+      "resolvefallback",
+      "runtime",
+      "caller",
+      "opencode",
+      "two",
+      "accounts"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-deep-loop/runtime/scripts/lib/quota-pool-registry.cjs",
+      ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
+      ".skilled/skills/system-deep-loop/runtime/scripts/lib/quota-recovery.cjs",
+      ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs",
+      ".skilled/skills/system-deep-loop/runtime/feature-catalog/executor/fallback-router.md",
+      ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/README.md",
+      ".skilled/skills/system-deep-loop/runtime/tests/unit/quota-pool-registry.vitest.ts",
+      ".skilled/skills/system-deep-loop/runtime/tests/unit/fanout-run.vitest.ts",
+      ".skilled/skills/system-deep-loop/runtime/tests/unit/quota-recovery.vitest.ts",
+      ".skilled/skills/system-deep-loop/runtime/tests/_support/no-default-quota-pools.ts",
+      "tests/_support/README.md",
+      ".skilled/skills/system-deep-loop/runtime/vitest.config.ts",
+      ".skilled/skills/system-deep-loop/runtime/tests/_support/README.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "quota-pool-registry.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/lib/quota-pool-registry.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "fanout-run.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "quota-recovery.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/lib/quota-recovery.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "fanout-pool.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "fallback-router.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/runtime/feature-catalog/executor/fallback-router.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "quota-pool-registry.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/unit/quota-pool-registry.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "fanout-run.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/unit/fanout-run.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "quota-recovery.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/unit/quota-recovery.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "no-default-quota-pools.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/_support/no-default-quota-pools.ts",
+        "source": "derived"
+      },
+      {
+        "name": "vitest.config.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-deep-loop/runtime/vitest.config.ts",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The measured search finds `resolveFallback` and `createFallbackRouter` only in `fallback-router.ts` and two test files, so the router never runs in a real fan-out",
+    "created_at": "2026-12-17T06:16:51Z",
+    "last_save_at": "2026-12-17T10:06:07.369Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:06fd1976365c4904b02115907cbeaeec97b188e2078e5afec43bc3ff02b6d88a",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "c7d0aed405910d59bfeba2fe75f23e672a80e4ae0b85501f856f29920a69a8e4",
+      "plan.md": "11810f5ea19b5495e70c86b97fdce63248b1c0c81799be4ecbfedfb9e87e6db4",
+      "tasks.md": "a95525f410db2437f4e3eb1bf1eeb85a7b269652b9257b1027351f23fb372ea9",
+      "decision-record.md": "5c918071465918e3b36aeec58015dab5f77e32fa975d67d8207693ae5efa1fb3",
+      "implementation-summary.md": "d436e7c4d38deb2b109d09d0a70fdac3da7f938017013bbdc7d5499f62ef8c0d"
+    },
+    "last_active_at": null
+  }
+}

@@ -3143,6 +3143,71 @@ def test_legacy_env_alias_copy():
         assert kept == "current", f"{current_name}={kept!r}"
 
 
+def test_doctor_surface_routing():
+    """Doctor-command and setting-change prompts stay on the doctor skill."""
+    name = "DOCTOR-SURFACE: doctor-command and setting-change prompts stay on the doctor skill"
+    doctor_prompts = (
+        "Which doctor command should I run to check my spec gate hook?",
+        "Show me which doctor command checks the spec gate hook",
+        "Change the session handover threshold to 0.70",
+        "Change session handover threshold to 0.70",
+        "Update the session handover threshold to 0.70",
+        "Set a session handover threshold of 0.70",
+        "Set the environment switch for command-only mode",
+    )
+    code_prompts = (
+        "Set the environment variables in the Dockerfile for the api service",
+        "Update the config value in src/config.ts to use port 8080",
+        "Update the timeout setting in the retry handler",
+    )
+    spec_kit_prompts = (
+        "Why did the spec gate ask me a question?",
+        "What does the command-only spec gate switch do?",
+    )
+    try:
+        advisor = load_module("skill_advisor", "skill_advisor.py")
+
+        def head(prompt):
+            rows = advisor.analyze_prompt(
+                prompt=prompt,
+                confidence_threshold=0.8,
+                uncertainty_threshold=0.35,
+                confidence_only=False,
+                show_rejections=False,
+            )
+            return rows[0].get("skill") if rows else None
+
+        wrong = []
+        for prompt in doctor_prompts:
+            actual = head(prompt)
+            if actual != "system-skilled-doctor":
+                wrong.append((prompt, "doctor", actual))
+        for prompt in code_prompts:
+            actual = head(prompt)
+            if actual == "system-skilled-doctor":
+                wrong.append((prompt, "not doctor", actual))
+        for prompt in spec_kit_prompts:
+            actual = head(prompt)
+            if actual != "system-spec-kit":
+                wrong.append((prompt, "spec-kit", actual))
+        ranked = advisor._keep_passing_skills_above_doctor_bridges(
+            [
+                {"skill": "system-skilled-doctor", "kind": "skill", "passes_threshold": True},
+                {"skill": "command-doctor-env", "kind": "command", "passes_threshold": True},
+            ],
+            "change session handover threshold",
+        )
+        if [row.get("skill") for row in ranked[:2]] != ["system-skilled-doctor", "command-doctor-env"]:
+            wrong.append(("owner ordering", "lead phrase", [row.get("skill") for row in ranked[:2]]))
+    except Exception as exc:
+        fail_test(name, str(exc))
+        return
+    if not wrong:
+        ok(name, f"doctor={len(doctor_prompts)} spec-kit={len(spec_kit_prompts)}")
+    else:
+        fail_test(name, f"wrong={wrong}")
+
+
 def main():
     print("=" * 60)
     print("  SKILL ADVISOR AUTOMATED TEST SUITE (T243/T246)")
@@ -3174,6 +3239,7 @@ def main():
     test_deep_loop_gate_reads_prompt_head()
     test_deep_loop_served_head()
     test_legacy_env_alias_copy()
+    test_doctor_surface_routing()
 
     print(f"\nSummary: pass={passed}, fail={failed}")
     return 0 if failed == 0 else 1

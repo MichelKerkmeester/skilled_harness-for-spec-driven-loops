@@ -7,7 +7,8 @@
     "sk-code/quality-and-review-modes/001-code-modes-research",
     "sk-code/quality-and-review-modes/002-quality-agnostic-gate",
     "sk-code/quality-and-review-modes/003-review-mode-followups",
-    "sk-code/quality-and-review-modes/004-portable-code-modes"
+    "sk-code/quality-and-review-modes/004-portable-code-modes",
+    "sk-code/quality-and-review-modes/005-compiled-routing-module-headers"
   ],
   "manual": {
     "depends_on": [],

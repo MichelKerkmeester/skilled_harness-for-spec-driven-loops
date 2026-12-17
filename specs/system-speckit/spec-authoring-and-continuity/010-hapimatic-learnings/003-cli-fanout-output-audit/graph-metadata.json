@@ -1,0 +1,232 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/003-cli-fanout-output-audit",
+  "spec_folder": "system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/003-cli-fanout-output-audit",
+  "parent_id": "system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "cli fanout output audit",
+      "phase 3 cli fanout output audit",
+      "fanout lineage record admission",
+      "cli fanout output audit plan",
+      "fanout record admission plan",
+      "cli fanout output audit tasks",
+      "fanout record admission tasks",
+      "cli fanout output audit acceptance criteria",
+      "cli fanout output audit goal",
+      "003-cli-fanout-output-audit operator decisions",
+      "cli fanout output audit implementation summary"
+    ],
+    "key_topics": [
+      "cli",
+      "fanout",
+      "output",
+      "audit",
+      "phase",
+      "lineage",
+      "record",
+      "admission",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
+      ".skilled/skills/system-deep-loop/runtime/scripts/fanout-merge.cjs",
+      ".skilled/skills/system-deep-loop/runtime/tests/unit/fanout-record-admission.vitest.ts",
+      ".skilled/skills/system-deep-loop/runtime/tests/helpers/completed-lineage-state.cjs",
+      ".skilled/skills/system-deep-loop/runtime/tests/unit/fanout-run.vitest.ts",
+      ".skilled/skills/system-deep-loop/runtime/tests/unit/fanout-merge-lineage-trust.vitest.ts",
+      ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/fixtures/adapter-fixture.ts",
+      ".skilled/skills/system-deep-loop/runtime/scripts/bench-fanout-overhead.cjs",
+      ".skilled/skills/system-deep-loop/runtime/tests/fanout-review-focus.vitest.ts",
+      ".skilled/skills/system-deep-loop/runtime/tests/helpers/README.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "fanout-run.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "fanout-merge.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/fanout-merge.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "fanout-record-admission.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/unit/fanout-record-admission.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "completed-lineage-state.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/helpers/completed-lineage-state.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "fanout-run.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/unit/fanout-run.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "fanout-merge-lineage-trust.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/unit/fanout-merge-lineage-trust.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "adapter-fixture.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/fixtures/adapter-fixture.ts",
+        "source": "derived"
+      },
+      {
+        "name": "bench-fanout-overhead.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/bench-fanout-overhead.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "fanout-review-focus.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/fanout-review-focus.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/helpers/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The cli fan-out runner accepts each lineage's own state log as the record of what that child did",
+    "created_at": "2026-12-17T06:18:18Z",
+    "last_save_at": "2026-12-17T11:07:38.794Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:56b066c3e8c8d2660a1d54ffd32141691f1185a70fe43493b1c6f2c82d558089",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "467ab409a6ff7cf6da11afd0884adb5e553cd9e66175b4af45e8a0853d809b38",
+      "plan.md": "ea0b04de6db0cfaac4bcc2d0ed332eb1509d50e58725a4f53892c2e39dc70107",
+      "tasks.md": "41783e5694b07c6a1563995786c83a44fadbb585bb83341ea3057222f892d48d",
+      "decision-record.md": "ef723f6f4ca3197797b35303eb222d8e1f45050d1daccef9d704d3abf98eee02",
+      "implementation-summary.md": "9f609bc9926f8f955b41ccd4cbd72d781c6afddedf1e328b486990cf5273b5de"
+    },
+    "last_active_at": null
+  }
+}

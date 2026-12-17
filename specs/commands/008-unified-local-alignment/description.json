@@ -1,4 +1,5 @@
 {
+  "level": "1",
   "specFolder": "commands/008-unified-local-alignment",
   "description": "Merge /local-skilled-alignment and /local-doc-alignment into one /local-alignment command with change and topic scopes",
   "keywords": [
@@ -12,13 +13,14 @@
     "topic",
     "scopes"
   ],
-  "lastUpdated": "2026-12-12T14:57:39.334Z",
+  "lastUpdated": "2026-12-17T12:54:03.094Z",
   "specId": "008",
   "folderSlug": "unified-local-alignment",
   "parentChain": [
     "commands"
   ],
-  "memorySequence": 0,
-  "memoryNameHistory": [],
-  "level": "1"
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "17-12-26_13-54__records-the-operator-answer-that-retired-both.md"
+  ]
 }

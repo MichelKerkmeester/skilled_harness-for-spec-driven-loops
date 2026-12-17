@@ -1,0 +1,23 @@
+{
+  "level": "2",
+  "specFolder": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/004-stall-watchdog-evidence-check",
+  "description": "Phase 4: stall-watchdog-evidence-check",
+  "keywords": [
+    "phase",
+    "stall-watchdog-evidence-check"
+  ],
+  "lastUpdated": "2026-12-17T06:36:51.886Z",
+  "specId": "004",
+  "folderSlug": "stall-watchdog-evidence-check",
+  "parentChain": [
+    "system-deep-loop",
+    "loop-architecture",
+    "002-graph-engineering",
+    "010-omega-recs-build",
+    "017-quota-and-stall-recovery"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "17-12-26_07-36__wrote-and-pushed-the-017-quota-and-stall-recovery.md"
+  ]
+}

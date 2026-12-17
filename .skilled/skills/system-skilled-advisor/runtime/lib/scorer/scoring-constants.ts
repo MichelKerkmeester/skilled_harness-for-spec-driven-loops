@@ -171,6 +171,9 @@ export interface RoutingCalibration {
   readonly createTestingPlaybookBonus: number;
   readonly createTestingPlaybookSkDocPenalty: number;
   readonly createTestingPlaybookOtherSkillsPenalty: number;
+  // plain-language setting-change intent, owned by the doctor skill behind /doctor:env
+  readonly settingChangeDoctorBonus: number;
+  readonly settingChangeSpecKitPenalty: number;
 }
 
 export interface ScoringCalibration {
@@ -248,6 +251,8 @@ export const SCORING_CALIBRATION: ScoringCalibration = Object.freeze({
     createTestingPlaybookBonus: 0.65,
     createTestingPlaybookSkDocPenalty: -0.3,
     createTestingPlaybookOtherSkillsPenalty: -0.2,
+    settingChangeDoctorBonus: 0.2,
+    settingChangeSpecKitPenalty: -0.15,
   }),
 });
 

@@ -40,6 +40,8 @@ function buildDispatchCommand(
       return `codex exec --model "${config.model}" -c model_reasoning_effort=${config.reasoningEffort || 'medium'} --sandbox ${config.sandboxMode || 'workspace-write'} -`;
     case 'cli-opencode':
       return `opencode run --model "${config.model}" --format json "$(cat '${promptPath}')"`;
+    default:
+      throw new Error(`no expected dispatch command for executor kind ${config.kind}`);
   }
 }
 

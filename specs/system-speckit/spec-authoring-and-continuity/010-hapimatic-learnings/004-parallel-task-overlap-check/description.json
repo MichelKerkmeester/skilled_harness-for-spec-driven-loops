@@ -1,0 +1,23 @@
+{
+  "level": "2",
+  "specFolder": "system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/004-parallel-task-overlap-check",
+  "description": "Phase 4: parallel-task-overlap-check",
+  "keywords": [
+    "phase",
+    "parallel-task-overlap-check"
+  ],
+  "lastUpdated": "2026-12-17T12:21:18.531Z",
+  "specId": "004",
+  "folderSlug": "parallel-task-overlap-check",
+  "parentChain": [
+    "system-speckit",
+    "spec-authoring-and-continuity",
+    "010-hapimatic-learnings"
+  ],
+  "memorySequence": 3,
+  "memoryNameHistory": [
+    "17-12-26_12-43__built-phase-004-a-pure-overlap-rule-over-the.md",
+    "17-12-26_13-10__raised-nfr-p02-from-4-kb-to-32-kb-on-the-operator.md",
+    "17-12-26_13-21__pushed-phase-004-to-origin-main-as-6a60d9df422.md"
+  ]
+}

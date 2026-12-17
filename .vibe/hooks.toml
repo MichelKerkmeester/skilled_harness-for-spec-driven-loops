@@ -122,6 +122,15 @@ type = "post_tool"
 timeout = 10.0
 command = "node \"$(git rev-parse --show-toplevel)/.skilled/hooks/session-lifecycle/vibe/compaction-post-tool.mjs\""
 
+# Counts consecutive failures of one tool and appends one advisory at the third.
+# Bound to every tool and non-strict, so a counting failure never blanks the tool
+# result the model needs.
+[[hooks]]
+name = "retry-loop-stall"
+type = "post_tool"
+timeout = 5.0
+command = "node \"$(git rev-parse --show-toplevel)/.vibe/plugins/repo-guards/retry-loop-stall.mjs\""
+
 # Queues each answered ask_user_question call as an operator decision. Silent and
 # non-strict, so a capture failure never blanks the tool result the model needs.
 [[hooks]]

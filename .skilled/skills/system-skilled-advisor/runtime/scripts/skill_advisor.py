@@ -1014,18 +1014,30 @@ def _keep_passing_skills_above_doctor_bridges(
         if not is_passing_doctor_bridge(recommendation):
             continue
         bridge = GENERATED_COMMAND_BRIDGES.get(recommendation_id(recommendation), {})
-        if any(
+        if not any(
             re.search(
                 rf"(?<![a-z0-9_]){re.escape(phrase.lower())}(?![a-z0-9_])",
                 prompt_lower,
             )
             for phrase in bridge.get("lead_phrases", [])
         ):
-            return [
-                recommendation,
-                *ranked[:index],
-                *ranked[index + 1:],
-            ]
+            continue
+        # A lead phrase puts the command ahead of an unrelated passing skill. When the
+        # command's own owner skill passes, the skill is the subject and keeps its place.
+        owner_skill_id = bridge.get("skill_id")
+        owner_passing = owner_skill_id is not None and any(
+            recommendation_kind(item) == "skill"
+            and recommendation_id(item) == owner_skill_id
+            and is_passing(item)
+            for item in ranked
+        )
+        if owner_passing:
+            continue
+        return [
+            recommendation,
+            *ranked[:index],
+            *ranked[index + 1:],
+        ]
 
     passing_skill_count = sum(
         1
@@ -1089,6 +1101,7 @@ def recommend_with_native_advisor(
     if recommendations is not None:
         prompt_lower = prompt.lower()
         _apply_deep_research_disambiguation(recommendations, prompt_lower)
+        _apply_doctor_surface_disambiguation(recommendations, prompt_lower)
         _apply_deep_skill_routing_layer(recommendations, prompt)
         recommendations.sort(
             key=lambda x: (
@@ -4229,6 +4242,18 @@ LOW_INFO_AMBIGUITY_MULTI_RATIO = 0.5
 CODE_EDIT_VERB_RE = re.compile(r"\b(update|edit|modify|fix|refactor|implement|write|patch|rewrite)\b")
 CODE_SURFACE_NOUN_RE = re.compile(r"\b(script|file|module|function|class|handler|component|code|\.py|\.ts|\.js|\.tsx|\.mjs|\.cjs)\b")
 REVIEW_PLUS_WRITE_RE = re.compile(r"\breview\b.{0,40}\b(update|edit|modify|fix|patch|rewrite)\b")
+# A prompt that names a doctor command asks about the doctor skill's own command
+# surface, so the spec gate vocabulary stands aside for it. Mirror of the native
+# scorer's doctor-command predicate.
+DOCTOR_COMMAND_PROMPT_RE = re.compile(r"\bdoctor commands?\b")
+# Plain-language setting changes belong to the doctor skill that owns /doctor:env.
+# Only nouns Skilled owns count: a generic setting, config value or environment
+# variable usually names the user's own code. Mirror of the native scorer's rule.
+SETTING_CHANGE_PROMPT_RE = re.compile(
+    r"\b(?:change|update|set|modify)\b(?:\s+[\w-]+){0,3}\s+"
+    r"(?:session handover threshold|handover threshold|skill setting|skilled setting|"
+    r"environment switch(?:es)?)\b"
+)
 
 # Executor-delegation resolver (mirror of lib/scorer/executor-delegation.ts).
 # Delegation cues pair with an orchestrator noun to catch non-literal framings
@@ -4249,6 +4274,15 @@ _SPLIT_HANDOFF_VERB_RE = re.compile(r"\b(?:delegate|hand)\b")
 # bare ".skilled/" path are the code hub's own opencode surface, not a handoff.
 EXECUTOR_NEGATIVE_GUARD_RE = re.compile(
     r"\bopencode[-\s]?(standards|route|skill|agent|plugin|command|convention)\b|\.(?:opencode|skilled)/"
+)
+# A request that opens by asking to improve a prompt is prompt-engineering work
+# even when that prompt targets a CLI executor. Question-style openers and
+# possessive targets ("improve Codex's prompt") count; a request that opens by
+# naming the executor ("ask codex to improve the prompt") stays a handoff.
+_PROMPT_IMPROVEMENT_OPENER_RE = re.compile(
+    r"^\s*(?:(?:please|can\s+you|could\s+you|would\s+you|will\s+you)\s+)?"
+    r"(?:improve|enhance|rewrite|refine|optimi[sz]e|structure)\b"
+    r"(?:\s+(?:[\w-]+(?:['’]s)?)){0,3}\s+prompt\b"
 )
 # A runtime named as the owner of a surface being built ("the Claude Code Stop
 # hook") is the subject of the code, not an executor to hand work to. The
@@ -4319,6 +4353,65 @@ def _append_reason_note(recommendation: Dict[str, Any], note: str) -> None:
     reason = str(recommendation.get("reason", ""))
     if note not in reason:
         recommendation["reason"] = f"{reason} {note}".strip()
+
+
+def _apply_doctor_surface_disambiguation(
+    recommendations: List[Dict[str, Any]],
+    prompt_lower: str,
+) -> None:
+    """Keep doctor-command and setting-change prompts on the doctor skill.
+
+    Mirror of the native explicit-lane and ranking rules: a question about a
+    doctor command or a plain setting change is owned by system-skilled-doctor,
+    and the spec workflow's handover vocabulary steps back on a setting change.
+    """
+    if not prompt_lower:
+        return
+    doctor_command = bool(DOCTOR_COMMAND_PROMPT_RE.search(prompt_lower))
+    setting_change = bool(SETTING_CHANGE_PROMPT_RE.search(prompt_lower))
+    if not doctor_command and not setting_change:
+        return
+    fallback_style = any("_score" in rec for rec in recommendations)
+    doctor = _find_recommendation(recommendations, "system-skilled-doctor")
+    if doctor is None:
+        doctor = {
+            "skill": "system-skilled-doctor",
+            "kind": "skill",
+            "confidence": 0.0,
+            "uncertainty": 1.0,
+            "passes_threshold": False,
+            "reason": "Doctor surface ownership resolved",
+        }
+        if fallback_style:
+            doctor.update({
+                "_score": max(
+                    (float(rec.get("_score", 0.0) or 0.0) for rec in recommendations),
+                    default=0.0,
+                ),
+                "_explicit_skill_match": True,
+                "_workflow_evidence": False,
+                "_kind_priority": 1,
+                "_num_matches": 1,
+                "_num_ambiguous": 0,
+                "_graph_boost_count": 0,
+            })
+        recommendations.append(doctor)
+    doctor["confidence"] = max(float(doctor.get("confidence", 0.0)), 0.95)
+    doctor["uncertainty"] = min(float(doctor.get("uncertainty", 1.0)), 0.20)
+    if fallback_style:
+        doctor["_explicit_skill_match"] = True
+        if setting_change:
+            doctor["_score"] = max(float(doctor.get("_score", 0.0) or 0.0), 3.0)
+    _append_reason_note(doctor, "[disambiguation: doctor owns this surface]")
+    spec_kit = _find_recommendation(recommendations, "system-spec-kit")
+    if spec_kit is not None and spec_kit is not doctor:
+        spec_kit["confidence"] = min(float(spec_kit.get("confidence", 0.0)), 0.80)
+        note = (
+            "[disambiguation: setting change belongs to the doctor skill]"
+            if setting_change
+            else "[disambiguation: doctor command belongs to the doctor skill]"
+        )
+        _append_reason_note(spec_kit, note)
 
 
 def _apply_git_boundary_disambiguation(
@@ -4526,6 +4619,8 @@ def _resolve_executor_delegation(prompt_lower: str) -> Optional[tuple]:
     if not prompt_lower:
         return None
     if EXECUTOR_NEGATIVE_GUARD_RE.search(prompt_lower):
+        return None
+    if _PROMPT_IMPROVEMENT_OPENER_RE.search(prompt_lower):
         return None
     table = _build_executor_alias_table()
     prompt_lower = _mask_runtime_surfaces(
@@ -4802,6 +4897,28 @@ def _apply_workflow_owner_guard(
     guarded = [owner, hub, *(rec for rec in ranked if rec is not owner and rec is not hub)]
     refresh_passes_threshold(guarded)
     return guarded
+
+
+def _demote_cli_hub_on_prompt_improvement(
+    ranked: List[Dict[str, Any]],
+    prompt_lower: str,
+) -> List[Dict[str, Any]]:
+    """Drop the CLI hub below the next passing skill on a prompt-improvement opener.
+
+    The opener names prompt-engineering work, so a CLI executor named as that
+    prompt's target must not lead the ranking. Mirror of the native post-fusion
+    demotion.
+    """
+    if not _PROMPT_IMPROVEMENT_OPENER_RE.search(prompt_lower):
+        return ranked
+    if not ranked or ranked[0].get("skill") != "system-cli-orchestration":
+        return ranked
+    hub = ranked[0]
+    others = ranked[1:]
+    for index, rec in enumerate(others):
+        if rec.get("passes_threshold"):
+            return [*others[: index + 1], hub, *others[index + 1 :]]
+    return ranked
 
 
 def _apply_executor_delegation_disambiguation(
@@ -5436,6 +5553,7 @@ def analyze_request(prompt: str) -> List[Dict[str, Any]]:
     _apply_code_edit_cli_disambiguation(recommendations, prompt_lower)
     _apply_executor_delegation_disambiguation(recommendations, prompt_lower)
     _apply_review_plus_write_disambiguation(recommendations, prompt_lower)
+    _apply_doctor_surface_disambiguation(recommendations, prompt_lower)
     _apply_deep_skill_routing_layer(recommendations, prompt)
 
     # Iteration-loop tiebreaker: when the query mentions iterative investigation/review
@@ -5493,6 +5611,7 @@ def analyze_request(prompt: str) -> List[Dict[str, Any]]:
     ranked = normalize_command_bridge_recommendations(ranked, prompt_lower)
     refresh_passes_threshold(ranked)
     ranked = _apply_workflow_owner_guard(ranked, prompt_lower)
+    ranked = _demote_cli_hub_on_prompt_improvement(ranked, prompt_lower)
     # Executor injection and the command-bridge rename can name a skill the
     # candidate loop skipped, so the exclusion is applied once more at the end.
     if excluded_skill_ids:

@@ -690,7 +690,7 @@ describe('durable pre-spawn barrier', () => {
   it('does not spawn when authorization or durable storage fails', async () => {
     const deniedHarness = createHarness('authorization-denied', {}, () => ({
       verdict: 'deny',
-      reasonCode: 'dispatch-not-authorized',
+      reasonCode: 'policy_denied',
       matchedRuleIds: ['dispatch-dark'],
     }));
     let deniedSpawnCalls = 0;

@@ -1,0 +1,1 @@
+../../../../.vibe/plugins/repo-guards/retry-loop-stall.mjs

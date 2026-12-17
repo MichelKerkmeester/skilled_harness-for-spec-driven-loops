@@ -1,0 +1,19 @@
+{
+  "specFolder": "system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/004-residue-and-machine-cleanup",
+  "description": "Phase 4: residue-and-machine-cleanup",
+  "keywords": [
+    "phase",
+    "residue-and-machine-cleanup"
+  ],
+  "lastUpdated": "2026-12-17T08:58:34.758Z",
+  "specId": "004",
+  "folderSlug": "residue-and-machine-cleanup",
+  "parentChain": [
+    "system-cli-orchestration",
+    "runtime-lifecycle",
+    "003-cli-hermes-deprecation"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

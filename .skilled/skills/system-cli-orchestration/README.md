@@ -9,12 +9,12 @@ trigger_phrases:
   - "delegate to codex"
   - "pi cli"
   - "delegate to pi"
-  - "mistral vibe"
+  - "mistral vibe in print mode"
   - "vibe -p"
   - "delegate to vibe"
   - "cli dispatch"
   - "cross-ai delegation"
-version: 1.8.16.0
+version: 1.8.17.0
 ---
 
 # system-cli-orchestration
@@ -30,7 +30,7 @@ version: 1.8.16.0
 | Aspect | What you get |
 |---|---|
 | **Use it for** | Cross-AI dispatch of a coding pass, a review, a research question or a second opinion to one of five external CLI runtimes |
-| **Invoke with** | A trigger phrase that names an executor, such as `delegate to codex` or `mistral vibe`. No mode has a bound slash command |
+| **Invoke with** | A trigger phrase that names an executor, such as `delegate to codex` or `mistral vibe in print mode`. No mode has a bound slash command |
 | **Works on** | Requests that carry executor vocabulary and the repository workspace the dispatched session writes to |
 | **Produces** | One dispatched CLI session whose writes land in this repository or a request for disambiguation |
 

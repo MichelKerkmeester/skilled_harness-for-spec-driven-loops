@@ -1,0 +1,232 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/002-evidence-state-fingerprint",
+  "spec_folder": "system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/002-evidence-state-fingerprint",
+  "parent_id": "system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "evidence state fingerprint",
+      "phase 2 evidence state fingerprint",
+      "evidence state fingerprint plan",
+      "evidence state fingerprint tasks",
+      "evidence state fingerprint acceptance criteria",
+      "evidence state fingerprint goal",
+      "002-evidence-state-fingerprint operator decisions",
+      "evidence state fingerprint implementation summary"
+    ],
+    "key_topics": [
+      "evidence",
+      "state",
+      "fingerprint",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "002-evidence-state-fingerprint",
+      "operator",
+      "decisions"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-spec-kit/runtime/cli/validation/evidence-state-fingerprint.ts",
+      ".skilled/skills/system-spec-kit/runtime/cli/tests/evidence-state-fingerprint.vitest.ts",
+      ".skilled/skills/system-spec-kit/runtime/cli/lib/validator-registry.json",
+      ".skilled/skills/system-spec-kit/templates/core/spec.md.tmpl",
+      ".skilled/skills/system-spec-kit/templates/core/tasks.md.tmpl",
+      ".skilled/skills/system-spec-kit/templates/addons/acceptance-criteria.md.tmpl",
+      ".skilled/skills/system-spec-kit/runtime/cli/validation/README.md",
+      ".skilled/skills/system-spec-kit/README.md",
+      ".skilled/skills/system-spec-kit/references/workflows/spec-authoring-card.md",
+      "runtime/cli/validation/evidence-state-fingerprint.ts",
+      ".skilled/skills/system-spec-kit/runtime/cli/dist/validation/evidence-state-fingerprint.js",
+      "validation/evidence-state-fingerprint.ts",
+      "templates/core/spec.md.tmpl"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "evidence-state-fingerprint.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-spec-kit/runtime/cli/validation/evidence-state-fingerprint.ts",
+        "source": "derived"
+      },
+      {
+        "name": "evidence-state-fingerprint.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-spec-kit/runtime/cli/tests/evidence-state-fingerprint.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "validator-registry.json",
+        "kind": "config",
+        "path": ".skilled/skills/system-spec-kit/runtime/cli/lib/validator-registry.json",
+        "source": "derived"
+      },
+      {
+        "name": "spec.md.tmpl",
+        "kind": "file",
+        "path": ".skilled/skills/system-spec-kit/templates/core/spec.md.tmpl",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md.tmpl",
+        "kind": "file",
+        "path": ".skilled/skills/system-spec-kit/templates/core/tasks.md.tmpl",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md.tmpl",
+        "kind": "file",
+        "path": ".skilled/skills/system-spec-kit/templates/addons/acceptance-criteria.md.tmpl",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-spec-kit/runtime/cli/validation/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "spec-authoring-card.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-spec-kit/references/workflows/spec-authoring-card.md",
+        "source": "derived"
+      },
+      {
+        "name": "evidence-state-fingerprint.js",
+        "kind": "code",
+        "path": ".skilled/skills/system-spec-kit/runtime/cli/dist/validation/evidence-state-fingerprint.js",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "A `[x]` task row asserts that a `Verify:` command printed something, and an `Acceptance` row asserts a `Met` status, but neither records the repo state it was observed at",
+    "created_at": "2026-12-17T06:18:14Z",
+    "last_save_at": "2026-12-17T08:59:43.768Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:5ee677a639ce9f4661112a61a18c4726f9330e5f193924d979e73a532edd2cff",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "99b930938f23395d16af26bf2fceeb2b54f43e124db7b75c2914449fb5382d31",
+      "plan.md": "d20cc28a04ed43305cc73ce9ee52216634a898fc7059d91a9c38b543810d00b4",
+      "tasks.md": "ff884af36cf68158edc182dc55e4e2138fc6e4817eebba043fdafa6949391067",
+      "decision-record.md": "c87f1c698483c6faedb2928eb45b4c7d0a0b702e8aea1d99630a5a34d65aa7bd",
+      "implementation-summary.md": "80f3b62a822c8c2b1b31ec25cab5d532bf28e1e9ab2fbd86070f27e5c25d9bd9"
+    },
+    "last_active_at": null
+  }
+}

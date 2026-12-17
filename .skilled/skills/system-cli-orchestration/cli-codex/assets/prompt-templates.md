@@ -35,8 +35,8 @@ This asset provides structured, copy-paste ready prompt templates for invoking C
 
 | Flag                           | Purpose                                                                             |
 | ------------------------------ | ----------------------------------------------------------------------------------- |
-| `--model gpt-6-luna`              | Skill default model. Override per dispatch with `gpt-5.5` / `gpt-5.6-terra` / `gpt-6.1-terra` / `gpt-6-sol` when the plan lists one of them and it fits the task better. Required pin. |
-| `-c model_reasoning_effort="high"` | Reasoning effort. **Required pin for templates.** Levels: `none`, `minimal`, `low`, `medium` (skill default), `high`, `xhigh`, `max`, `ultra`. Ceiling is per-model: `gpt-5.5` ≤ `xhigh`, `gpt-6-luna` ≤ `max`, `gpt-5.6-terra` / `gpt-6.1-terra` / `gpt-6-sol` ≤ `ultra`. |
+| `--model gpt-6-luna`              | Skill default model. Override per dispatch with `gpt-5.5` / `gpt-5.6-terra` / `gpt-6.1-terra` / `gpt-6-sol` / `gpt-6.2-sol` / `gpt-6.3-astra` when the plan lists one of them and it fits the task better. Required pin. |
+| `-c model_reasoning_effort="high"` | Reasoning effort. **Required pin for templates.** Levels: `none`, `minimal`, `low`, `medium` (skill default), `high`, `xhigh`, `max`, `ultra`. Ceiling is per-model: `gpt-5.5` ≤ `xhigh`, `gpt-6-luna` ≤ `max`, `gpt-5.6-terra` / `gpt-6.1-terra` / `gpt-6-sol` / `gpt-6.2-sol` / `gpt-6.3-astra` ≤ `ultra`. |
 | `-c service_tier="fast"`        | Fast service tier, the skill default. Pass it explicitly on every dispatch so the caller's `~/.codex/config.toml` cannot change it, and leave it out only when the operator asks for the standard tier. |
 | `--sandbox read-only`          | Safe mode: read files, no writes or shell commands                                  |
 | `--sandbox workspace-write`    | Allow file writes and build commands within workspace                               |

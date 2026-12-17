@@ -1,0 +1,12 @@
+## Iteration 7 complete
+
+**Finding:** The planned spend cap needs a test distinguishing unreadable run history from genuinely empty history. Folder pruning preserves cost records. The potential undercount remains a design risk, not a demonstrated runtime failure.
+
+- **Findings:** 5, including 4 new and 1 partially new.
+- **New information ratio:** 0.90.
+- **Questions remaining:** 0 tracked.
+- **Next focus:** Server instance locks and stale listener ownership.
+
+**Verified:** All 38 citation anchors, the narrative, delta and progressive synthesis. Gateway receipt 16 was confirmed with exactly one new iteration record. Reducer-owned files remained unchanged.
+
+**Status:** Complete. No operator action required.
