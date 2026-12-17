@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-192`. It names the world, the k
 
 ## 1. OVERVIEW
 
-The operator builds the release binary and a throwaway world with two bots that each run once, so the status read knows them. The world then seeds the runtime's own live-run record: `pb-work` is a run still at work, dispatched 43 minutes ago, whose stdout log last grew six minutes ago. `pb-held` is a run that died while its executor child still works in a process group of its own. The screen reads both through the same `bots activity --json` a live dispatch feeds. With the screen open at 140 columns by 40 rows, the bots column on Chat stands `◑ Working 43m` under `pb-work`, and `◑ Needs a look` under `pb-held` with `43m` at the right end of its name line. `Alt+1` opens the Activity tab's Working group: `pb-work` carries the age `43m` and the line `quiet 6m · last output · 2.0 KB`, and `pb-held` carries `43m` and a `leftover-child` line the list cuts. The detail pane dates the selected run `working · 43m`. Two `Ctrl+D` presses leave the screen.
+The operator builds the release binary and a throwaway world with two bots that each run once, so the status read knows them. The world then seeds the runtime's own live-run record: `pb-work` is a run still at work, dispatched 43 minutes ago, whose stdout log last grew six minutes ago. `pb-held` is a run that died while its executor child still works in a process group of its own. The screen reads both through the same `bots activity --json` a live dispatch feeds. With the screen open at 140 columns by 40 rows, the bots panel lists both bots under its open `Working 2` heading: `pb-work` carries the age `43m` at the right edge of its name line and its second line reads `Working`, and `pb-held` carries `43m` at the right edge of its name line and its second line reads `Working · needs a look`. The open-bot tab row carries no count, and no tab opens until a bot is shown. Two `Ctrl+D` presses leave the screen.
 
 ### Why This Matters
 
@@ -25,7 +25,7 @@ A working run's age used to read `now`, and a bot at work read `Working` with no
 - Objective: Prove a working run's Activity row and bots-column entry state its worked span, a run quiet past five minutes leads its progress line with `quiet <span>`, and a dead run's leftover child reads `Needs a look` with the run's age.
 - Real user request: `Tell me how long each run has worked, whether one has gone quiet, and which one still holds its bot after it died.`
 - Prompt: `Tell me how long each run has worked, whether one has gone quiet, and which one still holds its bot after it died.`
-- Expected execution process: build the binary, make the world, run both bots once, seed one working run and one dead run whose child still works, open the screen at 140x40, read the bots column on Chat, press `Alt+1` and `Down`, read the working row, the quiet line and the detail pane, press `Up`, read the held run's row and age, then leave with `Ctrl+D` twice.
+- Expected execution process: build the binary, make the world, run both bots once, seed one working run and one dead run whose child still works, open the screen at 140x40, read the bots column on Chat, press `Ctrl+Left` and `Down`, read the working row, the quiet line and the detail pane, press `Up`, read the held run's row and age, then leave with `Ctrl+D` twice.
 - Expected signals: the bots column draws `◑ Working 43m` under `pb-work` and `◑ Needs a look` under `pb-held`, whose name line carries `43m`. The Activity title reads `Activity · 2 working`. `pb-work`'s row ends `43m` with `quiet 6m · last output · 2.0 KB` under it, and `pb-held`'s row ends `43m` with a second line starting `leftover-child · child pid <pid> of a run` and cut by `…`. The detail pane reads `<bot> · working` over `working · 43m`. Two `Ctrl+D` presses leave the screen.
 - Desired user-visible outcome: the operator reads at a glance how long each run has worked, which run has gone quiet, and which bot a dead run's child still holds.
 - Pass/fail: PASS if every line above is drawn in its turn. FAIL if a working row or column entry names no span, the quiet line is missing or names no span, the held run's name line carries no age, or the detail pane dates no working run.
@@ -158,7 +158,7 @@ rm -rf "$W" && unset -f bot
 
 ### Turn 2 -- the Activity row counts the span and names the silence
 
-- Action: press `Alt+1`, then `Down` until the detail pane's title names `pb-work`.
+- Action: press `Ctrl+Left`, then `Down` until the detail pane's title names `pb-work`.
 - Expected: the pane title reads `Activity · 2 working`. The `pb-work` row ends `43m`, and under it draws the one line `quiet 6m · last output · 2.0 KB`.
 - Expected: the detail pane's title reads `pb-work · working` and the line under it reads `working · 43m`.
 

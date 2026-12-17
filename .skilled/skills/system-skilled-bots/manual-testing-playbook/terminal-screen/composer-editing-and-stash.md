@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-061`. It names the keys, the dr
 
 ## 1. OVERVIEW
 
-The operator opens the screen at 100 columns by 30 rows and writes a draft in the Chat composer: `first line`, `Ctrl+J`, `second line`, then a backslash and `Enter` to open a third row. The operator edits the draft with `Ctrl+W` and `Ctrl+K`, puts both deletes back with `Ctrl+Y`, and moves the caret with `Ctrl+A` and `Ctrl+E`. The operator then sets the draft aside with `Ctrl+S` and brings it back with a second `Ctrl+S`, clears it with `Ctrl+U` and recalls it with `Up`, leaves typing with `Esc` and returns with `Enter`, and finally fills the composer past six rows to watch the cap and the `↑ 1 more line` count. No turn sends a line, so the pane's title stays on zero messages and the transcript read at the end holds none.
+The operator opens the screen at 60 columns by 30 rows and writes a draft in the Chat composer: `first line`, `Ctrl+J`, `second line`, then a backslash and `Enter` to open a third row. The operator edits the draft with `Ctrl+W` and `Ctrl+K`, puts both deletes back with `Ctrl+Y`, and moves the caret with `Ctrl+A` and `Ctrl+E`. The operator then sets the draft aside with `Ctrl+S` and brings it back with a second `Ctrl+S`, clears it with `Ctrl+U` and recalls it with `Up`, leaves typing with `Esc` and returns with `Enter`, and finally fills the composer past six rows to watch the cap and the `↑ 1 more line` count. No turn sends a line, so the pane's title stays on zero messages and the transcript read at the end holds none.
 
 ### Why This Matters
 
@@ -25,7 +25,7 @@ A composer that can only append and send cannot hold a paragraph, and a `Ctrl+J`
 - Objective: Prove the composer's line feed keys, its readline edits and puts back, its stash and recall, its leave and return, and the six row cap, with nothing sent.
 - Real user request: `Show me that the chat composer can write and edit a multi line message, set it aside and get it back, and never send it.`
 - Prompt: `Show me that the chat composer can write and edit a multi line message, set it aside and get it back, and never send it.`
-- Expected execution process: build the binary, open the screen at 100x30, do the twelve turns in it, leave with `Ctrl+D` twice, then read the conversation as JSON.
+- Expected execution process: build the binary, open the screen at 60x30, do the twelve turns in it, leave with `Ctrl+D` twice, then read the conversation as JSON.
 - Expected signals: the composer draws one, two, three and six rows and never seven. The top edge of the composer's frame opens `── pb-chat ─`, ends `stash ──` only while the draft is set aside and ends `↑ 1 more line ──` for the seventh row. Every edit and put back lands the named word. The pane's caption reads `pb-chat · 0 messages` at every turn. The transcript read prints `"messages": []` with `exit=0`.
 - Desired user-visible outcome: the operator writes and edits a multi line message, sets it aside and gets it back, and leaves the screen with the conversation still empty.
 - Pass/fail: PASS if every turn draws the rows, the caret and the text named below and the transcript read holds no message. FAIL if a row or a word differs, the composer draws a seventh row, the `stash` mark stays while the stash is empty, or the transcript holds a message.
@@ -42,7 +42,7 @@ A composer that can only append and send cannot hold a paragraph, and a `Ctrl+J`
 
 > **No live state.** The world holds one chat bot of its own under a throwaway folder, and `pbots` and `pui` both read that folder's state root, so nothing here touches the operator's own bots.
 
-> **The size matters.** Resize the terminal to 100 columns by 30 rows before the first turn. The composer draws its two grey rules and grows its rows by the body height, so a smaller window draws fewer than six rows.
+> **The size matters.** Resize the terminal to 60 columns by 30 rows before the first turn. The composer draws its two grey rules and grows its rows by the body height, so a smaller window draws fewer than six rows.
 
 ### Commands
 
@@ -79,12 +79,12 @@ pbots chat pb-chat --transcript --json; echo "exit=$?"
 rm -rf "$W" && unset -f penv pbots pui
 ```
 
-### Turn 1 -- the composer takes the keys on the Chat tab
+### Turn 1 -- the composer takes the keys on the bot page
 
-- Action: resize the terminal to 100 columns by 30 rows and leave it on the Chat tab.
-- Expected: the screen opens on the Chat tab already typing, so the composer's one row reads `❯   Message pb-chat` once the first read has chosen the bot. The at rest row `❯ Enter to type` is not drawn at the open: Turn 10's `Esc` draws it.
+- Action: resize the terminal to 60 columns by 30 rows and leave it on the bot page.
+- Expected: the screen opens on the bot page already typing, so the composer's one row reads `❯   Message pb-chat` once the first read has chosen the bot. The at rest row `❯ Enter to type` is not drawn at the open: Turn 10's `Esc` draws it.
 - Expected: the pane's caption on its first row reads `pb-chat · 0 messages`. The chat pane draws no rule around itself.
-- Expected: the composer stands between two grey rules, the top one opening `── pb-chat ─` and holds no `stash` word and no `↑` count, because 100x30 leaves 26 text rows and the composer draws its frame from nine. The status line under the frame names the message count, and from 90 columns up the keys the input takes.
+- Expected: the composer stands between two grey rules, the top one opening `── pb-chat ─` and holds no `stash` word and no `↑` count, because 60x30 leaves 26 text rows and the composer draws its frame from nine. The status line under the frame names the message count, and from 90 columns up the keys the input takes.
 
 ### Turn 2 -- Ctrl+J puts the draft on two rows
 
@@ -158,7 +158,7 @@ rm -rf "$W" && unset -f penv pbots pui
 
 ### Expected
 
-- The composer draws one row, then two, then three, and six at most, between its two grey rules at 100x30.
+- The composer draws one row, then two, then three, and six at most, between its two grey rules at 60x30.
 - The frame's top edge names `pb-chat` at every turn, ends `stash ──` while the draft is set aside and ends `↑ 1 more line ──` for the seventh row.
 - `Ctrl+W` takes `line`, `Ctrl+K` takes the whole third line, and `Ctrl+Y` puts each back where the caret was.
 - `Ctrl+A` and `Ctrl+E` reach the line ends, proved by the letters landing before `third` and after `line`.

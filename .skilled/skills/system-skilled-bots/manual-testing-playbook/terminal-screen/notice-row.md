@@ -29,9 +29,9 @@ A row that named a failure without the key would leave the operator to guess whi
 - Objective: Prove a send that appends a failed turn and a conversation read that fails are each named on the notice row directly above the composer's top rule, with the key that acts on each, and that a readable conversation clears the row.
 - Real user request: `Show me why my chat message and my conversation read both failed, on the row above the composer, and which key fixes each one.`
 - Prompt: `Show me why my chat message and my conversation read both failed, on the row above the composer, and which key fixes each one.`
-- Expected execution process: build the release binary, write a stand-in executor that prints nothing and exits 1, open the screen at 100 columns by 30 rows, send `will fail`, press `Enter` again on the line the failed send kept, clear the draft with `Ctrl+U`, remove the stand-in so the stub answers, make the conversation file unreadable and press `r`, read the typing form of that key, restore the file and press `r` again, leave with `Ctrl+D` twice, then read the conversation as JSON.
+- Expected execution process: build the release binary, write a stand-in executor that prints nothing and exits 1, open the screen at 60 columns by 30 rows, send `will fail`, press `Enter` again on the line the failed send kept, clear the draft with `Ctrl+U`, remove the stand-in so the stub answers, make the conversation file unreadable and press `r`, read the typing form of that key, restore the file and press `r` again, leave with `Ctrl+D` twice, then read the conversation as JSON.
 - Expected signals: the failed bot turn drawn under the mark `✗` with a text beginning `failed: `, the notice row reading `✗ bots: chat --message exited 1 · Enter sends it again`, the kept line drawn in the draft as `❯ will fail` after each failed send, a second failed turn after that line is sent again, no notice row after the stub's successful send while the status bar reads `✓ pb-chat done`, the failed read's row ending `· r retry` at rest and `· Esc r retry` while typing, and no notice row once the file is readable again.
-- Desired user-visible outcome: the operator sees why a send and a read failed, on the row above the composer where the Chat pane already puts its notices, and the key that acts on each failure is in reach.
+- Desired user-visible outcome: the operator sees why a send and a read failed, on the row above the composer where the page already puts its notices, and the key that acts on each failure is in reach.
 - Pass/fail: PASS if each failed send and the failed read draw the row named below with the mark, the sentence and the key label it names, the stub's send leaves no row, the transcript keeps every turn it held, and the restored read leaves no row. FAIL if a named row is missing, its sentence or its key label differs, a row stays after the send or the read that clears it, or the transcript loses a turn.
 
 ---
@@ -46,7 +46,7 @@ A row that named a failure without the key would leave the operator to guess whi
 
 > **No live state.** The world holds one chat bot of its own under a throwaway folder, with its own state root and account home, so nothing here touches the operator's own bots.
 
-> **The size matters.** Resize the terminal to 100 columns by 30 rows before the first turn. The notice row draws only while the composer draws its two grey rules, which needs a body of at least `COMPOSER_FRAMED_ROWS` rows, and a wider window fits more of a failure's line before the `…`.
+> **The size matters.** Resize the terminal to 60 columns by 30 rows before the first turn. The notice row draws only while the composer draws its two grey rules, which needs a body of at least `COMPOSER_FRAMED_ROWS` rows, and a wider window fits more of a failure's line before the `…`.
 
 ### Commands
 

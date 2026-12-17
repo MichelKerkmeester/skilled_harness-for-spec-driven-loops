@@ -48,7 +48,7 @@ The notice row and the markers are the cases where a click lands on a row of tex
 
 > **The mouse is captured.** A click acts only while the screen holds the mouse, which it does by default; a launch with `--no-mouse`, `TERM=dumb` or a piped stdout leaves every click here dead.
 
-> **The sizes matter.** Open the terminal at 120 columns by 30 rows before the first turn: from 100 columns the bots panel stands down the left beside the page, so a bot's line and the page's rows are both in reach, and 30 rows leave the page room for the welcome block, the card and the composer's frame. Turn 15 resizes to 120 columns by 11 rows, where the transcript outgrows its window, and turn 16 resizes back, because the notice row stands above the composer's frame only on a tall page.
+> **The sizes matter.** Open the terminal at 120 columns by 30 rows before the first turn: from 60 columns the bots panel stands down the left beside the page, so a bot's line and the page's rows are both in reach, and 30 rows leave the page room for the welcome block, the card and the composer's frame. Turn 15 resizes to 120 columns by 11 rows, where the transcript outgrows its window, and turn 16 resizes back, because the notice row stands above the composer's frame only on a tall page.
 
 ### Commands
 
@@ -95,7 +95,7 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 1 -- the screen opens on the parked bot's page
 
 - Action: with the terminal at 120 columns by 30 rows, run the block. When the first reads have landed, read the screen.
-- Expected: the park printed `exit=5`. The bots panel down the left reads `Needs you 1` with `? pb-ask` under it, and `pb-chat`, which never ran, folds into its quiet group's heading. The page shows `pb-ask`, because the park was the last chat this checkout recorded: its title reads `pb-ask  Needs you · asked <age>` with `Alt+N next waiting` at its right end, and the schedule line under it reads `↻ no schedule · runs when you ask` with `e edit · p pause` at its right end. The composer's row reads `❯   Message pb-ask`, because the composer takes the keys at start-up.
+- Expected: the park printed `exit=5`. The bots panel down the left reads `Needs you 1` with `? pb-ask` under it, and `pb-chat`, which never ran, folds into its quiet group's heading. The page shows `pb-ask`, because the park was the last chat this checkout recorded: its open-bot tab reads `? pb-ask ×`, the schedule line reads `↻ no schedule · runs when you ask` with `e edit · p pause` at its right end, and the pinned question card above the composer reads `? pb-ask asks · Choice`, the question and its numbered options. The composer's row reads `❯   Message pb-ask`, because the composer takes the keys at start-up.
 - Expected: the timeline draws the operator's turn `❯ Ask a question.` with its facts line under it, the park's reply turn starting `● needs you: Ship the release notes now or wait for review?` with its own facts line, and the question card `? pb-ask asks · Choice`, its question `Ship the release notes now or wait for review?` and its replies `1 ship now   2 wait for review` with `Alt+N → answer` at the right.
 
 ### Turn 2 -- b opens no list, and pb-chat's line in the bots panel shows it
@@ -257,7 +257,7 @@ Every turn's screen text as it appeared: the parked bot's page of turn 1, the pa
 1. `error: manifest path ... does not exist`: the crate is absent. Read the crate list in the phase 003 spec before running any turn.
 2. The park prints an exit other than 5: the stub did not park the ask. Read the `STUB:decide` and `STUB:option` lines in the bot's body and the decision marker the runner reads.
 3. A click lands nowhere: the screen never captured the mouse, because the launch carried `--no-mouse`, `TERM=dumb` or a piped stdout. Read the capture rule and relaunch without it.
-4. The panel stacks above the page instead of standing beside it: the terminal is under 100 columns. Resize to 120 columns.
+4. The panel stacks above the page instead of standing beside it: the terminal is under 60 columns. Resize to 120 columns.
 5. The welcome draws only `? help`: the page was too short for the key lines, so the block folded. Read `welcome_rows` and the folded form, and resize taller.
 6. `b` opens a list or changes the bot: a key row still binds `b` on the page. Read the page rows in `src/keys/chat.rs`.
 7. A panel click shows the wrong bot or opens the wrong group: the pointer named a row the panel had redrawn. Read `hit_at` in `screens/bot_panel.rs`, which reads the rows the draw lays out.

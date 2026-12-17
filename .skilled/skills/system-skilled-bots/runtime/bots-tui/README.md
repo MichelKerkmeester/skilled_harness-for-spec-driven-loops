@@ -14,9 +14,9 @@ version: 1.3.1.0
 
 ## 1. OVERVIEW
 
-`.skilled/skills/system-skilled-bots/runtime/bots-tui/` builds `bots-ui`, a Rust binary that draws the bots CLI's JSON reads and answers a needs-you item. It reads `status`, `activity`, `inbox` and `routines`, each called as `<verb> --json --repo <checkout>`, and it answers an item with `answer`. The bot page reads the shown bot's conversation with `bots chat <bot> --transcript --json` and sends a line with `bots chat <bot> --message -`, which reads the line from stdin so it never sits in a process table.
+`.skilled/skills/system-skilled-bots/runtime/bots-tui/` builds `bots-ui`, a Rust binary that draws the bots CLI's JSON reads on one screen and answers a needs-you item in place. It reads the board through `bots list --json --repo <checkout>`, one bot's timeline through `bots show --json --repo <checkout> -- <bot>`, and the status, activity, inbox and routines surfaces, each called as `<verb> --json --repo <checkout>`. It answers an item with `answer`. The bot page reads the shown bot's conversation with `bots chat <bot> --transcript --json` and sends a line with `bots chat <bot> --message -`, which reads the line from stdin so it never sits in a process table.
 
-When the inbox and at least one other surface are due in one poll, the screen answers them with one child: `bots inbox --json --with <names> --repo <checkout>` prints one document that carries each named verb's own code, stdout and stderr, with the inbox part first and the names as given. A surface that is the only one due keeps its plain `<verb> --json` call, and the chat tab keeps its own `chat --transcript` child beside it. A child that fails, or a document that does not parse, marks every surface it asked for, while a failed part marks only its own.
+When the inbox and at least one other surface are due in one poll, the screen answers them with one child: `bots inbox --json --with <names> --repo <checkout>` prints one document that carries each named verb's own code, stdout and stderr, with the inbox part first and the names as given. A surface that is the only one due keeps its plain `<verb> --json` call, and the page keeps its own `show` and `chat --transcript` children beside it. A child that fails, or a document that does not parse, marks every surface it asked for, while a failed part marks only its own.
 
 The screen polls every 5 seconds while something changes and every 10 once a poll found nothing new. A key, a paste, a landed answer, verb or chat send, a failed read or a read whose rows changed brings the 5-second poll back, and a key pulls the next poll to at most 5 seconds away.
 
@@ -68,7 +68,7 @@ bots-tui/
     +-- panes/               # the modules of the target with the same name, loaded by that target's .rs file
     +-- common/              # helpers the targets share through mod common
     `-- fixtures/            # the bots file, a fake bots CLI the answer_flow, chat, cli_client, end_to_end and pty_smoke targets run instead of the real one
-        `-- payloads/        # sample JSON payloads. CI diffs status, activity, inbox and routines against the payload contract samples, and the chat and grant samples feed the chat and answer tests
+        `-- payloads/        # sample JSON payloads. CI diffs status, activity, inbox, routines, board and show against the payload contract samples, and the chat and grant samples feed the chat and answer tests
 ```
 
 A colour, a weight, a border or a glyph is decided once in `src/style/sheet.rs`, and a file that draws takes it from the sheet. [`src/style/README.md`](src/style/README.md) is the styling guide: the five parts of the sheet, the resolver and the steps to change a look.
@@ -147,7 +147,7 @@ While it runs, the screen sets the terminal title to `bots`, or `! <n> waiting -
 
 ## 7. KEYS
 
-The screen is one view: the bots panel and the shown bot's page. From 100 columns the panel stands down the left beside the page; below that it stacks above the page. Tab moves the keys between the two, and the footer names the keys of the zone that holds them, each `Enter` as the action it runs there.
+The screen is one view: the grouped bots panel and the open bot's page, with one tab per open bot above the page. From 60 columns the panel stands down the left beside the page; below 60 columns it stacks above the page. When the stacked panel holds the keys, `Enter` expands the page over it and `Esc` gives the panel its rows back; `Tab` moves the keys between panel and page, and the footer names the keys of the zone that holds them, each `Enter` as the action it runs there.
 
 | Where | Key | Action |
 |---|---|---|
@@ -164,10 +164,12 @@ The screen is one view: the bots panel and the shown bot's page. From 100 column
 | Anywhere | `Ctrl+L` | Repaint the whole screen |
 | Anywhere | `Ctrl+Z` | Suspend the screen to the shell, and stay and say so where the shell holds no job control |
 | Bots panel | `Up` and `Down` | Show the bot above or below |
-| Bots panel | `Enter` | Open the shown bot's page and give it the keys. Below 100 columns it gives the page the panel's rows instead, and the footer reads `Enter expand` |
+| Bots panel | `Enter` | Open the shown bot's tab and page and give the page the keys. Below 60 columns it gives the page the panel's rows instead, and the footer reads `Enter expand` |
 | Bots panel | `Tab` | Give the keys to the page |
+| Bots panel or page | `Ctrl+Left` and `Ctrl+Right` | Show the previous or next open-bot tab, wrapping, also while typing a message |
+| Bots panel or page, a tab open | `Ctrl+W` | Close the active bot tab outside text entry; while typing, it deletes the word before the caret as before |
 | Bots panel or page, a filter on | `Esc` | Take the panel filter off and list every bot again |
-| Bot page | `Tab` or `Esc` | Give the keys back to the panel. Below 100 columns the first `Esc` gives the panel its rows back |
+| Bot page | `Tab` or `Esc` | Give the keys back to the panel. Below 60 columns the first `Esc` gives the panel its rows back |
 | Bot page | `Up` and `Down` | Scroll the timeline one line. Up from the window at rest opens the window at the line that window ends on, and Down takes it back to rest |
 | Bot page | `PgUp` and `PgDn` | Scroll one window keeping one line in view |
 | Bot page | `Home` and `End` | Jump to the first entry or to the newest, which follows new entries again |
@@ -245,9 +247,9 @@ The screen opens on the shown bot's page with the composer focused. The first st
 
 With a named conversation chosen, the read and the send add `--conversation <name>`.
 
-A bot reads by its alias wherever the screen names it: the bots panel, the page title, a reply's facts line, the working line, the welcome block, the folded ask row and the question card, the composer and its rule, the conversation fields' `last reply`, the status bar's finished-run line and the desktop notices. The alias comes from the status read's `alias` on the bot's row, else its `checkout.aliases` map, and only an alias of 1 to 32 lowercase letters, digits and dashes is drawn, so any other text reads as the id. An alias that is a listed bot's id, or that two listed bots carry, is never drawn and never offered, so the bot reads by its id, as the CLI resolves an id first. The id stays in reach where a bot is examined: the conversation fields name `default bot <alias> (<id>)`. Every write confirmation names both: the grant row and the grant question read `from <alias> (<id>)`, and the command menu's confirm line reads `Send bots <verb> to <alias> (<id>)?`, while a bot with no alias keeps `Send bots <verb> -- <id>?`. A compact tile is the shortest leading part of the shown name no other shown name shares, so `pb-alpha` and `pb-beta` with the aliases `ada` and `abe` read `AD` and `AB`.
+A bot reads by its alias wherever the screen names it: the bots panel, the open-bot tabs, a reply's facts line, the working line, the welcome block, the pinned question card, the composer placeholder, the conversation fields' `last reply`, the status bar's finished-run line and the desktop notices. The alias comes from the status read's `alias` on the bot's row, else its `checkout.aliases` map, and only an alias of 1 to 32 lowercase letters, digits and dashes is drawn, so any other text reads as the id. An alias that is a listed bot's id, or that two listed bots carry, is never drawn and never offered, so the bot reads by its id, as the CLI resolves an id first. The id stays in reach where a bot is examined: the conversation fields name `default bot <alias> (<id>)`. Every write confirmation names both: the grant row and the grant question read `from <alias> (<id>)`, and the command menu's confirm line reads `Send bots <verb> to <alias> (<id>)?`, while a bot with no alias keeps `Send bots <verb> -- <id>?`. A compact tile is the shortest leading part of the shown name no other shown name shares, so `pb-alpha` and `pb-beta` with the aliases `ada` and `abe` read `AD` and `AB`.
 
-A conversation reads by its title. The command menu lists a named conversation as `<name>: <title>`, and the conversation fields add a `title` line. The page title names the bot's state, never the conversation. The name comes first, so a long title the menu cuts never cuts the name `--conversation` takes. The title comes from the list read's `title`, which the screen cleans again before it draws: control characters become one space, format characters such as bidi marks and zero-width spaces leave, the joiners emoji are built with stay, at most 320 characters are kept and the cut at the pane's width counts display cells, so a wide character is never split. A conversation with no title, or a list from a runtime that sends none, draws as before.
+A conversation reads by its title. The command menu lists a named conversation as `<name>: <title>`, and the conversation fields add a `title` line. The tab names the bot with its state glyph and shown name, never the conversation. The name comes first, so a long title the menu cuts never cuts the name `--conversation` takes. The title comes from the list read's `title`, which the screen cleans again before it draws: control characters become one space, format characters such as bidi marks and zero-width spaces leave, the joiners emoji are built with stay, at most 320 characters are kept and the cut at the pane's width counts display cells, so a wide character is never split. A conversation with no title, or a list from a runtime that sends none, draws as before.
 
 The send runs on a chat worker thread of its own, in its own process group with stdout closed, so the panel and the page keep reading while a run lasts minutes. A send that exits 0, 1 or 5 appended a reply, so the pane reads the transcript again. A send that exits 6 saved the line and queued it behind a bot busy with another run, so the line stays out of the draft, the pane reads the transcript again, and the notice row draws the CLI's own sentence with no failed mark and no key beside it. The exit code is what marks that row, not the sentence, so a reworded line still draws as a wait, and the next send that lands clean takes the line off the row. A send that exits 1, 2 or 4 puts its line back in the draft behind `Enter sends it again`, and the first line the bots CLI wrote itself shows in the notice row. Exit 1 appended the line and its failed reply before it failed, while exit 2 and a refusal at 4 appended nothing. A run drains an executor whose own stderr the CLI echoes on the same stream, so the notice row and the status bar's failure line never carry a line the executor wrote. A send that leaves nothing but executor chatter draws no line there. Quitting never waits for a send: the run goes on and its reply lands in the conversation file.
 
@@ -320,7 +322,7 @@ The `ui` verb returns 4 when the crate folder is missing, the binary is missing 
 | `src/state/` | The screen state, its messages and the questions the screen asks of it |
 | `src/update/` | The reducer: the key dispatch, the merged refresh it plans as one `Effect::FetchRefresh` and one file per area |
 | `src/keys/` | The key table, its contexts and the label each row draws |
-| `src/model.rs` | The four payload shapes, the chat transcript and the conversation list |
+| `src/model.rs` | The payload shapes (status, activity, inbox, routines, board and show), the chat transcript and the conversation list |
 | `src/cli/` | Runs the bots verbs as child processes, the one refresh call `read_refresh`, the chat calls and the verb writes included |
 | `src/data.rs` | The worker thread that runs every read, the merged refresh as `Job::FetchRefresh`, the answer and the four flag verbs, the thread each menu `run` takes and the chat worker that runs each send |
 | `src/event.rs` | The terminal events and the clock |
@@ -332,8 +334,8 @@ The `ui` verb returns 4 when the crate folder is missing, the binary is missing 
 | `src/text/` | The pure string functions: the sanitizers, the cut, the pad, the count and the age forms |
 | `src/style/` | The styling: `sheet.rs` holds the inks, roles, glyphs, border, column widths and the surface pairs, `look.rs` the types, the resolver and `Look::on`, which scopes a part to one surface, `mod.rs` the theme, `metrics.rs` the sizes and `ascii.rs` the fallback table |
 | `src/layout/` | The three bands, a pane's geometry, the question card's answer rows and the palette's fit |
-| `src/components/` | The 34 visual parts of the screen, one part per file |
-| `src/screens/` | The band split, the draw order, the ASCII pass and the four pane screens |
+| `src/components/` | The 30 visual parts of the screen, one part per file |
+| `src/screens/` | The band split, the draw order, the ASCII pass and the two pane screens |
 
 ---
 
@@ -376,27 +378,28 @@ openhuman's terminal client (licensed GPL-3.0) was read as a design reference fo
 
 ## 15. THE SCREEN
 
-The shell splits the frame into three bands: the header line on the first row, the body and the status bar on the last row. The frame draws no boxes, as Claude Code 2.1.346's dark theme draws none: a full-width grey `#888888` rule sits under the header line and another over the status bar, each list pane's bold white title stands on the top rule at the pane's text column, and a grey `│` stands in the gap column between a list and its detail pane. The bots panel stands open behind one thin rule at its right edge: every bot once under the heading of its most urgent group, Needs you, Failed and Working open and Scheduled, Done and Idle folded to a heading with a count until a click opens them. A list pane of three rows or more draws its rules, so the 24x8 floor still draws a ruled pane with four text rows, and a shorter pane draws its text alone. [`design/DESIGN.md`](design/DESIGN.md) writes the page down as a style reference.
+The shell splits the frame into three bands: the header line on the first row, the body and the status bar on the last row. The frame draws no boxes: two full-width grey `#3f3f46` rules sit under the header line and over the status bar, a grey `│` parts the bots panel from the page from 60 columns, and each pane's title stands on its own row or on the rule where the frame is short. The bots panel stands open behind one thin rule at its right edge: every bot once under the heading of its most urgent group, Needs you, Failed and Working open and Scheduled, Done and Idle folded to a heading with a count until opened. A pane of three rows or more draws its rules, so the 24x8 floor still draws a ruled pane with four text rows, and a shorter pane draws its text alone. [`design/DESIGN.md`](design/DESIGN.md) writes the page down as a style reference.
 
-The header line opens with ` bots` and then counts, as `? 2 need you · ◐ 1 working · ✗ 1 failed`, each segment only while its count is above zero. It draws no tabs, and the screen has none to switch. The age of the screen's read, as `read 4s ago`, or a warning flag when a read failed, a read went stale or a listener is down, stands at its right end. A line too narrow for its right-hand text drops it, and the warning it cannot hold goes to the status bar. The picked row stands on the selection band in bold only in the zone that holds the keys, the bots panel after a walk or a click on it and the pane otherwise; at 16 colours and in mono it draws in reverse video with no mark in front of it.
+The header line opens with ` bots` and carries the age of the screen's read at its right end, as `read 4s ago`, or a warning flag when a read failed, a read went stale or a listener is down, or the count of waits in other identities. The group headings in the bots panel carry the counts, so the header line repeats none of them. A line too narrow for its right-hand text drops it, and the warning it cannot hold goes to the status bar. The picked row stands on the selection band in bold only in the zone that holds the keys, the bots panel after a walk or a click on it and the page otherwise; at 16 colours and in mono it draws in reverse video with no mark in front of it.
 
-The bots panel names itself on its first row, as `Bots 4`, with a filter's name and the count it hides beside it while one is on. The page's first row names the shown bot, the group it stands in and since when, as `hello  Needs you · asked 2m ago`, with `Alt+N next waiting` at its right end while a question waits, and the schedule line under it says when the bot runs next, with `e edit · p pause` at its right end.
+The bots panel lists every bot once under its group heading; the active bot's row stands on one line without its subtitle while background rows keep two lines, and the side-by-side panel carries no `Bots N` title. Below 60 columns the panel stacks above the page with its title row and counts. The page carries a row of open-bot tabs above the conversation: every open bot has a tab with its state glyph, shown name and `×` close mark, the active tab is reverse video, and a narrow row windows whole tabs around the active one with hidden-tab counts at the ends. Under the tabs the bot page draws the schedule line on top with `e edit · p pause`, then one timeline of messages, replies, run events and the pinned open-question card above the composer.
 
-The status bar holds the keys on the page, every key and label in the one quiet grey, as Claude Code's footer hints read, and its right end says one thing per frame, in this order: the exit hint, a toast, the first line of a failure with its re-run command while it fits, the warning the header line could not hold, then a run that just finished. A run that was working in one Activity read and is done or failed in the next draws `✓ hello done` or `✗ hello failed` for five seconds, with a failed run's mark and words in the same roles the failure line uses, and when several runs finish in one read a failed run is named first whatever the read order, else the first run read, and the rest are counted, as `✓ hello done +1` or `✗ digest failed +1`. A failure holds the line for its five seconds: a later read in which runs only finished well adds them to its count, and only a newer failure replaces it. Otherwise the right end is blank, because the header line names the read's age and counts what waits and what works.
+The status bar holds the keys of the focused zone, every key and label in the quiet grey, and its right end says one thing per frame, in this order: the exit hint, a toast, the first line of a failure with its re-run command while it fits, the warning the header line could not hold, then a run that just finished. A run that was working in one Activity read and is done or failed in the next draws `✓ hello done` or `✗ hello failed` for five seconds, with a failed run's mark and words in the same roles the failure line uses, and when several runs finish in one read a failed run is named first whatever the read order, else the first run read, and the rest are counted, as `✓ hello done +1` or `✗ digest failed +1`. A failure holds the line for its five seconds: a later read in which runs only finished well adds them to its count, and only a newer failure replaces it. Otherwise the right end is blank, because the header line names the read's age.
 
-The dark palette is Claude Code's dark theme: its inactive grey for quiet text, hints and the footer, its periwinkle for what is picked and for what waits on you, Claude orange only for a run at work and its verb, as Claude Code spends it on its spinner, its error pink for a failure and its warning amber for a stale reading. It is decided once in the sheet and the tier is read once at start. The full token table is in [`design/DESIGN.md`](design/DESIGN.md):
+The dark palette is the sheet written in [`design/DESIGN.md`](design/DESIGN.md): near-white `#f0f0f0` text on the terminal's own background, secondary `#acacac`, faint `#8f8f8f`, rules `#3f3f46`, link `#4493f8`, Claude orange `#d77757` for what waits on your answer, working `#facc15`, done `#10b981`, failed `#ef4444`/`#ff6568` and the selection band `#2a2726`. It is decided once in the sheet and the tier is read once at start. The full token table is in [`design/DESIGN.md`](design/DESIGN.md):
 
-| Part | 16 colours | 256 | truecolor | Weight |
-|---|---|---|---|---|
-| Muted: the footer keys and words and a row's age | default | 246 | #999999 | dim at 16 colours |
-| Rules: the screen's rules, pane rules, the column rule and the composer's rules | default | 245 | #888888 | dim at 16 colours |
-| Accent: a prompt's rule and title | periwinkle | 147 | #b1b9f9 | bold on a prompt's title |
-| Needs you | periwinkle | 147 | #b1b9f9 | bold at 16 colours |
-| Working, and the working verb | yellow | 173 | #d77757 | none |
-| Failed | red | 204 | #ff6b80 | none |
-| Stale | yellow | 214 | #ffc107 | none |
-| Done and the quiet states | default | 246 | #999999 | dim at 16 colours |
-| The operator's line band | none | 237 | #373737 | none |
+| Role | Ink | 256 | truecolor |
+|---|---|---|---|
+| Text | `text` | 255 | #f0f0f0 |
+| Secondary | `dim` | 145 | #acacac |
+| Link and prompt accent | `accent` | 33 | #4493f8 |
+| Needs you | `needs_you` | 173 | #d77757 |
+| Working | `working` | 220 | #facc15 |
+| Done | `done` | 36 | #10b981 |
+| Error and failed dot | `error`, `failed_dot` | 203 | #ff6568, #ef4444 |
+| Rules | `rule` | 238 | #3f3f46 |
+| Faint meta and hint | `faint` | 245 | #8f8f8f |
+| Operator line band | `band` | 237 | #373737 |
 
 A `COLORTERM` of `truecolor` or `24bit` takes the RGB values, a `TERM` that holds `256color` the indexed ones, and every other terminal takes the 16 words. Mono comes from `--mono`, from a `NO_COLOR` set to a value that is not empty or from `TERM=dumb`, or from a stdout that is not a terminal: every colour and background is dropped and every weight is kept, so the glyph, the weight and the word still carry the meaning.
 
@@ -419,13 +422,13 @@ Each frame sits in a DEC mode 2026 bracket on a terminal, so the terminal swaps 
 
 A web link in a chat reply, a detail page or the detail column is wrapped in an OSC 8 pair only where the terminal reads one. `TERM_PROGRAM` has to be `Orca`, `iTerm.app`, `WezTerm` or `ghostty`, and the frame has to be neither mono nor ASCII. Only `http` and `https` links are wrapped, and a link of any other scheme stays plain text.
 
-The bots pane draws from 100 columns while a bot is installed. It takes a quarter of the frame's columns, at least 25 and at most 40, so 30 at 120 columns and 35 at 140, the thin rule at its right edge included, with no box around it and the title `Bots N` on its first row, and the main pane starts one blank column after it. It holds two lines per bot while the column has the rows for them, each bot's tile and name, its alias when it has one, with its state mark after the name, and the bot the main pane draws takes the periwinkle accent. It lists every bot the checkout defines, from the status read's `checkout.bots`, and a bot that has never run stands last with the idle mark `○` (`.` under ASCII) and `No run yet`. A click on a line shows that bot.
+The bots panel draws from 60 columns while a bot is installed. It takes a quarter of the frame's columns, at least 25 and at most 40, with its thin right rule included, and the page starts one blank column after it. It lists every bot the checkout defines once under the heading of its most urgent group, Needs you, Failed and Working open and Scheduled, Done and Idle folded to a heading with a count; the active bot's row is one line without its subtitle while background rows take two lines. Below 60 columns the panel stacks above the page, keeping at least 8 rows while the page keeps at least 9. The open-bot tabs stand on the page's first row: one tab per open bot in opening order, each with its state glyph, shown name and `×` close mark, the active tab in reverse video. `Ctrl+Left`/`Ctrl+Right` switch tabs and wrap, `Ctrl+W` closes the active tab outside text entry, and a click on a tab or its close mark shows or closes that bot.
 
-A phone keeps the selected row on screen. From 28 body rows and a pane narrower than 100 columns a list docks four lines of the selected row's detail under a rule at the bottom of the pane:
+A phone grid keeps the same dark page. From 24 rows the pane draws its title row and rules, and a short pane draws its text alone:
 
 | Frame | What it draws |
 |---|---|
-| 46x36 portrait | A pane of 32 text rows with those four lines docked under their rule. The bottom 16 rows, all a phone shows with its keyboard open, hold that detail, an open approval or the composer |
-| 92x12 landscape | A pane of eight text rows, below the 28 a dock needs, so no detail docks, and below the nine the composer's frame needs, so the chat composer is one bare row |
+| 46x36 portrait | A stacked layout below 60 columns: the bots panel above the page, the page carrying its schedule line, timeline, pinned question card and composer |
+| 92x12 landscape | Eight body rows, below the nine the framed composer needs, so the composer is one bare row |
 
-Both phone grids keep every fill, the 46x36 portrait with its docked detail and the 92x12 landscape with its one-row composer.
+Both phone grids keep the fills the dark sheet draws at 256 colours and truecolor, and their mono frames keep every glyph and weight.

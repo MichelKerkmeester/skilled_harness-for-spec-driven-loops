@@ -122,7 +122,7 @@ cap_open() { # cap_open <repo> <state-root>: a fresh screen at 140 columns by 40
   tmux -L pb-cap set-option -t cap window-size manual
   tmux -L pb-cap set-option -t cap remain-on-exit on
   tmux -L pb-cap resize-window -t cap -x 140 -y 40
-  cap_wait "1 Activity"
+  cap_wait "bots"
 }
 cap_wait() { # cap_wait <text>: poll the pane until its text shows, so no frame is caught mid-read.
   n=0
@@ -163,7 +163,7 @@ cap_send Enter; cap_wait "Approve once"; cap_send t
 cap_wait "typing · single-key shortcuts paused"; cap_spell "ship it"; cap_wait "ship it"
 cap_save 42-overlay-typing; cap_close
 # Each screen's expected text, its count and its exit. The Routines frame is checked on the pane's
-# own empty title, No routine yet, because the tab word Routines is on every screen's tab bar.
+# own empty title, No routine yet, because the tab word Routines is on every screen's open-bot tab row.
 grep -cF "Needs you" "$SHOTS/05-activity-rows.txt"; echo "exit=$?"
 grep -cF "Ship the release notes now or wait for review?" "$SHOTS/10-inbox-rows.txt"; echo "exit=$?"
 grep -cF "No routine yet" "$SHOTS/15-routines-rows.txt"; echo "exit=$?"
@@ -173,13 +173,13 @@ grep -cF "Approve once" "$SHOTS/40-overlay-approval.txt"; echo "exit=$?"
 grep -cF "ship it" "$SHOTS/42-overlay-typing.txt"; echo "exit=$?"
 # The run sheet the window turns follow: the file, the screen's own command and the keys it takes.
 printf '%s\n' \
-  '05-activity-rows     pui        Alt+1' \
-  '10-inbox-rows        pui        Alt+2' \
-  '15-routines-rows     pui        Alt+3' \
-  '16-first-run         pui_empty  Alt+1' \
+  '05-activity-rows     pui        Ctrl+Left' \
+  '10-inbox-rows        pui        Alt+N' \
+  '15-routines-rows     pui        Ctrl+Left' \
+  '16-first-run         pui_empty  Ctrl+Left' \
   '27-chat-rows         pui        no key, the screen opens on the chat' \
-  '40-overlay-approval   pui        Alt+2, Enter' \
-  '42-overlay-typing     pui        Alt+2, Enter, t then type ship it'
+  '40-overlay-approval   pui        Alt+N, Enter' \
+  '42-overlay-typing     pui        Alt+N, Enter, t then type ship it'
 ```
 
 ```bash
@@ -199,14 +199,14 @@ rm -rf "$W" && unset -f penv penv_empty pbots pui pui_empty
 - Expected: the window draws the frame the headless text file of that name holds, row for row, because both run the same binary against the same world at the same size.
 - Expected: the `screencapture` line prints nothing and writes one PNG of the window alone, with no drop shadow and no shutter sound, because `-o` drops the shadow and `-x` the sound.
 - Expected: the picture needs no crop, because the window draws the frame and the shot is the window.
-- Action: for the two overlay screens, press `Alt+2`, then `Enter`, then the further keys the sheet names, and shoot only once the panel stands.
+- Action: for the two overlay screens, press `Alt+N`, then `Enter`, then the further keys the sheet names, and shoot only once the panel stands.
 - Expected: the approval panel draws under one rule at the bottom of the main pane, and the typing panel adds the typed line `> ship it` under its own rules.
 
 ### Turn 3 -- the seven pictures are counted and held against their frames
 
 - Action: run `ls "$SHOTS"/window-*.png | wc -l`, then open each picture beside the text file of the same name.
 - Expected: the count line prints `7`.
-- Expected: each picture holds the same rows as its text file: the tab strip on the top row, the body under it, where each list pane stands between the full-width grey rules with its bold title on the top rule, the bots column stands behind one thin rule and the chat pane stands open with its caption on its first row, and the status bar on the bottom row, with the same words in the same places. The status bar names the keys that act now, with `Enter answer` first on the Activity frame, `Enter open` on Inbox, `Enter send` on the chat frame and `↑↓ move` on the approval panel, and `Ctrl+D exit` last on all seven.
+- Expected: each picture holds the same rows as its text file: the open-bot tab row on the top row, the body under it, where each list pane stands between the full-width grey rules with its bold title on the top rule, the bots column stands behind one thin rule and the chat pane stands open with its caption on its first row, and the status bar on the bottom row, with the same words in the same places. The status bar names the keys that act now, with `Enter answer` first on the Activity frame, `Enter open` on Inbox, `Enter send` on the chat frame and `↑↓ move` on the approval panel, and `Ctrl+D exit` last on all seven.
 - Expected: a picture that holds `Loading …` or a frame that moved is the one failure this turn exists to catch, and its screen is taken again.
 
 ### Turn 4 -- the seven are copied into the capture set only if they are to be published
@@ -248,7 +248,7 @@ Copy the seven text files and the count and exit each grep printed. Copy the sev
 4. A grep prints 0 and its text file holds `Loading …`: the frame was saved before its read landed. Run that one screen again and raise the text its `cap_wait` names.
 5. The Activity frame holds no `Needs you` heading: the park wrote no run record. Read `pbots inbox --json` and the park's exit before the frame.
 6. The chat frame counts one message or draws no turn: the send was refused or failed. Read the `exit=` of the send line, then `pbots chat pb-chat --transcript --json`.
-7. `Alt+1` types a character instead of switching the tab: the terminal is not sending Option as Meta. Tick `Use Option as Meta key` in the profile the window runs, or press `]` to cycle to the next tab.
+7. `Ctrl+Left` types a character instead of switching the tab: the terminal is not sending Option as Meta. Tick `Use Option as Meta key` in the profile the window runs, or press `]` to cycle to the next tab.
 8. `screencapture` writes a one-colour picture: Screen Recording permission is missing for the terminal that runs it. Grant it in System Settings and take the shot again.
 9. The `osascript` line answers `-1743` or an empty id: Automation permission for Terminal is refused. Grant it, then run the line again from the same shell.
 10. `tput cols` or `tput lines` prints another number: the window is not 140 by 40. Resize it and take the shot again, because another size draws another layout.
