@@ -1,7 +1,7 @@
 ---
 title: "BOT-069 -- A reply's markdown and fenced code draw as structure, and Alt+H drops the code colour"
 description: "This scenario proves that a reply's headings draw without their hashes, that its bullets draw on the sheet's `◦`, that bold, italic and inline code take their own look, that a nested list, a numbered list, a rust, a python and a diff fence, an untagged fence, a table, a blockquote and a link each draw as the screen reads them, and that `Alt+H` turns the block colouring off and back on with every character unchanged, while the operator's own line draws as it was typed."
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # BOT-069 -- A reply's markdown and fenced code draw as structure, and Alt+H drops the code colour

@@ -1,7 +1,7 @@
 ---
 title: "BOT-088 -- A live bot draws a markdown reply, the follow-up carries the turn before and the drag copies the code block"
 description: "This scenario proves that a live DeepSeek V4.1 Flash reply through opencode-go lands on the Chat tab drawn as markdown with the sheet's list glyph and a coloured bash block that Alt+H strips and restores, that the second send carries the first exchange to the model so the follow-up answer refers back to the list, that a drag over the block's lines copies them with a Copied N characters toast, and that every send stayed inside the scratch state root under the route opencode-go/deepseek-v4.1-flash."
-version: 1.0.18.0
+version: 1.0.19.0
 ---
 
 # BOT-088 -- A live bot draws a markdown reply, the follow-up carries the turn before and the drag copies the code block

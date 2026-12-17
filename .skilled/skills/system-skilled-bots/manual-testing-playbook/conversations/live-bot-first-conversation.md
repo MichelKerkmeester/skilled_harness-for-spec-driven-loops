@@ -1,7 +1,7 @@
 ---
 title: "BOT-087 -- The first live conversation through the screen"
 description: "This scenario proves that a first chat send from the composer to a real model draws the working line with a counting elapsed label, lands one non-empty bot turn under the pane's title `pb-live · Reply with one short sentence: what is a terminal UI? · 2 mes…`, which carries the bot, the conversation's title and the count, cut where the 80 columns run out, and leaves a two message transcript and a dispatch receipt that names the route `opencode-go/deepseek-v4.1-flash`."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-087 -- The first live conversation through the screen

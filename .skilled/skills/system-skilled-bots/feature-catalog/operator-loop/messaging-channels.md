@@ -6,7 +6,7 @@ trigger_phrases:
   - "bots channel"
   - "chat channel transports"
   - "answer a bot from chat"
-version: 1.0.16.0
+version: 1.0.17.0
 ---
 
 # Messaging channels

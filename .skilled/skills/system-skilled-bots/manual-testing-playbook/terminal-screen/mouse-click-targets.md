@@ -1,7 +1,7 @@
 ---
 title: "BOT-072 -- Every mouse click target answers where the pointer names it"
 description: "This scenario proves that a left click runs the target the pointer names on the one screen: a status bar key hint runs its key, a menu entry runs as Enter does and a verb opens its confirm line, each welcome key line runs its key's action, a composer cell focuses at rest and places the caret while typing, a bot's line in the bots panel shows that bot and a quiet group's heading folds or opens it, a reply on the question card arms on the first click and sends on the second, a send that waits draws its notice with no failed mark and no key, so a click on that row sends nothing, a refused send draws its notice with the failed mark and its key, so a click on that key sends the kept line again, the transcript markers jump to the ends they name, and a blank panel row and a panel click with the menu open name nothing."
-version: 1.1.1.0
+version: 1.1.2.0
 ---
 
 # BOT-072 -- Every mouse click target answers where the pointer names it

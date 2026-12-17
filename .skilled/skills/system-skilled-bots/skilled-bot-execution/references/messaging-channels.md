@@ -15,7 +15,7 @@ trigger_phrases:
   - "matrix channel"
 importance_tier: normal
 contextType: reference
-version: 1.0.37.0
+version: 1.0.38.0
 ---
 
 # Bot Runs: Messaging Channels

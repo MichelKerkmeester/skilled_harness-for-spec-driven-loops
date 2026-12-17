@@ -1,7 +1,7 @@
 ---
 title: "BOT-070 -- The status bar, the bell and the terminal title"
 description: "This scenario proves that the terminal title reads `bots` on launch and `! 1 waiting - bots` once one item waits on an answer, that a chat send that finishes draws `✓ pb-chat done` at the status bar's right end for about five seconds, that a double-click copy draws `Copied <n> characters with <tool>` for about three, that a first `Ctrl+C` draws `Second Ctrl+C quits` for one to two seconds, that a parked ask raises the bots panel's `Needs you` count to 1 and the terminal title to `! 1 waiting - bots`, with no waiting count on the status bar or the open-bot tab row, and raises one `bots: pb-release asks: Ship the release notes now or wait for review?` notification under `--bell`, and that exit puts the old title back."
-version: 1.1.3.0
+version: 1.1.4.0
 ---
 
 # BOT-070 -- The status bar, the bell and the terminal title

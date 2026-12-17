@@ -10,7 +10,7 @@ trigger_phrases:
   - "recipe gallery"
   - "first-run setup"
 last_updated: "2026-12-10"
-version: 1.0.37.0
+version: 1.0.38.0
 ---
 
 # system-skilled-bots: Feature Catalog

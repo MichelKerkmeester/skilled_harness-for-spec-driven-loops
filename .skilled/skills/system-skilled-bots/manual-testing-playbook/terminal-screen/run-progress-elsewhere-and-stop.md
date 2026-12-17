@@ -1,7 +1,7 @@
 ---
 title: "BOT-130 -- The command menu stops a run, a working row says what it is doing, and waits elsewhere are counted"
 description: "This scenario proves that the command menu offers stop with its confirm line and sends bots stop, that a working row draws what its run is doing where the activity read names progress, and that open items in another identity on the same state root draw as one count `1 waiting elsewhere` at the header line's right end."
-version: 1.2.2.0
+version: 1.2.3.0
 ---
 
 # BOT-130 -- The command menu stops a run, a working row says what it is doing, and waits elsewhere are counted

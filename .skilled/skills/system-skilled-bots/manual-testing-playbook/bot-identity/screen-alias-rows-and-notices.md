@@ -1,7 +1,7 @@
 ---
 title: "BOT-171 -- The Activity, Inbox and status bar rows name a bot by its alias and the detail heads keep the id"
 description: "This scenario proves that the Activity row, the Inbox item, the status bar's finished-run line and the Chat ask row draw a bot's alias, and that the Activity and Inbox detail heads read the alias with the id beside it."
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # BOT-171 -- The Activity, Inbox and status bar rows name a bot by its alias and the detail heads keep the id

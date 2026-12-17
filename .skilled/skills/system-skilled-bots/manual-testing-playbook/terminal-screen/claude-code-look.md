@@ -1,7 +1,7 @@
 ---
 title: "BOT-185 -- The chat draws as an open transcript with a ruled input, a status line and no fill on the open-bot tab row"
 description: "This scenario proves that the bot page draws in Claude Code's dark look with no box, your line behind a grey prompt mark on a grey band and a reply behind a white dot, the composer between two plain rules with its placeholder `Message <bot>`, the open-bot tab row and the key row with no fill, a ten-line draft held to six rows with a count of the rest, Nerd Font icons only under --nerd-font and the ASCII stand-ins under --ascii."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-185 -- The chat draws as an open transcript with a ruled input, a status line and no fill on the open-bot tab row

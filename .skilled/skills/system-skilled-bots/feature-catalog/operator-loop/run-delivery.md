@@ -6,7 +6,7 @@ trigger_phrases:
   - "bot delivery targets"
   - "bot desktop notice"
   - "delivery at most once"
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # Run delivery

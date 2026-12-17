@@ -8,7 +8,7 @@ trigger_phrases:
   - "loop state JSONL"
 importance_tier: important
 contextType: reference
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # Loop Contract

@@ -1,7 +1,7 @@
 ---
 title: "BOT-194 -- A failed run offers `a ask` and opens Chat with an unsent question, setting a typed draft aside"
 description: "This scenario proves that on a failed run of a chat bot the footer draws `a ask`, that `a` opens Chat on that bot with the line `Run <run id> failed: crash (environment). What went wrong?` in typing mode, and that a typed draft is set aside by the same rule `Ctrl+S` uses rather than overwritten, with a second press leaving the composer as it stands."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # BOT-194 -- A failed run offers `a ask` and opens Chat with an unsent question, setting a typed draft aside

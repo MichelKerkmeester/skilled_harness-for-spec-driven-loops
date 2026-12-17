@@ -5,7 +5,7 @@ trigger_phrases:
   - "system-skilled-bots"
   - "skilled bots hub"
   - "headless bots"
-version: 1.0.21.0
+version: 1.0.22.0
 ---
 
 # system-skilled-bots

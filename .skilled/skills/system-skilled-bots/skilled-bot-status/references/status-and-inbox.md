@@ -7,7 +7,7 @@ trigger_phrases:
   - "which bots are installed"
 importance_tier: normal
 contextType: reference
-version: 1.0.15.0
+version: 1.0.16.0
 ---
 
 # Bot Status and Inbox

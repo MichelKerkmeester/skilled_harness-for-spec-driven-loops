@@ -1,7 +1,7 @@
 ---
 title: "BOT-129 -- A colour-scheme report the screen never asked for costs no key"
 description: "This scenario proves the screen reads its keys through a pseudo-terminal interposer that takes a stray mode-2031 colour-scheme report out, a report split across writes included, keeps every key and paste typed around it whole, leaves the frame as it was, still reaches the frame with a resize, and never asks the terminal for its background or its scheme."
-version: 2.0.1.0
+version: 2.0.2.0
 ---
 
 # BOT-129 -- A colour-scheme report the screen never asked for costs no key

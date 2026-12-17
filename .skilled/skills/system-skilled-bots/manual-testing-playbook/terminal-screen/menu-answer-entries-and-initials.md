@@ -1,7 +1,7 @@
 ---
 title: "BOT-193 -- The command menu offers each waiting question as an answer entry and finds a key by its first letters"
 description: "This scenario proves that a waiting item draws in the command menu as `answer` beside `<bot>: <question>`, after the commands and before the keys, that choosing the entry lands on the same question-card prompt `Alt+N` opens with nothing sent, and that typing `nw` lists an answer whose question holds the letters in a run above `Alt+N next waiting`, whose matched letters draw bold, with `Enter` armed only once an arrow picks the row."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # BOT-193 -- The command menu offers each waiting question as an answer entry and finds a key by its first letters

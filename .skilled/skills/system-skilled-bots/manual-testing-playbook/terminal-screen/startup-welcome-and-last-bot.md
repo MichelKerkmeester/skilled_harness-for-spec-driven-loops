@@ -1,7 +1,7 @@
 ---
 title: "BOT-060 -- The welcome block, the first run page and the bot last chatted with"
 description: "This scenario proves that a repository with no bot draws the first-run check page titled `Your AI teammate` on the bot page with `No bot in this repository yet.` and an empty open-bot tab row, that a second visit with two enabled bots and no recorded last bot opens with no bot chosen and no tab until the operator picks one in the bots panel, and that after a chat with the chosen bot the screen opens on the bot last chatted with."
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # BOT-060 -- The welcome block, the first run page and the bot last chatted with

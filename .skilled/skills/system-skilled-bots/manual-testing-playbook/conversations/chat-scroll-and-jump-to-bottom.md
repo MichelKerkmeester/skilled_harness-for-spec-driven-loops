@@ -1,7 +1,7 @@
 ---
 title: "BOT-085 -- A scrolled conversation keeps its place and Jump to bottom returns"
 description: "This scenario proves that a forty-message conversation opens on its two newest turns under an `↑ N lines above · PgUp` marker, that `Esc` and `PgUp` scroll the window off the bottom a page at a time, each page keeping one line of the window in view, and draw `↓ M newer messages · Jump to bottom · End` on its last row, that a reply landing while the window is scrolled keeps the window off the newest line and still offers the jump, that `End` returns the window to the newest reply and puts the marker away, and that the wheel scrolls the transcript one line per notch."
-version: 1.0.10.0
+version: 1.0.11.0
 ---
 
 # BOT-085 -- A scrolled conversation keeps its place and Jump to bottom returns

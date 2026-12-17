@@ -1,7 +1,7 @@
 ---
 title: "BOT-170 -- The bots column names a bot by its alias"
 description: "This scenario proves that the terminal screen's bots column draws each bot by its alias, and that a bot with no alias keeps its id."
-version: 2.0.1.0
+version: 2.0.2.0
 ---
 
 # BOT-170 -- The bots column names a bot by its alias

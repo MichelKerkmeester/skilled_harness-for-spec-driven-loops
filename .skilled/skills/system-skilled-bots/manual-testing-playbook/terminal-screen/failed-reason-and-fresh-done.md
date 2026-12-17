@@ -1,7 +1,7 @@
 ---
 title: "BOT-124 -- A failed row names its reason and class, and a fresh done run draws heavier"
 description: "This scenario proves that a failed row draws the reason and class its run recorded on one quiet line under its name, and that a done run the operator has not looked at draws its glyph and bot name bold until the bot is shown."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-124 -- A failed row names its reason and class, and a fresh done run draws heavier

@@ -1,7 +1,7 @@
 ---
 title: "BOT-186 -- Esc stops the chat's own send, draws it as stopped by you and leaves another bot's run alone"
 description: "This scenario proves that Esc on a chat send that is out stops that send's run, that the working line says stopping and offers no second stop, that the turn then reads stopped by you behind the stopped mark rather than a red failure, that the sent line does not come back into the input, that the run record says stopped-by-operator and that a run of another bot keeps going."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-186 -- Esc stops the chat's own send, draws it as stopped by you and leaves another bot's run alone

@@ -6,7 +6,7 @@ trigger_phrases:
   - "bots schedule install"
   - "install a bot schedule"
   - "/bots:schedule"
-version: 1.0.20.0
+version: 1.0.21.0
 ---
 
 # launchd installer (bots schedule install)

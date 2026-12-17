@@ -1,7 +1,7 @@
 ---
 title: "BOT-045 -- Every bound key is drawn in the frame that binds it"
 description: "This scenario proves that the status bar names the keys of the focused zone, that the bots panel leads with `Enter open` on its footer, that the question card names `Enter arm`, `1-9 pick`, `t type`, `n deny`, `y approve once` and `Esc close` with `n deny` drawn before any approve key, that the command menu names `Enter select` and `Esc close`, and that the open-bot tab row draws one tab per open bot with its state glyph, shown name and close mark."
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # BOT-045 -- Every bound key is drawn in the frame that binds it

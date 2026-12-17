@@ -1,7 +1,7 @@
 ---
 title: "BOT-104 -- The footer leads with the key that acts on the selected row and names one exit key"
 description: "This scenario proves that the status bar names the keys of the focused zone and one status line, that the bots panel leads with `Enter open`, that the open-bot tab row and the status bar carry no counts, and that the bar is one row whose labels stand apart by spaces, with no second line under it and no `Ctrl+C exit` drawn."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-104 -- The footer leads with the key that acts on the selected row and names one exit key

@@ -1,7 +1,7 @@
 ---
 title: "BOT-059 -- Start-up opens on the bot page with the composer focused"
 description: "This scenario proves that the screen opens on the bot page with the single open-bot `? pb-chat ×` tab in reverse video, `pb-chat · 1 bot ready`, `No run yet`, the five key lines `type + Enter`, `Tab`, `?`, `/ Ctrl+P` and `click`, and `Message pb-chat` in the composer, that typing `1 2 3 ?` keeps every character in the draft with no tab change and no help panel, that Ctrl+U clears the draft and `?` then opens the key list with the `Ctrl+U clear` row, that Esc closes help and Esc again leaves typing to `Enter to type`, that a bare `1` outside typing resolves to no action, and that Ctrl+D twice exits."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-059 -- Start-up opens on the bot page with the composer focused

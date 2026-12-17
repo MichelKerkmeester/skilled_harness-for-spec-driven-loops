@@ -1,7 +1,7 @@
 ---
 title: "BOT-102 -- A run that ends while you look elsewhere is marked new until you look at its bot"
 description: "This scenario proves that a run which ends while the screen shows another bot marks its bot `new` in the bots panel, and that showing that bot clears the mark."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BOT-102 -- A run that ends while you look elsewhere is marked new until you look at its bot

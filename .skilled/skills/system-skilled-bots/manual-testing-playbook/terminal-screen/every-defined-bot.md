@@ -1,7 +1,7 @@
 ---
 title: "BOT-123 -- The bots column lists every defined bot and a bot that never ran stands last"
 description: "This scenario proves that the bots column lists every bot the checkout defines, including one that has never run and was never enabled, and that such a bot stands last with the idle mark after its name and No run yet under it."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-123 -- The bots column lists every defined bot and a bot that never ran stands last

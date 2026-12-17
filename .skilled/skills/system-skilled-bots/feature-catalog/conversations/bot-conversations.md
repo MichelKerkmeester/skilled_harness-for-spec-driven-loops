@@ -6,7 +6,7 @@ trigger_phrases:
   - "bots chat"
   - "chat transcript"
   - "at-bot routing"
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # Bot conversations (bots chat)
