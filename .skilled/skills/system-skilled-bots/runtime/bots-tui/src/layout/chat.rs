@@ -713,8 +713,10 @@ fn entry_line(line: &ChatLine) -> bool {
 }
 
 /// The transcript's display lines holding the search text, as indexes into `chat_lines`, oldest
-/// first, so a reply that lands at the end keeps every earlier match at its index. An empty search
-/// text holds no match.
+/// first, so a reply that lands at the end keeps every earlier match at its index. Each message is
+/// searched as its logical text: a soft wrap joins consecutive rows the way the copy path joins
+/// them, hard line breaks and message boundaries stop a match, and each hit maps to the first
+/// display row holding its first character. An empty search text holds no match.
 pub fn transcript_matches(state: &State) -> Vec<usize> {
     let Some(search) = &state.transcript_search else {
         return Vec::new();
@@ -722,15 +724,69 @@ pub fn transcript_matches(state: &State) -> Vec<usize> {
     if search.query.is_empty() {
         return Vec::new();
     }
-    let needle = search.query.to_lowercase();
-    chat_lines(state, chat_width(state))
-        .iter()
-        .enumerate()
-        .filter(|(_, line)| {
-            matches!(line, ChatLine::Text(text) if text.line.to_lowercase().contains(&needle))
-        })
-        .map(|(at, _)| at)
-        .collect()
+    let needle: Vec<char> = search.query.to_lowercase().chars().collect();
+    let needle_len = needle.len();
+    let lines = chat_lines(state, chat_width(state));
+    let mut hits = Vec::new();
+    let mut logical: Vec<(char, usize)> = Vec::new();
+    let flush = |logical: &mut Vec<(char, usize)>, hits: &mut Vec<usize>| {
+        if needle_len > 0 && logical.len() >= needle_len {
+            for at in 0..=logical.len() - needle_len {
+                if logical[at..at + needle_len]
+                    .iter()
+                    .map(|(c, _)| *c)
+                    .eq(needle.iter().copied())
+                {
+                    let row = logical[at].1;
+                    if hits.last() != Some(&row) {
+                        hits.push(row);
+                    }
+                }
+            }
+        }
+        logical.clear();
+    };
+    let mut message: Option<usize> = None;
+    for (row, line) in lines.iter().enumerate() {
+        let ChatLine::Text(text) = line else {
+            flush(&mut logical, &mut hits);
+            message = None;
+            continue;
+        };
+        if message != Some(text.index) {
+            flush(&mut logical, &mut hits);
+            message = Some(text.index);
+            logical.extend(text.line.to_lowercase().chars().map(|c| (c, row)));
+            continue;
+        }
+        match text.join {
+            crate::text::markdown::Join::Line => {
+                flush(&mut logical, &mut hits);
+                logical.extend(text.line.to_lowercase().chars().map(|c| (c, row)));
+            }
+            crate::text::markdown::Join::Space => {
+                logical.push((' ', row));
+                logical.extend(
+                    text.line
+                        .trim_start()
+                        .to_lowercase()
+                        .chars()
+                        .map(|c| (c, row)),
+                );
+            }
+            crate::text::markdown::Join::Cut => {
+                logical.extend(
+                    text.line
+                        .trim_start()
+                        .to_lowercase()
+                        .chars()
+                        .map(|c| (c, row)),
+                );
+            }
+        }
+    }
+    flush(&mut logical, &mut hits);
+    hits
 }
 
 /// The rows the marker for the messages below the window takes. A window of four rows or more

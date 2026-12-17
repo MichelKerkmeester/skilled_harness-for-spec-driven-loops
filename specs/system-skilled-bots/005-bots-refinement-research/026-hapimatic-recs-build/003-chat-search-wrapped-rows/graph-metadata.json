@@ -36,7 +36,7 @@
       "acceptance"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -203,7 +203,7 @@
     ],
     "causal_summary": "`transcriptmatches` tests each drawn `ChatLine::Text` row in isolation at `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs:718-734`, checking `text.line.tolowercase().contains(&needle)` at `:730`",
     "created_at": "2026-12-17T06:14:06Z",
-    "last_save_at": "2026-12-17T06:29:39.032Z",
+    "last_save_at": "2026-12-17T22:36:28.417Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -214,13 +214,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:35afc56350108f2c88b3e315a2a6249bc93399bed58cd9eb4102a3273dfded36",
+    "source_fingerprint": "sha256:4525590bb91e1cceb8c59b69704955be31aa2adf5941ed1e8d12ccdb1b70896d",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "3a9b6098e87b700cc163de4b50e76e4fc256d12b29b6ad51d8e6f746447b1667",
+      "spec.md": "20a5a6df0a2c3d27d71929045e409286b2219888ba41e41d455a564fd1b7b760",
       "plan.md": "fbeebf15ad3625a27b82d2bec75394e8a6a2888e7ef91eaa2e8d7e1f8caaf607",
-      "tasks.md": "ac75fcf05ea9bc20132b4c3f2a9b215222f23baed05ca6352b4e13a25beed07f",
-      "implementation-summary.md": "d232a9ac4365eabed9263d9029109e55b2ded2429a8f4ae46275dfb64dd83541"
+      "tasks.md": "9a423e70a23ad3e1827da9a42bbd3bae0c1d59c6576aeea3f76c3e4e787ba178",
+      "implementation-summary.md": "4edbfd5c36140262b6ca476b1e4b59980ecaad9fae14f0a01864e8c8eacb6a59"
     },
     "last_active_at": null
   }
