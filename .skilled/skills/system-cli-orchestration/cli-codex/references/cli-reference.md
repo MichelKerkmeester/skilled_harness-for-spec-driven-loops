@@ -95,7 +95,7 @@ codex logout
 
 | Flag | Short | Values | Description |
 |------|-------|--------|-------------|
-| `--model` | `-m` | `gpt-6-luna` | Model to use — `gpt-6-luna` (default), `gpt-5.5`, `gpt-5.6-terra`, `gpt-6.1-terra`, `gpt-6-sol` |
+| `--model` | `-m` | `gpt-6-luna` | Model to use — `gpt-6-luna` (default), `gpt-5.5`, `gpt-5.6-terra`, `gpt-6.1-terra`, `gpt-6-sol`, `gpt-6.2-sol`, `gpt-6.3-astra` |
 | `--config` | `-c` | `key=value` | Override a config.toml value (e.g., `-c model_reasoning_effort="high"`) |
 | `--sandbox` | `-s` | `read-only`, `workspace-write`, `danger-full-access` | Sandbox mode controlling file/shell access |
 | `--ask-for-approval` | `-a` | `untrusted`, `on-request`, `never` | Top-level approval policy; place `-a` before `exec` when using the headless form |

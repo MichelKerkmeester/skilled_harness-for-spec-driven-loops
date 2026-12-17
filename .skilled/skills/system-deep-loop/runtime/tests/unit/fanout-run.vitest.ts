@@ -1952,6 +1952,8 @@ describe('fanout-run.cjs — cli-pi adapter', () => {
       'gpt-6-luna': 'openai',
       'gpt-6-sol': 'openai',
       'gpt-6.1-terra': 'openai',
+      'gpt-6.2-sol': 'openai',
+      'gpt-6.3-astra': 'openai',
       // OpenRouter routes exactly DeepSeek V4 Flash Vision, dispatched as
       // openrouter/<upstream>/<id> on the max thinking pin.
       'deepseek/deepseek-v4-flash-vision-exp': 'openrouter',

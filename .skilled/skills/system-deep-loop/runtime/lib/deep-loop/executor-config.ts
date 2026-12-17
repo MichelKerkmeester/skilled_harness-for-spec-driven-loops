@@ -322,6 +322,8 @@ export const PI_SUPPORTED_MODELS = [
   'gpt-6-luna',
   'gpt-6-sol',
   'gpt-6.1-terra',
+  'gpt-6.2-sol',
+  'gpt-6.3-astra',
   // OpenRouter carries exactly one model here, keeping its upstream provider path so
   // `${provider}/${model}` composes the full three-segment OpenRouter selector. OpenRouter
   // fronts hundreds of other ids; a live catalog is not a roster.

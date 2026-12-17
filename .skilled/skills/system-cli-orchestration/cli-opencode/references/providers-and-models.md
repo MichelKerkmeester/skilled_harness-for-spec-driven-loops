@@ -62,13 +62,15 @@ OpenCode resolves models through configured providers. The model string passed t
 
 ### openai
 
-GPT-6 via the `openai` provider: three personas (sol/luna/terra) × two speed tiers (base / fast) = 6 slugs. `gpt-6-sol` is the flagship default persona, and Terra is GPT-6.1 Terra. No dispatch on a Terra slug is recorded on 2.3.2. The older `gpt-5.6-terra` slugs stay off this roster, and the roster carries no Pro tier. On 2026-11-19 `opencode models --standalone` on OpenCode 2.3.2 listed 22 `openai/` ids, including all six roster slugs below, `openai/gpt-6-astra` and `openai/gpt-6-astra-fast`, and no `-pro` slug. The astra slugs and the other listed ids are not on this roster: a listed slug outside the table stays forbidden under the closed-roster rule.
+GPT-6 via the `openai` provider: five models (sol, sol 6.2, luna, terra, astra 6.3) × two speed tiers (base / fast) = 10 slugs. `gpt-6-sol` is the flagship default persona, Terra is GPT-6.1 Terra, and the two newest models are GPT-6.2 Sol and GPT-6.3 Astra. No dispatch on a Terra slug is recorded on 2.3.2. The older `gpt-5.6-terra` slugs stay off this roster, and the roster carries no Pro tier. On 2026-11-19 `opencode models --standalone` on OpenCode 2.3.2 listed 22 `openai/` ids, including all six roster slugs below, `openai/gpt-6-astra` and `openai/gpt-6-astra-fast`, and no `-pro` slug. On 2026-12-17 `opencode models` on OpenCode 2.5.1 listed `openai/gpt-6.3-astra`, `openai/gpt-6.3-astra-fast`, `openai/gpt-6.2-sol` and `openai/gpt-6.2-sol-fast`, which joined the roster that day. The older `gpt-6-astra` slugs and the other listed ids are not on this roster: a listed slug outside the table stays forbidden under the closed-roster rule.
 
 | Persona | Base | Fast (low-latency) |
 |---------|------|--------------------|
 | sol | `openai/gpt-6-sol` | `openai/gpt-6-sol-fast` |
 | luna | `openai/gpt-6-luna` | `openai/gpt-6-luna-fast` |
 | terra | `openai/gpt-6.1-terra` | `openai/gpt-6.1-terra-fast` |
+| sol 6.2 | `openai/gpt-6.2-sol` | `openai/gpt-6.2-sol-fast` |
+| astra 6.3 | `openai/gpt-6.3-astra` | `openai/gpt-6.3-astra-fast` |
 
 ### opencode-go
 

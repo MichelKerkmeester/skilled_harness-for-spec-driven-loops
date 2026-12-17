@@ -4608,6 +4608,8 @@ const PI_ALLOWED_MODELS = new Set([
   'gpt-6-luna',
   'gpt-6-sol',
   'gpt-6.1-terra',
+  'gpt-6.2-sol',
+  'gpt-6.3-astra',
   // OpenRouter carries exactly one model; the id keeps its upstream provider path so
   // `${provider}/${model}` composes the full openrouter/<upstream>/<model> selector.
   'deepseek/deepseek-v4-flash-vision-exp',
@@ -4629,6 +4631,8 @@ const PI_MODEL_PROVIDERS = new Map([
   ['gpt-6-luna', 'openai'],
   ['gpt-6-sol', 'openai'],
   ['gpt-6.1-terra', 'openai'],
+  ['gpt-6.2-sol', 'openai'],
+  ['gpt-6.3-astra', 'openai'],
   // The model id already carries its upstream provider path, so `${provider}/${model}` yields
   // the 3-segment openrouter/<upstream>/<model> selector Pi's OpenRouter roster expects.
   ['deepseek/deepseek-v4-flash-vision-exp', 'openrouter'],

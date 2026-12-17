@@ -144,7 +144,7 @@ The working directory moves into the `cd`, and the effort level rides on `-m` as
 
 | Flag | Default | Reason |
 |------|---------|--------|
-| `-m` | `opencode-go/deepseek-v4.1-flash#max` | The default opencode-go route carries the DeepSeek V4.1 Flash model, with max-tier effort as the `#max` suffix on the model id. The operator may override it (e.g. any live OpenAI GPT-6 slug: `openai/gpt-6-sol`, `openai/gpt-6-sol-fast`, `openai/gpt-6-luna`, `openai/gpt-6-luna-fast`, `openai/gpt-6.1-terra`, `openai/gpt-6.1-terra-fast`) |
+| `-m` | `opencode-go/deepseek-v4.1-flash#max` | The default opencode-go route carries the DeepSeek V4.1 Flash model, with max-tier effort as the `#max` suffix on the model id. The operator may override it (e.g. any live OpenAI GPT-6 slug: `openai/gpt-6-sol`, `openai/gpt-6-sol-fast`, `openai/gpt-6-luna`, `openai/gpt-6-luna-fast`, `openai/gpt-6.1-terra`, `openai/gpt-6.1-terra-fast`, `openai/gpt-6.2-sol`, `openai/gpt-6.2-sol-fast`, `openai/gpt-6.3-astra`, `openai/gpt-6.3-astra-fast`) |
 | `--agent` | per use case | Required for use case 1 / 3, optional for use case 2 |
 | `--format json` | json | Structured event stream is what external runtimes parse |
 

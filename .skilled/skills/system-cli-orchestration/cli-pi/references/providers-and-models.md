@@ -58,13 +58,15 @@ The table below is the closed roster for cli-pi dispatch, sourced from the machi
 
 ### openai
 
-Pi's built-in provider for the ChatGPT sign-in, carrying the GPT-6 personas and GPT-6.1 Terra. See the effort cross-map in §4. Pi 1.0 lists this sign-in under `openai`. The `openai-codex` name earlier Pi versions used is gone, and a dispatch to it now fails with "No API key found for openai-codex" (checked 2026-10-04 on Pi 1.0.2, where `openai/gpt-6-luna` answered). Pi exposes the base persona slugs only (no `-fast` / `-pro` speed tiers). All three ids come from Pi's own model catalog (`~/.pi/agent/models-store.json`), so `.pi/models.json` defines no `openai` models, and `pi --list-models gpt-6` confirms they resolve. Pi's catalog gained `gpt-6.1-terra` only after `pi update --models` on 2026-10-27. Before that refresh, a dispatch warned `Model "gpt-6.1-terra" not found for provider "openai". Using custom model id.` and still answered.
+Pi's built-in provider for the ChatGPT sign-in, carrying the GPT-6 personas, GPT-6.1 Terra, GPT-6.2 Sol and GPT-6.3 Astra. See the effort cross-map in §4. Pi 1.0 lists this sign-in under `openai`. The `openai-codex` name earlier Pi versions used is gone, and a dispatch to it now fails with "No API key found for openai-codex" (checked 2026-10-04 on Pi 1.0.2, where `openai/gpt-6-luna` answered). Pi exposes the base persona slugs only (no `-fast` / `-pro` speed tiers). All five ids come from Pi's own model catalog (`~/.pi/agent/models-store.json`), so `.pi/models.json` defines no `openai` models, and `pi --list-models gpt-6` confirms they resolve. Pi's catalog gained `gpt-6.1-terra` only after `pi update --models` on 2026-10-27. Before that refresh, a dispatch warned `Model "gpt-6.1-terra" not found for provider "openai". Using custom model id.` and still answered.
 
 | Model id | Notes |
 |----------|-------|
 | `gpt-6-sol` | GPT-6 Sol |
 | `gpt-6-luna` | GPT-6 Luna |
 | `gpt-6.1-terra` | GPT-6.1 Terra. Dispatch-verified 2026-10-27: `pi -p --offline --model openai/gpt-6.1-terra --thinking low` replied `OK` |
+| `gpt-6.2-sol` | GPT-6.2 Sol, the newest Sol. `pi --list-models` listed it under `openai` on 2026-12-17 with a 272K context and 128K output |
+| `gpt-6.3-astra` | GPT-6.3 Astra, the newest Astra. `pi --list-models` listed it under `openai` on 2026-12-17 with a 272K context and 128K output |
 
 ### minimax
 
@@ -151,6 +153,8 @@ The GPT-6 tiers are reachable through Pi's `openai` provider, but Pi's `--thinki
 | `gpt-6-sol` | `ultra` | Partially — Pi's `--thinking` scale stops at `max`; `ultra` has no Pi-side value |
 | `gpt-6-luna` | `max` | Yes — `max` is the top of Pi's own scale |
 | `gpt-6.1-terra` | `ultra` | Partially. Pi's `--thinking` scale stops at `max`, so `ultra` has no Pi-side value |
+| `gpt-6.2-sol` | `ultra` | Partially. Pi's `--thinking` scale stops at `max`, so `ultra` has no Pi-side value |
+| `gpt-6.3-astra` | `ultra` | Partially. Pi's `--thinking` scale stops at `max`, so neither `ultra` nor Codex's `persistent` mode has a Pi-side value |
 
 Confirm the target model actually honors the requested tier before assuming it changes behavior — the contract pin did not exhaustively test every model/tier pairing.
 

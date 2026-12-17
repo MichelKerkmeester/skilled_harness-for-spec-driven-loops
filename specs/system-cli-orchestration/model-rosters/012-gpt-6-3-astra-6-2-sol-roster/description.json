@@ -1,0 +1,24 @@
+{
+  "specFolder": "system-cli-orchestration/model-rosters/012-gpt-6-3-astra-6-2-sol-roster",
+  "description": "Add GPT-6.3 Astra and GPT-6.2 Sol to cli-codex, cli-opencode and cli-pi through the openai provider",
+  "keywords": [
+    "gpt-6",
+    "astra",
+    "sol",
+    "cli-codex",
+    "cli-opencode",
+    "cli-pi",
+    "openai",
+    "provider"
+  ],
+  "lastUpdated": "2026-12-17T08:22:17.417Z",
+  "specId": "012",
+  "folderSlug": "gpt-6-3-astra-6-2-sol-roster",
+  "parentChain": [
+    "system-cli-orchestration",
+    "model-rosters"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

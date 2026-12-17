@@ -2,7 +2,7 @@
 name: cli-codex
 description: "Codex CLI executor for OpenAI-backed coding, repo analysis, PR review, web research, and cross-model validation."
 allowed-tools: [Bash, Read, Glob, Grep]
-version: 1.9.16.0
+version: 1.9.17.0
 ---
 
 # Codex CLI Orchestrator - Cross-AI Task Delegation
@@ -133,13 +133,15 @@ The trailing `</dev/null` is not optional in a non-interactive dispatch; Rule 6 
 | "Use gpt 5.6 terra high" | `--model gpt-5.6-terra -c model_reasoning_effort="high" -c service_tier="fast"` |
 | "Use gpt 6.1 terra high" | `--model gpt-6.1-terra -c model_reasoning_effort="high" -c service_tier="fast"` |
 | "Use gpt 6 sol ultra" | `--model gpt-6-sol -c model_reasoning_effort="ultra" -c service_tier="fast"` |
+| "Use gpt 6.2 sol high" | `--model gpt-6.2-sol -c model_reasoning_effort="high" -c service_tier="fast"` |
+| "Use gpt 6.3 astra xhigh" | `--model gpt-6.3-astra -c model_reasoning_effort="xhigh" -c service_tier="fast"` |
 
 Honor whichever dimensions the user names. Model stays on `gpt-6-luna` and service tier stays on `fast` unless the user explicitly names a different model or tier; keep the reasoning effort within the chosen model's ceiling (see Model Selection below and the roster in [references/providers-and-models.md](references/providers-and-models.md)).
 
 ### Model Selection
 
 `gpt-6-luna` at `medium` on the `fast` service tier (`-c service_tier="fast"`) is the skill default for cross-AI delegation.
-Alternates are `gpt-5.5` (≤ `xhigh`), and `gpt-5.6-terra`, `gpt-6.1-terra` and `gpt-6-sol` (≤ `ultra`).
+Alternates are `gpt-5.5` (≤ `xhigh`), and `gpt-5.6-terra`, `gpt-6.1-terra`, `gpt-6-sol`, `gpt-6.2-sol` and `gpt-6.3-astra` (≤ `ultra`). `gpt-6.3-astra` also takes `persistent`, a long-running mode rather than a deeper tier.
 [references/providers-and-models.md](references/providers-and-models.md) holds the full roster, the per-model effort ceilings and the 8-level effort ladder.
 Set effort with `-c model_reasoning_effort="<level>"`. There is **no `--reasoning-effort` flag**.
 
