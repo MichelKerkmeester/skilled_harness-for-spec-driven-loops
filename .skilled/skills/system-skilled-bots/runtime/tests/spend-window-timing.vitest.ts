@@ -1,0 +1,103 @@
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Spend Window Timing Tests
+// ───────────────────────────────────────────────────────────────────
+//
+// The spend window's time bound lives in its own file so the suite config can
+// run it alone, after every other file. Its fixture is 6,000 small files, and
+// with the process project's workers starting git, node and shell children at
+// the same time the fastest of five reads still landed near 245 ms. Running it
+// uncontended keeps the 200 ms bound honest instead of loosening it.
+
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { afterEach, describe, expect, it } from 'vitest';
+
+import { gatewayPaths } from '../lib/gateway.js';
+import { evaluateSpendWindow } from '../lib/spend-window.js';
+import { identityStatePaths } from '../lib/state-root.js';
+import { IDENTITY } from './runner-support.js';
+import { cleanupTemp, tempDir } from './support.js';
+
+import type { Budget } from '../lib/definition.js';
+
+afterEach(cleanupTemp);
+
+const BOT = 'ticker';
+const HOUR = 3_600_000;
+const NOW = new Date('2026-12-16T12:00:00.000Z');
+
+function freshRoot(): string {
+  return tempDir('bots-spend-window-');
+}
+
+function windowBudget(maxWindowCostUsd: number, windowHours = 24): Pick<Budget, 'maxWindowCostUsd' | 'windowHours'> {
+  return { maxWindowCostUsd, windowHours };
+}
+
+describe('spend window timing', () => {
+  it('timing: one evaluation over 5,000 run records and 1,000 ledger entries stays under 200 ms', () => {
+    const root = freshRoot();
+    const paths = identityStatePaths(root, IDENTITY);
+    mkdirSync(paths.records, { recursive: true });
+    const nowMs = NOW.getTime();
+    for (let index = 0; index < 5_000; index += 1) {
+      const botId = index % 2 === 0 ? BOT : 'other';
+      const dispatchedAt = new Date(nowMs - (index % 24) * HOUR - 1_000).toISOString();
+      const record = {
+        schemaVersion: 1,
+        identity: { repository: IDENTITY, repositoryPath: '/repo', botId, runId: `timing-${index}`, definitionDigest: `sha256:${'a'.repeat(64)}` },
+        request: { requestId: null, leaseNonce: null, resultEventId: null, firedSlot: null },
+        dispatch: { source: 'manual', scheduledAt: null, dispatchedAt, latenessSeconds: null, latenessClass: null, skippedSlots: null },
+        budget: {
+          declared: { maxIterations: 1, maxDurationMinutes: 1, timeoutSeconds: 60 },
+          measured: { iterations: 1, elapsedMinutes: 0.1, costUsd: 0.000001, costSource: 'executor@metered' },
+        },
+        posture: { isolation: 'shared', sandbox: null, executorKind: 'cli-codex', model: null, apps: [] },
+        exit: { reason: 'converged', class: null, needsYouItemId: null },
+        evidence: { runFolder: '/tmp/run', ledgerDir: null, receiptDir: null, observabilityStream: null, worktreePath: null, branch: null },
+        delivery: [],
+      };
+      writeFileSync(join(paths.records, `timing-${index}.json`), JSON.stringify(record));
+    }
+    const spendFolder = gatewayPaths(root, IDENTITY).spend;
+    mkdirSync(spendFolder, { recursive: true });
+    for (let index = 0; index < 1_000; index += 1) {
+      const runId = `timing-${index * 2}`;
+      writeFileSync(
+        join(spendFolder, `run-${runId}.json`),
+        JSON.stringify({
+          key: `run-${runId}`,
+          spentUsd: 0.000001,
+          runs: {},
+          inflight: {},
+          capped: null,
+          updatedAt: new Date(nowMs - 1_000).toISOString(),
+        }),
+      );
+    }
+
+    const input = {
+      stateRoot: root,
+      identity: IDENTITY,
+      botId: BOT,
+      budget: windowBudget(100),
+      expiryDays: 7,
+      now: NOW,
+    };
+    // Warm the filesystem cache and JIT once before timing, then take the fastest of five calls
+    // so competing parallel test files cannot make one unlucky pause fail a real bound.
+    const warm = evaluateSpendWindow(input);
+    expect(warm).toMatchObject({ ok: true, value: { paused: false, spentUsd: 0.0035 } });
+    let best = Number.POSITIVE_INFINITY;
+    let result = warm;
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      const started = performance.now();
+      result = evaluateSpendWindow(input);
+      const elapsed = performance.now() - started;
+      if (elapsed < best) best = elapsed;
+    }
+    expect(result).toMatchObject({ ok: true, value: { paused: false, spentUsd: 0.0035 } });
+    expect(best).toBeLessThan(200);
+  }, 30_000);
+});
