@@ -234,8 +234,15 @@ function countEdges(db: ReturnType<typeof openDatabase>, relation: string): numb
   return row.count;
 }
 
+// The ambient declaration types only the writable constructor, so the
+// read-only open names the options overload it omits.
+const ReadOnlyDatabase = Database as unknown as new (
+  filename: string,
+  options: { readonly: boolean; fileMustExist?: boolean },
+) => Database.Database;
+
 function openDatabase(dbPath: string) {
-  return new Database(dbPath, { readonly: true, fileMustExist: true });
+  return new ReadOnlyDatabase(dbPath, { readonly: true, fileMustExist: true });
 }
 
 function countRows(db: ReturnType<typeof openDatabase>, table: 'coverage_nodes' | 'coverage_edges'): number {

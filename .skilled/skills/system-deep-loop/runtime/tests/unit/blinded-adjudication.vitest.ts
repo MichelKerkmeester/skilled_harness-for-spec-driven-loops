@@ -54,6 +54,7 @@ import type {
   AdjudicationVerdict,
   AuthenticatedDeblindingAuthorization,
   CandidateRegistration,
+  CounterfactualKind,
   CounterfactualResult,
   JudgeAssignment,
   JudgeProfile,
@@ -509,7 +510,7 @@ describe('request, registry, and blinding boundaries', () => {
     const events = await readAdjudicationEvents(service.ledger);
     const presentation = events.find((event) =>
       event.eventType === AdjudicationEventTypes.PRESENTATION_BLINDED);
-    const transformations = presentation?.payload.data.transformations as readonly {
+    const transformations = presentation?.payload.data.transformations as unknown as readonly {
       readonly transformation: string;
       readonly sourceContentDigest: string;
       readonly presentedContentDigest: string;
@@ -1307,7 +1308,7 @@ function completePairEvidence(
   rightDigest: string,
   preferredCandidateDigest: string,
   suffix: string,
-  kind = CounterfactualKinds.ORDER,
+  kind: CounterfactualKind = CounterfactualKinds.ORDER,
 ): { readonly judgments: readonly RawJudgment[]; readonly probe: CounterfactualResult } {
   const makeJudgment = (
     role: string,

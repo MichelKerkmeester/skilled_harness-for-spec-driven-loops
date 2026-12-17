@@ -175,7 +175,7 @@ describe('deep workflow session id parity', () => {
   it('renders a session_id line in fan-out lineage prompts for active fan-out loop types', () => {
     const { buildLoopPrompt } = requireCjs(FANOUT_RUN_SCRIPT) as FanoutRunExports;
 
-    for (const { mode } of MODE_CONTRACTS.filter((contract) => contract.mode !== 'context')) {
+    for (const { mode } of MODE_CONTRACTS) {
       const sessionId = `fanout-${mode}-session`;
       const prompt = buildLoopPrompt(
         mode as ActiveFanoutMode,

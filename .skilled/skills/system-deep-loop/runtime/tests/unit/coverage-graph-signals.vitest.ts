@@ -21,6 +21,8 @@ import {
 
 type DbModule = typeof import('../../lib/coverage-graph/coverage-graph-db.js');
 type SignalsModule = typeof import('../../lib/coverage-graph/coverage-graph-signals.js');
+type CoverageNode = import('../../lib/coverage-graph/coverage-graph-db.js').CoverageNode;
+type CoverageEdge = import('../../lib/coverage-graph/coverage-graph-db.js').CoverageEdge;
 
 const requireCjs = createRequire(import.meta.url);
 
@@ -47,6 +49,36 @@ const reviewNs = {
   loopType: 'review',
   sessionId: 'coverage-graph-signals-fixture-review',
 } as const;
+
+const contextNs = {
+  specFolder: 'specs/coverage-graph-signals-fixture',
+  loopType: 'context',
+  sessionId: 'coverage-graph-signals-fixture-context',
+} as const;
+
+/**
+ * Completes minimal context-graph node fixtures with the namespace fields
+ * the pure signal computation receives from the database in production.
+ */
+function contextNodes(
+  rows: ReadonlyArray<{ id: string; kind: string; metadata?: Record<string, unknown> }>,
+): CoverageNode[] {
+  return rows.map((row) => ({ ...contextNs, name: row.id, ...row, kind: row.kind as CoverageNode['kind'] }));
+}
+
+/**
+ * Completes minimal context-graph edge fixtures the same way.
+ */
+function contextEdges(
+  rows: ReadonlyArray<{ relation: string; sourceId: string; targetId: string; weight: number }>,
+): CoverageEdge[] {
+  return rows.map((row) => ({
+    ...contextNs,
+    id: `${row.sourceId}->${row.targetId}`,
+    ...row,
+    relation: row.relation as CoverageEdge['relation'],
+  }));
+}
 
 function snapshotsThrough(iteration: number): Array<{ iteration: number; createdAt: string }> {
   return Array.from({ length: iteration }, (_, index) => {
@@ -442,41 +474,41 @@ describe('coverage-graph-signals', () => {
   });
 
   it('dependencyCompleteness counts a DEPENDENCY that is the TARGET of DEPENDS_ON (SYMBOL -> DEPENDENCY)', () => {
-    const nodes = [
+    const nodes = contextNodes([
       { id: 'sym1', kind: 'SYMBOL', metadata: {} },
       { id: 'dep1', kind: 'DEPENDENCY', metadata: {} },
-    ];
+    ]);
     expect(
-      signalsModule.computeContextSignalsFromData(nodes, [
+      signalsModule.computeContextSignalsFromData(nodes, contextEdges([
         { relation: 'DEPENDS_ON', sourceId: 'sym1', targetId: 'dep1', weight: 1 },
-      ]).dependencyCompleteness,
+      ])).dependencyCompleteness,
     ).toBe(1);
     // No edge -> unresolved; IMPORTS (FILE->FILE) does not resolve a DEPENDENCY node.
     expect(signalsModule.computeContextSignalsFromData(nodes, []).dependencyCompleteness).toBe(0);
     expect(
-      signalsModule.computeContextSignalsFromData(nodes, [
+      signalsModule.computeContextSignalsFromData(nodes, contextEdges([
         { relation: 'IMPORTS', sourceId: 'sym1', targetId: 'dep1', weight: 1 },
-      ]).dependencyCompleteness,
+      ])).dependencyCompleteness,
     ).toBe(0);
   });
 
   it('sliceCoverage counts a SLICE that is the SOURCE of a COVERED_BY edge', () => {
-    const nodes = [
+    const nodes = contextNodes([
       { id: 'slice1', kind: 'SLICE', metadata: {} },
       { id: 'file1', kind: 'FILE', metadata: {} },
-    ];
+    ]);
     expect(
-      signalsModule.computeContextSignalsFromData(nodes, [
+      signalsModule.computeContextSignalsFromData(nodes, contextEdges([
         { relation: 'COVERED_BY', sourceId: 'slice1', targetId: 'file1', weight: 1 },
-      ]).sliceCoverage,
+      ])).sliceCoverage,
     ).toBe(1);
   });
 
   it('agreementRate denominator excludes below-relevance-gate findings', () => {
-    const nodes = [
+    const nodes = contextNodes([
       { id: 'r1', kind: 'REUSE_CANDIDATE', metadata: { relevance: 0.9, confirmations: 2 } },
       { id: 'noise', kind: 'PATTERN', metadata: { relevance: 0.2, confirmations: 0 } },
-    ];
+    ]);
     const s = signalsModule.computeContextSignalsFromData(nodes, []);
     // Only r1 clears the gate and it is agreement-eligible -> 1/1 = 1 (noise excluded, not 1/2).
     expect(s.agreementRate).toBe(1);
@@ -485,11 +517,11 @@ describe('coverage-graph-signals', () => {
   });
 
   it('reuseCatalogCoverage accepts agreement >= 1 OR metadata.verified === true', () => {
-    const nodes = [
+    const nodes = contextNodes([
       { id: 'a', kind: 'REUSE_CANDIDATE', metadata: { confirmations: 1 } },
       { id: 'b', kind: 'REUSE_CANDIDATE', metadata: { verified: true } },
       { id: 'c', kind: 'REUSE_CANDIDATE', metadata: { confirmations: 0 } },
-    ];
+    ]);
     expect(
       signalsModule.computeContextSignalsFromData(nodes, []).reuseCatalogCoverage,
     ).toBeCloseTo(2 / 3, 5);

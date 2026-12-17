@@ -34,7 +34,8 @@ import { createDeepResearchProjectionContract } from '../../lib/legacy-projectio
 import { appendModeEvent } from '../../lib/mode-append-gateway/index.js';
 import { AuthorityRegistry } from '../../lib/per-mode-authority-flip/index.js';
 
-import type { EventTypeRegistry, EventWritePreflight } from '../../lib/event-envelope/index.js';
+import type { EventTypeRegistry, EventWritePreflight, JsonObject } from '../../lib/event-envelope/index.js';
+import type { LegacyProjectionContract } from '../../lib/legacy-projections/index.js';
 import type { ModeAppendReceipt } from '../../lib/mode-append-gateway/index.js';
 import type { AuthorityRecord } from '../../lib/per-mode-authority-flip/index.js';
 import type { ResolvedCutoverBinding } from '../../lib/mode-append-gateway/index.js';
@@ -400,10 +401,13 @@ async function buildFixture(): Promise<FanoutFixture> {
   const authorityRoot = join(rootDirectory, 'authority');
   const flippedRecord = await flipAuthority(authorityRoot);
   const eventRegistry = createDeepResearchEventRegistry();
+  // The gateway option is typed on the envelope JSON shape, which the
+  // research contract's readonly-array state does not satisfy nominally, so
+  // this widens it the same way the gateway's own default resolver does.
   const projectionContract = createDeepResearchProjectionContract({
     ledgerId: LEDGER_ID,
     streamIds: Object.freeze([LEDGER_ID]),
-  });
+  }) as unknown as LegacyProjectionContract<JsonObject>;
   const authorityRegistry = new AuthorityRegistry(authorityRoot, fixedNow);
   const policyRegistry = createPolicyRegistry(flippedRecord);
   const policy = policyRegistry.resolve('deep-research-postflip-policy', 1);

@@ -385,7 +385,9 @@ describe('upsert.cjs review finding evidence', () => {
     ['--iteration 0', 'review', (file: string) => ['--state-log', file, '--iteration', '0'], '--iteration must be a positive integer'],
     ['a state log that cannot be read', 'review', () => ['--state-log', '/tmp/deep-loop-missing-state-log.jsonl', '--iteration', '2'], 'is unreadable'],
   ] as const)('refuses %s', (_label, loopType, extraArgs, message) => {
-    const namespace = uniqueNamespace('upsert', loopType);
+    // The context case is deliberately outside the helper's loop-type union:
+    // the script must reject it, so the value is passed through unchecked.
+    const namespace = uniqueNamespace('upsert', loopType as ScriptNamespace['loopType']);
     const file = stateLog([]);
     const result = runScript('upsert', [...namespaceArgs(namespace), '--nodes', '[]', ...extraArgs(file)]);
 

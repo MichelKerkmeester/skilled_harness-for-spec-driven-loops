@@ -721,9 +721,12 @@ describe('frontier graph close rule', () => {
     iteration: 1,
   };
 
-  function withEvents(events: FrontierGraphEvent[]): { nodes: NodeRow[]; edges: NodeRow[] } {
-    const nodes: NodeRow[] = [...BASE_NODES];
-    const edges: NodeRow[] = [...BASE_EDGES];
+  type SignalNode = Parameters<typeof computeResearchQuestionCoverageFromData>[0][number];
+  type SignalEdge = Parameters<typeof computeResearchQuestionCoverageFromData>[1][number];
+
+  function withEvents(events: FrontierGraphEvent[]): { nodes: SignalNode[]; edges: SignalEdge[] } {
+    const nodes: SignalNode[] = [...BASE_NODES];
+    const edges: SignalEdge[] = [...BASE_EDGES];
 
     for (const event of events) {
       if (event.type === 'node') {

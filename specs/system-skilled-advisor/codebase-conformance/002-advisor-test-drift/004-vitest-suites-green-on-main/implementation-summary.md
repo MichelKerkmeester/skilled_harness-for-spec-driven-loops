@@ -8,15 +8,16 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-advisor/codebase-conformance/002-advisor-test-drift/004-vitest-suites-green-on-main"
-    last_updated_at: "2026-12-17T06:10:00Z"
+    last_updated_at: "2026-12-17T08:40:00Z"
     last_updated_by: "claude-opus-5-5"
-    recent_action: "Ran all four suites and the bin tests green from the final state"
-    next_safe_action: "None. The change is pushed to Skilled main"
+    recent_action: "Cleared the 111 deep-loop test typecheck errors and reran the deep-loop suite green"
+    next_safe_action: "Commit the typecheck fixes and push to Skilled main once the operator says so"
     blockers: []
     key_files:
       - ".skilled/skills/system-skilled-advisor/runtime/scripts/routing-accuracy/doctor-prompts.jsonl"
       - ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/fixtures/adapter-suite.ts"
       - ".skilled/skills/system-spec-kit/runtime/cli/tests/helpers/upgrade-legacy-harness.ts"
+      - ".skilled/skills/system-deep-loop/runtime/tsconfig.tests.json"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "8e252071-48d5-4d41-8a58-e5cb3b0c20da"
@@ -56,6 +57,16 @@ Most advisor failures were never code failures. The clone had no `dist/`, no `.s
 
 Five doctor slice rows still expected the doctor command first. The eighth alignment pass (b818b6137e2) chose the doctor skill first for a doctor-command question and for a Skilled setting change, and its body says so. The rows now match that choice. The remaining fixes take host speed out of three tests.
 
+### Deep-loop test typecheck
+
+`npm run typecheck:tests` in the deep-loop runtime reported 111 errors, and none of them came from runtime code. The tests had fallen behind the source types. Three causes covered 37 errors:
+
+1. **Missing declaration.** The test config did not include the local better-sqlite3 declaration that `lib/` relies on.
+2. **Untyped CommonJS.** The `cli-guards.cjs` imports had no types. `allowJs` with `checkJs` off now reads them from the script.
+3. **Stale executor fixtures.** 28 fixtures lacked `governor`, `agentPersona` and `liveTools`, which the schema now fills by default.
+
+The other 74 errors were one-off drift: renamed reason codes, a required `fence_token`, indexed payload maps that replaced generic ones and helper facades that no longer matched their scripts. Where `lib/` already casts across the same type gap, the test now uses the same cast.
+
 ### Files Changed
 
 | File | Action | Purpose |
@@ -65,6 +76,8 @@ Five doctor slice rows still expected the doctor command first. The eighth align
 | `system-deep-loop/runtime/tests/unit/check-documentation-drift.vitest.ts` | Modified | An empty-stdout run fails with its status and stderr |
 | `system-spec-kit/runtime/cli/tests/helpers/upgrade-legacy-harness.ts` | Modified | Sandbox removal retries a folder a late writer still holds |
 | `system-spec-kit/runtime/cli/tests/upgrade-legacy-{containment,core-a,core-b}.vitest.ts` | Modified | The sandbox reset hook gets 60 s instead of the 10 s default |
+| `system-deep-loop/runtime/tsconfig.tests.json` | Modified | Includes `lib/**/*.d.ts` and reads CommonJS types through `allowJs` |
+| `system-deep-loop/runtime/tests/**` (42 files) | Modified | Fixtures and typed facades match the current source types |
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -85,6 +98,8 @@ Each suite ran in full from the final state, one after another, in the Skilled f
 | Change the slice rows, not the scorer | The routing commit describes the new order as intended, and the scorer gives the command its 0.70 score in second place |
 | Drop the stopwatch instead of raising it | The timeout shim never exits, so a false `timedOut` already proves the lineage timeout fired |
 | Retire no test | Every failing test still covers live behavior |
+| Fix the tests, not the source types | Every typecheck error was a stale fixture or facade, and `npm run typecheck` on `lib/` already passed |
+| Re-pin one gauge ledger-head hash | The stream-fold-gauges fixture frames now carry the required `fence_token`, so the head hash of those synthetic frames changed. The hash pins the fixture bytes, not fold output |
 <!-- /ANCHOR:decisions -->
 
 ---
@@ -100,6 +115,9 @@ Each suite ran in full from the final state, one after another, in the Skilled f
 | Design backend `npm test` | PASS: 178 passed |
 | `node --test .skilled/bin/tests/*.test.cjs` | PASS: 218 pass, 0 fail |
 | Upgrade-legacy files beside a full deep-loop run | PASS: 67 of 67 |
+| Deep-loop `npm run typecheck:tests` | PASS: exit 0, 0 `error TS` lines (was 111) |
+| Deep-loop `npm run typecheck` | PASS: exit 0 |
+| Deep-loop `npm test` after the typecheck fixes | PASS: 246 files, 4470 passed, 0 failed |
 <!-- /ANCHOR:verification -->
 
 ---

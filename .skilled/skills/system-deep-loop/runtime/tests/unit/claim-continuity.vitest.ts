@@ -312,7 +312,7 @@ function redigestFrontier(
   const core = { ...prior, ...overrides };
   return {
     ...core,
-    frontier_digest: continuityDigest(core),
+    frontier_digest: continuityDigest(core as unknown as JsonObject),
   } as unknown as ClaimContinuityFrontier;
 }
 

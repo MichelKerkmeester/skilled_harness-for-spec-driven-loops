@@ -81,7 +81,7 @@ function replayMetadata(): DeepResearchReplayMetadata {
   };
 }
 
-function scoreVector(): DeepResearchPayloadMap<'deep_research.branch_planned'>[
+function scoreVector(): DeepResearchPayloadMap['deep_research.branch_planned'][
   'expectedYieldScoreVector'
 ] {
   return {
@@ -124,11 +124,11 @@ function createEvent<TStem extends DeepResearchEventStem>(
   return prepared.envelope as DeepResearchEventEnvelope<TStem>;
 }
 
-function baseScope(): DeepResearchScopeMap<'deep_research.run_initialized'> {
+function baseScope(): DeepResearchScopeMap['deep_research.run_initialized'] {
   return { runId: RUN_ID, lineageId: LINEAGE_ID };
 }
 
-function iterationScope(iteration = 1): DeepResearchScopeMap<'deep_research.iteration_started'> {
+function iterationScope(iteration = 1): DeepResearchScopeMap['deep_research.iteration_started'] {
   return { ...baseScope(), iteration };
 }
 
@@ -357,6 +357,7 @@ function verifiedEvent(event: DeepResearchLedgerEvent): VerifiedLedgerEvent {
       request_digest: hash,
       policy_digest: hash,
       authority_epoch: 1,
+      fence_token: 1,
     },
     receipt: {
       ledger_id: 'deep-research-shadow',
@@ -409,7 +410,7 @@ function quarantinedPrefix(): DeepResearchLedgerEvent[] {
 }
 
 function completionEvent(
-  terminalStatus: DeepResearchPayloadMap<'deep_research.run_completed'>['terminalStatus'],
+  terminalStatus: DeepResearchPayloadMap['deep_research.run_completed']['terminalStatus'],
 ): DeepResearchEventEnvelope<'deep_research.run_completed'> {
   return createEvent('deep_research.run_completed', 18, baseScope(), {
     terminalStatus,
@@ -1261,7 +1262,7 @@ describe('deep-research reducers and projections', () => {
 
   it('selects current convergence by logical identity regardless of stream labels', () => {
     const hash = digest('stream-label-invariance');
-    const p: DeepResearchPayloadMap<'deep_research.convergence_evaluated'> = {
+    const p: DeepResearchPayloadMap['deep_research.convergence_evaluated'] = {
       decision: 'continue',
       rawSignals: {
         newInfoRatio: 0.9,
@@ -1289,7 +1290,7 @@ describe('deep-research reducers and projections', () => {
       incompleteReason: null,
       recoveryReason: null,
     };
-    const q: DeepResearchPayloadMap<'deep_research.convergence_evaluated'> = {
+    const q: DeepResearchPayloadMap['deep_research.convergence_evaluated'] = {
       ...p,
       rawSignals: {
         ...p.rawSignals,
@@ -1300,7 +1301,7 @@ describe('deep-research reducers and projections', () => {
       evidenceTailHash: digest('stream-label-tail-q'),
     };
     const event = (
-      data: DeepResearchPayloadMap<'deep_research.convergence_evaluated'>,
+      data: DeepResearchPayloadMap['deep_research.convergence_evaluated'],
       eventId: string,
       streamId: string,
     ) => createEvent(

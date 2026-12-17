@@ -41,6 +41,9 @@ const EXECUTOR: ExecutorConfig = {
   serviceTier: null,
   sandboxMode: null,
   timeoutSeconds: 900,
+  governor: null,
+  agentPersona: null,
+  liveTools: { webSearch: 'inherit', mcpServers: [] },
 };
 
 function runOpenEvent(mode: Mode, sessionId: string): Record<string, unknown> {

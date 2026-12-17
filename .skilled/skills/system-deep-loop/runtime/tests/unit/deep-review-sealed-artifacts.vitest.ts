@@ -53,6 +53,7 @@ import type {
   PolicyEvaluationResult,
 } from '../../lib/authorized-ledger/index.js';
 import type {
+  DeepReviewArtifactDependency,
   DeepReviewArtifactKind,
   DeepReviewArtifactMaterial,
   DeepReviewArtifactSetContext,
@@ -134,7 +135,7 @@ function scopeMaterial(
     dependencies: materialReference === undefined
       ? []
       : [{
-          artifactKind: materialReference.artifact_kind,
+          artifactKind: materialReference.artifact_kind as DeepReviewArtifactDependency['artifactKind'],
           reference: materialReference,
         }],
     locator: LOCATOR,
@@ -322,7 +323,7 @@ function evaluateArtifactPolicy(
 ): PolicyEvaluationResult {
   return input.capabilityId === 'deep-review-artifact-write'
     ? { verdict: 'allow', reasonCode: 'allowed', matchedRuleIds: ['artifact-write'] }
-    : { verdict: 'deny', reasonCode: 'policy-denied', matchedRuleIds: ['artifact-write'] };
+    : { verdict: 'deny', reasonCode: 'policy_denied', matchedRuleIds: ['artifact-write'] };
 }
 
 function createArtifactEvidenceHarness(): ArtifactEvidenceHarness {
@@ -837,7 +838,7 @@ describe('deep review sealed artifacts', () => {
       materialDigest: sealedMaterial.artifact.reference.content_digest,
       materialRef: `artifact:${sealedMaterial.artifact.reference.qualified_digest}`,
       dependencies: [{
-        artifactKind: sealedMaterial.artifact.reference.artifact_kind,
+        artifactKind: sealedMaterial.artifact.reference.artifact_kind as DeepReviewArtifactDependency['artifactKind'],
         reference: sealedMaterial.artifact.reference,
       }],
     };

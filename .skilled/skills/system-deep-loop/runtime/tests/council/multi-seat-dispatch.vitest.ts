@@ -11,7 +11,7 @@ const { dispatchCouncilSeats } = require('../../lib/council/multi-seat-dispatch.
   dispatchCouncilSeats: (options: {
     roundId: string;
     seats: Array<{ id: string; lens?: string }>;
-    dispatchSeat: (seat: { id: string }, context: { roundId: string; seatIndex: number }) => Promise<unknown>;
+    dispatchSeat: (seat: { id: string; lens?: string }, context: { roundId: string; seatIndex: number }) => Promise<unknown>;
     maxConcurrency?: number;
   }) => Promise<{
     round_id: string;

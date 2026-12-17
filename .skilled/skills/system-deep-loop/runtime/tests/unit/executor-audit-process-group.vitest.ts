@@ -24,6 +24,10 @@ function cliClaudeExecutor(): ExecutorConfig {
     serviceTier: null,
     sandboxMode: null,
     timeoutSeconds: 900,
+    configDir: null,
+    governor: null,
+    agentPersona: null,
+    liveTools: { webSearch: 'inherit', mcpServers: [] },
   };
 }
 

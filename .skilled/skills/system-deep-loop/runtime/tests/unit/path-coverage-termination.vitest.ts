@@ -123,7 +123,7 @@ function semanticProjection(
     schema_version: 'semantic-community-projection@1',
     namespace: {
       spec_folder: NAMESPACE.specFolder,
-      loop_type: 'research',
+      loop_type: 'research' as const,
       session_id: NAMESPACE.sessionId,
     },
     projection_version: projectionVersion,
@@ -268,6 +268,7 @@ const AUTHORIZATION: AuthorizationReference = Object.freeze({
   request_digest: digest('request'),
   policy_digest: digest('policy'),
   authority_epoch: 1,
+  fence_token: 1,
 });
 
 function authorizationAudit(
@@ -1039,7 +1040,7 @@ describe('cross-profile path coverage invariants', () => {
       remainingPath.pathId,
     ]);
     const events: PathCoverageEvent[] = [
-      ...addressedEvents(universe).filter((event) => !openPathIds.has(event.pathId)),
+      ...addressedEvents(universe).filter((event) => !('pathId' in event) || !openPathIds.has(event.pathId)),
       {
         kind: 'path-blocked',
         pathId: blockedPath.pathId,

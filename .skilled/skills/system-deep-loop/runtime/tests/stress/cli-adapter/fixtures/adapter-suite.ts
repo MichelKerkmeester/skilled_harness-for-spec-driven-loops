@@ -177,7 +177,7 @@ export function defineAdapterStressSuite(kind: AdapterKind): void {
     fixture: AdapterShimFixture,
     sandbox: string,
     cwd = fixture.root,
-  ): { command: string; args: string[]; input?: string } {
+  ): { command: string; args: string[]; input?: string; effectiveConfig?: Record<string, unknown> } {
     return fanoutRun.buildLineageCommand(
       lineageFor(kind),
       'hermetic adapter prompt',

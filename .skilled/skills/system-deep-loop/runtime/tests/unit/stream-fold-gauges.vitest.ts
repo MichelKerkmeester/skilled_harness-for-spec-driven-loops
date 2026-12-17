@@ -93,7 +93,7 @@ interface LegacySurfaceFixture {
   readonly legacy: JsonObject;
 }
 
-const LEGACY_SURFACE_FIXTURES = [
+const LEGACY_SURFACE_FIXTURES: readonly LegacySurfaceFixture[] = [
   {
     surface: 'fanout-pool',
     source: 'runtime/scripts/fanout-pool.cjs#buildPoolGauges',
@@ -156,7 +156,7 @@ const LEGACY_SURFACE_FIXTURES = [
       payload: { graph_decision: 'STOP_BLOCKED' },
     },
   },
-] satisfies readonly LegacySurfaceFixture[];
+];
 
 interface LedgerHarness {
   readonly rootDirectory: string;
@@ -246,6 +246,7 @@ function syntheticEvents(
       request_digest: sha256Bytes(canonicalBytes({ request: sequence })),
       policy_digest: sha256Bytes(canonicalBytes({ policy: 'allow' })),
       authority_epoch: 1,
+      fence_token: 1,
     };
     const hashInput: Omit<LedgerRecordFrame, 'record_hash'> = {
       frame_version: 1,
@@ -510,7 +511,7 @@ describe('standard gauge folds', () => {
     expect(ledgerHead(events)).toEqual({
       ledgerId: LEDGER_ID,
       sequence: 12,
-      recordHash: '6f8f1092575320a0aafe6bc713a3023b7d1ededfef4cb9d43bc97395a451786f',
+      recordHash: '2ac446cb8f8bc5b0e471c6e3d16327e59379c56fda7f5db5a02e0600e15ff7bf',
     });
 
     expect(replay(gaugeRegistry, sourceRegistry, events, StandardGaugeIds.PROGRESS).result.output)

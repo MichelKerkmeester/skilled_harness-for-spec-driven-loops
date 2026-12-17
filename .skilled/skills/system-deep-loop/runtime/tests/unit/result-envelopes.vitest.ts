@@ -60,9 +60,9 @@ import {
   verifyLeafCompletion,
 } from '../../lib/result-envelopes/index.js';
 
+import type { LedgerFaultInjection } from '../../lib/authorized-ledger/authorized-ledger-types.js';
 import type {
   AuthoritySnapshot,
-  LedgerFaultInjection,
   LedgerRecordFrame,
   PolicyEvaluationInput,
   PolicyEvaluationResult,

@@ -45,6 +45,7 @@ import {
   sha256Bytes,
 } from '../../lib/event-envelope/index.js';
 
+import type { JsonObject } from '../../lib/event-envelope/index.js';
 import type {
   ContinuityIdentityFrontier,
   ContinuityIdentityKind,
@@ -136,7 +137,7 @@ function redigestFrontier(
   const core = { ...priorCore, ...overrides };
   return {
     ...core,
-    frontier_digest: continuityDigest(core),
+    frontier_digest: continuityDigest(core as unknown as JsonObject),
   } as unknown as ContinuityIdentityFrontier;
 }
 

@@ -37,7 +37,7 @@ contextType: "general"
 
 This is **Phase 4** of the advisor test drift specification.
 
-**Scope Boundary**: Test files, test data and test helpers in the advisor, spec-kit and deep-loop runtimes. No scorer or runtime source changes.
+**Scope Boundary**: Test files, test data, test helpers and the test tsconfig in the advisor, spec-kit and deep-loop runtimes. No scorer or runtime source changes.
 
 **Dependencies**:
 - A built advisor and spec-kit `dist/`, a scanned skill graph and an installed `.skilled/node_modules` in the clone that runs the suites.
@@ -78,6 +78,7 @@ deep-loop: Tests  2 failed | 4468 passed | 9 skipped (4479)
 - Replace the 5 second stopwatch in the adapter timeout case with the mechanism it stood for.
 - Give the upgrade-legacy sandbox reset an explicit hook bound and let its teardown retry a busy folder.
 - Make the drift test name an empty-stdout run instead of failing on a bare JSON parse error.
+- Clear the 111 errors `typecheck:tests` reported in the deep-loop runtime, so its tests type-check against the current source types.
 
 ### Out of Scope
 - Scorer or runtime source changes - every routing failure traced to stale test data or missing setup, not to code.
@@ -92,6 +93,8 @@ deep-loop: Tests  2 failed | 4468 passed | 9 skipped (4479)
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/check-documentation-drift.vitest.ts` | Modify | Name an empty-stdout run |
 | `.skilled/skills/system-spec-kit/runtime/cli/tests/helpers/upgrade-legacy-harness.ts` | Modify | Retry the sandbox removal |
 | `.skilled/skills/system-spec-kit/runtime/cli/tests/upgrade-legacy-{containment,core-a,core-b}.vitest.ts` | Modify | Bound the reset hook at 60 s |
+| `.skilled/skills/system-deep-loop/runtime/tsconfig.tests.json` | Modify | Load the local better-sqlite3 declaration and read types from the CommonJS scripts |
+| `.skilled/skills/system-deep-loop/runtime/tests/**` (42 files) | Modify | Bring fixtures and typed facades up to the current source types |
 <!-- /ANCHOR:scope -->
 
 ---
@@ -113,6 +116,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | ID | Requirement | Acceptance Criteria |
 |----|-------------|---------------------|
 | REQ-003 | No timing check depends on host speed | The upgrade-legacy files pass 67 of 67 while the deep-loop suite runs beside them |
+| REQ-004 | The deep-loop tests type-check | `npm run typecheck:tests` and `npm run typecheck` in the deep-loop runtime both exit 0 with no `error TS` line |
 <!-- /ANCHOR:requirements -->
 
 ---
