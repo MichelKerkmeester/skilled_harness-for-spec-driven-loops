@@ -1,4 +1,7 @@
 #!/usr/bin/env node
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Compiled Route Resolver
+// ───────────────────────────────────────────────────────────────────
 'use strict';
 
 // Serving-authority resolver — the safety gate around the compiled engine.

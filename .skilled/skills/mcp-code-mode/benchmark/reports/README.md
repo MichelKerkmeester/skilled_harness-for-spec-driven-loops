@@ -23,5 +23,6 @@ Each row below is one run folder. A run whose result changes gets a new folder. 
 
 | Executed | Folder | Runtime | Result | Verdict | Source |
 |---|---|---|---|---|---|
+| 2026-12-16 | [`2026-12-16--manual-testing-playbook--manual-inventory-final/`](./2026-12-16--manual-testing-playbook--manual-inventory-final/README.md) | Claude Code, Opus 5.5 | 3 PASS | **PASS** | `source.md` in the run folder |
 | 2026-12-16 | [`2026-12-16--manual-testing-playbook--manual-inventory-rerun/`](./2026-12-16--manual-testing-playbook--manual-inventory-rerun/README.md) | Claude Code, Opus 5.5 | 2 FAIL | **FAIL** | `source.md` in the run folder |
 | 2026-12-16 | [`2026-12-16--manual-testing-playbook--manual-inventory/`](./2026-12-16--manual-testing-playbook--manual-inventory/README.md) | Claude Code, Opus 5.5 | 1 FAIL | **FAIL** | `source.md` in the run folder |

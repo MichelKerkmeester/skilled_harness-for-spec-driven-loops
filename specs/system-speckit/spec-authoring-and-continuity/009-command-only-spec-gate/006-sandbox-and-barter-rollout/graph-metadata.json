@@ -37,7 +37,7 @@
       "directive"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -148,12 +148,6 @@
         "source": "derived"
       },
       {
-        "name": "In Progress",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
         "name": "Parent Spec",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -173,6 +167,12 @@
       },
       {
         "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -204,7 +204,7 @@
     ],
     "causal_summary": "The switch is built, documented and tested after phases 001 to 005, but nothing rolls it out",
     "created_at": "2026-12-16T07:57:47Z",
-    "last_save_at": "2026-12-16T19:19:26.399Z",
+    "last_save_at": "2026-12-16T22:35:25.299Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -215,13 +215,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:dac56e35d72b53f66fe447346a5a735bb5bfdc1bf68338e53bf805e2d6daa992",
+    "source_fingerprint": "sha256:9567f37d615f14a7c6ad7e7fd897d01800b34f98b9eb61a99c2b2d746633e6c7",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "5fd3198df8f0cb21530d0bb5de33bcd9e83bcf6d24662c33b4b332b1268172e4",
+      "spec.md": "be3de0c2b530a3b0b9462e40f50906fa0318395b70816ed7063169922193dbc2",
       "plan.md": "eed29a5fb7d2d6b1c6cff75523af557c0821de05ecdcd7dbac5ea70ded63aae6",
-      "tasks.md": "d89625c67f537f15bb68f93b6a51885f59f1d4bbe66a6d3ca67a13876e719b2e",
-      "implementation-summary.md": "36f471bd1908a662ad473854998f3020e443ce9a215649a6033a42ceb4a0d8e6"
+      "tasks.md": "068b1ba429e8883cbf47a1834f26d24f842063ed2e6a15604a5acda2a398c70a",
+      "implementation-summary.md": "3a7eb1c72e9a70ba55b188dd10bcc8801ca09dc4e23a473b29ff6f25e1de9b59"
     },
     "last_active_at": null
   }

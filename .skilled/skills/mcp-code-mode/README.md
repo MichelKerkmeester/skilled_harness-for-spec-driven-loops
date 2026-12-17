@@ -156,7 +156,7 @@ Run `get_required_keys_for_tool({ tool_name })` to print the exact names a tool 
 
 ### When To Use It
 
-Reach for Code Mode when a request names a service that lives in `.utcp_config.json`: ClickUp, Notion, Figma, GitHub, Webflow, Chrome DevTools or a design research manual such as Mobbin. Reach for it too when one result feeds the next call and the hand-off should stay in one execution.
+Reach for Code Mode when a request names a service that lives in `.utcp_config.json`: ClickUp, Notion, Figma, GitHub, Chrome DevTools or a design research manual such as Mobbin. Reach for it too when one result feeds the next call and the hand-off should stay in one execution.
 
 Stay with the runtime's own tools for everything else. Read, Write, Edit, Grep, Glob and Bash own local files. A server registered natively in the runtime config is called by its own name. Code Mode cannot see either, so routing them here costs a round trip and reaches nothing.
 

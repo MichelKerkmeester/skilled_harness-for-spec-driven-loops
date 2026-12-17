@@ -93,21 +93,6 @@
       }
     },
     {
-      "id": "obsidian-single",
-      "prompt": "obsidian vault",
-      "expectedAction": "route",
-      "expectedSelectionKind": "single",
-      "expectedModes": [
-        "mcp-obsidian"
-      ],
-      "gold": {
-        "expectedIntents": [
-          "mcp-obsidian"
-        ],
-        "expectedResources": []
-      }
-    },
-    {
       "id": "notion-single",
       "prompt": "notion database",
       "expectedAction": "route",

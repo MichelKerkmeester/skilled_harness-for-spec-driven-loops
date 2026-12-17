@@ -1,12 +1,11 @@
 {
   "skill": "mcp-tooling",
-  "version": "1.10.3.0",
+  "version": "1.10.4.0",
   "routerPolicy": {
     "defaultMode": null,
     "ambiguityDelta": 1,
     "tieBreak": [
       "mcp-click-up",
-      "mcp-obsidian",
       "mcp-notion",
       "mcp-figma",
       "mcp-refero",
@@ -38,20 +37,6 @@
       ],
       "resources": [
         "mcp-click-up/SKILL.md"
-      ]
-    },
-    "mcp-obsidian": {
-      "weight": 4,
-      "classes": [
-        "obsidian-aliases",
-        "note-management",
-        "health-md-data",
-        "iconic-rulebook",
-        "excalidraw-drawing",
-        "minimal-theme"
-      ],
-      "resources": [
-        "mcp-obsidian/SKILL.md"
       ]
     },
     "mcp-notion": {
@@ -130,27 +115,6 @@
         "approve clickup",
         "clickup readiness check",
         "clickup mcp"
-      ]
-    },
-    "obsidian-aliases": {
-      "keywords": [
-        "obsidian",
-        "obsidian vault",
-        "notesmd-cli",
-        "obsidian mcp",
-        "markdown notes",
-        "health-md"
-      ]
-    },
-    "note-management": {
-      "keywords": [
-        "create note",
-        "vault search",
-        "backlinks",
-        "daily note",
-        "knowledge base",
-        "note crud",
-        "note management"
       ]
     },
     "task-management": {
@@ -252,49 +216,6 @@
         "design pattern research",
         "ios app examples",
         "phone apps"
-      ]
-    },
-    "health-md-data": {
-      "keywords": [
-        "health md",
-        "health.md",
-        "health data",
-        "apple health",
-        "health chart",
-        "health visualization"
-      ]
-    },
-    "iconic-rulebook": {
-      "keywords": [
-        "iconic",
-        "iconic rulebook",
-        "icon rules",
-        "icon automation",
-        "file icons",
-        "folder icons",
-        "icon color",
-        "iconic data json",
-        "iconic ruleset"
-      ]
-    },
-    "excalidraw-drawing": {
-      "keywords": [
-        "excalidraw",
-        "excalidraw.md",
-        "drawing note",
-        "embedded drawing",
-        "whiteboard",
-        "drawing script"
-      ]
-    },
-    "minimal-theme": {
-      "keywords": [
-        "minimal theme",
-        "css theme",
-        "theme snippet",
-        "style settings",
-        "appearance",
-        "snippets"
       ]
     }
   }

@@ -1,14 +1,14 @@
 ---
 title: "mcp-tooling: Manual Testing Playbook"
-description: "Operator-facing index for mcp-tooling hub-routing validation across six modes: three workflow bridges, three read-only design transports, five blind holdouts, and the generic-tool ownership boundaries."
-version: 1.2.5.0
+description: "Operator-facing index for mcp-tooling hub-routing validation across five modes: two workflow bridges, three read-only design transports, four blind holdouts, and the generic-tool ownership boundaries."
+version: 1.2.6.0
 ---
 
 # mcp-tooling: Manual Testing Playbook
 
 > **EXECUTION POLICY**: Every scenario MUST be executed against the live `mcp-tooling` routing contract — no mocks or stubs. Scenarios verify the hub's actual `workflowMode` decision, packet-qualified resources, and ambiguous-input behavior. Acceptable verdicts are `PASS`, `FAIL`, or `SKIP`; every `SKIP` must name the specific runtime, credential, authorization, disposable-target, or compiled-serving blocker.
 
-This is the hub-level operator directory for six modes: three workflow bridges (`mcp-click-up`, `mcp-obsidian`, and `mcp-notion`) and three read-only design transports (`mcp-figma`, `mcp-refero`, and `mcp-mobbin`). It validates hub-level mode resolution only; each packet owns its internal behavior tests.
+This is the hub-level operator directory for five modes: two workflow bridges (`mcp-click-up` and `mcp-notion`) and three read-only design transports (`mcp-figma`, `mcp-refero`, and `mcp-mobbin`). It validates hub-level mode resolution only; each packet owns its internal behavior tests.
 
 The source of truth for routing is `.skilled/skills/mcp-tooling/hub-router.json`, `.skilled/skills/mcp-tooling/mode-registry.json`, and the root `ROUTER.md` surface map. The compiled route is checked first when its activation manifest is fresh; a legacy-authority or stale-manifest result is recorded rather than presented as compiled-serving evidence.
 
@@ -25,7 +25,7 @@ A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and r
 
 The hub routes an MCP tool-bridge request to one advisor identity, then resolves a `workflowMode` through the stage-one router. The root `ROUTER.md` maps that mode to the exact packet-local leaves. A scored route must not inherit the fallback `defaultResource` set.
 
-The hub-routing fixture directory contains **12 scenario files**: 7 primary routing scenarios (one for each of the six modes plus the ambiguous-defer contract) and 5 blind holdouts. The holdouts exercise natural-language routing for five of six modes; `mcp-notion` has a primary scenario but no blind holdout, because every word of its vocabulary names Notion, and that gap is reported honestly.
+The hub-routing fixture directory contains **10 scenario files**: 6 primary routing scenarios (one for each of the five modes plus the ambiguous-defer contract) and 4 blind holdouts. The holdouts exercise natural-language routing for four of five modes; `mcp-notion` has a primary scenario but no blind holdout, because every word of its vocabulary names Notion, and that gap is reported honestly.
 
 ---
 
@@ -33,7 +33,7 @@ The hub-routing fixture directory contains **12 scenario files**: 7 primary rout
 
 Scored scenarios live as per-file YAML-frontmatter gold under `hub-routing/`.
 
-### Primary routing (7)
+### Primary routing (6)
 
 | ID | File | Expected `workflowMode` |
 |----|------|--------------------------|
@@ -42,10 +42,9 @@ Scored scenarios live as per-file YAML-frontmatter gold under `hub-routing/`.
 | MT-004 | [`hub-routing/ambiguous-defer.md`](hub-routing/ambiguous-defer.md) | `defer` |
 | MT-008 | [`hub-routing/refero-design-reference.md`](hub-routing/refero-design-reference.md) | `mcp-refero` |
 | MT-009 | [`hub-routing/mobbin-app-research.md`](hub-routing/mobbin-app-research.md) | `mcp-mobbin` |
-| MT-010 | [`hub-routing/obsidian-note-management.md`](hub-routing/obsidian-note-management.md) | `mcp-obsidian` |
 | MT-011 | [`hub-routing/notion-workspace-data.md`](hub-routing/notion-workspace-data.md) | `mcp-notion` |
 
-### Blind holdouts (5; coverage 5/6)
+### Blind holdouts (4; coverage 4/5)
 
 | ID | File | Expected `workflowMode` |
 |----|------|--------------------------|
@@ -53,23 +52,20 @@ Scored scenarios live as per-file YAML-frontmatter gold under `hub-routing/`.
 | MT-H03 | [`hub-routing/holdout-task-tracking.md`](hub-routing/holdout-task-tracking.md) | `mcp-click-up` |
 | MT-H05 | [`hub-routing/holdout-web-design-reference.md`](hub-routing/holdout-web-design-reference.md) | `mcp-refero` |
 | MT-H06 | [`hub-routing/holdout-mobile-pattern-research.md`](hub-routing/holdout-mobile-pattern-research.md) | `mcp-mobbin` |
-| MT-H07 | [`hub-routing/holdout-knowledge-base.md`](hub-routing/holdout-knowledge-base.md) | `mcp-obsidian` |
 
 ### Ownership boundaries
 
 - **Browser work:** Chrome DevTools and Aside scenarios left this hub with their packets. The `mcp-browser-use` hub owns them, and this hub holds no browser signal.
-- **Obsidian vs ClickUp:** linked markdown, vault, and knowledge-base intent routes to `mcp-obsidian`; project, ticket, task, and time-tracking intent routes to `mcp-click-up`.
 
 ---
 
 ## 3. SUCCESS CRITERIA
 
-- All 12 scenarios resolve to their expected `workflowMode` or to `defer` for MT-004 and assemble exactly the expected packet-qualified resources.
+- All 10 scenarios resolve to their expected `workflowMode` or to `defer` for MT-004 and assemble exactly the expected packet-qualified resources.
 - No scenario silently loads the wrong packet, a stale flat-skill path, or the fallback resource set on a scored route.
 - MT-004 remains a zero-signal defer: no mode scores, no packet resources are assembled, and the fallback resources are only a defer-time suggestion.
-- MT-H07 preserves the Obsidian/ClickUp boundary.
-- Five of six modes have a passing blind holdout. The missing `mcp-notion` holdout is explicitly reported rather than inferred as coverage.
-- Positive and negative alias replays cover the surviving six modes, including a generic Git worktree prompt, generic Chrome/CDP wording, and generic agentic-browser wording, none of which may be captured by the wrong packet.
+- Four of five modes have a passing blind holdout. The missing `mcp-notion` holdout is explicitly reported rather than inferred as coverage.
+- Positive and negative alias replays cover the surviving five modes, including a generic Git worktree prompt, generic Chrome/CDP wording, and generic agentic-browser wording, none of which may be captured by the wrong packet.
 - If compiled routing is unavailable or its activation manifest is stale, the run records the legacy decision and exact cause code. It does not claim compiled parity.
 
 ---

@@ -1,3 +1,6 @@
+// ───────────────────────────────────────────────────────────────────
+// MODULE: System Skilled Bots Router
+// ───────────────────────────────────────────────────────────────────
 'use strict';
 
 // This router scores directly against the routingModel that registry-compiler.cjs
@@ -62,13 +65,41 @@ function promptWords(value) {
     .filter(Boolean);
 }
 
+function sameWords(left, right) {
+  return left.length === right.length && left.every((word, index) => word === right[index]);
+}
+
+// Each way the wanted word at `index` can match at `position`, as
+// [wanted words consumed, prompt words consumed]. Keeping a hyphenated token
+// whole serves the gap count, but a prompt that spells "needs-you" as
+// "needs you", or "talk bot" as "talk-bot", still names the same words. A
+// match always covers whole words on both sides, so "bot" never matches
+// inside "release-bot" or "robot".
+function wordMatches(words, wanted, index, position) {
+  const word = words[position];
+  const want = wanted[index];
+  const matches = [];
+  if (word === want) matches.push([1, 1]);
+  const wantParts = want.split('-');
+  if (wantParts.length > 1 && sameWords(words.slice(position, position + wantParts.length), wantParts)) {
+    matches.push([1, wantParts.length]);
+  }
+  const wordParts = word.split('-');
+  if (wordParts.length > 1 && sameWords(wanted.slice(index, index + wordParts.length), wordParts)) {
+    matches.push([wordParts.length, 1]);
+  }
+  return matches;
+}
+
 function orderedWordsFrom(words, wanted, index, start, end) {
   if (index === wanted.length) return true;
   const stop = Math.min(end, words.length);
   for (let position = start; position < stop; position += 1) {
-    if (words[position] === wanted[index]
-      && orderedWordsFrom(words, wanted, index + 1, position + 1, position + 2 + MAX_ORDERED_GAP)) {
-      return true;
+    for (const [wantedUsed, wordsUsed] of wordMatches(words, wanted, index, position)) {
+      const next = position + wordsUsed;
+      if (orderedWordsFrom(words, wanted, index + wantedUsed, next, next + 1 + MAX_ORDERED_GAP)) {
+        return true;
+      }
     }
   }
   return false;

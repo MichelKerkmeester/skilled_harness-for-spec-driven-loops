@@ -1,4 +1,7 @@
 #!/usr/bin/env node
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Compiled Route Engine
+// ───────────────────────────────────────────────────────────────────
 'use strict';
 
 // Runtime compiled-route engine.

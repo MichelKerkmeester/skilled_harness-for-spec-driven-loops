@@ -1,4 +1,7 @@
 #!/usr/bin/env node
+// ───────────────────────────────────────────────────────────────────
+// MODULE: MCP Browser Use Build Artifacts
+// ───────────────────────────────────────────────────────────────────
 'use strict';
 
 const fs = require('node:fs');

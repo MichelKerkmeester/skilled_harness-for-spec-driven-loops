@@ -1,4 +1,7 @@
 #!/usr/bin/env node
+// ───────────────────────────────────────────────────────────────────
+// MODULE: System Skilled Bots Build Artifacts
+// ───────────────────────────────────────────────────────────────────
 'use strict';
 
 const fs = require('node:fs');

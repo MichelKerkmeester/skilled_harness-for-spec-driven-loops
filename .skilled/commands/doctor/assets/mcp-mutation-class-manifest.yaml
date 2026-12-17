@@ -84,15 +84,6 @@ cli_skill_diagnostics:
     install_script_mutation_class: read-only  # checks Node/npx and prints snippets only
     doctor_script: "scripts/doctor.sh"
     doctor_script_mutation_class: read-only  # diagnostics only; token presence check
-  mcp-obsidian:
-    label: "Obsidian (CLI + MCP)"
-    skill_dir: ".skilled/skills/mcp-tooling/mcp-obsidian"
-    install_script: "scripts/install.sh"
-    install_script_mutation_class: mutating  # installs notesmd-cli
-    doctor_script: "scripts/doctor.sh"
-    doctor_script_mutation_class: read-only  # diagnostics plus a bounded local REST probe
-    setup_script: "mcp-servers/obsidian-cli/setup.sh"
-    setup_script_mutation_class: mutating  # Homebrew install of notesmd-cli
   mcp-refero:
     label: "Refero (MCP)"
     skill_dir: ".skilled/skills/mcp-tooling/mcp-refero"

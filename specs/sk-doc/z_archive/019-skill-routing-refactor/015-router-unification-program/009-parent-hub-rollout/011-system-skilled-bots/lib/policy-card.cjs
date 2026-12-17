@@ -1,3 +1,6 @@
+// ───────────────────────────────────────────────────────────────────
+// MODULE: System Skilled Bots Policy Card
+// ───────────────────────────────────────────────────────────────────
 'use strict';
 
 const { canonicalize } = require('../../../003-contract-schemas/lib/canonical.cjs');

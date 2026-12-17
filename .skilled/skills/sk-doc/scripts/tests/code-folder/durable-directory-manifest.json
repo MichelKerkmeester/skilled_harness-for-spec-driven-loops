@@ -1,6 +1,6 @@
 {
   "baseline_prose_count": 501,
-  "derived_count": 779,
+  "derived_count": 775,
   "directories": [
     ".",
     ".claude",
@@ -165,6 +165,7 @@
     ".skilled/skills/mcp-code-mode",
     ".skilled/skills/mcp-code-mode/benchmark/reports",
     ".skilled/skills/mcp-code-mode/benchmark/reports/2026-12-16--manual-testing-playbook--manual-inventory",
+    ".skilled/skills/mcp-code-mode/benchmark/reports/2026-12-16--manual-testing-playbook--manual-inventory-final",
     ".skilled/skills/mcp-code-mode/benchmark/reports/2026-12-16--manual-testing-playbook--manual-inventory-rerun",
     ".skilled/skills/mcp-code-mode/mcp-server",
     ".skilled/skills/mcp-code-mode/mcp-server/scripts",
@@ -193,11 +194,6 @@
     ".skilled/skills/mcp-tooling/mcp-notion/examples",
     ".skilled/skills/mcp-tooling/mcp-notion/mcp-servers/notion-mcp",
     ".skilled/skills/mcp-tooling/mcp-notion/scripts",
-    ".skilled/skills/mcp-tooling/mcp-obsidian",
-    ".skilled/skills/mcp-tooling/mcp-obsidian/examples",
-    ".skilled/skills/mcp-tooling/mcp-obsidian/mcp-servers/obsidian-cli",
-    ".skilled/skills/mcp-tooling/mcp-obsidian/mcp-servers/obsidian-mcp",
-    ".skilled/skills/mcp-tooling/mcp-obsidian/scripts",
     ".skilled/skills/mcp-tooling/mcp-refero",
     ".skilled/skills/mcp-tooling/mcp-refero/examples",
     ".skilled/skills/mcp-tooling/mcp-refero/mcp-servers/refero-mcp",

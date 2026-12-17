@@ -77,8 +77,6 @@ The current `.utcp_config.json` contains these sixteen manual names:
 | `refero` | Refero design-research transport |
 | `mobbin` | Mobbin design-research transport |
 | `notion` | Notion MCP |
-| `obsidian` | Obsidian MCP |
-| `webflow` | Webflow MCP |
 
 ---
 

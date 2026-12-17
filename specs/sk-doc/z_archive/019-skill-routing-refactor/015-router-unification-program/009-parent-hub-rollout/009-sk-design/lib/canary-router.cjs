@@ -1,6 +1,6 @@
-// ╔══════════════════════════════════════════════════════════════════════════╗
-// ║ LIBRARY: REQUEST-PINNED TWO-STAGE CANARY ROUTER (DESIGN HUB)             ║
-// ╚══════════════════════════════════════════════════════════════════════════╝
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Request-Pinned Two-Stage Canary Router (Design Hub)
+// ───────────────────────────────────────────────────────────────────
 'use strict';
 
 // This router scores the compiled routing model directly, in the hub's own

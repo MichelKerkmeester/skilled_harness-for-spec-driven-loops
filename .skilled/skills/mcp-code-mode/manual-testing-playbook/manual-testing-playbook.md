@@ -1,14 +1,14 @@
 ---
 title: "MCP Code Mode: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory, integrated review/orchestration guidance, execution expectations, and per-feature validation files for the mcp-code-mode skill."
-version: 1.0.7.1
+version: 1.0.7.2
 ---
 
 # MCP Code Mode: Manual Testing Playbook
 
 > **EXECUTION POLICY**: Every scenario MUST be executed for real — not mocked, not stubbed, not classified as "unautomatable". AI agents executing these scenarios must run the actual commands, inspect real files, call real handlers, and verify real outputs. The only acceptable classifications are PASS, FAIL, or SKIP (with a specific sandbox blocker documented). "UNAUTOMATABLE" is not a valid status.
 
-This document combines the full manual-validation contract for the `mcp-code-mode` skill into a single reference. The root playbook acts as the operator directory, review protocol, and orchestration guide while per-feature files carry the scenario-specific execution truth. Code Mode is the foundational orchestrator for ALL external MCP tool calls (ClickUp, Figma, Webflow, Chrome DevTools, GitHub, Notion); it defines the manual-namespace contract (`manual.tool` form), the environment-variable prefixing rule, and the `call_tool_chain` execution semantics that other MCP skills cross-reference.
+This document combines the full manual-validation contract for the `mcp-code-mode` skill into a single reference. The root playbook acts as the operator directory, review protocol, and orchestration guide while per-feature files carry the scenario-specific execution truth. Code Mode is the foundational orchestrator for ALL external MCP tool calls (ClickUp, Figma, Chrome DevTools, GitHub, Notion, Refero, Mobbin); it defines the manual-namespace contract (`manual.tool` form), the environment-variable prefixing rule, and the `call_tool_chain` execution semantics that other MCP skills cross-reference.
 
 ---
 
@@ -34,7 +34,7 @@ A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and r
 
 ## 1. OVERVIEW
 
-This playbook provides 30 deterministic scenarios across 8 categories validating the `mcp-code-mode` skill surface. Each scenario maps to a dedicated feature file with the canonical objective, prompt summary, expected signals, and feature-file reference.
+This playbook provides 31 deterministic scenarios across 8 categories validating the `mcp-code-mode` skill surface. Each scenario maps to a dedicated feature file with the canonical objective, prompt summary, expected signals, and feature-file reference.
 
 ### Realistic Test Model
 
@@ -50,7 +50,7 @@ This playbook provides 30 deterministic scenarios across 8 categories validating
 - Working directory is project root containing `.utcp_config.json` and `.env`.
 - Node.js >= 18 is installed and resolvable via `node --version`.
 - The Code Mode native tools (`call_tool_chain`, `search_tools`, `list_tools`, `tool_info`) are available in the current session.
-- At least one external MCP server is configured in `.utcp_config.json` (e.g., `clickup`, `figma`, `chrome_devtools_1`, `webflow`, `github`, `notion`).
+- At least one external MCP server is configured in `.utcp_config.json` (e.g., `clickup`, `figma`, `chrome_devtools_1`, `refero`, `github`, `notion`).
 - For scenarios that exercise an external MCP, the corresponding API token / credential is set in `.env` with the `{manual_name}_` prefix (see Section 9).
 - Destructive scenarios CM-021 (invalid config recovery) and CM-024 (deregister/re-register cycle) MUST run against a backup `.utcp_config.json`; restore the original after execution.
 
@@ -91,7 +91,7 @@ This playbook provides 30 deterministic scenarios across 8 categories validating
 ## 6. SUB-AGENT ORCHESTRATION AND WAVE PLANNING
 
 - **Wave 1 (parallel-safe)**: Core tools (CM-001..CM-004), Manual namespace (CM-005..CM-007), Env-var prefixing (CM-008..CM-010), Multi-tool workflows non-destructive (CM-011..CM-013).
-- **Wave 2 (read-only external MCPs)**: ClickUp/Chrome/third-party via CM read paths (CM-014, CM-015, CM-017, CM-018, CM-019, CM-020, CM-028, CM-029) — require credentials or a local manual but don't mutate state. CM-028 calls only Peekaboo's permissions check, and CM-029 needs the headless browser started by `headless-profile.sh`.
+- **Wave 2 (read-only external MCPs)**: ClickUp/Chrome/third-party via CM read paths (CM-014, CM-015, CM-017, CM-018, CM-019, CM-020, CM-028, CM-029, CM-030) — require credentials or a local manual but don't mutate state. CM-028 calls only Peekaboo's permissions check, and CM-029 needs the headless browser started by `headless-profile.sh`.
 - **Wave 3 (writes external state)**: Sibling-pair handover (CM-016) — coordinates ClickUp + Chrome together; isolate from Wave 2.
 - **Wave 4 (destructive / config mutation)**: CM-021 (invalid config), CM-022 (disabled server), CM-024 (deregister/re-register), CM-025 (partial-chain rollback). Run last; restore after each.
 - After each wave, save evidence and rotate orchestrator context before the next wave.
@@ -352,7 +352,7 @@ Expected signals: Step 1: the start JSON carries `"state":"running"`; Step 2: `l
 
 ## 12. THIRD-PARTY VIA CM
 
-This category covers 5 scenario summaries while the linked feature files remain the canonical execution contract.
+This category covers 6 scenario summaries while the linked feature files remain the canonical execution contract.
 
 ### CM-017 | Figma via CM — file metadata fetch
 
@@ -367,18 +367,18 @@ Expected signals: Step 1: response is an object; Step 2: response has `name` (st
 #### Test Execution
 > **Feature File:** [CM-017](../manual-testing-playbook/third-party-via-cm/figma-file-metadata.md)
 
-### CM-018 | Webflow via CM — list sites
+### CM-018 | Refero via CM — search sites
 
 #### Description
-Verify `webflow.webflow_sites_list()` returns the operator's Webflow sites.
+Verify `refero.refero_refero_search_sites({query})` returns Refero site records for a query.
 
 #### Scenario Contract
-Prompt summary: As a manual-testing orchestrator, list all Webflow sites visible to the configured token through Code Mode against the live Webflow API. Verify the response is a non-empty array (or explicit empty if account has no sites). Return a concise user-facing pass/fail verdict with the main reason.
+Prompt summary: As a manual-testing orchestrator, search Refero sites for "Stripe" through Code Mode against the live Refero MCP. Verify the response holds a non-empty `records` array of site objects. Return a concise user-facing pass/fail verdict with the main reason.
 
-Expected signals: Step 1: response holds a `sites` array; Step 2: each entry has `id` and `displayName`; Step 3: array length >= 0 (empty is valid for fresh accounts).
+Expected signals: Step 1: response holds a `records` array and a `pagination` object; Step 2: each record has `id`, `domain` and `name`; Step 3: array length > 0.
 
 #### Test Execution
-> **Feature File:** [CM-018](../manual-testing-playbook/third-party-via-cm/webflow-list-sites.md)
+> **Feature File:** [CM-018](../manual-testing-playbook/third-party-via-cm/refero-search-sites.md)
 
 ### CM-019 | GitHub via CM — list user repos
 
@@ -418,6 +418,19 @@ Expected signals: Step 1: `peekaboo.peekaboo.permissions` is listed; Step 2: the
 
 #### Test Execution
 > **Feature File:** [CM-028](../manual-testing-playbook/third-party-via-cm/peekaboo-permissions-check.md)
+
+### CM-030 | Mobbin via CM — list collections
+
+#### Description
+Verify `mobbin.mobbin_list_collections()` returns the signed-in account's saved collections.
+
+#### Scenario Contract
+Prompt summary: As a manual-testing orchestrator, list the Mobbin collections through Code Mode against the live Mobbin MCP. Verify the response holds a `collections` array that starts with "All saved". Return a concise user-facing pass/fail verdict with the main reason.
+
+Expected signals: Step 1: response holds a `collections` array; Step 2: each entry has `id`, `name`, `mobbin_url` and `counts`; Step 3: the first entry is "All saved".
+
+#### Test Execution
+> **Feature File:** [CM-030](../manual-testing-playbook/third-party-via-cm/mobbin-list-collections.md)
 
 ---
 
@@ -593,10 +606,11 @@ The `/doctor:mcp` scenarios now live in the [system-skilled-doctor playbook](../
 ### THIRD-PARTY VIA CM
 
 - CM-017: [Figma file metadata](../manual-testing-playbook/third-party-via-cm/figma-file-metadata.md)
-- CM-018: [Webflow list sites](../manual-testing-playbook/third-party-via-cm/webflow-list-sites.md)
+- CM-018: [Refero search sites](../manual-testing-playbook/third-party-via-cm/refero-search-sites.md)
 - CM-019: [GitHub list user repos](../manual-testing-playbook/third-party-via-cm/github-list-user-repos.md)
 - CM-020: [Notion search workspace](../manual-testing-playbook/third-party-via-cm/notion-search-workspace.md)
 - CM-028: [Peekaboo permissions check](../manual-testing-playbook/third-party-via-cm/peekaboo-permissions-check.md)
+- CM-030: [Mobbin list collections](../manual-testing-playbook/third-party-via-cm/mobbin-list-collections.md)
 
 ### RECOVERY AND CONFIG
 

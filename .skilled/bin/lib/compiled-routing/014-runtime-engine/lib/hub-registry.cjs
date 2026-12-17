@@ -1,4 +1,7 @@
 #!/usr/bin/env node
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Compiled Route Hub Registry Reader
+// ───────────────────────────────────────────────────────────────────
 'use strict';
 
 // Compiled-route hub registry reader.

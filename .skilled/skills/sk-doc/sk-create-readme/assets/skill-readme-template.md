@@ -35,8 +35,8 @@ The identity of a skill is the outcome it delivers. State that outcome in one pl
 Describe CLIs, commands, routing paths and reference files only after the outcome.
 A README that opens with a tool name has not stated its identity.
 
-The mcp-obsidian README states the outcome first: it makes AI use inside Obsidian effective.
-It names the CLIs and MCP server later as delivery surfaces.
+The mcp-notion README states the outcome first: it operates a Notion workspace through the official MCP.
+It names Code Mode and the direct API gap fills later as delivery surfaces.
 Repeat the outcome in the frontmatter description and the pitch.
 The description supports a quick scan. The pitch opens the full README.
 
