@@ -36,7 +36,7 @@ An entry imports an adapter under `.skilled/` inside its factory. The adapter ca
 | `extensions/pi-fast-mode-w-subagent-support/` | authored local package | none | No. Pi loads it from the `packages` list |
 | `mcp.json` | authored | none | No. It registers the `code_mode` server |
 | `settings.json` | authored | none | No. It holds the project settings and the `packages` list |
-| `models.json` | authored | none | No. It holds only the `sendSessionAffinityHeaders` compat overrides for `opencode-go` and `openrouter` |
+| `models.json` | authored | none | No. It holds the `sendSessionAffinityHeaders` compat overrides for `opencode-go` and `openrouter`, and the `muse-ember-1.1` model on the builtin `opencode-go` provider |
 | `pi-blackhole-config.json` | authored project override | none | No. The package merges it over the global config |
 | `pi-cache-optimizer-config.json` | authored | none | No. The package keeps its setting under the Pi agent directory |
 | `pi-fast-mode-w-subagent-support-config.json` | local state, git-ignored | none | No. The package writes it at run time |

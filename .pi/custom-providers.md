@@ -20,7 +20,7 @@ trigger_phrases:
 
 pi (`@earendil-works/pi-coding-agent`) builds its runtime provider set from its compiled-in catalog plus every `providers.*` block in `.pi/models.json`. It does not consult a models.dev-style registry, so a provider pi does not ship can still be added here with no code, extension or CLI change. Pi reads `models.json` and `settings.json` from its agent directory (`~/.pi/agent/` by default), not from the project. On a machine where those two files are symlinks to the main checkout's `.pi/` copies, an edit made in a worktree reaches pi only after it lands in the main checkout, or in a run whose `PI_CODING_AGENT_DIR` holds the worktree's copies.
 
-No custom provider is currently declared. `.pi/models.json` carries only `sendSessionAffinityHeaders` compat overrides for `opencode-go` and `openrouter`. Pi authenticates `opencode-go` from `~/.pi/agent/auth.json`, and OpenCode signs in to it with `opencode auth login opencode-go`.
+No custom provider is currently declared. `.pi/models.json` carries `sendSessionAffinityHeaders` compat overrides for `opencode-go` and `openrouter`, plus one model added to the builtin `opencode-go` provider: `muse-ember-1.1`, which Pi's shipped catalog lists only under a deprecated `-free` id. A model block like that one sits under `providers["<provider>"].models` with the provider's own id, and Pi merges it into the builtin provider without a new provider or key. Pi authenticates `opencode-go` from `~/.pi/agent/auth.json`, and OpenCode signs in to it with `opencode auth login opencode-go`.
 
 The rest of this file is provider-neutral guidance for what a custom provider would look like if one is declared again: where it would live, how to supply its key, how to verify it and how to remove it.
 

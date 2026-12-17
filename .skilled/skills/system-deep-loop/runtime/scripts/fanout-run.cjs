@@ -4604,6 +4604,9 @@ const PI_ALLOWED_MODELS = new Set([
   // DeepSeek V4.1 Flash through opencode-go, the default pi model. The literal names its
   // provider, so it maps to exactly one route.
   'opencode-go/deepseek-v4.1-flash',
+  // Muse Ember 1.1 through opencode-go, declared in .pi/models.json because Pi's shipped
+  // catalog lists only a deprecated free id for it.
+  'opencode-go/muse-ember-1.1',
   'minimax-m3',
   'gpt-6-luna',
   'gpt-6-sol',
@@ -4627,6 +4630,7 @@ const PI_DEFAULT_MODEL = 'opencode-go/deepseek-v4.1-flash';
 // synchronous and unit-testable, matching this file's per-kind convention.
 const PI_MODEL_PROVIDERS = new Map([
   ['opencode-go/deepseek-v4.1-flash', 'opencode-go'],
+  ['opencode-go/muse-ember-1.1', 'opencode-go'],
   ['minimax-m3', 'minimax'],
   ['gpt-6-luna', 'openai'],
   ['gpt-6-sol', 'openai'],
@@ -4642,6 +4646,7 @@ const PI_MODEL_PROVIDERS = new Map([
 // exact selector Pi lists for it instead: opencode-go names the model bare.
 const PI_MODEL_SELECTORS = new Map([
   ['opencode-go/deepseek-v4.1-flash', 'opencode-go/deepseek-v4.1-flash'],
+  ['opencode-go/muse-ember-1.1', 'opencode-go/muse-ember-1.1'],
 ]);
 // Map each shared reasoningEffort level to the name Pi's `--thinking` uses (from the
 // installed `pi --help`): the config's 'none' is Pi's 'off', and the config's 'ultra'

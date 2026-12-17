@@ -173,6 +173,7 @@ Pi's `--tools` flag is the most direct "name the exact tools" mechanism among th
 ### When to Name a Provider-Specific Model
 
 - The task specifically needs a GPT-6 tier (`gpt-6-luna`/`sol`), GPT-6.1 Terra (`gpt-6.1-terra`), GPT-6.2 Sol (`gpt-6.2-sol`) or GPT-6.3 Astra (`gpt-6.3-astra`) — dispatch through the built-in `openai` provider per the authenticated roster in `cli-reference.md` §13
+- The task specifically needs Meta's Muse Ember 1.1. Dispatch it as `--model opencode-go/muse-ember-1.1` at any `--thinking` level from `minimal` to `max`
 - When the task has no model-specific requirement, name `opencode-go/deepseek-v4.1-flash` at `--thinking max`, the skill default for a direct dispatch, explicitly. Pi's builtin `google` default has no authenticated model here
 
 **Avoid for:** Any model or provider not named in the authenticated roster — Pi's own documentation-only provider breadth is not a license to guess at an unconfirmed model id.

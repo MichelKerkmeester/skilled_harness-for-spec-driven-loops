@@ -318,6 +318,9 @@ export const PI_SUPPORTED_MODELS = [
   // DeepSeek V4.1 Flash through opencode-go, the rotation default. opencode-go serves this one
   // model and names it bare, so the literal carries its provider and maps to exactly one route.
   'opencode-go/deepseek-v4.1-flash',
+  // Muse Ember 1.1 through opencode-go. Pi's shipped catalog lists only a deprecated free id
+  // for it, so .pi/models.json declares this one under the opencode-go block.
+  'opencode-go/muse-ember-1.1',
   'minimax-m3',
   'gpt-6-luna',
   'gpt-6-sol',

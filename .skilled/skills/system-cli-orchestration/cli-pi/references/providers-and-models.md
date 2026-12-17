@@ -78,11 +78,12 @@ MiniMax Direct API passthrough.
 
 ### opencode-go
 
-OpenCode Go gateway passthrough. It carries exactly one model, the default for a direct cli-pi dispatch and the deep-loop fan-out default for unpinned cli-opencode and cli-pi lineages. Pi authenticates this provider from `~/.pi/agent/auth.json`. Select it with `--model opencode-go/deepseek-v4.1-flash`.
+OpenCode Go gateway passthrough. It carries two models. DeepSeek V4.1 Flash is the default for a direct cli-pi dispatch and the deep-loop fan-out default for unpinned cli-opencode and cli-pi lineages. Muse Ember 1.1 is a pinned choice. Pi authenticates this provider from `~/.pi/agent/auth.json`. Select a model with `--model opencode-go/<id>`.
 
 | Model id | Notes |
 |----------|-------|
-| `deepseek-v4.1-flash` | DeepSeek V4.1 Flash 1214 release, the only model on this provider. Reasoning and images, context 1M, output 384K. Pin `--thinking max`, the tier this route carries. **The deep-loop fan-out reaches this route through the provider-qualified literal `opencode-go/deepseek-v4.1-flash`**, which dispatches as `--model opencode-go/deepseek-v4.1-flash` at `--thinking max`. It is the cli-pi default. |
+| `deepseek-v4.1-flash` | DeepSeek V4.1 Flash 1214 release. Reasoning and images, context 1M, output 384K. Pin `--thinking max`, the tier this route carries. **The deep-loop fan-out reaches this route through the provider-qualified literal `opencode-go/deepseek-v4.1-flash`**, which dispatches as `--model opencode-go/deepseek-v4.1-flash` at `--thinking max`. It is the cli-pi default. |
+| `muse-ember-1.1` | Meta's Muse Ember 1.1. Reasoning and images, context 1M, output 270K. **Pi 1.10.0 ships a stale catalog** that lists only `muse-ember-1.1-free`, which the gateway now refuses with `410 ModelDeprecated ... Use muse-ember-1.1 instead`, and a request for the bare id resolves to that stale row. `.pi/models.json` therefore declares `muse-ember-1.1` under its `opencode-go` block, priced at Meta's list rate of $0.07 in, $0.35 out and $0.002 cached per million tokens. It takes all six `--thinking` levels from `minimal` to `max` (§4). On 2026-12-17 `pi -p --offline --model opencode-go/muse-ember-1.1` replied `OK` at each of the six. The deep-loop fan-out reaches it through the provider-qualified literal `opencode-go/muse-ember-1.1`. The Zen id `opencode/muse-ember-1.1-free` is off this roster, because the gateway answers Pi with `429 FreeUsageLimitError` and says free models work only in OpenCode |
 
 ### mistral
 
@@ -155,6 +156,9 @@ The GPT-6 tiers are reachable through Pi's `openai` provider, but Pi's `--thinki
 | `gpt-6.1-terra` | `ultra` | Partially. Pi's `--thinking` scale stops at `max`, so `ultra` has no Pi-side value |
 | `gpt-6.2-sol` | `ultra` | Partially. Pi's `--thinking` scale stops at `max`, so `ultra` has no Pi-side value |
 | `gpt-6.3-astra` | `ultra` | Partially. Pi's `--thinking` scale stops at `max`, so neither `ultra` nor Codex's `persistent` mode has a Pi-side value |
+
+### Muse Ember 1.1 through `opencode-go`
+Muse Ember 1.1 maps each `--thinking` level to the same name, `minimal` through `max`, so every Pi level above `off` reaches the model. `off` maps to no level, because the model has no off level of its own, and a turn at `off` still answered. Each of the six levels and `off` answered one live turn on 2026-12-17. The deep-loop fan-out passes a lineage's requested effort through unchanged, and its `ultra` maps to Pi's `max`.
 
 Confirm the target model actually honors the requested tier before assuming it changes behavior — the contract pin did not exhaustively test every model/tier pairing.
 

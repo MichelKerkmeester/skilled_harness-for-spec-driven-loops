@@ -1009,7 +1009,7 @@ describe('fan-out priority and preempt controls', () => {
 });
 
 describe('PI_SUPPORTED_MODELS / isPiModelAllowed', () => {
-  it('contains exactly the operator-confirmed picker ids, the OpenRouter-routed Flash variant and the opencode-go DeepSeek route', () => {
+  it('contains exactly the operator-confirmed picker ids, the OpenRouter-routed Flash variant and the two opencode-go routes', () => {
     expect([...PI_SUPPORTED_MODELS].sort()).toEqual([
       'deepseek/deepseek-v4-flash-vision-exp',
       'gpt-6-luna',
@@ -1019,6 +1019,7 @@ describe('PI_SUPPORTED_MODELS / isPiModelAllowed', () => {
       'gpt-6.3-astra',
       'minimax-m3',
       'opencode-go/deepseek-v4.1-flash',
+      'opencode-go/muse-ember-1.1',
     ]);
   });
 
