@@ -19,6 +19,7 @@ import { dirname, join, resolve } from 'node:path';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
 
 import { buildActivity, formatActivity } from '../lib/activity.js';
+import { approveDefinition } from '../lib/approval.js';
 import { identityKey } from '../lib/identity.js';
 import { buildBotLabel, buildDrainLabel } from '../lib/label.js';
 import { writeNeedsYouItem } from '../lib/needs-you.js';
@@ -27,7 +28,7 @@ import { leaseFile, leaseKey } from '../lib/runner.js';
 import { identityStatePaths, installFile, writeGenerationStamp } from '../lib/state-root.js';
 import { activityReport, statusReport } from '../lib/status.js';
 import { openIndex, readIndex, rebuildIndex } from '../lib/status-index.js';
-import { cleanupTemp, tempDir } from './support.js';
+import { cleanupTemp, tempDir, writeConfig } from './support.js';
 
 import type { ActivityGroup, ActivityPayload, ActivitySources, DescribeStart, LiveRun } from '../lib/activity.js';
 import type { NeedsYouItem } from '../lib/needs-you.js';
@@ -147,10 +148,18 @@ interface OneDataSet {
  * folder it names is replaced by a temp folder, so nothing here depends on a
  * checkout that only exists on the machine the sample was written on.
  */
-function buildOneDataSet(): { stateRoot: string; clock: Date; identity: string; describe: DescribeStart } {
+function buildOneDataSet(): { stateRoot: string; checkoutRoot: string; clock: Date; identity: string; describe: DescribeStart } {
   const data = readJson<OneDataSet>(ONE_DATA_SET);
   const clock = new Date(data.clock);
   const stateRoot = tempDir('bots-state-');
+  const checkoutRoot = tempDir('bots-checkout-');
+  writeConfig(checkoutRoot, { identity: data.identity });
+  const definitionDigest = '9c2e4a6b8d0f1e3c5a7b9d1f3e5c7a9b';
+  for (const botId of ['hello', 'digest']) {
+    mkdirSync(join(checkoutRoot, 'bots', botId), { recursive: true });
+    writeFileSync(join(checkoutRoot, 'bots', botId, 'BOT.md'), `# ${botId}\n`);
+    approveDefinition({ stateRoot, identity: data.identity, checkoutRoot, botId, definitionDigest, by: 'enable', now: clock });
+  }
   const base = readJson<JsonObject>(data.recordBase);
 
   for (const [position, entry] of data.records.entries()) {
@@ -207,7 +216,7 @@ function buildOneDataSet(): { stateRoot: string; clock: Date; identity: string; 
   if (!built.ok) throw new Error(`index: ${built.reason} ${built.detail ?? ''}`);
 
   const describeStart: DescribeStart = (start) => data.describe[start.expression] ?? null;
-  return { stateRoot, clock, identity: data.identity, describe: describeStart };
+  return { stateRoot, checkoutRoot, clock, identity: data.identity, describe: describeStart };
 }
 
 /** The payload, or the refusal as a thrown error so a broken read names itself. */
@@ -387,10 +396,10 @@ function writeLease(
 }
 
 /** The payload of one state root, with its index rebuilt first so the read sees the files. */
-function activityOf(stateRoot: string, describe: DescribeStart): ActivityPayload {
+function activityOf(stateRoot: string, describe: DescribeStart, checkoutRoot?: string): ActivityPayload {
   const built = rebuildIndex(stateRoot, { now: NOW });
   if (!built.ok) throw new Error(`index: ${built.reason} ${built.detail ?? ''}`);
-  return activityOrThrow({ stateRoot, now: NOW, describe });
+  return activityOrThrow({ stateRoot, now: NOW, describe, ...(checkoutRoot === undefined ? {} : { checkoutRoot }) });
 }
 
 /** One group of a payload, or a failure naming the group that is not there. */
@@ -499,10 +508,10 @@ describe('bots activity', () => {
     const data = buildOneDataSet();
     const expected = readJson<ActivityPayload>(ACTIVITY_PAYLOAD);
 
-    const withDescribe = activityOrThrow({ stateRoot: data.stateRoot, now: data.clock, describe: data.describe });
+    const withDescribe = activityOrThrow({ stateRoot: data.stateRoot, checkoutRoot: data.checkoutRoot, now: data.clock, describe: data.describe });
     expect(withoutWhy(withDescribe)).toEqual(expected);
 
-    const withoutDescribe = activityOrThrow({ stateRoot: data.stateRoot, now: data.clock });
+    const withoutDescribe = activityOrThrow({ stateRoot: data.stateRoot, checkoutRoot: data.checkoutRoot, now: data.clock });
     expect(withoutWhy(withoutDescribe)).toEqual(expected);
   });
 
@@ -536,7 +545,7 @@ describe('bots activity', () => {
     if (!rewritten.ok) throw new Error(`rewritten run: ${rewritten.reason} ${rewritten.detail ?? ''}`);
     writeGenerationStamp(data.stateRoot, data.identity);
 
-    const payload = activityOrThrow({ stateRoot: data.stateRoot, now: data.clock });
+    const payload = activityOrThrow({ stateRoot: data.stateRoot, checkoutRoot: data.checkoutRoot, now: data.clock });
     expect(groupOf(payload, 'done').rows.find((row) => row.runId === newRunId)).toMatchObject({
       botId: 'hello',
       identity: data.identity,
@@ -544,7 +553,7 @@ describe('bots activity', () => {
       actor: 'ada',
     });
 
-    const status = statusReport({ stateRoot: data.stateRoot, now: data.clock });
+    const status = statusReport({ stateRoot: data.stateRoot, checkoutRoot: data.checkoutRoot, now: data.clock });
     if (!status.ok) throw new Error(`${status.reason} ${status.detail ?? ''}`);
     expect(status.value.stale).toBe(false);
     expect(status.value.updatedAt).not.toBeNull();
@@ -568,6 +577,11 @@ describe('bots activity', () => {
 
     // a. An open item draws a needs_you row.
     const itemState = tempDir('bots-state-');
+    const itemCheckout = tempDir('bots-checkout-');
+    mkdirSync(join(itemCheckout, 'bots', 'hello'), { recursive: true });
+    writeFileSync(join(itemCheckout, 'bots', 'hello', 'BOT.md'), '# hello\n');
+    writeConfig(itemCheckout, { identity: IDENTITY });
+    approveDefinition({ stateRoot: itemState, identity: IDENTITY, checkoutRoot: itemCheckout, botId: 'hello', definitionDigest: `sha256:${'a'.repeat(64)}`, by: 'enable' });
     const item: NeedsYouItem = {
       id: 'run-1',
       runId: 'run-1',
@@ -585,7 +599,7 @@ describe('bots activity', () => {
     };
     const writtenItem = writeNeedsYouItem(itemState, item);
     if (!writtenItem.ok) throw new Error(`item: ${writtenItem.reason} ${writtenItem.detail ?? ''}`);
-    expect(groupOf(activityOf(itemState, describeStub), 'needs_you').rows).toEqual([
+    expect(groupOf(activityOf(itemState, describeStub, itemCheckout), 'needs_you').rows).toEqual([
       quiet({ botId: 'hello', identity: IDENTITY, state: 'needs_you', at: '2026-11-25T21:12:04.000Z', actor: null, runId: 'run-1', schedule: null }),
     ]);
 

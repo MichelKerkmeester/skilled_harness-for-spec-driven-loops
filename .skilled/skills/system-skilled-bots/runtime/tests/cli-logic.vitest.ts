@@ -10,17 +10,22 @@
 // <verb>` and `bots <verb> --help` print that verb's lines of the full help.
 
 import { spawn, spawnSync } from 'node:child_process';
+import { rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { approveDefinition } from '../lib/approval.js';
 import { conversationFile, readConversation } from '../lib/conversation.js';
 import { writeNeedsYouItem, needsYouExpiry } from '../lib/needs-you.js';
 import { requestStop } from '../lib/run-control.js';
 import { readRunRecord, writeRunRecord } from '../lib/run-record.js';
 import { runBot } from '../lib/runner.js';
+import { writeItem } from './queue-support.js';
 import { activityReport } from '../lib/status.js';
-import { BOTS_CLI, botWorld, IDENTITY, runCli, waitFor } from './runner-support.js';
+import { setSwitch } from '../lib/switches.js';
+import { approveBots, BOTS_CLI, botWorld, IDENTITY, runCli, waitFor } from './runner-support.js';
 import { cleanupTemp } from './support.js';
 
 import type { ConversationMessage } from '../lib/conversation.js';
@@ -108,6 +113,25 @@ describe('bots activity --explain', () => {
     expect(run.status).toBe(0);
     expect(run.stdout).toContain('bots: no activity for manual-ok');
   });
+
+  it('leaves a withdrawn question out of the needs-you group', () => {
+    const now = new Date('2026-11-25T21:14:04.000Z');
+    const created = new Date('2026-11-25T21:12:04.000Z');
+
+    const disabled = botWorld();
+    writeItem(disabled, 'manual-ok', { createdAt: created });
+    expect(setSwitch(disabled.stateRoot, IDENTITY, 'manual-ok', 'disabled').ok).toBe(true);
+    const afterDisable = activityReport({ stateRoot: disabled.stateRoot, now });
+    if (!afterDisable.ok) throw new Error(`${afterDisable.reason} ${afterDisable.detail ?? ''}`);
+    expect(afterDisable.value.groups.find((group) => group.id === 'needs_you')).toBeUndefined();
+
+    const removed = botWorld();
+    writeItem(removed, 'manual-ok', { createdAt: created });
+    rmSync(join(removed.checkoutRoot, 'bots', 'manual-ok', 'BOT.md'));
+    const afterRemoval = activityReport({ stateRoot: removed.stateRoot, checkoutRoot: removed.checkoutRoot, env: removed.env, now });
+    if (!afterRemoval.ok) throw new Error(`${afterRemoval.reason} ${afterRemoval.detail ?? ''}`);
+    expect(afterRemoval.value.groups.find((group) => group.id === 'needs_you')).toBeUndefined();
+  });
 });
 
 describe('bots runs show', () => {
@@ -158,6 +182,7 @@ describe('bots runs show', () => {
 describe('bots status counts what waits elsewhere', () => {
   it('counts open items of other identities and never names their questions', () => {
     const world = botWorld();
+    approveDefinition({ stateRoot: world.stateRoot, identity: 'other/repo', checkoutRoot: '/nonexistent-bots-checkout', botId: 'remote-bot', definitionDigest: `sha256:${'a'.repeat(64)}`, by: 'enable' });
     const created = new Date();
     for (const id of ['other-1', 'other-2']) {
       const written = writeNeedsYouItem(world.stateRoot, {
@@ -232,4 +257,30 @@ describe('bots verb help', () => {
     expect(typo.stderr.split('\n')[0]).toBe('bots: unknown verb: teleport');
     expect(bare(['help', 'run', 'stop']).status).toBe(2);
   });
+});
+
+describe('bots inbox and show list a withdrawn item after expired ones', () => {
+  it('inbox and show list a withdrawn item after expired ones', () => {
+    const world = botWorld();
+    approveBots(world);
+    writeItem(world, 'manual-ok');
+    const day = 24 * 60 * 60 * 1000;
+    writeItem(world, 'needs-decision', { createdAt: new Date(Date.now() - 3 * day), expiryDays: 1 });
+    const withdrawn = writeItem(world, 'needs-decision');
+    const switched = setSwitch(world.stateRoot, IDENTITY, 'needs-decision', 'disabled');
+    expect(switched.ok).toBe(true);
+
+    const inbox = runCli(world, ['inbox', '--json']);
+    expect(inbox.status, inbox.stderr).toBe(0);
+    const inboxPayload = JSON.parse(inbox.stdout) as { items: Array<{ id: string; state: string; withdrawnCause?: string | null }> };
+    expect(inboxPayload.items.map((item) => item.state)).toEqual(['open', 'expired', 'withdrawn']);
+    expect(inboxPayload.items.at(-1)).toMatchObject({ id: withdrawn.id, state: 'withdrawn', withdrawnCause: 'bot-disabled' });
+
+    const show = runCli(world, ['show', 'needs-decision', '--json']);
+    expect(show.status, show.stderr).toBe(0);
+    const shown = JSON.parse(show.stdout) as { entries: Array<{ kind: string; id?: string; state?: string; withdrawnCause?: string | null }> };
+    const items = shown.entries.filter((entry) => entry.kind === 'item');
+    expect(items.map((entry) => entry.state)).toEqual(['expired', 'withdrawn']);
+    expect(items[1]).toMatchObject({ id: withdrawn.id, state: 'withdrawn', withdrawnCause: 'bot-disabled' });
+  }, 60_000);
 });

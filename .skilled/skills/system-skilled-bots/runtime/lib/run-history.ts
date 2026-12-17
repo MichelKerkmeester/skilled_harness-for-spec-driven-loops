@@ -14,12 +14,17 @@
 // unknown cost stays null the whole way through, because a cost that was
 // never measured must not read as a free run.
 
+import { formatSinceApproval, sinceApprovalOf } from './activity.js';
+import { approvalKeyOf, readApproval } from './approval.js';
+import { identityKey } from './identity.js';
 import { pullRequestLine, readRunRecord } from './run-record.js';
 import { isSafeSegment } from './state-root.js';
-import { identityKeys, readRecords } from './status-index.js';
+import { identityKeys, openIndexInMemory, readIndex, readRecords } from './status-index.js';
 
+import type { SinceApproval } from './activity.js';
 import type { InjectionWarning } from './injection-scan.js';
 import type { DeliveryEntry, PullRequestEvidence, RunRecord } from './run-record.js';
+import type { RunSummary } from './status-index.js';
 
 // ───────────────────────────────────────────────────────────────────
 // 1. TYPES
@@ -142,6 +147,8 @@ export interface RunDetail {
   worktree: { path: string; branch: string | null; keptReason: string | null; diffStat: string | null } | null;
   /** The run's final answer, from the copy the post-run scan redacted and checked again; null when there is none. */
   answer: string | null;
+  /** The runs of the bot done and failed under the approval now in force, or null when no approval reads. */
+  sinceApproval: SinceApproval | null;
   /** The injection rules the queued request's text tripped, audit only. Absent when it tripped none. */
   injectionWarnings?: InjectionWarning[];
 }
@@ -160,8 +167,32 @@ export function findRunRecord(stateRoot: string, runId: string, identity: string
   return null;
 }
 
-/** The detail of one run from its record, the answer and the diff stat a caller read. */
-export function runDetail(record: RunRecord, answer: string | null, diffStat: string | null): RunDetail {
+/** The success window of a run's bot from the status index snapshot and its approval, or null when none reads. */
+export function sinceApprovalForRun(stateRoot: string, record: RunRecord): SinceApproval | null {
+  const approval = readApproval(stateRoot, record.identity.repository, record.identity.botId);
+  if (approval === null) return null;
+  const opened = openIndexInMemory(stateRoot);
+  if (!opened.ok) return null;
+  try {
+    const snapshot = readIndex(opened.value);
+    const key = identityKey(record.identity.repository);
+    const summaries: RunSummary[] = [];
+    for (const row of snapshot.runs) {
+      if (row.identityKey !== key || row.botId !== record.identity.botId) continue;
+      try {
+        summaries.push(JSON.parse(row.summary) as RunSummary);
+      } catch {
+        // A summary that does not parse names no run to count.
+      }
+    }
+    return sinceApprovalOf(summaries, approvalKeyOf(approval), approval.approvedAt);
+  } finally {
+    opened.value.close();
+  }
+}
+
+/** The detail of one run from its record, the answer, the diff stat and success window a caller read. */
+export function runDetail(record: RunRecord, answer: string | null, diffStat: string | null, sinceApproval: SinceApproval | null = null): RunDetail {
   const tree = record.evidence.worktree;
   const kept = tree !== undefined && tree !== null && tree.disposition === 'kept' && record.evidence.worktreePath !== null;
   const pull = record.evidence.pullRequest ?? null;
@@ -182,6 +213,7 @@ export function runDetail(record: RunRecord, answer: string | null, diffStat: st
     runFolder: record.evidence.runFolder,
     worktree: kept ? { path: record.evidence.worktreePath as string, branch: record.evidence.branch, keptReason: tree?.keptReason ?? null, diffStat } : null,
     answer,
+    sinceApproval,
     ...(record.request.injectionWarnings !== undefined && record.request.injectionWarnings.length > 0 ? { injectionWarnings: record.request.injectionWarnings } : {}),
   };
 }
@@ -197,6 +229,7 @@ export function formatRunDetail(detail: RunDetail): string[] {
     `exit ${detail.exit.reason}${detail.exit.class !== null ? ` class ${detail.exit.class}` : ''}${detail.exit.refusal !== null ? ` refused ${detail.exit.refusal}` : ''}${detail.exit.detail !== null ? `: ${detail.exit.detail}` : ''}`,
     `duration ${duration} cost ${cost}${detail.noUpdate ? ' no update' : ''}`,
   ];
+  if (detail.sinceApproval !== null) lines.push(formatSinceApproval(detail.sinceApproval));
   if (detail.injectionWarnings !== undefined) {
     lines.push(`warning request text tripped ${detail.injectionWarnings.map((warning) => `${warning.rule} (${warning.severity})`).join(', ')}; nothing was refused`);
   }

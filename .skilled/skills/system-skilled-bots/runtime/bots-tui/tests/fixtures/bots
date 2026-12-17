@@ -290,6 +290,11 @@ if [ "$SCENARIO" = "fail-$VERB" ]; then
   exit 1
 fi
 
+if [ "$SCENARIO" = "refuse-item-withdrawn" ] && [ "$VERB" = "answer" ]; then
+  printf 'bots: item-withdrawn: approval-changed\n' >&2
+  exit 4
+fi
+
 if [ "${SCENARIO#refuse-}" != "$SCENARIO" ] && [ "$VERB" = "answer" ]; then
   printf 'bots: %s\n' "${SCENARIO#refuse-}" >&2
   exit 4

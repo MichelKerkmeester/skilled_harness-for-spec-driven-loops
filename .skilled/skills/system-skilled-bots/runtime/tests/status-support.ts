@@ -12,6 +12,7 @@
 import { mkdirSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { approveDefinition, readApproval } from '../lib/approval.js';
 import { translateCron } from '../lib/cron-translator.js';
 import { detectSkilledTree, defaultSeams } from '../lib/installer.js';
 import { buildBotLabel } from '../lib/label.js';
@@ -223,6 +224,9 @@ export function writeStatusItem(
   };
   const written = writeNeedsYouItem(stateRoot, item);
   if (!written.ok) throw new Error(written.reason);
+  if (readApproval(stateRoot, options.identity, options.botId) === null) {
+    approveDefinition({ stateRoot, identity: options.identity, checkoutRoot: '/nonexistent-bots-checkout', botId: options.botId, definitionDigest: 'sha256:abc', by: 'enable' });
+  }
   return item;
 }
 

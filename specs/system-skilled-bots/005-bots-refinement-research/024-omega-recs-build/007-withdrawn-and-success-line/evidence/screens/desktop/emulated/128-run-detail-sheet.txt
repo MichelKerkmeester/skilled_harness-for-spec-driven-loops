@@ -1,0 +1,25 @@
+ bots                                                               read 2s ago
+────────────────────────────────────────────────────────────────────────────────
+   Needs you 2           │  ──────────────────────────────────────────────────
+    ? hello      21d ago │  Run 20261124T205000Z-aa11bb22
+    ? digest     21d ago │  bot · hello
+      Needs you · Which… │  since approval · 2 of 3 runs done
+                         │  reason · executor-failed (git)
+   Failed 1              │    git push rejected: the remote branch moved
+    ✗ nightly-report 21d │    while the run worked
+      Failed · rerun wo… │
+                         │  started · 24 Nov 21:50, 22d ago
+   ▸ Done 1              │    ran 4.2 min, cost $0.0123
+                         │
+                         │  steps · 4
+                         │    started from schedule
+                         │    delivery to ops on telegram sent: message 4411
+                         │    kept its tree at /trees/hello-aa11bb22 on
+                         │    bots/hello-aa11bb22, dirty: 2 files changed, 14
+                         │    insertions(+)
+                         │
+                         │   ────────────────────────────────────────────────
+                         │     ❯ Enter to type
+────────────────────────────────────────────────────────────────────────────────
+ ↑↓ scroll   Esc/Alt+S close   Ctrl+D exit
+cursor 77 21 0

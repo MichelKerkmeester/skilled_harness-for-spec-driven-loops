@@ -639,9 +639,9 @@ Arguments: {}
 $ bots status
 --- stdout
 index built <TS> (<STATE>/index/status.sqlite)
-ok	acme/tool	crash	<CHECKOUT>	last <RUN> crash	delivery local-only:not-attempted	branch <DEFAULT>	duration <DUR>
-ok	acme/tool	manual-ok	<CHECKOUT>	last <RUN> converged	delivery local-only:not-attempted	branch <DEFAULT>	duration <DUR>
-held	acme/tool	needs-decision	<CHECKOUT>	last <RUN> awaiting-decision	delivery local-only:not-attempted	held by <RUN>	branch <DEFAULT>	duration <DUR>
+ok	acme/tool	crash	<CHECKOUT>	last <RUN> crash	delivery local-only:not-attempted	branch <DEFAULT>	duration <DUR>	since approval <TS>: 0 of 1 runs done
+ok	acme/tool	manual-ok	<CHECKOUT>	last <RUN> converged	delivery local-only:not-attempted	branch <DEFAULT>	duration <DUR>	since approval <TS>: 1 of 1 runs done
+held	acme/tool	needs-decision	<CHECKOUT>	last <RUN> awaiting-decision	delivery local-only:not-attempted	held by <RUN>	branch <DEFAULT>	duration <DUR>	since approval <TS>: no runs yet
 needs-you	acme/tool	needs-decision	item <RUN>	run <RUN>	expires <TS>	see bots inbox	delivery local-only:not-attempted
 --- stderr
 bots: 'status' is now 'bots list'; the old name keeps working

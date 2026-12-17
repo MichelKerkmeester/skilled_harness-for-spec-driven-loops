@@ -111,8 +111,8 @@ pub use tabs::{
 };
 
 pub use timeline::{
-    local_day, page_has_events, page_item_at, page_items, page_schedule, page_stale, page_unread,
-    parked_item_id, shown_timeline, utc_day, PageItem, Shown, Timelines, Unread,
+    folded_counts, local_day, page_has_events, page_item_at, page_items, page_schedule, page_stale,
+    page_unread, parked_item_id, shown_timeline, utc_day, PageItem, Shown, Timelines, Unread,
 };
 
 pub use status::{

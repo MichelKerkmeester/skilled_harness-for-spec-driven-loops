@@ -16,8 +16,8 @@ use ratatui::text::{Line, Span};
 use crate::components::clip_spans;
 use crate::components::timeline_event::split_line;
 use crate::layout::chat::card_overlay;
-use crate::layout::overlay::{card_content, card_width, Ink, CARD_INDENT};
-use crate::model::{parse_utc, ItemEntry};
+use crate::layout::overlay::{card_content, card_width, withdrawn_cause_words, Ink, CARD_INDENT};
+use crate::model::{parse_utc, ItemEntry, ItemState};
 use crate::state::{bot_name, Overlay, Receipt, State};
 use crate::style::look::Look;
 use crate::text::age::age_label;
@@ -45,6 +45,9 @@ pub fn kind_word(card: &ItemEntry) -> String {
 
 /// How long the question stays answerable, or that it no longer is.
 fn expiry(state: &State, card: &ItemEntry) -> Option<(String, bool)> {
+    if card.state == ItemState::Expired {
+        return Some(("expired".to_string(), false));
+    }
     let until = parse_utc(&card.expires_at)?;
     if until <= state.now {
         return Some(("expired".to_string(), false));
@@ -88,14 +91,24 @@ pub fn card_line(
                 Span::styled(format!(" {separator} "), look.role(|roles| roles.row_meta)),
                 Span::styled(kind_word(card), look.role(|roles| roles.mark_needs_you)),
             ];
-            let right = match expiry(state, card) {
-                Some((words, true)) => {
-                    vec![Span::styled(words, look.role(|roles| roles.flag_stale))]
+            let right = if card.state == ItemState::Withdrawn {
+                vec![Span::styled(
+                    format!(
+                        "Withdrawn {separator} {}",
+                        withdrawn_cause_words(card.withdrawn_cause.as_deref())
+                    ),
+                    look.role(|roles| roles.row_meta),
+                )]
+            } else {
+                match expiry(state, card) {
+                    Some((words, true)) => {
+                        vec![Span::styled(words, look.role(|roles| roles.flag_stale))]
+                    }
+                    Some((words, false)) => {
+                        vec![Span::styled(words, look.role(|roles| roles.row_meta))]
+                    }
+                    None => Vec::new(),
                 }
-                Some((words, false)) => {
-                    vec![Span::styled(words, look.role(|roles| roles.row_meta))]
-                }
-                None => Vec::new(),
             };
             split_line(left, right, width, ellipsis)
         }
@@ -319,6 +332,7 @@ mod tests {
             at: card.at.clone(),
             options: card.options.clone(),
             expires_at: card.expires_at.clone(),
+            withdrawn_cause: card.withdrawn_cause.clone(),
             ..InboxItem::default()
         };
         state.overlay = Some(Overlay {

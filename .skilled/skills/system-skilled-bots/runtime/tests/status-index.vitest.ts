@@ -208,6 +208,25 @@ describe('building and rebuilding', () => {
     // A build stamps both times with the same instant.
     expect(snapshot.updatedAt).toBe(snapshot.builtAt);
   });
+
+  it('summary carries the run\'s approval key', () => {
+    const world = statusWorld();
+    const checkout = statusCheckout(world, IDENTITY);
+    const key = `sha256:${'1'.repeat(64)}`;
+    const record = writeRecord(world.stateRoot, { identity: IDENTITY, botId: 'nightly', runId: runId(1), dispatchedAt: at(1), repositoryPath: checkout, skilledTree: world.skilledTree });
+    const stamped = { ...record, identity: { ...record.identity, approvalKey: key } };
+    const saved = writeRunRecord(world.stateRoot, stamped);
+    if (!saved.ok) throw new Error(saved.reason);
+    const legacy = writeRecord(world.stateRoot, { identity: IDENTITY, botId: 'nightly', runId: runId(2), dispatchedAt: at(2), repositoryPath: checkout, skilledTree: world.skilledTree });
+    expect(summarizeRecord(stamped, 10).approvalKey).toBe(key);
+    expect(summarizeRecord(legacy, 10).approvalKey ?? null).toBeNull();
+
+    rebuildOrThrow(world.stateRoot, new Date('2026-11-21T00:00:00Z'));
+    const snapshot = snapshotOf(world.stateRoot);
+    const summaries = snapshot.runs.map((row) => JSON.parse(row.summary) as RunSummary);
+    expect(summaries.find((summary) => summary.runId === runId(1))?.approvalKey).toBe(key);
+    expect(summaries.find((summary) => summary.runId === runId(2))?.approvalKey ?? null).toBeNull();
+  });
 });
 
 describe('retention', () => {

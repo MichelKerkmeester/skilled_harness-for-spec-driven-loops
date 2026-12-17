@@ -82,6 +82,8 @@ export interface RunSummary {
   identity: string;
   repositoryPath: string;
   definitionDigest: string;
+  /** The key of the approval the run ran under. Null on an older summary written before the field existed. */
+  approvalKey?: string | null;
   source: string;
   scheduledAt: string | null;
   dispatchedAt: string;
@@ -370,6 +372,7 @@ export function summarizeRecord(record: RunRecord, skippedSlotsPerSummary: numbe
     identity: record.identity.repository,
     repositoryPath: record.identity.repositoryPath,
     definitionDigest: record.identity.definitionDigest,
+    approvalKey: record.identity.approvalKey ?? null,
     source: record.dispatch.source,
     scheduledAt: record.dispatch.scheduledAt,
     dispatchedAt: record.dispatch.dispatchedAt,

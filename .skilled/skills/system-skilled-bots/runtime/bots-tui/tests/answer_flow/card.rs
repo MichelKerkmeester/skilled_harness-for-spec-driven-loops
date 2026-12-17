@@ -97,6 +97,62 @@ fn an_expired_item_never_arms() {
     });
 }
 
+/// A withdrawn question card draws its state word and cause, never arms, and offers only Esc; an
+/// `item-withdrawn` refusal on an open card takes it to gone with the cause named.
+#[test]
+fn a_withdrawn_item_never_arms() {
+    flow("af-card-withdrawn", "ok", |app, fx| {
+        land(app, HELLO);
+        let mut rows = app.state.inbox.rows.clone();
+        for item in &mut rows {
+            if item.id == ItemId(HELLO.to_string()) {
+                item.state = ItemState::Withdrawn;
+                item.withdrawn_cause = Some("approval-changed".to_string());
+            }
+        }
+        inject_inbox(app, rows);
+        assert_eq!(phase(app), Some(Phase::Gone));
+        assert_eq!(armed(app), None);
+        for key in [Key::Enter, Key::Char('1'), Key::Char('t'), Key::Enter] {
+            assert_eq!(press(app, key), None, "{key:?} sends nothing");
+        }
+        assert!(answers(fx).is_empty(), "{:?}", answers(fx));
+        let drawn = draw(app);
+        let text = frame_text(&drawn);
+        assert!(text.contains("Withdrawn"), "{drawn:#?}");
+        assert!(text.contains("approval changed"), "{drawn:#?}");
+        assert!(text.contains("Esc leaves the card"), "{drawn:#?}");
+        let bar = drawn.last().cloned().unwrap_or_default();
+        for label in ["Enter arm", "Enter send", "1-9 pick", "t type", "n deny"] {
+            assert!(
+                !bar.contains(label),
+                "{label} offered on a withdrawn item: {bar:?}"
+            );
+        }
+    });
+
+    flow(
+        "af-card-withdrawn-refusal",
+        "refuse-item-withdrawn",
+        |app, fx| {
+            land(app, HELLO);
+            assert_eq!(press(app, Key::Enter), None);
+            assert_eq!(armed(app).as_deref(), Some(HELLO));
+            assert_eq!(press(app, Key::Enter), None);
+            assert!(app.settle(SETTLE), "the refusal lands");
+            assert_eq!(phase(app), Some(Phase::Gone));
+            assert_eq!(answers(fx), vec![answer_line(fx, "once", HELLO, "approve")]);
+            let drawn = draw(app);
+            let text = frame_text(&drawn);
+            assert!(text.contains("Withdrawn"), "{drawn:#?}");
+            assert!(text.contains("approval changed"), "{drawn:#?}");
+            assert_eq!(press(app, Key::Enter), None);
+            assert!(app.settle(SETTLE));
+            assert_eq!(answers(fx).len(), 1);
+        },
+    );
+}
+
 /// A refresh between the two presses that moves the inbox and its selection to another item still
 /// sends the armed answer to the card's own item, and one that closes the item sends nothing.
 #[test]

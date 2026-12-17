@@ -189,12 +189,12 @@ pub fn page_items(state: &State) -> Vec<PageItem> {
             // An item answered from this screen leaves the page at once, since the receipt line
             // already says what was decided, even before the next read drops it.
             TimelineEntry::Item(item) if !state.answered.iter().any(|mark| mark.id == item.id) => {
-                // A question past its time takes no answer, so it folds into the one group, unless
-                // the cursor is on its card, which keeps drawing where the operator is.
+                // A question that takes no answer folds into the one group, unless the cursor is
+                // on its card, which keeps drawing where the operator is.
                 let held_here = held.as_ref().is_some_and(|card| card.id == item.id);
-                if !held_here && item_expired(state, item) {
+                if !held_here && item_takes_no_answer(state, item) {
                     expired.push(item.clone());
-                } else if item.state == ItemState::Open {
+                } else if item.state == ItemState::Open && !item_takes_no_answer(state, item) {
                     extras.push((sort_key(&item.at), 1, PageItem::Card(item.clone())));
                 }
             }
@@ -268,7 +268,7 @@ fn pin_card(state: &State, items: &mut Vec<PageItem>, held: Option<&ItemEntry>) 
     let at = items.iter().position(|item| match item {
         PageItem::Card(card) => match held {
             Some(held) => card.id == held.id,
-            None => card.state == ItemState::Open && !item_expired(state, card),
+            None => card.state == ItemState::Open && !item_takes_no_answer(state, card),
         },
         _ => false,
     });
@@ -309,18 +309,28 @@ fn inbox_card(
         expires_at: item.expires_at.clone(),
         answer: item.answer.clone(),
         grants: item.grants.clone(),
+        withdrawn_cause: item.withdrawn_cause.clone(),
     };
-    (!item_expired(state, &card)).then_some(card)
+    (!item_takes_no_answer(state, &card)).then_some(card)
 }
 
-/// Whether a question can no longer be answered: the read says it expired, or it is still open
-/// and its time has run out on the screen's clock.
-fn item_expired(state: &State, item: &ItemEntry) -> bool {
+/// Whether a question can no longer be answered: the read says it expired or was withdrawn, or
+/// it is still open and its time has run out on the screen's clock.
+pub(super) fn item_takes_no_answer(state: &State, item: &ItemEntry) -> bool {
     match item.state {
-        ItemState::Expired => true,
+        ItemState::Expired | ItemState::Withdrawn => true,
         ItemState::Open => parse_utc(&item.expires_at).is_some_and(|until| until <= state.now),
         _ => false,
     }
+}
+
+/// How many expired and how many withdrawn questions one folded group holds.
+pub fn folded_counts(items: &[ItemEntry]) -> (usize, usize) {
+    let withdrawn = items
+        .iter()
+        .filter(|item| item.state == ItemState::Withdrawn)
+        .count();
+    (items.len().saturating_sub(withdrawn), withdrawn)
 }
 
 /// The question the open prompt answers on the shown bot's card, as the prompt captured it.
@@ -341,6 +351,7 @@ fn held_card(state: &State) -> Option<ItemEntry> {
         expires_at: item.expires_at.clone(),
         answer: item.answer.clone(),
         grants: item.grants.clone(),
+        withdrawn_cause: item.withdrawn_cause.clone(),
     })
 }
 

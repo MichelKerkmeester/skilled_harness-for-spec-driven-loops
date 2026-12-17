@@ -3,6 +3,7 @@
   "packet_id": "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/007-withdrawn-and-success-line",
   "spec_folder": "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/007-withdrawn-and-success-line",
   "parent_id": "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build",
+  "status_review_required": true,
   "children_ids": [],
   "manual": {
     "depends_on": [],
@@ -37,7 +38,7 @@
       "tasks"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -45,8 +46,20 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/runtime/lib/approval.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/run-context.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/status-index.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/activity.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/status.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/run-history.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/timeline.ts",
       ".skilled/bin/bots.cjs",
-      "specs/system-skilled-bots/005-bots-refinement-research/012-tui-style-trials/scratch/harness/capture.sh"
+      ".skilled/skills/system-skilled-bots/runtime/tests/fixtures/golden/cli-plain-output.txt",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/model.rs"
     ],
     "entities": [
       {
@@ -86,15 +99,87 @@
         "source": "derived"
       },
       {
+        "name": "approval.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/approval.ts",
+        "source": "derived"
+      },
+      {
+        "name": "run-record.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts",
+        "source": "derived"
+      },
+      {
+        "name": "runner.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
+        "source": "derived"
+      },
+      {
+        "name": "run-context.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/run-context.ts",
+        "source": "derived"
+      },
+      {
+        "name": "needs-you.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts",
+        "source": "derived"
+      },
+      {
+        "name": "answer.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts",
+        "source": "derived"
+      },
+      {
+        "name": "status-index.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/status-index.ts",
+        "source": "derived"
+      },
+      {
+        "name": "activity.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/activity.ts",
+        "source": "derived"
+      },
+      {
+        "name": "status.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/status.ts",
+        "source": "derived"
+      },
+      {
+        "name": "run-history.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/run-history.ts",
+        "source": "derived"
+      },
+      {
+        "name": "timeline.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/timeline.ts",
+        "source": "derived"
+      },
+      {
         "name": "bots.cjs",
         "kind": "file",
         "path": ".skilled/bin/bots.cjs",
         "source": "derived"
       },
       {
-        "name": "capture.sh",
-        "kind": "script",
-        "path": "specs/system-skilled-bots/005-bots-refinement-research/012-tui-style-trials/scratch/harness/capture.sh",
+        "name": "cli-plain-output.txt",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/fixtures/golden/cli-plain-output.txt",
+        "source": "derived"
+      },
+      {
+        "name": "model.rs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/model.rs",
         "source": "derived"
       },
       {
@@ -120,83 +205,11 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Problem Statement",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview The",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Data Flow Runner",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Current Role",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "`R` below is `.skilled/skills/system-skilled-bots/runtime`, `L` is `$R/lib`, `C` is `$R/bots-tui` and `B` is `.skilled/bin/bots.cjs`",
     "created_at": "2026-12-13T08:27:31Z",
-    "last_save_at": "2026-12-13T08:48:26.537Z",
+    "last_save_at": "2026-12-17T05:17:16.023Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -207,13 +220,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:103131650ff23d8022875cbfd656c15f4a20a9deea3aefa15ce463e70ef33b78",
+    "source_fingerprint": "sha256:5341bd8e50fffb41545a1aa825e582872896508481f9d9b545b7bebbe188ca97",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "e45fecae98f35f3c3f7251ac1dd344a4dda89783c79e0bfbc69aa64ec349b992",
+      "spec.md": "64d261a4182f3633d3f90cfad29abccdae2882a06ee52b289e5f7952c5e2e2c8",
       "plan.md": "6a856014b4b11fb5de97f149612c4ca7d35ac6c33344ff9bae061ead00aadd4c",
-      "tasks.md": "62785e7840cfe0aba20a6774b08b7c8a09b7c70fa5af3749ac6c94f38a0bd507",
-      "implementation-summary.md": "a4c06dd642da919976dada484d1d296b9d5306808432e497a09dbc188d365b42"
+      "tasks.md": "e84a90b08d65127c17be590b0ae3b574ec909e16052bfbc53f372d0c992dc336",
+      "implementation-summary.md": "42ae0309c379a72488fc186847390f07211002931f1e35b4ab56c9486c17f57f"
     },
     "last_active_at": null
   }

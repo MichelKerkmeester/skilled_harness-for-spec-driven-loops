@@ -1,0 +1,41 @@
+ bots                                                                                                                           read 1s ago
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   Needs you 2                     │    ✓ archive ×   ? hello ×
+    ? hello                21d ago │   ↻ no schedule · runs when you ask                                                 e edit · p pause
+    ? digest               21d ago │
+      Needs you · Which channel?   │
+                                   │
+   Failed 1                        │
+    ✗ nightly-report           21d │
+      Failed · rerun working       │
+                                   │
+   ▸ Done 1                        │
+                                   │
+                                   │
+                                   │
+                                   │
+                                   │
+                                   │
+                                   │
+                                   │
+                                   │
+                                   │
+                                   │
+                                   │   ❯ what changed on main since yesterday?
+                                   │     ada → hello · 21d ago
+                                   │
+                                   │   ● Three merges: the lint fix, the changelog and the CI cache bump.
+                                   │     hello · 21d ago
+                                   │
+                                   │   ? hello asks · Decision                                                        expires in 26642d
+                                   │     Ship the release?
+                                   │     ❯ 1. Approve once
+                                   │       2. Deny
+                                   │       3. Type an answer…
+                                   │     armed: Approve once · Enter sends it · Esc takes it back
+                                   │
+                                   │   ──────────────────────────────────────────────────────────────────────────────────────────────────
+                                   │     ❯ Enter to type
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Enter send armed   ↑↓ move   1-9 pick   t type   n deny   y approve once   Esc disarm   Tab bots   Ctrl+C close   Ctrl+D exit
+cursor 126 39 0

@@ -50,7 +50,7 @@ import {
 import { classifyAction, clipAction, declaredKinds, grantKinds, isUngatedActionKind, mentionedKinds, wordKind } from './action-kind.js';
 import { resolveActor } from './actor.js';
 import { decideApproval } from './approval-ladder.js';
-import { approveDefinition, checkApproval, digestOf, driftedFiles, unpinnedReferenceReads } from './approval.js';
+import { approvalKeyOf, approveDefinition, checkApproval, digestOf, driftedFiles, readApproval, unpinnedReferenceReads } from './approval.js';
 import { resolveApps, restoreTreeUtcpConfig, UTCP_CONFIG_NAME, writeRunUtcpConfig } from './apps.js';
 import { CHAT_SOURCE } from './conversation.js';
 import { definitionPath, delegateOf, parseDefinition, readAgentsFile } from './definition.js';
@@ -97,7 +97,7 @@ import { scanInboundText } from './injection-scan.js';
 import { checkoutBranch, createBotWorktree, finishBotWorktree, inspectWorktree, reopenBotWorktree } from './isolation.js';
 import { MEMORY_PROPOSALS_BOT_ID } from './label.js';
 import { botMemoryFile, checkMemoryAppend, collapseText, MEMORY_LIMITS, MEMORY_TYPES, readMemoryFile, renderMemoryBlock, sharedMemoryFile } from './memory.js';
-import { answerByGrant, approvalKindOf, buildResumedPrompt, checkStandingGrant, holdForBot, itemAwaitingResume, listNeedsYouItems, needsYouExpiry, needsYouState, prepareApprovalItem, readNeedsYouItem, recordProposalSighting, releaseApproval, useApproval, writeNeedsYouItem } from './needs-you.js';
+import { answerByGrant, approvalKindOf, buildResumedPrompt, checkStandingGrant, holdForBot, itemAwaitingResume, listNeedsYouItems, needsYouExpiry, needsYouState, prepareApprovalItem, readNeedsYouItem, recordProposalSighting, releaseApproval, useApproval, withdrawnCause, writeNeedsYouItem } from './needs-you.js';
 import { SCHEDULED_FIRE_ENV } from './plist-render.js';
 import { validatePosture } from './posture.js';
 import { CONFIG_CHANGED, CONFIG_CHANGED_NOTICE_SUFFIX, configBaseline, deliverPullRequest, readConfigBaseline, removeConfigBaseline, sharedConfigChanges, sweepConfigBaselines, writeConfigBaseline } from './pull-request.js';
@@ -396,6 +396,8 @@ export interface RecordSeed {
   botId: string;
   runId: string;
   definitionDigest: string;
+  /** The key of the approval in force when the run passed its approval step, null when none read. */
+  approvalKey?: string | null;
   requestId: string | null;
   resumedItemId: string | null;
   /** Who the run is recorded as. Absent in a lease side file written before runs named anyone. */
@@ -556,6 +558,7 @@ function buildRecord(
       botId: seed.botId,
       runId: seed.runId,
       definitionDigest: seed.definitionDigest,
+      approvalKey: seed.approvalKey ?? null,
     },
     request: {
       requestId: seed.requestId,
@@ -1829,6 +1832,9 @@ async function runSeeded(
       input.onApprovalOverDrift?.(drifted);
     }
   }
+  // Every record carries the key of the approval in force when the run passed its approval step.
+  const currentApproval = readApproval(context.stateRoot, context.identity, input.botId);
+  seed.approvalKey = currentApproval === null ? null : approvalKeyOf(currentApproval);
 
   // A fire is accounted before any later check can refuse it, so a held,
   // disabled or paused fire still counts its slot once and never again.
@@ -1883,6 +1889,10 @@ async function runSeeded(
       return refusalRecord(context.stateRoot, seed, 'resume-item-invalid', item.reason, request.itemId, null);
     }
     resumeItem = item.value;
+    const cause = withdrawnCause({ stateRoot: context.stateRoot, identity: context.identity, item: resumeItem, checkoutRoot: context.checkoutRoot });
+    if (cause !== null) {
+      return refusalRecord(context.stateRoot, seed, 'item-withdrawn', cause, resumeItem.id, null);
+    }
     // Every ungated approval is checked at use, bound or not; a gated question resumes without a binding.
     if (isUngatedActionKind(approvalKindOf(resumeItem))) {
       resumeUngated = true;
@@ -1926,7 +1936,7 @@ async function runSeeded(
     if (added.length > 0) seed.injectionWarnings = [...known, ...added];
   }
   const givenTextFlagged = (seed.injectionWarnings ?? []).some((warning) => warning.severity === 'high');
-  const hold = holdForBot(context.stateRoot, context.identity, input.botId);
+  const hold = holdForBot(context.stateRoot, context.identity, input.botId, new Date(), context.checkoutRoot);
   if (hold?.kind === 'open') {
     if (seed.slot) {
       // The fired slot is counted as skipped, once, and never backfilled once the item closes.
