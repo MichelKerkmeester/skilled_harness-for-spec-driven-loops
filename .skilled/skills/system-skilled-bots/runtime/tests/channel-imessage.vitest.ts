@@ -43,7 +43,7 @@ import { choiceBlock } from '../lib/delivery.js';
 import { needsYouExpiry, readNeedsYouItem, writeNeedsYouItem } from '../lib/needs-you.js';
 import { queuePaths } from '../lib/request-queue.js';
 import { newRunId } from '../lib/runner.js';
-import { CHANNEL_BOTS_CLI, temporaryStateRoot } from './channel-support.js';
+import { approveChannelBot, CHANNEL_BOTS_CLI, temporaryStateRoot } from './channel-support.js';
 import { botWorld } from './runner-support.js';
 import { cleanupTemp, isolatedEnv, tempDir, TEST_MARKER_ENV } from './support.js';
 
@@ -213,6 +213,7 @@ function transportFor(world: TemporaryStateRoot, fixture: Fixture, extra: Partia
 
 /** A parked run's open item asking yes or no. */
 function openItem(world: TemporaryStateRoot): NeedsYouItem {
+  approveChannelBot(world, 'digest');
   const now = new Date();
   const id = newRunId(now);
   const item: NeedsYouItem = {

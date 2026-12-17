@@ -22,7 +22,7 @@ import { listNeedsYouItems, needsYouExpiry, writeNeedsYouItem } from '../lib/nee
 import { setSecret } from '../lib/secrets.js';
 import { newRunId } from '../lib/runner.js';
 import { channelFolder, identityStatePaths, operatorsFile, writeStateFile } from '../lib/state-root.js';
-import { CHANNEL_BOTS_CLI, fakeTransport, runBots, temporaryStateRoot } from './channel-support.js';
+import { approveChannelBot, CHANNEL_BOTS_CLI, fakeTransport, runBots, temporaryStateRoot } from './channel-support.js';
 import { cleanupTemp } from './support.js';
 
 import type { NeedsYouItem } from '../lib/needs-you.js';
@@ -601,6 +601,7 @@ describe('IO-09 channel list empty state teaches', () => {
 
 /** Write one open needs-you item for a world's identity, straight to its state root. */
 function writeOpenItem(world: TemporaryStateRoot): NeedsYouItem {
+  approveChannelBot(world, 'ops');
   const created = new Date();
   const id = newRunId(created);
   const item: NeedsYouItem = {

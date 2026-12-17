@@ -11,11 +11,12 @@ import { chmodSync, existsSync, readFileSync, readdirSync, writeFileSync } from 
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { acquireLoopLock, releaseLoopLock } from '../../../system-deep-loop/runtime/lib/deep-loop/loop-lock.js';
+import { approvalKeyOf, readApproval } from '../lib/approval.js';
 import { argsDigestOf, canonicalArguments } from '../lib/approval-ladder.js';
 import { answerItem } from '../lib/answer.js';
 import { readNeedsYouItem } from '../lib/needs-you.js';
 import { requestStop } from '../lib/run-control.js';
-import { readRunRecord } from '../lib/run-record.js';
+import { readRunRecord, writeRunRecord } from '../lib/run-record.js';
 import { leaseFile, leaseKey, runBot } from '../lib/runner.js';
 import { identityStatePaths, needsYouFile, recordFile } from '../lib/state-root.js';
 import { approveBots, botWorld, IDENTITY, writeBot } from './runner-support.js';
@@ -57,6 +58,18 @@ function approve(world: BotWorld, itemId: string): void {
     resume: false,
   });
   if (!answered.ok) throw new Error(`${answered.reason}${answered.detail !== undefined ? `: ${answered.detail}` : ''}`);
+}
+
+/** Point a parked record's approval key at the approval now in force, so a fixture that re-approves reaches the path under test. */
+function syncParkedApproval(world: BotWorld, runId: string): void {
+  const approval = readApproval(world.stateRoot, IDENTITY, 'manual-ok');
+  const read = readRunRecord(world.stateRoot, IDENTITY, runId);
+  if (!read.ok) throw new Error(read.reason);
+  const written = writeRunRecord(world.stateRoot, {
+    ...read.value.record,
+    identity: { ...read.value.record.identity, approvalKey: approval === null ? null : approvalKeyOf(approval) },
+  });
+  if (!written.ok) throw new Error(written.reason);
 }
 
 describe('approval binding on the runner park path', () => {
@@ -246,6 +259,7 @@ describe('approval binding on the runner resume path', () => {
       '',
     ].join('\n'));
     approveBots(world);
+    syncParkedApproval(world, item.runId);
     const firstPrompts: string[] = [];
     const refused = await runBot(world.input('manual-ok', {
       buildCommand: speak('done\n', firstPrompts),
@@ -270,6 +284,7 @@ describe('approval binding on the runner resume path', () => {
       '',
     ].join('\n'));
     approveBots(world);
+    syncParkedApproval(world, item.runId);
     const retryPrompts: string[] = [];
     const retry = await runBot(world.input('manual-ok', {
       buildCommand: speak('done\n', retryPrompts),

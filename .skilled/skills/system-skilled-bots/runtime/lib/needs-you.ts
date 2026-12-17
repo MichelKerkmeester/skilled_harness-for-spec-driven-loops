@@ -420,6 +420,20 @@ export function itemKind(item: Pick<NeedsYouItem, 'kind'>): ItemKind {
 }
 
 /**
+ * The sentence a fatigue notice asks at a threshold, naming the reason the
+ * bot failed most often when one is known.
+ */
+export function fatigueQuestion(threshold: number, reason: string | null): string {
+  if (reason === null) return `This bot failed ${threshold} runs in a row. Enable it again?`;
+  return `This bot failed ${threshold} runs in a row, most often ${reason}. Enable it again?`;
+}
+
+/** True for a question fatigueQuestion writes, at any threshold and with or without a reason. */
+export function isFatigueQuestion(question: string): boolean {
+  return /^This bot failed \d+ runs in a row(, most often .+)?\. Enable it again\?$/.test(question);
+}
+
+/**
  * Derive an item's state. An answer wins; an unanswered item past its
  * expiry is expired and is never answered automatically.
  *
@@ -636,7 +650,7 @@ function emptyCache(): WithdrawnCache {
  * definition digest alone.
  */
 export function withdrawnCause(
-  input: { stateRoot: string; identity: string; item: Pick<NeedsYouItem, 'kind' | 'botId' | 'runId'>; checkoutRoot?: string | null },
+  input: { stateRoot: string; identity: string; item: Pick<NeedsYouItem, 'kind' | 'botId' | 'runId' | 'question'>; checkoutRoot?: string | null },
   cache: WithdrawnCache = emptyCache(),
 ): WithdrawnCause | null {
   const { stateRoot, identity, item } = input;
@@ -650,7 +664,9 @@ export function withdrawnCause(
     disabled = readSwitch(stateRoot, identity, item.botId, 'disabled') !== null;
     cache.disabled.set(item.botId, disabled);
   }
-  if (disabled) return 'bot-disabled';
+  // The fatigue question is the runtime's own stop notice, which the enable verb and the operator answer
+  // while the bot is still disabled; its switch must not withdraw the one question that asks to lift it.
+  if (disabled && !isFatigueQuestion(item.question)) return 'bot-disabled';
   let approval = cache.approvals.get(item.botId);
   if (approval === undefined) {
     approval = readApproval(stateRoot, identity, item.botId);

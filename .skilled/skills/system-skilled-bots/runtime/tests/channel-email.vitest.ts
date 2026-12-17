@@ -38,7 +38,7 @@ import { listInbox, queuePaths } from '../lib/request-queue.js';
 import { newRunId } from '../lib/runner.js';
 import { setSecret } from '../lib/secrets.js';
 import { seedEmailLink } from './channel-support.js';
-import { botWorld, IDENTITY } from './runner-support.js';
+import { approveBots, botWorld, IDENTITY } from './runner-support.js';
 import { cleanupTemp } from './support.js';
 
 import type { EmailClientFactory, EmailFetched, EmailOutbound, EmailTransport } from '../lib/channel-email.js';
@@ -68,6 +68,7 @@ const REFERENCE_KEY = '5e'.repeat(32);
 /** A world with ada on the roster, the six email values stored and ops@example.com linked to ada. */
 function world(): BotWorld {
   const made = botWorld();
+  approveBots(made);
   expect(rosterAdd(made.stateRoot, IDENTITY, 'ada', 'owner').ok).toBe(true);
   for (const [name, value] of [['email', APP_CREDENTIAL], ['email-address', 'bots@example.net'], ['email-authserv-id', 'mx.example.net'], ['email-imap', 'imap.example.net'], ['email-smtp', 'smtp.example.net:465'], ['email-reference-key', REFERENCE_KEY]]) {
     const stored = setSecret({ stateRoot: made.stateRoot, identity: IDENTITY, name, value, store: 'file', setBy: null, env: { PATH: '' } });

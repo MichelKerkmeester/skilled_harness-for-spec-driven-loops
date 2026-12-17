@@ -16,7 +16,7 @@ import { writeStateAtomic } from '../../../system-deep-loop/runtime/lib/deep-loo
 import { classifyAction, clipAction } from './action-kind.js';
 import { decideApproval } from './approval-ladder.js';
 import { LOCAL_ONLY } from './definition.js';
-import { listNeedsYouItems, needsYouExpiry, readNeedsYouItem, writeNeedsYouItem } from './needs-you.js';
+import { fatigueQuestion, isFatigueQuestion, listNeedsYouItems, needsYouExpiry, readNeedsYouItem, writeNeedsYouItem } from './needs-you.js';
 import { AWAITING_DECISION, readRunRecord, streakExempt } from './run-record.js';
 import { identityStatePaths, isSafeSegment, STATE_DIR_MODE } from './state-root.js';
 import { readSwitch, setSwitch } from './switches.js';
@@ -24,6 +24,8 @@ import { readSwitch, setSwitch } from './switches.js';
 import type { NeedsYouItem } from './needs-you.js';
 import type { Result } from './repo-config.js';
 import type { RunRecord } from './run-record.js';
+
+export { fatigueQuestion, isFatigueQuestion };
 
 // ───────────────────────────────────────────────────────────────────
 // 1. TYPES & CONSTANTS
@@ -420,20 +422,6 @@ export function dominantFailureReason(records: readonly RunRecord[]): string | n
     }
   }
   return dominant;
-}
-
-/**
- * The sentence the fatigue notice asks at a threshold, naming the reason the
- * bot failed most often when one is known.
- */
-export function fatigueQuestion(threshold: number, reason: string | null): string {
-  if (reason === null) return `This bot failed ${threshold} runs in a row. Enable it again?`;
-  return `This bot failed ${threshold} runs in a row, most often ${reason}. Enable it again?`;
-}
-
-/** True for a question fatigueQuestion writes, at any threshold and with or without a reason. */
-export function isFatigueQuestion(question: string): boolean {
-  return /^This bot failed \d+ runs in a row(, most often .+)?\. Enable it again\?$/.test(question);
 }
 
 /**
