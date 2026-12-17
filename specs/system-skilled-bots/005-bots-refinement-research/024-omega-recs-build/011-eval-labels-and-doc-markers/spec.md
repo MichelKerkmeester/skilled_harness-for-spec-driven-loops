@@ -22,7 +22,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P2 |
-| **Status** | Draft |
+| **Status** | Implemented |
 | **Created** | 2026-12-13 |
 | **Branch** | `worktrees/679-bots-claude-code-dark-match` |
 | **Parent Spec** | ../spec.md |
@@ -102,6 +102,7 @@ At this HEAD neither dependency is present: the recorder has no label flag and t
 - Relabelling the 2026-11-28 run. A recorded run is never overwritten [SOURCE: .skilled/skills/system-skilled-bots/benchmark/README.md:13].
 - Recording a new bots playbook run. Recording needs a full replay, and this phase runs no bots command.
 - Any edit to `check-documentation-drift.cjs` or `record-playbook-run.cjs`. They belong to 010/012 and 010/011. If the rule is not callable from outside, the builder stops (plan.md, Blocked Task Protocol).
+  Amended during the build: the conductor added the exported `verifiedByErrors(paths)` wrapper to the checker, a behavior-preserving split of the existing rule, because the rule was not callable over a file list.
 - The stale "six shipped recipes" sentence at `runtime/tests/README.md:137`. It is a count fix outside rank 15, noted as a follow-up.
 
 ### Files to Change
@@ -115,6 +116,7 @@ At this HEAD neither dependency is present: the recorder has no label flag and t
 | .skilled/skills/system-skilled-bots/manual-testing-playbook/manual-testing-playbook.md | Modify | The completion line at :12 names both recorder flags |
 | .skilled/skills/system-skilled-bots/runtime/tests/doc-truth-markers.vitest.ts | Create | The marker rule over the three guides, a broken-marker case and a recorder label case |
 | .skilled/skills/system-skilled-bots/runtime/tests/README.md | Modify | One row for the new test |
+| .skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs | Modify | The exported `verifiedByErrors(paths)` wrapper, added by the conductor because the rule was not callable over a file list |
 <!-- /ANCHOR:scope -->
 
 ---
@@ -212,7 +214,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 ## 10. OPEN QUESTIONS
 
 - Should the bots guides carry `<!-- n: key -->` spans? It needs a bots counter, for example the recipe count, inside the 010/012 registry. Operator decision: widen 010/012 or leave counts unchecked.
-- Will 010/012 export its `verified-by` rule with a doc list argument? Its plan names `factsVerifiedByErrors` and `scanMarkers` but not their export. Asking its builder to export one now avoids a blocked task here.
+- Will 010/012 export its `verified-by` rule with a doc list argument? Its plan names `factsVerifiedByErrors` and `scanMarkers` but not their export. Asking its builder to export one now avoids a blocked task here. Answered during the build: it did not, so the conductor added the exported `verifiedByErrors(paths)` wrapper (decision D011 in the 024 decision record).
 <!-- /ANCHOR:questions -->
 
 ---

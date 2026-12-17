@@ -101,7 +101,7 @@ Bots can now run a bot in a fresh per-run sandbox when `sandbox.provider` is set
 | `.skilled/skills/system-skilled-bots/runtime/tests/sandbox.vitest.ts` | Created | End-to-end, isolation, destroy, bound, retry and edge cases |
 | `.skilled/skills/system-skilled-bots/runtime/tests/sandbox-adapters.vitest.ts` | Created | Config and loopback-fake adapter request shapes |
 | `.skilled/skills/system-skilled-bots/ARCHITECTURE.md` | Modified | Sandboxed path and trust boundary |
-| `.skilled/skills/system-skilled-bots/USER-GUIDE.md` | Modified | `sandbox.provider` section 9.7 |
+| `.skilled/skills/system-skilled-bots/USER-GUIDE.md` | Modified | `sandbox.provider` section 9.8 |
 <!-- /ANCHOR:what-built -->
 
 ---

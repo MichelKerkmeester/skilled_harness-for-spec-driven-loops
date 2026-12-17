@@ -735,39 +735,64 @@ function fenceScriptBasenames(lines, fence) {
 function factsVerifiedByErrors(root) {
   const errors = [];
   for (const filePath of collectFactsFiles(root)) {
-    const relativeFile = factsRelative(root, filePath);
-    const lines = read(filePath).split(/\r?\n/u);
-    for (const marker of scanMarkers(lines)) {
-      const at = `facts: ${relativeFile}:${marker.line}`;
-      // A broken marker loses its kind, so the line itself decides whether this
-      // rule owns it rather than a marker passing unclaimed.
-      if (marker.kind === 'malformed') {
-        if (/<!--\s*verified-by\s*:/u.test(lines[marker.line - 1])) {
-          errors.push(`${at}: malformed verified-by marker, which must read <!-- verified-by: <repo-relative path> -->`);
-        }
-        continue;
-      }
-      if (marker.kind !== 'verified-by') continue;
-      if (!marker.fence) {
-        errors.push(`${at}: verified-by marker is not followed by a fence`);
-        continue;
-      }
-      const namedPath = path.resolve(root, marker.value);
-      if (!isExistingFile(namedPath)) {
-        errors.push(`${at}: verified-by names ${marker.value}, which is not a file`);
-        continue;
-      }
-      const scripts = fenceScriptBasenames(lines, marker.fence);
-      // A fence that runs no script gives the marker nothing to vouch for, so it
-      // fails instead of passing as an unchecked decoration.
-      if (scripts.length === 0) {
-        errors.push(`${at}: verified-by names ${marker.value}, but its fence runs no script to verify`);
-        continue;
-      }
-      const source = read(namedPath);
-      if (scripts.some((script) => source.includes(script))) continue;
-      errors.push(`${at}: verified-by names ${marker.value}, which mentions none of the scripts its fence runs: ${scripts.join(', ')}`);
+    errors.push(...verifiedByFileErrors(root, filePath, factsRelative(root, filePath)));
+  }
+  return errors;
+}
+
+/**
+ * Runs the verified-by rule over named files, so another skill's guides are held to the same marker
+ * rule rather than to a copy of it. Marker paths resolve against the repository root, and a named
+ * path that is missing or a directory fails as an error rather than escaping as a read fault.
+ */
+function verifiedByErrors(paths, root = REPO_ROOT) {
+  const errors = [];
+  for (const filePath of paths) {
+    const absolute = path.resolve(root, filePath);
+    const relativeFile = path.relative(root, absolute) || filePath;
+    if (!isExistingFile(absolute)) {
+      errors.push(`facts: ${relativeFile}: not a file`);
+      continue;
     }
+    errors.push(...verifiedByFileErrors(root, absolute, relativeFile));
+  }
+  return errors;
+}
+
+/** The verified-by rule for one file, reported by the file's relative name and the marker's line. */
+function verifiedByFileErrors(root, filePath, relativeFile) {
+  const errors = [];
+  const lines = read(filePath).split(/\r?\n/u);
+  for (const marker of scanMarkers(lines)) {
+    const at = `facts: ${relativeFile}:${marker.line}`;
+    // A broken marker loses its kind, so the line itself decides whether this
+    // rule owns it rather than a marker passing unclaimed.
+    if (marker.kind === 'malformed') {
+      if (/<!--\s*verified-by\s*:/u.test(lines[marker.line - 1])) {
+        errors.push(`${at}: malformed verified-by marker, which must read <!-- verified-by: <repo-relative path> -->`);
+      }
+      continue;
+    }
+    if (marker.kind !== 'verified-by') continue;
+    if (!marker.fence) {
+      errors.push(`${at}: verified-by marker is not followed by a fence`);
+      continue;
+    }
+    const namedPath = path.resolve(root, marker.value);
+    if (!isExistingFile(namedPath)) {
+      errors.push(`${at}: verified-by names ${marker.value}, which is not a file`);
+      continue;
+    }
+    const scripts = fenceScriptBasenames(lines, marker.fence);
+    // A fence that runs no script gives the marker nothing to vouch for, so it
+    // fails instead of passing as an unchecked decoration.
+    if (scripts.length === 0) {
+      errors.push(`${at}: verified-by names ${marker.value}, but its fence runs no script to verify`);
+      continue;
+    }
+    const source = read(namedPath);
+    if (scripts.some((script) => source.includes(script))) continue;
+    errors.push(`${at}: verified-by names ${marker.value}, which mentions none of the scripts its fence runs: ${scripts.join(', ')}`);
   }
   return errors;
 }
@@ -1337,4 +1362,5 @@ module.exports = {
   runChecks,
   runFacts,
   scanMarkers,
+  verifiedByErrors,
 };

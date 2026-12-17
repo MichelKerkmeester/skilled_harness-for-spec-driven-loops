@@ -3,6 +3,7 @@
   "packet_id": "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/011-eval-labels-and-doc-markers",
   "spec_folder": "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/011-eval-labels-and-doc-markers",
   "parent_id": "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build",
+  "status_review_required": true,
   "children_ids": [],
   "manual": {
     "depends_on": [],
@@ -36,7 +37,7 @@
       "tasks"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -44,11 +45,19 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/README.md",
+      ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md",
+      ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+      ".skilled/skills/system-skilled-bots/benchmark/README.md",
+      ".skilled/skills/system-skilled-bots/manual-testing-playbook/manual-testing-playbook.md",
+      ".skilled/skills/system-skilled-bots/runtime/tests/doc-truth-markers.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/README.md",
+      ".skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs",
       ".skilled/commands/doctor/scripts/tests/parent-skill-check-invariants.test.cjs",
       "runtime/tests/README.md",
-      ".skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs",
       "benchmark/reports/README.md",
-      ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/record-playbook-run.cjs"
+      ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/record-playbook-run.cjs",
+      "scratch/.gitkeep"
     ],
     "entities": [
       {
@@ -88,15 +97,33 @@
         "source": "derived"
       },
       {
-        "name": "parent-skill-check-invariants.test.cjs",
-        "kind": "file",
-        "path": ".skilled/commands/doctor/scripts/tests/parent-skill-check-invariants.test.cjs",
+        "name": "README.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/README.md",
         "source": "derived"
       },
       {
-        "name": "README.md",
+        "name": "INSTALL-GUIDE.md",
         "kind": "doc",
-        "path": "runtime/tests/README.md",
+        "path": ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md",
+        "source": "derived"
+      },
+      {
+        "name": "USER-GUIDE.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+        "source": "derived"
+      },
+      {
+        "name": "manual-testing-playbook.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/manual-testing-playbook/manual-testing-playbook.md",
+        "source": "derived"
+      },
+      {
+        "name": "doc-truth-markers.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/doc-truth-markers.vitest.ts",
         "source": "derived"
       },
       {
@@ -106,9 +133,21 @@
         "source": "derived"
       },
       {
+        "name": "parent-skill-check-invariants.test.cjs",
+        "kind": "file",
+        "path": ".skilled/commands/doctor/scripts/tests/parent-skill-check-invariants.test.cjs",
+        "source": "derived"
+      },
+      {
         "name": "record-playbook-run.cjs",
         "kind": "file",
         "path": ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/record-playbook-run.cjs",
+        "source": "derived"
+      },
+      {
+        "name": ".gitkeep",
+        "kind": "file",
+        "path": "scratch/.gitkeep",
         "source": "derived"
       },
       {
@@ -164,41 +203,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Pattern Reuse",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Data Flow Guide",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The bots guides hold zero doc-truth markers",
     "created_at": "2026-12-13T08:27:45Z",
-    "last_save_at": "2026-12-13T08:48:40.601Z",
+    "last_save_at": "2026-12-17T05:15:41.931Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -209,13 +218,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:3a7207acf35239c7acbee1c7a3a2d5a3f70f944a101ad5fc18ba7d2dce345f1c",
+    "source_fingerprint": "sha256:e8d7c2d2cd163bc888388e43368757a561225108bb23b9b670fc4d71e26e3a08",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "03035d1e4b5b66768ca6dab236b8fe65c636b504187b3650846b08b09f516c0f",
+      "spec.md": "4fb96d722b4d881114e38722ad7f5f6e6a615a66a32e8110889e68c1e6532198",
       "plan.md": "f0ca74c913c3faedc5add03e4044c6204f3cf636c922eace41fa39ea71a1474c",
-      "tasks.md": "52acdcfea7f7144f6eb556004804d08d7d932ebef667970dfc3745154c3d9a19",
-      "implementation-summary.md": "5417ec408d18dcfafc4ab32b196ff8ae03a6f226ba9d0d2b7fa8a9d31437b7f4"
+      "tasks.md": "2227cd9b2414f0f4ee5f3f33702bf2bd4b5439a18ebc46277280dd730a5e1b9e",
+      "implementation-summary.md": "27655f71215017f97a62b294f941c87a672739fe6730df098247adb66670d5cc"
     },
     "last_active_at": null
   }

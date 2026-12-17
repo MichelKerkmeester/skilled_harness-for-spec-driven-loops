@@ -207,7 +207,7 @@
     ],
     "causal_summary": "If bots acts on untrusted input such as public issues or external webhooks, a prompt-injected run on the host sits beside the state root, the secret vault and every other checkout",
     "created_at": "2026-12-12T19:16:44Z",
-    "last_save_at": "2026-12-17T07:43:54.726Z",
+    "last_save_at": "2026-12-17T07:44:10.283Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -218,13 +218,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:878dfd3890650270e7686d9aec2fa2f80d5ceeca7addf42a5808f7509b294b0c",
+    "source_fingerprint": "sha256:d09374e0db6a986b9aded8341bb78f1de0de90f509a747ce808615971b353c4f",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "5ceae6de7f239927be4c9c6a9c0a7db98e978d749bd4aca6f9b25b200d869f6f",
       "plan.md": "5978f72f73439662c9c1f2a6cfeb150663e9ada7dc2ff00ff62792d026027a3b",
       "tasks.md": "774a7a49436371f836a0d4f4a4eebe7ac975be6f3e511f82b0d23c1aee669146",
-      "implementation-summary.md": "7849ee02530619a6abcc4bd1da473ab2acd0862af1342693af3dea4be8499b42"
+      "implementation-summary.md": "c5b99df1d25d21948c37fe0c01c0ef8d86c0e6c80a02fac500e83d740316851e"
     },
     "last_active_at": null
   }

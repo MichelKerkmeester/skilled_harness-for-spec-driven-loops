@@ -116,6 +116,7 @@ One line per key:
 
 Run the definition checker over the repository. It only reads.
 
+<!-- verified-by: .skilled/skills/system-skilled-bots/runtime/tests/bot-check.vitest.ts -->
 ```bash
 node .skilled/skills/system-skilled-bots/scripts/bot-check.cjs .
 ```
@@ -237,6 +238,7 @@ Write tonight's report to reports/nightly.md.
 
 Check it:
 
+<!-- verified-by: .skilled/skills/system-skilled-bots/runtime/tests/bot-check.vitest.ts -->
 ```bash
 node .skilled/skills/system-skilled-bots/scripts/bot-check.cjs .
 ```
@@ -261,6 +263,7 @@ A cron start under 15 minutes is refused. Change the `starts` line to fire every
 
 Check it again:
 
+<!-- verified-by: .skilled/skills/system-skilled-bots/runtime/tests/bot-check.vitest.ts -->
 ```bash
 node .skilled/skills/system-skilled-bots/scripts/bot-check.cjs .
 ```
@@ -619,6 +622,7 @@ From an AI assistant, `/bots:create <bot-id> --recipe <name>` copies the recipe,
 
 The same copy runs from a script. This writes `bots/nightly-report/BOT.md`:
 
+<!-- verified-by: .skilled/skills/system-skilled-bots/runtime/tests/recipe-gate.vitest.ts -->
 ```bash
 node .skilled/skills/system-skilled-bots/scripts/recipe-instantiate.cjs nightly-report . --param bot_id=nightly-report
 ```
@@ -2214,6 +2218,7 @@ Write tonight's report to reports/nightly.md.
 
 **Commands:**
 
+<!-- verified-by: .skilled/skills/system-skilled-bots/runtime/tests/bot-check.vitest.ts -->
 ```bash
 node .skilled/skills/system-skilled-bots/scripts/bot-check.cjs .
 bots schedule install digest
@@ -2576,6 +2581,7 @@ The recipe takes two parameters. `bot_id` is required. `review_status` is option
 
 **Commands:**
 
+<!-- verified-by: .skilled/skills/system-skilled-bots/runtime/tests/recipe-gate.vitest.ts -->
 ```bash
 node .skilled/skills/system-skilled-bots/scripts/recipe-instantiate.cjs clickup-code-review . --param bot_id=clickup-code-review --param review_status="code review"
 node .skilled/skills/system-skilled-bots/scripts/bot-check.cjs .
