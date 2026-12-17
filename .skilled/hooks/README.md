@@ -301,7 +301,7 @@ Run from the repository root.
 node --test .skilled/hooks/shared/hook-flags.test.cjs .skilled/hooks/cli-dispatch/lib/dispatch-rule-checks.test.mjs
 ```
 
-Expected result: `pass 95` and `fail 0` in the summary.
+Expected result: `pass 93` and `fail 0` in the summary.
 
 ```bash
 node --test .skilled/hooks/decision-capture/bin/runtime-refusal.test.mjs
