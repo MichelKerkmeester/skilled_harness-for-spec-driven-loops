@@ -217,6 +217,8 @@ export interface BudgetRecord {
     elapsedMinutes: number | null;
     costUsd: number | null;
     costSource: string | null;
+    /** The model whose table rate priced a token-counted cost; absent on every other cost. */
+    pricingModel?: string;
   };
 }
 

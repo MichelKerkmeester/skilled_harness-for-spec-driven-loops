@@ -606,6 +606,8 @@ function buildRecord(
         // a run that did names where its figure came from, and an unknown figure is null, never zero.
         costUsd: extra.cost?.costUsd ?? null,
         costSource: extra.cost?.costSource ?? null,
+        // Only a token-priced figure names the rate row behind it, so other records carry no such key.
+        ...(extra.cost?.pricingModel === undefined ? {} : { pricingModel: extra.cost.pricingModel }),
       },
     },
     posture: seed.posture,

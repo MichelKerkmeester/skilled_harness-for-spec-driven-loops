@@ -200,7 +200,7 @@
     ],
     "causal_summary": "When an executor prints only token counts, `costFor` resolves the model id with `given = usage.model ?? model` and prices it at the matching row of `PRICETABLE`, then returns only `costUsd` and `costSource: tokens@<pricedAt>@<basis>` (`.skilled/skills/system-skilled-bots/runtime/lib/run-cost.ts:409-414`, with the return at line 413)",
     "created_at": "2026-12-17T06:14:06Z",
-    "last_save_at": "2026-12-17T06:28:16.208Z",
+    "last_save_at": "2026-12-17T23:02:49.844Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -211,13 +211,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:a0304cfd66a823d02500050d0e4fad1391ea26ade483b869510d06074714a6f3",
+    "source_fingerprint": "sha256:0a35d71858afafa17ad4a13e07406d0ed7efd110b8450d1b4aa7e9d42ed138e8",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "2a2db42cb8a6a19a437049e176bb211987298525c89976cb41ddcc57f7fb3d32",
       "plan.md": "060c9622538fa257bdc088705555ec48cdfc9e2a503659c880ec9425e92aae1b",
-      "tasks.md": "024018d7490845c52bcdae4879ff6158037088048d990d12c301ac38e75a309d",
-      "implementation-summary.md": "f6c7b0e86aea5a28ff2f8d1be6f7ce194a287ea9a63b321f6317600802275839"
+      "tasks.md": "aa41f7379c2feb231593dbd38f2fe92bbc855322e69addc7349407e2d1501ede",
+      "implementation-summary.md": "f10818aec47e3ab15c052613e61e840607d7e759e0e523873816febd3adabd4d"
     },
     "last_active_at": null
   }

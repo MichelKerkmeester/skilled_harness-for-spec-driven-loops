@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Pending build. This phase has been planned and its implementation summary is not written yet."
+description: "A token-priced run cost now records the model id whose table rate priced it as an optional pricingModel, on RunCost and in the saved run record."
 trigger_phrases:
   - "cost pricing model implementation summary"
 importance_tier: "normal"
@@ -8,17 +8,17 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/004-cost-pricing-model"
-    last_updated_at: "2026-12-17T09:00:00Z"
-    last_updated_by: "planning-author"
-    recent_action: "Left stub pending build"
-    next_safe_action: "Fill after build and verification"
+    last_updated_at: "2026-12-18T00:20:00Z"
+    last_updated_by: "claude-opus"
+    recent_action: "Built and verified the pricingModel field on the worktree"
+    next_safe_action: "Merge into the integration branch and run the whole bots suite"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-026-004"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 90
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 004-cost-pricing-model |
-| **Completed** | Pending |
+| **Completed** | 2026-12-18 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -45,13 +45,18 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Pending. No implementation has been built yet. The planning docs are `spec.md`, `plan.md`, `tasks.md`, `acceptance-criteria.md` and `goal.md`.
+A run cost priced from token counts now says which model priced it. `costFor` returns `pricingModel` beside `costUsd` and `costSource` in its token branch only, using the same trimmed id rule that pricing reads. The runner copies the field into `budget.measured` only when it is defined, so executor-reported, gateway and unknown costs keep their old shape with no key at all.
 
 ### Files Changed
 
 | File | Action | Purpose |
 |------|--------|---------|
-| Pending | Pending | Pending the build |
+| `.skilled/skills/system-skilled-bots/runtime/lib/run-cost.ts` | Modify | Optional `pricingModel` on `RunCost`, set in the successful token branch |
+| `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts` | Modify | Conditional spread of `pricingModel` into `budget.measured` |
+| `.skilled/skills/system-skilled-bots/runtime/lib/run-record.ts` | Modify | Optional `pricingModel` on `BudgetRecord.measured` |
+| `.skilled/skills/system-skilled-bots/runtime/tests/run-cost.vitest.ts` | Modify | Two exact expectations gain the field, one new parser-named model case |
+| `.skilled/skills/system-skilled-bots/runtime/tests/runner.vitest.ts` | Modify | Codex record names `gpt-6-luna`, Claude record has no key |
+| `.skilled/skills/system-skilled-bots/USER-GUIDE.md` | Modify | One sentence on the record field in section 4.6 |
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -59,7 +64,7 @@ Pending. No implementation has been built yet. The planning docs are `spec.md`, 
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Pending the build.
+Built inline on worktree `776-r026-004` off the integration branch. The assertions were changed first and failed 4 of 134 on the unchanged code, each on the missing key. The runtime change then made all 134 pass.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -69,7 +74,9 @@ Pending the build.
 
 | Decision | Why |
 |----------|-----|
-| Pending | Pending the build |
+| Record `modelName(given)`, not the table key | The record should name the id the run used, suffix and provider prefix included, which is what pricing read |
+| The parser-named case passes `gpt-6-luna` and the record names `gpt-6-sol` | It proves the usage model wins over the passed model, which a single named model could not show |
+| Conditional spread in the runner | A cost without the field writes no key, so exact absence holds in old and new records |
 <!-- /ANCHOR:decisions -->
 
 ---
@@ -79,7 +86,12 @@ Pending the build.
 
 | Check | Result |
 |-------|--------|
-| `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/run-cost.vitest.ts tests/runner.vitest.ts)` | Not run, pending build |
+| `npx vitest run --no-coverage tests/run-cost.vitest.ts tests/runner.vitest.ts` before the edit | 133 passed, 0 failed |
+| The same with the new assertions on the unchanged code | 4 failed, 130 passed |
+| The same after the change | 134 passed, 0 failed |
+| `npx vitest run --no-coverage tests/gateway.vitest.ts tests/run-record.vitest.ts` | 50 passed, 0 failed |
+| `npm run -s typecheck` | exit 0 |
+| Whole bots suite | Runs on the integration branch after the merge |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -87,7 +99,5 @@ Pending the build.
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Pending** No build has run yet, so no limitation is recorded.
+1. **Not printed by the run reads.** `bots runs --json` and `bots runs show --json` do not print `pricingModel`. It lives on the saved record only, as the spec scoped it.
 <!-- /ANCHOR:limitations -->
-
----

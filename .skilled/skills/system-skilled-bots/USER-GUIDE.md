@@ -907,7 +907,7 @@ bots runs
 
 The seven fields are the dispatch instant, the repository, the bot, the run, the exit reason, the duration and the cost. A duration that was not measured prints `duration -` and a cost that was not measured prints `cost -`, never `0`. A measured cost prints `cost $<n>`. The plain line never names where the cost came from. `bots runs --json` and `bots runs show --json` carry that as `costSource`.
 
-The run record keeps where its cost came from in `budget.measured.costSource`, and the `--json` reads print it. Every figure is what the run's tokens cost at API list prices. It is a charge only when the source ends in `@metered`.
+The run record keeps where its cost came from in `budget.measured.costSource`, and the `--json` reads print it. Every figure is what the run's tokens cost at API list prices. It is a charge only when the source ends in `@metered`. A cost priced from token counts also keeps `budget.measured.pricingModel`, the model whose table rate priced it, and an executor-reported, gateway or unknown cost has none. The `--json` reads do not print it.
 
 - **`executor@<basis>`** is a dollar figure the executor printed: Claude Code's `total_cost_usd`, the summed step costs of OpenCode, or the `cost_usd` of the outcome record a Vibe run leaves.
 - **`tokens@<date>@<basis>`** is priced from the token counts a Codex JSON stream printed, or an OpenCode or Vibe run that printed a zero cost beside real tokens. The prices are list prices read on that date.
