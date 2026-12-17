@@ -20,7 +20,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-17 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |
@@ -92,7 +92,7 @@ Those four results are the whole problem in numbers. Seven amendments were typed
 - Add a `[VERIFIED_AT:<sha>]` marker to the task-line format so a `[x]` row records the commit its `Verify:` command was run at.
 - Add a `Verified-At` column to the acceptance-criteria table, appended after `Waiver`.
 - Add one warn-only validator rule, `EVIDENCE_STATE_FINGERPRINT`, that reports `warn` with code `stale` when `git rev-list --count <verified_at>..HEAD -- <path>` is non-zero for any watched path.
-- Reuse the docs-fingerprint digest so a row whose own text changed without the commit moving is caught by the same comparison.
+- Reuse the docs-fingerprint digest so a row whose own text changed without the commit moving is caught. A marker may carry an optional second field, `[VERIFIED_AT:<sha>:<digest12>]`, holding the first 12 hex characters of `buildContinuityFingerprint` over the row's own text with the marker removed. The rule recomputes it and reports `stale` on a mismatch. For a row without the field, the rule prints the digest it would expect in a `detail` line, so an author copies it rather than computing it.
 
 ### Out of Scope
 - A runner that re-executes each `Verify:` command - today's lines use shell variables, prose expectations and other-repo paths, so re-execution is a separate change to the task-line contract. Recorded as a later opt-in in `goal.md`.
@@ -112,6 +112,8 @@ Those four results are the whole problem in numbers. Seven amendments were typed
 | `.skilled/skills/system-spec-kit/templates/addons/acceptance-criteria.md.tmpl` | Modify | Append the `Verified-At` column |
 | `.skilled/skills/system-spec-kit/runtime/cli/tests/evidence-state-fingerprint.vitest.ts` | Create | Fresh, stale, missing-marker and unknown-commit cases |
 | `.skilled/skills/system-spec-kit/runtime/cli/validation/README.md` | Modify | List the new rule in the directory tree and the responsibilities |
+| `.skilled/skills/system-spec-kit/README.md` | Modify | Move both `44-rule registry` claims to 45, which `validator-registry-doc-count.vitest.ts` holds to the registry's length |
+| `.skilled/skills/system-spec-kit/references/workflows/spec-authoring-card.md` | Modify | Name the `[VERIFIED_AT:<sha>]` marker in the task-line section |
 <!-- /ANCHOR:scope -->
 
 ---
@@ -152,6 +154,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 |----|-------------|
 | REQ-005 | `acceptance-criteria.md` carries a `Verified-At` column appended after `Waiver`, so `check-completion.sh:286-287` still reads status from `$6` and waiver from `$7`. |
 | REQ-006 | The rule reports `warn` only. `validate.sh --strict --quiet` keeps printing `RESULT: PASSED` for a packet with a stale row. |
+| REQ-007 | A marker carrying `:<digest12>` is checked against the row's current text: a mismatch reports `warn` with code `stale`, and the all-zero placeholder `000000000000` reports `pass` with code `zero_fingerprint`. A marker without the field is compared by commit alone. |
 
 > Acceptance criteria for these requirements live in `acceptance-criteria.md`,
 > which is the document that decides whether this packet may close.
@@ -232,7 +235,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 - Where does a watch set belong: the packet's `spec.md` as planned here, or a sibling `watch-set.json`? Decision: `spec.md`, because it is already required at every level, so no `FILE_EXISTS` change follows, and the watch set is a property of the packet's claim, which is what `spec.md` holds.
 - Does the compiled rule need a second test location under `runtime/tests/` as `continuity-freshness` has? Decision: one location, `runtime/cli/tests/`, because that is the tree the `test:cli` script walks and a second copy is a second answer to the same question.
-- Does a row's own text change count as drift when its commit did not move? Decision: yes, which is why REQ-003 reuses the docs-fingerprint digest rather than comparing commits alone.
+- Does a row's own text change count as drift when its commit did not move? Decision: yes, through the optional `:<digest12>` field REQ-007 defines. The only digest already stored, `implementation-summary.md`'s `session_dedup.fingerprint`, covers that one file and never a task or acceptance row, so the row carries its own short digest instead. It is optional so a commit-only marker stays valid.
 <!-- /ANCHOR:questions -->
 
 ---

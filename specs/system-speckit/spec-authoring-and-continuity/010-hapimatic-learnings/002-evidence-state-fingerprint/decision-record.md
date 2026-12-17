@@ -35,6 +35,7 @@ _memory:
 | ID | Decided | Why | Supersedes | Carried by |
 |----|---------|-----|------------|------------|
 | Q001 | Keep the rule's vitest in runtime/cli/tests/ only, with no mirror under runtime/tests/. | Not stated. | none | spec.md open questions, tasks.md |
+| Q002 | Stop the build and replan so plan.md records how the row digest works before any code is written. | Not stated. | None | REQ-007 |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -61,6 +62,21 @@ Mirror both
 Answer:
 ```text
 One location (Recommended)
+```
+
+### Q002
+<!-- source: claude:18fa8fc9-782b-441a-9cb7-ff0d4cae392b:toolu_01UJLZkiNG6E66yX724Uifhi:0 -->
+
+Question:
+```text
+Phase 002's plan says the new EVIDENCE_STATE_FINGERPRINT rule should also catch a row whose text changed while its commit did not, by reusing the docs-fingerprint digest. No requirement or acceptance row defines how. The only stored digest is implementation-summary.md's session_dedup.fingerprint, which CONTINUITY_FRESHNESS already compares (as content_stale). How should the build handle it?
+```
+
+Options: none
+
+Answer:
+```text
+Back to /speckit:plan
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->

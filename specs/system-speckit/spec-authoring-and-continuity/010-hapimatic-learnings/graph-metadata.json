@@ -196,7 +196,7 @@
     ],
     "causal_summary": "Spec-kit trusts several claims it never checks",
     "created_at": "2026-12-17T06:18:10Z",
-    "last_save_at": "2026-12-17T08:03:54.500Z",
+    "last_save_at": "2026-12-17T08:41:40.466Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -204,13 +204,13 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:64386badeed9fc9813f5490d9cdaddd385bad37b6e1195f6126f2aade40f7508",
+    "source_fingerprint": "sha256:f944857f72bc6c1c72fe476b83b6e0b5d590e16d9b7f80569967df74e323bfbd",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "07551701abae44aedcfcb74f805e928cd24a67f48a6219ebcc5c27ec92907ebf",
+      "spec.md": "b85a3e55b26c2cae5cd0618df1bd2be94c0aeb5a462e5a2e57b04893632a0d4b",
       "decision-record.md": "d40aa92b3e9a103081bf185a0f0df2c980c822d084e3f04dc640d86cf5a7c94d"
     },
-    "last_active_child_id": "system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/001-phase-map-status-drift",
-    "last_active_at": "2026-12-17T08:03:54.500Z"
+    "last_active_child_id": "system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/002-evidence-state-fingerprint",
+    "last_active_at": "2026-12-17T08:41:40.466Z"
   }
 }

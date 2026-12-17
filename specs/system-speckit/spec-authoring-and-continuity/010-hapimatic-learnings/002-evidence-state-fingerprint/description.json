@@ -6,7 +6,7 @@
     "phase",
     "evidence-state-fingerprint"
   ],
-  "lastUpdated": "2026-12-17T07:18:57.553Z",
+  "lastUpdated": "2026-12-17T08:41:40.441Z",
   "specId": "002",
   "folderSlug": "evidence-state-fingerprint",
   "parentChain": [
@@ -14,8 +14,10 @@
     "spec-authoring-and-continuity",
     "010-hapimatic-learnings"
   ],
-  "memorySequence": 1,
+  "memorySequence": 3,
   "memoryNameHistory": [
-    "17-12-26_08-18__recorded-the-operator-s-answer-on-where-the.md"
+    "17-12-26_08-18__recorded-the-operator-s-answer-on-where-the.md",
+    "17-12-26_09-27__replanned-phase-002-after-speckit-implement-step.md",
+    "17-12-26_09-41__evidence-state-fingerprint-phase-2-built-built.md"
   ]
 }
