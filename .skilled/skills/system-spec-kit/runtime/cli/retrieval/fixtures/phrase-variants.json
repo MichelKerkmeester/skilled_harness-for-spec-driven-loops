@@ -1,5 +1,5 @@
 {
-  "manifestHash": "b59e6264ac43c63de523eed30ced114534ba4bbf7bb7b1164b5f218efe329919",
+  "manifestHash": "c773d9d474e69e0a14bf04c0d3271efccbe197c884a8f17d349d69d8ae6eea8f",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -2364,6 +2364,9 @@
     ],
     "008 command surfacing build operator decisions": [
       "008-command-surfacing-build operator decisions"
+    ],
+    "008 deep loop phased folder operator decisions": [
+      "008-deep-loop-phased-folder operator decisions"
     ],
     "008 deep research review": [
       "008 deep-research review"
@@ -39427,6 +39430,24 @@
     ],
     "deep loop phase 017 tasks": [
       "deep-loop phase 017 tasks"
+    ],
+    "deep loop phase parent enforcement": [
+      "deep loop phase parent enforcement"
+    ],
+    "deep loop phased folder": [
+      "deep loop phased folder"
+    ],
+    "deep loop phased folder acceptance criteria": [
+      "deep loop phased folder acceptance criteria"
+    ],
+    "deep loop phased folder implementation summary": [
+      "deep loop phased folder implementation summary"
+    ],
+    "deep loop phased folder plan": [
+      "deep loop phased folder plan"
+    ],
+    "deep loop phased folder tasks": [
+      "deep loop phased folder tasks"
     ],
     "deep loop placeholder check": [
       "deep-loop placeholder check"
@@ -91229,6 +91250,9 @@
     "phase 8 consolidation decision tasks": [
       "phase 8 consolidation decision tasks"
     ],
+    "phase 8 deep loop phased folder": [
+      "phase 8 deep loop phased folder"
+    ],
     "phase 8 deferred surface items": [
       "phase 8 deferred surface items"
     ],
@@ -92106,6 +92130,9 @@
     ],
     "phase0 dispatch anchor tasks": [
       "phase0 dispatch anchor tasks"
+    ],
+    "phased folder cjs": [
+      "phased-folder.cjs"
     ],
     "phased spec documentation": [
       "phased spec documentation"

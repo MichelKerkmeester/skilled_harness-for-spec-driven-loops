@@ -1,5 +1,5 @@
 {
-  "corpusHash": "8fc5a3083afbd65659519ec984447f31b76bc664a25060915c03e61ec4ae75c4",
+  "corpusHash": "98fafc598ebc333e4f9985d446f343288e74b5ae2113d41ece6af345bb15e1ec",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31390,
+  "includedPathCount": 31397,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -30891,6 +30891,13 @@
     "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/007-alignment-fixes/plan.md",
     "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/007-alignment-fixes/spec.md",
     "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/007-alignment-fixes/tasks.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/008-deep-loop-phased-folder/acceptance-criteria.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/008-deep-loop-phased-folder/decision-record.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/008-deep-loop-phased-folder/goal.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/008-deep-loop-phased-folder/implementation-summary.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/008-deep-loop-phased-folder/plan.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/008-deep-loop-phased-folder/spec.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/008-deep-loop-phased-folder/tasks.md",
     "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/goal.md",
     "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/research/research.md",
     "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/spec.md",
@@ -31414,7 +31421,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "b59e6264ac43c63de523eed30ced114534ba4bbf7bb7b1164b5f218efe329919",
+  "manifestHash": "c773d9d474e69e0a14bf04c0d3271efccbe197c884a8f17d349d69d8ae6eea8f",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -45878,6 +45885,10 @@
     },
     {
       "path": "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/007-alignment-fixes/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/008-deep-loop-phased-folder/scratch",
       "reason": "excluded directory"
     },
     {
