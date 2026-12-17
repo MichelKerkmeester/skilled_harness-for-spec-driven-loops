@@ -105,6 +105,6 @@ and findings belong here.
 
 | Item | Note |
 |------|------|
-| Open ends | 001 deleted 13 lines in `request-drain.ts` against a planned budget of 10 (T012 open). 002 T016 stays open because deep-loop `typecheck:tests` fails on four errors in `fanout-pool.vitest.ts` that predate the build on `main` (ADR-002). The 003 review's one P2 was kept as is (ADR-003) |
+| Open ends | 001 deleted 13 lines in `request-drain.ts` against a planned budget of 10 (T012 open). 002 T016 stays open because deep-loop `typecheck:tests` fails on four errors in `fanout-pool.vitest.ts` that predate the build on `main` (ADR-002). The 003 review's one P2 was kept as is (ADR-003). The 002 review's one P2: when output holds two prose reset times and the earlier is already past, the parser returns none and the request keeps the ten-minute floor instead of the later time. Kept, since the fallback is the safe floor |
 | 002 evidence | The research's `dispatch.ts:1183` drifted; the child cites `dispatch.ts:1074-1101` and `1409-1410` on the integration branch |
 <!-- /ANCHOR:log -->

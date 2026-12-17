@@ -41,7 +41,7 @@
       "provider"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "goal.md",
@@ -204,7 +204,7 @@
     ],
     "causal_summary": "The hapimatic-core research (`../025-hapimatic-core-research/research/research.md` section 2) ranked five gaps in Skilled bots, each found by comparing how hapimatic-core handles the same case",
     "created_at": "2026-12-17T06:14:04Z",
-    "last_save_at": "2026-12-17T23:42:38.332Z",
+    "last_save_at": "2026-12-17T23:47:04.361Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -212,7 +212,7 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:2cd09bbe5f7a33e7ec57d8271625cac3cd9156c8fb22b369bbeb54fc15b18e7a",
+    "source_fingerprint": "sha256:269802575ce5fbdde858fa99bbd896b437c0fc8dee1a06157d85fb68412e78a6",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "43b8ac3f303bdd72a736179b404a2793b7a51424e9160ef4ebe0c37ede71b8d5",
