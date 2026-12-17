@@ -1,5 +1,5 @@
 {
-  "manifestHash": "a91c3eaba76fddeff1b41199ec021e3ab2fda80710c73bf65698046a9bb15222",
+  "manifestHash": "8c6a2e3cc77486c4a67644bfcefe0b51c975684050a9ce8ac05698921df305a3",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -1317,6 +1317,9 @@
     ],
     "004 p2 triage implementation summary": [
       "004-p2-triage implementation summary"
+    ],
+    "004 parallel task overlap check operator decisions": [
+      "004-parallel-task-overlap-check operator decisions"
     ],
     "004 per part cursor review": [
       "004-per-part-cursor review"
