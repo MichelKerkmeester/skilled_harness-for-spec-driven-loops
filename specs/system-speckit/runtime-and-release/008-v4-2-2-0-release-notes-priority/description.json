@@ -13,16 +13,17 @@
     "mode",
     "lead"
   ],
-  "lastUpdated": "2026-12-17T21:29:27.270Z",
+  "lastUpdated": "2026-12-17T22:18:43.629Z",
   "specId": "008",
   "folderSlug": "v4-2-2-0-release-notes-priority",
   "parentChain": [
     "system-speckit",
     "runtime-and-release"
   ],
-  "memorySequence": 2,
+  "memorySequence": 3,
   "memoryNameHistory": [
     "17-12-26_22-28__reordered-the-v4-2-2-0-changelog-so-loops-and.md",
-    "17-12-26_22-29__published-the-reordered-v4-2-2-0-release-body.md"
+    "17-12-26_22-29__published-the-reordered-v4-2-2-0-release-body.md",
+    "17-12-26_23-18__reordered-and-republished-barter-s-v4-2-2-0-notes.md"
   ]
 }

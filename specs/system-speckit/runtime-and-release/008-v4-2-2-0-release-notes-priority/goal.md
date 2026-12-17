@@ -72,7 +72,7 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Changelog rewrite | Done | Shape check PASS, body built at 69,654 bytes |
-| Barter notes and README trim | In Progress | Shape PASS, README checks PASS |
+| Barter notes and README trim | Done | Barter `10884d45f30` pushed with ruleset 12215787 back to `active`, Barter release body equals the build. README `94f08876adb`, 8,899 to 8,536 words |
 | Publish | Done | `da767f652d0` pushed to origin/main, `gh release edit v4.2.2.0` exit 0, live body leads with `## Dynamic Deep Loops`, tag still on `22456f53aa0` |
 
 ### Deviations and findings

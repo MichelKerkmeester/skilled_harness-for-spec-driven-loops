@@ -52,7 +52,7 @@ contextType: "general"
 - [x] T005 Build the release body (`C`). Verify: `python3 S/build_release_notes.py C --out body.md` exits 0 and writes 69,654 bytes. [VERIFIED_AT:0ec588bd526]
 - [x] T007 Reorder the Barter changelog (`barter/ai-speckit/overlays/framework/changelog/skilled-coder/v4.2.2.0.md`). Verify: `check_changelog_shape.py` prints `PASS` and every anchor, H4 and bullet survives the transform. [VERIFIED_AT:07ac9b2598e]
 - [x] T008 Trim the README (`README.md`). Verify: `validate_document.py README.md` prints `VALID`, `check_readme_references.py` prints `unresolved=0` and `wc -w` drops from 8,899. [VERIFIED_AT:07ac9b2598e]
-- [ ] T009 Push Barter main and replace the Barter release title and body. Verify: `gh release view v4.2.2.0` in Barter-BV/ai-speckit equals the build.
+- [x] T009 Push Barter main and replace the Barter release body. Verify: `gh release view v4.2.2.0 -R Barter-BV/ai-speckit` equals the build apart from the trailing newline `gh` adds, with `## Dynamic Deep Loops` second after `## Spec Gate`. [VERIFIED_AT:94f08876adb]
 - [x] T006 Commit, push main and replace the release body. Verify: `gh release view v4.2.2.0 --json body` equals `body.md` apart from the trailing newline `gh` adds, and `## Dynamic Deep Loops` is the first feature H2. [VERIFIED_AT:da767f652d0]
 <!-- /ANCHOR:phase-3 -->
 
@@ -61,7 +61,7 @@ contextType: "general"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
+- [x] All tasks marked `[x]`
 - [x] No `[B]` blocked tasks remaining
 - [x] Manual verification passed
 <!-- /ANCHOR:completion -->
