@@ -7,7 +7,7 @@ trigger_phrases:
   - "spawn fanout lineages"
   - "per-kind state-dir isolation"
   - "cli subprocess fanout dispatch"
-version: 1.4.38.0
+version: 1.4.39.0
 ---
 
 # Fan-out CLI lineage driver
@@ -258,6 +258,18 @@ runner never creates one) and keeps every other field. It then prints one stderr
 per-lineage notes, such as
 `[fanout-run] budget table: a 14, b 12 iterations; root maxIterations 14, the largest lineage cap`.
 The seed step prints no whole-seed budget for such a run, so this line is the run's budget.
+
+### Quota Recovery
+
+A lineage that stops on a provider limit recovers instead of ending. A `rate_limit` failure, such as
+a plain 429, retries after 1, 5 then 15 minutes, at most three recoveries an hour, and a printed
+reset up to six hours out is waited out with the lineage's pool slot freed. A `quota` failure marks
+the lineage's OpenCode Go account in the shared `exhausted.json` file, writes a
+`quota_account_exhausted` row and moves the lineage once to a separate pool on the same model,
+writing a `quota_reroute` row. Pools come from the config's `quotaPools` or the operator's
+`quota-pools.json`, and a new lineage starts past any marked account. The pool rules, the pi
+account folder and the single-dispatch helper are in
+[fallback-router.md](../executor/fallback-router.md).
 
 ### Completion, Preview and Diagnostics
 

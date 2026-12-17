@@ -89,6 +89,7 @@ pi ignores an env key and reads the key in its agent folder, so a per-account ag
 | `.skilled/skills/system-deep-loop/runtime/{feature-catalog/executor/fallback-router.md,scripts/README.md,scripts/lib/README.md,tests/_support/README.md}` | Modify | Describe what runs |
 | `.skilled/skills/system-cli-orchestration/cli-opencode/{SKILL.md,references/providers-and-models.md}` | Modify | Name the helper for single dispatches |
 | `.skilled/skills/system-cli-orchestration/cli-pi/references/providers-and-models.md` | Modify | Name the helper for pi dispatches |
+| `.skilled/skills/system-deep-loop/runtime/{feature-catalog/fanout/fanout-run.md,manual-testing-playbook/executor/fallback-router.md}` | Modify | Describe quota recovery in the fan-out entry and add the account-switch steps to DLR-003 (operator asked after the command alignment check, 2026-12-17) |
 <!-- /ANCHOR:scope -->
 
 ---

@@ -54,6 +54,7 @@ contextType: "general"
 
 - [x] T008 Run one live call from the spent Barter account (listed first) to the proton account (scratch pools file). Verify: exit 0 and `ok`. Evidence: `go-b-flash hit its usage limit; ... retrying on go-a-flash`, then `ok`, exit 0, and the scratch state file marked `go-b`.
 - [x] T009 Run the whole runtime suite (`npm test`). Verify: no failure outside the four contract-digest tests. Evidence: 4555 passed, 9 skipped, 4 failed in `check-contract-drift` and `render-command-contract`, which fail the same with this change stashed.
+- [x] T011 Describe quota recovery in the fan-out catalog entry and add the account-switch steps to playbook DLR-003 (`runtime/feature-catalog/fanout/fanout-run.md`, `runtime/manual-testing-playbook/executor/fallback-router.md`). Verify: `node scripts/check-documentation-drift.cjs` prints no errors and the playbook's vitest step exits 0. Evidence: `"errors": []`, 34 passed.
 - [x] T010 Name the helper in the dispatch docs and the catalog. Verify: `rg -n quota-failover-run .skilled/skills/system-cli-orchestration` prints the cli-opencode and cli-pi lines. Evidence: `cli-opencode/SKILL.md` §3, both `providers-and-models.md` §5, `fallback-router.md` §2.
 <!-- /ANCHOR:phase-3 -->
 
