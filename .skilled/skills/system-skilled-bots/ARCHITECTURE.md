@@ -511,6 +511,12 @@ Five paths carry almost everything the system does. Each one starts outside a bo
 - `runtime/lib/dispatch.ts` owns the prompt, the child environment and the one child process (`runtime/lib/dispatch.ts:573`).
 - `runtime/lib/request-drain.ts` owns the route from a claimed request to a run (`runtime/lib/request-drain.ts:587`).
 
+### Own per-run sandboxes
+
+A repository switches one-run sandboxes on with `sandbox.provider` in `bots/config.json`; absent or `off` leaves every run local (`runtime/lib/repo-config.ts`, `runtime/lib/dispatch.ts`). A configured bot's dispatch routes to `runtime/lib/sandbox.ts`: it creates a fresh sandbox through `SandboxProvider` (`create`, `upload`, `exec`, `download`, `destroy`), uploads a git bundle of the run's base commit, clones it inside the sandbox, runs the executor there, downloads the commits and applies them to the host worktree for the pull request step, and destroys the sandbox on every path.
+
+**Trust boundary.** The sandbox gets only a small environment allowlist and run-scoped tokens: a gateway run token when the bot routes through the gateway, and a git credential helper with its run token when the repository names a GitHub App. The host state root, vault files, model API keys and App private key never enter it. The local fake provider (`runtime/lib/sandbox-fake.ts`) proves the path with a temp directory and a child process; the E2B and Daytona adapters (`runtime/lib/sandbox-e2b.ts`, `runtime/lib/sandbox-daytona.ts`) map the same interface onto recorded REST request shapes and read their API keys only from the vault. The fake cannot prove vendor isolation itself; that remains a property of the vendor. Destroy is retried three times and a sandbox that still survives is recorded `sandbox-leaked` with its id in the run receipts and state log; a provider create error leaves no run started and records `sandbox-unavailable`. Only the local fake and loopback vendor fakes are exercised; live adapters wait for operator actions OA8 and OA10 `[built: own-run-sandboxes]`.
+
 ### A parked question and its answer
 
 ```text

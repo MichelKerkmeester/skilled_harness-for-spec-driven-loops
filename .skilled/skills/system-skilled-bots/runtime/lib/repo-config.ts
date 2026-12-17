@@ -78,6 +78,24 @@ export interface EgressConfig {
   allow: string[];
 }
 
+/** The sandbox providers a repository may select for one-run sandboxes. */
+export const SANDBOX_PROVIDERS = ['off', 'fake', 'e2b', 'daytona'] as const;
+
+/** One sandbox provider value. Absent means off. */
+export type SandboxProviderName = (typeof SANDBOX_PROVIDERS)[number];
+
+/** The per-run sandbox provider block. Absent leaves every run local. */
+export interface SandboxConfig {
+  /** Which provider runs a bot run; `off` keeps every run local. */
+  provider: SandboxProviderName;
+  /** The vendor REST API root; only tests or a private deployment point it at a loopback fake. */
+  apiBase?: string;
+  /** The vault secret that holds the provider API key; each adapter has its own default name. */
+  keySecret?: string;
+  /** The vendor template or snapshot name a fresh sandbox starts from. */
+  template?: string;
+}
+
 /** The GitHub App a run pushes as: which App, which installation, and where its key and API live. */
 export interface GithubConfig {
   /** The App id, or its client id, that signs as the JWT issuer. */
@@ -122,6 +140,8 @@ export interface RepoConfig {
   delegate?: DelegateConfig;
   /** The executor egress policy. Absent is off, so no child is routed through the proxy. */
   egress?: EgressConfig;
+  /** The per-run sandbox provider. Absent is off, so every run stays local. */
+  sandbox?: SandboxConfig;
 }
 
 /** The shape of sk-code's repository-identity.cjs, imported and never copied. */
@@ -185,6 +205,7 @@ const TOP_LEVEL_KEYS = new Set([
   'seatbelt',
   'delegate',
   'egress',
+  'sandbox',
 ]);
 
 /** The most bots one drain pass may run side by side. */
@@ -295,6 +316,37 @@ function readEgressBlock(raw: unknown): Result<EgressConfig> {
     allow = [...(list as string[])];
   }
   return { ok: true, value: { enforce, allow } };
+}
+
+function readSandboxBlock(raw: unknown): Result<SandboxConfig> {
+  if (!isPlainObject(raw)) return invalid('sandbox', 'expected an object');
+  for (const key of Object.keys(raw)) {
+    if (!['provider', 'apiBase', 'keySecret', 'template'].includes(key)) {
+      return { ok: false, reason: 'unknown-key', detail: `sandbox.${key}` };
+    }
+  }
+  const provider = raw.provider;
+  if (!SANDBOX_PROVIDERS.includes(provider as SandboxProviderName)) {
+    return invalid('sandbox.provider', `expected one of ${SANDBOX_PROVIDERS.join(', ')}`);
+  }
+  const out: SandboxConfig = { provider: provider as SandboxProviderName };
+  if ('apiBase' in raw) {
+    if (!isApiBase(raw.apiBase)) return invalid('sandbox.apiBase', 'expected an https URL, or http to a loopback host');
+    out.apiBase = raw.apiBase.replace(/\/+$/, '');
+  }
+  if ('keySecret' in raw) {
+    if (typeof raw.keySecret !== 'string' || raw.keySecret.trim() === '') {
+      return invalid('sandbox.keySecret', 'expected a vault secret name');
+    }
+    out.keySecret = raw.keySecret;
+  }
+  if ('template' in raw) {
+    if (typeof raw.template !== 'string' || raw.template.trim() === '') {
+      return invalid('sandbox.template', 'expected a non-empty template name');
+    }
+    out.template = raw.template;
+  }
+  return { ok: true, value: out };
 }
 
 function readGithubBlock(raw: unknown): Result<GithubConfig> {
@@ -436,6 +488,12 @@ export function parseRepoConfig(raw: unknown): Result<RepoConfig> {
     const block = readEgressBlock(raw.egress);
     if (!block.ok) return block;
     config.egress = block.value;
+  }
+
+  if ('sandbox' in raw) {
+    const block = readSandboxBlock(raw.sandbox);
+    if (!block.ok) return block;
+    config.sandbox = block.value;
   }
 
   if ('skilledTree' in raw) {

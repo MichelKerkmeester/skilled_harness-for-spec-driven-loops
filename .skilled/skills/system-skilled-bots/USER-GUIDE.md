@@ -3005,7 +3005,7 @@ An optional registered executor lets one machine, such as the always-on VM, hand
 
 Create `bots/<id>/run-on.json` beside the bot's `BOT.md` with `{"runOn": "any"}` to let any registered bridge take it, or `{"runOn": "<machine-name>"}` to name one machine. In shared state mode a fire for a marked bot becomes a ready run on the state service instead of running where it fired. In local mode, and for every bot without the marker, a fire runs locally exactly as before.
 
-Pair the second machine once. The service prints a one-time pairing token (from `issuePairingToken()` or an authenticated `POST /v1/pairing-token`). Run this on the second machine and pipe the token on stdin, never in an argument:
+Pair the second machine once. The service prints a one-time pairing token (from `issuePairingToken()` or a `POST /v1/pairing-token` sent with a static operator host's token; a paired bridge's own token is refused). Run this on the second machine and pipe the token on stdin, never in an argument:
 
 ```bash
 printf '%s\n' '<pairing-token>' | bots bridge register http://127.0.0.1:47810
@@ -3022,6 +3022,24 @@ bots enable bridge
 ```
 
 `bots bridge run` opens only outbound connections, long-polls the service, claims one ready run at a time under a fenced lease, runs it through the local dispatch and reports the record back under the claim's fence token. When the service is unreachable it backs off and retries without claiming anything; `--once` runs one poll and exits. If a bridge stops renewing, its claim lapses after the 90 s lease term, the run becomes claimable again, and the lost bridge's late report is refused `lease-fenced`. `bots schedule install bridge` installs the kept-alive `bridge` job on launchd and systemd; it names no token because the bridge reads its machine token from the vault when it starts.
+
+### 9.8 Run a bot in a per-run sandbox
+
+`sandbox.provider` in `bots/config.json` routes every bot run in the repository into a fresh per-run sandbox instead of the host checkout. It is off by default: leave `sandbox` out, or set `"provider": "off"`, and every run stays local as before.
+
+```json
+{
+  "sandbox": { "provider": "e2b" }
+}
+```
+
+The provider chooses where the run happens:
+
+- `fake` runs the sandbox as a fresh temp directory and child process on this host, for local tests and tryouts; it exercises the whole sandboxed path but isolates nothing from the host kernel.
+- `e2b` and `daytona` create a vendor cloud sandbox through the provider's REST API. They isolate the run from the host state root, vault and other checkouts; the vendor owns the VM boundary. The API key is read only from the vault (`e2b-api-key` or `daytona-api-key`, or the name in `keySecret`), never from the environment. Optional `apiBase` names an https REST root (http is allowed only to loopback for a test), and `template` names the base image or snapshot.
+- `"provider": "off"` keeps every run local.
+
+Inside a sandbox only the repository's base commit, the prompt and run-scoped tokens enter; the host state root, vault files, model API keys and App private key stay out. Choose `fake` for a local tryout with no account; turn a vendor provider on only after its live checks, because every sandbox bills while it exists. With `egress.enforce` on, a sandboxed run is refused `egress-unavailable` because the host's loopback egress proxy is not reachable from the sandbox. A sandbox past the bot's duration bound is destroyed; destroy is retried three times and a surviving sandbox is recorded `sandbox-leaked` with its id in the run receipts and state log.
 
 ---
 

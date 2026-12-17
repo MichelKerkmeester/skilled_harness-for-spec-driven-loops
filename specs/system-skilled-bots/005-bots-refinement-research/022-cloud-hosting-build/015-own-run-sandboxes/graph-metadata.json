@@ -18,7 +18,9 @@
       "own run sandboxes plan",
       "own run sandboxes tasks",
       "own run sandboxes acceptance criteria",
-      "own run sandboxes goal"
+      "own run sandboxes goal",
+      "own run sandboxes summary",
+      "sandbox provider bots"
     ],
     "key_topics": [
       "own",
@@ -35,14 +37,27 @@
       "acceptance"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
-      ".skilled/bin/bots.cjs"
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/runtime/lib/sandbox.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/sandbox-fake.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/sandbox-e2b.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/sandbox-daytona.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/sandbox.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/sandbox-adapters.vitest.ts",
+      ".skilled/skills/system-skilled-bots/ARCHITECTURE.md",
+      ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+      ".skilled/bin/bots.cjs",
+      "scratch/.gitkeep",
+      "runtime/package.json"
     ],
     "entities": [
       {
@@ -76,9 +91,87 @@
         "source": "derived"
       },
       {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "sandbox.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/sandbox.ts",
+        "source": "derived"
+      },
+      {
+        "name": "sandbox-fake.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/sandbox-fake.ts",
+        "source": "derived"
+      },
+      {
+        "name": "sandbox-e2b.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/sandbox-e2b.ts",
+        "source": "derived"
+      },
+      {
+        "name": "sandbox-daytona.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/sandbox-daytona.ts",
+        "source": "derived"
+      },
+      {
+        "name": "dispatch.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts",
+        "source": "derived"
+      },
+      {
+        "name": "repo-config.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts",
+        "source": "derived"
+      },
+      {
+        "name": "sandbox.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/sandbox.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "sandbox-adapters.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/sandbox-adapters.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "ARCHITECTURE.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/ARCHITECTURE.md",
+        "source": "derived"
+      },
+      {
+        "name": "USER-GUIDE.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+        "source": "derived"
+      },
+      {
         "name": "bots.cjs",
         "kind": "file",
         "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
+        "name": ".gitkeep",
+        "kind": "file",
+        "path": "scratch/.gitkeep",
+        "source": "derived"
+      },
+      {
+        "name": "package.json",
+        "kind": "config",
+        "path": "runtime/package.json",
         "source": "derived"
       },
       {
@@ -110,89 +203,11 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Phase Context This",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview Dispatch",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Data Flow Fire",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Current Role",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Checklist",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Protocol",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "If bots acts on untrusted input such as public issues or external webhooks, a prompt-injected run on the host sits beside the state root, the secret vault and every other checkout",
     "created_at": "2026-12-12T19:16:44Z",
-    "last_save_at": "2026-12-12T19:37:48.897Z",
+    "last_save_at": "2026-12-17T07:43:54.726Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -200,14 +215,16 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "goal.md"
+      "goal.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:e68fcb003050221160606c69ddd0f41fd4bdf6708b30ab68511aeab985108414",
+    "source_fingerprint": "sha256:878dfd3890650270e7686d9aec2fa2f80d5ceeca7addf42a5808f7509b294b0c",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "66cd898fe55386ff9bb80abe4d6978de6dfb754db01308139d03ba452d14363f",
+      "spec.md": "5ceae6de7f239927be4c9c6a9c0a7db98e978d749bd4aca6f9b25b200d869f6f",
       "plan.md": "5978f72f73439662c9c1f2a6cfeb150663e9ada7dc2ff00ff62792d026027a3b",
-      "tasks.md": "49519aa7449c652fb352a245a87e71c6413da005b9fdc900a143d18954fef7a7"
+      "tasks.md": "774a7a49436371f836a0d4f4a4eebe7ac975be6f3e511f82b0d23c1aee669146",
+      "implementation-summary.md": "7849ee02530619a6abcc4bd1da473ab2acd0862af1342693af3dea4be8499b42"
     },
     "last_active_at": null
   }
