@@ -576,6 +576,11 @@ export function createStateService(options: StateServiceOptions): StateService {
       }
       if (method === 'POST' && url.pathname === '/v1/pairing-token') {
         req.resume();
+        // Only a static operator host may mint pairing tokens; a paired bridge machine cannot enroll another host.
+        if (!staticHostNames.has(host)) {
+          sendJson(res, 403, { ok: false, error: 'forbidden', detail: 'pairing tokens are issued only to static operator hosts' });
+          return;
+        }
         sendJson(res, 200, { ok: true, pairingToken: issuePairingToken() });
         return;
       }

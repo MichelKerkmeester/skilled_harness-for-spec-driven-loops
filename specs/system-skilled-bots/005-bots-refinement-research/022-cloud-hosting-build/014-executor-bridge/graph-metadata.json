@@ -204,7 +204,7 @@
     ],
     "causal_summary": "Shared leases let two hosts agree who runs a bot, but a run still starts only on the machine whose schedule fired it",
     "created_at": "2026-12-12T19:16:42Z",
-    "last_save_at": "2026-12-17T06:42:51.563Z",
+    "last_save_at": "2026-12-17T07:32:55.090Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -215,13 +215,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:4654842a966b33f797ed5c4515ede9eb4e06caeba3be17c1951b63191a24a1ed",
+    "source_fingerprint": "sha256:a57cdbab06338d0608540d5f668a69bbe37729d95cbd579df6d59500336739c1",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "9131b278cd8b873328647013ca0e1cb43876c75d21d217acdba00ccd309a36cc",
       "plan.md": "f018154bc823f38afcb665534fa767e333965bd98caa1b840335dd7d5d45a20e",
-      "tasks.md": "c729dc8f5a959a6d6c5ddfd78aa1a52f89fc9a9230dd2f5ff9f853a0c969e010",
-      "implementation-summary.md": "a81ef7ed9b99e4048857c97bc7d21c4ac93af707166051623bdad4efd92efb76"
+      "tasks.md": "1852546b01d0485a3ba34101e6d93470fe001ce91ad53284a3a1cb01dddeeb0b",
+      "implementation-summary.md": "6da36b77c93244a5088ec52be0e9936c61824fee40283feacddab0810241b8a5"
     },
     "last_active_at": null
   }

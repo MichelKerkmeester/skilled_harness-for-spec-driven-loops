@@ -409,6 +409,14 @@ export class BridgeClient {
     return { ok: true, value: lease };
   }
 
+  /** Release a claim this bridge will not run, so the ready run is claimable again at once. */
+  async release(key: string, token: number): Promise<Result<{ released: boolean }>> {
+    const reply = await this.call('POST', '/v1/release', { key, token });
+    if (!reply.ok) return reply;
+    if (reply.value.status !== 200) return failureOf(reply.value);
+    return { ok: true, value: { released: reply.value.payload.released === true } };
+  }
+
   /** Report a finished run's record under the claim's fence token; a lapsed claim answers lease-fenced. */
   async report(key: string, token: number, runId: string, record: unknown): Promise<Result<{ path: string }>> {
     const reply = await this.call('POST', '/v1/ready/report', { key, token, runId, record });
@@ -571,9 +579,26 @@ export async function runBridgeOnce(input: BridgeRunInput): Promise<Result<Bridg
   if (claimed.value === null) return { ok: true, value: { kind: 'idle' } };
   const claim = claimed.value;
 
-  // A local marker that names another machine is never run here even if a stale queue entry disagrees.
+  // Only a valid marker naming any or this machine may run here; a missing, malformed or mismatched
+  // marker refuses before any executor starts and releases the claim so the run is not left leased.
+  const releaseClaim = async (): Promise<void> => {
+    try {
+      await client.release(claim.lease.key, claim.lease.token);
+    } catch {
+      // The lease term still frees the claim if the release call cannot reach the service.
+    }
+  };
   const placement = readRunOn(input.checkoutRoot, claim.run.botId);
-  if (placement.ok && placement.value !== null && placement.value.runOn !== 'any' && placement.value.runOn !== auth.value.host) {
+  if (!placement.ok) {
+    await releaseClaim();
+    return placement;
+  }
+  if (placement.value === null) {
+    await releaseClaim();
+    return { ok: false, reason: 'run-on-missing', detail: `${claim.run.botId} carries no run-on.json marker` };
+  }
+  if (placement.value.runOn !== 'any' && placement.value.runOn !== auth.value.host) {
+    await releaseClaim();
     return { ok: false, reason: 'run-on-mismatch', detail: `${claim.run.botId} is marked runOn ${placement.value.runOn}, not ${auth.value.host}` };
   }
 

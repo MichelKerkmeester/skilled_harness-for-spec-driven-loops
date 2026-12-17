@@ -62,11 +62,11 @@ A machine now registers with the shared state service with a one-time pairing to
 
 ### Bridge module (`runtime/lib/bridge.ts`, created)
 
-`readRunOn` reads the per-bot `bots/<id>/run-on.json` marker (`{"runOn": "any"}` or `{"runOn": "<machine>"}`), refusing a malformed marker `run-on-invalid`. `registerBridge` posts the pairing token to `POST /v1/pair`, stores the returned machine token in the vault as `bridge-token`, and writes only `{url, host}` to `bridge.json` under the identity state folder. `routeFire` turns a shared-mode fire for a marked bot into a ready run on the service, while local mode and unmarked bots stay local. `BridgeClient` provides `enqueue`, long-polling `claim`, `renew` and fenced `report`; `runBridgeOnce` claims, runs one bot through the existing runner (with `scheduledRunEnv` when a schedule pin exists), reads the local record and reports it; `runBridge` loops with exponential backoff on `state-service-unavailable` and stops on abort or `--once`. `renderBridgePlist` builds the kept-alive launchd job.
+`readRunOn` reads the per-bot `bots/<id>/run-on.json` marker (`{"runOn": "any"}` or `{"runOn": "<machine>"}`), refusing a malformed marker `run-on-invalid`. `registerBridge` posts the pairing token to `POST /v1/pair`, stores the returned machine token in the vault as `bridge-token`, and writes only `{url, host}` to `bridge.json` under the identity state folder. `routeFire` turns a shared-mode fire for a marked bot into a ready run on the service, while local mode and unmarked bots stay local. `BridgeClient` provides `enqueue`, long-polling `claim`, `renew`, `release` and fenced `report`; `runBridgeOnce` claims, refuses `run-on-missing`, `run-on-invalid` and `run-on-mismatch` before any executor starts and releases the claim, runs one bot through the existing runner (with `scheduledRunEnv` when a schedule pin exists), reads the local record and reports it; `runBridge` loops with exponential backoff on `state-service-unavailable` and stops on abort or `--once`. `renderBridgePlist` builds the kept-alive launchd job.
 
 ### State service (`runtime/state-service/server.ts`, modified)
 
-Added `bridge_pairing_tokens`, `bridge_hosts` and `ready_runs` tables (created in `server.ts` because `schema.sql` is outside the allowed write paths). `issuePairingToken()` mints a one-time token (also `POST /v1/pairing-token` for an authenticated host). `POST /v1/pair` consumes a pairing token atomically, refuses `pairing-token-invalid`, `pairing-token-used` and `host-taken`, and inserts a per-machine bearer token used by authentication, which caches paired credentials after startup. `POST /v1/ready` enqueues a ready run; `POST /v1/ready/claim` long-polls and atomically claims the first ready run whose `run_on` is `any` or the authenticated host, using the existing leases and monotonic `fence_counters` under key `ready:<id>`; a lapsed lease reoffers the run with a higher token. `POST /v1/ready/report` checks the current unexpired lease token, stores `records/<runId>.json` through the fenced write table, and marks the run done; a stale or lapsed token is refused `lease-fenced`.
+Added `bridge_pairing_tokens`, `bridge_hosts` and `ready_runs` tables (created in `server.ts` because `schema.sql` is outside the allowed write paths). `issuePairingToken()` mints a one-time token (also `POST /v1/pairing-token`, restricted to static operator hosts with 403 `forbidden` for a paired bridge host). `POST /v1/pair` consumes a pairing token atomically, refuses `pairing-token-invalid`, `pairing-token-used` and `host-taken`, and inserts a per-machine bearer token used by authentication, which caches paired credentials after startup. `POST /v1/ready` enqueues a ready run; `POST /v1/ready/claim` long-polls and atomically claims the first ready run whose `run_on` is `any` or the authenticated host, using the existing leases and monotonic `fence_counters` under key `ready:<id>`; a lapsed lease reoffers the run with a higher token. `POST /v1/ready/report` checks the current unexpired lease token, stores `records/<runId>.json` through the fenced write table, and marks the run done; a stale or lapsed token is refused `lease-fenced`.
 
 ### CLI (`/.skilled/bin/bots.cjs`, modified)
 
@@ -78,7 +78,7 @@ Added `BRIDGE_ID = 'bridge'`, local bridge label build/parse (without touching `
 
 ### Tests, fixtures and docs
 
-`runtime/tests/bridge.vitest.ts` adds 15 cases covering pairing and reuse, refusal causes, runOn placement and malformed markers, local-mode and ordinary-bot preservation, shared-mode fire to ready run, claim/run/report with the stub executor, runOn machine filtering, one-at-a-time claims across two bridges, empty long-poll wake, unreachable backoff, lost-bridge fence, CLI `bridge run --once`, golden bridge plist/service and installer install/uninstall. Added `tests/fixtures/systemd/bridge.plist` and `bridge.service`; regenerated `tests/fixtures/golden/cli-plain-output.txt` for the new help lines; documented registration and running in `USER-GUIDE.md` section 9.7.
+`runtime/tests/bridge.vitest.ts` adds 17 cases covering pairing and reuse, pairing-token issuance restriction for paired bridge hosts, refusal causes, runOn placement (including missing and malformed markers on the bridge and released claims), local-mode and ordinary-bot preservation, shared-mode fire to ready run, claim/run/report with the stub executor, runOn machine filtering, one-at-a-time claims across two bridges, empty long-poll wake, unreachable backoff, lost-bridge fence, CLI `bridge run --once`, golden bridge plist/service and installer install/uninstall. Added `tests/fixtures/systemd/bridge.plist` and `bridge.service`; regenerated `tests/fixtures/golden/cli-plain-output.txt` for the new help lines; documented registration and running in `USER-GUIDE.md` section 9.7.
 
 ### Files Changed
 
@@ -88,7 +88,7 @@ Added `BRIDGE_ID = 'bridge'`, local bridge label build/parse (without touching `
 | `.skilled/skills/system-skilled-bots/runtime/state-service/server.ts` | Modified | Pairing, per-machine tokens, ready queue, claim, renew and fenced report |
 | `.skilled/bin/bots.cjs` | Modified | `bridge register`/`bridge run` verbs and shared-mode fire routing for `runOn` bots |
 | `.skilled/skills/system-skilled-bots/runtime/lib/installer.ts` | Modified | Kept-alive `bridge` job install/enable/disable/uninstall and record label handling |
-| `.skilled/skills/system-skilled-bots/runtime/tests/bridge.vitest.ts` | Created | 15 bridge cases over in-process loopback service, fake clock and stub executables |
+| `.skilled/skills/system-skilled-bots/runtime/tests/bridge.vitest.ts` | Created | 17 bridge cases over in-process loopback service, fake clock and stub executables |
 | `.skilled/skills/system-skilled-bots/runtime/tests/fixtures/systemd/bridge.plist` | Created | Golden launchd bridge job |
 | `.skilled/skills/system-skilled-bots/runtime/tests/fixtures/systemd/bridge.service` | Created | Golden systemd bridge service |
 | `.skilled/skills/system-skilled-bots/runtime/tests/fixtures/golden/cli-plain-output.txt` | Modified | Added `bridge` help lines to the full help golden |
@@ -102,8 +102,8 @@ Added `BRIDGE_ID = 'bridge'`, local bridge label build/parse (without touching `
 
 The bridge test file and golden fixtures were written first and failed with `Cannot find module '../lib/bridge.js'` (0 tests, exit 1). The server, bridge module, CLI and installer were implemented until all bridge cases passed; the refusal-cause and internal-guard cases were added alongside their causes. Verification on the final state:
 
-- `npx vitest run --no-coverage tests/bridge.vitest.ts`: `Test Files 1 passed (1)`, `Tests 15 passed (15)`, 0 failed, exit 0.
-- `npx vitest run --no-coverage tests/bridge.vitest.ts tests/cli-golden-output.vitest.ts tests/command-assets.vitest.ts`: `Test Files 3 passed (3)`, `Tests 27 passed (27)`, 0 failed, exit 0.
+- `npx vitest run --no-coverage tests/bridge.vitest.ts`: `Test Files 1 passed (1)`, `Tests 17 passed (17)`, 0 failed, exit 0.
+- `npx vitest run --no-coverage tests/bridge.vitest.ts tests/cli-golden-output.vitest.ts tests/command-assets.vitest.ts`: `Test Files 3 passed (3)`, `Tests 29 passed (29)`, 0 failed, exit 0.
 - `npm run typecheck` in `$R`: exit 0, no diagnostics.
 - `npx vitest run --no-coverage tests/installer.vitest.ts`: `Test Files 1 passed (1)`, `Tests 136 passed (136)`, 0 failed, exit 0.
 - `npx vitest run --no-coverage tests/shared-lease.vitest.ts`: `Test Files 1 passed (1)`, `Tests 17 passed (17)`, 0 failed, exit 0 after caching paired-host credentials instead of querying SQLite on every request.
@@ -138,8 +138,8 @@ No whole-suite vitest run was performed because the dispatched worker bans whole
 
 | Check | Result |
 |-------|--------|
-| Named gate (`bridge`, `cli-golden-output`, `command-assets`) | 3 files, 27 passed, 0 failed, exit 0 (includes 15 bridge cases) |
-| `bridge.vitest.ts` | 15 passed, 0 failed, exit 0 |
+| Named gate (`bridge`, `cli-golden-output`, `command-assets`) | 3 files, 29 passed, 0 failed, exit 0 (includes 17 bridge cases) |
+| `bridge.vitest.ts` | 17 passed, 0 failed, exit 0 |
 | `installer.vitest.ts` | 136 passed, 0 failed, exit 0 |
 | `shared-lease.vitest.ts` | 17 passed, 0 failed, exit 0 |
 | `request-queue.vitest.ts` | 68 passed, 1 pre-existing failed, exit 1 |

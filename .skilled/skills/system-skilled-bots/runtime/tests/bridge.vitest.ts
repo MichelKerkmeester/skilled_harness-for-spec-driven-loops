@@ -186,12 +186,50 @@ describe('executor bridge pairing', () => {
     expect(await runBridgeOnce({ checkoutRoot: mac.checkoutRoot, skilledTree: mac.skilledTree, stateRoot: mac.stateRoot, identity: IDENTITY, env: mac.env, waitMs: 0 })).toMatchObject({ ok: false, reason: 'run-on-mismatch' });
   });
 
+  it('refuses a paired bridge token on pairing-token issuance so it cannot enroll another host', async () => {
+    const service = await startService({ databasePath: join(tempDir('bots-pairing-auth-'), 'state.sqlite'), hosts: HOSTS });
+    const pairedResponse = await fetch(`${service.url}/v1/pair`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ pairingToken: service.issuePairingToken(), host: 'host-mac' }),
+    });
+    expect(pairedResponse.status).toBe(200);
+    const paired = (await pairedResponse.json()) as { token: string };
+
+    const refused = await fetch(`${service.url}/v1/pairing-token`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${paired.token}` },
+    });
+    expect(refused.status).toBe(403);
+    const refusedBody = (await refused.json()) as Record<string, unknown>;
+    expect(refusedBody).toMatchObject({ ok: false, error: 'forbidden' });
+    expect(typeof refusedBody.pairingToken).toBe('undefined');
+
+    const enroll = await fetch(`${service.url}/v1/pair`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ pairingToken: refusedBody.pairingToken, host: 'host-other' }),
+    });
+    expect(enroll.status).toBe(400);
+    expect(((await enroll.json()) as { ok?: boolean }).ok).toBe(false);
+
+    const operatorMint = await fetch(`${service.url}/v1/pairing-token`, {
+      method: 'POST',
+      headers: { authorization: 'Bearer tok-vm' },
+    });
+    expect(operatorMint.status).toBe(200);
+    const operatorBody = (await operatorMint.json()) as { pairingToken?: string };
+    expect(typeof operatorBody.pairingToken).toBe('string');
+  });
+
   it('names an unrecorded run and a missing local record', async () => {
     const service = await startService({ databasePath: join(tempDir('bots-unrecorded-'), 'state.sqlite'), hosts: HOSTS });
     const vm = new BridgeClient({ url: service.url, host: 'host-vm', token: 'tok-vm' });
 
     const mac = botWorld();
     await registerMac(mac, service, 'host-mac');
+    mkdirSync(dirname(runOnFile(mac.checkoutRoot, 'nosuch')), { recursive: true });
+    writeFileSync(runOnFile(mac.checkoutRoot, 'nosuch'), JSON.stringify({ runOn: 'any' }));
     expect((await vm.enqueue({ identity: IDENTITY, botId: 'nosuch', specFolder: null, request: { kind: 'manual' }, runOn: 'any' })).ok).toBe(true);
     expect(await runBridgeOnce({ checkoutRoot: mac.checkoutRoot, skilledTree: mac.skilledTree, stateRoot: mac.stateRoot, identity: IDENTITY, env: mac.env, waitMs: 0 })).toMatchObject({
       ok: false,
@@ -209,6 +247,7 @@ describe('executor bridge pairing', () => {
       env: mac2.env,
       host: 'host-mac-2',
     }));
+    writeFileSync(runOnFile(mac2.checkoutRoot, 'manual-ok'), JSON.stringify({ runOn: 'any' }));
     expect((await vm.enqueue({ identity: IDENTITY, botId: 'manual-ok', specFolder: null, request: { kind: 'manual' }, runOn: 'any' })).ok).toBe(true);
     expect(await runBridgeOnce({ checkoutRoot: mac2.checkoutRoot, skilledTree: mac2.skilledTree, stateRoot: authRoot, identity: IDENTITY, env: mac2.env, waitMs: 0 })).toMatchObject({
       ok: false,
@@ -265,6 +304,7 @@ describe('ready queue and bridge claim loop', () => {
 
     const mac = botWorld();
     approveBots(mac);
+    writeFileSync(runOnFile(mac.checkoutRoot, 'manual-ok'), JSON.stringify({ runOn: 'any' }));
     const client = await registerMac(mac, service);
     const ran = await runBridgeOnce({ checkoutRoot: mac.checkoutRoot, skilledTree: mac.skilledTree, stateRoot: mac.stateRoot, identity: IDENTITY, env: mac.env, waitMs: 0 });
     expect(ran.ok, ran.ok ? '' : `${ran.reason}: ${ran.detail ?? ''}`).toBe(true);
@@ -284,6 +324,34 @@ describe('ready queue and bridge claim loop', () => {
 
     const idle = await runBridgeOnce({ checkoutRoot: mac.checkoutRoot, skilledTree: mac.skilledTree, stateRoot: mac.stateRoot, identity: IDENTITY, env: mac.env, waitMs: 0 });
     expect(idle).toEqual({ ok: true, value: { kind: 'idle' } });
+  });
+
+  it('refuses a claimed run whose bot has no runOn marker or a malformed marker and leaves the claim free', async () => {
+    const service = await startService({ databasePath: join(tempDir('bots-placement-refuse-'), 'state.sqlite'), hosts: HOSTS });
+    const mac = botWorld();
+    approveBots(mac);
+    const client = await registerMac(mac, service);
+    const vm = new BridgeClient({ url: service.url, host: 'host-vm', token: 'tok-vm' });
+    const sent = await vm.enqueue({ identity: IDENTITY, botId: 'manual-ok', specFolder: null, request: { kind: 'manual' }, runOn: 'any' });
+    expect(sent.ok).toBe(true);
+    const input = { checkoutRoot: mac.checkoutRoot, skilledTree: mac.skilledTree, stateRoot: mac.stateRoot, identity: IDENTITY, env: mac.env, waitMs: 0 };
+
+    expect(await runBridgeOnce(input)).toMatchObject({ ok: false, reason: 'run-on-missing' });
+    expect(stubRunCount(mac)).toBe(0);
+
+    writeFileSync(runOnFile(mac.checkoutRoot, 'manual-ok'), '{bad');
+    expect(await runBridgeOnce(input)).toMatchObject({ ok: false, reason: 'run-on-invalid' });
+    expect(stubRunCount(mac)).toBe(0);
+
+    // Each placement refusal released its claim, so the same ready run is claimable again at once.
+    expect(await runBridgeOnce(input)).toMatchObject({ ok: false, reason: 'run-on-invalid' });
+
+    writeFileSync(runOnFile(mac.checkoutRoot, 'manual-ok'), JSON.stringify({ runOn: 'any' }));
+    const ran = await runBridgeOnce(input);
+    expect(ran.ok).toBe(true);
+    if (ran.ok && ran.value.kind === 'ran') expect(ran.value.botId).toBe('manual-ok');
+    expect(stubRunCount(mac)).toBe(1);
+    expect(await client.claim(IDENTITY, 0)).toEqual({ ok: true, value: null });
   });
 
   it('polls once through the CLI and names that no ready run is waiting', async () => {
