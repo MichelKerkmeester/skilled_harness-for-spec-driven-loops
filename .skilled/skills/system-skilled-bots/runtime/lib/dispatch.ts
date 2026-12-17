@@ -37,6 +37,8 @@ import { ANSWER_SOURCE } from './request-record.js';
 import { VIBE_EXPORT_FILE } from './run-cost.js';
 import { COST_CAPPED, GATEWAY_UNAVAILABLE, PROVIDER_UNAVAILABLE } from './run-record.js';
 import { SEATBELT_NESTED, SEATBELT_UNAVAILABLE, SANDBOX_EXEC, buildSeatbeltProfile, gitConfinement, isNestedSandboxFailure, kindWritablePaths, wrapCommand } from './seatbelt.js';
+import { readRepoConfig } from './repo-config.js';
+import { runSandboxedDispatch } from './sandbox.js';
 import { createSecretMatcher, encodedSecretForms, unwrapEncodedRuns } from './secret-matcher.js';
 import { knownOwnerSecretValues, resolveSecret, VAULT_KEY_PREFIX } from './secrets.js';
 
@@ -1110,6 +1112,27 @@ export async function dispatchHeadless(input: DispatchInput): Promise<DispatchOu
   const fromExecutor = (input.executor as unknown as { delegate?: unknown }).delegate;
   const delegateKind = isDelegateKind(input.delegate) ? input.delegate : isDelegateKind(fromExecutor) ? fromExecutor : null;
   if (delegateKind !== null) return dispatchDelegate(input, delegateKind);
+  const repoConfig = readRepoConfig(input.cwd);
+  if (repoConfig.ok && repoConfig.value.sandbox !== undefined && repoConfig.value.sandbox.provider !== 'off') {
+    return runSandboxedDispatch({
+      config: repoConfig.value.sandbox,
+      repoConfig: repoConfig.value,
+      executor: input.executor,
+      prompt: input.prompt,
+      runId: input.runId,
+      cwd: input.cwd,
+      parentEnv: input.parentEnv,
+      boundSeconds: input.boundSeconds,
+      boundIsBudget: input.boundIsBudget,
+      ...(input.gateway !== undefined ? { gateway: input.gateway } : {}),
+      ...(input.extraEnv !== undefined ? { extraEnv: input.extraEnv } : {}),
+      ...(input.abortSignal !== undefined ? { abortSignal: input.abortSignal } : {}),
+      stateLogPath: input.stateLogPath,
+      receiptDir: input.receiptDir,
+      ...(input.onSpawn !== undefined ? { onSpawn: input.onSpawn } : {}),
+      ...(input.onActivity !== undefined ? { onActivity: input.onActivity } : {}),
+    });
+  }
   return input.gateway === undefined ? dispatchDirect(input) : dispatchThroughGateway(input, input.gateway);
 }
 

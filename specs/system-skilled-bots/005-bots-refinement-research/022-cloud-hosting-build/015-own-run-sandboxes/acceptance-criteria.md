@@ -38,8 +38,8 @@ _memory:
 
 **Packet:** 015-own-run-sandboxes
 **Level:** 3
-**Status:** Draft
-**Date:** 2026-12-12
+**Status:** Implemented
+**Date:** 2026-12-17
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -51,12 +51,12 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver |
 |-------|-----|---------------------|--------------|--------|--------|
-| AC-001 | REQ-001 | Given the fake provider, When the bot runs, Then the commit is pushed and the sandbox is destroyed | `(cd $R && npx vitest run tests/sandbox.vitest.ts)` prints 0 failed, the end-to-end case included | Unmet | - |
-| AC-002 | REQ-002 | Given a sandboxed run, When its files and env are listed, Then no state root path, vault file or real key appears | The isolation case prints 0 failed | Unmet | - |
-| AC-003 | REQ-003 | Given each failure, When the run ends, Then destroy was called | The destroy cases print 0 failed | Unmet | - |
-| AC-004 | REQ-004 | Given an ordinary bot, When it runs, Then the runner suite is unchanged | `(cd $R && npx vitest run tests/runner.vitest.ts)` prints 0 failed unchanged | Unmet | - |
-| AC-005 | REQ-005 | Given each fake API, When the adapter runs a fixture, Then the recorded requests match the documented shapes | `(cd $R && npx vitest run tests/sandbox-adapters.vitest.ts)` prints 0 failed | Unmet | - |
-| AC-006 | REQ-006 | Given a hung fake executor, When the bound passes, Then the sandbox is destroyed | The bound case prints 0 failed with a fake clock | Unmet | - |
+| AC-001 | REQ-001 | Given the fake provider, When the bot runs, Then the commit is pushed and the sandbox is destroyed | `.skilled/skills/system-skilled-bots/runtime/tests/sandbox.vitest.ts:265`: `npx vitest run --no-coverage tests/sandbox.vitest.ts tests/sandbox-adapters.vitest.ts` passed 2 files, 24 tests, 0 failed, exit 0; the end-to-end case opened the pull request, saw the commit on the remote branch, and left the fake sandbox root empty | Met | - |
+| AC-002 | REQ-002 | Given a sandboxed run, When its files and env are listed, Then no state root path, vault file or real key appears | `.skilled/skills/system-skilled-bots/runtime/tests/sandbox.vitest.ts:312` and `:396`: the isolation case passed with no state root path, vault sentinel, host model key, App private key or vault file in the sandbox files or environment, and the gateway token case kept the host key out | Met | - |
+| AC-003 | REQ-003 | Given each failure, When the run ends, Then destroy was called | `.skilled/skills/system-skilled-bots/runtime/tests/sandbox.vitest.ts:439`, `:449`, `:479`, `:496`, `:505`, `:517`, `:542`, `:551`: provider down, executor unavailable, disk limit, non-zero exit, provider throw, abort, retry and sandbox-leaked cases all passed with destroy recorded | Met | - |
+| AC-004 | REQ-004 | Given an ordinary bot, When it runs, Then the runner suite is unchanged | `.skilled/skills/system-skilled-bots/runtime/tests/sandbox.vitest.ts:294`: absent-provider case passed and the sandbox root stayed empty. The conductor ran `tests/runner.vitest.ts` with `dispatch` and `repo-config` unchanged: 3 files, 185 passed, exit 0 | Met | - |
+| AC-005 | REQ-005 | Given each fake API, When the adapter runs a fixture, Then the recorded requests match the documented shapes | `.skilled/skills/system-skilled-bots/runtime/tests/sandbox-adapters.vitest.ts:125`, `:192`, `:218`, `:289`: E2B and Daytona create, upload, exec, download and destroy shapes matched the loopback fakes and each API key came only from the vault; 7 adapter tests passed | Met | - |
+| AC-006 | REQ-006 | Given a hung fake executor, When the bound passes, Then the sandbox is destroyed | `.skilled/skills/system-skilled-bots/runtime/tests/sandbox.vitest.ts:530`: the fake-clock bound case passed, returned `timeout`, destroyed the sandbox and left the fake root empty | Met | - |
 
 ### Status values
 
@@ -83,5 +83,5 @@ waiver is treated as an unmet criterion rather than as a pass.
 
 **Closeable:** No
 
-Every row is Unmet until the phase is built in its own worktree and each criterion's command prints the stated result there.
+AC-001, AC-002, AC-003, AC-005 and AC-006 are Met on the named sandbox test run and typecheck. AC-004 is left to the conductor's `tests/runner.vitest.ts` run because this worker runs only the named sandbox test files; the absent-provider case passed and the ordinary dispatch path is unchanged when `sandbox.provider` is absent.
 <!-- /ANCHOR:closure -->

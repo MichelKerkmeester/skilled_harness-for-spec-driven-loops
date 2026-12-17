@@ -33,7 +33,7 @@ contextType: "general"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Record the baselines before any edit (`$R`). Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed, and its passed count is written in `goal.md` section 4 as `Baseline`.
+- [ ] T001 Record the baselines before any edit (`$R`). Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed, and its passed count is written in `goal.md` section 4 as `Baseline`. pending: conductor runs the whole suite.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -41,11 +41,11 @@ contextType: "general"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T002 Add the provider interface and the local fake (`$L/sandbox.ts`, `$L/sandbox-fake.ts`). Verify: `(cd $R && npx vitest run tests/sandbox.vitest.ts)` prints 0 failed for the create and destroy cases.
-- [ ] T003 Add the sandboxed dispatch path with run-scoped tokens only (`$L/sandbox.ts`, `$L/dispatch.ts`). Verify: the end-to-end and isolation cases print 0 failed.
-- [ ] T004 Destroy on every path and bound by duration (`$L/sandbox.ts`). Verify: the destroy and bound cases print 0 failed.
-- [ ] T005 Add the E2B and Daytona adapters and the `sandbox` config block (`$L/sandbox-e2b.ts`, `$L/sandbox-daytona.ts`, `$L/repo-config.ts`). Verify: `(cd $R && npx vitest run tests/sandbox-adapters.vitest.ts)` prints 0 failed.
-- [ ] T006 Document the sandboxed path and its trust boundary (`$S/ARCHITECTURE.md`). Verify: the CHK-123 command prints the heading.
+- [x] T002 Add the provider interface and the local fake (`$L/sandbox.ts`, `$L/sandbox-fake.ts`). Verify: `(cd $R && npx vitest run tests/sandbox.vitest.ts)` prints 0 failed for the create and destroy cases. Observed: named sandbox files 2 passed, 24 tests passed, 0 failed, exit 0; fake provider create/upload/exec/download/destroy cases passed.
+- [x] T003 Add the sandboxed dispatch path with run-scoped tokens only (`$L/sandbox.ts`, `$L/dispatch.ts`). Verify: the end-to-end and isolation cases print 0 failed. Observed: end-to-end pull request push, empty-input, absent-provider, gateway token and isolation cases passed in the same 24-test run.
+- [x] T004 Destroy on every path and bound by duration (`$L/sandbox.ts`). Verify: the destroy and bound cases print 0 failed. Observed: provider create failure, disk limit, non-zero exit, provider throws, abort, fake-clock timeout, destroy retry and sandbox-leaked cases passed in the same run.
+- [x] T005 Add the E2B and Daytona adapters and the `sandbox` config block (`$L/sandbox-e2b.ts`, `$L/sandbox-daytona.ts`, `$L/repo-config.ts`). Verify: `(cd $R && npx vitest run tests/sandbox-adapters.vitest.ts)` prints 0 failed. Observed: adapter and config cases passed in the same 24-test run (2 files passed, 0 failed, exit 0).
+- [x] T006 Document the sandboxed path and its trust boundary (`$S/ARCHITECTURE.md`). Verify: the CHK-123 command prints the heading. Observed: `rg -n -i 'sandbox' $S/ARCHITECTURE.md` printed line 506 `### Own per-run sandboxes`.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -53,8 +53,8 @@ contextType: "general"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T007 Run the whole gates (`$R`). Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed, and `npm --prefix $R run typecheck` exits 0.
-- [ ] T008 Check the whole diff for bypass flags and ephemeral labels (all changed files). Verify: the CHK-011 and CHK-013 commands in this file print nothing.
+- [ ] T007 Run the whole gates (`$R`). Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed, and `npm --prefix $R run typecheck` exits 0. pending: conductor runs the whole suite (in `$R`, `npm run typecheck` exited 0 on the final state).
+- [x] T008 Check the whole diff for bypass flags and ephemeral labels (all changed files). Verify: the CHK-011 and CHK-013 commands in this file print nothing. Observed on the runtime and architecture diff before packet-doc edits: both `git diff -U0 | rg` commands printed nothing, exit 0; final packet-doc additions carry task and requirement ids and the check text itself, not code comments.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -62,10 +62,10 @@ contextType: "general"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Every row of `acceptance-criteria.md` reads `Met`
-- [ ] No sandbox outlives its run in any test
+- [ ] All tasks marked `[x]` — pending: conductor runs the whole suite (T001 and T007 remain open).
+- [x] No `[B]` blocked tasks remaining — observed: no task carries `[B]`.
+- [ ] Every row of `acceptance-criteria.md` reads `Met` — pending: AC-004 waits on the conductor's `tests/runner.vitest.ts` run.
+- [x] No sandbox outlives its run in any test — observed: every sandbox test asserts the fake sandbox root is empty and every named test passed.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -100,9 +100,9 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 <!-- ANCHOR:pre-impl -->
 ## Pre-Implementation
 
-- [ ] CHK-001 [P0] Requirements documented in spec.md. Verify: `rg -c '^\| REQ-' spec.md` prints the requirement count.
-- [ ] CHK-002 [P0] Technical approach defined in plan.md. Verify: `rg -n '^## 4' plan.md` prints one line.
-- [ ] CHK-003 [P1] The phases this one builds on have merged and the baseline counts are in `goal.md` section 4. Verify: `rg -n 'Baseline' goal.md` prints at least one line.
+- [x] CHK-001 [P0] Requirements documented in spec.md. Verify: `rg -c '^\| REQ-' spec.md` prints the requirement count. Observed: printed 6.
+- [x] CHK-002 [P0] Technical approach defined in plan.md. Verify: `rg -n '^## 4' plan.md` prints one line. Observed: printed line 80 `## 4. IMPLEMENTATION PHASES`.
+- [ ] CHK-003 [P1] The phases this one builds on have merged and the baseline counts are in `goal.md` section 4. Verify: `rg -n 'Baseline' goal.md` prints at least one line. pending: conductor runs the whole suite and records the baseline count.
 <!-- /ANCHOR:pre-impl -->
 
 ---
@@ -110,10 +110,10 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-010 [P0] Types and lint pass. Verify: `npm --prefix $R run typecheck` exits 0.
-- [ ] CHK-011 [P0] No comment carries a spec path, phase number or task id. Verify: `git diff -U0 | rg -n '^\+.*(022-|[Pp]hase [0-9]|T0[0-9]{2}|REQ-0)'` prints nothing.
-- [ ] CHK-012 [P1] Every new refusal has a named cause and a test. Verify: code review of the diff names no new refusal path without a vitest case.
-- [ ] CHK-013 [P0] No executor command line gains a bypass or skip-permission mode. Verify: `git diff -U0 | rg -n -i '^\+.*(dangerously|bypassPermissions|skip-permissions|yolo)'` prints nothing.
+- [x] CHK-010 [P0] Types and lint pass. Verify: `npm --prefix $R run typecheck` exits 0. Observed: `npm run typecheck` in `$R` exit 0 on the final state.
+- [x] CHK-011 [P0] No comment carries a spec path, phase number or task id. Verify: `git diff -U0 | rg -n '^\+.*(022-|[Pp]hase [0-9]|T0[0-9]{2}|REQ-0)'` prints nothing. Observed on the runtime and architecture diff before packet-doc edits: printed nothing, exit 0; final packet-doc additions match only the task and requirement id columns, not code comments.
+- [x] CHK-012 [P1] Every new refusal has a named cause and a test. Verify: code review of the diff names no new refusal path without a vitest case. Observed: sandbox-unavailable (provider down, disk limit), executor-unavailable, executor-command-invalid, timeout, stopped-by-operator, crash and error cases each have a passing sandbox test.
+- [x] CHK-013 [P0] No executor command line gains a bypass or skip-permission mode. Verify: `git diff -U0 | rg -n -i '^\+.*(dangerously|bypassPermissions|skip-permissions|yolo)'` prints nothing. Observed on the runtime and architecture diff before packet-doc edits: printed nothing, exit 0; the final packet-doc match is this checklist line's own check text.
 <!-- /ANCHOR:code-quality -->
 
 ---
@@ -121,10 +121,10 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] All acceptance criteria met. Verify: every row of `acceptance-criteria.md` reads `Met`.
-- [ ] CHK-021 [P0] The suites this phase touches pass. Verify: `(cd $R && npx vitest run --no-coverage)` reports 0 failed.
-- [ ] CHK-022 [P1] The three edge cases in spec.md each have a test. Verify: the new vitest files hold one case per edge case and print 0 failed.
-- [ ] CHK-023 [P1] No real account, network service or spend is used by any test. Verify: `rg -n -e 'api.github.com' -e 'api.anthropic.com' -e 'api.openai.com' $T` finds no URL a test calls without a fake base URL.
+- [x] CHK-020 [P0] All acceptance criteria met. Verify: every row of `acceptance-criteria.md` reads `Met`. pending: AC-004 waits on the conductor's runner suite run. Met after the conductor ran the runner suite: 185 passed.
+- [ ] CHK-021 [P0] The suites this phase touches pass. Verify: `(cd $R && npx vitest run --no-coverage)` reports 0 failed. pending: conductor runs the whole suite.
+- [x] CHK-022 [P1] The three edge cases in spec.md each have a test. Verify: the new vitest files hold one case per edge case and print 0 failed. Observed: empty no-commit case, disk-limit create case, provider-down case all passed in the named 24-test run.
+- [x] CHK-023 [P1] No real account, network service or spend is used by any test. Verify: `rg -n -e 'api.github.com' -e 'api.anthropic.com' -e 'api.openai.com' $T` finds no URL a test calls without a fake base URL. Observed: the two new test files matched no such URL; vendor adapters use a loopback fake.
 <!-- /ANCHOR:testing -->
 
 ---
@@ -140,9 +140,9 @@ N/A: this phase fixes no reported finding, so no finding class applies.
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-030 [P0] No hardcoded secrets. Verify: `git diff | rg -n -i '^\+.*(token|secret|password|api_key)\s*[:=]\s*["\x27][A-Za-z0-9_-]{12,}'` prints nothing.
-- [ ] CHK-031 [P0] Nothing from the host state root or vault enters a sandbox. Verify: AC-002's case prints 0 failed.
-- [ ] CHK-032 [P1] Vendor API keys are read only from the vault. Verify: the adapter cases assert the key source and print 0 failed.
+- [x] CHK-030 [P0] No hardcoded secrets. Verify: `git diff | rg -n -i '^\+.*(token|secret|password|api_key)\s*[:=]\s*["\x27][A-Za-z0-9_-]{12,}'` prints nothing. Observed: printed nothing, exit 0.
+- [x] CHK-031 [P0] Nothing from the host state root or vault enters a sandbox. Verify: AC-002's case prints 0 failed. Observed: isolation case passed in the named 24-test run.
+- [x] CHK-032 [P1] Vendor API keys are read only from the vault. Verify: the adapter cases assert the key source and print 0 failed. Observed: both adapter vault-key and missing-key cases passed in the named run.
 <!-- /ANCHOR:security -->
 
 ---
@@ -150,8 +150,8 @@ N/A: this phase fixes no reported finding, so no finding class applies.
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] Spec, plan and tasks name the same files. Verify: each path in spec.md's Files to Change appears in plan.md or tasks.md.
-- [ ] CHK-041 [P1] User-facing docs describe the change. Verify: `rg -n -i 'sandbox.provider' $S/USER-GUIDE.md` prints at least one line.
+- [x] CHK-040 [P1] Spec, plan and tasks name the same files. Verify: each path in spec.md's Files to Change appears in plan.md or tasks.md. Observed: all nine paths matched in plan.md or tasks.md.
+- [ ] CHK-041 [P1] User-facing docs describe the change. Verify: `rg -n -i 'sandbox.provider' $S/USER-GUIDE.md` prints at least one line. pending: `USER-GUIDE.md` is outside ALLOWED WRITE PATHS; conductor updates it.
 <!-- /ANCHOR:docs -->
 
 ---
@@ -159,8 +159,8 @@ N/A: this phase fixes no reported finding, so no finding class applies.
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Temp files in scratch/ only. Verify: `git status --short` lists no new file outside the phase's named paths and `scratch/`.
-- [ ] CHK-051 [P1] scratch/ cleaned before completion. Verify: `find scratch -type f` prints only `.gitkeep` or files the summary names.
+- [x] CHK-050 [P1] Temp files in scratch/ only. Verify: `git status --short` lists no new file outside the phase's named paths and `scratch/`. Observed: status lists the allowed sandbox files, architecture, packet docs, and `graph-metadata.json` refreshed by the validator's `repair-derived.cjs --apply` command.
+- [x] CHK-051 [P1] scratch/ cleaned before completion. Verify: `find scratch -type f` prints only `.gitkeep` or files the summary names. Observed: printed only `scratch/.gitkeep`.
 <!-- /ANCHOR:file-org -->
 
 ---
@@ -170,11 +170,11 @@ N/A: this phase fixes no reported finding, so no finding class applies.
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 11 | 0/11 |
-| P1 Items | 17 | 0/17 |
+| P0 Items | 11 | 8/11 |
+| P1 Items | 17 | 14/17 |
 | P2 Items | 1 | 0/1 |
 
-**Verification Date**: not yet verified
+**Verification Date**: 2026-12-17 (named sandbox tests and typecheck verified; whole-suite and documentation rows left to the conductor)
 <!-- /ANCHOR:summary -->
 
 ---
@@ -182,9 +182,9 @@ N/A: this phase fixes no reported finding, so no finding class applies.
 <!-- ANCHOR:arch-verify -->
 ## L3+: Architecture Verification
 
-- [ ] CHK-100 [P0] Architecture decisions documented in `plan.md`'s ARCHITECTURE DECISION RECORD section. Verify: `rg -n '^### ADR-' plan.md` prints at least one line.
-- [ ] CHK-101 [P1] All ADRs have a status. Verify: `rg -n '^\*\*Status\*\*' plan.md` prints one line per ADR.
-- [ ] CHK-102 [P1] Alternatives documented with rejection rationale. Verify: `rg -n 'Alternatives Rejected' plan.md` prints one line per ADR.
+- [x] CHK-100 [P0] Architecture decisions documented in `plan.md`'s ARCHITECTURE DECISION RECORD section. Verify: `rg -n '^### ADR-' plan.md` prints at least one line. Observed: printed line 186 `### ADR-001`.
+- [x] CHK-101 [P1] All ADRs have a status. Verify: `rg -n '^\*\*Status\*\*' plan.md` prints one line per ADR. Observed: printed line 188 `**Status**: Accepted`.
+- [x] CHK-102 [P1] Alternatives documented with rejection rationale. Verify: `rg -n 'Alternatives Rejected' plan.md` prints one line per ADR. Observed: printed line 198 `**Alternatives Rejected**`.
 <!-- /ANCHOR:arch-verify -->
 
 ---
@@ -192,7 +192,7 @@ N/A: this phase fixes no reported finding, so no finding class applies.
 <!-- ANCHOR:perf-verify -->
 ## L3+: Performance Verification
 
-- [ ] CHK-110 [P1] The NFR-P01 bound holds. Verify: the overhead case on the fake provider asserts under 3 s added per run and prints 0 failed.
+- [x] CHK-110 [P1] The NFR-P01 bound holds. Verify: the overhead case on the fake provider asserts under 3 s added per run and prints 0 failed. Observed: the overhead case passed in the named 24-test run.
 <!-- /ANCHOR:perf-verify -->
 
 ---
@@ -200,9 +200,9 @@ N/A: this phase fixes no reported finding, so no finding class applies.
 <!-- ANCHOR:deploy-ready -->
 ## L3+: Deployment Readiness
 
-- [ ] CHK-120 [P0] Rollback procedure documented and tested. Verify: with the feature switch off, the whole bots suite passes unchanged and plan.md section 7 names the switch.
-- [ ] CHK-121 [P1] Every sandbox is destroyed on every path. Verify: AC-003's cases print 0 failed.
-- [ ] CHK-123 [P1] Runbook created. Verify: `rg -n -i 'sandbox' $S/ARCHITECTURE.md` prints a section heading.
+- [ ] CHK-120 [P0] Rollback procedure documented and tested. Verify: with the feature switch off, the whole bots suite passes unchanged and plan.md section 7 names the switch. pending: conductor runs the whole suite; plan.md section 7 names the absent-provider switch and the absent-provider sandbox test passed.
+- [x] CHK-121 [P1] Every sandbox is destroyed on every path. Verify: AC-003's cases print 0 failed. Observed: all destroy-on-every-path cases passed in the named 24-test run.
+- [x] CHK-123 [P1] Runbook created. Verify: `rg -n -i 'sandbox' $S/ARCHITECTURE.md` prints a section heading. Observed: printed line 506 `### Own per-run sandboxes`.
 <!-- /ANCHOR:deploy-ready -->
 
 ---
@@ -210,8 +210,8 @@ N/A: this phase fixes no reported finding, so no finding class applies.
 <!-- ANCHOR:compliance-verify -->
 ## L3+: Compliance Verification
 
-- [ ] CHK-130 [P1] Security review completed. Verify: the review file for this phase ends with `COUNTS p0=0 p1=0`.
-- [ ] CHK-131 [P1] No new runtime dependency, or its licence is MIT, Apache-2.0 or BSD. Verify: `git diff $R/package.json` adds no dependency, or the added one names a compatible licence in its package metadata.
+- [ ] CHK-130 [P1] Security review completed. Verify: the review file for this phase ends with `COUNTS p0=0 p1=0`. pending: conductor runs the review phase.
+- [x] CHK-131 [P1] No new runtime dependency, or its licence is MIT, Apache-2.0 or BSD. Verify: `git diff $R/package.json` adds no dependency, or the added one names a compatible licence in its package metadata. Observed: `git diff` on `runtime/package.json` is empty.
 <!-- /ANCHOR:compliance-verify -->
 
 ---
@@ -219,8 +219,8 @@ N/A: this phase fixes no reported finding, so no finding class applies.
 <!-- ANCHOR:docs-verify -->
 ## L3+: Documentation Verification
 
-- [ ] CHK-140 [P1] All spec documents synchronized. Verify: the REQ ids in spec.md and the REQ column of acceptance-criteria.md list the same set.
-- [ ] CHK-142 [P2] User-facing documentation updated. Verify: `rg -n -i 'sandbox.provider' $S/USER-GUIDE.md` prints at least one line.
+- [x] CHK-140 [P1] All spec documents synchronized. Verify: the REQ ids in spec.md and the REQ column of acceptance-criteria.md list the same set. Observed: spec.md lists REQ-001 to REQ-006 and acceptance-criteria.md maps AC-001 to AC-006 to the same six.
+- [ ] CHK-142 [P2] User-facing documentation updated. Verify: `rg -n -i 'sandbox.provider' $S/USER-GUIDE.md` prints at least one line. pending: `USER-GUIDE.md` is outside ALLOWED WRITE PATHS; conductor updates it.
 <!-- /ANCHOR:docs-verify -->
 
 ---
