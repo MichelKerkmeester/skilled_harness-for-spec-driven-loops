@@ -86,7 +86,7 @@ and findings belong here.
 | Item | Note |
 |------|------|
 | Unwired check excludes `*.json` | Generated path indexes list every file in the repository and held `write-set-conflict-graph` before this change, so criterion 3 now passes `--glob '!**/*.json'` |
-| NFR-P02 cannot hold | 200 groups need about 17 KB against the 4 KB cap, so the cap waits on an operator decision |
+| NFR-P02 raised to 32 KB | 200 groups printed 24320 bytes, which no layout fits under the old 4 KB cap, and the operator chose to raise the cap over truncating |
 | The guard reports `unchecked` as well as groups | Only 9 of the 5627 `tasks.md` files under `specs/` carry `touched-files`, so a groups-only answer would have read as a clean pass |
 | Severity names consequence, not confidence | `high` means two tasks name one file, `medium` that a pattern covers a named path, `low` that two patterns share a prefix and may collide |
 <!-- /ANCHOR:log -->

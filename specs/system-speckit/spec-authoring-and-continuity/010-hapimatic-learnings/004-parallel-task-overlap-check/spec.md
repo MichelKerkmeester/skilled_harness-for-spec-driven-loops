@@ -173,7 +173,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 ### Performance
 - **NFR-P01**: The command finishes in under 200 ms on a `tasks.md` holding 1000 task rows.
-- **NFR-P02**: The command prints at most 4 KB of JSON for those 1000 rows, so a group list never becomes a task dump.
+- **NFR-P02**: The command prints at most 32 KB of JSON for those 1000 rows in 200 groups, so a group list never becomes a task dump. The cap was 4 KB until the build measured 24320 bytes for every group of the edge case below, which no layout fits under about 17 KB.
 
 ### Security
 - **NFR-S01**: No credential, token or environment variable is read, and the command takes one path argument.

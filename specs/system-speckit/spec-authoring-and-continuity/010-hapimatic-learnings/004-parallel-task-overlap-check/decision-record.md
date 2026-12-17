@@ -35,6 +35,7 @@ _memory:
 | ID | Decided | Why | Supersedes | Carried by |
 |----|---------|-----|------------|------------|
 | Q001 | Build phase 004 next, after phase 003 was done and pushed. | Not stated. | None | implementation-summary.md |
+| Q002 | Raise NFR-P02's output cap from 4 KB to 32 KB instead of truncating the group list. | 200 groups print 24320 bytes and no layout fits under about 17 KB, while the serializer needs every group. | None | spec.md |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -62,6 +63,26 @@ Stop here
 Answer:
 ```text
 Build phase 004 (Recommended)
+```
+
+### Q002
+<!-- source: claude:79722012-7a54-40fa-b982-ac54bccbe5f1:toolu_019THT3HiKJxLfDPwi9BVRn9:1 -->
+
+Question:
+```text
+Phase 004's NFR-P02 caps output at 4 KB for 1000 rows, but the spec's own edge case needs all 200 groups printed. That takes 24 KB, and no layout gets 200 groups under about 17 KB. The command prints every group. How should NFR-P02 be settled?
+```
+
+Options:
+```text
+Raise cap to 32 KB (Recommended)
+Truncate to fit 4 KB
+Leave it recorded
+```
+
+Answer:
+```text
+Raise cap to 32 KB (Recommended)
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->

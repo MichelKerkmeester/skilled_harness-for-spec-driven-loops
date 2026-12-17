@@ -8,27 +8,25 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/004-parallel-task-overlap-check"
-    last_updated_at: "2026-12-17T11:43:50Z"
+    last_updated_at: "2026-12-17T12:10:12Z"
     last_updated_by: "generate-context"
-    recent_action: "Built and verified the overlap rule, truth table and implement guard; strict validate passed"
-    next_safe_action: "Commit phase 004, then ask the operator before pushing"
+    recent_action: "Amended NFR-P02 to 32 KB and recorded the operator decision"
+    next_safe_action: "Commit the NFR-P02 amendment, then push phase 004 to origin/main"
     packet_purpose: "Purpose: Serializing the `[P]` tasks that claim the same file, so a parallel fan-out can never hand one file to two agents at once."
     blockers: []
     key_files:
       - ".skilled/skills/system-spec-kit/runtime/cli/spec/parallel-task-overlap.mjs"
       - ".skilled/skills/system-spec-kit/runtime/tests/parallel-task-overlap.vitest.ts"
       - ".skilled/commands/speckit/assets/speckit-implement.yaml"
-      - ".skilled/commands/speckit/implement.md"
-      - ".skilled/skills/system-spec-kit/runtime/cli/spec/README.md"
     session_dedup:
-      fingerprint: "sha256:083e9b9fec81b4425f9622bc6a70b3c730ff98bd9068fc23cf9901ce1aa0eb0b"
+      fingerprint: "sha256:f1c1a39908fccda9855f8bbb4d71f9b828602466378fa62297865b97fcb95981"
       session_id: "scaffold-004-parallel-task-overlap-check"
       parent_session_id: null
     session_ref:
       runtime: "claude"
       sessionId: "79722012-7a54-40fa-b982-ac54bccbe5f1"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-17T11:43:50Z"
+      savedAt: "2026-12-17T12:10:12Z"
       locatorKind: "transcript_path"
       version: 1
     completion_pct: 100
@@ -114,7 +112,7 @@ The rule came first and was smoke-tested on an empty file, this packet's own `ta
 | `npx vitest run tests/parallel-task-overlap.vitest.ts` | PASS: `Test Files 1 passed`, `Tests 17 passed` |
 | Guard read back through a YAML parse | PASS: `True`, and the key list holds `command` and `on_groups` |
 | Command on `/dev/null`, on this packet's `tasks.md`, with no argument | PASS: `{"groups":[],"unchecked":[]}` exit 0, `"groups":[]` exit 0, the usage line and `exit=2` |
-| 1000 `[P]` rows in 200 groups | NFR-P01 PASS in 0.04 to 0.05 s with Node startup. NFR-P02 FAIL: 24320 bytes against a 4 KB cap |
+| 1000 `[P]` rows in 200 groups | NFR-P01 PASS in 0.04 to 0.05 s with Node startup. NFR-P02 PASS: 24320 bytes against the amended 32 KB cap |
 | Full `system-spec-kit/runtime` suite (`npm test`) | 1 failed, 1317 passed, 11 skipped. The failure is `env-reference-drift`, which flags `SPECKIT_EVIDENCE_STATE_FINGERPRINT` from the earlier phase. This diff adds no `SPECKIT_` token |
 | cli-mistral-vibe review | `VERDICT: PASS`, one P2 fixed and covered |
 | Acceptance criteria ([acceptance-criteria.md](./acceptance-criteria.md)) | 10 criteria, 10 Met, none waived or superseded. Every tasks.md P0 and P1 item is `[x]` |
@@ -126,7 +124,7 @@ The rule came first and was smoke-tested on an empty file, this packet's own `ta
 ## Known Limitations
 
 1. **Most packets carry no claims.** Only 9 of the 5627 `tasks.md` files under `specs/` hold `touched-files`, so on today's packets the guard mostly reports `unchecked`. Tasks with no list stay parallel. Backfilling the metadata is a separate pass.
-2. **NFR-P02 cannot hold as written.** A group needs about 85 bytes, so the 200 groups of the spec's own edge case need about 17 KB against a 4 KB cap. The command prints every group, as the edge case asks. Raising the cap or dropping the edge case is the operator's call.
+2. **Output grows with the group count.** A group needs about 85 bytes, so 200 groups print 24320 bytes. The operator raised NFR-P02 from 4 KB to 32 KB rather than cut the list, because the serializer needs every group.
 3. **Glob matching is lexical.** `low` fires whenever two literal prefixes nest, even where the patterns could never match one file, such as `docs/*.md` and `docs/*.txt`. The cost is speed, never correctness.
 <!-- /ANCHOR:limitations -->
 
