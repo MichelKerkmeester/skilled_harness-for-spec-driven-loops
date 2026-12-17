@@ -7,6 +7,7 @@
 // a stale holder's write is refused, and the local pid lease stays the default.
 // Every service runs in-process on loopback over temp SQLite files.
 
+import { spawn } from 'node:child_process';
 import { readFileSync, existsSync, readdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { createServer } from 'node:net';
@@ -16,8 +17,9 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { SharedLeaseClient, startSharedLeaseRenewal } from '../lib/shared-lease.js';
+import { readRunRecord } from '../lib/run-record.js';
 import { leaseKey, runBot } from '../lib/runner.js';
-import { hostFile, identityStatePaths, readHost, readHostResult, writeHost } from '../lib/state-root.js';
+import { hostFile, identityStatePaths, readHost, readHostResult, setHostRole, writeHost } from '../lib/state-root.js';
 import { createStateService, SHARED_LEASE_TERM_MS } from '../state-service/server.js';
 import { approveBots, botWorld, IDENTITY, stubRunCount } from './runner-support.js';
 import { cleanupTemp, tempDir } from './support.js';
@@ -353,6 +355,14 @@ describe('runner state mode', () => {
     if (!invalid.ok) expect(invalid.reason).toBe('host-file-invalid');
   });
 
+  it('refuses a role write instead of erasing a malformed state section', () => {
+    const root = tempDir('bots-host-malformed-state-');
+    const raw = JSON.stringify({ name: 'host-a', role: 'active', state: { mode: 'shared', url: 'http://127.0.0.1:47810' } });
+    writeFileSync(hostFile(root), raw);
+    expect(() => setHostRole(root, 'standby')).toThrow(/host-state-invalid.*state\.token/);
+    expect(readFileSync(hostFile(root), 'utf8')).toBe(raw);
+  });
+
   it('refuses a fire state-service-unavailable when the shared service is unreachable and runs nothing', async () => {
     const world = botWorld();
     approveBots(world);
@@ -397,5 +407,145 @@ describe('runner state mode', () => {
     const next = await b.acquire(key);
     expect(next.ok).toBe(true);
     if (next.ok) expect(next.value.token).toBe(3);
+  }, 60_000);
+
+  it('routes a shared-mode run lease side file and terminal record through the fenced service write', async () => {
+    const service = await startService({ databasePath: join(tempDir('bots-runner-fence-'), 'state.sqlite'), hosts: HOSTS });
+    const world = botWorld();
+    approveBots(world);
+    writeHost(world.stateRoot, {
+      name: 'host-a',
+      role: 'active',
+      state: { mode: 'shared', url: service.url, token: 'tok-a' },
+    });
+    const outcome = await runBot(world.input('manual-ok'));
+    expect(outcome.kind).toBe('completed');
+    if (outcome.runId === null) throw new Error('no run id');
+    const key = leaseKey(IDENTITY, 'manual-ok', FIXTURE_SPEC_FOLDER);
+    const { a } = clientsFor(service.url);
+    const record = await a.getState(key, `records/${outcome.runId}.json`);
+    expect(record.ok).toBe(true);
+    if (record.ok) {
+      expect(record.value?.value).toMatchObject({ identity: { runId: outcome.runId, botId: 'manual-ok' } });
+    }
+    const side = await a.getState(key, 'lease-side.json');
+    expect(side.ok && side.value !== null).toBe(true);
+  }, 60_000);
+
+  it('closes a shared-mode run lease-fenced when its lease lapses mid-run', async () => {
+    const clock = fakeClock();
+    const service = await startService({
+      databasePath: join(tempDir('bots-runner-stale-'), 'state.sqlite'),
+      hosts: HOSTS,
+      now: clock.now,
+    });
+    const world = botWorld();
+    approveBots(world);
+    writeHost(world.stateRoot, {
+      name: 'host-a',
+      role: 'active',
+      state: { mode: 'shared', url: service.url, token: 'tok-a' },
+    });
+    const key = leaseKey(IDENTITY, 'manual-ok', FIXTURE_SPEC_FOLDER);
+    const { a, b } = clientsFor(service.url);
+    const running = runBot(
+      world.input('manual-ok', {
+        buildCommand: () => ({ command: '/bin/sh', args: ['-c', 'sleep 2'] }),
+      }),
+    );
+    await waitFor(async () => {
+      const view = await a.getLease(key);
+      return view.ok && view.value !== null;
+    });
+    clock.advance(SHARED_LEASE_TERM_MS + 1);
+    const taken = await b.acquire(key);
+    expect(taken.ok).toBe(true);
+    const outcome = await running;
+    expect(outcome).toMatchObject({ kind: 'failed', reason: 'lease-fenced', class: 'environment' });
+    if (outcome.runId !== null) {
+      const local = readRunRecord(world.stateRoot, IDENTITY, outcome.runId);
+      expect(local.ok && local.value.record.exit.reason).toBe('lease-fenced');
+      const stale = await a.getState(key, `records/${outcome.runId}.json`);
+      expect(stale.ok && stale.value).toBeNull();
+    }
+  }, 60_000);
+
+  it('releases the shared lease before a signalled process exits when its run cannot close itself', async () => {
+    const service = await startService({ databasePath: join(tempDir('bots-signal-'), 'state.sqlite'), hosts: HOSTS });
+    const world = botWorld();
+    approveBots(world);
+    writeHost(world.stateRoot, {
+      name: 'host-a',
+      role: 'active',
+      state: { mode: 'shared', url: service.url, token: 'tok-a' },
+    });
+    const runtimeDir = join(import.meta.dirname, '..');
+    const readyFile = join(tempDir('bots-signal-ready-'), 'ready');
+    const script = join(tempDir('bots-signal-driver-'), 'driver.cjs');
+    writeFileSync(
+      script,
+      [
+        "'use strict';",
+        "const fs = require('node:fs');",
+        "const path = require('node:path');",
+        "const { pathToFileURL } = require('node:url');",
+        'const runtimeDir = process.argv[2];',
+        'const args = JSON.parse(process.argv[3]);',
+        "const { register } = require(require.resolve('tsx/esm/api', { paths: [runtimeDir] }));",
+        'register();',
+        'async function main() {',
+        '  const { runBot } = await import(pathToFileURL(path.join(runtimeDir, "lib", "runner.ts")).href);',
+        '  await runBot({',
+        '    checkoutRoot: args.checkoutRoot,',
+        '    skilledTree: args.skilledTree,',
+        '    botId: args.botId,',
+        '    env: process.env,',
+        '    guard: { ancestryCmdlines: [], statePaths: [] },',
+        '    senders: {},',
+        '    beforeResultEvent: async () => {',
+        "      fs.writeFileSync(args.readyFile, '');",
+        '      await new Promise((resolve) => setTimeout(resolve, 60000));',
+        '    },',
+        '  });',
+        '}',
+        'main().catch((error) => {',
+        '  process.stderr.write(`${error instanceof Error ? error.stack : String(error)}\\n`);',
+        '  process.exitCode = 1;',
+        '});',
+        '',
+      ].join('\n'),
+    );
+    const cli = spawn(
+      process.execPath,
+      [
+        script,
+        runtimeDir,
+        JSON.stringify({
+          checkoutRoot: world.checkoutRoot,
+          skilledTree: world.skilledTree,
+          botId: 'manual-ok',
+          readyFile,
+        }),
+      ],
+      { cwd: runtimeDir, env: world.env, stdio: 'ignore' },
+    );
+    const exited = new Promise<{ code: number | null; signal: NodeJS.Signals | null }>((resolve) => {
+      cli.once('exit', (code, signal) => resolve({ code, signal }));
+    });
+    try {
+      await waitFor(async () => existsSync(readyFile), 20_000);
+      const key = leaseKey(IDENTITY, 'manual-ok', FIXTURE_SPEC_FOLDER);
+      const { a, b } = clientsFor(service.url);
+      const held = await a.getLease(key);
+      expect(held.ok && held.value !== null).toBe(true);
+      cli.kill('SIGTERM');
+      const ended = await exited;
+      expect(ended).toEqual({ code: null, signal: 'SIGTERM' });
+      const next = await b.acquire(key);
+      expect(next.ok).toBe(true);
+      if (next.ok) expect(next.value.token).toBe(2);
+    } finally {
+      if (cli.exitCode === null && cli.signalCode === null) cli.kill('SIGKILL');
+    }
   }, 60_000);
 });

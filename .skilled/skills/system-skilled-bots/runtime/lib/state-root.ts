@@ -298,11 +298,14 @@ export function writeHost(stateRoot: string, host: HostRecord, checkoutRoot?: st
   return record;
 }
 
-/** Set this host's role and keep the name and state mode the host file already carries. An invalid file is rewritten. */
+/** Set this host's role and keep the name and state mode the host file already carries. An invalid file is rewritten, except a malformed state section, which would silently drop shared mode. */
 export function setHostRole(stateRoot: string, role: HostRole, checkoutRoot?: string): HostRecord {
   if (!(HOST_ROLES as readonly string[]).includes(role)) throw new Error('host-role-invalid');
   if (checkoutRoot !== undefined && hostFileInsideCheckout(stateRoot, checkoutRoot)) throw new Error('host-file-in-checkout');
   const current = readHostResult(stateRoot);
+  if (!current.ok && current.detail !== undefined && current.detail.startsWith('host.json state')) {
+    throw new Error(`host-state-invalid: ${current.detail}`);
+  }
   const state = current.ok ? current.value.state : undefined;
   return writeHost(
     stateRoot,

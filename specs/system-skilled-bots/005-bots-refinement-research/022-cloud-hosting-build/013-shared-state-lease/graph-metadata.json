@@ -52,9 +52,11 @@
       ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
       ".skilled/skills/system-skilled-bots/runtime/tests/shared-lease.vitest.ts",
       ".skilled/skills/system-skilled-bots/ARCHITECTURE.md",
+      "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/013-shared-state-lease/review/review.md",
       "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/013-shared-state-lease/graph-metadata.json",
       ".skilled/bin/bots.cjs",
-      "scratch/.gitkeep"
+      "scratch/.gitkeep",
+      "review/review.md"
     ],
     "entities": [
       {
@@ -136,6 +138,12 @@
         "source": "derived"
       },
       {
+        "name": "review.md",
+        "kind": "doc",
+        "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/013-shared-state-lease/review/review.md",
+        "source": "derived"
+      },
+      {
         "name": "graph-metadata.json",
         "kind": "config",
         "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/013-shared-state-lease/graph-metadata.json",
@@ -194,17 +202,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "A run lease is reclaimed when its local pid dies, and the state root never syncs between machines, so leases cannot coordinate two hosts",
     "created_at": "2026-12-12T19:16:40Z",
-    "last_save_at": "2026-12-16T23:43:23.596Z",
+    "last_save_at": "2026-12-17T00:31:52.590Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -215,13 +217,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:b4e53dca0685dc45535f9265c04d74672eadf625e25fb301cf8100543b2bb9f7",
+    "source_fingerprint": "sha256:4231cb02210e7d889678560641cd64c28b830970324a777167f8e07a6b965baa",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "7ed6e6196d9a6699bd28599fd2ab02bf75091b7840e24719dbcf9b428e4891de",
       "plan.md": "175b5a5f630d9850448d2ea429cff890d3e021f7836e9cf91c57c861405df03f",
-      "tasks.md": "9757117c0efcc3f79eb9a5abf17a06abc8eb95e38fdf663f4401e746fabe7210",
-      "implementation-summary.md": "ff61351bec24acea64a4510fe490338ef1b60edc91943b80842d6f670382ab9a"
+      "tasks.md": "9f9d1aa451c0b7c903e4cd57f15d8530b0ab3bdc7b9081a70d8244f4edce81dd",
+      "implementation-summary.md": "86ccfa6d4f6b42c2f2085024e1b28ad58b9690ee57fedc849494dd612127c553"
     },
     "last_active_at": null
   }

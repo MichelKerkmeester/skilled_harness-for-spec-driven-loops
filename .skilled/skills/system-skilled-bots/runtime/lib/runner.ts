@@ -672,11 +672,87 @@ function observe(seed: RecordSeed, event: string, status: string, extra: Record<
 // a second record over the first.
 const signalClosedRuns = new Set<string>();
 
-function writeTerminal(stateRoot: string, record: RunRecord): string | null {
-  if (signalClosedRuns.has(record.identity.runId)) return recordFile(stateRoot, record.identity.repository, record.identity.runId);
-  const written = writeRunRecord(stateRoot, record);
-  writeGenerationStamp(stateRoot, record.identity.repository);
-  return written.ok ? written.value : null;
+/** The shared lease a run holds while its state writes must carry the current fence token. */
+interface SharedLeaseFence {
+  client: SharedLeaseClient;
+  key: string;
+  token: number;
+  /** Serializes this run's fenced writes so an unawaited side write cannot race the terminal record. */
+  tail: Promise<void>;
+}
+
+const activeSharedFences = new Map<string, SharedLeaseFence>();
+
+function enqueueFenceWrite(fence: SharedLeaseFence, path: string, value: unknown): Promise<Result<{ path: string }>> {
+  const write = fence.tail.then(() => fence.client.writeState(fence.key, fence.token, path, value));
+  fence.tail = write.then(
+    () => undefined,
+    () => undefined,
+  );
+  return write;
+}
+
+/**
+ * Write a lease side file, and in shared mode send the same snapshot through the fenced
+ * service write first. A refused fence answers false so the run closes lease-fenced.
+ */
+async function writeRunStateFile(fence: SharedLeaseFence | null, localPath: string, value: LeaseSideFile): Promise<boolean> {
+  if (fence === null) {
+    writeStateAtomic(localPath, value);
+    return true;
+  }
+  const fenced = await enqueueFenceWrite(fence, 'lease-side.json', value);
+  if (!fenced.ok && fenced.reason === 'lease-fenced') return false;
+  writeStateAtomic(localPath, value);
+  return true;
+}
+
+interface TerminalWrite {
+  recordPath: string | null;
+  leaseFenced: boolean;
+}
+
+async function writeTerminal(stateRoot: string, record: RunRecord): Promise<TerminalWrite> {
+  if (signalClosedRuns.has(record.identity.runId)) {
+    return { recordPath: recordFile(stateRoot, record.identity.repository, record.identity.runId), leaseFenced: false };
+  }
+  let toWrite = record;
+  let leaseFenced = false;
+  const fence = activeSharedFences.get(record.identity.runId);
+  if (fence !== undefined) {
+    const fenced = await enqueueFenceWrite(fence, `records/${record.identity.runId}.json`, record);
+    if (!fenced.ok && fenced.reason === 'lease-fenced') {
+      leaseFenced = true;
+      toWrite = {
+        ...record,
+        exit: {
+          reason: 'lease-fenced',
+          class: 'environment',
+          needsYouItemId: record.exit.needsYouItemId,
+          refusal: null,
+          ...(fenced.detail !== undefined ? { detail: fenced.detail } : {}),
+        },
+      };
+    }
+  }
+  const written = writeRunRecord(stateRoot, toWrite);
+  writeGenerationStamp(stateRoot, toWrite.identity.repository);
+  return { recordPath: written.ok ? written.value : null, leaseFenced };
+}
+
+/** Close a run whose shared lease was fenced before a state write, with one local record naming it. */
+async function closeLeaseFenced(stateRoot: string, seed: RecordSeed, leaseNonce: string | null, detail = 'the shared lease was fenced'): Promise<RunOutcome> {
+  observe(seed, 'terminal', 'stopped', { reason: 'lease-fenced' });
+  const terminal = await writeTerminal(
+    stateRoot,
+    buildRecord(
+      stateRoot,
+      seed,
+      { reason: 'lease-fenced', class: 'environment', needsYouItemId: null, refusal: null, detail },
+      { leaseNonce, resultEventId: null, iterations: 0, elapsedMs: null },
+    ),
+  );
+  return { kind: 'failed', reason: 'lease-fenced', class: 'environment', runId: seed.runId, recordPath: terminal.recordPath, recursionGuard: false };
 }
 
 /**
@@ -689,17 +765,17 @@ function withReleaseFailure(detail: string | null, releaseFailure: string | null
   return detail !== null ? `${detail}; ${releaseFailure}` : releaseFailure;
 }
 
-function refusalRecord(
+async function refusalRecord(
   stateRoot: string,
   seed: RecordSeed,
   cause: RunRefusalCause,
   detail: string | null,
   itemId: string | null,
   leaseNonce: string | null,
-): RunOutcome {
+): Promise<RunOutcome> {
   const { reason, class: failureClass } = REFUSAL_CAUSES[cause];
   observe(seed, 'refused', 'stopped', { reason: cause });
-  const recordPath = writeTerminal(
+  const terminal = await writeTerminal(
     stateRoot,
     buildRecord(
       stateRoot,
@@ -708,7 +784,10 @@ function refusalRecord(
       { leaseNonce, resultEventId: null, iterations: 0, elapsedMs: null },
     ),
   );
-  return { kind: 'refused', cause, detail, runId: seed.runId, recordPath, itemId };
+  if (terminal.leaseFenced) {
+    return { kind: 'failed', reason: 'lease-fenced', class: 'environment', runId: seed.runId, recordPath: terminal.recordPath, recursionGuard: false };
+  }
+  return { kind: 'refused', cause, detail, runId: seed.runId, recordPath: terminal.recordPath, itemId };
 }
 
 /**
@@ -721,7 +800,7 @@ function refusalRecord(
  *
  * @returns The closed run's id, or null when nothing was closed.
  */
-function closeKilledRun(stateRoot: string, lease: string, reclaimedPid: number, reclaimedToken: string | undefined, env: NodeJS.ProcessEnv): string | null {
+async function closeKilledRun(stateRoot: string, lease: string, reclaimedPid: number, reclaimedToken: string | undefined, env: NodeJS.ProcessEnv): Promise<string | null> {
   const sidePath = `${lease}.run.json`;
   let side: LeaseSideFile;
   try {
@@ -741,7 +820,7 @@ function closeKilledRun(stateRoot: string, lease: string, reclaimedPid: number, 
     const detail = [tree.detail, verdict.detail].filter((part): part is string => part !== null && part !== '').join('; ');
     side.seed.evidence.worktree = { ...tree, disposition: 'kept', keptReason: verdict.keptReason ?? 'killed', detail: detail === '' ? null : detail };
   }
-  writeTerminal(
+  await writeTerminal(
     stateRoot,
     buildRecord(
       stateRoot,
@@ -1430,14 +1509,14 @@ function thrownClass(error: unknown): FailureClass {
  * Close a run that threw. A record already written for the run stands, so a
  * run keeps exactly one record whatever point the throw came from.
  */
-function closeThrownRun(stateRoot: string, seed: RecordSeed, leaseNonce: string | null, error: unknown): RunOutcome {
+async function closeThrownRun(stateRoot: string, seed: RecordSeed, leaseNonce: string | null, error: unknown): Promise<RunOutcome> {
   const failureClass = thrownClass(error);
   const path = recordFile(stateRoot, seed.identity, seed.runId);
   if (existsSync(path)) {
     return { kind: 'failed', reason: 'runner-error', class: failureClass, runId: seed.runId, recordPath: path, recursionGuard: false };
   }
   observe(seed, 'terminal', 'stopped', { reason: 'runner-error' });
-  const recordPath = writeTerminal(
+  const terminal = await writeTerminal(
     stateRoot,
     buildRecord(
       stateRoot,
@@ -1446,7 +1525,10 @@ function closeThrownRun(stateRoot: string, seed: RecordSeed, leaseNonce: string 
       { leaseNonce, resultEventId: null, iterations: null, elapsedMs: null },
     ),
   );
-  return { kind: 'failed', reason: 'runner-error', class: failureClass, runId: seed.runId, recordPath, recursionGuard: false };
+  if (terminal.leaseFenced) {
+    return { kind: 'failed', reason: 'lease-fenced', class: 'environment', runId: seed.runId, recordPath: terminal.recordPath, recursionGuard: false };
+  }
+  return { kind: 'failed', reason: 'runner-error', class: failureClass, runId: seed.runId, recordPath: terminal.recordPath, recursionGuard: false };
 }
 
 /** The exit of a run its own process was signalled out of: the environment's doing, never the bot's. */
@@ -1455,10 +1537,16 @@ function runnerKilledExit(signal: NodeJS.Signals): RunRecord['exit'] {
 }
 
 /** Close a run that a signal ended before its child started, or before its flow could close it. */
-function closeSignalledRun(stateRoot: string, seed: RecordSeed, signal: NodeJS.Signals, leaseNonce: string | null): RunOutcome {
+async function closeSignalledRun(stateRoot: string, seed: RecordSeed, signal: NodeJS.Signals, leaseNonce: string | null): Promise<RunOutcome> {
   observe(seed, 'terminal', 'stopped', { reason: RUNNER_KILLED, detail: signal });
-  const recordPath = writeTerminal(stateRoot, buildRecord(stateRoot, seed, runnerKilledExit(signal), { leaseNonce, resultEventId: null, iterations: 0, elapsedMs: null }));
-  return { kind: 'failed', reason: RUNNER_KILLED, class: 'environment', runId: seed.runId, recordPath, recursionGuard: false };
+  const terminal = await writeTerminal(
+    stateRoot,
+    buildRecord(stateRoot, seed, runnerKilledExit(signal), { leaseNonce, resultEventId: null, iterations: 0, elapsedMs: null }),
+  );
+  if (terminal.leaseFenced) {
+    return { kind: 'failed', reason: 'lease-fenced', class: 'environment', runId: seed.runId, recordPath: terminal.recordPath, recursionGuard: false };
+  }
+  return { kind: 'failed', reason: RUNNER_KILLED, class: 'environment', runId: seed.runId, recordPath: terminal.recordPath, recursionGuard: false };
 }
 
 /**
@@ -1466,7 +1554,7 @@ function closeSignalledRun(stateRoot: string, seed: RecordSeed, signal: NodeJS.S
  * so it is closed as killed and the drain does not run it again; any other throw is the runner's.
  * A record already written for the run stands either way.
  */
-function closeFailedRun(stateRoot: string, seed: RecordSeed, leaseNonce: string | null, error: unknown, signal: NodeJS.Signals | null): RunOutcome {
+async function closeFailedRun(stateRoot: string, seed: RecordSeed, leaseNonce: string | null, error: unknown, signal: NodeJS.Signals | null): Promise<RunOutcome> {
   if (signal === null || existsSync(recordFile(stateRoot, seed.identity, seed.runId))) return closeThrownRun(stateRoot, seed, leaseNonce, error);
   return closeSignalledRun(stateRoot, seed, signal, leaseNonce);
 }
@@ -1483,6 +1571,7 @@ interface HeldLease {
 
 /** Free a run's lease: its heartbeat, its own stop request, its side file and the lease itself. */
 async function releaseRunLease(held: HeldLease, runId: string): Promise<void> {
+  activeSharedFences.delete(runId);
   held.stopHeartbeat();
   try {
     // A stop request names one run, so this run's own is removed with it and no later run reads it.
@@ -1580,10 +1669,25 @@ function watchRunSignals(stateRoot: string, seed: RecordSeed): RunSignalWatch {
     if (lease === null) return Promise.resolve();
     return releaseRunLease(lease, seed.runId);
   };
+  // Wait for a shared lease's HTTP release, but never hold the re-raised signal past the close bound.
+  const releaseWithinClose = async (): Promise<void> => {
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    try {
+      await Promise.race([
+        release(),
+        new Promise<void>((resolve) => {
+          timer = setTimeout(resolve, SIGNAL_CLOSE_MS);
+          timer.unref?.();
+        }),
+      ]);
+    } finally {
+      if (timer !== null) clearTimeout(timer);
+    }
+  };
   // The run's flow is waiting on something that has not ended, so the handler closes the run in
   // its place: the record, unless the flow wrote one, then the lease. A record that cannot be
   // written still leaves the lease freed and says so in one line.
-  const closeInPlace = (signal: NodeJS.Signals): void => {
+  const closeInPlace = async (signal: NodeJS.Signals): Promise<void> => {
     try {
       if (!existsSync(recordFile(stateRoot, seed.identity, seed.runId))) {
         const tree = seed.evidence.worktree;
@@ -1591,21 +1695,21 @@ function watchRunSignals(stateRoot: string, seed: RecordSeed): RunSignalWatch {
           // The child may have stopped mid-edit, so the tree is kept for the operator, never removed.
           seed.evidence.worktree = { ...tree, disposition: 'kept', keptReason: RUNNER_KILLED, detail: null };
         }
-        const closedRun = closeSignalledRun(stateRoot, seed, signal, held?.nonce ?? null);
+        const closedRun = await closeSignalledRun(stateRoot, seed, signal, held?.nonce ?? null);
         if (closedRun.recordPath === null) process.stderr.write(`bots: ${seed.botId} run ${seed.runId} was killed by ${signal} and its record could not be written\n`);
       }
     } catch (error: unknown) {
       process.stderr.write(`bots: ${seed.botId} run ${seed.runId} was killed by ${signal} and its record could not be written: ${error instanceof Error ? error.message : String(error)}\n`);
     }
     signalClosedRuns.add(seed.runId);
-    void release();
+    await releaseWithinClose();
   };
   const handle = async (signal: NodeJS.Signals): Promise<void> => {
     try {
       if (group !== null) await endChildGroup(group, DISPATCH_KILL_GRACE_MS);
       const until = Date.now() + SIGNAL_CLOSE_MS;
       while (!closed && Date.now() < until) await new Promise((resolve) => setTimeout(resolve, 50));
-      if (!closed) closeInPlace(signal);
+      if (!closed) await closeInPlace(signal);
     } finally {
       handled = true;
       passOn();
@@ -1734,7 +1838,7 @@ export async function runBot(input: RunBotInput): Promise<RunOutcome> {
       observe(seed, 'started', 'running', { mode: request.kind });
       outcome = await runSeeded(input, context, request, minuteMs, seed, definition, parsed, watch);
     } catch (error: unknown) {
-      outcome = closeFailedRun(context.stateRoot, seed, null, error, watch.caught());
+      outcome = await closeFailedRun(context.stateRoot, seed, null, error, watch.caught());
     }
     // The routine state names the newest run, so a routines view shows it without reading every record.
     if (outcome.runId !== null) {
@@ -1784,9 +1888,9 @@ async function runSeeded(
   // on the local lease, as it did before the state mode existed.
   const hostResult = readHostResult(context.stateRoot);
   if (request.kind !== 'manual') {
-    if (!hostResult.ok) return refusalRecord(context.stateRoot, seed, 'host-file-invalid', hostResult.detail ?? null, null, null);
+    if (!hostResult.ok) return await refusalRecord(context.stateRoot, seed, 'host-file-invalid', hostResult.detail ?? null, null, null);
     if (hostResult.value.role === 'standby') {
-      return refusalRecord(
+      return await refusalRecord(
         context.stateRoot,
         seed,
         'host-not-active',
@@ -1811,18 +1915,18 @@ async function runSeeded(
   };
   if (request.kind !== 'manual') {
     const unapproved = checkApproval(approval);
-    if (unapproved !== null) return refusalRecord(context.stateRoot, seed, unapproved.cause, unapproved.detail, null, null);
+    if (unapproved !== null) return await refusalRecord(context.stateRoot, seed, unapproved.cause, unapproved.detail, null, null);
   }
 
   if (definition === null || definition.id !== input.botId) {
     const detail = parsed.ok ? 'id-mismatch' : parsed.reason;
-    return refusalRecord(context.stateRoot, seed, 'definition-malformed', detail, null, null);
+    return await refusalRecord(context.stateRoot, seed, 'definition-malformed', detail, null, null);
   }
 
   const delegateKind = delegateOf(definition);
   if (delegateKind !== null) {
     if (!delegateEnabled(context.config)) {
-      return refusalRecord(context.stateRoot, seed, 'delegate-disabled', `${delegateKind} needs delegate.enabled: true in bots/config.json`, null, null);
+      return await refusalRecord(context.stateRoot, seed, 'delegate-disabled', `${delegateKind} needs delegate.enabled: true in bots/config.json`, null, null);
     }
     seed.evidence = { ...seed.evidence, vendorTaskId: null, vendorUrl: null, vendorBranch: null, vendorState: null };
   }
@@ -1870,7 +1974,7 @@ async function runSeeded(
       summaryCap: context.config.retention.skippedSlotsPerSummary,
     });
     if (!fired.ok) {
-      return refusalRecord(context.stateRoot, seed, 'schedule-stale', `${fired.reason}${fired.detail !== undefined ? `: ${fired.detail}` : ''}`, null, null);
+      return await refusalRecord(context.stateRoot, seed, 'schedule-stale', `${fired.reason}${fired.detail !== undefined ? `: ${fired.detail}` : ''}`, null, null);
     }
     const { scheduledAt, latenessSeconds, latenessClass, skippedSlots } = fired.value;
     seed.slot = { scheduledAt, latenessSeconds, latenessClass, skippedSlots, heldSlot: null };
@@ -1883,13 +1987,13 @@ async function runSeeded(
   // both fatigued and completed reports the state the operator has to act on.
   if (readSwitch(context.stateRoot, context.identity, input.botId, 'disabled') !== null) {
     const cause = disabledCause(readRoutineState(context.stateRoot, context.identity, input.botId).state);
-    return refusalRecord(context.stateRoot, seed, cause, null, null, null);
+    return await refusalRecord(context.stateRoot, seed, cause, null, null, null);
   }
   if (readSwitch(context.stateRoot, context.identity, input.botId, 'completed') !== null) {
-    return refusalRecord(context.stateRoot, seed, 'routine-completed', null, null, null);
+    return await refusalRecord(context.stateRoot, seed, 'routine-completed', null, null, null);
   }
   // A bot that set a misfire policy refuses a fire too late for its slot, read after the switches so a bot that is off says so first.
-  if (misfire !== null) return refusalRecord(context.stateRoot, seed, 'misfire-skipped', misfire, null, null);
+  if (misfire !== null) return await refusalRecord(context.stateRoot, seed, 'misfire-skipped', misfire, null, null);
 
   let resumeItem: NeedsYouItem | null = null;
   let resumeUngated = false;
@@ -1901,21 +2005,21 @@ async function runSeeded(
     if (!item.ok) {
       // A stored approved argument that fails validation no longer matches the digest the approval was bound to.
       if (item.reason === 'item-field-invalid' && item.detail === 'approvedArgs') {
-        return refusalRecord(context.stateRoot, seed, 'approval-args-mismatch', 'the stored approved arguments do not match their digest', request.itemId, null);
+        return await refusalRecord(context.stateRoot, seed, 'approval-args-mismatch', 'the stored approved arguments do not match their digest', request.itemId, null);
       }
-      return refusalRecord(context.stateRoot, seed, 'resume-item-invalid', item.reason, request.itemId, null);
+      return await refusalRecord(context.stateRoot, seed, 'resume-item-invalid', item.reason, request.itemId, null);
     }
     resumeItem = item.value;
     // Every ungated approval is checked at use, bound or not; a gated question resumes without a binding.
     if (isUngatedActionKind(approvalKindOf(resumeItem))) {
       resumeUngated = true;
       if (resumeItem.argsDigest === undefined || resumeItem.argsDigest === null) {
-        return refusalRecord(context.stateRoot, seed, 'approval-unreadable', 'the item carries no usable approval binding', resumeItem.id, null);
+        return await refusalRecord(context.stateRoot, seed, 'approval-unreadable', 'the item carries no usable approval binding', resumeItem.id, null);
       }
       try {
         resumeApprovalArgs = JSON.parse(resumeItem.approvedArgs ?? '');
       } catch {
-        return refusalRecord(context.stateRoot, seed, 'approval-unreadable', 'the stored approved arguments do not parse', resumeItem.id, null);
+        return await refusalRecord(context.stateRoot, seed, 'approval-unreadable', 'the stored approved arguments do not parse', resumeItem.id, null);
       }
     }
     seed.answeredBy = resumeItem.answer?.by ?? null;
@@ -1955,7 +2059,7 @@ async function runSeeded(
       // The fired slot is counted as skipped, once, and never backfilled once the item closes.
       seed.slot.heldSlot = { at: seed.slot.scheduledAt ?? seed.dispatchedAt, reason: HELD_SLOT_REASON };
     }
-    return refusalRecord(
+    return await refusalRecord(
       context.stateRoot,
       seed,
       'awaiting-decision-hold',
@@ -1965,7 +2069,7 @@ async function runSeeded(
     );
   }
   if (hold?.kind === 'unlistable') {
-    return refusalRecord(
+    return await refusalRecord(
       context.stateRoot,
       seed,
       'needs-you-unlistable',
@@ -1975,7 +2079,7 @@ async function runSeeded(
     );
   }
   if (hold?.kind === 'unreadable') {
-    return refusalRecord(
+    return await refusalRecord(
       context.stateRoot,
       seed,
       'needs-you-unreadable',
@@ -1992,7 +2096,7 @@ async function runSeeded(
   if (series !== null) {
     const last = readRoutineState(context.stateRoot, context.identity, input.botId).state.lastRunId;
     if (last !== null && last > series.previous) {
-      return refusalRecord(context.stateRoot, seed, 'continuation-superseded', `run ${last} is newer than run ${series.previous}`, null, null);
+      return await refusalRecord(context.stateRoot, seed, 'continuation-superseded', `run ${last} is newer than run ${series.previous}`, null, null);
     }
   }
   // An answered question holds the bot's other unattended runs until its resume has run, so the
@@ -2001,7 +2105,7 @@ async function runSeeded(
     const waiting = itemAwaitingResume(context.stateRoot, context.identity, input.botId);
     if (waiting !== null) {
       if (seed.slot) seed.slot.heldSlot = { at: seed.slot.scheduledAt ?? seed.dispatchedAt, reason: HELD_SLOT_REASON };
-      return refusalRecord(
+      return await refusalRecord(
         context.stateRoot,
         seed,
         'awaiting-resume-hold',
@@ -2030,34 +2134,36 @@ async function runSeeded(
   // enforced, when the child is ended the way a timeout ends it.
   const leftover = await settleRunChild(`${lease}.run.json`);
   if (leftover.state === 'working' && leftover.child !== null) {
-    return refusalRecord(context.stateRoot, seed, 'lease-held', `held by pid ${leftover.child.pid}, the child of a run that died`, null, null);
+    return await refusalRecord(context.stateRoot, seed, 'lease-held', `held by pid ${leftover.child.pid}, the child of a run that died`, null, null);
   }
   // A run signalled before its lease takes none: it has nothing started to end.
   const signalledEarly = watch.caught();
-  if (signalledEarly !== null) return closeSignalledRun(context.stateRoot, seed, signalledEarly, null);
+  if (signalledEarly !== null) return await closeSignalledRun(context.stateRoot, seed, signalledEarly, null);
   const sidePath = `${lease}.run.json`;
   const sharedState = hostRecord?.state?.mode === 'shared' ? hostRecord.state : null;
   let nonce: string | null = null;
   let reclaimedLocal: { ownerPid: number; ownerStartToken: string | undefined } | undefined;
   let sharedClient: SharedLeaseClient | null = null;
   let sharedToken: number | null = null;
+  let sharedFence: SharedLeaseFence | null = null;
   if (sharedState !== null) {
     const stateUrl = sharedState.url;
     const stateToken = sharedState.token;
     if (stateUrl === undefined || stateToken === undefined) {
-      return refusalRecord(context.stateRoot, seed, 'state-service-unavailable', 'shared state mode needs state.url and state.token in host.json', null, null);
+      return await refusalRecord(context.stateRoot, seed, 'state-service-unavailable', 'shared state mode needs state.url and state.token in host.json', null, null);
     }
     const client = new SharedLeaseClient({ url: stateUrl, host: hostRecord?.name ?? '', token: stateToken });
     const acquiredShared = await client.acquire(key);
     if (!acquiredShared.ok) {
       if (acquiredShared.reason === 'lease-held') {
-        return refusalRecord(context.stateRoot, seed, 'lease-held', `held by ${acquiredShared.detail ?? 'another host'}`, null, null);
+        return await refusalRecord(context.stateRoot, seed, 'lease-held', `held by ${acquiredShared.detail ?? 'another host'}`, null, null);
       }
       const detail = acquiredShared.detail === undefined ? acquiredShared.reason : `${acquiredShared.reason}: ${acquiredShared.detail}`;
-      return refusalRecord(context.stateRoot, seed, 'state-service-unavailable', detail, null, null);
+      return await refusalRecord(context.stateRoot, seed, 'state-service-unavailable', detail, null, null);
     }
     sharedClient = client;
     sharedToken = acquiredShared.value.token;
+    sharedFence = { client, key, token: acquiredShared.value.token, tail: Promise.resolve() };
     nonce = String(acquiredShared.value.token);
   } else {
     const acquired = acquireLoopLock(lease, {
@@ -2072,7 +2178,7 @@ async function runSeeded(
       phase: 'running',
     });
     if (!acquired.acquired) {
-      return refusalRecord(
+      return await refusalRecord(
         context.stateRoot,
         seed,
         'lease-held',
@@ -2109,12 +2215,14 @@ async function runSeeded(
         }
       : {}),
   });
+  if (sharedFence !== null) activeSharedFences.set(seed.runId, sharedFence);
   try {
     if (reclaimedLocal !== undefined) {
-      const closed = closeKilledRun(context.stateRoot, lease, reclaimedLocal.ownerPid, reclaimedLocal.ownerStartToken, env);
+      const closed = await closeKilledRun(context.stateRoot, lease, reclaimedLocal.ownerPid, reclaimedLocal.ownerStartToken, env);
       deliverTerminal(input, context.stateRoot, context.identity, closed);
     }
-    writeStateAtomic(sidePath, { ownerPid: process.pid, acquireNonce: nonce, seed } satisfies LeaseSideFile);
+    const sideAccepted = await writeRunStateFile(sharedFence, sidePath, { ownerPid: process.pid, acquireNonce: nonce, seed } satisfies LeaseSideFile);
+    if (!sideAccepted) return await closeLeaseFenced(context.stateRoot, seed, nonce);
     if (heldClient !== null && heldToken !== null) {
       // The shared lease renews through the service on the same interval; a refused token
       // says so once on stderr and ends the renewal, while the run carries on to close.
@@ -2151,20 +2259,20 @@ async function runSeeded(
     }
 
     if (readSwitch(context.stateRoot, context.identity, input.botId, 'paused') !== null) {
-      return refusalRecord(context.stateRoot, seed, 'paused', null, null, nonce);
+      return await refusalRecord(context.stateRoot, seed, 'paused', null, null, nonce);
     }
 
     if (definition.precheck !== null) {
       const skipped = await runPrecheck(definition.precheck, context.checkoutRoot, env, input.precheckTimeoutMs ?? PRECHECK_TIMEOUT_MS, watch.child);
       // A signal ends the precheck's group, so the check's failure is the signal's, not the bot's.
       const signalled = watch.caught();
-      if (signalled !== null) return closeSignalledRun(context.stateRoot, seed, signalled, nonce);
-      if (skipped !== null) return refusalRecord(context.stateRoot, seed, skipped.cause, skipped.detail, null, nonce);
+      if (signalled !== null) return await closeSignalledRun(context.stateRoot, seed, signalled, nonce);
+      if (skipped !== null) return await refusalRecord(context.stateRoot, seed, skipped.cause, skipped.detail, null, nonce);
     }
 
     const posture = validatePosture(definition, context.config, { fullAccess: installGrantsFullAccess(context.stateRoot, context.identity, input.botId) });
     if (!posture.ok) {
-      return refusalRecord(context.stateRoot, seed, 'posture-refused', `${posture.reason}: ${posture.detail ?? ''}`.trim(), null, nonce);
+      return await refusalRecord(context.stateRoot, seed, 'posture-refused', `${posture.reason}: ${posture.detail ?? ''}`.trim(), null, nonce);
     }
     seed.posture = posture.value.posture;
 
@@ -2173,7 +2281,7 @@ async function runSeeded(
     // before any config is read, so the refusal names the isolation the author can change.
     const declaredApps = definition.posture.apps;
     if (declaredApps !== null && posture.value.posture.isolation !== 'worktree') {
-      return refusalRecord(
+      return await refusalRecord(
         context.stateRoot,
         seed,
         'apps-unenforceable',
@@ -2183,10 +2291,10 @@ async function runSeeded(
       );
     }
     const apps = resolveApps(context.checkoutRoot, declaredApps);
-    if (!apps.ok) return refusalRecord(context.stateRoot, seed, 'apps-refused', `${apps.reason}: ${apps.detail ?? ''}`.trim(), null, nonce);
+    if (!apps.ok) return await refusalRecord(context.stateRoot, seed, 'apps-refused', `${apps.reason}: ${apps.detail ?? ''}`.trim(), null, nonce);
     // Every run writes its copy before any tree exists: it is the evidence the child's UTCP_CONFIG_FILE names.
     const utcp = writeRunUtcpConfig({ runFolder: runFolderPath, source: apps.value.source, honored: apps.value.honored });
-    if (!utcp.ok) return refusalRecord(context.stateRoot, seed, 'apps-refused', `${utcp.reason}: ${utcp.detail ?? ''}`.trim(), null, nonce);
+    if (!utcp.ok) return await refusalRecord(context.stateRoot, seed, 'apps-refused', `${utcp.reason}: ${utcp.detail ?? ''}`.trim(), null, nonce);
     seed.posture = { ...seed.posture, apps: apps.value.honored, secretsUsed: [] };
 
     // The secret is resolved after the precheck, so no precheck ever sees its value, which lives
@@ -2195,7 +2303,7 @@ async function runSeeded(
     const secretName = definition.posture.secrets;
     if (secretName !== null) {
       const resolved = resolveSecret(context.stateRoot, context.identity, secretName, { env });
-      if (!resolved.ok) return refusalRecord(context.stateRoot, seed, resolved.reason as RefusalCause, resolved.detail ?? null, null, nonce);
+      if (!resolved.ok) return await refusalRecord(context.stateRoot, seed, resolved.reason as RefusalCause, resolved.detail ?? null, null, nonce);
       secretEnv[secretEnvKey(secretName)] = resolved.value;
       seed.posture = { ...seed.posture, secretsUsed: [secretName] };
     }
@@ -2206,14 +2314,14 @@ async function runSeeded(
       options: { env },
       botId: input.botId,
     });
-    if (!credentialEnv.ok) return refusalRecord(context.stateRoot, seed, credentialEnv.reason as RefusalCause, credentialEnv.detail ?? null, null, nonce);
+    if (!credentialEnv.ok) return await refusalRecord(context.stateRoot, seed, credentialEnv.reason as RefusalCause, credentialEnv.detail ?? null, null, nonce);
 
     // Only the bot that asked for a cursor is handed one, and only a value a completed run stored.
     // A cursor file that does not read refuses the fire, so the file is never replaced.
     const cursorEnv: Record<string, string> = {};
     if (definition.cursor) {
       const stored = readBotCursor(context.stateRoot, context.identity, input.botId);
-      if (!stored.ok) return refusalRecord(context.stateRoot, seed, 'cursor-unreadable', stored.detail ?? null, null, nonce);
+      if (!stored.ok) return await refusalRecord(context.stateRoot, seed, 'cursor-unreadable', stored.detail ?? null, null, nonce);
       if (stored.value !== null) cursorEnv[CURSOR_ENV] = stored.value;
     }
 
@@ -2223,7 +2331,7 @@ async function runSeeded(
     if (resumeItem === null && definition.skills.length > 0) {
       const pins = resolveSkillPins({ stateRoot: context.stateRoot, identity: context.identity, botId: input.botId, manual: request.kind === 'manual' });
       const loaded = loadSkills({ skilledTree: context.skilledTree, names: definition.skills, pins });
-      if (!loaded.ok) return refusalRecord(context.stateRoot, seed, loaded.reason as RefusalCause, loaded.detail ?? null, null, nonce);
+      if (!loaded.ok) return await refusalRecord(context.stateRoot, seed, loaded.reason as RefusalCause, loaded.detail ?? null, null, nonce);
       loadedSkills = loaded.value;
       seed.posture = { ...seed.posture, skills: loadedSkills.map(({ name, digest }) => ({ name, digest })) };
     }
@@ -2232,13 +2340,13 @@ async function runSeeded(
     let skillReferences: ResolvedSkillReference[] = [];
     if (resumeItem === null && definition.skillReferences.length > 0) {
       const resolved = loadSkillReferences({ skilledTree: context.skilledTree, references: definition.skillReferences });
-      if (!resolved.ok) return refusalRecord(context.stateRoot, seed, resolved.reason as RefusalCause, resolved.detail ?? null, null, nonce);
+      if (!resolved.ok) return await refusalRecord(context.stateRoot, seed, resolved.reason as RefusalCause, resolved.detail ?? null, null, nonce);
       // The approval was checked when the run started; a file that changed since is caught here. The child
       // reads the file after this, by path, so the window between this read and its own stays open.
       if (request.kind !== 'manual') {
         const moved = unpinnedReferenceReads({ stateRoot: context.stateRoot, identity: context.identity, botId: input.botId }, resolved.value);
         if (moved.length > 0) {
-          return refusalRecord(context.stateRoot, seed, 'definition-drifted', `${moved.join(' and ')} changed after the run's approval check; review the change, then run bots enable ${input.botId} or run it by hand to approve it`, null, nonce);
+          return await refusalRecord(context.stateRoot, seed, 'definition-drifted', `${moved.join(' and ')} changed after the run's approval check; review the change, then run bots enable ${input.botId} or run it by hand to approve it`, null, nonce);
         }
       }
       skillReferences = resolved.value;
@@ -2264,12 +2372,12 @@ async function runSeeded(
     let agents: AgentsFile | null = null;
     if (resumeItem === null) {
       const read = readAgentsFile(context.checkoutRoot, input.botId);
-      if (!read.ok) return refusalRecord(context.stateRoot, seed, read.reason as RefusalCause, read.detail ?? null, null, nonce);
+      if (!read.ok) return await refusalRecord(context.stateRoot, seed, read.reason as RefusalCause, read.detail ?? null, null, nonce);
       agents = read.value;
     }
     // Every stored value guards every body, a bot that declares no secret included, because its body could still carry one.
     const allKnown = collectAllKnownSecrets(env, context.checkoutRoot, context.stateRoot, context.identity);
-    if (!allKnown.ok) return refusalRecord(context.stateRoot, seed, 'secret-store-unreadable', allKnown.detail ?? null, null, nonce);
+    if (!allKnown.ok) return await refusalRecord(context.stateRoot, seed, 'secret-store-unreadable', allKnown.detail ?? null, null, nonce);
     const known = allKnown.value;
     const texts: Array<[string, string]> = [['body', definition.body]];
     if (agents !== null) texts.push(['AGENTS.md', agents.text]);
@@ -2285,7 +2393,7 @@ async function runSeeded(
     for (const [label, text] of texts) {
       const match = findSecretLiteral(text, known);
       if (match !== null) {
-        return refusalRecord(context.stateRoot, seed, 'body-secret', `${label} holds a literal of ${match.kind} ${match.name}`, null, nonce);
+        return await refusalRecord(context.stateRoot, seed, 'body-secret', `${label} holds a literal of ${match.kind} ${match.name}`, null, nonce);
       }
     }
 
@@ -2293,7 +2401,7 @@ async function runSeeded(
     let prompt: string | null = null;
     if (resumeItem !== null) {
       const resumed = buildResumedPrompt(resumeItem);
-      if (!resumed.ok) return refusalRecord(context.stateRoot, seed, 'resume-item-invalid', resumed.reason, resumeItem.id, nonce);
+      if (!resumed.ok) return await refusalRecord(context.stateRoot, seed, 'resume-item-invalid', resumed.reason, resumeItem.id, nonce);
       prompt = resumed.value;
     }
 
@@ -2303,7 +2411,7 @@ async function runSeeded(
       checkoutRoot: context.checkoutRoot,
     });
     if (!resultLedger.ok) {
-      return refusalRecord(
+      return await refusalRecord(
         context.stateRoot,
         seed,
         'result-ledger-unbound',
@@ -2321,20 +2429,20 @@ async function runSeeded(
     const wantsTree = posture.value.posture.isolation === 'worktree';
     const parkedTree = resumeItem !== null ? parkedTreeFor(context, resumeItem, wantsTree) : null;
     if (parkedTree !== null && !parkedTree.ok) {
-      return refusalRecord(context.stateRoot, seed, parkedTree.cause, parkedTree.detail, resumeItem?.id ?? null, nonce);
+      return await refusalRecord(context.stateRoot, seed, parkedTree.cause, parkedTree.detail, resumeItem?.id ?? null, nonce);
     }
     if (parkedTree !== null && parkedTree.value !== null) {
       // A resume continues the parked work, so it works in the parked tree and never makes a fresh one.
       const parkedHandle = parkedTree.value.tree;
       const reopened = reopenBotWorktree(context.checkoutRoot, parkedHandle, env);
       if (!reopened.ok) {
-        return refusalRecord(context.stateRoot, seed, 'parked-worktree-missing', reopened.detail ?? reopened.reason, resumeItem?.id ?? null, nonce);
+        return await refusalRecord(context.stateRoot, seed, 'parked-worktree-missing', reopened.detail ?? reopened.reason, resumeItem?.id ?? null, nonce);
       }
       // A run killed between writing the filtered copy and putting the tree's own file back
       // leaves the copy behind, so the tree's file is restored before this run writes anything.
       const restored = restoreOrphanedUtcpConfig(context.checkoutRoot, parkedHandle.path, env);
       if (!restored.ok) {
-        return refusalRecord(context.stateRoot, seed, 'apps-refused', `${restored.reason}: ${restored.detail ?? ''}`.trim(), resumeItem?.id ?? null, nonce);
+        return await refusalRecord(context.stateRoot, seed, 'apps-refused', `${restored.reason}: ${restored.detail ?? ''}`.trim(), resumeItem?.id ?? null, nonce);
       }
       if (prompt !== null && runsOutsideCheckout(kind) && !prompt.includes(checkoutLine(parkedHandle.path))) {
         // A child that starts outside the checkout reads files only through the
@@ -2342,7 +2450,7 @@ async function runSeeded(
         // works in, built by the same line builder; one that names another folder,
         // or none, is refused rather than handed to a child with a stale path.
         // The check runs before the record takes the tree, so the tree stays kept.
-        return refusalRecord(context.stateRoot, seed, 'resume-item-invalid', 'the parked prompt does not name the parked tree as its checkout', resumeItem?.id ?? null, nonce);
+        return await refusalRecord(context.stateRoot, seed, 'resume-item-invalid', 'the parked prompt does not name the parked tree as its checkout', resumeItem?.id ?? null, nonce);
       }
       tree = parkedHandle;
       // A resumed tree was in a bot's hands already, so only the baseline its first run kept counts.
@@ -2353,7 +2461,11 @@ async function runSeeded(
         branch: tree.branch,
         worktree: { ...activeTreeEvidence(tree, parkedTree.value.postureSource), detail: `resumed the tree kept by run ${resumeItem?.runId ?? 'unknown'}` },
       };
-      writeStateAtomic(sidePath, { ownerPid: process.pid, acquireNonce: nonce, seed } satisfies LeaseSideFile);
+      const resumedSideAccepted = await writeRunStateFile(sharedFence, sidePath, { ownerPid: process.pid, acquireNonce: nonce, seed } satisfies LeaseSideFile);
+      if (!resumedSideAccepted) {
+        settleUnusedTree(seed, tree, true, context.checkoutRoot, env);
+        return await closeLeaseFenced(context.stateRoot, seed, nonce);
+      }
       observe(seed, 'worktree', 'running', { branch: tree.branch, resumed: true });
     } else if (wantsTree) {
       const postureSource = definition.posture.isolation !== null ? 'definition' : 'repository-default';
@@ -2367,14 +2479,14 @@ async function runSeeded(
       });
       if (!made.ok) {
         const detail = `${made.reason}${made.detail !== undefined ? `: ${made.detail}` : ''}`;
-        if (made.kept === null) return refusalRecord(context.stateRoot, seed, 'worktree-refused', detail, null, nonce);
+        if (made.kept === null) return await refusalRecord(context.stateRoot, seed, 'worktree-refused', detail, null, nonce);
         seed.evidence = {
           ...seed.evidence,
           worktreePath: made.kept.path,
           branch: made.kept.branch,
           worktree: { ...activeTreeEvidence(made.kept, postureSource), disposition: 'kept', keptReason: 'half-provisioned', detail },
         };
-        return refusalRecord(context.stateRoot, seed, 'worktree-setup-failed', detail, null, nonce);
+        return await refusalRecord(context.stateRoot, seed, 'worktree-setup-failed', detail, null, nonce);
       }
       tree = made.value;
       if (definition.pullRequest !== undefined) {
@@ -2389,7 +2501,11 @@ async function runSeeded(
       }
       seed.evidence = { ...seed.evidence, worktreePath: tree.path, branch: tree.branch, worktree: activeTreeEvidence(tree, postureSource) };
       // A run killed from here on is closed by whoever reclaims the lease, so the side file must name the tree.
-      writeStateAtomic(sidePath, { ownerPid: process.pid, acquireNonce: nonce, seed } satisfies LeaseSideFile);
+      const treeSideAccepted = await writeRunStateFile(sharedFence, sidePath, { ownerPid: process.pid, acquireNonce: nonce, seed } satisfies LeaseSideFile);
+      if (!treeSideAccepted) {
+        settleUnusedTree(seed, tree, false, context.checkoutRoot, env);
+        return await closeLeaseFenced(context.stateRoot, seed, nonce);
+      }
       observe(seed, 'worktree', 'running', { branch: tree.branch, setup_ms: tree.setupMs });
     }
     const workDir = tree?.path ?? context.checkoutRoot;
@@ -2411,7 +2527,7 @@ async function runSeeded(
       if (!placed.ok) {
         // A resumed tree goes back to waiting with its item, so the refusal never records it as active.
         if (seed.evidence.worktree) seed.evidence.worktree = { ...seed.evidence.worktree, disposition: 'kept', keptReason: AWAITING_DECISION_KEPT_REASON };
-        return refusalRecord(context.stateRoot, seed, 'resume-item-invalid', placed.reason, resumeItem?.id ?? null, nonce);
+        return await refusalRecord(context.stateRoot, seed, 'resume-item-invalid', placed.reason, resumeItem?.id ?? null, nonce);
       }
       prompt = placeRunEndLine(placed.value, endsAt, boundMinutes);
     }
@@ -2442,7 +2558,7 @@ async function runSeeded(
       });
       if (!built.ok) {
         settleUnusedTree(seed, tree, false, context.checkoutRoot, env);
-        return refusalRecord(context.stateRoot, seed, 'prompt-over-budget', built.detail ?? null, null, nonce);
+        return await refusalRecord(context.stateRoot, seed, 'prompt-over-budget', built.detail ?? null, null, nonce);
       }
       prompt = built.value;
     } else {
@@ -2450,7 +2566,7 @@ async function runSeeded(
       const fitted = checkPromptBudget(prompt, 'resume', conversationRequest);
       if (!fitted.ok) {
         settleUnusedTree(seed, tree, parkedTree !== null && parkedTree.value !== null, context.checkoutRoot, env);
-        return refusalRecord(context.stateRoot, seed, 'prompt-over-budget', fitted.detail ?? null, resumeItem?.id ?? null, nonce);
+        return await refusalRecord(context.stateRoot, seed, 'prompt-over-budget', fitted.detail ?? null, resumeItem?.id ?? null, nonce);
       }
       prompt = fitted.value;
     }
@@ -2462,7 +2578,7 @@ async function runSeeded(
       const treeCopy = writeRunUtcpConfig({ runFolder: runFolderPath, worktree: tree.path });
       if (!treeCopy.ok) {
         settleUnusedTree(seed, tree, parkedTree !== null && parkedTree.value !== null, context.checkoutRoot, env);
-        return refusalRecord(context.stateRoot, seed, 'apps-refused', `${treeCopy.reason}: ${treeCopy.detail ?? ''}`.trim(), null, nonce);
+        return await refusalRecord(context.stateRoot, seed, 'apps-refused', `${treeCopy.reason}: ${treeCopy.detail ?? ''}`.trim(), null, nonce);
       }
       treeOriginal = treeCopy.value.treeOriginal;
     }
@@ -2588,7 +2704,7 @@ async function runSeeded(
         });
         if (!used.ok) {
           settleUnusedTree(seed, tree, parkedTree !== null && parkedTree.value !== null, context.checkoutRoot, env);
-          return refusalRecord(context.stateRoot, seed, used.reason as RefusalCause, used.detail ?? null, resumeItem.id, nonce);
+          return await refusalRecord(context.stateRoot, seed, used.reason as RefusalCause, used.detail ?? null, resumeItem.id, nonce);
         }
         const spentAt = used.value.nonceSpentAt ?? null;
         resumeItem = used.value;
@@ -2672,10 +2788,22 @@ async function runSeeded(
           const record = (startToken: string | null): void => {
             const child: RunChild = { pid, pgid: pid, startToken, deadline };
             runChild = child;
+            const snapshot = { ownerPid: process.pid, acquireNonce: nonce, seed, child } satisfies LeaseSideFile;
             try {
-              writeStateAtomic(sidePath, { ownerPid: process.pid, acquireNonce: nonce, seed, child } satisfies LeaseSideFile);
+              writeStateAtomic(sidePath, snapshot);
             } catch {
               // A side file that cannot be rewritten keeps its last form, and the run goes on.
+            }
+            const fence = sharedFence;
+            if (fence !== null) {
+              void enqueueFenceWrite(fence, 'lease-side.json', snapshot)
+                .then((fenced) => {
+                  if (!fenced.ok && fenced.reason === 'lease-fenced' && ended === null) {
+                    ended = { reason: 'lease-fenced', class: 'environment', detail: 'the shared lease was fenced during dispatch' };
+                    control.abort();
+                  }
+                })
+                .catch(() => undefined);
             }
           };
           record(null);
@@ -2721,7 +2849,7 @@ async function runSeeded(
       if (delegated.state === 'unavailable') {
         settleUnusedTree(seed, tree, parkedTree !== null && parkedTree.value !== null, context.checkoutRoot, env);
         const detail = withReleaseFailure(delegated.reason ?? outcome.detail ?? 'vendor CLI unavailable', releaseFailure);
-        return refusalRecord(context.stateRoot, seed, 'delegate-unavailable', detail, null, nonce);
+        return await refusalRecord(context.stateRoot, seed, 'delegate-unavailable', detail, null, nonce);
       }
     }
 
@@ -2730,13 +2858,13 @@ async function runSeeded(
     if (outcome.reason === READ_ONLY_UNCONFINED) {
       // The tree was made before the builder could refuse, and no child touched it.
       settleUnusedTree(seed, tree, parkedTree !== null && parkedTree.value !== null, context.checkoutRoot, env);
-      return refusalRecord(context.stateRoot, seed, 'read-only-unconfined', withReleaseFailure(outcome.detail, releaseFailure), null, nonce);
+      return await refusalRecord(context.stateRoot, seed, 'read-only-unconfined', withReleaseFailure(outcome.detail, releaseFailure), null, nonce);
     }
     // The child would have started with a metered provider key the bot did not choose, so no child was started.
     if (outcome.reason === VIBE_METERED_KEY || outcome.reason === METERED_KEY_IN_RUN) {
       settleUnusedTree(seed, tree, parkedTree !== null && parkedTree.value !== null, context.checkoutRoot, env);
       const detail = withReleaseFailure(outcome.detail, releaseFailure);
-      return refusalRecord(context.stateRoot, seed, outcome.reason as RefusalCause, detail, null, nonce);
+      return await refusalRecord(context.stateRoot, seed, outcome.reason as RefusalCause, detail, null, nonce);
     }
 
     const postRunCauses: PostRunCause[] = [];
@@ -3268,7 +3396,7 @@ async function runSeeded(
       duration_ms: outcome.elapsedMs,
       ...(exit.detail !== undefined && exit.detail !== null ? { detail: exit.detail } : {}),
     });
-    const recordPath = writeTerminal(
+    const terminal = await writeTerminal(
       context.stateRoot,
       buildRecord(context.stateRoot, seed, exit, {
         leaseNonce: nonce,
@@ -3283,6 +3411,10 @@ async function runSeeded(
           : null),
       }),
     );
+    const recordPath = terminal.recordPath;
+    if (terminal.leaseFenced) {
+      result = { kind: 'failed', reason: 'lease-fenced', class: 'environment', runId, recordPath: null, recursionGuard: false };
+    }
     // A completed run spends too, so the rolling window is checked after the record lands, outside the failure-streak block.
     const spendWindow = evaluateSpendWindow({
       stateRoot: context.stateRoot,
@@ -3337,7 +3469,7 @@ async function runSeeded(
       // A throw may land mid-edit, so the tree is kept for the operator, never removed.
       seed.evidence.worktree = { ...tree, disposition: 'kept', keptReason: watch.caught() !== null ? RUNNER_KILLED : 'runner-error', detail: null };
     }
-    return closeFailedRun(context.stateRoot, seed, nonce, error, watch.caught());
+    return await closeFailedRun(context.stateRoot, seed, nonce, error, watch.caught());
   } finally {
     // Once only: a signal handler that closed the run in its place has freed the lease already.
     await watch.release();

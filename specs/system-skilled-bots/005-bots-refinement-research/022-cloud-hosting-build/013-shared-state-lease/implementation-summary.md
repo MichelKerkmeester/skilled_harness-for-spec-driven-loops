@@ -55,7 +55,7 @@ _memory:
 
 The optional shared state service now lives under `runtime/state-service/` over the existing `better-sqlite3` dependency. It holds one lease row per bot key and one monotonic fence counter per key in SQLite with WAL; acquire is one transaction that answers `lease-held` with the holder's host name while a lapsed 90 s lease can be taken with a strictly higher fence token. Every request authenticates a host by its own bearer token (401 otherwise), and every fenced run state write carries the current token, so a stale holder's write or renew is refused `lease-fenced`.
 
-The runner client in `runtime/lib/shared-lease.ts` acquires, renews on a timer, releases, performs fenced writes and maps an unreachable service to `state-service-unavailable`. The host file gains an optional `state.mode` (`local` or `shared` with `state.url` and `state.token`); absent or `local` keeps today's pid lease unchanged, while shared mode picks the service lease, refuses an unreachable fire before anything runs, and releases the lease on exit. ARCHITECTURE.md documents shared mode and the fence rule.
+The runner client in `runtime/lib/shared-lease.ts` acquires, renews on a timer, releases, performs fenced writes and maps an unreachable service to `state-service-unavailable`. The host file gains an optional `state.mode` (`local` or `shared` with `state.url` and `state.token`); absent or `local` keeps today's pid lease unchanged, while shared mode picks the service lease, refuses an unreachable fire before anything runs, routes lease side files and the terminal record through the fenced service write, closes a run `lease-fenced` when the service refuses that write, and awaits release before a signalled process re-raises the signal. ARCHITECTURE.md documents shared mode and the fence rule.
 
 ---
 
@@ -72,11 +72,11 @@ The runner client in `runtime/lib/shared-lease.ts` acquires, renews on a timer, 
 
 ### Host state mode and runner wiring
 
-`runtime/lib/state-root.ts` adds `HOST_STATE_MODES`, `HostStateConfig` and optional `state` on `HostRecord`. `readHostResult` validates it (`host-file-invalid` when malformed, missing `url` or missing `token` in shared mode), `writeHost` preserves and validates it, and `setHostRole` keeps the existing state section. `runtime/lib/runner.ts` reads the host record for every run: unattended runs keep the existing role and invalid-file refusals, manual runs with an invalid file still run on the local lease, and `state.mode: shared` acquires through the service before the precheck. An unreachable service refuses the fire `state-service-unavailable` with no child started; a held lease refuses `lease-held` naming the holder host; the timer renews through the service; release runs through the service on every exit path. The refusal taxonomy exported by the runner adds `state-service-unavailable` (class `environment`).
+`runtime/lib/state-root.ts` adds `HOST_STATE_MODES`, `HostStateConfig` and optional `state` on `HostRecord`. `readHostResult` validates it (`host-file-invalid` when malformed, missing `url` or missing `token` in shared mode), `writeHost` preserves and validates it, and `setHostRole` keeps the existing state section and refuses a malformed state section with `host-state-invalid` naming the bad field instead of erasing it. `runtime/lib/runner.ts` reads the host record for every run: unattended runs keep the existing role and invalid-file refusals, manual runs with an invalid file still run on the local lease, and `state.mode: shared` acquires through the service before the precheck. An unreachable service refuses the fire `state-service-unavailable` with no child started; a held lease refuses `lease-held` naming the holder host; the timer renews through the service; lease side files and the terminal record route through `SharedLeaseClient.writeState`, and a `lease-fenced` reply closes the run with reason `lease-fenced` (or stops the child when the fence lapses mid-dispatch); release runs through the service on every exit path, awaited before a signalled process re-raises the signal within the close bound. The refusal taxonomy exported by the runner adds `state-service-unavailable` (class `environment`).
 
 ### Documentation and tests
 
-`ARCHITECTURE.md` adds the `### Shared mode and the fence rule` section covering `state.mode`, `state.url`, `state.token`, the 90 s term, `lease-held`, `lease-fenced`, `state-service-unavailable` and restart survival. `runtime/tests/shared-lease.vitest.ts` holds 13 cases: schema tables, empty input, 1,000-bot maximum input, clock skew, 100 two-host races, lapse and fence, 401 auth, restart persistence, renewal timer, 1,000-call timing bound, host-file `state.mode` parsing, unreachable shared fire, and runner shared-lease acquire/hold/release.
+`ARCHITECTURE.md` adds the `### Shared mode and the fence rule` section covering `state.mode`, `state.url`, `state.token`, the 90 s term, `lease-held`, `lease-fenced`, `state-service-unavailable` and restart survival. `runtime/tests/shared-lease.vitest.ts` holds 17 cases: schema tables, empty input, 1,000-bot maximum input, clock skew, 100 two-host races, lapse and fence, 401 auth, restart persistence, renewal timer, 1,000-call timing bound, host-file `state.mode` parsing, malformed-state role-write refusal, unreachable shared fire, runner shared-lease acquire/hold/release, fenced runner state writes, stale-lease mid-run close `lease-fenced`, and signalled shared-mode lease release.
 
 ### Files Changed
 
@@ -85,10 +85,11 @@ The runner client in `runtime/lib/shared-lease.ts` acquires, renews on a timer, 
 | `.skilled/skills/system-skilled-bots/runtime/state-service/schema.sql` | Created | Lease, fence counter and fenced run state write tables |
 | `.skilled/skills/system-skilled-bots/runtime/state-service/server.ts` | Created | HTTP lease service with bearer auth, compare-and-swap and fenced writes |
 | `.skilled/skills/system-skilled-bots/runtime/lib/shared-lease.ts` | Created | Runner HTTP client and renewal timer |
-| `.skilled/skills/system-skilled-bots/runtime/lib/state-root.ts` | Modified | `state.mode`, `state.url`, `state.token` in the host file |
-| `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts` | Modified | Pick the local pid lease or the shared service lease by `state.mode`; renewal and release wiring; `state-service-unavailable` refusal |
-| `.skilled/skills/system-skilled-bots/runtime/tests/shared-lease.vitest.ts` | Created | 13 cases covering strict acceptance cases, edge cases, timer, timing and runner wiring |
+| `.skilled/skills/system-skilled-bots/runtime/lib/state-root.ts` | Modified | `state.mode`, `state.url`, `state.token` in the host file; `setHostRole` refuses a malformed state section |
+| `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts` | Modified | Pick the local pid lease or the shared service lease by `state.mode`; renewal and release wiring; fenced run state writes closed `lease-fenced`; signalled release awaited before re-raise; `state-service-unavailable` refusal |
+| `.skilled/skills/system-skilled-bots/runtime/tests/shared-lease.vitest.ts` | Created | 17 cases covering strict acceptance cases, edge cases, timer, timing, runner wiring, fenced state writes, stale-lease close and signalled release |
 | `.skilled/skills/system-skilled-bots/ARCHITECTURE.md` | Modified | Shared mode and fence rule section |
+| `specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/013-shared-state-lease/review/review.md` | Modified | F-01, F-02 and F-07 marked fixed; review status clean with 5 P2 findings remaining |
 | `specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/013-shared-state-lease/graph-metadata.json` | Modified | Re-derived by the validator's `repair-derived.cjs` so `validate.sh --strict` passes after the packet docs changed |
 <!-- /ANCHOR:what-built -->
 
@@ -97,11 +98,11 @@ The runner client in `runtime/lib/shared-lease.ts` acquires, renews on a timer, 
 <!-- ANCHOR:how-delivered -->
 ## How Was It Delivered
 
-The new test file was written first and failed before implementation (`Cannot find module '../lib/shared-lease.js'`, 0 tests, exit 1). Schema, server, client and runner/state-root changes followed until the 13 cases passed. The pre-edit baseline for the named runner suite was 109 passed; the final run was the same 109 passed.
+The new test file was written first and failed before implementation (`Cannot find module '../lib/shared-lease.js'`, 0 tests, exit 1). Schema, server, client and runner/state-root changes followed until the 13 cases passed. The review repair run added four failing cases first for F-01, F-02 and F-07 (4 failed, 13 passed on the reviewed HEAD), then fixed the runner and `state-root` paths until all 17 passed. The pre-edit baseline for the named runner suite was 109 passed; the final run was the same 109 passed.
 
 Verification on the final state:
 
-- `npx vitest run --no-coverage tests/shared-lease.vitest.ts` in `$R`: `Test Files 1 passed (1)`, `Tests 13 passed (13)`, 0 failed, exit 0.
+- `npx vitest run --no-coverage tests/shared-lease.vitest.ts` in `$R`: `Test Files 1 passed (1)`, `Tests 17 passed (17)`, 0 failed, exit 0.
 - `npx vitest run --no-coverage tests/runner.vitest.ts` in `$R`: `Test Files 1 passed (1)`, `Tests 109 passed (109)`, 0 failed, exit 0, equal to the pre-edit baseline.
 - `npx vitest run --no-coverage tests/host-deploy.vitest.ts` in `$R`: `Test Files 1 passed (1)`, `Tests 22 passed (22)`, 0 failed, exit 0, covering the host-file parsing change.
 - `npm run typecheck` in `$R`: exit 0, no diagnostics.
@@ -136,7 +137,7 @@ No whole-suite vitest run was performed because the dispatched worker bans whole
 | Check | Result |
 |-------|--------|
 | Baseline before edits (`tests/runner.vitest.ts`) | 109 passed, 0 failed, exit 0 |
-| `tests/shared-lease.vitest.ts` | 13 passed, 0 failed, exit 0 |
+| `tests/shared-lease.vitest.ts` | 17 passed, 0 failed, exit 0 |
 | `tests/runner.vitest.ts` | 109 passed, 0 failed, exit 0 |
 | `tests/host-deploy.vitest.ts` | 22 passed, 0 failed, exit 0 |
 | `npm run typecheck` | exit 0 |
@@ -159,9 +160,8 @@ No whole-suite vitest run was performed because the dispatched worker bans whole
 ## Known Limitations
 
 1. **Whole bots and deep-loop suites not run.** The worker brief bans whole-suite vitest runs; the named shared-lease suite, the runner suite (unchanged at 109), the affected host-deploy suite and typecheck passed. The conductor's gate runs both whole suites.
-2. **Adversarial review is a conductor gate.** No review file was authored by the leaf implementer; CHK-130 waits for the conductor's review.
-3. **Runner terminal records stay local.** In shared mode the runner acquires, renews and releases the lease through the service, and the service/client expose fenced run state writes (`writeState`/`POST /v1/write`) covered by the lapse and fence test; the runner does not yet mirror its local run record into the service. Routing every record write through the fence belongs with the executor bridge that claims work remotely.
-4. **Whole-suite baseline not recorded in `goal.md`.** `goal.md` is outside the worker write scope; the pre-edit baseline for the named runner suite is recorded in `tasks.md` and above.
+2. **Review leaves five P2 findings open.** F-01 (P1), F-02 (P2) and F-07 (P2) are fixed and the review ends `Review status: clean` with `COUNTS p0=0 p1=0 p2=5`; F-03, F-04, F-05, F-06 and F-08 remain as the reviewer left them.
+3. **Whole-suite baseline not recorded in `goal.md`.** `goal.md` is outside the worker write scope; the pre-edit baseline for the named runner suite is recorded in `tasks.md` and above.
 <!-- /ANCHOR:limitations -->
 
 ---
@@ -174,3 +174,4 @@ No whole-suite vitest run was performed because the dispatched worker bans whole
 | Runner and host-deploy suites only | Also ran `tests/host-deploy.vitest.ts` | Plan's affected-surfaces table names the host-deploy suite because `state-root.ts` host-file parsing changed |
 | Whole-suite baseline in `goal.md` (T001) | Left T001 pending for the conductor | Whole-suite runs are banned for the worker and `goal.md` is not writable by the worker |
 | Generated metadata untouched | Re-derived `graph-metadata.json` with `repair-derived.cjs --apply` | `validate.sh --strict` requires derived metadata to match the edited source docs; the tool was the validator's own offered repair |
+| Review follow-up fixes scoped to F-01, F-02, F-07 | Runner state writes now route through `SharedLeaseClient.writeState` with `lease-fenced` close; signalled close awaits bounded release; `setHostRole` refuses malformed state | Each fix matches its review finding; other findings stay untouched |

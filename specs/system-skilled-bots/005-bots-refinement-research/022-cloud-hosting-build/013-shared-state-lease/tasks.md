@@ -41,11 +41,11 @@ contextType: "general"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [x] T002 Write the lease and fence schema (`$R/state-service/schema.sql`). Verify: a schema case opens a temp database and finds both tables, printing 0 failed. Evidence: `npx vitest run --no-coverage tests/shared-lease.vitest.ts` printed `Test Files 1 passed (1)`, `Tests 13 passed (13)`, 0 failed, exit 0; case `opens a temp database with schema.sql and finds the lease and fence counter tables` found `leases` and `fence_counters`.
-- [x] T003 Add acquire, renew and release by compare-and-swap (`$R/state-service/server.ts`). Verify: `(cd $R && npx vitest run tests/shared-lease.vitest.ts)` prints 0 failed for the race case run 100 times. Evidence: `npx vitest run --no-coverage tests/shared-lease.vitest.ts` printed `Test Files 1 passed (1)`, `Tests 13 passed (13)`, 0 failed, exit 0; case `lets exactly one of two hosts win each of 100 races and names the holder on lease-held` ran 100 races with exactly one winner each.
-- [x] T004 Add fenced writes and the host bearer check (`$R/state-service/server.ts`). Verify: the lapse, fence and auth cases print 0 failed. Evidence: same 13-test run, 0 failed, exit 0; cases `after a 90 s lapse gives host B a higher token and refuses host A lease-fenced` and `refuses a request without a valid host bearer token with 401` passed.
-- [x] T005 Add the runner client and its renew timer (`$L/shared-lease.ts`). Verify: the client cases print 0 failed. Evidence: same 13-test run, 0 failed, exit 0; cases `renews on its timer while held and stops renewing when stopped` and `keeps every held lease and fence counter across a service restart` passed.
-- [x] T006 Add `state.mode` and pick the lease by it (`$L/state-root.ts`, `$L/runner.ts`). Verify: `(cd $R && npx vitest run tests/runner.vitest.ts)` prints 0 failed unchanged. Evidence: pre-edit baseline `npx vitest run --no-coverage tests/runner.vitest.ts` printed `Tests 109 passed (109)`, 0 failed, exit 0; final run printed `Test Files 1 passed (1)`, `Tests 109 passed (109)`, 0 failed, exit 0; affected host suite `tests/host-deploy.vitest.ts` printed `Tests 22 passed (22)`, 0 failed, exit 0; shared-lease runner cases passed in the 13-test run.
+- [x] T002 Write the lease and fence schema (`$R/state-service/schema.sql`). Verify: a schema case opens a temp database and finds both tables, printing 0 failed. Evidence: `npx vitest run --no-coverage tests/shared-lease.vitest.ts` printed `Test Files 1 passed (1)`, `Tests 17 passed (17)`, 0 failed, exit 0; case `opens a temp database with schema.sql and finds the lease and fence counter tables` found `leases` and `fence_counters`.
+- [x] T003 Add acquire, renew and release by compare-and-swap (`$R/state-service/server.ts`). Verify: `(cd $R && npx vitest run tests/shared-lease.vitest.ts)` prints 0 failed for the race case run 100 times. Evidence: `npx vitest run --no-coverage tests/shared-lease.vitest.ts` printed `Test Files 1 passed (1)`, `Tests 17 passed (17)`, 0 failed, exit 0; case `lets exactly one of two hosts win each of 100 races and names the holder on lease-held` ran 100 races with exactly one winner each.
+- [x] T004 Add fenced writes and the host bearer check (`$R/state-service/server.ts`). Verify: the lapse, fence and auth cases print 0 failed. Evidence: same 17-test run, 0 failed, exit 0; cases `after a 90 s lapse gives host B a higher token and refuses host A lease-fenced` and `refuses a request without a valid host bearer token with 401` passed.
+- [x] T005 Add the runner client and its renew timer (`$L/shared-lease.ts`). Verify: the client cases print 0 failed. Evidence: same 17-test run, 0 failed, exit 0; cases `renews on its timer while held and stops renewing when stopped` and `keeps every held lease and fence counter across a service restart` passed.
+- [x] T006 Add `state.mode` and pick the lease by it (`$L/state-root.ts`, `$L/runner.ts`). Verify: `(cd $R && npx vitest run tests/runner.vitest.ts)` prints 0 failed unchanged. Evidence: pre-edit baseline `npx vitest run --no-coverage tests/runner.vitest.ts` printed `Tests 109 passed (109)`, 0 failed, exit 0; final run printed `Test Files 1 passed (1)`, `Tests 109 passed (109)`, 0 failed, exit 0; affected host suite `tests/host-deploy.vitest.ts` printed `Tests 22 passed (22)`, 0 failed, exit 0; shared-lease runner cases passed in the 17-test run.
 - [x] T007 Document shared mode and the fence rule (`$S/ARCHITECTURE.md`). Verify: the CHK-123 command prints the heading. Evidence: `rg -n -i 'shared mode' .skilled/skills/system-skilled-bots/ARCHITECTURE.md` printed `644:### Shared mode and the fence rule`; `rg -n -i 'state\.mode' .skilled/skills/system-skilled-bots/ARCHITECTURE.md` printed line 646.
 <!-- /ANCHOR:phase-2 -->
 
@@ -54,7 +54,7 @@ contextType: "general"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [x] T008 Restart the service mid-test (`$T/shared-lease.vitest.ts`). Verify: the restart case prints 0 failed. Evidence: `npx vitest run --no-coverage tests/shared-lease.vitest.ts` printed `Tests 13 passed (13)`, 0 failed, exit 0; case `keeps every held lease and fence counter across a service restart` closed and reopened the SQLite file and read the same holder, token, fence counter and state write back.
+- [x] T008 Restart the service mid-test (`$T/shared-lease.vitest.ts`). Verify: the restart case prints 0 failed. Evidence: `npx vitest run --no-coverage tests/shared-lease.vitest.ts` printed `Tests 17 passed (17)`, 0 failed, exit 0; case `keeps every held lease and fence counter across a service restart` closed and reopened the SQLite file and read the same holder, token, fence counter and state write back.
 - [ ] T009 Run the deep-loop suite that owns the pid lease (`$D`). Verify: `(cd $D && npx vitest run --no-coverage)` prints 0 failed. pending: conductor runs the whole suite.
 - [ ] T010 Run the whole gates (`$R`). Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed, and `npm --prefix $R run typecheck` exits 0. pending: conductor runs the whole suite. Worker record: `npm run typecheck` in `$R` exited 0 with no diagnostics; the whole bots suite was not run by the dispatched worker.
 - [x] T011 Check the whole diff for bypass flags and ephemeral labels (all changed files). Verify: the CHK-011 and CHK-013 commands in this file print nothing. Evidence: on the runtime and `ARCHITECTURE.md` diffs and on the new files, both patterns printed no match (exit 1 each); the whole `git diff` matches only the checklist lines in this file that quote the patterns themselves.
@@ -126,7 +126,7 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 
 - [x] CHK-020 [P0] All acceptance criteria met. Verify: every row of `acceptance-criteria.md` reads `Met`. Evidence: AC-001 through AC-006 each read `Met` with observed command output recorded in `acceptance-criteria.md`.
 - [ ] CHK-021 [P0] The suites this phase touches pass. Verify: `(cd $R && npx vitest run --no-coverage)` and `(cd $D && npx vitest run --no-coverage)` each reports 0 failed. pending: conductor runs the whole suite.
-- [x] CHK-022 [P1] The three edge cases in spec.md each have a test. Verify: the new vitest files hold one case per edge case and print 0 failed. Evidence: `tests/shared-lease.vitest.ts` holds `starts with empty tables and serves the first acquire at token 1 (empty input)`, `acquires a lease for each of a thousand distinct bots (maximum input)` and `counts the lease term on the service clock only (clock skew)`; the 13-test run printed 0 failed, exit 0.
+- [x] CHK-022 [P1] The three edge cases in spec.md each have a test. Verify: the new vitest files hold one case per edge case and print 0 failed. Evidence: `tests/shared-lease.vitest.ts` holds `starts with empty tables and serves the first acquire at token 1 (empty input)`, `acquires a lease for each of a thousand distinct bots (maximum input)` and `counts the lease term on the service clock only (clock skew)`; the 17-test run printed 0 failed, exit 0.
 - [x] CHK-023 [P1] No real account, network service or spend is used by any test. Verify: `rg -n -e 'api.github.com' -e 'api.anthropic.com' -e 'api.openai.com' $T` finds no URL a test calls without a fake base URL. Evidence: the new test file printed no match; the tree-wide command matched only pre-existing fixture strings at `tests/cloud-spike.vitest.ts:410` and `tests/egress.vitest.ts:348`, which are fake or allowlist data and not live calls.
 <!-- /ANCHOR:testing -->
 
@@ -144,8 +144,8 @@ N/A: this phase fixes no reported finding, so no finding class applies.
 ## Security
 
 - [x] CHK-030 [P0] No hardcoded secrets. Verify: `git diff | rg -n -i '^\+.*(token|secret|password|api_key)\s*[:=]\s*["\x27][A-Za-z0-9_-]{12,}'` prints nothing. Evidence: runtime and `ARCHITECTURE.md` diffs and the new files printed no match (exit 1 each); short fake test tokens are below the pattern's minimum length.
-- [x] CHK-031 [P0] Each host authenticates with its own bearer token. Verify: AC-005's case prints 0 failed. Evidence: `refuses a request without a valid host bearer token with 401` passed in the 13-test run, 0 failed, exit 0.
-- [x] CHK-032 [P1] A fenced holder cannot write run state. Verify: AC-002's case prints 0 failed. Evidence: `after a 90 s lapse gives host B a higher token and refuses host A lease-fenced` passed in the 13-test run, 0 failed, exit 0.
+- [x] CHK-031 [P0] Each host authenticates with its own bearer token. Verify: AC-005's case prints 0 failed. Evidence: `refuses a request without a valid host bearer token with 401` passed in the 17-test run, 0 failed, exit 0.
+- [x] CHK-032 [P1] A fenced holder cannot write run state. Verify: AC-002's case prints 0 failed. Evidence: `after a 90 s lapse gives host B a higher token and refuses host A lease-fenced` passed in the 17-test run, 0 failed, exit 0.
 <!-- /ANCHOR:security -->
 
 ---
@@ -174,7 +174,7 @@ N/A: this phase fixes no reported finding, so no finding class applies.
 | Category | Total | Verified |
 |----------|-------|----------|
 | P0 Items | 11 | 9/11 |
-| P1 Items | 17 | 15/17 |
+| P1 Items | 17 | 16/17 |
 | P2 Items | 1 | 1/1 |
 
 **Verification Date**: 2026-12-17
@@ -195,7 +195,7 @@ N/A: this phase fixes no reported finding, so no finding class applies.
 <!-- ANCHOR:perf-verify -->
 ## L3+: Performance Verification
 
-- [x] CHK-110 [P1] The NFR-P01 bound holds. Verify: the timing case over 1,000 acquire and renew calls asserts under 50 ms each and prints 0 failed. Evidence: `answers acquire and renew in under 50 ms over 1,000 loopback calls` passed in the 13-test run, 0 failed, exit 0, asserting the maximum of 1,000 measured calls was under 50 ms.
+- [x] CHK-110 [P1] The NFR-P01 bound holds. Verify: the timing case over 1,000 acquire and renew calls asserts under 50 ms each and prints 0 failed. Evidence: `answers acquire and renew in under 50 ms over 1,000 loopback calls` passed in the 17-test run, 0 failed, exit 0, asserting the maximum of 1,000 measured calls was under 50 ms.
 <!-- /ANCHOR:perf-verify -->
 
 ---
@@ -204,7 +204,7 @@ N/A: this phase fixes no reported finding, so no finding class applies.
 ## L3+: Deployment Readiness
 
 - [ ] CHK-120 [P0] Rollback procedure documented and tested. Verify: with the feature switch off, the whole bots suite passes unchanged and plan.md section 7 names the switch. pending: conductor runs the whole suite. `plan.md` section 7 names local mode as the default and needs no service; `plan.md` is outside the worker write scope.
-- [x] CHK-121 [P1] Shared mode refuses fires when the service is down. Verify: AC-006's case prints 0 failed. Evidence: `refuses a fire state-service-unavailable when the shared service is unreachable and runs nothing` passed in the 13-test run, 0 failed, exit 0, with zero stub runs.
+- [x] CHK-121 [P1] Shared mode refuses fires when the service is down. Verify: AC-006's case prints 0 failed. Evidence: `refuses a fire state-service-unavailable when the shared service is unreachable and runs nothing` passed in the 17-test run, 0 failed, exit 0, with zero stub runs.
 - [x] CHK-123 [P1] Runbook created. Verify: `rg -n -i 'shared mode' $S/ARCHITECTURE.md` prints a section heading. Evidence: printed `644:### Shared mode and the fence rule`.
 <!-- /ANCHOR:deploy-ready -->
 
@@ -213,7 +213,7 @@ N/A: this phase fixes no reported finding, so no finding class applies.
 <!-- ANCHOR:compliance-verify -->
 ## L3+: Compliance Verification
 
-- [ ] CHK-130 [P1] Security review completed. Verify: the review file for this phase ends with `COUNTS p0=0 p1=0`. pending: conductor runs review.
+- [x] CHK-130 [P1] Security review completed. Verify: the review file for this phase ends with `COUNTS p0=0 p1=0`. Evidence: `review/review.md` ends with `Review status: clean` and `COUNTS p0=0 p1=0 p2=5`; F-01, F-02 and F-07 are marked fixed.
 - [x] CHK-131 [P1] No new runtime dependency, or its licence is MIT, Apache-2.0 or BSD. Verify: `git diff $R/package.json` adds no dependency, or the added one names a compatible licence in its package metadata. Evidence: `git diff .skilled/skills/system-skilled-bots/runtime/package.json` printed nothing; `better-sqlite3` was already a dependency.
 <!-- /ANCHOR:compliance-verify -->
 
