@@ -13,15 +13,16 @@
     "mode",
     "lead"
   ],
-  "lastUpdated": "2026-12-17T21:28:02.594Z",
+  "lastUpdated": "2026-12-17T21:29:27.270Z",
   "specId": "008",
   "folderSlug": "v4-2-2-0-release-notes-priority",
   "parentChain": [
     "system-speckit",
     "runtime-and-release"
   ],
-  "memorySequence": 1,
+  "memorySequence": 2,
   "memoryNameHistory": [
-    "17-12-26_22-28__reordered-the-v4-2-2-0-changelog-so-loops-and.md"
+    "17-12-26_22-28__reordered-the-v4-2-2-0-changelog-so-loops-and.md",
+    "17-12-26_22-29__published-the-reordered-v4-2-2-0-release-body.md"
   ]
 }

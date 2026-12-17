@@ -53,8 +53,8 @@ Frozen choices. Changing one is an amendment.
 ## 3. COMPLETION CRITERIA
 
 - [x] `check_changelog_shape.py .skilled/changelog/skilled/v4.2.2.0.md` prints `PASS`.
-- [ ] `gh release view v4.2.2.0 --json body` shows `## Dynamic Deep Loops` as the first feature H2.
-- [ ] `validate.sh` on this packet with `--strict` prints `RESULT: PASSED`.
+- [x] `gh release view v4.2.2.0 --json body` shows `## Dynamic Deep Loops` as the first feature H2.
+- [x] `validate.sh` on this packet with `--strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -71,7 +71,7 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Changelog rewrite | Done | Shape check PASS, body built at 69,654 bytes |
-| Publish | Pending | Commit, push, `gh release edit` |
+| Publish | Done | `da767f652d0` pushed to origin/main, `gh release edit v4.2.2.0` exit 0, live body leads with `## Dynamic Deep Loops`, tag still on `22456f53aa0` |
 
 ### Deviations and findings
 

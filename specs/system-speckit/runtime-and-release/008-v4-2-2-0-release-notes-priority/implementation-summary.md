@@ -8,26 +8,26 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-speckit/runtime-and-release/008-v4-2-2-0-release-notes-priority"
-    last_updated_at: "2026-12-17T21:28:02Z"
+    last_updated_at: "2026-12-17T21:29:27Z"
     last_updated_by: "generate-context"
-    recent_action: "Reordered the v4.2.2.0 changelog and recorded the operator answers"
-    next_safe_action: "Run the commit, push and release body replacement"
+    recent_action: "Pushed da767f652d0 and replaced the v4.2.2.0 release body"
+    next_safe_action: "Verify the release page reads in the new order"
     packet_purpose: "Purpose: A reader of the changelog or the release page meets loops first, then command-only mode, then handover and spec kit, with the removals after them."
     blockers: []
     key_files:
       - ".skilled/changelog/skilled/v4.2.2.0.md"
     session_dedup:
-      fingerprint: "sha256:dd294a5dfeac6f1e4f6f25b497d0e3acf7e45afeb3e01bb63a2b82a5b8c66abc"
+      fingerprint: "sha256:ebc647311aa081a2fcda5da21371b49bfb09625239930ac8ed69d12cf5f2b731"
       session_id: "scaffold-008-v4-2-2-0-release-notes-priority"
       parent_session_id: null
     session_ref:
       runtime: "claude"
       sessionId: "14fff9f1-40d1-4b3c-974a-07b98b2f246c"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-17T21:28:02Z"
+      savedAt: "2026-12-17T21:29:27Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 90
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -97,6 +97,7 @@ A scripted transform moved whole sections and asserted every anchor, H4 and `#c-
 |-------|--------|
 | `check_changelog_shape.py .skilled/changelog/skilled/v4.2.2.0.md` | PASS, files=1 fail=0 |
 | `build_release_notes.py ... --out body.md` | Exit 0, 69,654 bytes |
+| `gh release edit v4.2.2.0` then `gh release view` | Exit 0, live body equals the build apart from one trailing newline, tag unchanged at `22456f53aa0` |
 | Anchor, H4 and `#c-` link survival | Asserted by the transform, bullets equal the original plus one |
 <!-- /ANCHOR:verification -->
 

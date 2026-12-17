@@ -34,7 +34,7 @@
       "implementation"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -193,7 +193,7 @@
     ],
     "causal_summary": "The v4.2.2.0 changelog `.skilled/changelog/skilled/v4.2.2.0.md` is also the body of the published GitHub release `v4.2.2.0`",
     "created_at": "2026-12-17T20:55:01Z",
-    "last_save_at": "2026-12-17T21:28:02.594Z",
+    "last_save_at": "2026-12-17T21:29:27.270Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -204,14 +204,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ff22a311028a9106be1f4d3dc0f8fc8f288800c4e4941f4df23d9d476595647f",
+    "source_fingerprint": "sha256:af44eec75ca49214921a7d7889958c62b618242f9d0f53981d40bab23cc63351",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "d6b0f68e1b992e0612e019b8d0652456e11808bc775964b1aa0210cbde7de0e8",
       "plan.md": "58b68d65e84036099078920fa0628fc39ff0b232f00fb309b69c2692684f0d08",
-      "tasks.md": "e98e34aac2f87ca2d814f4429e4b44e74c4d3a1f274ae522dedbf82192799a19",
+      "tasks.md": "6a51a5fa684bd3b341d3c32a3007e7e754e6884e5e5dbb4ae3fcd80dc6cf7a96",
       "decision-record.md": "efdd75ea92a5c00847ceae99449b4ab4eb3fdf70d6065fc4bc16f28c45cf6920",
-      "implementation-summary.md": "ebc439be97a307706b8047575f19c04b23f4430ddfdcd52a6eacb17bbfa55b96"
+      "implementation-summary.md": "6b6ee838bd5bfe8d1c8d9d0eca5d00b474b2b1c60f5a3519e63462263acd3dbc"
     },
     "last_active_at": null
   }

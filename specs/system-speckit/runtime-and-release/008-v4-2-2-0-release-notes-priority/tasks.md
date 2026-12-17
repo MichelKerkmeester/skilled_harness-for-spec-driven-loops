@@ -50,7 +50,7 @@ contextType: "general"
 
 - [x] T004 Check the shape (`C`). Verify: `python3 S/check_changelog_shape.py C` prints `PASS`. [VERIFIED_AT:0ec588bd526]
 - [x] T005 Build the release body (`C`). Verify: `python3 S/build_release_notes.py C --out body.md` exits 0 and writes 69,654 bytes. [VERIFIED_AT:0ec588bd526]
-- [ ] T006 Commit, push main and replace the release body. Verify: `gh release view v4.2.2.0 --json body` equals `body.md`.
+- [x] T006 Commit, push main and replace the release body. Verify: `gh release view v4.2.2.0 --json body` equals `body.md` apart from the trailing newline `gh` adds, and `## Dynamic Deep Loops` is the first feature H2. [VERIFIED_AT:da767f652d0]
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -58,7 +58,7 @@ contextType: "general"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
+- [x] All tasks marked `[x]`
 - [x] No `[B]` blocked tasks remaining
 - [x] Manual verification passed
 <!-- /ANCHOR:completion -->
