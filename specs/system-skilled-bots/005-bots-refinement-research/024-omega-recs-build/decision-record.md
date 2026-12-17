@@ -65,6 +65,7 @@ D002 and D005 carry the operator's instructions. D001, D003 and D004 are plannin
 | D013 | 022/014's worktree 768 is created from the integration branch, not from the 022/013 branch, which reverses D007 for this phase. | 013 merged into the integration branch in batch 1 before 014 started, so the integration branch already holds everything 014 builds on. | Stacking 014 on the 013 branch as D007 planned | The 768 worktree base |
 | D014 | 024/007's withdrawn rule keeps the fatigue notice open while its bot is disabled: `withdrawnCause` returns `bot-disabled` for every question except the one the fatigue check writes, and REQ-001 is read with that exception. | The fatigue notice is raised exactly when the runtime disables the bot, and `bots enable` and the operator answer it while the switch is still set, so the plain rule would withdraw the one question that asks to lift the switch. Found by the batch 1 whole-suite run on the integration branch. | Withdrawing the fatigue notice with the rest, which leaves a fatigued bot with no question to answer | runtime/lib/needs-you.ts withdrawnCause |
 | Q015 | 022/013's lease timing case reads NFR-P01 at the 99th percentile: the 99th percentile of 1,000 loopback acquire and renew calls stays under 50 ms, instead of the maximum. | The maximum failed only under whole-suite parallel load (53 ms in the 769 run, 195 ms on the integration branch) and passed alone, so one pause failed the suite while a slow service still fails the percentile. | Keeping the maximum and running the case serially; leaving the flake | runtime/tests/shared-lease.vitest.ts, 022/013 spec.md NFR-P01 |
+| Q016 | A queued continuation is superseded when the bot's last run id differs from the run it names and starts in the same second or later, instead of only when the last id sorts higher. | Run ids carry a second stamp and a random suffix, so two runs in one second sorted by chance and the until-continue case failed 2 of 12 runs alone. The cost is at most one skipped continuation. | Millisecond run ids; deferring to a child phase | runtime/lib/runner.ts continuation check |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -378,6 +379,26 @@ Leave as is
 Answer:
 ```text
 p99 under 50 ms (Recommended)
+```
+
+### Q016
+<!-- source: claude:645ac871-7837-4bdb-a0d8-89635b43fed0:AskUserQuestion:1 -->
+
+Question:
+```text
+Bots continuation bug on the integration branch (679): run ids are `YYYYMMDDTHHMMSSZ-<random hex>` (runner.ts:511-514), so two runs started in the same second sort at random. The continuation check `last > series.previous` (runner.ts:2108) then lets a continuation run after a newer same-second run, or would refuse it wrongly. The until-continue test fails 2 of 12 runs alone. How should I fix it?
+```
+
+Options:
+```text
+Superseded on any other id (Recommended)
+Millisecond run ids
+Defer to a child phase
+```
+
+Answer:
+```text
+Superseded on any other id (Recommended)
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->
