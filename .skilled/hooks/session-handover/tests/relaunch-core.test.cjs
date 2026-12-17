@@ -25,6 +25,7 @@ const {
   withdrawRecord,
   readRelaunchFile,
   shouldRelaunch,
+  decideArm,
   claimHandoff,
   completeHandoff,
   supersedeClaimed,
@@ -1166,6 +1167,109 @@ test('shouldRelaunch accepts hop zero below the default cap', (t) => {
     ),
     { relaunch: true },
   );
+});
+
+// One row per arm-time refusal, plus the arm itself and the rows that fix which gate answers
+// when several trip, so a reordered gate or a changed reason names a failing row here.
+test('decideArm reports the arm decision as a truth table', async (t) => {
+  const armed = { armed: true };
+  const liveShellChild = { command: 'bash', pid: 4242 };
+  const cleanNote = 'Running workers: none';
+  const rows = [
+    {
+      name: 'arms a session that trips no gate',
+      facts: {
+        loopId: LOOP_ID,
+        flagRuntime: 'claude',
+        envRuntime: 'claude',
+        inFlightState: cleanNote,
+        shellChild: null,
+        hops: 9,
+        maxHops: 10,
+      },
+      decision: armed,
+    },
+    {
+      name: 'arms a session that gathered no facts at all',
+      facts: undefined,
+      decision: armed,
+    },
+    {
+      name: 'refuses a runtime flag that contradicts the loop runtime',
+      facts: { loopId: LOOP_ID, flagRuntime: 'codex', envRuntime: 'claude' },
+      decision: {
+        armed: false,
+        reason: 'runtime-conflict',
+        flagRuntime: 'codex',
+        envRuntime: 'claude',
+      },
+    },
+    {
+      name: 'refuses a note that never says what is running',
+      facts: { loopId: LOOP_ID, inFlightState: 'No child process is running.' },
+      decision: { armed: false, reason: 'running-workers', problem: 'missing' },
+    },
+    {
+      name: 'refuses a running workers line that names neither none nor a pid',
+      facts: { loopId: LOOP_ID, inFlightState: 'Running workers: some job' },
+      decision: { armed: false, reason: 'running-workers', problem: 'malformed' },
+    },
+    {
+      name: 'refuses a loop runtime that still has a live shell child',
+      facts: { loopId: LOOP_ID, inFlightState: cleanNote, shellChild: liveShellChild },
+      decision: { armed: false, reason: 'shell-child', child: liveShellChild },
+    },
+    {
+      name: 'refuses a hop count that is not a whole number',
+      facts: { loopId: LOOP_ID, inFlightState: cleanNote, hops: Number('two') },
+      decision: { armed: false, reason: 'hop-count-invalid' },
+    },
+    {
+      name: 'refuses a hop count at the cap',
+      facts: { loopId: LOOP_ID, inFlightState: cleanNote, hops: 10, maxHops: 10 },
+      decision: { armed: false, reason: 'hop-cap', hops: 10 },
+    },
+    {
+      name: 'answers with the runtime conflict when every gate trips',
+      facts: {
+        loopId: LOOP_ID,
+        flagRuntime: 'codex',
+        envRuntime: 'claude',
+        inFlightState: 'Running workers: some job',
+        shellChild: liveShellChild,
+        hops: 10,
+        maxHops: 10,
+      },
+      decision: {
+        armed: false,
+        reason: 'runtime-conflict',
+        flagRuntime: 'codex',
+        envRuntime: 'claude',
+      },
+    },
+    {
+      name: 'answers with the note declaration before the shell child and the cap',
+      facts: {
+        loopId: LOOP_ID,
+        inFlightState: 'No child process is running.',
+        shellChild: liveShellChild,
+        hops: 10,
+        maxHops: 10,
+      },
+      decision: { armed: false, reason: 'running-workers', problem: 'missing' },
+    },
+    {
+      name: 'arms a session outside the loop whatever the hop count says',
+      facts: { inFlightState: cleanNote, hops: 99, maxHops: 1 },
+      decision: armed,
+    },
+  ];
+
+  for (const row of rows) {
+    await t.test(row.name, () => {
+      assert.deepEqual(decideArm(row.facts), row.decision);
+    });
+  }
 });
 
 test('appendLog writes exactly one formatted line for every call', (t) => {

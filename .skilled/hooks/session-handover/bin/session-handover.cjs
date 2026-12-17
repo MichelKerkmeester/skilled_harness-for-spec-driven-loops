@@ -309,7 +309,10 @@ function shellChildOfRuntime(
   )) || null;
 }
 
-function refuseForShellChild(loopId, runtime) {
+// Returns the live shell child of the loop runtime, or null when the runtime has none. A
+// runtime that cannot be found is logged and read as childless: the loop may have been
+// replaced, and a refusal would then outlive the condition it names.
+function shellChildOfLoop(loopId, runtime) {
   const rawClaudePid = runtime === 'claude' ? process.env.CLAUDE_PID : undefined;
   if (rawClaudePid !== undefined && rawClaudePid !== '') {
     const claudePid = Number(rawClaudePid);
@@ -325,15 +328,9 @@ function refuseForShellChild(loopId, runtime) {
     try {
       core.appendLog('running-work-check-skipped', { loopId });
     } catch {}
-    return;
+    return null;
   }
-  const child = shellChildOfRuntime(runtimePid, runtime, processes);
-  if (child) {
-    const name = runtime.charAt(0).toUpperCase() + runtime.slice(1);
-    throw new Error(
-      `${name} still has a live shell child (${child.command}, pid ${child.pid})`,
-    );
-  }
+  return shellChildOfRuntime(runtimePid, runtime, processes);
 }
 
 // The command still prints when the wrapper's template is unusable, in its plain form, so
@@ -477,26 +474,10 @@ function recordGoalPacket({ handoffPath, noteCwd, specFolder, runtime, sessionId
   }
 }
 
-// A receiver re-runs the note's active command, so a worker its `Running workers:` line never
-// names is started a second time: prepare refuses a note that leaves the question unanswered.
-// A kept note goes back to the session that wrote it, which owns whatever it left behind, so
-// keep does not ask.
-const RUNNING_WORKERS_LINE = /^[ \t]*(?:-[ \t]+)?Running workers:(.*)$/m;
-const RUNNING_WORKERS_PID = /\bpid[ \t]+\d+/;
-
-function runningWorkersReason(inFlightState) {
-  const match = RUNNING_WORKERS_LINE.exec(inFlightState);
-  if (match === null) {
-    return 'handoff In-flight state needs a Running workers: line:'
-      + ' list each worker as pid <pid> log <path> collect <step>, or write Running workers: none';
-  }
-  const value = match[1].trim();
-  if (value.toLowerCase() === 'none' || RUNNING_WORKERS_PID.test(value)) return null;
-  return 'handoff Running workers: line must say none or name a pid <digits> entry';
-}
-
-// prepare and keep accept the same note, so they share one check of it.
-function validatedNote(options, runtime, { requireRunningWorkers = false } = {}) {
+// prepare and keep accept the same note, so they share one check of it. A caller that can
+// refuse the note checks it before the goal fields are written, so a refused note is left as
+// the session wrote it.
+function validatedNote(options, runtime, { checkNote } = {}) {
   if (!options['--handoff']) throw new Error('--handoff is required');
   const handoffPath = handoffPathWithinRepo(options['--handoff']);
   const sessionId = sessionIdFor(options, runtime);
@@ -541,12 +522,9 @@ function validatedNote(options, runtime, { requireRunningWorkers = false } = {})
       throw new Error(`spec_folder ${specFolder} does not exist in this repository`);
     }
   }
-  if (requireRunningWorkers) {
-    const reason = runningWorkersReason(inFlightState);
-    if (reason !== null) throw new Error(reason);
-  }
+  if (checkNote) checkNote(inFlightState);
   recordGoalPacket({ handoffPath, noteCwd, specFolder, runtime, sessionId });
-  return { handoffPath, sessionId, specFolder };
+  return { handoffPath, sessionId, specFolder, inFlightState };
 }
 
 // The refusal names the switch that turned the concern off, as the resolver reports it, so
@@ -562,6 +540,45 @@ function relaunchRefusal(decision, runtime) {
   }
   return `session handover is disabled by hook flags for ${runtime}; set SYSTEM_SESSION_HANDOVER_ENABLED=1`
     + ` or SYSTEM_SESSION_HANDOVER_${runtime.toUpperCase()}_ENABLED=1 to turn it on`;
+}
+
+// A refusal names what the gate found in the words that gate has always used, so the operator's
+// habits and the notes they keep still match the message they see.
+function armRefusal(decision, runtime) {
+  if (decision.reason === 'runtime-conflict') {
+    return `--runtime ${decision.flagRuntime} conflicts with SKILLED_LOOP_RUNTIME ${decision.envRuntime}`;
+  }
+  if (decision.reason === 'running-workers') {
+    return decision.problem === 'missing'
+      ? 'handoff In-flight state needs a Running workers: line:'
+        + ' list each worker as pid <pid> log <path> collect <step>, or write Running workers: none'
+      : 'handoff Running workers: line must say none or name a pid <digits> entry';
+  }
+  if (decision.reason === 'shell-child') {
+    const name = runtime.charAt(0).toUpperCase() + runtime.slice(1);
+    return `${name} still has a live shell child`
+      + ` (${decision.child.command}, pid ${decision.child.pid})`;
+  }
+  if (decision.reason === 'hop-count-invalid') {
+    return 'SKILLED_LOOP_HOPS must be a non-negative integer';
+  }
+  return `session handover cannot arm (${decision.reason})`;
+}
+
+// A hop cap is a decline rather than a refusal: the wrapper would ignore any record this
+// session prepares while the killer it arms would still end the session, so the note stays
+// open for the operator's own claim and the session is told to continue here.
+function declineAtHopCap({ handoffPath, runtime, specFolder, loopId }) {
+  process.stdout.write(
+    '[session-handover] hop limit reached; continue in this session'
+      + ' (auto-compaction remains the fallback)\n',
+  );
+  printManualClaim(handoffPath, runtime, specFolder);
+  // The decline is the prepare result; its log is best-effort.
+  try {
+    core.appendLog('prepare-declined', { loopId, reason: 'hop-cap' });
+  } catch {}
+  return 3;
 }
 
 function stateForLoop(loopId) {
@@ -589,13 +606,14 @@ async function prepare(args) {
     throw new Error(`--runtime must be one of ${LOOP_RUNTIMES.join(', ')}`);
   }
   const loopId = process.env.SKILLED_LOOP_ID;
-  if (loopId && flagRuntime !== undefined && flagRuntime !== envRuntime) {
-    throw new Error(
-      `--runtime ${flagRuntime} conflicts with SKILLED_LOOP_RUNTIME ${envRuntime}`,
-    );
-  }
   // Inside the loop the exported runtime wins; outside it the flag names the runtime.
   const runtime = loopId ? envRuntime : (flagRuntime ?? envRuntime);
+  // Arming has one owner, consulted where its facts become known. The runtime it must not
+  // contradict is known here, before the note is judged, so a conflict writes nothing into
+  // the note it would refuse.
+  const runtimeFacts = { loopId, flagRuntime, envRuntime };
+  const conflicted = core.decideArm(runtimeFacts);
+  if (!conflicted.armed) throw new Error(armRefusal(conflicted, runtime));
 
   // A prepare that names no note is a usage error before it is a refusal.
   if (!options['--handoff']) throw new Error('--handoff is required');
@@ -605,45 +623,41 @@ async function prepare(args) {
   const decision = hookFlagDecision('session-handover', undefined, undefined, { runtime });
   if (!decision.enabled) throw new Error(relaunchRefusal(decision, runtime));
 
-  const { handoffPath, sessionId, specFolder } = validatedNote(
-    options,
-    runtime,
-    { requireRunningWorkers: true },
-  );
+  const { handoffPath, sessionId, specFolder, inFlightState } = validatedNote(options, runtime, {
+    checkNote: (noteState) => {
+      const declared = core.decideArm({ ...runtimeFacts, inFlightState: noteState });
+      if (!declared.armed) throw new Error(armRefusal(declared, runtime));
+    },
+  });
+
+  // The rest of the facts are in hand now: the note's own declaration, a shell child of the
+  // loop runtime and the hop count. Outside the loop there is no runtime to inspect and no
+  // hop to count, so those facts stay out and cannot refuse a manual claim.
+  const facts = { ...runtimeFacts, inFlightState };
+  let hops = 0;
+  if (loopId) {
+    facts.shellChild = shellChildOfLoop(loopId, runtime);
+    const hopsValue = process.env.SKILLED_LOOP_HOPS;
+    hops = hopsValue === undefined || hopsValue === '' ? 0 : Number(hopsValue);
+    facts.hops = hops;
+    facts.maxHops = numericSwitch(
+      'SESSION_HANDOVER_MAX_HOPS',
+      core.DEFAULT_MAX_HOPS,
+      resolvedSwitches(),
+      { integer: true },
+    );
+  }
+  const arm = core.decideArm(facts);
+  if (!arm.armed) {
+    if (arm.reason === 'hop-cap') {
+      return declineAtHopCap({ handoffPath, runtime, specFolder, loopId });
+    }
+    throw new Error(armRefusal(arm, runtime));
+  }
 
   if (!loopId) {
     supersedeClaimedNotes(handoffPath, { sessionId });
     printManualClaim(handoffPath, runtime, specFolder);
-    return 3;
-  }
-
-  refuseForShellChild(loopId, runtime);
-
-  const hopsValue = process.env.SKILLED_LOOP_HOPS;
-  const hops = hopsValue === undefined || hopsValue === '' ? 0 : Number(hopsValue);
-  if (!Number.isInteger(hops) || hops < 0) {
-    throw new Error('SKILLED_LOOP_HOPS must be a non-negative integer');
-  }
-
-  // At the hop cap the wrapper declines any record this session prepares, while the
-  // killer its record arms would still end the session. So decline here instead: the
-  // note stays open for the operator's own claim and nothing is armed.
-  const maxHops = numericSwitch(
-    'SESSION_HANDOVER_MAX_HOPS',
-    core.DEFAULT_MAX_HOPS,
-    resolvedSwitches(),
-    { integer: true },
-  );
-  if (hops >= maxHops) {
-    process.stdout.write(
-      '[session-handover] hop limit reached; continue in this session'
-        + ' (auto-compaction remains the fallback)\n',
-    );
-    printManualClaim(handoffPath, runtime, specFolder);
-    // The decline is the prepare result; its log is best-effort.
-    try {
-      core.appendLog('prepare-declined', { loopId, reason: 'hop-cap' });
-    } catch {}
     return 3;
   }
 

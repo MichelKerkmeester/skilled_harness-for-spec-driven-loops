@@ -33,7 +33,7 @@
       "only"
     ],
     "importance_tier": "important",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       ".skilled/hooks/session-handover/bin/session-handover.cjs",
@@ -99,16 +99,16 @@
     ],
     "causal_summary": "After one or more hops, the operator's original instruction survives only as the agent's own paraphrase in the handoff note, and History Lookup can recover it for only 30 minutes after a claim",
     "created_at": "2026-12-17T06:16:25Z",
-    "last_save_at": "2026-12-17T11:40:59.853Z",
+    "last_save_at": "2026-12-17T12:07:39.844Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md"
     ],
-    "source_fingerprint": "sha256:3d10c589e88336703c7d2053153caf736b5389d6f61b526ad9f58a668e2e06ce",
+    "source_fingerprint": "sha256:71d4a88072d71cbd6f7dee89c4855b38194e20c1a3534b6acbb6f109403b3bd4",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "46321511f1bf05d14540e66e6644811d54383138c54fe244540ec05f5d12e996"
+      "spec.md": "5c2556f4932b36101e2ea5e84f605e455eecd989745d6988b030022acb38522e"
     },
     "last_active_at": null
   }

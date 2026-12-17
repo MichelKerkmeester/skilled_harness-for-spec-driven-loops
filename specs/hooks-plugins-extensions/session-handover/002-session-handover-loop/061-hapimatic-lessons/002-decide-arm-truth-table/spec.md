@@ -19,7 +19,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Planned |
+| **Status** | Complete |
 | **Created** | 2026-12-17 |
 | **Branch** | `scaffold/002-decide-arm-truth-table` |
 | **Parent Spec** | ../spec.md |
@@ -62,9 +62,27 @@ One pure `decideArm(facts)` holds the four arm-time gates, and `prepare` keeps e
 
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
+
+Every refusal was captured from `prepare` before the gates moved and again after, with the
+same sandbox, exit code, stdout and stderr. The two captures are byte-identical, so the after
+run is the one shown.
+
 ```text
-N/A: this is a planned packet with no code written yet; the gate code and its exit codes were read from .skilled/hooks/session-handover/bin/session-handover.cjs lines 558-613 (refusals exit 2, hop cap exits 3) and the pure shouldRelaunch helper from .skilled/hooks/session-handover/lib/relaunch-core.cjs lines 1867-1905.
+CASE armed                        status 0  "[session-handover] handoff prepared; stop now and end this turn. ..."
+CASE runtime-conflict             status 2  "[session-handover] --runtime codex conflicts with SKILLED_LOOP_RUNTIME claude"
+CASE shell-child                  status 2  "[session-handover] Claude still has a live shell child (bash, pid 900002)"
+CASE running-workers-missing      status 2  "[session-handover] handoff In-flight state needs a Running workers: line: ..."
+CASE running-workers-malformed    status 2  "[session-handover] handoff Running workers: line must say none or name a pid <digits> entry"
+CASE hop-count-invalid            status 2  "[session-handover] SKILLED_LOOP_HOPS must be a non-negative integer"
+CASE hop-cap                      status 3  "[session-handover] hop limit reached; continue in this session (auto-compaction remains the fallback)" then the claim command
+CASE manual-claim                 status 3  the claim command only
+CASE manual-claim-bad-worker-line status 2  "[session-handover] handoff In-flight state needs a Running workers: line: ..."
 ```
+
+The four gates are now decided in one place: `decideArm` in
+`.skilled/hooks/session-handover/lib/relaunch-core.cjs`, which `prepare` consults with the facts
+it gathers. `node --test .skilled/hooks/session-handover/tests/relaunch-core.test.cjs`
+passes 189 of 189 tests, with one row per refusal reason plus the armed rows.
 <!-- /ANCHOR:measured-behavior -->
 
 ---

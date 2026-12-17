@@ -825,6 +825,22 @@ test('prepare exits two for a note with no Running workers line', (t) => {
   assert.equal(fs.existsSync(relaunchPath(sandbox)), false);
 });
 
+test('prepare refuses a note with no Running workers line before it writes the goal packet', (t) => {
+  const sandbox = createSandbox(t);
+  const handoffPath = writeHandoff(sandbox, { runningWorkersLine: null });
+  writeGoalFile(sandbox.repoRoot);
+  writeGoalRecord(sandbox, 'pi');
+  sandbox.env.SKILLED_LOOP_ID = LOOP_ID;
+  sandbox.env.SKILLED_LOOP_RUNTIME = 'pi';
+  sandbox.env.CLAUDE_PID = String(process.pid);
+  const before = fs.readFileSync(handoffPath, 'utf8');
+
+  const result = runCli(sandbox, ['prepare', '--handoff', handoffPath, '--session', SESSION_ID]);
+
+  assert.equal(result.status, 2, result.stderr);
+  assert.equal(fs.readFileSync(handoffPath, 'utf8'), before);
+});
+
 test('prepare refuses a Running workers line with neither none nor a pid', (t) => {
   for (const runningWorkersLine of ['Running workers:', 'Running workers: some job']) {
     const sandbox = createSandbox(t);

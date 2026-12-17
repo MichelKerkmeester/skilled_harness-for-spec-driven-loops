@@ -2096,6 +2096,95 @@ function shouldRelaunch(
   return { relaunch: true };
 }
 
+// A receiver re-runs the note's active command, so a worker its `Running workers:` line never
+// names is started a second time: an arm refuses a note that leaves the question unanswered.
+// A kept note goes back to the session that wrote it, which owns whatever it left behind, so
+// keeping does not ask.
+const RUNNING_WORKERS_LINE = /^[ \t]*(?:-[ \t]+)?Running workers:(.*)$/m;
+const RUNNING_WORKERS_PID = /\bpid[ \t]+\d+/;
+
+/**
+ * Read a note's running-workers declaration.
+ *
+ * @param {string} inFlightState - The note's In-flight state section.
+ * @returns {string|null} `missing` when the line is absent, `malformed` when it names neither
+ *   none nor a pid, or null when the declaration answers the question.
+ */
+function runningWorkersProblem(inFlightState) {
+  const match = RUNNING_WORKERS_LINE.exec(inFlightState);
+  if (match === null) return 'missing';
+  const value = match[1].trim();
+  if (value.toLowerCase() === 'none' || RUNNING_WORKERS_PID.test(value)) return null;
+  return 'malformed';
+}
+
+/**
+ * Decide whether an arm-time run may prepare a hand-over.
+ *
+ * The gates read the facts they are given and nothing else, so the caller gathers the
+ * environment, the process table and the note while this stays a truth table. A fact left
+ * out was not gathered and cannot refuse, which is how a gate stays out of a path it does
+ * not apply to. They run in the order a caller has always applied them, so a refusal names
+ * the earliest concern and never a later one that would hide it.
+ *
+ * @param {Object} [facts] - Arm-time gate facts, gathered by the caller.
+ * @param {string} [facts.loopId] - Loop identifier; absent outside the loop.
+ * @param {string} [facts.flagRuntime] - Runtime the invocation names, already checked.
+ * @param {string} [facts.envRuntime] - Runtime the loop exports, already checked.
+ * @param {string} [facts.inFlightState] - The note's In-flight state section.
+ * @param {{command: string, pid: number}|null} [facts.shellChild] - Live shell child of the
+ *   loop runtime, or null when there is none.
+ * @param {number} [facts.hops] - Hop count the loop exports, read as a number.
+ * @param {number} [facts.maxHops=DEFAULT_MAX_HOPS] - Highest hop count that still arms.
+ * @returns {{armed: true}|{armed: false, reason: string}} A refusal reports
+ *   `runtime-conflict`, `running-workers` (with `problem`), `shell-child` (with `child`),
+ *   `hop-count-invalid` or `hop-cap` (with `hops`).
+ */
+function decideArm(
+  {
+    loopId,
+    flagRuntime,
+    envRuntime,
+    inFlightState,
+    shellChild,
+    hops,
+    maxHops = DEFAULT_MAX_HOPS,
+  } = {},
+) {
+  // A runtime started from this loop session's shell inherits the loop variables, so a flag
+  // naming a different runtime belongs to a session that is not this loop's.
+  if (loopId && flagRuntime !== undefined && flagRuntime !== envRuntime) {
+    return { armed: false, reason: 'runtime-conflict', flagRuntime, envRuntime };
+  }
+
+  const runningWorkers = inFlightState === undefined
+    ? null
+    : runningWorkersProblem(inFlightState);
+  if (runningWorkers !== null) {
+    return { armed: false, reason: 'running-workers', problem: runningWorkers };
+  }
+
+  // A shell child is a job the note cannot have finished, so replacing the session would
+  // abandon it.
+  if (shellChild) return { armed: false, reason: 'shell-child', child: shellChild };
+
+  // At the cap the wrapper declines any record this session prepares while the killer its
+  // record arms would still end the session, so the cap has to be declined before arming. A
+  // count that is not a whole number would slip under the cap, so it refuses as well.
+  if (loopId && hops !== undefined) {
+    const completed = Number(hops);
+    if (!Number.isInteger(completed) || completed < 0) {
+      return { armed: false, reason: 'hop-count-invalid' };
+    }
+    const hopLimit = Number(maxHops);
+    if (Number.isFinite(hopLimit) && completed >= hopLimit) {
+      return { armed: false, reason: 'hop-cap', hops: completed };
+    }
+  }
+
+  return { armed: true };
+}
+
 /**
  * Build the refusal for a note that is not open.
  *
@@ -2985,6 +3074,7 @@ module.exports = {
   withdrawRecord,
   readRelaunchFile,
   shouldRelaunch,
+  decideArm,
   claimHandoff,
   completeHandoff,
   supersedeClaimed,
