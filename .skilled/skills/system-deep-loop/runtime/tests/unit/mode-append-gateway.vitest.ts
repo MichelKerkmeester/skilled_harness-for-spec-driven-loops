@@ -381,7 +381,7 @@ describe('mode append gateway', () => {
       canonicalDigest: '',
       canonicalBytes: [],
       registryDigest: '',
-    } as EventWritePreflight;
+    } as unknown as EventWritePreflight;
 
     const result = await appendModeEvent({
       mode: 'deep-research',

@@ -47,6 +47,7 @@ contextType: "general"
 - [x] T007 Bound the sandbox reset hook at 60 s (`tests/upgrade-legacy-{containment,core-a,core-b}.vitest.ts`). Verify: the four upgrade-legacy files print 67 passed under load.
 - [x] T008 Retry the sandbox removal on a busy folder (`tests/helpers/upgrade-legacy-harness.ts`). Verify: the same run prints 4 files passed.
 - [x] T009 Name an empty-stdout drift run (`tests/unit/check-documentation-drift.vitest.ts`). Verify: the deep-loop suite prints 0 failed.
+- [x] T013 Clear the deep-loop test typecheck (`system-deep-loop/runtime/tsconfig.tests.json`, `tests/**`). Verify: `npm run typecheck:tests` exits 0 with 0 `error TS` lines, and `npm run typecheck` exits 0.
 <!-- /ANCHOR:phase-2 -->
 
 ---

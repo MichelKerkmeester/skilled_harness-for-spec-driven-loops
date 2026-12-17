@@ -213,7 +213,7 @@ function semanticNovelty(
 function semanticProjection(): SemanticCommunityProjection {
   const claimId = 'coverage-claim-1';
   const communityId = 'coverage-community-1';
-  return Object.freeze({
+  const projection: SemanticCommunityProjection = {
     schema_version: 'semantic-community-projection@1',
     namespace: {
       spec_folder: COVERAGE_NAMESPACE.specFolder,
@@ -265,7 +265,8 @@ function semanticProjection(): SemanticCommunityProjection {
     },
     lineage: [],
     last_ledger_sequence: 1,
-  });
+  };
+  return Object.freeze(projection);
 }
 
 function noveltySamples(
@@ -314,6 +315,7 @@ function coverageCertificate(
       sequence: 10,
       recordHash: digest({ coverage: 10 }),
     },
+    coverageGraphProjectionVersion: universe.coverageGraphProjectionVersion,
     communityProjectionVersion: universe.communityProjectionVersion,
     communityMembershipDigest: universe.communityMembershipDigest,
     relationshipProjectionVersion: universe.relationshipProjectionVersion,
@@ -849,6 +851,7 @@ describe('deterministic earliest-fire arbitration', () => {
   it('returns no_stop only when all five required clocks are evaluable and unfired', () => {
     const result = arbitration(armedObservations());
     expect(result).toMatchObject({ status: 'no_stop', admission: 'allow', authority: 'shadow' });
+    if (result.status !== 'no_stop') throw new Error(`expected no_stop, got ${result.status}`);
     expect(result.observations).toHaveLength(5);
   });
 

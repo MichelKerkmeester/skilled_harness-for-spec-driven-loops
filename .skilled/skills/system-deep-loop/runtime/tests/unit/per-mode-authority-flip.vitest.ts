@@ -21,6 +21,7 @@ import {
 
 import type {
   AuthorityRecord,
+  AuthorityRecordCore,
   CutoverCertificateMode,
 } from '../../lib/per-mode-authority-flip/index.js';
 
@@ -31,7 +32,7 @@ function digest(label: string): string {
   return createHash('sha256').update(label, 'utf8').digest('hex');
 }
 
-function seedAuthorityRecord(root: string, record: Omit<AuthorityRecord, 'recordDigest'>): AuthorityRecord {
+function seedAuthorityRecord(root: string, record: AuthorityRecordCore): AuthorityRecord {
   const full: AuthorityRecord = Object.freeze({
     ...record,
     recordDigest: sha256Bytes(canonicalBytes(record as never)),

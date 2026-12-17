@@ -58,6 +58,9 @@ function cliClaudeExecutor(): ExecutorConfig {
     serviceTier: null,
     sandboxMode: null,
     timeoutSeconds: 900,
+    governor: null,
+    agentPersona: null,
+    liveTools: { webSearch: 'inherit', mcpServers: [] },
   };
 }
 
@@ -73,6 +76,9 @@ function cliCodexExecutor(): ExecutorConfig {
     serviceTier: null,
     sandboxMode: 'workspace-write',
     timeoutSeconds: 900,
+    governor: null,
+    agentPersona: null,
+    liveTools: { webSearch: 'inherit', mcpServers: [] },
   };
 }
 
@@ -153,6 +159,9 @@ describe('executor-audit', () => {
       serviceTier: null,
       sandboxMode: null,
       timeoutSeconds: 900,
+      governor: null,
+      agentPersona: null,
+      liveTools: { webSearch: 'inherit', mcpServers: [] },
     };
 
     expect(buildExecutorAuditRecord(executor)).toMatchObject({
@@ -172,6 +181,9 @@ describe('executor-audit', () => {
       serviceTier: null,
       sandboxMode: null,
       timeoutSeconds: 900,
+      governor: null,
+      agentPersona: null,
+      liveTools: { webSearch: 'inherit', mcpServers: [] },
     };
 
     withTempStateLog('{"type":"iteration","iteration":1}\n', (stateLogPath) => {
@@ -192,6 +204,9 @@ describe('executor-audit', () => {
       serviceTier: null,
       sandboxMode: null,
       timeoutSeconds: 900,
+      governor: null,
+      agentPersona: null,
+      liveTools: { webSearch: 'inherit', mcpServers: [] },
     };
 
     withTempStateLog('{"type":"event","event":"start"}\n', (stateLogPath) => {
@@ -222,6 +237,9 @@ describe('executor-audit', () => {
       serviceTier: null,
       sandboxMode: null,
       timeoutSeconds: 900,
+      governor: null,
+      agentPersona: null,
+      liveTools: { webSearch: 'inherit', mcpServers: [] },
     };
 
     withTempStateLog('{"type":"event","event":"start"}\n{"type":"iteration","iteration":4,"status":"continue"}\n', (stateLogPath) => {
@@ -273,6 +291,9 @@ describe('executor-audit', () => {
       serviceTier: null,
       sandboxMode: null,
       timeoutSeconds: 900,
+      governor: null,
+      agentPersona: null,
+      liveTools: { webSearch: 'inherit', mcpServers: [] },
     };
 
     withTempStateLog(
@@ -296,6 +317,9 @@ describe('executor-audit', () => {
       serviceTier: null,
       sandboxMode: null,
       timeoutSeconds: 900,
+      governor: null,
+      agentPersona: null,
+      liveTools: { webSearch: 'inherit', mcpServers: [] },
     };
 
     withTempStateLog('{"type":"event","event":"start"}\n', (stateLogPath) => {
@@ -316,6 +340,9 @@ describe('executor-audit', () => {
       serviceTier: null,
       sandboxMode: null,
       timeoutSeconds: 900,
+      governor: null,
+      agentPersona: null,
+      liveTools: { webSearch: 'inherit', mcpServers: [] },
     };
 
     withTempStateLog('{"type":"event","event":"start"}\n{"type":"iteration","iteration":2,"status":"continue"}\n', (stateLogPath) => {
@@ -345,6 +372,9 @@ describe('executor-audit', () => {
       serviceTier: null,
       sandboxMode: null,
       timeoutSeconds: 900,
+      governor: null,
+      agentPersona: null,
+      liveTools: { webSearch: 'inherit', mcpServers: [] },
     };
 
     withTempStateLog('{"type":"iteration","iteration":3,"status":"continue"}\n', (stateLogPath) => {
@@ -369,6 +399,9 @@ describe('executor-audit', () => {
       serviceTier: null,
       sandboxMode: null,
       timeoutSeconds: 900,
+      governor: null,
+      agentPersona: null,
+      liveTools: { webSearch: 'inherit', mcpServers: [] },
     };
 
     withTempStateLog('{"type":"event"}\n{"type":"iteration"\n', (stateLogPath) => {
@@ -385,6 +418,9 @@ describe('executor-audit', () => {
       serviceTier: null,
       sandboxMode: null,
       timeoutSeconds: 900,
+      governor: null,
+      agentPersona: null,
+      liveTools: { webSearch: 'inherit', mcpServers: [] },
     };
 
     withTempStateLog('{"type":"event","event":"start"}\n', (stateLogPath) => {
@@ -433,6 +469,9 @@ describe('executor-audit', () => {
       serviceTier: null,
       sandboxMode: null,
       timeoutSeconds: 900,
+      governor: null,
+      agentPersona: null,
+      liveTools: { webSearch: 'inherit', mcpServers: [] },
     };
 
     withTempStateLog('{"type":"event","event":"start"}\n', (stateLogPath) => {
@@ -454,6 +493,9 @@ describe('executor-audit', () => {
       serviceTier: null,
       sandboxMode: null,
       timeoutSeconds: 900,
+      governor: null,
+      agentPersona: null,
+      liveTools: { webSearch: 'inherit', mcpServers: [] },
     };
 
     withTempStateLog('{"type":"event","event":"start"}\n', (stateLogPath) => {
@@ -944,6 +986,9 @@ describe('executor-audit recursion guard: pi self-presence exemption', () => {
       serviceTier: null,
       sandboxMode: null,
       timeoutSeconds: 900,
+      governor: null,
+      agentPersona: null,
+      liveTools: { webSearch: 'inherit', mcpServers: [] },
     };
   }
 
@@ -1061,6 +1106,9 @@ describe('executor-audit: cli-pi environment filter', () => {
       serviceTier: null,
       sandboxMode: null,
       timeoutSeconds: 900,
+      governor: null,
+      agentPersona: null,
+      liveTools: { webSearch: 'inherit', mcpServers: [] },
     };
   }
 
@@ -1137,6 +1185,9 @@ describe('executor-audit: cli-mistral-vibe environment filter', () => {
     serviceTier: null,
     sandboxMode: null,
     timeoutSeconds: 900,
+    governor: null,
+    agentPersona: null,
+    liveTools: { webSearch: 'inherit', mcpServers: [] },
   };
 
   it('passes the provider key and Vibe variables but never an inherited VIBE_HOME', () => {
@@ -1192,6 +1243,9 @@ describe('executor-audit: cli-mistral-vibe environment filter', () => {
       serviceTier: null,
       sandboxMode: null,
       timeoutSeconds: 900,
+      governor: null,
+      agentPersona: null,
+      liveTools: { webSearch: 'inherit', mcpServers: [] },
     };
 
     const nextEnv = buildExecutorDispatchEnv(

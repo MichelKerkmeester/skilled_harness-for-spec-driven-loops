@@ -2,10 +2,13 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "noEmit": true,
-    "allowImportingTsExtensions": true
+    "allowImportingTsExtensions": true,
+    "allowJs": true,
+    "checkJs": false
   },
   "include": [
     "tests/**/*.ts",
+    "lib/**/*.d.ts",
     "../deep-research/scripts/divergent-research-pivot.ts",
     "../deep-review/scripts/divergent-review-pivot.ts"
   ],

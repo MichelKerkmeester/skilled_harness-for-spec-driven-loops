@@ -44,6 +44,8 @@ import type {
   CoverageEdge,
   CoverageNode,
   CoverageSnapshot,
+} from '../../lib/coverage-graph/coverage-graph-db.js';
+import type {
   SemanticCandidateAssessment,
   SemanticClaimObservation,
   SemanticClaimRecord,
@@ -269,6 +271,7 @@ function replayEvents(
         request_digest: digest({ request: sequence }),
         policy_digest: digest({ policy: 'semantic-community' }),
         authority_epoch: 1,
+        fence_token: 1,
       },
       receipt: {
         ledger_id: 'semantic-community-ledger',

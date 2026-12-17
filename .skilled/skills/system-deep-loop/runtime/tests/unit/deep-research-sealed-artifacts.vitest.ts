@@ -261,7 +261,7 @@ function evaluateArtifactPolicy(
 ): PolicyEvaluationResult {
   return input.capabilityId === 'deep-research-artifact-write'
     ? { verdict: 'allow', reasonCode: 'allowed', matchedRuleIds: ['artifact-write'] }
-    : { verdict: 'deny', reasonCode: 'policy-denied', matchedRuleIds: ['artifact-write'] };
+    : { verdict: 'deny', reasonCode: 'policy_denied', matchedRuleIds: ['artifact-write'] };
 }
 
 function createArtifactEvidenceHarness(): ArtifactEvidenceHarness {

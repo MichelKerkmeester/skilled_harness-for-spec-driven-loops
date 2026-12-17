@@ -9,11 +9,7 @@ import path from 'node:path';
 
 type CoverageModules = {
   closeDb: () => void;
-  batchUpsert: (nodes: Array<Record<string, unknown>>, edges: Array<Record<string, unknown>>) => {
-    insertedNodes: number;
-    insertedEdges: number;
-    rejectedEdges: number;
-  };
+  batchUpsert: typeof import('../../lib/coverage-graph/coverage-graph-db.js').batchUpsert;
   VALID_KINDS: Record<string, readonly string[]>;
   VALID_RELATIONS: Record<string, readonly string[]>;
 };
@@ -107,7 +103,7 @@ describe('review-depth graph vocabulary fixtures', () => {
       { ...namespace, id: 'dim-correctness', kind: 'DIMENSION', name: 'Correctness' },
       { ...namespace, id: 'bug-state-transition', kind: 'BUG_CLASS', name: 'State transition' },
     ], [
-      { ...namespace, id: 'edge-bug-dim', sourceId: 'bug-state-transition', targetId: 'dim-correctness', relation: 'IN_DIMENSION' },
+      { ...namespace, id: 'edge-bug-dim', sourceId: 'bug-state-transition', targetId: 'dim-correctness', relation: 'IN_DIMENSION', weight: 1 },
     ]);
 
     expect(VALID_RELATIONS.review).toContain('IN_DIMENSION');

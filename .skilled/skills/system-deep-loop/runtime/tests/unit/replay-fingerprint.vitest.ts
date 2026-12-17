@@ -537,7 +537,7 @@ function descriptorOverride(
   } = derived.descriptor;
   void ignored;
   const core = { ...baseCore, ...overrides };
-  delete (core as Partial<ReplayFingerprintDescriptor>).final_digest;
+  delete (core as { final_digest?: string }).final_digest;
   const commitmentBytes = implementation.serializeDescriptor(core, false);
   const descriptor: ReplayFingerprintDescriptor = Object.freeze({
     ...core,

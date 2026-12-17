@@ -43,6 +43,14 @@ const { reduceReviewState } = require_('../../scripts/reduce-state.cjs') as {
 
 // A minimal event carrying only the fields the contract's reduce() reads:
 // effective.envelope.{event_type, occurred_at, payload:{stem, scope, data}}.
+/**
+ * Reads a projection serializer result as text, since the contract may
+ * return either a string or bytes.
+ */
+function serializedText(serialized: Uint8Array | string): string {
+  return typeof serialized === 'string' ? serialized : new TextDecoder().decode(serialized);
+}
+
 function reviewEvent(
   stem: string,
   scope: Record<string, unknown>,
@@ -77,7 +85,7 @@ function foldFixtureRun(): string {
   for (const event of events) {
     state = contract.reduce(state, event);
   }
-  return new TextDecoder().decode(contract.serialize(state));
+  return serializedText(contract.serialize(state));
 }
 
 const scratchDirs: string[] = [];
@@ -125,8 +133,7 @@ describe('deep-review-state projection contract', () => {
       FIXED_TS,
     );
     const state = contract.reduce(contract.base.state, event);
-    const lines = new TextDecoder()
-      .decode(contract.serialize(state))
+    const lines = serializedText(contract.serialize(state))
       .trimEnd()
       .split('\n')
       .map((line) => JSON.parse(line));
@@ -150,8 +157,7 @@ describe('deep-review-state projection contract', () => {
         FIXED_TS,
       ));
     }
-    const lines = new TextDecoder()
-      .decode(contract.serialize(state))
+    const lines = serializedText(contract.serialize(state))
       .trimEnd()
       .split('\n')
       .map((line) => JSON.parse(line));
@@ -239,7 +245,7 @@ describe('deep-review-state projection contract', () => {
     const reviewDir = join(specFolder, 'review');
     mkdirSync(reviewDir, { recursive: true });
     writeFileSync(join(reviewDir, 'deep-review-config.json'), JSON.stringify({ maxIterations: 5, reviewTarget: 'lifecycle-projection-proof' }));
-    writeFileSync(join(reviewDir, 'deep-review-state.jsonl'), new TextDecoder().decode(contract.serialize(state)));
+    writeFileSync(join(reviewDir, 'deep-review-state.jsonl'), serializedText(contract.serialize(state)));
 
     const result = reduceReviewState(specFolder, { write: false, artifactDir: reviewDir });
 
@@ -281,7 +287,7 @@ describe('terminal gate verdict', () => {
       ),
     );
 
-    const payload = new TextDecoder().decode(contract.serialize(state));
+    const payload = serializedText(contract.serialize(state));
     const lines = payload
       .trimEnd()
       .split('\n')
@@ -345,7 +351,7 @@ describe('terminal gate verdict', () => {
     const reviewDir = join(specFolder, 'review');
     mkdirSync(reviewDir, { recursive: true });
     writeFileSync(join(reviewDir, 'deep-review-config.json'), JSON.stringify({ maxIterations: 5, reviewTarget: 'terminal-gate-fail-proof' }));
-    writeFileSync(join(reviewDir, 'deep-review-state.jsonl'), new TextDecoder().decode(contract.serialize(state)));
+    writeFileSync(join(reviewDir, 'deep-review-state.jsonl'), serializedText(contract.serialize(state)));
 
     const result = reduceReviewState(specFolder, { write: false, artifactDir: reviewDir });
 
@@ -391,7 +397,7 @@ describe('terminal gate verdict', () => {
     const reviewDir = join(specFolder, 'review');
     mkdirSync(reviewDir, { recursive: true });
     writeFileSync(join(reviewDir, 'deep-review-config.json'), JSON.stringify({ maxIterations: 5, reviewTarget: 'terminal-gate-pass-proof' }));
-    writeFileSync(join(reviewDir, 'deep-review-state.jsonl'), new TextDecoder().decode(contract.serialize(state)));
+    writeFileSync(join(reviewDir, 'deep-review-state.jsonl'), serializedText(contract.serialize(state)));
 
     const result = reduceReviewState(specFolder, { write: false, artifactDir: reviewDir });
 

@@ -259,6 +259,7 @@ function events(registry: EventTypeRegistry, specs: readonly EventSpec[]): reado
         request_digest: sha256Bytes(canonicalBytes({ request: sequence })),
         policy_digest: sha256Bytes(canonicalBytes({ policy: 'allow' })),
         authority_epoch: 1,
+        fence_token: 1,
       },
       receipt: {
         ledger_id: LEDGER_ID,

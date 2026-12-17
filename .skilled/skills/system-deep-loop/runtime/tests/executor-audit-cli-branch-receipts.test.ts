@@ -86,6 +86,8 @@ function makeBaseExecutor(kind: ExecutorConfig['kind']): ExecutorConfig {
     serviceTier: null,
     sandboxMode: null,
     timeoutSeconds: 30,
+    agentPersona: null,
+    liveTools: { webSearch: 'inherit', mcpServers: [] },
     governor: null,
   };
 }

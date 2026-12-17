@@ -42,6 +42,7 @@
       ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/fixtures/adapter-suite.ts",
       ".skilled/skills/system-deep-loop/runtime/tests/unit/check-documentation-drift.vitest.ts",
       ".skilled/skills/system-spec-kit/runtime/cli/tests/helpers/upgrade-legacy-harness.ts",
+      ".skilled/skills/system-deep-loop/runtime/tsconfig.tests.json",
       "tests/helpers/upgrade-legacy-harness.ts"
     ],
     "entities": [
@@ -91,6 +92,12 @@
         "name": "upgrade-legacy-harness.ts",
         "kind": "code",
         "path": ".skilled/skills/system-spec-kit/runtime/cli/tests/helpers/upgrade-legacy-harness.ts",
+        "source": "derived"
+      },
+      {
+        "name": "tsconfig.tests.json",
+        "kind": "config",
+        "path": ".skilled/skills/system-deep-loop/runtime/tsconfig.tests.json",
         "source": "derived"
       },
       {
@@ -182,17 +189,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Phase 1: Setup",
-        "kind": "heading",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The vitest suites failed on main in the full Skilled clone, so nobody could tell a real regression from noise",
     "created_at": "2026-12-17T05:23:45Z",
-    "last_save_at": "2026-12-17T06:01:08.856Z",
+    "last_save_at": "2026-12-17T07:39:04.399Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -201,13 +202,13 @@
       "tasks.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:b5297a2fc6057b9562b881c4d670dcd3aa1b27b7b9b033ef2d6321f7ef170ae3",
+    "source_fingerprint": "sha256:025d98751d69c2f7f60107f063ac1bf8f556e7e7ba07f0fdfdf53839ee80ee9c",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "7f6e3541619bd1e3da27759241cb31f7a9a39048da517204be7433407028eb65",
+      "spec.md": "dc32a1a9d9e9467195afbb3f8ccdf4e92adbc64ae1e985ea4add10c6a86c0ddc",
       "plan.md": "0a5fa68eb1876e562e8132877a3654352f1f4170c5bacd68462bed884a049b92",
-      "tasks.md": "d5a28ba47b771300adb3b37f9c66dc68532fefb5e64582e7a488a5aa46bff111",
-      "implementation-summary.md": "725c01e8dfec38dbb9869a6ed71321a842c45d62b68f50e60ea16a29b19c434e"
+      "tasks.md": "56300868f9dfce1962ae09bdc9ab932f2b0e2a579e3a2a2a9d8fd0c76ba85c02",
+      "implementation-summary.md": "c675a75672769fb6dba0344832c94d2338c410754f9946f864b3ad8af089f25d"
     },
     "last_active_at": null
   }
