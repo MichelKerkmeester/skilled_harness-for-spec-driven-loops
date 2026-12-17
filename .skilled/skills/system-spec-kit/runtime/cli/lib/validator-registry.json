@@ -430,6 +430,15 @@
     "description": "Strict-mode freshness check for continuity frontmatter. The rule reports warn by default and escalates to fail under SPECKIT_COMPLETION_FRESHNESS_ENFORCE; the ceiling here has to allow that escalation, since a warn ceiling would silently cap it."
   },
   {
+    "rule_id": "EVIDENCE_STATE_FINGERPRINT",
+    "aliases": [],
+    "script_path": "validation/evidence-state-fingerprint.ts",
+    "severity": "error",
+    "category": "operational_runtime",
+    "strict_only": true,
+    "description": "Strict-mode check that a completed task or Met acceptance row was verified at a commit no Watch Set path has moved past, and that its text still matches its recorded digest. It reports warn only and is on by default: SPECKIT_EVIDENCE_STATE_FINGERPRINT=0 turns it off, and SPECKIT_EVIDENCE_STATE_FINGERPRINT_ENFORCE is reserved for a later escalation to fail, which is why the ceiling here stays error."
+  },
+  {
     "rule_id": "GENERATED_METADATA_INTEGRITY",
     "aliases": [
       "GENERATED_METADATA",

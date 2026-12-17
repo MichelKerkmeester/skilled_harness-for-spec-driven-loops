@@ -138,6 +138,16 @@ contextType: "general"
 
 ---
 
+<!-- ANCHOR:watch-set -->
+### Watch Set
+<!-- FILL: List the repo-relative paths the Verify lines read, one per line, or delete this block. EVIDENCE_STATE_FINGERPRINT warns when one of them changed after the commit a `[x]` task or a `Met` acceptance row records in `[VERIFIED_AT:<sha>]`. GOOD: `scripts/rotate-logs.sh`. WEAK: `scripts/` or `/abs/path/to/file`. -->
+```text
+[YOUR_VALUE_HERE: repo-relative path the Verify lines read]
+```
+<!-- /ANCHOR:watch-set -->
+
+---
+
 <!-- ANCHOR:requirements -->
 ## 4. REQUIREMENTS
 <!-- FILL: Write one testable requirement per row. Name the exact command or output. GOOD: With 10 archives, `bash scripts/rotate-logs.sh --keep 3` exits 0 and `ls logs/archive | wc -l` prints 3. WEAK: The option should work well. -->
