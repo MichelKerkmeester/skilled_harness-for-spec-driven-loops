@@ -129,6 +129,12 @@ verbs:
                  reinstall every installed bot whose approval or skill pins no longer
                  match the checkout, re-approving and re-pinning it; --dry-run lists
                  each bot and why and writes nothing; --json prints one document
+  bridge register <service-url>
+                 pair this machine with the shared state service, reading the one-time
+                 pairing token from stdin and storing the machine token in the vault
+  bridge run [--once]
+                 long-poll the shared state service, claim one ready run at a time, run
+                 it with this machine's executors and report its record back
   answer <item-id> <text> [--as <name>] [--scope once|deny|always] [--expires <hours>] [--target <type>:<value>] [--json]
                  answer a needs-you item and queue the run that continues it, or
                  confirm or reject a memory or skill proposal, or dismiss a failure

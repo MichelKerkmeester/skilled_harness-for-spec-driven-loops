@@ -1,0 +1,538 @@
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Executor Bridge Tests
+// ───────────────────────────────────────────────────────────────────
+//
+// One machine fires a bot into the shared state service, a second simulated
+// machine registers with a one-time pairing token, claims the ready run over
+// an outbound connection, runs it with the stub executor and reports the
+// record under its fence token. Every service runs in-process on loopback
+// over temp SQLite files and the clock is injectable, so no real host or
+// network is reached.
+
+import { spawn } from 'node:child_process';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:net';
+import { dirname, join, resolve } from 'node:path';
+
+import { afterEach, describe, expect, it } from 'vitest';
+
+import { installSchedule, enableSchedule, readInstallRecord, uninstallSchedule } from '../lib/installer.js';
+import { resolveSecret, setSecret } from '../lib/secrets.js';
+import { BRIDGE_TOKEN_SECRET, BridgeClient, bridgeRegistrationPath, readBridgeRegistration, readRunOn, registerBridge, renderBridgePlist, runBridge, runBridgeOnce, runOnFile } from '../lib/bridge.js';
+import { SharedLeaseClient } from '../lib/shared-lease.js';
+import { writeHost } from '../lib/state-root.js';
+import { parsePlistXml, renderSystemdUnits } from '../lib/systemd-render.js';
+import { systemdSeams } from '../lib/systemd-seams.js';
+import { createStateService, SHARED_LEASE_TERM_MS } from '../state-service/server.js';
+import { BOTS_CLI, approveBots, botWorld, IDENTITY, stubRunCount } from './runner-support.js';
+import { cleanupTemp, isolatedEnv, tempDir, tempRepo, tempSkilledTree, writeConfig } from './support.js';
+
+import type { CommandResult, InstallerSeams, InstallInput } from '../lib/installer.js';
+import type { StateService, StateServiceOptions } from '../state-service/server.js';
+
+const HOSTS: Record<string, string> = { 'host-vm': 'tok-vm', 'host-a': 'tok-a', 'host-b': 'tok-b' };
+const GOLDEN = resolve(import.meta.dirname, 'fixtures', 'systemd');
+
+const services: StateService[] = [];
+
+afterEach(async () => {
+  for (const service of services.splice(0)) {
+    try {
+      await service.close();
+    } catch {
+      // Already closed by the test that restarted it.
+    }
+  }
+  cleanupTemp();
+});
+
+async function startService(options: StateServiceOptions): Promise<StateService> {
+  const service = createStateService(options);
+  await service.start();
+  services.push(service);
+  return service;
+}
+
+function fakeClock(start = 1_700_000_000_000): { now: () => number; advance: (ms: number) => void } {
+  let now = start;
+  return {
+    now: () => now,
+    advance: (ms: number) => {
+      now += ms;
+    },
+  };
+}
+
+async function closedLoopbackUrl(): Promise<string> {
+  const server = createServer();
+  await new Promise<void>((resolveListen, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', () => resolveListen());
+  });
+  const address = server.address();
+  const port = typeof address === 'object' && address !== null ? address.port : 0;
+  await new Promise<void>((resolveClose, reject) => server.close((error) => (error ? reject(error) : resolveClose())));
+  return `http://127.0.0.1:${port}`;
+}
+
+function cli(world: ReturnType<typeof botWorld>, args: string[], input = ''): Promise<{ status: number | null; stdout: string; stderr: string }> {
+  return new Promise((resolveRun) => {
+    const child = spawn(process.execPath, [BOTS_CLI, ...args, '--repo', world.checkoutRoot, '--skilled-tree', world.skilledTree], {
+      cwd: world.checkoutRoot,
+      env: world.env,
+      stdio: ['pipe', 'pipe', 'pipe'],
+    });
+    let stdout = '';
+    let stderr = '';
+    child.stdout.setEncoding('utf8');
+    child.stdout.on('data', (chunk) => {
+      stdout += chunk;
+    });
+    child.stderr.setEncoding('utf8');
+    child.stderr.on('data', (chunk) => {
+      stderr += chunk;
+    });
+    child.stdin.end(input);
+    child.on('close', (status) => resolveRun({ status, stdout, stderr }));
+  });
+}
+
+function must<T>(result: { ok: true; value: T } | { ok: false; reason: string; detail?: string }): T {
+  if (!result.ok) throw new Error(`${result.reason}: ${result.detail ?? ''}`);
+  return result.value;
+}
+
+function golden(name: string): string {
+  return readFileSync(join(GOLDEN, name), 'utf8');
+}
+
+/** A second simulated machine, registered by pairing, with its own state root and vault. */
+async function registerMac(world: ReturnType<typeof botWorld>, service: StateService, host = 'host-mac'): Promise<BridgeClient> {
+  writeHost(world.stateRoot, { name: host, role: 'active' });
+  const pairing = service.issuePairingToken();
+  const registered = must(await registerBridge({
+    url: service.url,
+    pairingToken: pairing,
+    stateRoot: world.stateRoot,
+    identity: IDENTITY,
+    env: world.env,
+    host,
+  }));
+  expect(registered.host).toBe(host);
+  const token = must(resolveSecret(world.stateRoot, IDENTITY, BRIDGE_TOKEN_SECRET, { env: world.env }));
+  return new BridgeClient({ url: service.url, host, token });
+}
+
+describe('executor bridge pairing', () => {
+  it('registers a simulated second machine once and refuses a reused pairing token', async () => {
+    const service = await startService({ databasePath: join(tempDir('bots-pair-'), 'state.sqlite'), hosts: HOSTS });
+    const world = botWorld();
+    writeHost(world.stateRoot, { name: 'host-mac', role: 'active' });
+    const pairing = service.issuePairingToken();
+
+    const first = await cli(world, ['bridge', 'register', service.url], `${pairing}\n`);
+    expect(first.status, first.stderr).toBe(0);
+    expect(first.stdout).toContain('host-mac');
+
+    const stored = resolveSecret(world.stateRoot, IDENTITY, BRIDGE_TOKEN_SECRET, { env: world.env });
+    expect(stored.ok).toBe(true);
+    if (!stored.ok) return;
+    expect(stored.value).not.toBe(pairing);
+
+    const registration = readBridgeRegistration(world.stateRoot, IDENTITY);
+    expect(registration).toEqual({ ok: true, value: { url: service.url, host: 'host-mac' } });
+    expect(readFileSync(bridgeRegistrationPath(world.stateRoot, IDENTITY), 'utf8')).not.toContain(stored.value);
+
+    const client = new BridgeClient({ url: service.url, host: 'host-mac', token: stored.value });
+    expect(await client.claim(IDENTITY, 0)).toEqual({ ok: true, value: null });
+
+    const reused = await registerBridge({
+      url: service.url,
+      pairingToken: pairing,
+      stateRoot: world.stateRoot,
+      identity: IDENTITY,
+      env: world.env,
+      host: 'host-mac',
+    });
+    expect(reused).toMatchObject({ ok: false, reason: 'pairing-token-used' });
+    expect(must(resolveSecret(world.stateRoot, IDENTITY, BRIDGE_TOKEN_SECRET, { env: world.env }))).toBe(stored.value);
+  });
+
+  it('names each bridge refusal cause', async () => {
+    const service = await startService({ databasePath: join(tempDir('bots-refusals-'), 'state.sqlite'), hosts: HOSTS });
+    const world = botWorld();
+    const base = { stateRoot: world.stateRoot, identity: IDENTITY, env: world.env };
+
+    expect(await registerBridge({ ...base, url: 'ftp://example.invalid', pairingToken: 'token', host: 'host-z' })).toMatchObject({ ok: false, reason: 'bridge-url-invalid' });
+    expect(await registerBridge({ ...base, url: service.url, pairingToken: '   ', host: 'host-z' })).toMatchObject({ ok: false, reason: 'pairing-token-missing' });
+    expect(await registerBridge({ ...base, url: service.url, pairingToken: 'no-such-token', host: 'host-z' })).toMatchObject({ ok: false, reason: 'pairing-token-invalid' });
+    const taken = service.issuePairingToken();
+    expect(await registerBridge({ ...base, url: service.url, pairingToken: taken, host: 'host-a' })).toMatchObject({ ok: false, reason: 'host-taken' });
+
+    const runInput = { checkoutRoot: world.checkoutRoot, skilledTree: world.skilledTree, stateRoot: world.stateRoot, identity: IDENTITY, env: world.env, waitMs: 0 };
+    expect(await runBridgeOnce(runInput)).toMatchObject({ ok: false, reason: 'bridge-not-registered' });
+    mkdirSync(dirname(bridgeRegistrationPath(world.stateRoot, IDENTITY)), { recursive: true });
+    writeFileSync(bridgeRegistrationPath(world.stateRoot, IDENTITY), '{bad');
+    expect(await runBridgeOnce(runInput)).toMatchObject({ ok: false, reason: 'bridge-registration-invalid' });
+    writeFileSync(bridgeRegistrationPath(world.stateRoot, IDENTITY), JSON.stringify({ schemaVersion: 1, url: service.url, host: 'host-mac' }));
+    expect(await runBridgeOnce(runInput)).toMatchObject({ ok: false, reason: 'bridge-token-missing' });
+
+    const mac = botWorld();
+    approveBots(mac);
+    await registerMac(mac, service);
+    writeFileSync(runOnFile(mac.checkoutRoot, 'manual-ok'), JSON.stringify({ runOn: 'host-other' }));
+    const vm = new BridgeClient({ url: service.url, host: 'host-vm', token: 'tok-vm' });
+    expect((await vm.enqueue({ identity: IDENTITY, botId: 'manual-ok', specFolder: null, request: { kind: 'manual' }, runOn: 'any' })).ok).toBe(true);
+    expect(await runBridgeOnce({ checkoutRoot: mac.checkoutRoot, skilledTree: mac.skilledTree, stateRoot: mac.stateRoot, identity: IDENTITY, env: mac.env, waitMs: 0 })).toMatchObject({ ok: false, reason: 'run-on-mismatch' });
+  });
+
+  it('names an unrecorded run and a missing local record', async () => {
+    const service = await startService({ databasePath: join(tempDir('bots-unrecorded-'), 'state.sqlite'), hosts: HOSTS });
+    const vm = new BridgeClient({ url: service.url, host: 'host-vm', token: 'tok-vm' });
+
+    const mac = botWorld();
+    await registerMac(mac, service, 'host-mac');
+    expect((await vm.enqueue({ identity: IDENTITY, botId: 'nosuch', specFolder: null, request: { kind: 'manual' }, runOn: 'any' })).ok).toBe(true);
+    expect(await runBridgeOnce({ checkoutRoot: mac.checkoutRoot, skilledTree: mac.skilledTree, stateRoot: mac.stateRoot, identity: IDENTITY, env: mac.env, waitMs: 0 })).toMatchObject({
+      ok: false,
+      reason: 'bridge-run-unrecorded',
+    });
+
+    const mac2 = botWorld();
+    const authRoot = tempDir('bots-auth-root-');
+    writeHost(mac2.stateRoot, { name: 'host-mac-2', role: 'active' });
+    must(await registerBridge({
+      url: service.url,
+      pairingToken: service.issuePairingToken(),
+      stateRoot: authRoot,
+      identity: IDENTITY,
+      env: mac2.env,
+      host: 'host-mac-2',
+    }));
+    expect((await vm.enqueue({ identity: IDENTITY, botId: 'manual-ok', specFolder: null, request: { kind: 'manual' }, runOn: 'any' })).ok).toBe(true);
+    expect(await runBridgeOnce({ checkoutRoot: mac2.checkoutRoot, skilledTree: mac2.skilledTree, stateRoot: authRoot, identity: IDENTITY, env: mac2.env, waitMs: 0 })).toMatchObject({
+      ok: false,
+      reason: 'bridge-record-missing',
+    });
+  });
+});
+
+describe('runOn placement and ordinary bots', () => {
+  it('reads any or a machine name from the bot runOn marker and refuses a malformed one', () => {
+    const world = botWorld();
+    expect(readRunOn(world.checkoutRoot, 'manual-ok')).toEqual({ ok: true, value: null });
+    writeFileSync(runOnFile(world.checkoutRoot, 'manual-ok'), '{bad');
+    expect(readRunOn(world.checkoutRoot, 'manual-ok')).toMatchObject({ ok: false, reason: 'run-on-invalid' });
+    writeFileSync(runOnFile(world.checkoutRoot, 'manual-ok'), JSON.stringify({ runOn: '' }));
+    expect(readRunOn(world.checkoutRoot, 'manual-ok')).toMatchObject({ ok: false, reason: 'run-on-invalid' });
+    writeFileSync(runOnFile(world.checkoutRoot, 'manual-ok'), JSON.stringify({ runOn: 'host-mac' }));
+    expect(readRunOn(world.checkoutRoot, 'manual-ok')).toEqual({ ok: true, value: { runOn: 'host-mac' } });
+  });
+
+  it('runs a bot with runOn: any locally in local mode exactly as before', async () => {
+    const world = botWorld();
+    approveBots(world);
+    writeFileSync(runOnFile(world.checkoutRoot, 'manual-ok'), JSON.stringify({ runOn: 'any' }));
+    const run = await cli(world, ['run', 'manual-ok']);
+    expect(run.status, run.stderr).toBe(0);
+    expect(stubRunCount(world)).toBe(1);
+  });
+
+  it('routes a shared-mode fire for a bot without runOn locally', async () => {
+    const service = await startService({ databasePath: join(tempDir('bots-ordinary-'), 'state.sqlite'), hosts: HOSTS });
+    const world = botWorld();
+    approveBots(world);
+    writeHost(world.stateRoot, { name: 'host-vm', role: 'active', state: { mode: 'shared', url: service.url, token: 'tok-vm' } });
+    const run = await cli(world, ['run', 'manual-ok']);
+    expect(run.status, run.stderr).toBe(0);
+    expect(stubRunCount(world)).toBe(1);
+    const vm = new BridgeClient({ url: service.url, host: 'host-vm', token: 'tok-vm' });
+    expect(await vm.claim(IDENTITY, 0)).toEqual({ ok: true, value: null });
+  });
+});
+
+describe('ready queue and bridge claim loop', () => {
+  it('turns a shared-mode fire for runOn: any into a ready run, then claims, runs with the fake executor and reports the record', async () => {
+    const service = await startService({ databasePath: join(tempDir('bots-claim-run-'), 'state.sqlite'), hosts: HOSTS });
+    const vm = botWorld();
+    approveBots(vm);
+    writeFileSync(runOnFile(vm.checkoutRoot, 'manual-ok'), JSON.stringify({ runOn: 'any' }));
+    writeHost(vm.stateRoot, { name: 'host-vm', role: 'active', state: { mode: 'shared', url: service.url, token: 'tok-vm' } });
+    const fire = await cli(vm, ['run', 'manual-ok']);
+    expect(fire.status, fire.stderr).toBe(0);
+    expect(fire.stdout).toContain('queued');
+    expect(stubRunCount(vm)).toBe(0);
+
+    const mac = botWorld();
+    approveBots(mac);
+    const client = await registerMac(mac, service);
+    const ran = await runBridgeOnce({ checkoutRoot: mac.checkoutRoot, skilledTree: mac.skilledTree, stateRoot: mac.stateRoot, identity: IDENTITY, env: mac.env, waitMs: 0 });
+    expect(ran.ok, ran.ok ? '' : `${ran.reason}: ${ran.detail ?? ''}`).toBe(true);
+    if (!ran.ok || ran.value.kind !== 'ran') throw new Error('bridge did not run the ready run');
+    expect(ran.value.botId).toBe('manual-ok');
+    expect(stubRunCount(mac)).toBe(1);
+    expect(stubRunCount(vm)).toBe(0);
+
+    const token = must(resolveSecret(mac.stateRoot, IDENTITY, BRIDGE_TOKEN_SECRET, { env: mac.env }));
+    const shared = new SharedLeaseClient({ url: service.url, host: 'host-mac', token });
+    const stored = await shared.getState(`ready:${ran.value.readyId}`, `records/${ran.value.runId}.json`);
+    expect(stored.ok).toBe(true);
+    if (stored.ok) {
+      expect(stored.value?.value).toMatchObject({ identity: { runId: ran.value.runId, botId: 'manual-ok' } });
+    }
+    expect(await client.claim(IDENTITY, 0)).toEqual({ ok: true, value: null });
+
+    const idle = await runBridgeOnce({ checkoutRoot: mac.checkoutRoot, skilledTree: mac.skilledTree, stateRoot: mac.stateRoot, identity: IDENTITY, env: mac.env, waitMs: 0 });
+    expect(idle).toEqual({ ok: true, value: { kind: 'idle' } });
+  });
+
+  it('polls once through the CLI and names that no ready run is waiting', async () => {
+    const service = await startService({ databasePath: join(tempDir('bots-cli-run-'), 'state.sqlite'), hosts: HOSTS });
+    const mac = botWorld();
+    await registerMac(mac, service);
+    const polled = await cli(mac, ['bridge', 'run', '--once']);
+    expect(polled.status, polled.stderr).toBe(0);
+    expect(polled.stdout).toContain('no ready runs');
+  });
+
+  it('claims only a run whose runOn names any or the claiming machine', async () => {
+    const service = await startService({ databasePath: join(tempDir('bots-runon-filter-'), 'state.sqlite'), hosts: HOSTS });
+    const vm = new BridgeClient({ url: service.url, host: 'host-vm', token: 'tok-vm' });
+    const mac = new BridgeClient({ url: service.url, host: 'host-a', token: 'tok-a' });
+    const enqueued = await vm.enqueue({
+      identity: IDENTITY,
+      botId: 'manual-ok',
+      specFolder: null,
+      request: { kind: 'manual' },
+      runOn: 'host-a',
+    });
+    expect(enqueued.ok).toBe(true);
+
+    expect(await vm.claim(IDENTITY, 0)).toEqual({ ok: true, value: null });
+    const claimed = await mac.claim(IDENTITY, 0);
+    expect(claimed.ok).toBe(true);
+    if (claimed.ok) expect(claimed.value?.run.runOn).toBe('host-a');
+
+    const any = await vm.enqueue({
+      identity: IDENTITY,
+      botId: 'manual-ok',
+      specFolder: null,
+      request: { kind: 'manual' },
+      runOn: 'any',
+    });
+    expect(any.ok).toBe(true);
+    const anyClaim = await vm.claim(IDENTITY, 0);
+    expect(anyClaim.ok).toBe(true);
+    if (anyClaim.ok && any.ok) expect(anyClaim.value?.run.id).toBe(any.value.readyId);
+  });
+
+  it('claims one ready run at a time and hands two waiting bridges distinct ready runs', async () => {
+    const service = await startService({ databasePath: join(tempDir('bots-many-ready-'), 'state.sqlite'), hosts: HOSTS });
+    const vm = new BridgeClient({ url: service.url, host: 'host-vm', token: 'tok-vm' });
+    const mac = new BridgeClient({ url: service.url, host: 'host-a', token: 'tok-a' });
+    const other = new BridgeClient({ url: service.url, host: 'host-b', token: 'tok-b' });
+    const ids: string[] = [];
+    for (let i = 0; i < 3; i += 1) {
+      const sent = await vm.enqueue({ identity: IDENTITY, botId: 'manual-ok', specFolder: null, request: { kind: 'manual' }, runOn: 'any' });
+      expect(sent.ok).toBe(true);
+      if (sent.ok) ids.push(sent.value.readyId);
+    }
+    const [first, second] = await Promise.all([mac.claim(IDENTITY, 0), other.claim(IDENTITY, 0)]);
+    expect(first.ok && second.ok).toBe(true);
+    if (!first.ok || !second.ok) return;
+    const claimedIds = [first.value?.run.id, second.value?.run.id];
+    expect(new Set(claimedIds).size).toBe(2);
+    expect(claimedIds.every((id) => typeof id === 'string' && ids.includes(id))).toBe(true);
+    const third = await mac.claim(IDENTITY, 0);
+    expect(third.ok).toBe(true);
+    if (third.ok) expect(claimedIds).not.toContain(third.value?.run.id);
+  });
+
+  it('returns empty after the wait when no ready run exists and wakes when one arrives', async () => {
+    const service = await startService({ databasePath: join(tempDir('bots-empty-ready-'), 'state.sqlite'), hosts: HOSTS });
+    const vm = new BridgeClient({ url: service.url, host: 'host-vm', token: 'tok-vm' });
+    const mac = new BridgeClient({ url: service.url, host: 'host-a', token: 'tok-a' });
+    expect(await mac.claim(IDENTITY, 20)).toEqual({ ok: true, value: null });
+
+    const started = Date.now();
+    const waiting = mac.claim(IDENTITY, 2_000);
+    await new Promise((done) => setTimeout(done, 30));
+    const sent = await vm.enqueue({ identity: IDENTITY, botId: 'manual-ok', specFolder: null, request: { kind: 'manual' }, runOn: 'any' });
+    expect(sent.ok).toBe(true);
+    const claimed = await waiting;
+    expect(claimed.ok).toBe(true);
+    if (claimed.ok) expect(claimed.value?.run.botId).toBe('manual-ok');
+    // A ready run is claimed well inside the 5 s default poll target once it is enqueued.
+    expect(Date.now() - started).toBeLessThan(5_000);
+  });
+
+  it('refuses an unreachable service, backs off and retries, claiming nothing', async () => {
+    const url = await closedLoopbackUrl();
+    const client = new BridgeClient({ url, host: 'host-mac', token: 'tok-mac', requestTimeoutMs: 200 });
+    const claim = await client.claim(IDENTITY, 0);
+    expect(claim).toMatchObject({ ok: false, reason: 'state-service-unavailable' });
+
+    const world = botWorld();
+    approveBots(world);
+    const stateRoot = world.stateRoot;
+    mkdirSync(join(stateRoot, encodeURIComponent(IDENTITY.toLowerCase())), { recursive: true });
+    writeFileSync(bridgeRegistrationPath(stateRoot, IDENTITY), `${JSON.stringify({ schemaVersion: 1, url, host: 'host-mac' })}\n`, { mode: 0o600 });
+    must(setSecret({ stateRoot, identity: IDENTITY, name: BRIDGE_TOKEN_SECRET, value: 'vault-token-value', setBy: 'test', env: world.env }));
+    const controller = new AbortController();
+    let unavailable = 0;
+    setTimeout(() => controller.abort(), 60);
+    const outcome = await runBridge({
+      checkoutRoot: world.checkoutRoot,
+      skilledTree: world.skilledTree,
+      stateRoot,
+      identity: IDENTITY,
+      env: world.env,
+      waitMs: 0,
+      backoffMs: 5,
+      maxBackoffMs: 10,
+      signal: controller.signal,
+      onEvent: (event) => {
+        if (event.type === 'unavailable') unavailable += 1;
+      },
+    });
+    expect(outcome.ok).toBe(true);
+    if (outcome.ok) expect(outcome.value.stopped).toBe(true);
+    expect(unavailable).toBeGreaterThanOrEqual(2);
+    expect(stubRunCount(world)).toBe(0);
+  });
+});
+
+describe('lost bridge fencing', () => {
+  it('reoffers a claim after the lease term and refuses a lost bridge late report lease-fenced', async () => {
+    const clock = fakeClock();
+    const service = await startService({ databasePath: join(tempDir('bots-lost-bridge-'), 'state.sqlite'), hosts: HOSTS, now: clock.now });
+    const vm = new BridgeClient({ url: service.url, host: 'host-vm', token: 'tok-vm' });
+    const bridgeA = new BridgeClient({ url: service.url, host: 'host-a', token: 'tok-a' });
+    const bridgeB = new BridgeClient({ url: service.url, host: 'host-b', token: 'tok-b' });
+    const sent = await vm.enqueue({ identity: IDENTITY, botId: 'manual-ok', specFolder: null, request: { kind: 'manual' }, runOn: 'any' });
+    expect(sent.ok).toBe(true);
+    if (!sent.ok) return;
+
+    const first = await bridgeA.claim(IDENTITY, 0);
+    expect(first.ok).toBe(true);
+    if (!first.ok || first.value === null) return;
+    expect(await bridgeB.claim(IDENTITY, 0)).toEqual({ ok: true, value: null });
+
+    clock.advance(SHARED_LEASE_TERM_MS + 1);
+    const taken = await bridgeB.claim(IDENTITY, 0);
+    expect(taken.ok).toBe(true);
+    if (!taken.ok || taken.value === null) return;
+    expect(taken.value.run.id).toBe(first.value.run.id);
+    expect(taken.value.lease.token).toBeGreaterThan(first.value.lease.token);
+
+    const late = await bridgeA.report(first.value.lease.key, first.value.lease.token, 'run-late', { late: true });
+    expect(late).toMatchObject({ ok: false, reason: 'lease-fenced' });
+    const staleRenew = await bridgeA.renew(first.value.lease.key, first.value.lease.token);
+    expect(staleRenew).toMatchObject({ ok: false, reason: 'lease-fenced' });
+
+    const shared = new SharedLeaseClient({ url: service.url, host: 'host-a', token: 'tok-a' });
+    const refusedWrite = await shared.getState(first.value.lease.key, 'records/run-late.json');
+    expect(refusedWrite.ok && refusedWrite.value).toBeNull();
+
+    const reported = await bridgeB.report(taken.value.lease.key, taken.value.lease.token, 'run-ok', { identity: { runId: 'run-ok', botId: 'manual-ok' } });
+    expect(reported.ok).toBe(true);
+    const stored = await shared.getState(taken.value.lease.key, 'records/run-ok.json');
+    expect(stored.ok && stored.value?.value).toMatchObject({ identity: { runId: 'run-ok', botId: 'manual-ok' } });
+    expect(await bridgeA.claim(IDENTITY, 0)).toEqual({ ok: true, value: null });
+  });
+});
+
+describe('bridge job golden units', () => {
+  const FIXED = {
+    interpreter: '/usr/bin/node',
+    runnerPath: '/home/ada/skilled/.skilled/bin/bots.cjs',
+    checkoutRoot: '/home/ada/repo',
+    skilledTree: '/home/ada/skilled',
+    logPath: '/home/ada/.local/state/skilled-bots/acme-tool/logs/job.log',
+    stateHome: '/home/ada/.local/state',
+    pinned: { stateRoot: '/home/ada/.local/state/skilled-bots', identity: IDENTITY, operator: 'ada', fullAccess: false },
+  };
+
+  it('renders the kept-alive bridge job as golden launchd and systemd units', () => {
+    const plist = must(renderBridgePlist({
+      ...FIXED,
+      label: 'com.skilled.bots.acme-tool.bridge',
+      throttleSeconds: 60,
+    }));
+    expect(plist).toBe(golden('bridge.plist'));
+    const units = must(renderSystemdUnits(must(parsePlistXml(plist))));
+    expect(units.service).toBe(golden('bridge.service'));
+    expect(units.service).toContain('ExecStart="/usr/bin/node" "/home/ada/skilled/.skilled/bin/bots.cjs" "bridge" "run"');
+    expect(units.service).toContain('Restart=always\n');
+    expect(units.timer).toBeNull();
+    expect(units.path).toBeNull();
+    expect(units.trigger).toBe('com.skilled.bots.acme-tool.bridge.service');
+  });
+
+  it('installs and uninstalls the kept-alive bridge job through the installer seams', () => {
+    const checkoutRoot = tempRepo();
+    writeConfig(checkoutRoot, { identity: IDENTITY });
+    mkdirSync(join(checkoutRoot, '.skilled', 'bin'), { recursive: true });
+    writeFileSync(join(checkoutRoot, '.skilled', 'bin', 'bots.cjs'), '// stand-in runner\n');
+    const tsx = join(checkoutRoot, '.skilled', 'skills', 'system-skilled-bots', 'runtime', 'node_modules', 'tsx');
+    mkdirSync(tsx, { recursive: true });
+    writeFileSync(join(tsx, 'package.json'), '{}');
+    const home = tempDir('bots-bridge-home-');
+    const configHome = join(home, '.config');
+    const unitDir = join(configHome, 'systemd', 'user');
+    let environment: string | null = 'HOME=/home/bots\nPATH=/usr/bin:/bin\n';
+    const enabled = new Set<string>();
+    const run = (args: string[]): CommandResult => {
+      const [verb = '', ...rest] = args;
+      const unit = rest.filter((arg) => !arg.startsWith('-')).at(-1) ?? '';
+      switch (verb) {
+        case 'daemon-reload':
+          return { status: 0, stdout: '', stderr: '' };
+        case 'enable':
+          enabled.add(unit);
+          return { status: 0, stdout: '', stderr: '' };
+        case 'disable':
+          enabled.delete(unit);
+          return { status: 0, stdout: '', stderr: '' };
+        case 'is-enabled':
+          return enabled.has(unit) ? { status: 0, stdout: 'enabled\n', stderr: '' } : { status: 1, stdout: 'disabled\n', stderr: '' };
+        case 'show':
+          return { status: 0, stdout: 'ActiveState=inactive\nExecMainStartTimestampMonotonic=0\nExecMainStatus=0\n', stderr: '' };
+        case 'show-environment':
+          return environment === null ? { status: 1, stdout: '', stderr: 'Failed to connect to bus' } : { status: 0, stdout: environment, stderr: '' };
+        default:
+          return { status: 64, stdout: '', stderr: `unknown verb ${verb}` };
+      }
+    };
+    const seams: InstallerSeams = {
+      ...systemdSeams({ accountHome: home, configHome, systemctl: run }),
+      checker: () => ({ exitCode: 0, lines: ['PASS: stub: checker stubbed'] }),
+    };
+    const env = isolatedEnv(tempDir('bots-bridge-state-'));
+    const input = (extra: Partial<InstallInput> = {}): InstallInput => ({
+      checkoutRoot,
+      skilledTree: tempSkilledTree(true),
+      botId: 'bridge',
+      env,
+      seams,
+      ...extra,
+    });
+    const installed = must(installSchedule(input()));
+    expect(installed.hold).toBe('first-install');
+    expect(installed.labels).toEqual(['com.skilled.bots.acme_2ftool.bridge']);
+    const enabledReport = must(enableSchedule(input()));
+    expect(enabledReport.installed).toBe(true);
+    expect(readdirSync(unitDir)).toEqual(['com.skilled.bots.acme_2ftool.bridge.service']);
+    const unit = readFileSync(join(unitDir, 'com.skilled.bots.acme_2ftool.bridge.service'), 'utf8');
+    expect(unit).toContain('"bridge" "run"');
+    expect(unit).toContain('Restart=always\n');
+    const stateRoot = join(env.XDG_STATE_HOME as string, 'system-skilled-bots');
+    const record = readInstallRecord(stateRoot, IDENTITY, 'bridge');
+    expect(record?.agent).toBe('bridge');
+    expect(record?.labels).toEqual(['com.skilled.bots.acme_2ftool.bridge']);
+    must(uninstallSchedule(input()));
+    expect(existsSync(join(unitDir, 'com.skilled.bots.acme_2ftool.bridge.service'))).toBe(false);
+    expect(readInstallRecord(stateRoot, IDENTITY, 'bridge')).toBeNull();
+    environment = null;
+  });
+});

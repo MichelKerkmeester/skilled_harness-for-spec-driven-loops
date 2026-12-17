@@ -2999,6 +2999,30 @@ A run polls up to the bot's `maxDurationMinutes` and ends `finished`, `failed` o
 
 When GitHub sends an opened `pull_request` event through intake to a GitHub listener (`bots intake listen github`), the handler matches the event's head branch against each delegated run's recorded vendor branch. A matching run records `pr: opened #<number> <url>` in `evidence.pullRequest` and its delivery gets the pull request URL marked delivered; an event on any other branch changes no run. The vendor VM does not enforce the bot's local posture, which is why this opt-in is for PR-only bots with no secrets and no provider keys.
 
+### 9.7 Run a bot on a registered bridge
+
+An optional registered executor lets one machine, such as the always-on VM, hand a ready run to another machine, such as your Mac, without opening an inbound port on the second machine. It ships switched off: turn shared state mode on in the host file first, and mark only the bots a bridge may take.
+
+Create `bots/<id>/run-on.json` beside the bot's `BOT.md` with `{"runOn": "any"}` to let any registered bridge take it, or `{"runOn": "<machine-name>"}` to name one machine. In shared state mode a fire for a marked bot becomes a ready run on the state service instead of running where it fired. In local mode, and for every bot without the marker, a fire runs locally exactly as before.
+
+Pair the second machine once. The service prints a one-time pairing token (from `issuePairingToken()` or an authenticated `POST /v1/pairing-token`). Run this on the second machine and pipe the token on stdin, never in an argument:
+
+```bash
+printf '%s\n' '<pairing-token>' | bots bridge register http://127.0.0.1:47810
+```
+
+`bots bridge register <service-url>` trades the pairing token for a per-machine bearer token, stores that token in the vault as `bridge-token`, and writes only the service URL and host name to `bridge.json` under the identity's state folder. A reused pairing token is refused `pairing-token-used`.
+
+Start the bridge by hand or install its kept-alive job:
+
+```bash
+bots bridge run
+bots schedule install bridge
+bots enable bridge
+```
+
+`bots bridge run` opens only outbound connections, long-polls the service, claims one ready run at a time under a fenced lease, runs it through the local dispatch and reports the record back under the claim's fence token. When the service is unreachable it backs off and retries without claiming anything; `--once` runs one poll and exits. If a bridge stops renewing, its claim lapses after the 90 s lease term, the run becomes claimable again, and the lost bridge's late report is refused `lease-fenced`. `bots schedule install bridge` installs the kept-alive `bridge` job on launchd and systemd; it names no token because the bridge reads its machine token from the vault when it starts.
+
 ---
 
 ## 10. TROUBLESHOOTING

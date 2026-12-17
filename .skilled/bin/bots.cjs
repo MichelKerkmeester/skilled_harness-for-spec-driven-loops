@@ -150,6 +150,12 @@ const USAGE = [
   '                 reinstall every installed bot whose approval or skill pins no longer',
   '                 match the checkout, re-approving and re-pinning it; --dry-run lists',
   '                 each bot and why and writes nothing; --json prints one document',
+  '  bridge register <service-url>',
+  '                 pair this machine with the shared state service, reading the one-time',
+  '                 pairing token from stdin and storing the machine token in the vault',
+  '  bridge run [--once]',
+  '                 long-poll the shared state service, claim one ready run at a time, run',
+  '                 it with this machine\'s executors and report its record back',
   '  answer <item-id> <text> [--as <name>] [--scope once|deny|always] [--expires <hours>] [--target <type>:<value>] [--json]',
   '                 answer a needs-you item and queue the run that continues it, or',
   '                 confirm or reject a memory or skill proposal, or dismiss a failure',
@@ -372,7 +378,7 @@ const VERB_ALIASES = Object.freeze([
 
 const COMMON_OPTIONS = ['repo', 'skilled-tree'];
 // Options that are switches and take no value.
-const FLAG_OPTIONS = new Set(['scheduled', 'rebuild', 'json', 'all', 'ready', 'full-access', 'ascii', 'bell', 'bell-failed', 'mouse', 'no-mouse', 'no-motion', 'download', 'list', 'transcript', 'check', 'remove', 'reset', 'delete', 'prune', 'nerd-font', 'answered', 'metered', 'history', 'acceptance', 'yes', 'dry-run']);
+const FLAG_OPTIONS = new Set(['scheduled', 'rebuild', 'json', 'all', 'ready', 'full-access', 'ascii', 'bell', 'bell-failed', 'mouse', 'no-mouse', 'no-motion', 'download', 'list', 'transcript', 'check', 'remove', 'reset', 'delete', 'prune', 'nerd-font', 'answered', 'metered', 'history', 'acceptance', 'yes', 'dry-run', 'once']);
 const SCHEDULE_ACTIONS = ['install', 'uninstall', 'preview'];
 // The themes the terminal screen's --theme takes, mirroring ThemeName::parse in the crate.
 const UI_THEMES = ['system', 'dark', 'mono'];
@@ -391,6 +397,9 @@ const FIXTURE_ACTIONS = ['propose', 'check'];
 // The verb table stays the set the route drift check reads; fixture is an operator-only verb whose
 // parse entry sits beside the table instead of inside it.
 const FIXTURE_SPEC = { ids: 2, options: ['repeats', 'json'] };
+// The bridge is an operator-only verb like fixture, so its parse entry sits beside the table too.
+const BRIDGE_SPEC = { ids: 3, options: ['json', 'once'] };
+const BRIDGE_ACTIONS = ['register', 'run'];
 const ENQUEUE_OPTIONS = ['source', 'event-id', 'key', 'prompt', 'origin', 'fired-slot', 'git-commit', 'git-rewrite'];
 // The rewrite kinds git passes its post-rewrite hook.
 const GIT_REWRITE_KINDS = ['amend', 'rebase'];
@@ -497,7 +506,7 @@ const GIT_CREDENTIAL_ACTIONS = ['get', 'store', 'erase'];
 // Every verb whose every form writes, which a bot child may not run. A verb with a read form gets
 // its own check beside the remember and secret ones, and a new verb joins this list unless it is a
 // pure read.
-const CHILD_REFUSED_VERBS = new Set(['answer', 'enable', 'skill', 'fixture', 'run', 'disable', 'pause', 'resume', 'stop', 'enqueue', 'drain', 'schedule', 'intake', 'gateway', 'host']);
+const CHILD_REFUSED_VERBS = new Set(['answer', 'enable', 'skill', 'fixture', 'run', 'disable', 'pause', 'resume', 'stop', 'enqueue', 'drain', 'schedule', 'intake', 'gateway', 'host', 'bridge']);
 // Free text a person types: a prompt such as "- fix the lint warnings" may start with a dash, and
 // a chat message and a conversation title such as "-draft notes" are free text too. A value that is
 // itself one of this CLI's flags still means the value was left out.
@@ -985,7 +994,7 @@ function parseArgs(argv) {
     if (!optionsDone && (token === '--help' || token === '-h')) {
       // Help for a verb that does not exist would hide the typo, so the verb is checked first.
       const named = positional[0];
-      if (named !== undefined && !VERB_SPECS[named] && named !== 'fixture') return { error: `unknown verb: ${named}` };
+      if (named !== undefined && !VERB_SPECS[named] && named !== 'fixture' && named !== 'bridge') return { error: `unknown verb: ${named}` };
       return { help: true };
     }
     if (!optionsDone && token.startsWith('-')) {
@@ -1013,7 +1022,7 @@ function parseArgs(argv) {
   }
   // setup channel is channel setup under its new name, so it takes channel setup's options.
   const channelSetup = verb === 'setup' && ids[0] === 'channel';
-  const spec = channelSetup ? VERB_SPECS.channel : VERB_SPECS[verb] ?? (verb === 'fixture' ? FIXTURE_SPEC : undefined);
+  const spec = channelSetup ? VERB_SPECS.channel : VERB_SPECS[verb] ?? (verb === 'fixture' ? FIXTURE_SPEC : verb === 'bridge' ? BRIDGE_SPEC : undefined);
   if (!spec) return { error: `unknown verb: ${verb}` };
   const misplaced = Object.keys(options).find((name) => !COMMON_OPTIONS.includes(name) && !spec.options.includes(name));
   if (misplaced) return { error: `${channelSetup ? 'setup channel' : verb} takes no --${misplaced}` };
@@ -1113,6 +1122,17 @@ function parseArgs(argv) {
     if (ids[0] !== 'serve') return { error: 'gateway needs serve' };
     if (ids.length > 1) return { error: `unexpected argument: ${ids[1]}` };
     return { verb, id: undefined, args: ['serve'], options };
+  }
+  if (verb === 'bridge') {
+    if (!ids[0] || !BRIDGE_ACTIONS.includes(ids[0])) return { error: `bridge needs ${BRIDGE_ACTIONS.join(' or ')}` };
+    if (ids[0] === 'register') {
+      if (!ids[1]) return { error: 'bridge register needs a service URL' };
+      if (ids.length > 2) return { error: `unexpected argument: ${ids[2]}` };
+      if (options.once === true) return { error: 'bridge register takes no --once' };
+      return { verb, id: ids[1], args: ['register'], options };
+    }
+    if (ids.length > 1) return { error: `unexpected argument: ${ids[1]}` };
+    return { verb, id: undefined, args: ['run'], options };
   }
   if (verb === 'setup') {
     if (ids.length > 0) return { error: `unexpected argument: ${ids[0]}` };
@@ -5357,6 +5377,87 @@ async function acceptanceRunVerb(rt, parsed, checkoutRoot, skilledTree, resolveE
   return rt.runner.EXIT_CODES.completed;
 }
 
+/** Read one line of stdin, so a pairing token never rides in argv. */
+function readStdinLine() {
+  return new Promise((resolveLine) => {
+    let text = '';
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      process.stdin.pause();
+      resolveLine(text.split(/\r?\n/)[0].trim());
+    };
+    process.stdin.setEncoding('utf8');
+    process.stdin.on('data', (chunk) => {
+      text += chunk;
+      if (text.includes('\n')) finish();
+    });
+    process.stdin.on('end', finish);
+    process.stdin.resume();
+  });
+}
+
+/** Pair this machine with the shared state service, or run the kept-alive bridge loop. */
+async function bridgeVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
+  const json = parsed.options.json === true;
+  const context = rt.runner.resolveBotContext({ checkoutRoot, skilledTree, env: resolveEnv });
+  if (!context.ok) {
+    writeRefusal(process.stderr, rt, context, json);
+    return rt.runner.EXIT_CODES.refused;
+  }
+  const bridge = await runtimeModule('bridge');
+  if (parsed.args[0] === 'register') {
+    if (process.stdin.isTTY === true) process.stderr.write('Pairing token: ');
+    const pairingToken = await readStdinLine();
+    const registered = await bridge.registerBridge({
+      url: parsed.id,
+      pairingToken,
+      stateRoot: context.value.stateRoot,
+      identity: context.value.identity,
+      env: process.env,
+    });
+    if (!registered.ok) {
+      writeRefusal(process.stderr, rt, registered, json);
+      return rt.runner.EXIT_CODES.refused;
+    }
+    if (json) process.stdout.write(`${JSON.stringify({ version: 1, ok: true, host: registered.value.host })}\n`);
+    else process.stdout.write(`bots: bridge registered as ${registered.value.host}\n`);
+    return 0;
+  }
+  const controller = new AbortController();
+  const stop = () => controller.abort();
+  process.once('SIGTERM', stop);
+  process.once('SIGINT', stop);
+  try {
+    const outcome = await bridge.runBridge({
+      checkoutRoot,
+      skilledTree,
+      stateRoot: context.value.stateRoot,
+      identity: context.value.identity,
+      env: process.env,
+      once: parsed.options.once === true,
+      signal: controller.signal,
+      onEvent: (event) => {
+        if (json || event.type !== 'ran') return;
+        process.stdout.write(`bots: bridge ran ${event.botId} (${event.runId})\n`);
+      },
+    });
+    if (!outcome.ok) {
+      writeRefusal(process.stderr, rt, outcome, json);
+      return rt.runner.EXIT_CODES.refused;
+    }
+    if (parsed.options.once === true && outcome.value.runs === 0) {
+      if (json) process.stdout.write(`${JSON.stringify({ version: 1, ok: true, ran: 0 })}\n`);
+      else process.stdout.write('bots: no ready runs\n');
+    }
+    return 0;
+  } finally {
+    process.off('SIGTERM', stop);
+    process.off('SIGINT', stop);
+  }
+}
+
 /**
  * Print this host's name and role, set its role, or redeploy drifted bots.
  * The host file lives under the state root the installed jobs resolve, so
@@ -5485,7 +5586,7 @@ async function main(argv) {
       process.stdout.write(`${USAGE}\n`);
       return 0;
     }
-    if (words.length === 2 && (Object.prototype.hasOwnProperty.call(VERB_SPECS, words[1]) || words[1] === 'fixture')) {
+    if (words.length === 2 && (Object.prototype.hasOwnProperty.call(VERB_SPECS, words[1]) || words[1] === 'fixture' || words[1] === 'bridge')) {
       process.stdout.write(`${verbHelp(words[1]).join('\n')}\n`);
       return 0;
     }
@@ -5497,7 +5598,7 @@ async function main(argv) {
     // --help after a verb shows that verb's lines of the full help; alone it shows the daily verbs.
     // A word that follows --help is never checked as a verb, so one the table lacks gets the full help.
     let text = SHORT_USAGE;
-    if (words.length > 0) text = Object.prototype.hasOwnProperty.call(VERB_SPECS, words[0]) || words[0] === 'fixture' ? verbHelp(words[0]).join('\n') : USAGE;
+    if (words.length > 0) text = Object.prototype.hasOwnProperty.call(VERB_SPECS, words[0]) || words[0] === 'fixture' || words[0] === 'bridge' ? verbHelp(words[0]).join('\n') : USAGE;
     process.stdout.write(`${text}\n`);
     return 0;
   }
@@ -5620,6 +5721,7 @@ async function main(argv) {
   const resolveEnv = rt.installer.jobEnv({ checkoutRoot, botId: ON_ONE_BOT.has(parsed.verb) ? parsed.id : rt.installer.DRAIN_ID });
   const env = process.env;
   if (parsed.verb === 'host') return hostVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv);
+  if (parsed.verb === 'bridge') return bridgeVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv);
   if (parsed.verb === 'workflow') return workflowApproveVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv);
   if (parsed.verb === 'enqueue') return enqueueVerb(rt, parsed, checkoutRoot, resolveEnv);
   if (parsed.verb === 'drain') return drainVerb(rt, checkoutRoot, skilledTree, parsed.options.scheduled === true, resolveEnv);
@@ -5643,6 +5745,34 @@ async function main(argv) {
     if (parsed.options.acceptance === true) return acceptanceRunVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv);
     const index = parsed.options['schedule-index'];
     const request = index === undefined ? undefined : { kind: 'scheduled', scheduleIndex: Number(index) };
+    // A bot with a run-on.json marker on a shared-state host becomes a ready run instead of running here.
+    const runOnPath = path.join(checkoutRoot, 'bots', parsed.id, 'run-on.json');
+    if (require('node:fs').existsSync(runOnPath)) {
+      const context = runner.resolveBotContext({ checkoutRoot, skilledTree, env: resolveEnv });
+      if (context.ok) {
+        const bridge = await runtimeModule('bridge');
+        const routed = await bridge.routeFire({
+          checkoutRoot,
+          stateRoot: context.value.stateRoot,
+          identity: context.value.identity,
+          botId: parsed.id,
+          request: request ? { kind: 'scheduled', scheduleIndex: request.scheduleIndex, firedAt: new Date().toISOString() } : { kind: 'manual' },
+          env: process.env,
+        });
+        if (!routed.ok) {
+          writeRefusal(process.stderr, rt, routed, parsed.options.json === true);
+          return runner.EXIT_CODES.refused;
+        }
+        if (routed.value.queued) {
+          if (parsed.options.json === true) {
+            process.stdout.write(`${JSON.stringify({ version: 1, ok: true, queued: true, botId: parsed.id, readyId: routed.value.readyId, runOn: routed.value.runOn })}\n`);
+          } else {
+            process.stdout.write(`bots: ${parsed.id} queued for a bridge (${routed.value.readyId})\n`);
+          }
+          return runner.EXIT_CODES.completed;
+        }
+      }
+    }
     // launchd starts the job with a bare PATH, so a fire takes the executor path pinned at install.
     const runEnv = request ? rt.installer.scheduledRunEnv({ checkoutRoot, botId: parsed.id, env }) : env;
     const outcome = await runner.runBot({
