@@ -21,7 +21,9 @@ const RULE_ID = 'EVIDENCE_STATE_FINGERPRINT';
 const WATCH_SET_OPEN = '<!-- ANCHOR:watch-set -->';
 const WATCH_SET_CLOSE = '<!-- /ANCHOR:watch-set -->';
 const PLACEHOLDER_MARK = 'YOUR_VALUE_HERE';
-const MARKER_RE = /\[VERIFIED_AT:([^\]]*)\]/;
+// The marker is appended at the end of a row, so the last token on the line is
+// the row's own. An earlier one is the row's text quoting the convention.
+const MARKER_RE = /\[VERIFIED_AT:([^\]]*)\](?!.*\[VERIFIED_AT:)/;
 const MARKER_VALUE_RE = /^([0-9a-f]{7,40})(?::([0-9a-f]{12}))?$/i;
 const ZERO_DIGEST = '000000000000';
 const DIGEST_LENGTH = 12;

@@ -128,7 +128,8 @@ function taskLineFor(state: RowState, fixture: Fixture): string {
   // recorded commit, which proves the rule reads the watch set and nothing else.
   write(fixture.root, 'src/unwatched.txt', 'two\n');
   commitAll(fixture.root, 'move unwatched');
-  return `- [x] T001 Did the thing [VERIFIED_AT:${fixture.baseSha}]`;
+  // The row quotes the marker convention before its own appended marker.
+  return `- [x] T001 Document \`[VERIFIED_AT:<sha>]\` [VERIFIED_AT:${fixture.baseSha}]`;
 }
 
 const ROW_STATES: RowState[] = ['no marker', 'unknown sha', 'stale sha', 'fresh sha'];
