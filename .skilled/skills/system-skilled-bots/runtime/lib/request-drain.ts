@@ -33,6 +33,9 @@
 // the one an operator approved, at most CHAIN_STEP_CAP steps per chain run and
 // each step at most once. A fault while following a chain never changes the
 // request's route or stops the pass.
+// A ready step whose enqueue is refused is reported in one chain-step-lost
+// line after the ran line, with the refusal reason, and is left unqueued and
+// never retried.
 //
 // The queue's identity and state root are resolved under `resolveEnv` when it
 // is given, and passed on to every run, while the runs execute under `env`. A
@@ -92,14 +95,14 @@ import type { RunBotInput, RunOutcome } from './runner.js';
 // ───────────────────────────────────────────────────────────────────
 
 /** Holds where one request ends after its run. */
-export type DrainOutcome = 'ran' | 'retry' | 'deferred' | 'quarantined' | 'lost-claim';
+export type DrainOutcome = 'ran' | 'retry' | 'deferred' | 'quarantined' | 'lost-claim' | 'chain-step-lost';
 
 /** Holds one request's line in a drain report. */
 export interface DrainLine {
   /** The request id, or the entry's file name when it is not a request. */
   requestId: string;
   outcome: DrainOutcome;
-  /** The quarantine reason, or for a deferred request the cause that deferred it, null otherwise. */
+  /** The quarantine reason; for a deferred request the cause that deferred it; for a chain-step-lost line the formatted lost-step list; null otherwise. */
   reason: string | null;
   runId: string | null;
   /** The run's own outcome, null when no run was attempted or the runner threw. */
@@ -302,6 +305,7 @@ function lastCause(outcome: RunOutcome | null): string {
 
 /** One printed line per request: its id and its outcome. */
 export function formatDrainLine(line: DrainLine): string {
+  if (line.outcome === 'chain-step-lost') return `chain step lost: ${line.reason ?? 'unknown'}`;
   return line.outcome === 'quarantined' ? `${line.requestId} quarantined: ${line.reason ?? 'unknown'}` : `${line.requestId} ${line.outcome}`;
 }
 
@@ -533,6 +537,13 @@ export interface ChainContext {
   approvedDigest: (workflowId: string) => string | null;
 }
 
+/** A ready chain step whose enqueue was refused, reported in a drain notice line. */
+export interface ChainStepLoss {
+  workflowId: string;
+  stepId: string;
+  reason: string;
+}
+
 /**
  * The chain link of a request, only when its key parses and the step it names runs the request's own bot. A request
  * whose bot is not its step's bot is no part of that chain, so it neither moves the chain on nor names the step in its
@@ -556,12 +567,13 @@ function chainLinkOf(checkoutRoot: string, request: QueuedRequest): { link: Chai
  * is written when the workflow was never approved or its file changed since. The digest a plan compares against the
  * approval is the one of the same read the workflow was parsed from, so no file is read twice.
  *
- * @returns The ids of the requests this call queued.
+ * @returns The ids of the requests this call queued, and each ready step whose enqueue was refused.
  */
-function queueReadySteps(context: ChainContext, read: WorkflowRead, progress: ChainProgress): string[] {
+function queueReadySteps(context: ChainContext, read: WorkflowRead, progress: ChainProgress): { queued: string[]; lost: ChainStepLoss[] } {
   const plan = planChain({ workflow: read.workflow, fileDigest: read.digest, approvedDigest: context.approvedDigest(read.workflow.id), progress });
-  if (!plan.ok) return [];
+  if (!plan.ok) return { queued: [], lost: [] };
   const queued: string[] = [];
+  const lost: ChainStepLoss[] = [];
   for (const step of plan.ready) {
     const built = buildRequest({
       workflowId: step.bot,
@@ -572,13 +584,16 @@ function queueReadySteps(context: ChainContext, read: WorkflowRead, progress: Ch
     });
     if (!built.ok) continue;
     const sent = enqueueRequest(context.stateRoot, built.value);
-    if (!sent.ok) continue;
+    if (!sent.ok) {
+      lost.push({ workflowId: read.workflow.id, stepId: step.id, reason: sent.reason });
+      continue;
+    }
     // A duplicate is a step this chain run queued before, so it counts as started and is never queued twice.
     progress.started.push(step.id);
     if (sent.value.status === 'enqueued') queued.push(sent.value.requestId);
   }
   writeChainProgress(context.stateRoot, context.identity, progress);
-  return queued;
+  return { queued, lost };
 }
 
 /**
@@ -587,31 +602,39 @@ function queueReadySteps(context: ChainContext, read: WorkflowRead, progress: Ch
  * chat message and a resume start no chain, and a chain request never starts another one. Each chain run's progress
  * is read and rewritten under its lock, so two drains following one chain run take turns.
  *
+ * @param lost - Optional collector that receives each ready step whose enqueue is refused.
  * @returns The ids of the requests queued. A fault returns an empty list and never throws.
  */
-export function followChain(context: ChainContext, request: QueuedRequest, runId: string): string[] {
+export function followChain(context: ChainContext, request: QueuedRequest, runId: string, lost: ChainStepLoss[] = []): string[] {
   try {
     if (request.source === CHAIN_SOURCE) {
       const chained = chainLinkOf(context.checkoutRoot, request);
       if (chained === null) return [];
       const { link, read } = chained;
-      return withChainLock(context.stateRoot, context.identity, link.workflowId, link.chainRunId, [] as string[], () => {
+      const empty = { queued: [] as string[], lost: [] as ChainStepLoss[] };
+      const ready = withChainLock(context.stateRoot, context.identity, link.workflowId, link.chainRunId, empty, () => {
         const progress = readChainProgress(context.stateRoot, context.identity, link.workflowId, link.chainRunId);
-        if (progress === null || progress.workflowId !== link.workflowId) return [];
+        if (progress === null || progress.workflowId !== link.workflowId) return empty;
         // Only a step this chain run started can complete in it.
-        if (!progress.started.includes(link.stepId)) return [];
+        if (!progress.started.includes(link.stepId)) return empty;
         if (!progress.completed.includes(link.stepId)) progress.completed.push(link.stepId);
         return queueReadySteps(context, read, progress);
       });
+      lost.push(...ready.lost);
+      return ready.queued;
     }
     if (request.kind !== 'run' || request.source === CHAT_SOURCE) return [];
     const queued: string[] = [];
+    const lostReady: ChainStepLoss[] = [];
     for (const read of workflowsStartedBy(context.checkoutRoot, request.workflowId)) {
       const start = chainStartStep(read.workflow);
       if (start === null) continue;
       const progress: ChainProgress = { schemaVersion: 1, workflowId: read.workflow.id, chainRunId: runId, started: [start.id], completed: [start.id] };
-      queued.push(...withChainLock(context.stateRoot, context.identity, read.workflow.id, runId, [] as string[], () => queueReadySteps(context, read, progress)));
+      const ready = withChainLock(context.stateRoot, context.identity, read.workflow.id, runId, { queued: [] as string[], lost: [] as ChainStepLoss[] }, () => queueReadySteps(context, read, progress));
+      queued.push(...ready.queued);
+      lostReady.push(...ready.lost);
     }
+    lost.push(...lostReady);
     return queued;
   } catch {
     return [];
@@ -832,10 +855,12 @@ export async function drainQueue(input: DrainInput): Promise<Result<DrainReport>
         // The chain moves on while the request is still claimed: no pass reads done/ again, so a drain
         // killed between the two must leave an orphaned claim the next pass reports, never a chain
         // that silently stops.
-        if (outcome?.kind === 'completed') followChain(chainContext, request, outcome.runId);
+        const lost: ChainStepLoss[] = [];
+        if (outcome?.kind === 'completed') followChain(chainContext, request, outcome.runId, lost);
         const moved = finishRequest(folders, name);
         if (!moved.ok) return moved;
         lines.push({ requestId: request.id, outcome: 'ran', reason: null, runId, run: outcome, reply: appendReply(stateRoot, identity, request, outcome, route, dispatch) });
+        if (lost.length > 0) lines.push({ requestId: request.id, outcome: 'chain-step-lost', reason: lost.map((entry) => `${entry.workflowId}/${entry.stepId} (${entry.reason})`).join(', '), runId, run: null, reply: null });
         break;
       }
       case 'retry': {

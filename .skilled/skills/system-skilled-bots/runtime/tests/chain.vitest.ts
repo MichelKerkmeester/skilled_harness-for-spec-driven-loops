@@ -14,16 +14,16 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { digestOf } from '../lib/approval.js';
 import { CHAIN_STEP_CAP, chainKey, chainRunFile, planChain, readChainProgress, readWorkflowWithDigest, withChainLock } from '../lib/chain.js';
 import { approveWorkflow } from '../lib/installer.js';
-import { followChain } from '../lib/request-drain.js';
+import { followChain, formatDrainLine } from '../lib/request-drain.js';
 import { enqueueFromCheckout } from '../lib/request-queue.js';
-import { buildRequest } from '../lib/request-record.js';
+import { buildRequest, eventDigest } from '../lib/request-record.js';
 import { newRunId } from '../lib/runner.js';
 import { readWorkflowApproval, workflowApprovalFile } from '../lib/state-root.js';
 import { drain, entries, queueOf, records } from './queue-support.js';
 import { botWorld, commitAll, IDENTITY, runCli, waitFor } from './runner-support.js';
 import { cleanupTemp, tempDir } from './support.js';
 
-import type { ChainContext, DrainInput } from '../lib/request-drain.js';
+import type { ChainContext, ChainStepLoss, DrainInput } from '../lib/request-drain.js';
 import type { QueuedRequest } from '../lib/request-record.js';
 import type { Workflow } from '../lib/workflow.js';
 import type { BotWorld } from './runner-support.js';
@@ -63,6 +63,25 @@ const completed: DrainInput['runBot'] = async () => ({ kind: 'completed', runId:
 
 /** A runner that reports every run as failed on the executor's own exit. */
 const failed: DrainInput['runBot'] = async () => ({ kind: 'failed', reason: 'executor-exit', class: null, runId: newRunId(), recordPath: null, recursionGuard: false });
+
+/**
+ * Drain one pass with a fake completed runner that makes the world's inbox
+ * read-only while the drain follows the finished run, and restore its mode
+ * afterwards even when the pass fails.
+ */
+async function drainWithReadOnlyInbox(world: BotWorld, extra: Partial<DrainInput>) {
+  const inbox = queueOf(world).inbox;
+  const mode = statSync(inbox).mode & 0o777;
+  const locking: DrainInput['runBot'] = async () => {
+    chmodSync(inbox, 0o500);
+    return { kind: 'completed', runId: newRunId(), recordPath: null, answer: null };
+  };
+  try {
+    return await drain(world, { ...extra, runBot: locking });
+  } finally {
+    chmodSync(inbox, mode);
+  }
+}
 
 /** Queue one plain request for the bot a chain's first step names, which is what starts a chain run. */
 function queueStepOne(world: BotWorld, eventId: string): void {
@@ -174,6 +193,20 @@ const LATE = [
   '    needs: [one]',
   '  - id: one',
   '    bot: manual-ok',
+].join('\n');
+
+/** One first step and two steps that each need it. */
+const SPLIT = [
+  'what: tidy the notes in two branches',
+  'steps:',
+  '  - id: one',
+  '    bot: manual-ok',
+  '  - id: left',
+  '    bot: manual-ok',
+  '    needs: [one]',
+  '  - id: right',
+  '    bot: manual-ok',
+  '    needs: [one]',
 ].join('\n');
 
 /** Three steps, the third needing both of the others. */
@@ -321,6 +354,107 @@ describe('WF-10 follows', () => {
     if (!second.ok) throw new Error(second.reason);
 
     expect(queuedKeys()).toEqual([chainKey('aa', runId, 'three'), chainKey('bb', runId, 'three')]);
+  });
+});
+
+describe('WF-10 lost', () => {
+  it('reports one chain step lost notice when step two rename fails', async () => {
+    const world = botWorld();
+    const path = writeWorkflow(world, 'pair', PAIR);
+    const approved = approvedOnly('pair', path);
+    queueStepOne(world, 'evt-1');
+
+    const drained = await drainWithReadOnlyInbox(world, { approvedWorkflowDigest: approved });
+    if (!drained.ok) throw new Error(drained.reason);
+    const [ran, notice] = drained.value.lines;
+    const runId = ran?.runId as string;
+
+    expect(drained.value.lines).toHaveLength(2);
+    expect(ran).toMatchObject({ outcome: 'ran', reason: null, runId, run: { kind: 'completed', runId }, reply: null });
+    expect(notice).toMatchObject({
+      requestId: ran?.requestId,
+      outcome: 'chain-step-lost',
+      reason: 'pair/two (enqueue-rename-failed)',
+      runId,
+      run: null,
+      reply: null,
+    });
+    expect(formatDrainLine(notice!)).toBe('chain step lost: pair/two (enqueue-rename-failed)');
+    expect(chainRequests(world)).toEqual([]);
+    expect(readChainProgress(world.stateRoot, IDENTITY, 'pair', runId)?.started).toEqual(['one']);
+    const marker = join(queueOf(world).seen, eventDigest('manual-ok', chainKey('pair', runId, 'two')));
+    expect(existsSync(marker)).toBe(true);
+
+    const second = await drain(world, { runBot: completed, approvedWorkflowDigest: approved });
+    if (!second.ok) throw new Error(second.reason);
+    expect(second.value.lines).toEqual([]);
+    expect(chainRequests(world)).toEqual([]);
+    expect(existsSync(marker)).toBe(true);
+  });
+
+  it('keeps a normal chain enqueue quiet', async () => {
+    const world = botWorld();
+    const path = writeWorkflow(world, 'pair', PAIR);
+    const approved = approvedOnly('pair', path);
+    queueStepOne(world, 'evt-1');
+
+    const drained = await drain(world, { runBot: completed, approvedWorkflowDigest: approved });
+    if (!drained.ok) throw new Error(drained.reason);
+    const runId = drained.value.lines[0]?.runId as string;
+
+    expect(drained.value.lines).toHaveLength(1);
+    expect(drained.value.lines[0]?.outcome).toBe('ran');
+    expect(chainRequests(world).map((request) => request.idempotencyKey)).toEqual([chainKey('pair', runId, 'two')]);
+    expect(readChainProgress(world.stateRoot, IDENTITY, 'pair', runId)?.started).toEqual(['one', 'two']);
+  });
+
+  it('keeps a real chain duplicate quiet', async () => {
+    const world = botWorld();
+    const path = writeWorkflow(world, 'pair', PAIR);
+    const approved = approvedOnly('pair', path);
+    queueStepOne(world, 'evt-1');
+    const drained = await drain(world, { runBot: completed, approvedWorkflowDigest: approved });
+    if (!drained.ok) throw new Error(drained.reason);
+    const runId = drained.value.lines[0]?.runId as string;
+    expect(chainRequests(world)).toHaveLength(1);
+    const marker = join(queueOf(world).seen, eventDigest('manual-ok', chainKey('pair', runId, 'two')));
+    expect(existsSync(marker)).toBe(true);
+
+    const context: ChainContext = { checkoutRoot: world.checkoutRoot, stateRoot: world.stateRoot, identity: IDENTITY, approvedDigest: approved };
+    const built = buildRequest({ workflowId: 'manual-ok', source: 'webhook', eventId: 'evt-1', target: { identity: IDENTITY, path: world.checkoutRoot } });
+    if (!built.ok) throw new Error(built.reason);
+    const lost: ChainStepLoss[] = [];
+
+    expect(followChain(context, built.value, runId, lost)).toEqual([]);
+    expect(lost).toEqual([]);
+    expect(drained.value.lines.map((line) => line.outcome)).toEqual(['ran']);
+    expect(chainRequests(world)).toHaveLength(1);
+  });
+
+  it('lists every lost step in one chain step lost notice line', async () => {
+    const world = botWorld();
+    const path = writeWorkflow(world, 'split', SPLIT);
+    const approved = approvedOnly('split', path);
+    queueStepOne(world, 'evt-1');
+
+    const drained = await drainWithReadOnlyInbox(world, { approvedWorkflowDigest: approved });
+    if (!drained.ok) throw new Error(drained.reason);
+    const [ran, notice] = drained.value.lines;
+    const runId = ran?.runId as string;
+
+    expect(drained.value.lines).toHaveLength(2);
+    expect(ran?.outcome).toBe('ran');
+    expect(notice).toMatchObject({
+      requestId: ran?.requestId,
+      outcome: 'chain-step-lost',
+      reason: 'split/left (enqueue-rename-failed), split/right (enqueue-rename-failed)',
+      runId,
+      run: null,
+      reply: null,
+    });
+    expect(formatDrainLine(notice!)).toBe('chain step lost: split/left (enqueue-rename-failed), split/right (enqueue-rename-failed)');
+    expect(chainRequests(world)).toEqual([]);
+    expect(readChainProgress(world.stateRoot, IDENTITY, 'split', runId)?.started).toEqual(['one']);
   });
 });
 
