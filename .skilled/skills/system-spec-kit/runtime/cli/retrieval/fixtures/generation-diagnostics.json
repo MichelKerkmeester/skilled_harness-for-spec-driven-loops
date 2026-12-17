@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 51,
     "missing-frontmatter": 7466,
-    "ok": 22281,
+    "ok": 22285,
     "valid-empty-list": 1583
   },
-  "documentsScanned": 31381,
+  "documentsScanned": 31385,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "f7d40bc3d4853fe9bd48e6c1b96256c51c9076feba8298b662a3d2a16033e6b0",
+  "manifestHash": "687f06e8c5bf5135a7861abeffd7bf81650542080d624008cd9542f32669fe56",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 48558,
+      "ok": 48564,
       "prose-sentence": 24,
       "single-token": 152,
       "stop-word-only": 1,
@@ -56477,6 +56477,14 @@
     },
     {
       "path": ".skilled/hooks/post-edit-quality/vibe/post-edit-quality.mjs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/hooks/retry-loop-stall/opencode/retry-loop-stall.js",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/hooks/retry-loop-stall/vibe/retry-loop-stall.mjs",
       "reason": "symlink not followed"
     },
     {

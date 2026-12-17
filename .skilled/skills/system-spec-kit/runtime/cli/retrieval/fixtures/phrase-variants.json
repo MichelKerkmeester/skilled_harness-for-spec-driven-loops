@@ -1,5 +1,5 @@
 {
-  "manifestHash": "f7d40bc3d4853fe9bd48e6c1b96256c51c9076feba8298b662a3d2a16033e6b0",
+  "manifestHash": "687f06e8c5bf5135a7861abeffd7bf81650542080d624008cd9542f32669fe56",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -2653,6 +2653,9 @@
     ],
     "008 track subtrack regrouping operator decisions": [
       "008-track-subtrack-regrouping operator decisions"
+    ],
+    "008 unified local alignment operator decisions": [
+      "008-unified-local-alignment operator decisions"
     ],
     "008 vitest baseline": [
       "008 vitest baseline"
@@ -7981,6 +7984,9 @@
     ],
     "060 create goal mode": [
       "060-create-goal-mode"
+    ],
+    "060 opencode handover parity operator decisions": [
+      "060-opencode-handover-parity operator decisions"
     ],
     "061 hapimatic lessons operator decisions": [
       "061-hapimatic-lessons operator decisions"
@@ -106717,6 +106723,9 @@
     "retry lineage tasks": [
       "retry lineage tasks"
     ],
+    "retry loop stall": [
+      "retry loop stall"
+    ],
     "retry loop stall detector": [
       "retry loop stall detector"
     ],
@@ -106734,6 +106743,12 @@
     ],
     "retry loop stall detector tasks": [
       "retry loop stall detector tasks"
+    ],
+    "retry loop stall hook": [
+      "retry-loop-stall hook"
+    ],
+    "retry loop stall state": [
+      "retry loop stall state"
     ],
     "retry manager drain": [
       "retry manager drain"
@@ -111486,6 +111501,9 @@
     ],
     "same request nudge tasks": [
       "same request nudge tasks"
+    ],
+    "same tool failed three times": [
+      "same tool failed three times"
     ],
     "same user boundary": [
       "same-user boundary"

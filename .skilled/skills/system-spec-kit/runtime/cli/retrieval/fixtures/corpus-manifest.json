@@ -1,5 +1,5 @@
 {
-  "corpusHash": "e1b3d7642d4bbaaf5ab95dad1fab25a023fc7509836596e702f7b4ddb1460d9f",
+  "corpusHash": "7e6f3ca2822f38ca160f8bd09e118e69ba81f47c3edc5c3a465303c5d29d2efc",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31381,
+  "includedPathCount": 31385,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -136,6 +136,7 @@
     ".skilled/hooks/post-edit-quality/lib/README.md",
     ".skilled/hooks/post-edit-quality/pi/README.md",
     ".skilled/hooks/post-edit-quality/tests/README.md",
+    ".skilled/hooks/retry-loop-stall/README.md",
     ".skilled/hooks/session-cleanup/README.md",
     ".skilled/hooks/session-handover/README.md",
     ".skilled/hooks/session-handover/bin/README.md",
@@ -167,6 +168,7 @@
     ".skilled/skills/.state/doctor-update/README.md",
     ".skilled/skills/.state/goal/README.md",
     ".skilled/skills/.state/loop-guard/README.md",
+    ".skilled/skills/.state/retry-loop-stall/README.md",
     ".skilled/skills/.state/smart-router-telemetry/README.md",
     ".skilled/skills/.state/spec-gate/README.md",
     ".skilled/skills/mcp-browser-use/README.md",
@@ -10109,6 +10111,7 @@
     "specs/commands/007-alignment-lane-runner/002-devin-lane/spec.md",
     "specs/commands/007-alignment-lane-runner/002-devin-lane/tasks.md",
     "specs/commands/007-alignment-lane-runner/spec.md",
+    "specs/commands/008-unified-local-alignment/decision-record.md",
     "specs/commands/008-unified-local-alignment/goal.md",
     "specs/commands/008-unified-local-alignment/implementation-summary.md",
     "specs/commands/008-unified-local-alignment/plan.md",
@@ -11889,6 +11892,7 @@
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/060-opencode-handover-parity/002-idle-continuation/plan.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/060-opencode-handover-parity/002-idle-continuation/spec.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/060-opencode-handover-parity/002-idle-continuation/tasks.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/060-opencode-handover-parity/decision-record.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/060-opencode-handover-parity/spec.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/001-carry-operator-instruction/acceptance-criteria.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/001-carry-operator-instruction/decision-record.md",
@@ -31405,7 +31409,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "f7d40bc3d4853fe9bd48e6c1b96256c51c9076feba8298b662a3d2a16033e6b0",
+  "manifestHash": "687f06e8c5bf5135a7861abeffd7bf81650542080d624008cd9542f32669fe56",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -31613,6 +31617,14 @@
     },
     {
       "path": ".skilled/hooks/post-edit-quality/vibe/post-edit-quality.mjs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/hooks/retry-loop-stall/opencode/retry-loop-stall.js",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/hooks/retry-loop-stall/vibe/retry-loop-stall.mjs",
       "reason": "symlink not followed"
     },
     {
