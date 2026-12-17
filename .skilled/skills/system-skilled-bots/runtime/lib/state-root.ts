@@ -162,10 +162,46 @@ export const HOST_ROLES = ['active', 'standby'] as const;
 /** One of the roles a host may hold. */
 export type HostRole = (typeof HOST_ROLES)[number];
 
-/** What the host file holds: the machine's name and whether it fires schedules and drains. */
+/** How a host holds run leases: its local pid lease by default, or the shared state service. */
+export const HOST_STATE_MODES = ['local', 'shared'] as const;
+
+/** One of the two state modes a host file may declare. */
+export type HostStateMode = (typeof HOST_STATE_MODES)[number];
+
+/** The optional state section of the host file; absent or `local` keeps the pid lease. */
+export interface HostStateConfig {
+  mode: HostStateMode;
+  /** The shared state service base URL; required in shared mode. */
+  url?: string;
+  /** This host's bearer token for the shared state service; required in shared mode. */
+  token?: string;
+}
+
+/** What the host file holds: the machine's name, role and optional state mode. */
 export interface HostRecord {
   name: string;
   role: HostRole;
+  state?: HostStateConfig;
+}
+
+/** Check the optional state section of a host file; a malformed section is host-file-invalid. */
+function readHostState(value: unknown): Result<HostStateConfig | undefined> {
+  if (value === undefined) return { ok: true, value: undefined };
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    return { ok: false, reason: 'host-file-invalid', detail: 'host.json state must be an object' };
+  }
+  const record = value as { mode?: unknown; url?: unknown; token?: unknown };
+  if (record.mode !== 'local' && record.mode !== 'shared') {
+    return { ok: false, reason: 'host-file-invalid', detail: 'host.json state.mode must be local or shared' };
+  }
+  if (record.mode === 'local') return { ok: true, value: { mode: 'local' } };
+  if (typeof record.url !== 'string' || record.url.trim() === '') {
+    return { ok: false, reason: 'host-file-invalid', detail: 'host.json state.url is required in shared mode' };
+  }
+  if (typeof record.token !== 'string' || record.token.trim() === '') {
+    return { ok: false, reason: 'host-file-invalid', detail: 'host.json state.token is required in shared mode' };
+  }
+  return { ok: true, value: { mode: 'shared', url: record.url.trim(), token: record.token.trim() } };
 }
 
 /**
@@ -225,12 +261,14 @@ export function readHostResult(stateRoot: string): Result<HostRecord> {
   if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
     return { ok: false, reason: 'host-file-invalid', detail: 'host.json is not an object' };
   }
-  const record = parsed as { name?: unknown; role?: unknown };
+  const record = parsed as { name?: unknown; role?: unknown; state?: unknown };
   if (record.role !== 'active' && record.role !== 'standby') {
     return { ok: false, reason: 'host-file-invalid', detail: 'host.json role must be active or standby' };
   }
   const name = typeof record.name === 'string' && record.name.trim() !== '' ? record.name.trim() : fallback.name;
-  return { ok: true, value: { name, role: record.role } };
+  const state = readHostState(record.state);
+  if (!state.ok) return state;
+  return { ok: true, value: { name, role: record.role, ...(state.value !== undefined ? { state: state.value } : {}) } };
 }
 
 /**
@@ -253,17 +291,27 @@ export function writeHost(stateRoot: string, host: HostRecord, checkoutRoot?: st
   if (!(HOST_ROLES as readonly string[]).includes(host.role)) throw new Error('host-role-invalid');
   if (checkoutRoot !== undefined && hostFileInsideCheckout(stateRoot, checkoutRoot)) throw new Error('host-file-in-checkout');
   const name = typeof host.name === 'string' && host.name.trim() !== '' ? host.name.trim() : hostname();
-  const record: HostRecord = { name, role: host.role };
+  const state = readHostState(host.state);
+  if (!state.ok) throw new Error('host-state-invalid');
+  const record: HostRecord = { name, role: host.role, ...(state.value !== undefined ? { state: state.value } : {}) };
   writeStateFile(hostFile(stateRoot), record);
   return record;
 }
 
-/** Set this host's role and keep the name the host file already carries. An invalid file is rewritten. */
+/** Set this host's role and keep the name and state mode the host file already carries. An invalid file is rewritten, except a malformed state section, which would silently drop shared mode. */
 export function setHostRole(stateRoot: string, role: HostRole, checkoutRoot?: string): HostRecord {
   if (!(HOST_ROLES as readonly string[]).includes(role)) throw new Error('host-role-invalid');
   if (checkoutRoot !== undefined && hostFileInsideCheckout(stateRoot, checkoutRoot)) throw new Error('host-file-in-checkout');
   const current = readHostResult(stateRoot);
-  return writeHost(stateRoot, { name: current.ok ? current.value.name : hostname(), role }, checkoutRoot);
+  if (!current.ok && current.detail !== undefined && current.detail.startsWith('host.json state')) {
+    throw new Error(`host-state-invalid: ${current.detail}`);
+  }
+  const state = current.ok ? current.value.state : undefined;
+  return writeHost(
+    stateRoot,
+    { name: current.ok ? current.value.name : hostname(), role, ...(state !== undefined ? { state } : {}) },
+    checkoutRoot,
+  );
 }
 
 /** Name the entries shared by every identity. Creates nothing. */

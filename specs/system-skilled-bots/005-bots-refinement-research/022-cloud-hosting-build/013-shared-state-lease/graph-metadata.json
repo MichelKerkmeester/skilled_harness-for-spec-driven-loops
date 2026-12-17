@@ -18,7 +18,9 @@
       "shared state lease plan",
       "shared state lease tasks",
       "shared state lease acceptance criteria",
-      "shared state lease goal"
+      "shared state lease goal",
+      "shared state lease summary",
+      "shared state service lease fencing summary"
     ],
     "key_topics": [
       "shared",
@@ -35,14 +37,26 @@
       "acceptance"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
-      ".skilled/bin/bots.cjs"
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/runtime/state-service/schema.sql",
+      ".skilled/skills/system-skilled-bots/runtime/state-service/server.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/shared-lease.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/shared-lease.vitest.ts",
+      ".skilled/skills/system-skilled-bots/ARCHITECTURE.md",
+      "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/013-shared-state-lease/review/review.md",
+      "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/013-shared-state-lease/graph-metadata.json",
+      ".skilled/bin/bots.cjs",
+      "scratch/.gitkeep",
+      "review/review.md"
     ],
     "entities": [
       {
@@ -76,9 +90,75 @@
         "source": "derived"
       },
       {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "schema.sql",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/state-service/schema.sql",
+        "source": "derived"
+      },
+      {
+        "name": "server.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/state-service/server.ts",
+        "source": "derived"
+      },
+      {
+        "name": "shared-lease.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/shared-lease.ts",
+        "source": "derived"
+      },
+      {
+        "name": "state-root.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts",
+        "source": "derived"
+      },
+      {
+        "name": "runner.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
+        "source": "derived"
+      },
+      {
+        "name": "shared-lease.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/shared-lease.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "ARCHITECTURE.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/ARCHITECTURE.md",
+        "source": "derived"
+      },
+      {
+        "name": "review.md",
+        "kind": "doc",
+        "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/013-shared-state-lease/review/review.md",
+        "source": "derived"
+      },
+      {
+        "name": "graph-metadata.json",
+        "kind": "config",
+        "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/013-shared-state-lease/graph-metadata.json",
+        "source": "derived"
+      },
+      {
         "name": "bots.cjs",
         "kind": "file",
         "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
+        "name": ".gitkeep",
+        "kind": "file",
+        "path": "scratch/.gitkeep",
         "source": "derived"
       },
       {
@@ -122,77 +202,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview The",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Pattern Leased",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Data Flow Fire",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Checklist",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Protocol",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "A run lease is reclaimed when its local pid dies, and the state root never syncs between machines, so leases cannot coordinate two hosts",
     "created_at": "2026-12-12T19:16:40Z",
-    "last_save_at": "2026-12-12T19:37:48.956Z",
+    "last_save_at": "2026-12-17T00:31:52.590Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -200,14 +214,16 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "goal.md"
+      "goal.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:a65315752fe886afebc60be704fe1076c88cdaa210f4405610b50cc1a3d99e40",
+    "source_fingerprint": "sha256:4231cb02210e7d889678560641cd64c28b830970324a777167f8e07a6b965baa",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "95d140d364d0f2faf13c30a89271e4a54e1c06aff85d5bbb174a3d8810e86e43",
+      "spec.md": "7ed6e6196d9a6699bd28599fd2ab02bf75091b7840e24719dbcf9b428e4891de",
       "plan.md": "175b5a5f630d9850448d2ea429cff890d3e021f7836e9cf91c57c861405df03f",
-      "tasks.md": "d98b0f01233c98ef3188351e29565dd6f8ddf03f3c8d1a83dbeb3d89ced4b086"
+      "tasks.md": "9f9d1aa451c0b7c903e4cd57f15d8530b0ab3bdc7b9081a70d8244f4edce81dd",
+      "implementation-summary.md": "86ccfa6d4f6b42c2f2085024e1b28ad58b9690ee57fedc849494dd612127c553"
     },
     "last_active_at": null
   }
