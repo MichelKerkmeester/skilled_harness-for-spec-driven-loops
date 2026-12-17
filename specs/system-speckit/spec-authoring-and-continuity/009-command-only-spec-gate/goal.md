@@ -69,6 +69,8 @@ phase and binds as if written here.
 | 004-command-wording | `004-command-wording/goal.md` |
 | 005-runtime-tests | `005-runtime-tests/goal.md` |
 | 006-sandbox-and-barter-rollout | `006-sandbox-and-barter-rollout/goal.md` |
+| 007-alignment-fixes | `007-alignment-fixes/goal.md` |
+| 008-deep-loop-phased-folder | `008-deep-loop-phased-folder/goal.md` |
 
 **Precedence.** Decisions above outrank child detail. Child detail outranks any
 summary of it. Name a conflict rather than resolving it silently.

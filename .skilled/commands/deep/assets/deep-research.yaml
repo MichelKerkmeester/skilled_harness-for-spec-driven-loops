@@ -247,6 +247,24 @@ gate_defaults:
 
 workflow:
 
+  step_enforce_phased_folder:
+    description: "Refuse a spec folder that is not a run child of a phase parent before anything reads or writes it"
+    skip_when: "config.fanout_lineage_artifact_dir is present"
+    instructions: |
+      Every new run writes into a child phase of a phase parent, so the research
+      has a parent to hang its follow-up phases on. Setup placed the folder with
+      the same script under --apply. This check runs it again read-only, so a
+      folder bound any other way, such as a prebound dispatch, cannot start a run
+      in a plain packet. A fan-out lineage inherits its root's folder and skips.
+      Bind resume_flag to --resume when lineage_mode is resume or completed-continue, else to nothing.
+    command: "node .skilled/skills/system-deep-loop/runtime/scripts/phased-folder.cjs resolve --mode research --candidate '{spec_folder}' --topic '{research_topic}' {resume_flag}"
+    on_exit_0: "Continue only when the printed decision is use, and bind phase_parent_folder to its parentFolder, empty when parentFolder is null. Any other decision means setup did not place the run: halt as on_exit_2."
+    on_exit_2:
+      halt: true
+      status: "FAIL"
+      message: "Phased folder required: {spec_folder} is not a run child of a phase parent ({decision}: {reason}). Rerun setup so phased-folder.cjs resolve --apply places the run. Nothing was written."
+    on_exit_64: "Stop and report the usage error."
+
   step_resolve_artifact_root:
     description: "Resolve artifact directory — use fan-out lineage override when provided, else resolve from spec_folder"
     note: "Root specs keep research artifacts directly in {spec_folder}/research/. Child phases and sub-phases keep local packet directories in {spec_folder}/research/{packet}/, and archives stay local at {spec_folder}/research_archive/{packet}/."
@@ -2194,6 +2212,23 @@ workflow:
         action: "Run targeted strict validation after deep-research writes back into spec.md"
         command: "SPECKIT_RULES=FRONTMATTER_VALID,LEVEL_DECLARED,TEMPLATE_SOURCE,PLACEHOLDER_FILLED,ANCHORS_VALID,SPEC_DOC_INTEGRITY,TOC_POLICY bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh {spec_folder} --strict"
         note: "Fail closed before completion if the deep-research spec.md sync breaks the authored-spec structural contract. This targeted check uses the fast Node validation orchestrator."
+
+      step_scaffold_followup_phases:
+        action: "Append the follow-up phases the conclusion calls for as children of the run's phase parent"
+        dry_run_boundary: "state-mutation"
+        skip_when: "config.fanout_lineage_artifact_dir is present"
+        instructions: |
+          Read {artifact_dir}/research.md and name the work its recommendations call
+          for as at most four follow-up phases, one per independent workstream,
+          each as "<short-name>::<one-sentence description>". Implementing the
+          recommended change is the usual first follow-up. When the conclusion
+          calls for no further work, create nothing and report "no follow-up
+          phase". When phase_parent_folder is empty, because the run resumed
+          outside a run child, create nothing and say that a phase parent is
+          needed.
+        command: "node .skilled/skills/system-deep-loop/runtime/scripts/phased-folder.cjs followups --parent '{phase_parent_folder}' --phase '<name>::<description>' [--phase '<name>::<description>' ...] --apply"
+        on_exit_0: "Report each created folder. When the printed goalPhaseAdd is set, name that /create:goal command as the step that binds each new phase's goal."
+        on_failure: "Report the error and continue. The run's own result is complete, and the same command adds the phases later."
 
       step_update_config_status:
         action: "Mark config as complete"

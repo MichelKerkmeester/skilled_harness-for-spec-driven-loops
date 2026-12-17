@@ -7,12 +7,12 @@
   "sourceDigests": [
     {
       "path": ".skilled/commands/deep/review.md",
-      "sha256": "1660bbe9c0c1540ca3f56d3e1a8cdf28e5055c0662cb5b77b86988636268d69e",
+      "sha256": "42d3303331cfc79476865900dd70578357bd6201b8bed32eb6acde90647757c5",
       "section": "full"
     },
     {
       "path": ".skilled/commands/deep/assets/deep-review-presentation.txt",
-      "sha256": "ac71f912ad03684f5745d5a27cc4f1b06a8dc4da5db387061422bf8d2fd6d018",
+      "sha256": "c4721db4ca4e2da31f97df86ce248f4f645067d111ea90270bad2b22c8337226",
       "section": "full"
     },
     {
@@ -22,7 +22,7 @@
     },
     {
       "path": ".skilled/commands/deep/assets/deep-review.yaml",
-      "sha256": "d0664918da56a5a586299a2b39dce8a008f14ca3a569f03e127f006126a127e3",
+      "sha256": "05e3d6b975d6dd3c0138a472982b3e36d5cd7f1e4cb39a14fe872351a39a1610",
       "section": "full"
     },
     {
@@ -81,7 +81,7 @@
       "section": "full"
     }
   ],
-  "compiledBodyDigest": "6b40f7d86c66c9bb3f3ce749ba922c24b7906972a6749ad203705e775a1071b9"
+  "compiledBodyDigest": "2f6432e2c64a81f9222dc5dd5d0e3e4736dfc0fa98b9012e6efa82a5b1ddae9a"
 }
 GENERATED_COMMAND_CONTRACT_HEADER_END -->
 # Compiled Command Contract: /deep:review
@@ -171,7 +171,7 @@ PRE-BOUND SETUP ANSWERS:
   review_target_type: spec-folder  # one of: spec-folder | skill | agent | track | files
   review_dimensions: all  # or comma-separated list: any of correctness, security, traceability, maintainability, plus custom names that follow them; a fan-out run reviews all four in every lineage
   review_focus: ""  # optional free text every iteration covers in addition to its dimension
-  spec_folder: existing  # one of: existing | new | update-related | phase-folder, or an explicit specs/.opencode/specs path
+  spec_folder: <spec-folder>  # a track, phase parent or phase child; setup binds the runFolder phased-folder.cjs resolve --apply prints
   execution_mode: AUTONOMOUS  # from :auto suffix
   lineage_mode: auto  # one of: auto | resume | restart | completed-continue (set by --extend=N)
   rereview: false  # true from --rereview: opens the next generation of a bounded re-review and sets lineage_mode to restart
@@ -217,7 +217,7 @@ Rules:
 | `review_target_type` | Y | marker `review_target_type`, or auto-detect from `review_target` | inferred only | Y, when target is present but ambiguous |
 | `review_dimensions` | Y | marker `review_dimensions`, the dimensions answer, or default. A fan-out run binds `all` in every lineage, so a subset or a custom name applies only to a single-executor run | `"all"` | N |
 | `review_focus` | N | flag `--review-focus="TEXT"`, marker `review_focus`, or default. Control characters and whitespace runs collapse to one space, an empty result is absent, and more than 1000 characters fails setup | empty (dimensions only) | N |
-| `spec_folder` | Y | flag `--spec-folder`, marker `spec_folder`, `scope-extract` → a target/scope path that resolves to an existing spec folder (auto-bound, per `auto_mode_contract` §1 source 3), or target path when target is a spec folder | none | Y, when target is not a spec folder |
+| `spec_folder` | Y | flag `--spec-folder`, marker `spec_folder`, `scope-extract` → a target/scope path that resolves to an existing spec folder (auto-bound, per `auto_mode_contract` §1 source 3), or target path when target is a spec folder; every value then binds to the runFolder `phased-folder.cjs resolve --apply` prints | none | Y, when target is not a spec folder |
 | `execution_mode` | Y | attached suffix `:auto` or marker `execution_mode` | `AUTONOMOUS` under `:auto` | N |
 | `lineage_mode` | Y | flag `--restart`, flag `--lineage-mode=auto|resume|restart`, marker `lineage_mode`, or default | `auto` | N |
 | `rereview` | N | flag `--rereview`; sets `lineage_mode=restart`; refused with `--extend` or `--lineage-mode=resume` | `false` | N |
@@ -292,7 +292,7 @@ EXECUTE THIS SINGLE CONSOLIDATED PROMPT:
    |-- --verifier-executor=<type> -> verifier_executor = <type> (blinded adjudication on a different executor than the producer; stored as selfCheck.verifierExecutor)
    |-- --verifier-model=<id> -> verifier_model = <id> (valid only with --verifier-executor)
    |-- --no-refutation -> refutation_enabled = false (skips the refutation pass; a fan-out root skips it and says so in the report)
-   |-- --spec-folder=PATH -> spec_path = PATH, omit Q1
+   |-- --spec-folder=PATH -> spec_path = the runFolder phased-folder.cjs resolve prints for PATH, omit Q1 unless it exits 2
    |-- --restart -> lineage_mode = restart
    |-- --lineage-mode=auto|resume|restart -> lineage_mode = value
    |-- --rereview -> rereview = true, lineage_mode = restart (usage error with --extend or --lineage-mode=resume)
@@ -374,10 +374,10 @@ EXECUTE THIS SINGLE CONSOLIDATED PROMPT:
      Any other subset, or custom names after them (e.g., "correctness, performance"), goes through the free-text option; a custom dimension is reviewed after the canonical four
      A subset or a custom name applies to a single-executor run only; a fan-out run reviews all four in every lineage
 
-   Q1. Spec Folder (required):
-     A) Use existing [suggest if found]
-     B) Create new under `specs/[track]/[###]-[slug]/` only for new or unrelated work (accept `.opencode/specs/` alias roots when already in use)
-     C) Related (Use a related folder, phase child, new or existing sub-track, or a series parent for a different change to the same artifact as an existing packet in the same track) [if match found, including a phase folder such as `specs/NN-track/NNN-name/001-phase/` or matching `.opencode/specs/` alias]
+   Q1. Spec Folder (required). The run always lives in a child phase of a phase parent. A plain packet is refused, because a standard packet may not gain phase children:
+     A) Existing phase parent: the run becomes its next child [suggest if found]
+     B) New phase parent in a track: `specs/[track]/[###]-[slug]/` with the run as its first child `001-review-[slug]/`, only for new or unrelated work
+     C) Related phase child: the run becomes the next child beside it under the same parent, or resumes a `review-` run child that already holds its state [if match found]
 
    Q2. Execution Mode (if no suffix):
      A) Autonomous (Recommended) -- runs every iteration, then reports
@@ -417,7 +417,7 @@ EXECUTE THIS SINGLE CONSOLIDATED PROMPT:
    - review_dimensions = [from Q_dims or default "all"]
    - review_focus = [from flag, marker, or empty]
    - spec_choice = [A/B/C from Q1]
-   - spec_path = [derived path]
+   - spec_path = [the runFolder `phased-folder.cjs resolve --apply` prints for the Q1 answer; on exit 2 ask Q1 again with the printed reason]
    - execution_mode = [AUTONOMOUS/INTERACTIVE]
    - lineage_mode = [auto/resume/restart from flag, marker, or default auto; completed-continue from --extend=N]
    - rereview = [true from --rereview, else false]
@@ -443,7 +443,7 @@ EXECUTE THIS SINGLE CONSOLIDATED PROMPT:
 STOP HERE - Wait for user answers before continuing.
 
 DO NOT proceed until user explicitly answers
-NEVER auto-create spec folders without confirmation
+NEVER create a spec folder except through phased-folder.cjs resolve --apply on a folder the operator named or chose
 NEVER split these questions across turns
 ```
 

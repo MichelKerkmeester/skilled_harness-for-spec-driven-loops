@@ -7,12 +7,12 @@
   "sourceDigests": [
     {
       "path": ".skilled/commands/deep/research.md",
-      "sha256": "af66c122a79559b74ff9ece5b1193e59ac9e9c66baea1f58fce60f42ad7970a2",
+      "sha256": "16d2ef33e0eebd9541e29f15bc94c7cbba817a5265cd4c95608ab450607feb05",
       "section": "full"
     },
     {
       "path": ".skilled/commands/deep/assets/deep-research-presentation.txt",
-      "sha256": "7746ab96eb8f62a6762eefd006b37a829b13d894a0586044a0c55e9f818124ad",
+      "sha256": "70cdd4cbe029081678da64c13056e1df2d4a3b0fbf9e1f862c9b006ba640f7aa",
       "section": "full"
     },
     {
@@ -22,7 +22,7 @@
     },
     {
       "path": ".skilled/commands/deep/assets/deep-research.yaml",
-      "sha256": "433e76b30ddf044410983fdfff0b28e3e53592e15f880ae4c5acae27ca5679cd",
+      "sha256": "b229c69cb6ff29005de4048076ae28d0f6151729975c2440d6950481ac970901",
       "section": "full"
     },
     {
@@ -86,7 +86,7 @@
       "section": "full"
     }
   ],
-  "compiledBodyDigest": "da5ff4507030558473f8d63cbf17c712b46add333543efcc806a153a0de1a1e9"
+  "compiledBodyDigest": "c68b256f3da20a6657fbe22522d62766bd40dd78cd37fc7d46b078078ff806d4"
 }
 GENERATED_COMMAND_CONTRACT_HEADER_END -->
 # Compiled Command Contract: /deep:research
@@ -184,7 +184,7 @@ The dispatched prompt body may contain one structured marker block. Parse it bef
 ```yaml
 PRE-BOUND SETUP ANSWERS:
   research_topic: WebSocket reconnection strategies  # string
-  spec_folder: <spec-folder>  # existing | new | update-related | phase-folder | explicit path
+  spec_folder: <spec-folder>  # a track, phase parent or phase child; setup binds the runFolder phased-folder.cjs resolve --apply prints
   execution_mode: AUTONOMOUS  # from :auto suffix
   maxIterations: 10  # positive integer
   convergenceThreshold: 0.05  # decimal 0..1
@@ -213,7 +213,7 @@ Rules: see `auto-mode-contract.md` §2 (unspecified fields fall back to default;
 | Field                   | Required | Resolves Via                                                                                                                                                                                           | Default                            | Tier-2 Candidate                                        |
 | -------------------------| ----------| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------| ------------------------------------| ---------------------------------------------------------|
 | `research_topic`        | Y        | `$ARGUMENTS` positional topic, or marker `research_topic`                                                                                                                                              | none                               | N                                                       |
-| `spec_folder`           | Y        | flag `--spec-folder`, marker `spec_folder`, `scope-extract` → a spec-folder path named in the topic/`$ARGUMENTS` that resolves to an existing folder (auto-bound + stripped, per `auto_mode_contract` §1 source 3), or targeted choice among suggested existing/new/update-related/phase folder | none | Y, ONLY when topic is present, names no resolvable spec folder, and the folder choice is ambiguous |
+| `spec_folder`           | Y        | flag `--spec-folder`, marker `spec_folder`, `scope-extract` → a spec-folder path named in the topic/`$ARGUMENTS` that resolves to an existing folder (auto-bound + stripped, per `auto_mode_contract` §1 source 3), or targeted choice among a suggested track, phase parent or phase child; every value then binds to the runFolder `phased-folder.cjs resolve --apply` prints | none | Y, ONLY when topic is present, names no resolvable spec folder, and the folder choice is ambiguous |
 | `execution_mode`        | Y        | attached suffix `:auto` or marker `execution_mode`                                                                                                                                                     | `AUTONOMOUS` under `:auto`         | N                                                       |
 | `maxIterations`         | Y        | flag `--max-iterations`, marker `maxIterations`, or default; the setup-only binding `max_iterations_source` names which (`flag`, `marker`, `setup`, `matrix` or `default`) and is never written to the config. Under `--depth-mode=expansive` a `default` budget is resized after the seed step to `min(24, max(10, 2·c·(S + maxDepth − 1)))`, with S the depth-1 nodes the seed admitted and c = 1. That is the single-executor budget: a fan-out lineage with no matrix `iterations` value is sized the same way from its own round-robin share of the open seed nodes, with maxDepth at its default of 3 and the loop default of 10 as its floor, which a lineage dealt no node runs at, but only when the source is `default`; any other source is kept as given, and in a fan-out it reaches the runner as `--max-iterations`, which binds every lineage the matrix gives no `iterations` value in either depth mode, while a matrix `iterations` value is always kept                                                                                                                                            | `10`                               | N                                                       |
 | `convergenceThreshold`  | Y        | flag `--convergence`, marker `convergenceThreshold`, or default                                                                                                                                        | `0.05`                             | N                                                       |
@@ -271,7 +271,7 @@ EXECUTE THIS SINGLE CONSOLIDATED PROMPT:
    |-- --convergence=N -> convergenceThreshold = N
    |-- --convergence-mode=default|off|sliding-window|divergent -> antiConvergence.convergenceMode = value
    |-- --depth-mode=default|expansive -> antiConvergence.depthMode = value
-   |-- --spec-folder=PATH -> spec_path = PATH, omit Q1
+   |-- --spec-folder=PATH -> spec_path = the runFolder phased-folder.cjs resolve prints for PATH, omit Q1 unless it exits 2
    |-- --restart -> lineage_mode = restart
    |-- --lineage-mode=auto|resume|restart -> lineage_mode = value
    |-- --extend=N -> extend = N, lineage_mode = completed-continue (positive integer only; a completed run only; refused with fan-out)
@@ -332,10 +332,10 @@ EXECUTE THIS SINGLE CONSOLIDATED PROMPT:
 
    Q0. Research Topic (if not in command): What topic to research deeply?
 
-   Q1. Spec Folder (required):
-     A) Use existing [suggest if found]
-     B) Create new under `specs/[track]/[###]-[slug]/` only for new or unrelated work (accept `.opencode/specs/` alias roots when already in use)
-     C) Related (Use a related folder, phase child, new or existing sub-track, or a series parent for a different change to the same artifact as an existing packet in the same track) [if match found, including a phase folder such as `specs/NN-track/NNN-name/001-phase/` or matching `.opencode/specs/` alias]
+   Q1. Spec Folder (required). The run always lives in a child phase of a phase parent. A plain packet is refused, because a standard packet may not gain phase children:
+     A) Existing phase parent: the run becomes its next child [suggest if found]
+     B) New phase parent in a track: `specs/[track]/[###]-[slug]/` with the run as its first child `001-research-[slug]/`, only for new or unrelated work
+     C) Related phase child: the run becomes the next child beside it under the same parent, or resumes a `research-` run child that already holds its state [if match found]
 
    Q2. Execution Mode (if no suffix):
      A) Autonomous (Recommended) -- runs every iteration, then reports
@@ -372,7 +372,7 @@ EXECUTE THIS SINGLE CONSOLIDATED PROMPT:
 8. Parse response and store ALL results:
    - research_topic = [from Q0 or $ARGUMENTS]
    - spec_choice = [A/B/C from Q1]
-   - spec_path = [derived path]
+   - spec_path = [the runFolder `phased-folder.cjs resolve --apply` prints for the Q1 answer; on exit 2 ask Q1 again with the printed reason]
    - execution_mode = [AUTONOMOUS/INTERACTIVE]
    - lineage_mode = [auto/resume/restart from flag, marker, or default auto; completed-continue from --extend=N]
    - extend = [N from --extend=N, else unset]
@@ -391,7 +391,7 @@ EXECUTE THIS SINGLE CONSOLIDATED PROMPT:
 STOP HERE - Wait for user answers before continuing.
 
 DO NOT proceed until user explicitly answers
-NEVER auto-create spec folders without confirmation
+NEVER create a spec folder except through phased-folder.cjs resolve --apply on a folder the operator named or chose
 NEVER split these questions across turns
 ```
 

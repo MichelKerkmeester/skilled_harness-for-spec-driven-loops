@@ -2,6 +2,23 @@ workflow:
   phase_prepare:
     purpose: Resume the recorded loop, or draft and validate a new one in its owning packet
     steps:
+      step_enforce_phased_folder:
+        description: "Refuse a spec folder that is not a run child of a phase parent before anything reads or writes it"
+        instructions: |
+          Every new loop writes into a child phase of a phase parent, so the loop
+          has a parent to hang its follow-up phases on. Setup placed the folder with
+          the same script under --apply. This check runs it again read-only, so a
+          folder bound any other way cannot start a loop in a plain packet. It
+          always passes --resume, because a folder that records a loop resumes
+          that loop before a new one is drafted.
+        command: "node .skilled/skills/system-deep-loop/runtime/scripts/phased-folder.cjs resolve --mode loop --candidate '{spec_folder}' --topic '{situation}' --resume"
+        on_exit_0: "Continue only when the printed decision is use, and bind phase_parent_folder to its parentFolder, empty when parentFolder is null. Any other decision means setup did not place the run: halt as on_exit_2."
+        on_exit_2:
+          halt: true
+          status: "FAIL"
+          message: "Phased folder required: {spec_folder} is not a run child of a phase parent ({decision}: {reason}). Rerun setup so phased-folder.cjs resolve --apply places the run. Nothing was written."
+        on_exit_64: "Stop and report the usage error."
+
       step_resume_check:
         action: "Resume the recorded loop when its state still matches its contract, and draft only when no resumable state exists."
         conditions:
@@ -187,3 +204,16 @@ workflow:
         failure_labels: "Contract refused means a runner command exited 1 and wrote no row for that command. Item failed means a row exists for an item whose verify did not pass, carrying the exit code the runner observed. A baseline-passed refusal is separate: its baseline row remains, but no verified row was written. Report each under its own display and never merge them."
         failure_cap_rule: "When stop is `no_progress`, reason contains `reaching the failure cap` and it does not name the final verify, use the Failure Cap Stop display regardless of findings or loop shape. The cap counts failed rows only, by item and by item plus area for repeat work. `repaired` rows do not count."
         no_progress_rule: "When stop is no_progress or capped and findings shows open P0 or P1, carry out the no-progress exit the goal.md Loop row declares, reporting the open findings as follow-ups as that row says, instead of reporting the loop as finished."
+      step_scaffold_followup_phases:
+        action: "Append the follow-up phases the loop's result calls for as children of the loop's phase parent"
+        instructions: |
+          Read open_items and findings from the status step_status printed. A loop
+          that stopped with open items or open P0 or P1 findings gets one follow-up
+          phase for that remaining work, as "<short-name>::<one-sentence
+          description>". A loop whose items all passed needs none, so create
+          nothing and report "no follow-up phase". When phase_parent_folder is
+          empty, because the loop resumed outside a run child, create nothing and
+          say that a phase parent is needed.
+        command: "node .skilled/skills/system-deep-loop/runtime/scripts/phased-folder.cjs followups --parent '{phase_parent_folder}' --phase '<name>::<description>' [--phase '<name>::<description>' ...] --apply"
+        on_exit_0: "Report each created folder. When the printed goalPhaseAdd is set, name that /create:goal command as the step that binds each new phase's goal."
+        on_failure: "Report the error and continue. The run's own result is complete, and the same command adds the phases later."

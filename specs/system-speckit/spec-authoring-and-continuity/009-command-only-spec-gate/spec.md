@@ -120,6 +120,7 @@ Ship one opt-in switch, `SYSTEM_SPEC_GATE_COMMAND_ONLY`, under which ordinary tu
 | 5 | 005-runtime-tests/ | Automated tests on five runtimes plus live smoke, OpenCode in both modes | Complete |
 | 6 | 006-sandbox-and-barter-rollout/ | Off in source, on in sandboxes, on in Barter through overlays | Complete |
 | 7 | 007-alignment-fixes/ | Fixes from the local alignment run over the switch: docs, env templates, catalogs, tests and CI inputs | Complete |
+| 8 | 008-deep-loop-phased-folder/ | The deep commands place every run in a child phase of a phase parent and scaffold its follow-up phases | Complete |
 
 ### Phase Transition Rules
 
@@ -138,6 +139,7 @@ Ship one opt-in switch, `SYSTEM_SPEC_GATE_COMMAND_ONLY`, under which ordinary tu
 | 004-command-wording | 005-runtime-tests | No tracked command passage names Gate 3 as the folder-question owner | The phase 004 grep inventory has no row left at `reword` |
 | 005-runtime-tests | 006-sandbox-and-barter-rollout | Flag tests pass on all five runtimes and the live smoke is recorded | Each test command in phase 005 exits 0 |
 | 006-sandbox-and-barter-rollout | 007-alignment-fixes | The Skilled source stays off and Barter runs the switch at a pin whose core reads it | `(cd barter/ai-speckit && node .skilled/commands/doctor/scripts/overlay-engine.cjs status)` prints `RESULT: PASSED` |
+| 007-alignment-fixes | 008-deep-loop-phased-folder | Every surface the alignment run checked describes command-only mode the way the code behaves | `validate.sh 007-alignment-fixes --strict` prints `RESULT: PASSED` |
 <!-- /ANCHOR:phase-map -->
 
 ---
