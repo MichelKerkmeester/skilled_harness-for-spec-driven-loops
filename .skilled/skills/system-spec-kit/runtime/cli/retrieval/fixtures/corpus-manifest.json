@@ -1,5 +1,5 @@
 {
-  "corpusHash": "4c6adf049fb29c188591644b9dbe6c36c798874b6638fba9cc30d8fd7bad7ba0",
+  "corpusHash": "3687273366f30cdd93bdaf817b40895646e4b4ff2b9a92f94c249ffc04e235c5",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31375,
+  "includedPathCount": 31378,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -7150,6 +7150,7 @@
     ".skilled/skills/system-deep-loop/changelog/v2.3.1.0.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.2.0.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.3.0.md",
+    ".skilled/skills/system-deep-loop/changelog/v2.3.4.0.md",
     ".skilled/skills/system-deep-loop/deep-loop/README.md",
     ".skilled/skills/system-deep-loop/deep-loop/ROUTER.md",
     ".skilled/skills/system-deep-loop/deep-loop/SKILL.md",
@@ -8116,6 +8117,7 @@
     ".skilled/skills/system-skilled-bots/benchmark/reports/README.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.0.0.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.0.1.0.md",
+    ".skilled/skills/system-skilled-bots/changelog/v1.0.2.0.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/activity/activity-report.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/apps/per-bot-apps.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/conversations/bot-conversations.md",
@@ -8819,6 +8821,7 @@
     ".skilled/skills/system-spec-kit/changelog/v2.18.0.1.md",
     ".skilled/skills/system-spec-kit/changelog/v2.18.1.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.19.0.0.md",
+    ".skilled/skills/system-spec-kit/changelog/v2.19.1.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.2.0.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.3.0.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.4.0.0.md",
@@ -31399,7 +31402,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "f7cdf22297bb5e17a24404049bfcda42de2cc8dbb5a9b687069d93c82bf0c434",
+  "manifestHash": "a91c3eaba76fddeff1b41199ec021e3ab2fda80710c73bf65698046a9bb15222",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [

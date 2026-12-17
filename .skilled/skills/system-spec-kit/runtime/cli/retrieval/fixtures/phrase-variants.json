@@ -1,5 +1,5 @@
 {
-  "manifestHash": "f7cdf22297bb5e17a24404049bfcda42de2cc8dbb5a9b687069d93c82bf0c434",
+  "manifestHash": "a91c3eaba76fddeff1b41199ec021e3ab2fda80710c73bf65698046a9bb15222",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -18066,6 +18066,9 @@
     ],
     "bots hub wiring": [
       "bots hub wiring"
+    ],
+    "bots hyphen parity and astra cost": [
+      "bots hyphen parity and astra cost"
     ],
     "bots inbox": [
       "bots inbox"
@@ -39413,6 +39416,9 @@
     "deep loop promotion integrity": [
       "deep loop promotion integrity"
     ],
+    "deep loop quota recovery": [
+      "deep loop quota recovery"
+    ],
     "deep loop reach calibration": [
       "deep loop reach calibration"
     ],
@@ -53110,6 +53116,9 @@
     ],
     "fan out quota recovery": [
       "fan-out quota recovery"
+    ],
+    "fan out record admission": [
+      "fan-out record admission"
     ],
     "fan out research closes complete": [
       "fan-out research closes complete"
@@ -81226,6 +81235,9 @@
     ],
     "obsidian mode registry entry": [
       "obsidian mode-registry entry"
+    ],
+    "obsidian mode retired": [
+      "obsidian mode retired"
     ],
     "obsidian on demand checklists": [
       "obsidian on-demand checklists"
@@ -133320,6 +133332,9 @@
     "system deep loop 2 3 3 0": [
       "system-deep-loop 2.3.3.0"
     ],
+    "system deep loop 2 3 4 0": [
+      "system-deep-loop 2.3.4.0"
+    ],
     "system deep loop advisor": [
       "system-deep-loop advisor"
     ],
@@ -133619,6 +133634,9 @@
     ],
     "system deep loop v2 3 3 0": [
       "system-deep-loop v2.3.3.0"
+    ],
+    "system deep loop v2 3 4 0": [
+      "system-deep-loop v2.3.4.0"
     ],
     "system deep research bugs": [
       "system deep research bugs"
@@ -134340,6 +134358,9 @@
     "system skilled bots 1 0 1 0": [
       "system-skilled-bots 1.0.1.0"
     ],
+    "system skilled bots 1 0 2 0": [
+      "system-skilled-bots 1.0.2.0"
+    ],
     "system skilled bots architecture": [
       "system-skilled-bots architecture"
     ],
@@ -134378,6 +134399,9 @@
     ],
     "system skilled bots v1 0 1 0": [
       "system-skilled-bots v1.0.1.0"
+    ],
+    "system skilled bots v1 0 2 0": [
+      "system-skilled-bots v1.0.2.0"
     ],
     "system skilled doctor 1 0 0 0": [
       "system-skilled-doctor 1.0.0.0"
@@ -134996,6 +135020,9 @@
     ],
     "system spec kit 2 19 0 0": [
       "system-spec-kit 2.19.0.0"
+    ],
+    "system spec kit 2 19 1 0": [
+      "system-spec-kit 2.19.1.0"
     ],
     "system spec kit 2 6 1 0": [
       "system-spec-kit 2.6.1.0"
@@ -135689,6 +135716,9 @@
     ],
     "system spec kit v2 19 0 0": [
       "system-spec-kit v2.19.0.0"
+    ],
+    "system spec kit v2 19 1 0": [
+      "system-spec-kit v2.19.1.0"
     ],
     "system spec kit v2 2 0 0": [
       "system-spec-kit v2.2.0.0"
