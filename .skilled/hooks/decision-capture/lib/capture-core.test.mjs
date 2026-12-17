@@ -440,7 +440,7 @@ test('a commit or push option marks a process question only when the question is
   assert.equal(isProcessQuestion({
     question: 'Which category of drift/fixes from the audit would you like to work on first?',
     header: 'Work focus',
-    options: ['Fix broken configs & paths', 'Commit orca & sync Hermes', 'Fix SYNC & doc drift'],
+    options: ['Fix broken configs & paths', 'Commit orca & sync Pi', 'Fix SYNC & doc drift'],
   }), false);
   assert.equal(isProcessQuestion({
     question: 'When should the decision-capture build be committed to main?',
