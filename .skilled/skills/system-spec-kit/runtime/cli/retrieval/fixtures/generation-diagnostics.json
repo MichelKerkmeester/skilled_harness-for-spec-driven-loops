@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 51,
     "missing-frontmatter": 7466,
-    "ok": 22285,
+    "ok": 22290,
     "valid-empty-list": 1583
   },
-  "documentsScanned": 31385,
+  "documentsScanned": 31390,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "98d6af075ebc1089012f17f08dc40726f04fb6ff672d72b83afc9c0728c168c0",
+  "manifestHash": "ae5743a8c7a771e6c28b0b6c32b75a93ebd17e76edb759c2427003d7339836fb",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 48564,
+      "ok": 48573,
       "prose-sentence": 24,
       "single-token": 152,
       "stop-word-only": 1,
@@ -64253,6 +64253,10 @@
     },
     {
       "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/004-stall-watchdog-evidence-check/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/005-account-failover-dispatch/scratch",
       "reason": "excluded directory"
     },
     {

@@ -118,6 +118,7 @@ Audit trail only. Each child's `plan.md` holds the detail.
 | 2 | 002-recovery-decider-and-retry-ladder/ | Pure decider returning retry-after-delay, reroute, wait-until-reset or fail, wired into the pool's retry path | Complete |
 | 3 | 003-quota-pool-registry-and-account-switch/ | Quota-pool registry, first runtime caller for `resolveFallback`, one OpenCode data home per Go account with a one-source grant | Complete |
 | 4 | 004-stall-watchdog-evidence-check/ | Read-only check of recorded `stall_detected` warnings. Result: No-go on kill-and-requeue, 160 of 264 warned lineages later completed | Complete |
+| 5 | 005-account-failover-dispatch/ | Shared exhausted-account marks and a single-dispatch failover helper, so opencode, pi and fan-out calls move to the next OpenCode Go account with quota left | Complete |
 
 ### Phase Transition Rules
 
@@ -134,6 +135,7 @@ Audit trail only. Each child's `plan.md` holds the detail.
 | 001-quota-error-classes-and-reset-parse | 002-recovery-decider-and-retry-ladder | `classifyLineageFailure` returns `rate_limit` with `retryable: true` for a plain 429 and carries `reset_at` when the output names one | The 001 vitest file passes and a 429 line prints `"failure_class":"rate_limit"` |
 | 002-recovery-decider-and-retry-ladder | 003-quota-pool-registry-and-account-switch | `decideQuotaAction` returns a `reroute` verdict the pool can act on, and the pool delays retries by the verdict | The 002 decision-table tests and `fanout-pool.vitest.ts` pass |
 | 003-quota-pool-registry-and-account-switch | 004-stall-watchdog-evidence-check | None. Phase 004 reads ledgers only and does not need 003 | Not applicable |
+| 004-stall-watchdog-evidence-check | 005-account-failover-dispatch | None. Phase 005 builds on 003's registry, not on 004 | Not applicable |
 <!-- /ANCHOR:phase-map -->
 
 ---

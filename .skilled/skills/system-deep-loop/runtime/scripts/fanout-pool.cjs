@@ -619,7 +619,8 @@ async function settleItem({
  * @param {Object} [options.quotaRecovery] - How `rate_limit` and `quota` failures recover:
  *   `registry` (quota pools, empty by default), `modelIdOf(item)`, `reroute({ item, index,
  *   label, target })` returning true once the item points at the target or a string naming
- *   why it refused, and
+ *   why it refused, `onQuotaExhausted({ item, index, label, resetAtMs })` called on a
+ *   `quota` failure before any reroute, and
  *   `waitUntilReset({ item, index, label, resetAtMs, delayMs })` awaited before a requeue.
  *   These failures follow the recovery decision, not `maxRetries`.
  * @returns {Promise<Object>} { results: [...ordered], summary: { total,
@@ -1015,6 +1016,14 @@ function runCappedPool(options) {
       const nowMs = Date.now();
       const history = quotaRecoveryHistory.get(label) || [];
       const modelId = typeof quotaRecovery.modelIdOf === 'function' ? quotaRecovery.modelIdOf(items[index]) : undefined;
+      // Said before any reroute moves the item, so the hook sees the account that ran out.
+      if (result.error.failure_class === 'quota' && typeof quotaRecovery.onQuotaExhausted === 'function') {
+        try {
+          quotaRecovery.onQuotaExhausted({ item: items[index], index, label, resetAtMs: result.error.reset_at });
+        } catch {
+          // Remembering the account is an optimization; recovery goes on without it.
+        }
+      }
       let decision = decideQuotaAction(result.error.failure_class, result.error.reset_at, quotaRegistry, {
         nowMs,
         recentRecoveryAtMs: history,

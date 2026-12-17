@@ -1,5 +1,5 @@
 {
-  "corpusHash": "f87fda38efb446a6e684a0df9e7b44305ee27ad7fb55aa93447e586683c149c3",
+  "corpusHash": "dee6dd6c106d05ceb9dde13ce76d24894c86461de6b25188c24fe365ab780815",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31385,
+  "includedPathCount": 31390,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -19161,6 +19161,11 @@
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/004-stall-watchdog-evidence-check/plan.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/004-stall-watchdog-evidence-check/spec.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/004-stall-watchdog-evidence-check/tasks.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/005-account-failover-dispatch/acceptance-criteria.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/005-account-failover-dispatch/implementation-summary.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/005-account-failover-dispatch/plan.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/005-account-failover-dispatch/spec.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/005-account-failover-dispatch/tasks.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/decision-record.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/spec.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/decision-record.md",
@@ -31409,7 +31414,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "98d6af075ebc1089012f17f08dc40726f04fb6ff672d72b83afc9c0728c168c0",
+  "manifestHash": "ae5743a8c7a771e6c28b0b6c32b75a93ebd17e76edb759c2427003d7339836fb",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -39393,6 +39398,10 @@
     },
     {
       "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/004-stall-watchdog-evidence-check/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/005-account-failover-dispatch/scratch",
       "reason": "excluded directory"
     },
     {

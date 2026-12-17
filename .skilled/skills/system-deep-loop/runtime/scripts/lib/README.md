@@ -22,6 +22,7 @@ The folder is intentionally narrower than the [runtime library](../../lib/README
 
 | File | Responsibility |
 |---|---|
+| `quota-account-state.cjs` | Keeps the exhausted OpenCode Go accounts every fan-out run and single dispatch share, in `$HOME/.local/share/opencode-pools/exhausted.json` or the file `DEEP_LOOP_QUOTA_STATE_FILE` names. A mark holds until the stated reset, a printed `resets in` time or six hours. |
 | `cli-guards.cjs` | Validates namespaces and paths, coordinates the exclusive writer lock, classifies lineage failures, maps CLI errors to exit codes and installs signal cleanup. It also reads the final answer from a Claude stream-json log, detects pending-question and quota-exhaustion text and provides synchronous stdin and sleep helpers. `maybeThrowTestFault` throws a synthetic fault when `DEEP_LOOP_TEST_FAULT` is set, for contract tests. |
 
 ---

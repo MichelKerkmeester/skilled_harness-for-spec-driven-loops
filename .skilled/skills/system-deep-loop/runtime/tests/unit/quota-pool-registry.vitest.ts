@@ -2,7 +2,7 @@
 // MODULE: Quota Pool Registry Unit Tests
 // ───────────────────────────────────────────────────────────────────
 
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
@@ -13,6 +13,7 @@ const requireCjs = createRequire(import.meta.url);
 const { buildQuotaPoolRegistry, resolveQuotaPoolsSource } = requireCjs('../../scripts/lib/quota-pool-registry.cjs');
 const { DatabaseSync } = requireCjs('node:sqlite');
 const { decideQuotaAction } = requireCjs('../../scripts/lib/quota-recovery.cjs');
+const { createQuotaAccountState } = requireCjs('../../scripts/lib/quota-account-state.cjs');
 
 const MODEL = 'opencode-go/deepseek-v4.1-flash';
 const tempDirs: string[] = [];
@@ -155,11 +156,58 @@ describe('quota-pool-registry', () => {
       .toThrow(/go-b \(entry 0\): dataHome has no OpenCode login/);
   });
 
-  it('leaves a lineage of another kind out of every pool, since a data home only switches OpenCode', () => {
+  it('leaves a pi lineage out of a pool whose data home holds no pi agent key', () => {
     const pools = twoPools(loggedInDataHome());
 
     expect(pools.grantFor({ label: 'pi-seat', kind: 'cli-pi', model: MODEL })).toBeNull();
     expect(pools.grantFor({ label: 'oc-seat', kind: 'cli-opencode', model: MODEL })).toMatchObject({ poolId: 'go-a' });
+  });
+
+  it('starts a lineage on the next account when the first is known to be exhausted', () => {
+    const homeA = loggedInDataHome();
+    const homeB = loggedInDataHome();
+    const accountState = createQuotaAccountState({ filePath: null });
+    const pools = buildQuotaPoolRegistry([
+      { id: 'go-a', model: MODEL, dataHome: homeA, fallback: 'go-b' },
+      { id: 'go-b', model: MODEL, dataHome: homeB },
+    ], { accountState });
+
+    pools.markPoolExhausted(pools.pools[0], Date.now() + 60_000);
+
+    expect(pools.poolForLineage({ label: 'seat', model: MODEL }).id).toBe('go-b');
+    expect(pools.grantFor({ label: 'seat', model: MODEL })).toMatchObject({ extraEnv: { XDG_DATA_HOME: homeB } });
+  });
+
+  it('refuses a reroute onto an account already known to be exhausted', () => {
+    const homeB = loggedInDataHome();
+    const pools = buildQuotaPoolRegistry([
+      { id: 'go-a', model: MODEL, credentialEnv: 'OPENCODE_API_KEY', fallback: 'go-b' },
+      { id: 'go-b', model: MODEL, dataHome: homeB },
+    ]);
+    pools.markPoolExhausted(pools.pools[1], Date.now() + 60_000);
+    const lineage = { label: 'seat', model: MODEL, quotaPool: 'go-a' };
+
+    expect(pools.rerouteLineage(lineage)).toMatchObject({ applied: false });
+    expect(lineage.quotaPool).toBe('go-a');
+  });
+
+  it('serves a pi lineage from the pi agent folder in the data home, linking the operator\'s other pi files', () => {
+    const home = loggedInDataHome();
+    mkdirSync(join(home, 'pi-agent'), { recursive: true });
+    writeFileSync(join(home, 'pi-agent', 'auth.json'), '{}');
+    const piSource = mkdtempSync(join(tmpdir(), 'quota-pool-pi-source-'));
+    tempDirs.push(piSource);
+    writeFileSync(join(piSource, 'models.json'), '{}');
+    writeFileSync(join(piSource, 'auth.json'), '{"other":"account"}');
+    const pools = buildQuotaPoolRegistry([{ id: 'go-a', model: MODEL, dataHome: home }], { piSourceDir: piSource });
+
+    expect(pools.grantFor({ label: 'pi-seat', kind: 'cli-pi', model: MODEL })).toEqual({
+      poolId: 'go-a', grantId: 'pi-agent:go-a', envGrant: [], extraEnv: { PI_CODING_AGENT_DIR: join(home, 'pi-agent') },
+    });
+    expect(lstatSync(join(home, 'pi-agent', 'models.json')).isSymbolicLink()).toBe(true);
+    // The account's own key stays; the operator's key file is never linked over it.
+    expect(lstatSync(join(home, 'pi-agent', 'auth.json')).isSymbolicLink()).toBe(false);
+    expect(existsSync(join(home, 'pi-agent', 'auth.json'))).toBe(true);
   });
 });
 

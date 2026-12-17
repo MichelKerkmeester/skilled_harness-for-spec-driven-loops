@@ -11,6 +11,8 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
+const { createQuotaAccountState } = require('./quota-account-state.cjs');
+
 // ─────────────────────────────────────────────────────────────────────────────
 // 2. CONSTANTS
 // ─────────────────────────────────────────────────────────────────────────────
@@ -26,9 +28,14 @@ const PROFILE_SEPARATOR = '@';
 const OPENCODE_DATA_SUBDIR = 'opencode';
 const OPENCODE_AUTH_FILE = 'auth.json';
 const OPENCODE_DB_FILE = 'opencode.db';
-// A data home only switches the account of an OpenCode client. Other kinds reach the same
-// model ids with their own keys, so a pool never claims their lineages.
-const POOLED_KIND = 'cli-opencode';
+// A data home switches the account of an OpenCode client. Pi keeps its provider keys in
+// its agent folder's auth.json and ignores an env key, so an account serves pi only when
+// its data home also holds a pi agent folder with that account's key. Other kinds reach
+// the same model ids with their own keys, so a pool never claims their lineages.
+const OPENCODE_KIND = 'cli-opencode';
+const PI_KIND = 'cli-pi';
+const PI_AGENT_SUBDIR = 'pi-agent';
+const PI_AUTH_FILE = 'auth.json';
 // A run whose config names no quotaPools reads this file, so the operator declares the
 // accounts once for every run. The env override names another file, and an empty value
 // turns the default off.
@@ -76,6 +83,42 @@ function dataHomeHasLogin(resolvedHome) {
   const dataDir = path.join(resolvedHome, OPENCODE_DATA_SUBDIR);
   return fs.existsSync(path.join(dataDir, OPENCODE_AUTH_FILE))
     || dataHomeHasDbLogin(path.join(dataDir, OPENCODE_DB_FILE));
+}
+
+function servesKind(pool, kind) {
+  if (kind === undefined || kind === null || kind === OPENCODE_KIND) return true;
+  if (kind !== PI_KIND || !pool.dataHome) return false;
+  return fs.existsSync(path.join(pool.dataHome, PI_AGENT_SUBDIR, PI_AUTH_FILE));
+}
+
+// One account can serve several pools, one per model, and a monthly limit spends them
+// all, so exhaustion is recorded against the account and not the pool.
+function accountKeyOf(pool) {
+  return pool.dataHome ? `data-home:${pool.dataHome}` : `env:${pool.credentialEnv}`;
+}
+
+/**
+ * Link every entry of the operator's pi agent folder into an account's pi agent folder,
+ * except its auth.json, so a pi child on that account keeps the operator's models,
+ * settings and extensions and changes only its key. Entries already present are left as
+ * they are.
+ *
+ * @param {string} agentDir - The account's pi agent folder.
+ * @param {string} [sourceDir] - The operator's pi agent folder; defaults to ~/.pi/agent.
+ */
+function linkPiAgentDir(agentDir, sourceDir = path.join(os.homedir(), '.pi', 'agent')) {
+  if (path.resolve(sourceDir) === path.resolve(agentDir) || !fs.existsSync(sourceDir)) return;
+  for (const name of fs.readdirSync(sourceDir)) {
+    if (name === PI_AUTH_FILE) continue;
+    const target = path.join(agentDir, name);
+    let present = true;
+    try {
+      fs.lstatSync(target);
+    } catch {
+      present = false;
+    }
+    if (!present) fs.symlinkSync(path.join(sourceDir, name), target);
+  }
 }
 
 function poolError(index, id, message) {
@@ -145,13 +188,16 @@ function normalizePool(raw, index, options) {
  * than one hop or a fallback to an unknown pool fails here, before any dispatch.
  *
  * @param {Array<Object>|undefined|null} rawPools - The config's `quotaPools` value.
- * @param {{checkDataHome?:boolean}} [options] - `checkDataHome` (default true) refuses a
- *   data home that holds no OpenCode login.
+ * @param {{checkDataHome?:boolean,accountState?:Object}} [options] - `checkDataHome`
+ *   (default true) refuses a data home that holds no OpenCode login. `accountState` is a
+ *   `createQuotaAccountState()` store; without one, exhaustion is remembered in memory.
+ *   `piSourceDir` names the operator's pi agent folder that account folders link to.
  * @returns {Object} The registry plus the lookups the runner needs.
  * @throws {Error} Naming the bad entry when the list is malformed.
  */
 function buildQuotaPoolRegistry(rawPools, options = {}) {
   const normalizeOptions = { checkDataHome: options.checkDataHome !== false };
+  const accountState = options.accountState ?? createQuotaAccountState();
   if (rawPools !== undefined && rawPools !== null && !Array.isArray(rawPools)) {
     throw new Error('quotaPools must be an array of pool entries');
   }
@@ -185,15 +231,45 @@ function buildQuotaPoolRegistry(rawPools, options = {}) {
     }
   }
 
-  // A lineage the runner moved carries its pool; an unmoved one starts in the first
-  // pool declared for its model, so config order says which account is spent first.
+  /**
+   * The pools that can run a model for a kind, in declared order, so config order says
+   * which account is spent first.
+   *
+   * @param {string} model - Model id.
+   * @param {string} [kind] - Executor kind; omitted means an OpenCode client.
+   * @returns {Object[]} Pools.
+   */
+  function poolsForModel(model, kind) {
+    return pools.filter((pool) => pool.model === model && servesKind(pool, kind));
+  }
+
+  function isPoolExhausted(pool) {
+    return accountState.isExhausted(accountKeyOf(pool));
+  }
+
+  /**
+   * Record that a pool's account hit its limit, so every pool on that account is skipped
+   * until the given time.
+   *
+   * @param {Object} pool - A declared pool.
+   * @param {number} untilMs - When the account may be tried again.
+   */
+  function markPoolExhausted(pool, untilMs) {
+    accountState.markExhausted(accountKeyOf(pool), untilMs, pool.id);
+  }
+
+  // A lineage the runner moved carries its pool. An unmoved one starts in the first pool
+  // whose account is not known to be exhausted, else the first pool, which then fails
+  // and reroutes as before.
   function poolForLineage(lineage) {
     if (!lineage) return null;
-    if (typeof lineage.kind === 'string' && lineage.kind !== POOLED_KIND) return null;
+    if (typeof lineage.kind === 'string' && lineage.kind !== OPENCODE_KIND && lineage.kind !== PI_KIND) return null;
     if (typeof lineage.quotaPool === 'string' && poolsById.has(lineage.quotaPool)) {
-      return poolsById.get(lineage.quotaPool);
+      const pinned = poolsById.get(lineage.quotaPool);
+      return servesKind(pinned, lineage.kind) ? pinned : null;
     }
-    return pools.find((pool) => pool.model === lineage.model) ?? null;
+    const candidates = poolsForModel(lineage.model, lineage.kind);
+    return candidates.find((pool) => !isPoolExhausted(pool)) ?? candidates[0] ?? null;
   }
 
   /**
@@ -219,6 +295,18 @@ function buildQuotaPoolRegistry(rawPools, options = {}) {
   function grantFor(lineage) {
     const pool = poolForLineage(lineage);
     if (!pool) return null;
+    // The lineage keeps the pool it was dispatched on, so marking that account exhausted
+    // after a failure does not make a later lookup place the lineage on another account.
+    lineage.quotaPool = pool.id;
+    if (lineage.kind === PI_KIND) {
+      linkPiAgentDir(path.join(pool.dataHome, PI_AGENT_SUBDIR), options.piSourceDir);
+      return {
+        poolId: pool.id,
+        grantId: `pi-agent:${pool.id}`,
+        envGrant: [],
+        extraEnv: { PI_CODING_AGENT_DIR: path.join(pool.dataHome, PI_AGENT_SUBDIR) },
+      };
+    }
     if (pool.credentialEnv) {
       return { poolId: pool.id, grantId: `env:${pool.credentialEnv}`, envGrant: [pool.credentialEnv], extraEnv: {} };
     }
@@ -237,6 +325,7 @@ function buildQuotaPoolRegistry(rawPools, options = {}) {
   function grantKeysFor(lineage) {
     const pool = poolForLineage(lineage);
     if (!pool) return [];
+    if (lineage.kind === PI_KIND) return [];
     const reachable = [pool, pool.fallback === null ? null : poolsById.get(pool.fallback)];
     return reachable.filter((entry) => entry && entry.credentialEnv).map((entry) => entry.credentialEnv);
   }
@@ -259,8 +348,13 @@ function buildQuotaPoolRegistry(rawPools, options = {}) {
       };
     }
     const failedProfileId = profileIdFor(from.model, from.id);
+    // A target on an account already known to be exhausted would only fail again.
     const approved = registry.models
-      .filter((profile) => poolsById.get(profile.quota_pool).model === from.model)
+      .filter((profile) => {
+        const pool = poolsById.get(profile.quota_pool);
+        return pool.model === from.model && servesKind(pool, lineage.kind)
+          && (pool.id === from.id || !isPoolExhausted(pool));
+      })
       .map((profile) => profile.id);
     const route = router.resolveFallback(failedProfileId, registry, approved, { failureKind: 'quota-exceeded' });
     if (route.action !== 'fallback' || typeof route.target !== 'string') {
@@ -284,6 +378,9 @@ function buildQuotaPoolRegistry(rawPools, options = {}) {
   return {
     registry,
     pools,
+    poolsForModel,
+    isPoolExhausted,
+    markPoolExhausted,
     poolForLineage,
     profileIdOf,
     grantFor,
@@ -332,6 +429,8 @@ function resolveQuotaPoolsSource(rawConfig, env = process.env) {
 
 module.exports = {
   buildQuotaPoolRegistry,
+  accountKeyOf,
+  linkPiAgentDir,
   profileIdFor,
   resolveQuotaPoolsSource,
   QUOTA_POOLS_FILE_ENV,

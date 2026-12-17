@@ -1,0 +1,225 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/005-account-failover-dispatch",
+  "spec_folder": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/005-account-failover-dispatch",
+  "parent_id": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "account failover dispatch",
+      "automatic opencode go account failover for single dispatches",
+      "quota failover run",
+      "opencode go usage limit switch account",
+      "pi agent folder per account",
+      "account failover dispatch plan",
+      "account failover dispatch tasks",
+      "account failover dispatch acceptance criteria",
+      "account failover dispatch implementation summary"
+    ],
+    "key_topics": [
+      "account",
+      "failover",
+      "dispatch",
+      "automatic",
+      "opencode",
+      "single",
+      "dispatches",
+      "quota",
+      "run",
+      "usage",
+      "limit",
+      "switch"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-deep-loop/runtime/scripts/lib/quota-account-state.cjs",
+      ".skilled/skills/system-deep-loop/runtime/scripts/lib/quota-pool-registry.cjs",
+      ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs",
+      ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
+      ".skilled/skills/system-deep-loop/runtime/scripts/quota-failover-run.cjs",
+      ".skilled/skills/system-deep-loop/runtime/tests/_support/no-default-quota-pools.ts",
+      ".skilled/skills/system-deep-loop/runtime/tests/unit/quota-account-state.vitest.ts",
+      ".skilled/skills/system-deep-loop/runtime/tests/unit/quota-failover-run.vitest.ts",
+      ".skilled/skills/system-cli-orchestration/cli-pi/references/providers-and-models.md",
+      "scripts/README.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "quota-account-state.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/lib/quota-account-state.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "quota-pool-registry.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/lib/quota-pool-registry.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "fanout-pool.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "fanout-run.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "quota-failover-run.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/quota-failover-run.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "no-default-quota-pools.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/_support/no-default-quota-pools.ts",
+        "source": "derived"
+      },
+      {
+        "name": "quota-account-state.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/unit/quota-account-state.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "quota-failover-run.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/unit/quota-failover-run.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "providers-and-models.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-cli-orchestration/cli-pi/references/providers-and-models.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "scripts/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement On",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Purpose Every",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Measured Behavior",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Scope",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Shared",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "On 2026-12-17 the Barter OpenCode Go account hit its monthly limit while the second account still had quota, and a session dispatching `opencode run` directly could not move to it",
+    "created_at": "2026-12-17T15:35:57Z",
+    "last_save_at": "2026-12-17T16:06:30.116Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:67621bb58edef2e38b5616c2dc10afb666f964cfd7a727d3b2fc6b51a8064f3b",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "bb2c2301e368edcb00e90a6e7ea79bef94b225dff601f436d16a327b6ac6bb1e",
+      "plan.md": "ea6a651b1f5d575ee5bb28055dacc3ff93cbb7b9b91259a45a1107e3a47e2889",
+      "tasks.md": "fd44ab70b46f2e8813a8c881ea25bdb695ec9028b07fec9c76775057579ba3b7",
+      "implementation-summary.md": "8f00c335ab6b0d73c165cd20025b2b46dfd5a9d1eb86e601233e144adcb6325b"
+    },
+    "last_active_at": null
+  }
+}

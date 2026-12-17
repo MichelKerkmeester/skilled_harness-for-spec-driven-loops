@@ -1,5 +1,5 @@
 {
-  "manifestHash": "98d6af075ebc1089012f17f08dc40726f04fb6ff672d72b83afc9c0728c168c0",
+  "manifestHash": "ae5743a8c7a771e6c28b0b6c32b75a93ebd17e76edb759c2427003d7339836fb",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -8636,6 +8636,21 @@
     "accessible before after report": [
       "accessible before after report"
     ],
+    "account failover dispatch": [
+      "account failover dispatch"
+    ],
+    "account failover dispatch acceptance criteria": [
+      "account failover dispatch acceptance criteria"
+    ],
+    "account failover dispatch implementation summary": [
+      "account failover dispatch implementation summary"
+    ],
+    "account failover dispatch plan": [
+      "account failover dispatch plan"
+    ],
+    "account failover dispatch tasks": [
+      "account failover dispatch tasks"
+    ],
     "accuracy neutral vocabulary fix": [
       "accuracy neutral vocabulary fix"
     ],
@@ -15492,6 +15507,9 @@
     ],
     "automatic handoff note": [
       "automatic handoff note"
+    ],
+    "automatic opencode go account failover for single dispatches": [
+      "automatic opencode go account failover for single dispatches"
     ],
     "automatic spec session selection": [
       "automatic spec-session selection"
@@ -82613,6 +82631,9 @@
     "opencode go usage limit fan out": [
       "opencode-go usage limit fan-out"
     ],
+    "opencode go usage limit switch account": [
+      "opencode go usage limit switch account"
+    ],
     "opencode goal": [
       "opencode-goal",
       "opencode_goal"
@@ -92176,6 +92197,9 @@
     "pi agent delegation": [
       "pi agent delegation"
     ],
+    "pi agent folder per account": [
+      "pi agent folder per account"
+    ],
     "pi ambiguous denial": [
       "pi ambiguous denial"
     ],
@@ -98058,6 +98082,9 @@
     ],
     "quota error classes and reset parse tasks": [
       "quota error classes and reset parse tasks"
+    ],
+    "quota failover run": [
+      "quota failover run"
     ],
     "quota pool fallback": [
       "quota pool fallback"

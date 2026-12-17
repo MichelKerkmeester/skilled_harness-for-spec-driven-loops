@@ -30,6 +30,11 @@ const {
   validateNamespaceValue,
 } = require('./lib/cli-guards.cjs');
 const { buildQuotaPoolRegistry, resolveQuotaPoolsSource } = require('./lib/quota-pool-registry.cjs');
+const {
+  createQuotaAccountState,
+  exhaustedUntilMs,
+  resolveQuotaStateFile,
+} = require('./lib/quota-account-state.cjs');
 
 const FANOUT_FLAGS = [
   'specFolder', 'loopType', 'researchTopic', 'reviewFocus', 'reviewTarget', 'reviewTargetType', 'fanoutConfigJson', 'baseArtifactDir',
@@ -5358,7 +5363,11 @@ async function main() {
   let quotaPools;
   try {
     const poolSource = resolveQuotaPoolsSource(rawConfig);
-    quotaPools = buildQuotaPoolRegistry(poolSource.pools);
+    // Exhausted accounts are read from and written to the shared state file, so a run
+    // skips an account an earlier run or a single dispatch already found spent.
+    quotaPools = buildQuotaPoolRegistry(poolSource.pools, {
+      accountState: createQuotaAccountState({ filePath: resolveQuotaStateFile() }),
+    });
     if (poolSource.source && poolSource.source !== 'config' && quotaPools.pools.length > 0) {
       process.stderr.write(
         `[fanout-run] quota pools: ${quotaPools.pools.map((pool) => pool.id).join(', ')} from ${poolSource.source}\n`,
@@ -5900,6 +5909,21 @@ async function main() {
     quotaRecovery: {
       registry: quotaPools.registry,
       modelIdOf: (lineage) => quotaPools.profileIdOf(lineage),
+      onQuotaExhausted: ({ item, label, resetAtMs }) => {
+        const pool = quotaPools.poolForLineage(item);
+        if (!pool) return;
+        const nowMs = Date.now();
+        const untilMs = exhaustedUntilMs({ resetAtMs, nowMs });
+        quotaPools.markPoolExhausted(pool, untilMs);
+        appendFanoutStatusLedger(ledgerPath, {
+          event: 'quota_account_exhausted',
+          at: new Date(nowMs).toISOString(),
+          run_id: runId,
+          label,
+          pool: pool.id,
+          until: new Date(untilMs).toISOString(),
+        });
+      },
       // The row names both pools and the grant by its id, never a credential value.
       reroute: ({ item, label }) => {
         const outcome = quotaPools.rerouteLineage(item);

@@ -53,6 +53,7 @@ const {
       modelIdOf?: (item: PoolItem) => string;
       reroute?: (input: { item: PoolItem; index: number; label: string; target: string }) => boolean;
       waitUntilReset?: (input: { item: PoolItem; index: number; label: string; resetAtMs: number; delayMs: number }) => Promise<void>;
+      onQuotaExhausted?: (input: { item: PoolItem; index: number; label: string; resetAtMs: number | null }) => void;
     };
   }) => Promise<{
     results: Array<{
@@ -1681,5 +1682,34 @@ describe('runCappedPool — quota recovery', () => {
     expect(results[0].status).toBe('rejected');
     expect(results[0].error).toMatchObject({ failure_class: 'quota', quota_action: 'fail', quota_reason: 'no separate-pool fallback configured' });
     expect(events.filter((event) => event.event === 'retry_scheduled')).toHaveLength(0);
+  });
+
+  it('reports a quota failure to the exhaustion hook before the reroute moves the item', async () => {
+    const seen: string[] = [];
+    let calls = 0;
+    const { results } = await runCappedPool({
+      items: [{ label: 'moved', pool: 'a' }],
+      worker: async () => {
+        calls += 1;
+        if (calls === 1) throw Object.assign(new Error('usage limit reached'), { exitCode: 1, quotaExhausted: true, quotaKind: 'quota' });
+        return { ok: true };
+      },
+      quotaRecovery: {
+        registry: { models: [
+          { id: 'm@a', quota_pool: 'a', fallback_target: 'm@b' },
+          { id: 'm@b', quota_pool: 'b', fallback_target: null },
+        ] },
+        modelIdOf: (item) => `m@${(item as { pool: string }).pool}`,
+        onQuotaExhausted: ({ item }) => seen.push(`exhausted:${(item as { pool: string }).pool}`),
+        reroute: ({ item }) => {
+          seen.push('reroute');
+          (item as { pool: string }).pool = 'b';
+          return true;
+        },
+      },
+    });
+
+    expect(results[0].status).toBe('fulfilled');
+    expect(seen).toEqual(['exhausted:a', 'reroute']);
   });
 });

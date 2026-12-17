@@ -11,7 +11,7 @@ trigger_phrases:
   - "opencode-go deepseek route"
 importance_tier: normal
 contextType: implementation
-version: 1.4.31.0
+version: 1.4.32.0
 ---
 
 # cli-opencode Providers, Models & Invocation
@@ -148,6 +148,17 @@ cd "$REPO_ROOT" && SYSTEM_SPEC_GATE_ENFORCE=0 AI_SESSION_CHILD=1 \
 - `SYSTEM_SPEC_GATE_ENFORCE=0 AI_SESSION_CHILD=1`: neutralizes the spec-gate for a bound child worker so it does not stall waiting on an interactive Gate-3 answer.
 - `</dev/null`: REQUIRED before stdout/stderr redirects. opencode reads stdin at startup and hangs at 0% CPU without an EOF. See [integration-patterns.md](./integration-patterns.md) §6.
 - `--standalone`: REQUIRED on every child dispatch.
+
+**Account failover for `opencode-go` models.** Run the same command through the deep-loop failover helper, and it moves the call to another OpenCode Go account when one reports its usage limit:
+
+```bash
+cd "$REPO_ROOT" && SYSTEM_SPEC_GATE_ENFORCE=0 AI_SESSION_CHILD=1 \
+  node .skilled/skills/system-deep-loop/runtime/scripts/quota-failover-run.cjs opencode run --standalone \
+  -m opencode-go/deepseek-v4.1-flash#max --format json \
+  "<prompt>" </dev/null > stdout.log 2> stderr.log
+```
+
+It reads the accounts from `~/.local/share/opencode-pools/quota-pools.json` and skips any account marked in `exhausted.json` beside it. Each attempt runs with that account's data home as `XDG_DATA_HOME` and without `OPENCODE_API_KEY`, since an inherited key would bill the first account. A usage-limit reply marks the account and retries on the next one. A model no pool declares runs unchanged, so the helper is safe to use for every dispatch. A call that fails part-way on its limit has already streamed its partial output before the retry.
 
 ### Self-invocation guard
 An opencode dispatch must not recursively re-enter the same session/worker. The guard is packet-local. See [self-invocation-guard.md](./self-invocation-guard.md).

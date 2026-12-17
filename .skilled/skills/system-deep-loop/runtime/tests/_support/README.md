@@ -24,7 +24,7 @@ The setup reaches two places. The Vitest worker loads the patch directly. Every 
 | File | Responsibility |
 |---|---|
 | `skip-fsync.ts` | The Vitest setup file. It loads the preload into the current worker with `createRequire(import.meta.url)(preload)`, then appends `--require "<absolute path to skip-fsync-preload.cjs>"` to `NODE_OPTIONS`. It skips the append when the flag is already there. |
-| `no-default-quota-pools.ts` | A second Vitest setup file. It sets `DEEP_LOOP_QUOTA_POOLS_FILE` to an empty string, so a fan-out runner a test spawns never reads the operator's default quota pools file and never reroutes through real accounts. |
+| `no-default-quota-pools.ts` | A second Vitest setup file. It sets `DEEP_LOOP_QUOTA_POOLS_FILE` to an empty string, so a fan-out runner a test spawns never reads the operator's default quota pools file and never reroutes through real accounts. It also sets `DEEP_LOOP_QUOTA_STATE_FILE` to an empty string, so exhausted-account state stays in memory and never reads or marks the operator's accounts. |
 | `skip-fsync-preload.cjs` | Replaces `fs.fsyncSync` and `fs.fdatasyncSync` with no-ops, then calls `syncBuiltinESMExports()` so ESM `node:fs` imports see the patch. CommonJS with `'use strict'`. |
 
 ---

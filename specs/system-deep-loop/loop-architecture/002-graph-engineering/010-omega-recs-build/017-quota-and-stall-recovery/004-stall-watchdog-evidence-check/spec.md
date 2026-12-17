@@ -27,7 +27,7 @@ contextType: "general"
 | **Parent Spec** | ../spec.md |
 | **Phase** | 4 of 4 |
 | **Predecessor** | 003-quota-pool-registry-and-account-switch |
-| **Successor** | None |
+| **Successor** | 005-account-failover-dispatch |
 | **Handoff Criteria** | `evidence/stall-report.md` states, from the ledgers, how warned lineages ended and gives a go or no-go on a kill-and-requeue follow-up |
 <!-- /ANCHOR:metadata -->
 

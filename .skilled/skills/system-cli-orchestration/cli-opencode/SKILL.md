@@ -71,6 +71,7 @@ This packet owns user-facing routing, the OpenCode binary probe, prompt construc
 For research and review lineages, the shared deep-loop runtime at `../../system-deep-loop/runtime/scripts/fanout-run.cjs` owns process construction and execution, using executor kind `cli-opencode`.
 That runner accepts only the `research` and `review` loop types, so a single build or doc dispatch uses the child dispatch envelope in [providers-and-models.md](./references/providers-and-models.md) §5.
 Do not add a packet-local wrapper, spawn path or command builder. Direct `opencode run` snippets below are operator reference and manual-testing examples.
+A single dispatch on an `opencode-go` model goes through the shared runtime's `../../system-deep-loop/runtime/scripts/quota-failover-run.cjs`, which moves the call to another OpenCode Go account when one runs out ([providers-and-models.md](./references/providers-and-models.md) §5).
 
 ### Prerequisites
 

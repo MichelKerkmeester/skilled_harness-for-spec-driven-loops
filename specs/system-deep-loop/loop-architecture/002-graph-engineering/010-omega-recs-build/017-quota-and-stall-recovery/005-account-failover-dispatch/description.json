@@ -1,0 +1,28 @@
+{
+  "level": "2",
+  "specFolder": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/005-account-failover-dispatch",
+  "description": "Automatic OpenCode Go account failover for single dispatches and fan-out",
+  "keywords": [
+    "automatic",
+    "opencode",
+    "account",
+    "failover",
+    "single",
+    "dispatches",
+    "fan-out"
+  ],
+  "lastUpdated": "2026-12-17T16:06:30.116Z",
+  "specId": "005",
+  "folderSlug": "account-failover-dispatch",
+  "parentChain": [
+    "system-deep-loop",
+    "loop-architecture",
+    "002-graph-engineering",
+    "010-omega-recs-build",
+    "017-quota-and-stall-recovery"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "17-12-26_17-06__built-automatic-opencode-go-account-failover-a.md"
+  ]
+}

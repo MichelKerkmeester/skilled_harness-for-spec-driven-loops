@@ -7,7 +7,8 @@
     "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/001-quota-error-classes-and-reset-parse",
     "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/002-recovery-decider-and-retry-ladder",
     "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/003-quota-pool-registry-and-account-switch",
-    "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/004-stall-watchdog-evidence-check"
+    "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/004-stall-watchdog-evidence-check",
+    "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/005-account-failover-dispatch"
   ],
   "manual": {
     "depends_on": [],
@@ -187,20 +188,20 @@
     ],
     "causal_summary": "When a fan-out lineage dies on a provider refusal, `detectQuotaExhaustion` in `cli-guards.cjs` matches plain \"Too Many Requests\" lines as well as real allowance exhaustion, and `classifyLineageFailure` then marks every such lineage `quota` with `retryable: false`",
     "created_at": "2026-12-17T06:16:49Z",
-    "last_save_at": "2026-12-17T10:06:07.439Z",
+    "last_save_at": "2026-12-17T16:07:23.621Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:977ef63dc3921887afa5f61ed5f60a939ca0de730806a12ceaf870d898197b7e",
+    "source_fingerprint": "sha256:4e2f2a8aa08b2bc36c3073490e74993b032afccd5dfb1524df3e5b82fc4d5804",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "309944417edfd9b26c7f90da9f42466a3ae28bc244272f284499d0b1cf654f0c",
+      "spec.md": "b9d4a0abe623f1a39b2685f1c1c9a5489aa6a235d85877df6126d429ffac06f7",
       "decision-record.md": "3702084a3974123419b4c7575d864ecc84c98524370044d52041d7d980aabb85"
     },
-    "last_active_child_id": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/003-quota-pool-registry-and-account-switch",
-    "last_active_at": "2026-12-17T10:06:07.439Z"
+    "last_active_child_id": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/005-account-failover-dispatch",
+    "last_active_at": "2026-12-17T16:06:30.144Z"
   }
 }

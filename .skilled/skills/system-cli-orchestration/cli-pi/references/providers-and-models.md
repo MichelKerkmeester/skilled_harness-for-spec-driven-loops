@@ -12,7 +12,7 @@ trigger_phrases:
   - "pi opencode-go deepseek route"
 importance_tier: normal
 contextType: implementation
-version: 1.5.21.0
+version: 1.5.22.0
 ---
 
 # cli-pi Providers, Models & Invocation
@@ -183,6 +183,18 @@ SYSTEM_SPEC_GATE_ENFORCE=0 AI_SESSION_CHILD=1 PI_BLACKHOLE_PASSIVE=true \
 - **`</dev/null` before the redirects, on every non-interactive run.** Pi reads stdin at startup; without an EOF it waits forever, printing nothing. That is indistinguishable from a slow model, so the cost of omitting it is a hang nobody diagnoses rather than an error anyone sees.
 - `--offline` — pass explicitly for any automated/CI dispatch; `pi --verbose` without `--offline` hung 2+ minutes with no reachable network path in the pinned contract. See [cli-reference.md](./cli-reference.md) §7 and [integration-patterns.md](./integration-patterns.md) §15.
 - **Exit code is never an availability/auth signal** — an identical unauthenticated `pi -p` returned exit `0` then exit `1` across runs. Classify the captured output text (`No API key found...`), never the exit code. See [cli-reference.md](./cli-reference.md) §9.
+
+**Account failover for `opencode-go` models.** Pi reads its `opencode-go` key from its agent folder's `auth.json` and ignores `OPENCODE_API_KEY`, so a spent account is left by switching folders. Run the same command through the deep-loop failover helper to do that automatically:
+
+```bash
+SYSTEM_SPEC_GATE_ENFORCE=0 AI_SESSION_CHILD=1 PI_BLACKHOLE_PASSIVE=true \
+  node .skilled/skills/system-deep-loop/runtime/scripts/quota-failover-run.cjs pi -p "<prompt>" \
+  --model opencode-go/deepseek-v4.1-flash \
+  --thinking max --mode text --offline \
+  </dev/null > stdout.log 2> stderr.log
+```
+
+It runs the call with `PI_CODING_AGENT_DIR` set to the first account in `~/.local/share/opencode-pools/quota-pools.json` whose data home holds a `pi-agent/auth.json` and is not marked exhausted. On a usage-limit reply it marks that account until the reset pi prints and retries on the next one. With no such account the command runs unchanged. The deep-loop fan-out applies the same pools to its cli-pi lineages.
 
 Select the headless contract deliberately: `--mode text` (print), `--mode json` (JSONL event stream), or `--mode rpc` (persistent JSONL protocol) — RPC is not a print-mode alias. See [integration-patterns.md](./integration-patterns.md) §4/§6/§7.
 

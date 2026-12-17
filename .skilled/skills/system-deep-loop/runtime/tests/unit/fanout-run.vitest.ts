@@ -6266,6 +6266,8 @@ describe('fanout-run.cjs — quota pool reroute', () => {
       model: POOL_MODEL,
       grant_id: 'data-home:go-b',
     });
+    // The spent account is recorded before the move, so a later lineage starts past it.
+    expect(rows.find((row) => row.event === 'quota_account_exhausted')).toMatchObject({ label: 'pool-seat', pool: 'go-a' });
     // The rerouted attempt holds no inherited provider key, so it cannot bill the first account.
     const seatLog = readFileSync(join(baseDir, 'lineages', 'pool-seat', 'logs', 'fanout-lineage.out'), 'utf8');
     expect(seatLog).toContain(`DATA_HOME=${dataHome}`);
