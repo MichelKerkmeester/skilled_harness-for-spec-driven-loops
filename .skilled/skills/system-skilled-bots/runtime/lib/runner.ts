@@ -381,7 +381,7 @@ export const FAILED_RUN_REASONS: readonly string[] = Object.freeze([
 /** The outcome of one run, which is a refusal, a failure, a completed run or a parked run. */
 export type RunOutcome =
   | { kind: 'refused'; cause: RunRefusalCause; detail: string | null; runId: string | null; recordPath: string | null; itemId: string | null }
-  | { kind: 'failed'; reason: string; class: FailureClass | null; runId: string; recordPath: string | null; recursionGuard: boolean }
+  | { kind: 'failed'; reason: string; class: FailureClass | null; runId: string; recordPath: string | null; recursionGuard: boolean; resetAt?: number }
   | {
       kind: 'completed';
       runId: string;
@@ -606,6 +606,8 @@ function buildRecord(
         // a run that did names where its figure came from, and an unknown figure is null, never zero.
         costUsd: extra.cost?.costUsd ?? null,
         costSource: extra.cost?.costSource ?? null,
+        // Only a token-priced figure names the rate row behind it, so other records carry no such key.
+        ...(extra.cost?.pricingModel === undefined ? {} : { pricingModel: extra.cost.pricingModel }),
       },
     },
     posture: seed.posture,
@@ -3132,7 +3134,15 @@ async function runSeeded(
         ? withReleaseFailure(outcome.detail, releaseFailure)
         : releaseFailure;
       exit = { reason, class: outcome.class, needsYouItemId: null, refusal: null, ...(detail !== null ? { detail } : {}) };
-      result = { kind: 'failed', reason, class: outcome.class, runId, recordPath: null, recursionGuard: outcome.runnerExit === EXIT_CODES.recursionGuard };
+      result = {
+        kind: 'failed',
+        reason,
+        class: outcome.class,
+        runId,
+        recordPath: null,
+        recursionGuard: outcome.runnerExit === EXIT_CODES.recursionGuard,
+        ...(reason === PROVIDER_UNAVAILABLE && outcome.resetAt !== undefined ? { resetAt: outcome.resetAt } : {}),
+      };
     }
 
     // A signal that came after the child exited, while the postcheck ran, ended the check rather

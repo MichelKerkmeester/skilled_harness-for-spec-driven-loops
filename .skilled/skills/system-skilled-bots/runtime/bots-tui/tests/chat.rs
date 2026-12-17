@@ -4365,6 +4365,272 @@ fn tx_16_search_marks_draw_only_on_the_chat_pane() {
     assert!(!marked(&state), "a mark landed on the viewer");
 }
 
+/// The chat text rows of one message, each with its index in `chat_lines`.
+fn message_text_rows(state: &State, message: usize) -> Vec<(usize, String)> {
+    let width = bots_tui::layout::chat::chat_width(state);
+    bots_tui::layout::chat::chat_lines(state, width)
+        .into_iter()
+        .enumerate()
+        .filter_map(|(at, line)| match line {
+            ChatLine::Text(text) if text.index == message => Some((at, text.line)),
+            _ => None,
+        })
+        .collect()
+}
+
+/// The transcript matches for a query set directly on the state.
+fn search_hits_for(state: &mut State, query: &str) -> Vec<usize> {
+    state.transcript_search = Some(bots_tui::state::TranscriptSearch {
+        query: query.to_string(),
+        ..Default::default()
+    });
+    bots_tui::layout::chat::transcript_matches(state)
+}
+
+/// A phrase split across two soft-wrapped display rows is found at the row holding its first
+/// character, at a narrow width and at a width where the whole phrase fits on one row.
+#[test]
+fn tx_16_a_phrase_split_by_a_soft_wrap_is_found_at_two_widths() {
+    let transcript = Transcript {
+        version: 1,
+        conversation_id: support::HELLO.to_string(),
+        messages: vec![message(Role::Human, "ship the release date", "ada")],
+    };
+    let mut narrow = chat_at_rest(26, 24, transcript.clone());
+    let narrow_rows = message_text_rows(&narrow, 0);
+    assert_eq!(
+        narrow_rows
+            .iter()
+            .map(|(_, line)| line.as_str())
+            .collect::<Vec<_>>(),
+        vec!["ship the release", "date"],
+        "the narrow width does not split the phrase across two rows"
+    );
+    let mut wide = chat_at_rest(80, 24, transcript);
+    let wide_rows = message_text_rows(&wide, 0);
+    assert_eq!(
+        wide_rows
+            .iter()
+            .map(|(_, line)| line.as_str())
+            .collect::<Vec<_>>(),
+        vec!["ship the release date"],
+        "the wide width does not hold the phrase on one row"
+    );
+
+    for query in ["release date", "Release Date"] {
+        assert_eq!(
+            search_hits_for(&mut narrow, query),
+            vec![narrow_rows[0].0],
+            "{query:?} at the narrow width"
+        );
+        assert_eq!(
+            search_hits_for(&mut wide, query),
+            vec![wide_rows[0].0],
+            "{query:?} at the wide width"
+        );
+    }
+    assert!(
+        search_hits_for(&mut narrow, "").is_empty(),
+        "an empty query finds no row"
+    );
+    // The join space a soft wrap inserts belongs to the continuation row, so a query starting
+    // with that space maps to the row holding the continuation text.
+    assert_eq!(
+        search_hits_for(&mut narrow, " date"),
+        vec![narrow_rows[1].0],
+        "a query starting at the soft-wrap space maps to the continuation row"
+    );
+}
+
+/// A phrase cannot cross a message boundary or a hard line break, while a soft wrap in one
+/// message still finds it.
+#[test]
+fn tx_16_a_phrase_across_two_messages_or_a_hard_break_is_not_a_match() {
+    let two_messages = Transcript {
+        version: 1,
+        conversation_id: support::HELLO.to_string(),
+        messages: vec![
+            message(Role::Human, "the release", "ada"),
+            message(Role::Human, "date is Friday", "ada"),
+        ],
+    };
+    let mut across_messages = chat_at_rest(26, 24, two_messages);
+    assert!(
+        search_hits_for(&mut across_messages, "release date").is_empty(),
+        "a phrase matched across two messages"
+    );
+
+    let hard_break = Transcript {
+        version: 1,
+        conversation_id: support::HELLO.to_string(),
+        messages: vec![message(Role::Human, "the release\ndate is Friday", "ada")],
+    };
+    let mut across_break = chat_at_rest(26, 24, hard_break);
+    assert!(
+        search_hits_for(&mut across_break, "release date").is_empty(),
+        "a phrase matched across a hard line break"
+    );
+
+    let control_transcript = Transcript {
+        version: 1,
+        conversation_id: support::HELLO.to_string(),
+        messages: vec![message(Role::Human, "ship the release date", "ada")],
+    };
+    let mut control = chat_at_rest(26, 24, control_transcript);
+    let rows = message_text_rows(&control, 0);
+    assert_eq!(
+        search_hits_for(&mut control, "release date"),
+        vec![rows[0].0],
+        "the one-message control does not find the soft-wrapped phrase"
+    );
+}
+
+/// A phrase split across the wrapped rows of a markdown reply is found even though the
+/// continuation row carries the hang indent the copy path strips.
+#[test]
+fn tx_16_a_phrase_split_inside_a_markdown_reply_is_found() {
+    let transcript = Transcript {
+        version: 1,
+        conversation_id: support::HELLO.to_string(),
+        messages: vec![message(Role::Bot, "- note release date", "bot")],
+    };
+    let mut state = chat_at_rest(26, 24, transcript);
+    let rows = message_text_rows(&state, 0);
+    assert_eq!(
+        rows.iter()
+            .map(|(_, line)| line.as_str())
+            .collect::<Vec<_>>(),
+        vec!["- note release", "  date"],
+        "the wrapped markdown reply does not split the phrase under a hang indent"
+    );
+    assert_eq!(
+        search_hits_for(&mut state, "release date"),
+        vec![rows[0].0],
+        "the wrapped markdown reply does not match the split phrase"
+    );
+}
+
+/// A word cut across two display rows by a hard wrap matches as the whole word and maps to the
+/// first row holding its first character.
+#[test]
+fn tx_16_a_word_cut_across_two_rows_is_found() {
+    let word = "supercalifragilisticexpialidocious";
+    let transcript = Transcript {
+        version: 1,
+        conversation_id: support::HELLO.to_string(),
+        messages: vec![message(Role::Human, word, "ada")],
+    };
+    let mut state = chat_at_rest(26, 24, transcript);
+    let rows = message_text_rows(&state, 0);
+    assert!(
+        rows.len() >= 2,
+        "the narrow width does not cut the word across rows: {rows:?}"
+    );
+    assert!(
+        rows.iter().all(|(_, line)| line != word),
+        "one row still holds the whole word: {rows:?}"
+    );
+    assert_eq!(
+        search_hits_for(&mut state, word),
+        vec![rows[0].0],
+        "the cut word does not match at its first row"
+    );
+}
+
+/// A split match counts once on the search line, `Enter` jumps the window to the row holding the
+/// phrase's first character, `n` and `N` keep stepping, and hits stay oldest first with one entry
+/// per starting row.
+#[test]
+fn tx_16_a_split_match_reports_one_match_and_jumps_to_its_first_row() {
+    let mut transcript = numbered_transcript(30);
+    transcript.messages[2] = message(Role::Human, "ship the release date", "ada");
+    let mut state = chat_at_rest(26, 24, transcript);
+    let width = bots_tui::layout::chat::chat_width(&state);
+    let all = bots_tui::layout::chat::chat_lines(&state, width);
+    let release_row = all
+        .iter()
+        .position(|line| matches!(line, ChatLine::Text(text) if text.line == "ship the release"))
+        .expect("the split phrase's first row is drawn");
+    assert!(
+        matches!(
+            all.get(release_row + 1),
+            Some(ChatLine::Text(text)) if text.line == "date"
+        ),
+        "the split phrase does not continue on the next display row"
+    );
+
+    update(&mut state, Msg::Key(Key::Ctrl('f')));
+    type_text(&mut state, "release date");
+    let line = bots_tui::layout::chat::chat_search_line(&state).expect("the search line");
+    assert!(
+        line.contains("1 match"),
+        "typing reports no single match: {line}"
+    );
+    assert!(
+        !line.contains("no match"),
+        "typing reports no match: {line}"
+    );
+
+    update(&mut state, Msg::Key(Key::Enter));
+    let search = state
+        .transcript_search
+        .as_ref()
+        .expect("the search is open");
+    assert!(!search.typing);
+    assert_eq!(search.at, 0);
+    let line = bots_tui::layout::chat::chat_search_line(&state).expect("the search line");
+    assert!(
+        line.contains("1 of 1"),
+        "Enter reports no single match: {line}"
+    );
+    assert_eq!(
+        bots_tui::layout::chat::transcript_matches(&state),
+        vec![release_row],
+        "the split match does not map to its first row"
+    );
+    assert_eq!(searched_line(&state), release_row);
+    let rows = bots_tui::layout::chat::chat_window_rows(&state);
+    let window = bots_tui::layout::chat::chat_window(&state, width, rows);
+    assert!(
+        window.contains(&all[release_row]),
+        "the jump leaves the first row of the split phrase out of the window"
+    );
+    let drawn = frame_and_cursor(&state, 26, 24).0.join("\n");
+    assert!(
+        drawn.contains("ship the release"),
+        "the jump does not draw the row:\n{drawn}"
+    );
+
+    update(&mut state, Msg::Key(Key::Char('n')));
+    assert_eq!(searched_line(&state), release_row);
+    let line = bots_tui::layout::chat::chat_search_line(&state).expect("the search line");
+    assert!(line.contains("1 of 1"), "n leaves the only match: {line}");
+    update(&mut state, Msg::Key(Key::Char('N')));
+    assert_eq!(searched_line(&state), release_row);
+    let line = bots_tui::layout::chat::chat_search_line(&state).expect("the search line");
+    assert!(line.contains("1 of 1"), "N leaves the only match: {line}");
+
+    // Repeated hits on one row list that row once, and matches in separate messages keep
+    // transcript order.
+    let ordered = Transcript {
+        version: 1,
+        conversation_id: support::HELLO.to_string(),
+        messages: vec![
+            message(Role::Human, "release date and release date", "ada"),
+            message(Role::Human, "release date", "ada"),
+        ],
+    };
+    let mut ordered_state = chat_at_rest(80, 24, ordered);
+    let first = message_text_rows(&ordered_state, 0);
+    let second = message_text_rows(&ordered_state, 1);
+    assert_eq!(
+        search_hits_for(&mut ordered_state, "release date"),
+        vec![first[0].0, second[0].0],
+        "repeated hits on one row are not listed once in transcript order"
+    );
+    assert!(first[0].0 < second[0].0);
+}
+
 // ───────────────────────────────────────────────────────────────────
 // MODULE: External Editor
 // ───────────────────────────────────────────────────────────────────

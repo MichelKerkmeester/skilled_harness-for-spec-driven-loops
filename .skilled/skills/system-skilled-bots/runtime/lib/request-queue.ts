@@ -76,6 +76,12 @@ export { PROVIDER_UNAVAILABLE };
  */
 export const PROVIDER_WAIT_MIN_MS = 10 * 60_000;
 
+/**
+ * The longest a provider-stated reset time may defer a request, seven days.
+ * Anything further ahead falls back to the provider wait floor.
+ */
+export const PROVIDER_RESET_MAX_MS = 7 * 24 * 60 * 60_000;
+
 /** The quarantine reason of a file in the watched folder that is not a request. */
 export const MALFORMED_REQUEST_REASON = 'malformed-request';
 

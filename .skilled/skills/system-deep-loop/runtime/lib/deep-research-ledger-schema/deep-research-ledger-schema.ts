@@ -754,6 +754,7 @@ const OPTIONAL_DATA_FIELD_RULES: Readonly<
     detail: 'prose',
     executorUnavailable: 'boolean',
     matchedMarker: 'prose',
+    resetAt: 'finite-number',
     sessionId: 'prose',
   }),
   'deep_research.dispatch_receipt_write_failed': Object.freeze({

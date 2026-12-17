@@ -8,7 +8,7 @@ trigger_phrases:
   - "recursion guard"
   - "dispatch-failure emission"
   - "dispatch env grant"
-version: 1.4.7.0
+version: 1.4.8.0
 ---
 
 # Executor audit
@@ -49,6 +49,8 @@ The event loop stays free while the child works, which is the reason for the asy
 
 Two failures stay with the caller rather than ending its process. A child that exits without reading its whole prompt closes the stdin pipe under the write, and the EPIPE that follows is dropped, because the child's exit status already records the outcome. An error thrown while the run is wrapped up, such as a sink that throws or a stdout file that cannot be read, rejects the returned promise, so the caller can close its record.
 
+A provider outage row carries an optional `resetAt` epoch-ms value beside `executorUnavailable` and `matchedMarker` when the executor states a reset time, read from a structured `resetsAt` or `resets_at` field on a JSON error or result event or a strict same-day prose `try again at` or `resets at` time. Missing, past or unparseable times leave the field off the row.
+
 The implementation is source-backed and covered by runtime-owned tests under `.skilled/skills/system-deep-loop/runtime/tests/`. Treat this as shipped behavior, not a roadmap claim.
 
 ---
@@ -70,6 +72,7 @@ The implementation is source-backed and covered by runtime-owned tests under `.s
 | `tests/unit/executor-audit-async-parity.vitest.ts` | Unit | Async runner parity with the synchronous runner. |
 | `tests/unit/executor-audit-abort.vitest.ts` | Unit | An aborted dispatch ends the child's process group without a timeout mark. |
 | `tests/unit/executor-audit-process-group.vitest.ts` | Unit | Async process-group audit coverage. |
+| `tests/unit/executor-audit-provider-reset.vitest.ts` | Unit | Provider reset-time extraction, optional `resetAt` on failure rows for both runners, and ledger schema and projection compatibility. |
 | `tests/unit/dispatch-failure.vitest.ts` | Unit | Dispatch-failure event coverage. |
 
 ---

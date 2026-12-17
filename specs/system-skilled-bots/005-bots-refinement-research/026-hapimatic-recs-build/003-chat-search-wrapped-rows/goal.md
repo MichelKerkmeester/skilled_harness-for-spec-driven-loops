@@ -77,10 +77,10 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Phase planned | Done | Spec docs written 2026-12-17 against integration HEAD `e783375b738` |
-| Baseline | Pending | Recorded by the first setup task before any edit |
-| Failing first | Pending | New cases in `tests/chat.rs` must fail on the unchanged code |
-| Build | Pending | Built in its own numbered worktree off the integration branch |
-| Verification | Pending | Whole crate and runtime gates to run after the build |
+| Baseline | Done | Before any edit, 2026-12-17: `(cd .skilled/skills/system-skilled-bots/runtime/bots-tui && cargo test --locked)` printed `test result: ok` on every target, 1193 passed and 0 failed total (602 lib, 216 chat, 6 architecture, and the other targets); `cargo clippy --locked --all-targets -- -D warnings` exited 0; `cargo fmt --check` exited 0. The bots vitest suite and typecheck were not run at baseline; typecheck exited 0 after the change. |
+| Failing first | Done | Against the unchanged production code, `(cd .skilled/skills/system-skilled-bots/runtime/bots-tui && cargo test --locked --test chat tx_16_a_)` reported `0 passed; 5 failed`. Failing lines: `tx_16_a_phrase_split_by_a_soft_wrap_is_found_at_two_widths` at `tests/chat.rs:4421` (`"release date" at the narrow width`, left `[]`, right `[0]`); `tx_16_a_phrase_across_two_messages_or_a_hard_break_is_not_a_match` at `tests/chat.rs:4481` (control left `[]`, right `[0]`); `tx_16_a_phrase_split_inside_a_markdown_reply_is_found` at `tests/chat.rs:4506` (left `[]`, right `[0]`); `tx_16_a_word_cut_across_two_rows_is_found` at `tests/chat.rs:4533` (left `[]`, right `[0]`); `tx_16_a_split_match_reports_one_match_and_jumps_to_its_first_row` at `tests/chat.rs:4565` (`typing reports no single match: search: release date (no match) · Enter jump · Esc close`). |
+| Build | Done | 2026-12-17 in worktree `/Users/michelkerkmeester/worktrees/public/774-r026-003`: `src/layout/chat.rs` matches each message's logical text and maps hits to their first display row; `tests/chat.rs` adds the five named cases. |
+| Verification | Done | After the change: `(cd .skilled/skills/system-skilled-bots/runtime/bots-tui && cargo test --locked --test chat)` printed `test result: ok. 221 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out` (exit 0); `cargo test --locked --lib` printed `test result: ok. 602 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out` (exit 0); full `cargo test --locked` printed `test result: ok` on every target, 1198 passed and 0 failed total (exit 0); `cargo clippy --locked --all-targets -- -D warnings` exited 0; `cargo fmt --check` exited 0; `cargo test --locked --test architecture` printed `test result: ok. 6 passed; 0 failed` (exit 0); `npm --prefix .skilled/skills/system-skilled-bots/runtime run typecheck` exited 0. The bots vitest suite was not run under the build instruction. |
 
 ### Deviations and findings
 
@@ -88,4 +88,5 @@ and findings belong here.
 |------|------|
 | Highlight scope | The research's smallest change matches logical text and maps a hit to its first display row. The per-row highlight pass in `screens/mod.rs` stays unchanged and is listed out of scope. |
 | Static counterexample | The research records R4 was not reproduced in a running terminal (`research.md` Non-Claims line 116). The build proves it at the layout function and reducer levels at two widths. |
+| Shared TypeScript gates | `npx vitest run --no-coverage` was not run under the build instruction. `npm --prefix .skilled/skills/system-skilled-bots/runtime run typecheck` exited 0, and no TypeScript files were changed. |
 <!-- /ANCHOR:log -->

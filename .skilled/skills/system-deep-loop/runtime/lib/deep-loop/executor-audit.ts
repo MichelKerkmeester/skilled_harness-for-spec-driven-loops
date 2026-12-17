@@ -1469,6 +1469,7 @@ export function writeFirstRecordExecutor(
  * @param detail - Optional failure detail string.
  * @param matchedMarker - The provider outage marker, when one matched.
  * @param sessionId - The run's session id, which scopes the ledger event.
+ * @param resetAt - Optional epoch-ms provider reset time to keep beside the marker.
  */
 export function emitDispatchFailure(
   stateLogPath: string,
@@ -1478,16 +1479,21 @@ export function emitDispatchFailure(
   detail?: string,
   matchedMarker?: string | null,
   sessionId?: string,
+  resetAt?: number | null,
 ): void {
   const executorAudit = getExecutorKind(executor) === 'native'
     ? undefined
     : buildExecutorAuditRecord(executor);
+  const recordedResetAt = matchedMarker && typeof resetAt === 'number' && Number.isSafeInteger(resetAt) && resetAt > 0
+    ? resetAt
+    : undefined;
   const lastIterationEvent = findLatestIterationEvent(readJsonlFileAfterTailRepair(stateLogPath).lines, iteration);
   if (
     lastIterationEvent?.event === 'dispatch_failure'
     && lastIterationEvent.reason === reason
     && lastIterationEvent.detail === (detail || undefined)
     && lastIterationEvent.matchedMarker === (matchedMarker || undefined)
+    && lastIterationEvent.resetAt === recordedResetAt
     && canonicalJson(lastIterationEvent.executor) === canonicalJson(executorAudit)
   ) {
     return;
@@ -1500,21 +1506,24 @@ export function emitDispatchFailure(
     reason,
     iteration,
     ...(detail ? { detail } : {}),
-    ...(matchedMarker ? { executorUnavailable: true, matchedMarker } : {}),
+    ...(matchedMarker
+      ? { executorUnavailable: true, matchedMarker, ...(recordedResetAt !== undefined ? { resetAt: recordedResetAt } : {}) }
+      : {}),
     timestamp: new Date().toISOString(),
   }, sessionId);
 }
 
-/**
- * Classify provider outage markers from stderr and error-like stdout lines.
- * Ordinary report prose on stdout must not be mistaken for an executor outage.
- *
- * @param stdout - Captured executor standard output.
- * @param stderr - Captured executor standard error.
- * @returns The first matching marker, or null when output has no unavailable marker.
- */
-export function classifyExecutorUnavailable(stdout: string, stderr: string): string | null {
-  const stdoutErrors = stdout
+function isJsonOutageEvent(parsed: Record<string, unknown>): boolean {
+  return 'error' in parsed
+    || 'errorKind' in parsed
+    || parsed.type === 'error'
+    || parsed.event === 'error'
+    || (parsed.type === 'result' && parsed.is_error === true)
+    || (parsed.type === 'final' && isObjectRecord(parsed.reason) && parsed.reason.kind === 'error');
+}
+
+function stdoutOutageLines(stdout: string): string[] {
+  return stdout
     .split(/\r?\n/)
     .filter((line) => line.trim().length > 0)
     .slice(-20)
@@ -1532,14 +1541,80 @@ export function classifyExecutorUnavailable(stdout: string, stderr: string): str
       if (!isObjectRecord(parsed)) {
         return false;
       }
-      return 'error' in parsed
-        || 'errorKind' in parsed
-        || parsed.type === 'error'
-        || parsed.event === 'error'
-        || (parsed.type === 'result' && parsed.is_error === true)
-        || (parsed.type === 'final' && isObjectRecord(parsed.reason) && parsed.reason.kind === 'error');
+      return isJsonOutageEvent(parsed);
     });
-  const output = `${stdoutErrors.join('\n')}\n${stderr}`;
+}
+
+function structuredResetMs(value: unknown): number | null {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) return null;
+  const epochMs = value < 1e12 ? value * 1000 : value;
+  return Number.isSafeInteger(epochMs) ? epochMs : null;
+}
+
+function proseResetMs(text: string, nowMs: number): number | null {
+  const patterns = [
+    /\btry again at\s+(\d{1,2}):(\d{2})\s*([ap]m)\b/gi,
+    /\bresets at\s+(\d{1,2})(?::(\d{2}))?\s*([ap]m)\b/gi,
+  ];
+  let best: { index: number; hour: number; minute: number; meridiem: string } | null = null;
+  for (const regex of patterns) {
+    for (const match of text.matchAll(regex)) {
+      const hour = Number(match[1]);
+      const minuteText = match[2];
+      const minute = minuteText === undefined ? 0 : Number(minuteText);
+      const meridiem = (match[3] ?? '').toLowerCase();
+      if (hour < 1 || hour > 12 || minute < 0 || minute > 59) continue;
+      if (best === null || (match.index ?? 0) < best.index) {
+        best = { index: match.index ?? 0, hour, minute, meridiem };
+      }
+    }
+  }
+  if (best === null) return null;
+  const now = new Date(nowMs);
+  let hour24 = best.hour % 12;
+  if (best.meridiem === 'pm') hour24 += 12;
+  const candidate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hour24, best.minute, 0, 0).getTime();
+  return candidate > nowMs ? candidate : null;
+}
+
+/**
+ * Read the provider reset time from the same filtered outage output the
+ * marker classifier reads. A structured resetsAt or resets_at field on a
+ * JSON error or result event wins over strict same-day prose.
+ */
+export function extractProviderResetAt(stdout: string, stderr: string, nowMs: number): number | null {
+  const stdoutLines = stdoutOutageLines(stdout);
+  const stderrLines = stderr.split(/\r?\n/).filter((line) => line.trim().length > 0);
+  for (const line of [...stdoutLines, ...stderrLines]) {
+    const trimmed = line.trim();
+    if (!trimmed.startsWith('{')) continue;
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(trimmed);
+    } catch {
+      continue;
+    }
+    if (!isObjectRecord(parsed)) continue;
+    if (!isJsonOutageEvent(parsed) && parsed.type !== 'result') continue;
+    for (const field of ['resetsAt', 'resets_at'] as const) {
+      if (!Object.prototype.hasOwnProperty.call(parsed, field)) continue;
+      const resetAt = structuredResetMs(parsed[field]);
+      if (resetAt !== null && resetAt > nowMs) return resetAt;
+    }
+  }
+  return proseResetMs(`${stdoutLines.join('\n')}\n${stderr}`, nowMs);
+}
+
+/**
+ * Classify provider outage markers from stderr and error-like stdout lines.
+ * Ordinary report prose on stdout must not be mistaken for an executor outage.
+ *
+ * @param stdout - Captured executor standard output.
+ * @param stderr - Captured executor standard error.
+ * @returns The first matching marker, or null when output has no unavailable marker.
+ */
+export function classifyExecutorUnavailable(stdout: string, stderr: string): string | null {
+  const output = `${stdoutOutageLines(stdout).join('\n')}\n${stderr}`;
   const markers = [
     /resource_exhausted/i,
     /rate[\s_-]*limit/i,
@@ -1758,6 +1833,7 @@ export function runAuditedExecutorCommand(requested: RunAuditedExecutorCommandIn
   if (stderrSink !== undefined) stderrSink(stderr);
   else if (stderr.length > 0) process.stderr.write(stderr);
   const unavailableMarker = classifyExecutorUnavailable(stdout, stderr);
+  const providerResetAt = extractProviderResetAt(stdout, stderr, Date.now());
 
   // Post-dispatch COMPLETION countersign: bind the INTENT to the child facts the
   // wrapper observed (pid / exit / signal). Written before failure classification
@@ -1788,6 +1864,7 @@ export function runAuditedExecutorCommand(requested: RunAuditedExecutorCommandIn
       result.error.message,
       unavailableMarker,
       input.sessionId,
+      providerResetAt,
     );
     return 0;
   }
@@ -1801,6 +1878,7 @@ export function runAuditedExecutorCommand(requested: RunAuditedExecutorCommandIn
       `executor exited with status ${result.status}`,
       unavailableMarker,
       input.sessionId,
+      providerResetAt,
     );
     return 0;
   }
@@ -1814,6 +1892,7 @@ export function runAuditedExecutorCommand(requested: RunAuditedExecutorCommandIn
       `executor terminated by signal ${result.signal}`,
       unavailableMarker,
       input.sessionId,
+      providerResetAt,
     );
     return 0;
   }
@@ -1831,6 +1910,7 @@ export function runAuditedExecutorCommand(requested: RunAuditedExecutorCommandIn
         completionFailure,
         unavailableMarker,
         input.sessionId,
+        providerResetAt,
       );
       return 0;
     }
@@ -1860,6 +1940,7 @@ export function runAuditedExecutorCommand(requested: RunAuditedExecutorCommandIn
         `requested model ${requestedModel} but executor ran ${actualModel}`,
         unavailableMarker,
         input.sessionId,
+        providerResetAt,
       );
       return 0;
     }
@@ -1994,6 +2075,7 @@ export async function runAuditedExecutorCommandAsync(requested: RunAuditedExecut
       if (input.onStderr !== undefined) input.onStderr(stderr);
       else if (stderr.length > 0) process.stderr.write(stderr);
       const unavailableMarker = classifyExecutorUnavailable(stdout, stderr);
+      const providerResetAt = extractProviderResetAt(stdout, stderr, Date.now());
 
       // Post-dispatch COMPLETION countersign: bind the INTENT to the child facts the
       // runner observed (pid / exit / signal). Written before failure classification
@@ -2003,7 +2085,7 @@ export async function runAuditedExecutorCommandAsync(requested: RunAuditedExecut
       input.onStdout?.(stdout);
 
       if (spawnError !== null) {
-        emitDispatchFailure(input.stateLogPath, input.executor, 'crash', input.iteration, spawnError.message, unavailableMarker, input.sessionId);
+        emitDispatchFailure(input.stateLogPath, input.executor, 'crash', input.iteration, spawnError.message, unavailableMarker, input.sessionId, providerResetAt);
         return;
       }
 
@@ -2016,6 +2098,7 @@ export async function runAuditedExecutorCommandAsync(requested: RunAuditedExecut
           `executor timed out after ${timeoutMs}ms`,
           unavailableMarker,
           input.sessionId,
+          providerResetAt,
         );
         return;
       }
@@ -2029,6 +2112,7 @@ export async function runAuditedExecutorCommandAsync(requested: RunAuditedExecut
           `executor exited with status ${status}`,
           unavailableMarker,
           input.sessionId,
+          providerResetAt,
         );
         return;
       }
@@ -2042,6 +2126,7 @@ export async function runAuditedExecutorCommandAsync(requested: RunAuditedExecut
           `executor terminated by signal ${signal}`,
           unavailableMarker,
           input.sessionId,
+          providerResetAt,
         );
         return;
       }
@@ -2059,6 +2144,7 @@ export async function runAuditedExecutorCommandAsync(requested: RunAuditedExecut
             completionFailure,
             unavailableMarker,
             input.sessionId,
+            providerResetAt,
           );
           return;
         }
@@ -2088,6 +2174,7 @@ export async function runAuditedExecutorCommandAsync(requested: RunAuditedExecut
             `requested model ${requestedModel} but executor ran ${actualModel}`,
             unavailableMarker,
             input.sessionId,
+            providerResetAt,
           );
           return;
         }

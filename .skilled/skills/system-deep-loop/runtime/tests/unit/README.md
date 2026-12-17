@@ -107,6 +107,7 @@ The FILES table lists every direct test file in this folder. Test names are the 
 | `executor-audit-async-parity.vitest.ts` | Checks that the asynchronous audited runner matches the blocking runner: the stdout file and sinks, the gated caller environment, crash detection, quota output and grandchild cleanup. |
 | `executor-audit-ledger-projection.vitest.ts` | Checks the executor audit rows written to a ledger-backed state log, from the first record through failure, verification and write-containment rows. |
 | `executor-audit-process-group.vitest.ts` | Executable checks for the executor audit process group runtime contract. |
+| `executor-audit-provider-reset.vitest.ts` | Structured and prose provider reset extraction, optional `resetAt` on `dispatch_failure` rows for both runners, and ledger upcast and projection compatibility with and without the field. |
 | `executor-audit-run-directory.vitest.ts` | Checks that the gateway run directory resolves against the caller. |
 | `executor-audit.vitest.ts` | Executable checks for the executor audit runtime contract. |
 | `executor-branch-contract.vitest.ts` | Checks the deep-loop executor branch contract. |

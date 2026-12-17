@@ -74,15 +74,16 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Phase planned | Done | Spec, plan, tasks, acceptance criteria and goal authored 2026-12-17 against integration branch `worktrees/679-bots-claude-code-dark-match`. Lines confirmed: `run-cost.ts:413` returns `tokens@${PRICE_TABLE.pricedAt}@${basis}`, `runner.ts:600-601` copies only `costUsd` and `costSource`, and `rg 'pricingModel'` in runtime lib and tests returns nothing |
-| Baseline | Pending | Builder runs `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/run-cost.vitest.ts tests/runner.vitest.ts)` before any edit and records both passed counts here |
-| Failing first | Pending | Builder updates the assertions and records the failing count and missing-field reasons here before editing runtime code |
-| Build | Pending | Builder changes `run-cost.ts`, `run-record.ts`, `runner.ts`, the two test files and `USER-GUIDE.md` |
-| Verification | Pending | Builder records the two test files, whole suite, typecheck, diff scope check and validate.sh output here |
+| Baseline | Done | `npx vitest run --no-coverage tests/run-cost.vitest.ts tests/runner.vitest.ts` before any edit: 2 files, 133 passed, 0 failed |
+| Failing first | Done | With the assertions updated and the runtime unchanged: 4 failed, 130 passed, each on the missing `pricingModel` key. The Claude absence assertion passed before and after and is not counted |
+| Build | Done | Built inline on worktree `776-r026-004` off the integration branch, six files changed |
+| Verification | Done | Two files 134 passed 0 failed, gateway plus run-record 50 passed, typecheck exit 0, no bots-tui change. Observed 2026-12-18 on the integration branch with all four phases merged (`d6bbd981635`): 148 files, 3521 passed, 1 skipped, 0 failed, exit 0. |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
 | Record persistence seam | The research cites `runner.ts:552-553` on `main`. On the integration branch the write is `runner.ts:600-601` inside `buildRecord` and the type is `run-record.ts:215-220`, so those two files join `run-cost.ts` in scope. The parent spec's Files table names only `run-cost.ts` for this phase. |
+| Parser-named case model | AC-001 names a Vibe record with `gpt-6-luna`. The case uses a record naming `gpt-6-sol` with `gpt-6-luna` passed, so the test also proves the usage model beats the passed one |
 | CLI output left unchanged | `run-history.ts` prints only `costUsd` and `costSource`. This phase keeps that output untouched and documents `pricingModel` as a saved record field only. |
 <!-- /ANCHOR:log -->

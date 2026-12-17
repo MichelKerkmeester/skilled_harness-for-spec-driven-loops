@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.128.0
+version: 1.2.129.0
 ---
 
 # Skilled Bots User Guide
@@ -561,7 +561,7 @@ Every run is told its end time before its child starts. Its prompt carries one l
 
 `catch_up` decides what a cron fire that comes late for its slot does. `run`, the default, runs it. `skip` refuses a fire whose lateness is past the grace window, half the schedule period held between 2 minutes and 2 hours. A whole number of minutes from 1 to 10080 refuses a fire later than that. A refused fire ends as `misfire-skipped`, exit 4, with a detail such as `fired 28800 s after its slot at <time>, past catch_up: skip, grace 7200 s`. Its slot is still counted, so the next fire runs as usual and does not list it as missed. Any other value is refused `catch_up-invalid`, and the key on a bot whose trigger is not cron is refused `catch_up-needs-cron`.
 
-A run that the model provider refused, because of a usage limit, a rate limit or an outage, records `provider-unavailable`, class `environment`, with the provider's words as detail. A queued request that met it waits at least ten minutes and counts no attempt, and a chat sender reads `bots: <bot>'s model provider is not answering; your message waits and runs when it is back`. That queued run tells nobody and stays out of the failure streak, because the queue runs it again. A scheduled fire or a `bots run` has no retry behind it, so its provider refusal counts toward the streak and tells the failure targets like any failure. A stop and a stall never count toward the streak.
+A run that the model provider refused, because of a usage limit, a rate limit or an outage, records `provider-unavailable`, class `environment`, with the provider's words as detail. A queued request that met it waits at least ten minutes and counts no attempt; when the provider's output states a reset time later than that ten-minute floor and no more than seven days ahead, such as `try again at 11:26 AM` or `resets at 5pm`, the request waits until that stated reset time instead, and any missing, past, unparseable or further reset keeps the ten-minute floor. A chat sender reads `bots: <bot>'s model provider is not answering; your message waits and runs when it is back`. That queued run tells nobody and stays out of the failure streak, because the queue runs it again. A scheduled fire or a `bots run` has no retry behind it, so its provider refusal counts toward the streak and tells the failure targets like any failure. A stop and a stall never count toward the streak.
 
 A bot that fails in a row is stopped by `fatigueThreshold` in `bots/config.json`, which section 5.7 covers.
 
@@ -751,7 +751,7 @@ bots drain
 <request-id> ran
 ```
 
-`bots drain` claims every queued request once, runs it and routes the outcome. The line names the request and what happened to it: `<request-id> ran`, `<request-id> retry`, `<request-id> deferred`, `<request-id> quarantined: <reason>` or `<request-id> lost-claim`. The parked run continues from the answer.
+`bots drain` claims every queued request once, runs it and routes the outcome. The line names the request and what happened to it: `<request-id> ran`, `<request-id> retry`, `<request-id> deferred`, `<request-id> quarantined: <reason>` or `<request-id> lost-claim`. The parked run continues from the answer. When a completed run moves a workflow chain on and queueing a ready step fails, the drain adds one line after the `ran` line: `chain step lost: <workflow-id>/<step-id> (<reason>)`, joining several lost steps in plan order with `, `. The step stays unqueued and is not retried; queueing a step otherwise adds no line of its own.
 
 A request for a bot that is already busy waits rather than fails. The bot is busy while another run of it holds the lease, and while an answered question of it waits for its resume. The drain puts the request back in the watched folder with one more deferral and a `notBefore` 30 seconds out, doubling with each deferral up to 15 minutes. The line reads `<request-id> deferred`, and the request spends no attempt, so a long run cannot use up the request's three attempts. A later drain that finds the time has not come prints no line for it and leaves it there, so `bots drain` prints the count left in the watched folder and exits 1. A chat message waits the same way: `bots chat` prints its working line and no reply, and exits 6 because the line was saved and waits, and the drain that runs the message after the busy run appends its one reply to the conversation. Read it with `bots chat <id> --transcript`. A request still waiting 6 hours after it was enqueued is quarantined `wait-bound`, with `<cause> after <n> deferrals` as its detail. A failed run counts an attempt, and the request waits before its next try too: 30 seconds after the first failure and 60 after the second, and the third quarantines the request `retry-bound`.
 
@@ -907,7 +907,7 @@ bots runs
 
 The seven fields are the dispatch instant, the repository, the bot, the run, the exit reason, the duration and the cost. A duration that was not measured prints `duration -` and a cost that was not measured prints `cost -`, never `0`. A measured cost prints `cost $<n>`. The plain line never names where the cost came from. `bots runs --json` and `bots runs show --json` carry that as `costSource`.
 
-The run record keeps where its cost came from in `budget.measured.costSource`, and the `--json` reads print it. Every figure is what the run's tokens cost at API list prices. It is a charge only when the source ends in `@metered`.
+The run record keeps where its cost came from in `budget.measured.costSource`, and the `--json` reads print it. Every figure is what the run's tokens cost at API list prices. It is a charge only when the source ends in `@metered`. A cost priced from token counts also keeps `budget.measured.pricingModel`, the model whose table rate priced it, and an executor-reported, gateway or unknown cost has none. The `--json` reads do not print it.
 
 - **`executor@<basis>`** is a dollar figure the executor printed: Claude Code's `total_cost_usd`, the summed step costs of OpenCode, or the `cost_usd` of the outcome record a Vibe run leaves.
 - **`tokens@<date>@<basis>`** is priced from the token counts a Codex JSON stream printed, or an OpenCode or Vibe run that printed a zero cost beside real tokens. The prices are list prices read on that date.
@@ -2535,7 +2535,7 @@ bots: 1 request(s) remain in the watched folder for the next pass
 <time>	<identity>	triage	<run-id>	converged	duration 0m	cost -
 ```
 
-The first drain runs `triage` and queues the second step itself, so it exits 1 with one request left for the next pass. The second drain claims that request and runs `review`. The drain prints one line per request it claims and nothing for the step it queues, so the queueing adds no line of its own. The two older rows in `bots runs` are the by-hand runs that approved each definition. The chain run takes the id of the first step's run.
+The first drain runs `triage` and queues the second step itself, so it exits 1 with one request left for the next pass. The second drain claims that request and runs `review`. The drain prints one line per request it claims and adds no line for the step it queues, except one `chain step lost: <workflow-id>/<step-id> (<reason>)` notice after the `ran` line when that enqueue fails. The two older rows in `bots runs` are the by-hand runs that approved each definition. The chain run takes the id of the first step's run.
 
 Only a queued run starts a chain. A `bots run`, a scheduled fire and a chat message start none. An intake event and a commit start one, because both arrive as queued requests. The chain request's source is `chain`. `bots enqueue --source chain` is refused `bots: enqueue --source chain is written only by the drain` and exits 2. The sources `answer` and `git-commit` are refused the same way, `bots: enqueue --source answer is written only by bots answer` and `bots: enqueue --source git-commit is written only by bots enqueue --git-commit`, because a resume and a commit request each have one producer.
 

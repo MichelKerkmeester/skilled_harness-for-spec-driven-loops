@@ -343,6 +343,8 @@ describe('run cost on the record', () => {
     expect(outcome.kind).toBe('completed');
     // No API key in the run's environment, so Claude Code ran on its subscription and the figure is an equivalent.
     expect(record(world, outcome).budget.measured).toMatchObject({ costUsd: 0.0421, costSource: 'executor@subscription' });
+    // A figure the executor reported was priced by no table row, so the record names no pricing model.
+    expect(record(world, outcome).budget.measured).not.toHaveProperty('pricingModel');
     const runs = runCli(world, ['runs']);
     expect(runs.status).toBe(0);
     // The plain line keeps its old form; the payer rides only in the JSON read.
@@ -363,7 +365,8 @@ describe('run cost on the record', () => {
     const rec = record(world, outcome);
     expect(rec.posture.model).toBeNull();
     // 16,000 fresh input at $0.10, 8,000 cached at $0.01 and 1,200 output at $0.50 per million tokens of gpt-6-luna.
-    expect(rec.budget.measured).toMatchObject({ costUsd: 0.00228, costSource: 'tokens@2026-12-12@subscription' });
+    // The posture keeps no model the bot did not pin, so the record names the rate row that priced the figure.
+    expect(rec.budget.measured).toMatchObject({ costUsd: 0.00228, costSource: 'tokens@2026-12-12@subscription', pricingModel: 'gpt-6-luna' });
   });
 
   it('reads a vibe run cost from the outcome record its dispatch kept', async () => {
