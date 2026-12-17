@@ -1,5 +1,5 @@
 {
-  "manifestHash": "c9806a703ca9241c98885b0bc84b8d9ded9651f969efb2fa3cad1373f17681c1",
+  "manifestHash": "3f3688a0475e79333e0a4ffb6e0659f50ebc89843c39170a0ac51f85466657e0",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -1380,6 +1380,9 @@
     ],
     "004 skill advisor production hardening rollup": [
       "004-skill-advisor-production-hardening rollup"
+    ],
+    "004 stall watchdog evidence check operator decisions": [
+      "004-stall-watchdog-evidence-check operator decisions"
     ],
     "004 stress test folder completion": [
       "004-stress-test-folder-completion"
@@ -4575,6 +4578,9 @@
     ],
     "017 playbook quality audit": [
       "017 playbook quality audit"
+    ],
+    "017 quota and stall recovery operator decisions": [
+      "017-quota-and-stall-recovery operator decisions"
     ],
     "017 remediation program": [
       "017 remediation program"
@@ -37159,6 +37165,9 @@
     "debug workflow doctrine": [
       "debug workflow doctrine"
     ],
+    "decidequotaaction recovery verdict": [
+      "decideQuotaAction recovery verdict"
+    ],
     "decision": [
       "decision"
     ],
@@ -52894,6 +52903,9 @@
     ],
     "fan out quota failure class": [
       "fan-out quota failure class"
+    ],
+    "fan out quota recovery": [
+      "fan-out quota recovery"
     ],
     "fan out research closes complete": [
       "fan-out research closes complete"
@@ -82283,6 +82295,9 @@
     "opencode go single model deepseek v4 1 flash": [
       "opencode-go single model deepseek v4.1 flash"
     ],
+    "opencode go two accounts": [
+      "opencode go two accounts"
+    ],
     "opencode go usage limit fan out": [
       "opencode-go usage limit fan-out"
     ],
@@ -87158,6 +87173,9 @@
     "phase 1 quality mode research": [
       "phase 1 quality mode research"
     ],
+    "phase 1 quota error classes and reset parse": [
+      "phase 1 quota error classes and reset parse"
+    ],
     "phase 1 relocation engine": [
       "phase 1 relocation engine"
     ],
@@ -88532,6 +88550,9 @@
     "phase 2 rebuild fanout removal tasks": [
       "phase 2 rebuild fanout removal tasks"
     ],
+    "phase 2 recovery decider and retry ladder": [
+      "phase 2 recovery decider and retry ladder"
+    ],
     "phase 2 references and mockups": [
       "phase 2 references and mockups"
     ],
@@ -89276,6 +89297,9 @@
     "phase 3 question destination intent": [
       "phase 3 question destination intent"
     ],
+    "phase 3 quota pool registry and account switch": [
+      "phase 3 quota pool registry and account switch"
+    ],
     "phase 3 refuse single lineage fanout run": [
       "phase 3 refuse single lineage fanout run"
     ],
@@ -89761,6 +89785,9 @@
     ],
     "phase 4 split fanout run": [
       "phase 4 split fanout run"
+    ],
+    "phase 4 stall watchdog evidence check": [
+      "phase 4 stall watchdog evidence check"
     ],
     "phase 4 symlink relink after unlink": [
       "phase 4 symlink relink after unlink"
@@ -97582,8 +97609,47 @@
     "quiet working run": [
       "quiet working run"
     ],
+    "quota and stall recovery phase parent spec": [
+      "quota and stall recovery phase parent spec"
+    ],
+    "quota error classes and reset parse": [
+      "quota error classes and reset parse"
+    ],
+    "quota error classes and reset parse acceptance criteria": [
+      "quota error classes and reset parse acceptance criteria"
+    ],
+    "quota error classes and reset parse implementation summary": [
+      "quota error classes and reset parse implementation summary"
+    ],
+    "quota error classes and reset parse plan": [
+      "quota error classes and reset parse plan"
+    ],
+    "quota error classes and reset parse tasks": [
+      "quota error classes and reset parse tasks"
+    ],
     "quota pool fallback": [
       "quota pool fallback"
+    ],
+    "quota pool registry": [
+      "quota pool registry"
+    ],
+    "quota pool registry and account switch": [
+      "quota pool registry and account switch"
+    ],
+    "quota pool registry and account switch acceptance criteria": [
+      "quota pool registry and account switch acceptance criteria"
+    ],
+    "quota pool registry and account switch implementation summary": [
+      "quota pool registry and account switch implementation summary"
+    ],
+    "quota pool registry and account switch plan": [
+      "quota pool registry and account switch plan"
+    ],
+    "quota pool registry and account switch tasks": [
+      "quota pool registry and account switch tasks"
+    ],
+    "quota retry ladder": [
+      "quota retry ladder"
     ],
     "quote safe executor normalization": [
       "quote-safe executor normalization"
@@ -97749,6 +97815,12 @@
     ],
     "ratchet run": [
       "ratchet run"
+    ],
+    "rate limit failure class": [
+      "rate_limit failure class"
+    ],
+    "rate limit retry ladder": [
+      "rate limit retry ladder"
     ],
     "ratified transition versioning rollback policy": [
       "ratified transition versioning rollback policy"
@@ -99469,6 +99541,21 @@
     ],
     "recover iteration from stdout": [
       "recover iteration from stdout"
+    ],
+    "recovery decider and retry ladder": [
+      "recovery decider and retry ladder"
+    ],
+    "recovery decider and retry ladder acceptance criteria": [
+      "recovery decider and retry ladder acceptance criteria"
+    ],
+    "recovery decider and retry ladder implementation summary": [
+      "recovery decider and retry ladder implementation summary"
+    ],
+    "recovery decider and retry ladder plan": [
+      "recovery decider and retry ladder plan"
+    ],
+    "recovery decider and retry ladder tasks": [
+      "recovery decider and retry ladder tasks"
     ],
     "recovery manifest removed": [
       "recovery manifest removed"
@@ -104838,6 +104925,9 @@
     "reset stuck embedding rows": [
       "reset stuck embedding rows"
     ],
+    "resetat parse": [
+      "resetAt parse"
+    ],
     "resetparserhealth production": [
       "resetParserHealth production"
     ],
@@ -104976,6 +105066,9 @@
     ],
     "resolvedfindings closure probe": [
       "resolvedFindings closure probe"
+    ],
+    "resolvefallback runtime caller": [
+      "resolveFallback runtime caller"
     ],
     "resolveipcsocketpath ancestor realpath": [
       "resolveIpcSocketPath ancestor realpath"
@@ -129692,8 +129785,32 @@
     "staleness signals declared": [
       "staleness signals declared"
     ],
+    "stall detected ledger analysis": [
+      "stall_detected ledger analysis"
+    ],
     "stall watchdog": [
       "stall watchdog"
+    ],
+    "stall watchdog evidence": [
+      "stall watchdog evidence"
+    ],
+    "stall watchdog evidence check": [
+      "stall watchdog evidence check"
+    ],
+    "stall watchdog evidence check acceptance criteria": [
+      "stall watchdog evidence check acceptance criteria"
+    ],
+    "stall watchdog evidence check implementation summary": [
+      "stall watchdog evidence check implementation summary"
+    ],
+    "stall watchdog evidence check plan": [
+      "stall watchdog evidence check plan"
+    ],
+    "stall watchdog evidence check tasks": [
+      "stall watchdog evidence check tasks"
+    ],
+    "stall watchdog evidence report": [
+      "stall watchdog evidence report"
     ],
     "stamp migration tasks": [
       "stamp migration tasks"
