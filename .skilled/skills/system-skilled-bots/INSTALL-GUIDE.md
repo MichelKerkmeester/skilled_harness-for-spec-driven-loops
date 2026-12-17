@@ -90,6 +90,7 @@ One command takes a repository from nothing to a first bot. `bots setup` install
 
 Run it from the root of your checkout. The `bots` alias arrives in section 3.3, so this section spells the command out.
 
+<!-- verified-by: .skilled/skills/system-skilled-bots/runtime/tests/cli-setup.vitest.ts -->
 ```bash
 node .skilled/bin/bots.cjs setup --check
 ```
@@ -269,6 +270,7 @@ Summarize the commits merged since the last run.
 
 The checker reads the repository and every `BOT.md` under `bots/`, prints one line per finding and writes nothing.
 
+<!-- verified-by: .skilled/skills/system-skilled-bots/runtime/tests/bot-check.vitest.ts -->
 ```bash
 node .skilled/skills/system-skilled-bots/scripts/bot-check.cjs .
 ```
@@ -773,6 +775,7 @@ Write the file when neither `GITHUB_REPOSITORY` nor the origin remote can give y
 
 The checker reads the file and names where the identity came from:
 
+<!-- verified-by: .skilled/skills/system-skilled-bots/runtime/tests/bot-check.vitest.ts -->
 ```bash
 node .skilled/skills/system-skilled-bots/scripts/bot-check.cjs .
 ```

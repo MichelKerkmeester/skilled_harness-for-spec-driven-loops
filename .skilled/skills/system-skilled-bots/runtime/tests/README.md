@@ -218,6 +218,12 @@ tests/
 |---|---|
 | `suite-shape.vitest.ts` | The two projects the config declares. Both hold a numeric worker cap and `process` never gets more than `light`. The group orders are 0 and 1. Every .vitest.ts file in this folder is matched by exactly one project. |
 
+### Documentation Truth
+
+| File | Responsibility |
+|---|---|
+| `doc-truth-markers.vitest.ts` | The `verified-by` markers on the three guides: counted through the deep-loop marker parser, then handed to the deep-loop marker rule, with a missing target and a target that never names the fence script failing by file and line. The benchmark recording section, its marked fence and one recorder run with `--grader operator --evidence-class fake-executor` into a temp reports folder, which has to write both rows into `source.md` and add a six-cell index row. The playbook completion line and this index naming the same labels. |
+
 ---
 
 ## 4. VALIDATION
