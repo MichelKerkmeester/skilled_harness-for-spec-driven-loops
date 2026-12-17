@@ -74,6 +74,7 @@ export type GitRunner = (args: string[]) => string;
 export interface EvidenceStateFingerprintOptions {
   readonly git?: GitRunner;
   readonly env?: NodeJS.ProcessEnv;
+  readonly listDigests?: boolean;
 }
 
 interface EvidenceRow {
@@ -90,6 +91,7 @@ type WatchSetRead =
 interface CliOptions {
   folder: string;
   json: boolean;
+  digests: boolean;
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -232,6 +234,7 @@ export function validateEvidenceStateFingerprint(
 ): EvidenceStateFingerprintResult {
   const git = options.git ?? defaultGit;
   const env = options.env ?? process.env;
+  const digestHints: string[] = [];
   const specFolderPath = path.resolve(folderPath);
 
   if (isDisabled(env)) {
@@ -347,7 +350,7 @@ export function validateEvidenceStateFingerprint(
       details.push(`${row.id} stale since ${sha}: ${moved.join(', ')}`);
       return 'stale';
     }
-    if (digest === undefined) details.push(`${row.id} expected_digest=${currentDigest}`);
+    if (digest === undefined) digestHints.push(`${row.id} expected_digest=${currentDigest}`);
     return 'fresh';
   });
 
@@ -360,6 +363,14 @@ export function validateEvidenceStateFingerprint(
     missing_verified_at: 'Evidence state fingerprint cannot verify: a completed row records no commit',
     fresh: `Evidence state fingerprint is fresh: no Watch Set path changed since any of ${rows.length} verified rows`,
   };
+  // A fresh row's digest is a copy-paste hint, not a finding. Listing one line
+  // per row buried the findings in a validate.sh run, so by default the hints
+  // collapse to one line and --digests prints them all.
+  if (options.listDigests) {
+    details.push(...digestHints);
+  } else if (digestHints.length > 0) {
+    details.push(`${digestHints.length} fresh rows carry no digest; run evidence-state-fingerprint.js --folder <spec-folder> --digests to list them`);
+  }
   return build(code === 'stale' ? 'warn' : 'pass', code, messages[code], details);
 }
 
@@ -370,6 +381,7 @@ export function validateEvidenceStateFingerprint(
 function parseArgs(argv: string[]): CliOptions {
   let folder = '';
   let json = false;
+  let digests = false;
 
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
@@ -378,7 +390,9 @@ function parseArgs(argv: string[]): CliOptions {
         'evidence-state-fingerprint: warn when a watched path moved past the commit a verified row records',
         '',
         'Usage:',
-        '  node evidence-state-fingerprint.js --folder <spec-folder> [--json] [--strict]',
+        '  node evidence-state-fingerprint.js --folder <spec-folder> [--json] [--strict] [--digests]',
+        '',
+        '  --digests  list expected_digest for every fresh row that records no digest',
       ].join('\n'));
       process.exit(0);
     }
@@ -391,6 +405,10 @@ function parseArgs(argv: string[]): CliOptions {
       json = true;
       continue;
     }
+    if (arg === '--digests') {
+      digests = true;
+      continue;
+    }
     // The orchestrator passes --strict to every registry rule. This rule warns
     // the same way with or without it, so the flag is accepted and ignored.
     if (arg === '--strict') continue;
@@ -400,7 +418,7 @@ function parseArgs(argv: string[]): CliOptions {
   if (!folder) {
     throw new Error('--folder is required');
   }
-  return { folder, json };
+  return { folder, json, digests };
 }
 
 function printBridgeOutput(result: EvidenceStateFingerprintResult): void {
@@ -415,7 +433,7 @@ function printBridgeOutput(result: EvidenceStateFingerprintResult): void {
 
 function runCli(): void {
   const options = parseArgs(process.argv.slice(2));
-  const result = validateEvidenceStateFingerprint(options.folder);
+  const result = validateEvidenceStateFingerprint(options.folder, { listDigests: options.digests });
 
   if (options.json) {
     process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);

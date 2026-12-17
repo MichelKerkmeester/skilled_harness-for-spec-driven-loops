@@ -219,7 +219,11 @@ describe('named cases', () => {
     writeSpec(fixture.packet, watchSetBlock(['src/watched.txt']));
     const row = (marker: string): string => `| AC-001 | REQ-001 | Given x, When y, Then z | \`jq -r .a \\| .b\` prints 1 | Met | - | ${marker} |`;
     writeAcceptance(fixture.packet, [row(fixture.baseSha)]);
-    const first = validateEvidenceStateFingerprint(fixture.packet, ON);
+    // By default the per-row digest hints collapse to one summary line.
+    const summary = validateEvidenceStateFingerprint(fixture.packet, ON);
+    expect(summary.details.some((detail) => detail.includes('expected_digest='))).toBe(false);
+    expect(summary.details).toContain('1 fresh rows carry no digest; run evidence-state-fingerprint.js --folder <spec-folder> --digests to list them');
+    const first = validateEvidenceStateFingerprint(fixture.packet, { ...ON, listDigests: true });
     const digest = first.details.join('\n').match(/AC-001 expected_digest=([0-9a-f]{12})/)?.[1];
     expect(first.code).toBe('fresh');
     expect(digest).toBeDefined();
@@ -235,7 +239,7 @@ describe('named cases', () => {
     const fixture = makeRepo();
     writeSpec(fixture.packet, watchSetBlock(['src/watched.txt']));
     writeTasks(fixture.packet, [`- [x] T007 Original text [VERIFIED_AT:${fixture.baseSha}]`]);
-    const digest = validateEvidenceStateFingerprint(fixture.packet, ON).details.join('\n').match(/expected_digest=([0-9a-f]{12})/)?.[1];
+    const digest = validateEvidenceStateFingerprint(fixture.packet, { ...ON, listDigests: true }).details.join('\n').match(/expected_digest=([0-9a-f]{12})/)?.[1];
     expect(digest).toBeDefined();
 
     writeTasks(fixture.packet, [`- [x] T007 Edited text [VERIFIED_AT:${fixture.baseSha}:${digest}]`]);
