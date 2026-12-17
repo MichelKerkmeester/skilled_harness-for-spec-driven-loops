@@ -148,8 +148,8 @@ export const HARDER_INTENT_PROMPT_CORPUS: ReadonlyArray<HarderIntentEntry> = [
   },
   {
     prompt: 'help me with markdown notes in this repo',
-    expectedSkill: 'mcp-tooling',
+    expectedSkill: 'sk-doc',
     category: 'lexical-mis-route',
-    reason: 'Markdown pulls toward sk-doc, while mcp-tooling declares the exact phrase markdown notes in both fields.',
+    reason: 'No skill declares markdown notes since the notes mode was retired, so plain markdown work in a repo belongs to sk-doc.',
   },
 ];
