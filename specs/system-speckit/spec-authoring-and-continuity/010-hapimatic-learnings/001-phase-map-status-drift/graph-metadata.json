@@ -18,6 +18,7 @@
       "phase map status drift tasks",
       "phase map status drift acceptance criteria",
       "phase map status drift goal",
+      "001-phase-map-status-drift operator decisions",
       "phase map status drift implementation summary"
     ],
     "key_topics": [
@@ -32,31 +33,31 @@
       "acceptance",
       "criteria",
       "goal",
-      "implementation"
+      "001-phase-map-status-drift"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md",
-      "lib/status-classifier.sh",
-      "lib/dist-freshness.cjs",
-      "runtime/cli/spec/sync-phase-map-status.ts",
-      "runtime/cli/dist/spec/sync-phase-map-status.js",
-      "runtime/cli/lib/status-classifier.sh",
-      "runtime/cli/lib/dist-freshness.cjs",
-      "runtime/cli/lib/validator-registry.json",
-      "tests/check-graph-metadata-child-drift.sh",
+      ".skilled/skills/system-spec-kit/runtime/cli/rules/check-phase-map-status-drift.sh",
       ".skilled/skills/system-spec-kit/runtime/cli/lib/validator-registry.json",
       ".skilled/skills/system-spec-kit/runtime/cli/lib/dist-freshness.cjs",
+      ".skilled/skills/system-spec-kit/runtime/cli/tests/phase-map-status-drift.vitest.ts",
       ".skilled/commands/speckit/assets/speckit-complete.yaml",
       ".skilled/commands/speckit/complete.md",
       ".skilled/skills/system-spec-kit/README.md",
-      "tests/validator-registry-doc-count.vitest.ts"
+      ".skilled/skills/system-spec-kit/runtime/cli/spec/README.md",
+      "tests/phase-map-status-drift.vitest.ts",
+      "lib/status-classifier.sh",
+      "lib/dist-freshness.cjs",
+      "runtime/cli/spec/sync-phase-map-status.ts",
+      "runtime/cli/dist/spec/sync-phase-map-status.js"
     ],
     "entities": [
       {
@@ -90,45 +91,39 @@
         "source": "derived"
       },
       {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
         "name": "implementation-summary.md",
         "kind": "doc",
         "path": "implementation-summary.md",
         "source": "derived"
       },
       {
-        "name": "status-classifier.sh",
+        "name": "check-phase-map-status-drift.sh",
         "kind": "script",
-        "path": "lib/status-classifier.sh",
-        "source": "derived"
-      },
-      {
-        "name": "dist-freshness.cjs",
-        "kind": "file",
-        "path": "lib/dist-freshness.cjs",
-        "source": "derived"
-      },
-      {
-        "name": "sync-phase-map-status.ts",
-        "kind": "code",
-        "path": "runtime/cli/spec/sync-phase-map-status.ts",
-        "source": "derived"
-      },
-      {
-        "name": "sync-phase-map-status.js",
-        "kind": "code",
-        "path": "runtime/cli/dist/spec/sync-phase-map-status.js",
+        "path": ".skilled/skills/system-spec-kit/runtime/cli/rules/check-phase-map-status-drift.sh",
         "source": "derived"
       },
       {
         "name": "validator-registry.json",
         "kind": "config",
-        "path": "runtime/cli/lib/validator-registry.json",
+        "path": ".skilled/skills/system-spec-kit/runtime/cli/lib/validator-registry.json",
         "source": "derived"
       },
       {
-        "name": "check-graph-metadata-child-drift.sh",
-        "kind": "script",
-        "path": "tests/check-graph-metadata-child-drift.sh",
+        "name": "dist-freshness.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-spec-kit/runtime/cli/lib/dist-freshness.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "phase-map-status-drift.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-spec-kit/runtime/cli/tests/phase-map-status-drift.vitest.ts",
         "source": "derived"
       },
       {
@@ -150,9 +145,21 @@
         "source": "derived"
       },
       {
-        "name": "validator-registry-doc-count.vitest.ts",
-        "kind": "test",
-        "path": "tests/validator-registry-doc-count.vitest.ts",
+        "name": "status-classifier.sh",
+        "kind": "script",
+        "path": "lib/status-classifier.sh",
+        "source": "derived"
+      },
+      {
+        "name": "sync-phase-map-status.ts",
+        "kind": "code",
+        "path": "runtime/cli/spec/sync-phase-map-status.ts",
+        "source": "derived"
+      },
+      {
+        "name": "sync-phase-map-status.js",
+        "kind": "code",
+        "path": "runtime/cli/dist/spec/sync-phase-map-status.js",
         "source": "derived"
       },
       {
@@ -196,18 +203,12 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The phase map is the one place a phase parent states which child is done, and nothing validates it",
     "created_at": "2026-12-17T06:18:11Z",
-    "last_save_at": "2026-12-17T06:29:44.277Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-17T08:03:54.444Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
@@ -215,15 +216,17 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:d437bfb73ff0fc4ef3738140bfa915f27bcbe35c2760a47ee8f19a8076b0e537",
+    "source_fingerprint": "sha256:89b2e8a99da0a7f25650c9b29f9f28430a48d9201a5f7e0cd3008c29d78c6cd9",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "50fef92eecbaece2f87eeb18b87aa293016c01651e3cce414ebf37e298dc9dde",
+      "spec.md": "7540f2c81e974aaff158b517a5579af568eceb5526cfb5e0823e6f32b6979c0e",
       "plan.md": "849f813b98c1de26e4dbdc6f058f838c86570ca2df3acf15f3feb908217df732",
-      "tasks.md": "63e98d7b30317332b971539e2317b423c7d252eeddefc86aa8d4326f04e8a49f",
-      "implementation-summary.md": "c26338ed93ced9fd6c6c71bb6699a8e12d0546250854568655938e3ae297c431"
+      "tasks.md": "480c3557aad792993351fc5b8871a06ccfbc12bac020b3402c69c5c1e186e45c",
+      "decision-record.md": "9235e1604db50de3a6183d6d0995d1b91372a9d05b77b39c01601879a66ffa56",
+      "implementation-summary.md": "507b330c02b21b9decb829bd2fc63706bd1f11ac6b706628aa44f96b6c7f756b"
     },
     "last_active_at": null
   }

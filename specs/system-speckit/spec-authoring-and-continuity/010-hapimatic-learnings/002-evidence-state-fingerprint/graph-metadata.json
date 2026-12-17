@@ -17,6 +17,7 @@
       "evidence state fingerprint tasks",
       "evidence state fingerprint acceptance criteria",
       "evidence state fingerprint goal",
+      "002-evidence-state-fingerprint operator decisions",
       "evidence state fingerprint implementation summary"
     ],
     "key_topics": [
@@ -29,9 +30,9 @@
       "acceptance",
       "criteria",
       "goal",
-      "implementation",
-      "summary",
-      "task"
+      "002-evidence-state-fingerprint",
+      "operator",
+      "decisions"
     ],
     "importance_tier": "normal",
     "status": "draft",
@@ -41,6 +42,7 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md",
       ".skilled/skills/system-spec-kit/runtime/cli/lib/validator-registry.json",
       ".skilled/skills/system-spec-kit/templates/core/spec.md.tmpl",
@@ -54,8 +56,7 @@
       "cli/spec/check-completion.sh",
       "cli/rules/check-ac-closure.sh",
       ".skilled/skills/system-spec-kit/runtime/cli/spec/check-completion.sh",
-      ".skilled/skills/system-spec-kit/runtime/cli/validation/continuity-freshness.ts",
-      "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/006-sandbox-and-barter-rollout/tasks.md"
+      ".skilled/skills/system-spec-kit/runtime/cli/validation/continuity-freshness.ts"
     ],
     "entities": [
       {
@@ -86,6 +87,12 @@
         "name": "goal.md",
         "kind": "doc",
         "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
         "source": "derived"
       },
       {
@@ -195,18 +202,12 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Pattern Standalone",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "A `[x]` task row asserts that a `Verify:` command printed something, and an `Acceptance` row asserts a `Met` status, but neither records the repo state it was observed at",
     "created_at": "2026-12-17T06:18:14Z",
-    "last_save_at": "2026-12-17T06:23:37.222Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-17T07:18:57.553Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
@@ -214,15 +215,17 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:e725b3cf308e101d0437d67a924356b4a8737892034371173072549bd2b4ed77",
+    "source_fingerprint": "sha256:48ca9ac6473407b0e3fbb281df5d0c7ec17f2f55153b61414a51994311673ea1",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "0ee7b7932451d95840181c57cfb50e898c7189272eb43180a9f781b05493ec17",
       "plan.md": "d1b4716c8d473d088e65c639c294c801086eb23a364f2c06fcc776e2ec68758b",
       "tasks.md": "a1aac2f3e486dc61cc54313b36dc0bd96864fbe2f5ddd61aa93ddc1ccc65293b",
-      "implementation-summary.md": "e90d0d9ed4f62e09b0a9afdaf6b5b2512615e11117af6677b875966dd35df2de"
+      "decision-record.md": "68434da03a0e78249ff4782a0e4a71f5d8a613eb23505967fa49d5f94a149bc7",
+      "implementation-summary.md": "bf2b67ecb37036d5c85ddd84a136b2d15dc26bde10a6dd73abcded38e2549e11"
     },
     "last_active_at": null
   }

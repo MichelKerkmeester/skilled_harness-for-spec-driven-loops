@@ -49,6 +49,7 @@ const DIST_PACKAGES = Object.freeze([
     distEntries: {
       default: 'dist/tsconfig.tsbuildinfo',
       'is-phase-parent': 'dist/spec/is-phase-parent.js',
+      'sync-phase-map-status': 'dist/spec/sync-phase-map-status.js',
     },
     rebuildCommand: 'cd .skilled/skills/system-spec-kit/runtime/cli && npm run build',
     sourceCandidates: ['.'],
@@ -59,6 +60,9 @@ const DIST_PACKAGES = Object.freeze([
     // under cli/, which the whole-tree 'default' entry is not.
     entrySourceCandidates: {
       'is-phase-parent': ['package.json', 'tsconfig.json', 'spec/is-phase-parent.ts'],
+      // The phase-map sync imports only Node builtins plus the esm-entry helper,
+      // so its freshness is scoped to those files for the same reason.
+      'sync-phase-map-status': ['package.json', 'tsconfig.json', 'spec/sync-phase-map-status.ts', 'lib/esm-entry.ts'],
     },
     // retrieval/fixtures is rewritten by every trigger-index run; it is generator
     // output that happens to live beside the generator, not a build input.

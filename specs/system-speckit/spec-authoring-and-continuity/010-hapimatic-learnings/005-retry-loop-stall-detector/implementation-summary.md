@@ -8,16 +8,24 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/005-retry-loop-stall-detector"
-    last_updated_at: "2026-12-17T06:18:24Z"
-    last_updated_by: "template-author"
-    recent_action: "Initialized Level 2 template"
-    next_safe_action: "Replace continuity placeholders"
+    last_updated_at: "2026-12-17T07:19:04Z"
+    last_updated_by: "generate-context"
+    recent_action: "Recorded an operator planning answer"
+    next_safe_action: "Await the build turn for this phase"
+    packet_purpose: "Purpose: Add one advisory that reaches the agent at the moment it has failed the same tool three times in a session, so the rule at `AGENTS.md:180` arrives when it applies instead of only at the top of the turn."
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-005-retry-loop-stall-detector"
       parent_session_id: null
+    session_ref:
+      runtime: "claude"
+      sessionId: "fa5768b6-dd6e-41e2-b8b7-4306534f8a40"
+      workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
+      savedAt: "2026-12-17T07:19:04Z"
+      locatorKind: "transcript_path"
+      version: 1
     completion_pct: 0
     open_questions: []
     answered_questions: []

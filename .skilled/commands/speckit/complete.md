@@ -63,6 +63,8 @@ values without an interactive prompt.
 | `:autopilot`, `:unattended`, or `--unattended` | `.skilled/commands/speckit/assets/speckit-complete.yaml` with `execution_mode` autopilot and `unattended_autopilot` enabled |
 | `:confirm` or interactive choice | `.skilled/commands/speckit/assets/speckit-complete.yaml` with `execution_mode` confirm: every `applies_to: confirm` checkpoint runs and `mode_overrides.confirm` wording applies |
 
+When the completed folder is a phase child, step 12 also runs the phase-map sync in write mode on the parent, so the parent's phase map row matches the child's own status without a hand edit.
+
 ### UNATTENDED RESULT CONTRACT
 
 `:autopilot`, `:unattended`, and `--unattended` are a branch-preserved execution envelope, not a quieter spelling of `:auto`.

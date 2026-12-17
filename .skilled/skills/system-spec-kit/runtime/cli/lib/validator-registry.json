@@ -56,6 +56,20 @@
     "description": "Advisory-by-default check that spec.md and implementation-summary.md status fields classify to the same delivery state."
   },
   {
+    "rule_id": "PHASE_MAP_STATUS_DRIFT",
+    "aliases": [
+      "PHASE_MAP_DRIFT",
+      "PHASE_MAP_STATUS"
+    ],
+    "script_path": "rules/check-phase-map-status-drift.sh",
+    "severity": "error",
+    "category": "authored_template",
+    "flags": [
+      "SPECKIT_PHASE_MAP_STATUS_ENFORCE"
+    ],
+    "description": "Warns when a phase parent's phase map gives a child a status whose bucket differs from the child's own spec.md Status, using the phase-map sync in dry-run. Warn-only by default; SPECKIT_PHASE_MAP_STATUS_ENFORCE=true makes it fail under --strict."
+  },
+  {
     "rule_id": "LEVEL_DECLARED",
     "aliases": [
       "LEVEL"
