@@ -40,7 +40,8 @@
       "tasks.md",
       "implementation-summary.md",
       ".pi/settings.json",
-      ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts"
+      ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/run-cost.ts"
     ],
     "entities": [
       {
@@ -77,6 +78,12 @@
         "name": "executor-config.ts",
         "kind": "code",
         "path": ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts",
+        "source": "derived"
+      },
+      {
+        "name": "run-cost.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/run-cost.ts",
         "source": "derived"
       },
       {
@@ -180,17 +187,11 @@
         "kind": "heading",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Phase 2: Implementation",
-        "kind": "heading",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The live catalogs list `gpt-6.3-astra` and `gpt-6.2-sol`, the newest Astra and Sol, but none of the three openai-capable CLI skills names either one, and the deep-loop fan-out refuses both for cli-pi",
     "created_at": "2026-12-17T08:22:17Z",
-    "last_save_at": "2026-12-17T08:29:47.145Z",
+    "last_save_at": "2026-12-17T09:00:08.556Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -199,13 +200,13 @@
       "tasks.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:329a45aeaa0d7b3dd7e87b655d0ee9f81d7f5da609582e0c25726cd90fc98a06",
+    "source_fingerprint": "sha256:0646f6042f735af0189cbbd367333892090394692b471b8edca337f4d50bb369",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "b0e4e43f3c318325ec0a8b009632f8e4c50e468df6fdca4acce2ef84b4a58c27",
+      "spec.md": "7f29fcb16f5b681ea3ccb9519da73286301761b6ee11f872e882c93e9c17769b",
       "plan.md": "bd39a65b9f71243ccdaff27632ac7defa080bfc48cc2098fdda98f80c45f0076",
       "tasks.md": "bf4f9239b2e70ac11299b6f1c31bd156a646a1062dadb4a65b89de55748d2cf8",
-      "implementation-summary.md": "6558e04e994ca9d4f695c5d2be6a8b759bb15ad7d22e3647e04c29da43bf1f76"
+      "implementation-summary.md": "8254da82d8e9f6d919111cdd10a46483f77fcd86c324169bfd0cb32f629d3a2c"
     },
     "last_active_at": null
   }

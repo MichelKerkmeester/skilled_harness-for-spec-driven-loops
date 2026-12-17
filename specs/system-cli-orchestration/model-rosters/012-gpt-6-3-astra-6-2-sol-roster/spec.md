@@ -66,15 +66,14 @@ pi --list-models:
 - Add both to the cli-pi `openai` roster and effort map, `PI_SUPPORTED_MODELS`, `PI_ALLOWED_MODELS`, `PI_MODEL_PROVIDERS` and the allowlist smoke scenario.
 - Add both as `openai` targets in the Pi fast-mode extension, so Pi dispatches on them run on the priority tier like every other GPT model.
 - Bump each skill one patch version with one changelog entry.
+- Add both models to the Pi picker (`.pi/settings.json` `enabledModels`) and price `gpt-6.3-astra` in `run-cost.ts` from the OpenAI pricing page (operator follow-up, 2026-12-17).
 
 ### Out of Scope
 - Terra. The newest Terra, `gpt-6.1-terra`, is already on all three rosters.
 - The `openai-codex` provider and any non-openai route. The request said "only through gpt provider".
 - Removing `gpt-6-sol`, its `sol-verify` profile, or any older model. The request says add.
 - `gpt-6.2-astra`, `gpt-6-astra` and `gpt-6.1-sol`. The request named the newest models only.
-- A run-cost price for `gpt-6.3-astra`. No price was read from a pricing page, and none is invented. `gpt-6.2-sol` is already priced.
-- `.pi/settings.json` `enabledModels`. It is the operator's three-model picker list and no longer mirrors the roster.
-- The Hermes skill mirrors. The `.hermes/skills` tree and its sync script no longer exist in this repository.
+- The Hermes skill mirrors. Hermes is deprecated, and its remaining residues were removed under the Hermes deprecation packet.
 
 ### Files to Change
 
@@ -85,6 +84,7 @@ pi --list-models:
 | `.skilled/skills/system-cli-orchestration/cli-pi/**` (SKILL.md, two references, playbook, changelog) | Modify/Create | Two openai roster rows and v1.5.26.0 |
 | `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts`, `scripts/fanout-run.cjs` and two unit tests | Modify | Fan-out allowlist and provider map |
 | `.pi/extensions/pi-fast-mode-w-subagent-support/` src/config.ts, tests/config.test.ts, README.md | Modify | Two priority-tier targets |
+| `.pi/settings.json`, `.skilled/skills/system-skilled-bots/runtime/lib/run-cost.ts` | Modify | Picker entries and the Astra price |
 <!-- /ANCHOR:scope -->
 
 ---

@@ -68,6 +68,8 @@ GPT-6.3 Astra and GPT-6.2 Sol are the newest Astra and Sol models in the Codex c
 | Three `changelog/` entries | Created | v1.9.17.0, v2.0.7.0 and v1.5.26.0 |
 | `executor-config.ts`, `fanout-run.cjs` and two unit tests | Modified | Fan-out allowlist and provider map |
 | Pi fast-mode extension `src/config.ts`, its test and README | Modified | Two priority-tier `openai` targets |
+| `.pi/settings.json` and `~/.pi/agent/settings.json` | Modified | Both models in the Pi picker (follow-up) |
+| `run-cost.ts` | Modified | `gpt-6.3-astra` at $8.00 in, $0.40 cached, $40.00 out per million tokens (follow-up) |
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -88,8 +90,8 @@ The ids came from the Codex catalog, `opencode models` and `pi --list-models`, a
 | Keep `gpt-6-sol` and its `sol-verify` profile | The request says add, and Codex still lists the older Sol |
 | Add Astra and Sol to the fast-mode targets under `openai` only | The operator's standing rule is that every GPT dispatch runs fast, and Pi gets that from this extension. The request limits the route to the gpt provider |
 | Record Astra's `persistent` as a mode, not a ninth tier | The catalog describes it as long-running work, not deeper reasoning, and no deep-loop or Pi code path admits it |
-| Leave Astra unpriced in `run-cost.ts` | No price was read from the pricing page, and the table never carries an invented rate |
-| Skip `.pi/settings.json` and the Hermes mirrors | The picker list is the operator's own three-model choice, and the Hermes tree no longer exists |
+| Price Astra but keep the table date | The Astra row was read from the same pricing page on 2026-12-17, Standard tier, short context. The table date stamps every priced cost, and the other rows were not re-read, so a code comment carries the later date instead |
+| Add both to the Pi picker on request | The operator asked for it after the first pass left the picker alone |
 <!-- /ANCHOR:decisions -->
 
 ---
@@ -105,6 +107,7 @@ The ids came from the Codex catalog, `opencode models` and `pi --list-models`, a
 | Pi fast-mode extension vitest | PASS, 7 files, 81 of 81 tests. Before linking `node_modules`, 4 files failed to import `@earendil-works/pi-coding-agent` with or without this change |
 | Pi fast-mode extension `tsc --noEmit` | PASS, no output |
 | Changelog entries | PASS, `validate_document.py` reports 0 issues for each |
+| `run-cost.vitest.ts` after the Astra price | PASS, 22 of 22. The bots typecheck has 16 errors both before and after, all from `fast-check` missing in the clone |
 | Live one-turn smoke, Codex, OpenCode and Pi, both models | BLOCKED. All six reached OpenAI and stopped on the ChatGPT usage limit. Codex printed `model: gpt-6.3-astra` and `model: gpt-6.2-sol`, and OpenCode printed `build · gpt-6.3-astra`, before the quota error |
 <!-- /ANCHOR:verification -->
 
@@ -116,7 +119,7 @@ The ids came from the Codex catalog, `opencode models` and `pi --list-models`, a
 1. **No live reply is recorded yet.** The quota refusal shows each CLI accepted the id, but not that the model answers. Rerun `codex exec`, `opencode run` and `pi -p` with "Reply with exactly: OK" after the limit resets.
 2. **The persisted fast-mode config on this machine still lacks both models.** `~/.pi/agent/extensions/pi-fast-mode-w-subagent-support-config.json` lists the older targets. Packet 005 recorded that the extension resets its targets to the built-in list at session start, so the code change should cover it, but that was not observed for these two ids.
 3. **The `-fast` OpenCode slugs are list-verified only.** OpenCode's catalog lists them, and no dispatch ran on them.
-4. **Astra runs report cost as unpriced.** `run-cost.ts` has no Astra rate until one is read from the pricing page.
+4. **The user-level Pi picker carries a stale entry.** `~/.pi/agent/settings.json` lists `mistral/deepseek-v4-1-flash-1214`, which Pi no longer matches, so every `pi` run prints a warning. It was left alone.
 <!-- /ANCHOR:limitations -->
 
 ---
