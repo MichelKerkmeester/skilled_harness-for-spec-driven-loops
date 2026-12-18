@@ -299,6 +299,36 @@ describe('the credential gateway', () => {
     expect(refused?.text).toContain('of $0.01');
   });
 
+  it('counts settled spend in the room a hold may take, so concurrent calls after spend cannot pass the cap', async () => {
+    const w = await world({ delayMs: 400 });
+    mkdirSync(w.paths.spend, { recursive: true });
+    writeFileSync(join(w.paths.spend, 'request-run-a.json'), JSON.stringify({
+      key: 'request-run-a',
+      spentUsd: 0.005,
+      runs: {},
+      capped: null,
+      updatedAt: null,
+      inflight: {},
+    }));
+    // Two of these calls fit under the whole cap but not under the room the settled spend leaves,
+    // so only a hold measured against that room refuses the second one.
+    const smallBody = { model: PRICED, input: 'hello', max_output_tokens: 300 };
+    const estimate = callEstimateUsd(Buffer.from(JSON.stringify(smallBody)), PRICED) ?? 0;
+    const roomUsd = 0.01 - 0.005;
+    expect(estimate).toBeGreaterThan(0);
+    expect(2 * estimate).toBeLessThanOrEqual(0.01);
+    expect(2 * estimate).toBeGreaterThan(roomUsd);
+    const capped = token(w.paths, 'run-a', { maxCostUsd: 0.01 });
+    const answers = await Promise.all([
+      call(w.gateway, 'run-a', capped, smallBody),
+      call(w.gateway, 'run-a', capped, smallBody),
+    ]);
+    expect(answers.filter((answer) => answer.status === 200)).toHaveLength(1);
+    expect(answers.filter((answer) => answer.status === 402)).toHaveLength(1);
+    // Only one call reached the provider, so settled spend plus the live hold cannot pass the cap together.
+    expect(w.upstream.calls).toHaveLength(1);
+  });
+
   it('releases the room a failed call held, so the next call of the run is forwarded', async () => {
     const w = await world({ failFirst: 1 });
     const capped = token(w.paths, 'run-a', { maxCostUsd: 0.01 });
@@ -326,9 +356,12 @@ describe('the credential gateway', () => {
     expect(readLedger(w.paths, 'request-run-a')).toMatchObject({ spentUsd: CALL_USD, inflight: {}, runs: { 'run-a': { calls: 1 } } });
   });
 
-  it('releases the room a call held when its child gives up on the answer', async () => {
+  it('charges a cut off call the room it held and releases the hold when its child gives up on the answer', async () => {
     const w = await world({ delayMs: 400 });
     const capped = token(w.paths, 'run-a', { maxCostUsd: 0.01 });
+    const estimate = callEstimateUsd(Buffer.from(JSON.stringify(NEAR_CAP_BODY)), PRICED);
+    expect(estimate).not.toBeNull();
+    const held = Math.round((estimate ?? 0) * 1_000_000) / 1_000_000;
     const body = JSON.stringify(NEAR_CAP_BODY);
     const client = httpRequest(`${w.gateway.baseUrl}/r/run-a/openai/v1/responses`, {
       method: 'POST',
@@ -338,9 +371,13 @@ describe('the credential gateway', () => {
     client.end(body);
     await until(() => w.upstream.calls.length === 1);
     client.destroy();
-    // A call nobody reads still cost something, so it settles as an unknown figure with its hold cleared.
+    // A call nobody reads may still be billed, so it is charged what it held and its hold is cleared.
     await until(() => readLedger(w.paths, 'request-run-a').runs['run-a']?.unreported === 1);
-    expect(readLedger(w.paths, 'request-run-a')).toMatchObject({ inflight: {}, runs: { 'run-a': { unreported: 1, spentUsd: 0 } } });
+    const ledger = readLedger(w.paths, 'request-run-a');
+    expect(ledger).toMatchObject({ inflight: {}, runs: { 'run-a': { unreported: 1 } } });
+    expect(ledger.runs['run-a']?.spentUsd).toBeCloseTo(held, 6);
+    expect(ledger.spentUsd).toBeCloseTo(held, 6);
+    // The room left is the cap less that charge, and this call alone still takes what is left of it.
     expect((await call(w.gateway, 'run-a', capped, NEAR_CAP_BODY)).status).toBe(200);
     expect(w.upstream.calls).toHaveLength(2);
   });
@@ -590,6 +627,9 @@ describe('a routed dispatch', () => {
     });
     expect(prepared.kind).toBe('routed');
     if (prepared.kind !== 'routed') return;
+    const estimate = callEstimateUsd(Buffer.from(JSON.stringify({ model: PRICED, input: 'hello' })), PRICED);
+    expect(estimate).not.toBeNull();
+    const held = Math.round((estimate ?? 0) * 1_000_000) / 1_000_000;
     const controller = new AbortController();
     const pending = fetch(`${prepared.env.OPENAI_BASE_URL as string}/responses`, {
       method: 'POST',
@@ -606,7 +646,11 @@ describe('a routed dispatch', () => {
     controller.abort();
     await pending;
     await until(() => readLedger(w.paths, 'run-run-held').runs['run-held']?.unreported === 1);
-    expect(readLedger(w.paths, 'run-run-held')).toMatchObject({ inflight: {}, runs: { 'run-held': { unreported: 1, spentUsd: 0 } } });
+    // The abandoned call is charged what it held, so the ledger records that charge even though the run settled as unreported.
+    const ledger = readLedger(w.paths, 'run-run-held');
+    expect(ledger).toMatchObject({ inflight: {}, runs: { 'run-held': { unreported: 1 } } });
+    expect(ledger.runs['run-held']?.spentUsd).toBeCloseTo(held, 6);
+    expect(ledger.spentUsd).toBeCloseTo(held, 6);
   }, 30_000);
 });
 

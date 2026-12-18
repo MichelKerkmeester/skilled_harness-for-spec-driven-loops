@@ -173,6 +173,17 @@ describe('rejected definitions', () => {
     expect(parseDefinition(bot('gateway: "yes"'))).toMatchObject({ reason: 'gateway-invalid' });
   });
 
+  it('refuses a gateway key named as a gateway bot\'s secret', () => {
+    const bot = (extra: string) => `---\nid: b\ntrigger: {kind: manual}\n${extra}\n---\nbody\n`;
+    const routed = 'runtime: {kind: cli-codex, model: gpt-6-sol}\nmetered: true\ngateway: true';
+    // A gateway bot already reaches its provider through the key the gateway fronts, so holding that key itself would bypass the cap.
+    expect(parseDefinition(bot(`${routed}\nsecrets: openai-api-key`))).toMatchObject({ reason: 'gateway-secret-conflict' });
+    expect(parseDefinition(bot(`${routed}\nsecrets: anthropic-api-key`))).toMatchObject({ reason: 'gateway-secret-conflict' });
+    expect(parseDefinition(bot(`${routed}\nsecrets: my-token`))).toMatchObject({ ok: true, value: { gateway: true, posture: { secrets: 'my-token' } } });
+    // Without the gateway the same name is an ordinary vault secret.
+    expect(parseDefinition(bot('secrets: openai-api-key'))).toMatchObject({ ok: true });
+  });
+
   it('spend window: parses maxWindowCostUsd with a 24 hour default and a windowHours choice', () => {
     const bot = (budget: string) => `---\nid: b\ntrigger: {kind: manual}\nbudget: ${budget}\n---\nbody\n`;
     expect(parseDefinition(bot('{maxWindowCostUsd: 5}'))).toMatchObject({

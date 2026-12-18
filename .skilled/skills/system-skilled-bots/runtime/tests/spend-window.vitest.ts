@@ -19,7 +19,7 @@ import { gatewayPaths, readGatewaySpend } from '../lib/gateway.js';
 import { listNeedsYouItems, needsYouState, readNeedsYouItem } from '../lib/needs-you.js';
 import { readRunRecord, writeRunRecord } from '../lib/run-record.js';
 import { runBot } from '../lib/runner.js';
-import { evaluateSpendWindow, readSpendWindowState, recordSpendResume, spendWindowFile, windowSpend, writeSpendWindowState } from '../lib/spend-window.js';
+import { evaluateSpendWindow, nextSharedSpend, parseSharedSpend, readSpendWindowState, recordSpendResume, spendWindowFile, windowSpend, writeSpendWindowState } from '../lib/spend-window.js';
 import { identityStatePaths } from '../lib/state-root.js';
 import { clearSwitch, readSwitch, switchFile } from '../lib/switches.js';
 import { approveBots, botWorld, filesUnder, IDENTITY, runCli, stubRunCount, writeBot } from './runner-support.js';
@@ -649,4 +649,84 @@ describe('spend window evaluation', () => {
     // The paused switch is cleared on resume, so the notice and the resumed state record remain.
     check(2);
   }, 120_000);
+});
+
+describe('spend shared across hosts', () => {
+  it('adds other hosts\' in-window spend and fails closed on an unreadable shared list', () => {
+    // Spend another host recorded counts toward this bot's window only inside it, and a shared
+    // list that cannot be read pauses the bot closed rather than counting this host alone.
+    const inside = new Date(NOW.getTime() - HOUR).toISOString();
+    const older = new Date(NOW.getTime() - 25 * HOUR).toISOString();
+
+    const root = freshRoot();
+    writeCostRecord(root, { runId: 'local-1', dispatchedAt: inside, costUsd: 0.5, costSource: 'executor@metered' });
+    expect(
+      windowSpend({
+        stateRoot: root,
+        identity: IDENTITY,
+        botId: BOT,
+        windowHours: 24,
+        now: NOW,
+        otherHosts: [
+          { host: 'host-b', runId: 'other-inside', at: inside, usd: 0.7 },
+          { host: 'host-b', runId: 'other-old', at: older, usd: 5 },
+        ],
+      }),
+    ).toEqual({ ok: true, value: 1.2 });
+    expect(windowSpend({ stateRoot: root, identity: IDENTITY, botId: BOT, windowHours: 24, now: NOW, otherHosts: null })).toMatchObject({
+      ok: false,
+      reason: 'spend-window-shared-unreadable',
+    });
+
+    const underRoot = freshRoot();
+    writeCostRecord(underRoot, { runId: 'local-under', dispatchedAt: inside, costUsd: 0.5, costSource: 'executor@metered' });
+    const without = evaluateSpendWindow({
+      stateRoot: underRoot,
+      identity: IDENTITY,
+      botId: BOT,
+      budget: windowBudget(1),
+      expiryDays: 7,
+      runId: 'local-under',
+      now: NOW,
+    });
+    expect(without).toMatchObject({ ok: true, value: { paused: false, spentUsd: 0.5, unreadable: false } });
+    expect(readSwitch(underRoot, IDENTITY, BOT, 'paused')).toBeNull();
+
+    const cappedRoot = freshRoot();
+    writeCostRecord(cappedRoot, { runId: 'local-capped', dispatchedAt: inside, costUsd: 0.5, costSource: 'executor@metered' });
+    const withEntry = evaluateSpendWindow({
+      stateRoot: cappedRoot,
+      identity: IDENTITY,
+      botId: BOT,
+      budget: windowBudget(1),
+      expiryDays: 7,
+      runId: 'local-capped',
+      now: NOW,
+      otherHosts: [{ host: 'host-b', runId: 'other-inside', at: inside, usd: 0.5 }],
+    });
+    expect(withEntry).toMatchObject({ ok: true, value: { paused: true, spentUsd: 1, unreadable: false } });
+    expect(readSwitch(cappedRoot, IDENTITY, BOT, 'paused')).not.toBeNull();
+
+    expect(parseSharedSpend(undefined)).toEqual([]);
+    const entries = [
+      { host: 'host-b', runId: 'other-inside', at: inside, usd: 0.7 },
+      { host: 'host-c', runId: 'other-2', at: inside, usd: 0.25 },
+    ];
+    expect(parseSharedSpend({ schemaVersion: 1, entries })).toEqual(entries);
+    expect(parseSharedSpend({ schemaVersion: 1, entries: [{ host: 'host-b', runId: 'bad', at: inside, usd: -1 }] })).toBeNull();
+
+    const replaced = { host: 'host-c', runId: 'replace-run', at: new Date(NOW.getTime() - 30 * 60 * 1000).toISOString(), usd: 0.9 };
+    expect(
+      nextSharedSpend(
+        [
+          { host: 'host-b', runId: 'old-run', at: older, usd: 9 },
+          { host: 'host-b', runId: 'keep-run', at: inside, usd: 0.2 },
+          { host: 'host-c', runId: 'replace-run', at: new Date(NOW.getTime() - 2 * HOUR).toISOString(), usd: 0.3 },
+        ],
+        replaced,
+        24,
+        NOW,
+      ),
+    ).toEqual([{ host: 'host-b', runId: 'keep-run', at: inside, usd: 0.2 }, replaced]);
+  });
 });

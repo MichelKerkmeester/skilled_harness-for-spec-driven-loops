@@ -9,6 +9,7 @@
 
 import { spawn } from 'node:child_process';
 import { readFileSync, existsSync, readdirSync, writeFileSync } from 'node:fs';
+import { createServer as createHttpServer, type Server as HttpServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { createServer } from 'node:net';
 import { hostname } from 'node:os';
@@ -38,8 +39,19 @@ const HOSTS: Record<string, string> = { 'host-a': 'tok-a', 'host-b': 'tok-b' };
 const FIXTURE_SPEC_FOLDER = 'specs/demo/001-tidy';
 
 const services: StateService[] = [];
+const proxies: HttpServer[] = [];
 
 afterEach(async () => {
+  for (const proxy of proxies.splice(0)) {
+    proxy.closeAllConnections();
+    await new Promise<void>((resolve) => {
+      try {
+        proxy.close(() => resolve());
+      } catch {
+        resolve();
+      }
+    });
+  }
   for (const service of services.splice(0)) {
     try {
       await service.close();
@@ -471,6 +483,103 @@ describe('runner state mode', () => {
       const stale = await a.getState(key, `records/${outcome.runId}.json`);
       expect(stale.ok && stale.value).toBeNull();
     }
+  }, 60_000);
+
+  it('ends a shared-mode run lease-fenced as soon as its lease is lost, without waiting for the child', async () => {
+    // The control poll must end the child as soon as renewal discovers the fence, because a host
+    // that no longer holds the lease must not keep running beside its successor.
+    const clock = fakeClock();
+    const service = await startService({
+      databasePath: join(tempDir('bots-runner-lost-'), 'state.sqlite'),
+      hosts: HOSTS,
+      now: clock.now,
+    });
+    const world = botWorld();
+    approveBots(world);
+    writeHost(world.stateRoot, {
+      name: 'host-a',
+      role: 'active',
+      state: { mode: 'shared', url: service.url, token: 'tok-a' },
+    });
+    const key = leaseKey(IDENTITY, 'manual-ok', FIXTURE_SPEC_FOLDER);
+    const { a, b } = clientsFor(service.url);
+    const running = runBot(
+      world.input('manual-ok', {
+        buildCommand: () => ({ command: '/bin/sh', args: ['-c', 'sleep 30'] }),
+        leaseHeartbeatMs: 50,
+        controlPollMs: 50,
+      }),
+    );
+    // The lease is taken only after the run's last fenced write, the side file naming the child with
+    // its start token, so nothing but the renewal can discover the fence from here on.
+    await waitFor(async () => {
+      const side = await a.getState(key, 'lease-side.json');
+      const value = side.ok ? (side.value?.value as { child?: { startToken?: string | null } } | undefined) : undefined;
+      return typeof value?.child?.startToken === 'string';
+    }, 20_000);
+    clock.advance(SHARED_LEASE_TERM_MS + 1);
+    const taken = await b.acquire(key);
+    expect(taken.ok).toBe(true);
+    const startedAt = performance.now();
+    const outcome = await running;
+    const elapsedMs = performance.now() - startedAt;
+    expect(outcome).toMatchObject({ kind: 'failed', reason: 'lease-fenced', class: 'environment' });
+    expect(elapsedMs).toBeLessThan(15_000);
+  }, 45_000);
+
+  it('refuses a shared-mode run state-service-unavailable when its first fenced write cannot reach the service', async () => {
+    // A service that cannot take the first fenced write cannot record the run either, so the run
+    // is refused before anything starts rather than left with only a local record no other host sees.
+    const service = await startService({ databasePath: join(tempDir('bots-runner-unavailable-'), 'state.sqlite'), hosts: HOSTS });
+    const proxy = createHttpServer((req, res) => {
+      void (async () => {
+        const body = await new Promise<Buffer>((resolve, reject) => {
+          const chunks: Buffer[] = [];
+          req.on('data', (chunk: Buffer) => chunks.push(chunk));
+          req.on('end', () => resolve(Buffer.concat(chunks)));
+          req.on('error', reject);
+        });
+        const url = req.url ?? '/';
+        if (req.method === 'POST' && url === '/v1/write') {
+          res.writeHead(503, { 'content-type': 'application/json' });
+          res.end(JSON.stringify({ error: 'service-unavailable', detail: 'the proxy refuses writes' }));
+          return;
+        }
+        const headers: Record<string, string> = {};
+        for (const name of ['authorization', 'content-type', 'accept'] as const) {
+          const value = req.headers[name];
+          if (typeof value === 'string') headers[name] = value;
+        }
+        const upstream = await fetch(`${service.url}${url}`, {
+          method: req.method ?? 'GET',
+          headers,
+          ...(body.length > 0 ? { body: body.toString('utf8') } : {}),
+        });
+        res.writeHead(upstream.status, { 'content-type': upstream.headers.get('content-type') ?? 'application/json' });
+        res.end(await upstream.text());
+      })().catch(() => {
+        if (!res.headersSent) res.writeHead(502, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ error: 'proxy-upstream-failed' }));
+      });
+    });
+    await new Promise<void>((resolve, reject) => {
+      proxy.once('error', reject);
+      proxy.listen(0, '127.0.0.1', () => resolve());
+    });
+    proxies.push(proxy);
+    const address = proxy.address();
+    if (address === null || typeof address === 'string') throw new Error('proxy has no port');
+    const world = botWorld();
+    approveBots(world);
+    writeHost(world.stateRoot, {
+      name: 'host-a',
+      role: 'active',
+      state: { mode: 'shared', url: `http://127.0.0.1:${address.port}`, token: 'tok-a' },
+    });
+
+    const outcome = await runBot(world.input('manual-ok'));
+    expect(outcome).toMatchObject({ kind: 'refused', cause: 'state-service-unavailable' });
+    expect(stubRunCount(world)).toBe(0);
   }, 60_000);
 
   it('releases the shared lease before a signalled process exits when its run cannot close itself', async () => {

@@ -16,7 +16,7 @@ import { parse as parseYaml } from 'yaml';
 import { EXECUTOR_KINDS, executorConfigSchema } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
 
 import { isValidEgressEntry } from './egress.js';
-import { GATEWAY_KINDS } from './gateway.js';
+import { GATEWAY_KEY_SECRETS, GATEWAY_KINDS } from './gateway.js';
 import { ISOLATION_VALUES } from './repo-config.js';
 import { EVENT_FIELD_PATH_PATTERN } from './request-record.js';
 import { parseRoutine, renderTrigger, routineDelivery } from './routine.js';
@@ -751,6 +751,11 @@ export function collectDefinition(text: string): DefinitionCheck {
   // The name becomes a file name, a keychain account and an environment key, so only the bot id grammar is safe for all three.
   if (typeof strings.secrets === 'string' && (!BOT_ID_PATTERN.test(strings.secrets) || strings.secrets.length > SECRET_NAME_MAX)) {
     refuse('secret-name-invalid', 'expected lowercase letters, digits and hyphens, starting with a letter or digit, at most 64 characters');
+  }
+  // A routed child holds a run token in place of every provider key, so handing it the very key the
+  // gateway fronts, under a secret name, would let it call the provider past the cap.
+  if (raw.gateway === true && typeof strings.secrets === 'string' && Object.values(GATEWAY_KEY_SECRETS).includes(strings.secrets)) {
+    refuse('gateway-secret-conflict', `${strings.secrets} is the key the gateway fronts, so a gateway bot cannot also hold it as its secret`);
   }
 
   const apps = take(parseApps(raw.apps));

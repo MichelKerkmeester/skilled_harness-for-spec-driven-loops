@@ -18,7 +18,8 @@ import { hostname } from 'node:os';
 import { dirname, isAbsolute, join } from 'node:path';
 
 import { PINNED_OPERATOR_ENV, resolveActor } from './actor.js';
-import { BOT_ID_PATTERN, definitionPath, readDefinition } from './definition.js';
+import { checkApproval, digestOf } from './approval.js';
+import { BOT_ID_PATTERN, definitionPath, parseDefinition, readDefinition } from './definition.js';
 import { PINNED_IDENTITY_ENV } from './identity.js';
 import { PINNED_STATE_ROOT_ENV, identityStatePaths, readHostResult } from './state-root.js';
 
@@ -538,7 +539,11 @@ export async function routeFire(input: RouteFireInput): Promise<Result<{ queued:
 // 6. CLAIM, RUN, REPORT
 // ───────────────────────────────────────────────────────────────────
 
-function startClaimRenewal(client: BridgeClient, lease: LeaseView, intervalMs: number): () => void {
+/**
+ * Renew a claim lease until the caller stops it. A fenced renewal tells the
+ * caller, because another host may now hold the claim.
+ */
+function startClaimRenewal(client: BridgeClient, lease: LeaseView, intervalMs: number, onFenced: () => void): () => void {
   let stopped = false;
   const timer = setInterval(() => {
     if (stopped) return;
@@ -548,6 +553,7 @@ function startClaimRenewal(client: BridgeClient, lease: LeaseView, intervalMs: n
         if (!renewed.ok && renewed.reason === 'lease-fenced' && !stopped) {
           stopped = true;
           clearInterval(timer);
+          onFenced();
         }
       })
       .catch(() => {
@@ -602,7 +608,35 @@ export async function runBridgeOnce(input: BridgeRunInput): Promise<Result<Bridg
     return { ok: false, reason: 'run-on-mismatch', detail: `${claim.run.botId} is marked runOn ${placement.value.runOn}, not ${auth.value.host}` };
   }
 
-  const stopRenewal = startClaimRenewal(client, claim.lease, input.leaseHeartbeatMs ?? DEFAULT_LEASE_HEARTBEAT_MS);
+  // A manual run through the runner records a fresh approval for whatever the checkout holds,
+  // so a manual run arriving from the service must first match the approval this host recorded.
+  if (claim.run.request.kind !== 'scheduled') {
+    const definitionFile = definitionPath(input.checkoutRoot, claim.run.botId);
+    let bytes: Buffer;
+    try {
+      bytes = readFileSync(definitionFile);
+    } catch {
+      await releaseClaim();
+      return { ok: false, reason: 'definition-missing', detail: definitionFile };
+    }
+    const parsed = parseDefinition(bytes.toString('utf8'));
+    const refused = checkApproval({
+      stateRoot: input.stateRoot,
+      identity: input.identity,
+      checkoutRoot: input.checkoutRoot,
+      skilledTree: input.skilledTree,
+      botId: claim.run.botId,
+      definitionDigest: digestOf(bytes),
+      listedReferences: parsed.ok ? parsed.value.skillReferences : null,
+    });
+    if (refused !== null) {
+      await releaseClaim();
+      return { ok: false, reason: refused.cause, detail: refused.detail };
+    }
+  }
+
+  const fenced = new AbortController();
+  const stopRenewal = startClaimRenewal(client, claim.lease, input.leaseHeartbeatMs ?? DEFAULT_LEASE_HEARTBEAT_MS, () => fenced.abort());
   let outcome;
   try {
     const runner = await import('./runner.js');
@@ -627,6 +661,7 @@ export async function runBridgeOnce(input: BridgeRunInput): Promise<Result<Bridg
       botId: claim.run.botId,
       env: runEnv,
       request,
+      fencedSignal: fenced.signal,
       ...(input.leaseHeartbeatMs !== undefined ? { leaseHeartbeatMs: input.leaseHeartbeatMs } : {}),
     });
   } finally {

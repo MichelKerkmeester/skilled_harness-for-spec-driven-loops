@@ -414,6 +414,145 @@ describe('the sandboxed dispatch path through the runner', () => {
     expect(Date.now() - started).toBeLessThan(3000);
     expect(readdirSync(fakeRoot)).toEqual([]);
   });
+
+  it('reports the start of a sandboxed command once, before it runs, so a spent approval stays spent', async () => {
+    const { world, fakeRoot } = await sandboxWorld({ config: { sandbox: { provider: 'fake' } }, withGithub: false });
+    const outDir = tempDir('sandbox-start-');
+    let committed = 0;
+    let activities = 0;
+    let activityAtCommit: boolean | null = null;
+    const outcome = await dispatchHeadless({
+      executor: EXECUTOR,
+      prompt: 'Work.\nSTUB:say=sandbox-hello\nSTUB:stderr=sandbox-note\n',
+      cwd: world.checkoutRoot,
+      runId: 'run-sandbox-start',
+      parentEnv: world.env,
+      boundSeconds: 10,
+      boundIsBudget: false,
+      stateLogPath: join(outDir, 'state.jsonl'),
+      receiptDir: join(outDir, 'receipts'),
+      stdoutLogPath: join(outDir, 'stdout.log'),
+      onCommitted: () => {
+        committed += 1;
+        activityAtCommit = activities > 0;
+      },
+      onActivity: () => {
+        activities += 1;
+      },
+    });
+    expect(outcome.clean).toBe(true);
+    expect(committed).toBe(1);
+    expect(activityAtCommit).toBe(false);
+    expect(activities).toBeGreaterThan(0);
+
+    // A run refused before any sandbox command is sent never reaches the start report, so a refused run does not spend its start.
+    let refusedCommitted = 0;
+    const refused = await dispatchHeadless({
+      executor: EXECUTOR,
+      prompt: 'Work.\n',
+      cwd: world.checkoutRoot,
+      runId: 'run-sandbox-start-refused',
+      parentEnv: world.env,
+      boundSeconds: 10,
+      boundIsBudget: false,
+      stateLogPath: join(outDir, 'state.jsonl'),
+      receiptDir: join(outDir, 'receipts'),
+      stdoutLogPath: join(outDir, 'stdout.log'),
+      egress: { enforce: true },
+      onCommitted: () => {
+        refusedCommitted += 1;
+      },
+    });
+    expect(refused.clean).toBe(false);
+    expect(refused.dispatched).toBe(false);
+    expect(refusedCommitted).toBe(0);
+    expect(readdirSync(fakeRoot)).toEqual([]);
+  });
+
+  it('brings sandbox commits back only as a fast-forward and leaves a host that moved untouched', async () => {
+    const { world, fakeRoot } = await sandboxWorld({ config: { sandbox: { provider: 'fake' } }, withGithub: false });
+    const outDir = tempDir('sandbox-fast-forward-');
+    let hostMovedHead: string | null = null;
+    const outcome = await dispatchHeadless({
+      executor: EXECUTOR,
+      prompt: 'Work.\nSTUB:commit=fix.txt\n',
+      cwd: world.checkoutRoot,
+      runId: 'run-sandbox-fast-forward',
+      parentEnv: world.env,
+      boundSeconds: 10,
+      boundIsBudget: false,
+      stateLogPath: join(outDir, 'state.jsonl'),
+      receiptDir: join(outDir, 'receipts'),
+      stdoutLogPath: join(outDir, 'stdout.log'),
+      // The host commit lands after the run captured its starting commit and before the sandbox command runs, so the sandbox history can no longer fast-forward the host.
+      onCommitted: () => {
+        execFileSync('git', ['-C', world.checkoutRoot, 'commit', '--allow-empty', '-q', '-m', 'host moved'], {
+          env: {
+            ...isolatedEnv(),
+            GIT_AUTHOR_NAME: 'bots test',
+            GIT_AUTHOR_EMAIL: 'bots-test@example.invalid',
+            GIT_COMMITTER_NAME: 'bots test',
+            GIT_COMMITTER_EMAIL: 'bots-test@example.invalid',
+          },
+        });
+        hostMovedHead = git(world.checkoutRoot, ['rev-parse', 'HEAD']);
+      },
+    });
+    expect(outcome.clean).toBe(false);
+    expect(outcome.detail).toContain('sandbox commit apply refused');
+    expect(hostMovedHead).not.toBeNull();
+    expect(git(world.checkoutRoot, ['rev-parse', 'HEAD'])).toBe(hostMovedHead);
+    expect(readdirSync(fakeRoot)).toEqual([]);
+  });
+
+  it('takes the sandbox choice from the approved config and refuses an unreadable one in the run tree', async () => {
+    const { world, fakeRoot } = await sandboxWorld({ config: {}, withGithub: false });
+    const outDir = tempDir('sandbox-approved-config-');
+    const read = readRepoConfig(world.checkoutRoot);
+    if (!read.ok) throw new Error(read.reason);
+    let committed = 0;
+    const outcome = await dispatchHeadless({
+      executor: EXECUTOR,
+      prompt: 'Work.\nSTUB:say=sandbox-hello\n',
+      cwd: world.checkoutRoot,
+      runId: 'run-sandbox-approved-config',
+      parentEnv: world.env,
+      boundSeconds: 10,
+      boundIsBudget: false,
+      stateLogPath: join(outDir, 'state.jsonl'),
+      receiptDir: join(outDir, 'receipts'),
+      stdoutLogPath: join(outDir, 'stdout.log'),
+      repoConfig: { ...read.value, sandbox: { provider: 'fake' as const } },
+      onCommitted: () => {
+        committed += 1;
+      },
+    });
+    // The start report fires only on the sandbox path, so it proves the approved config sent this run there instead of to the host.
+    expect(outcome.clean).toBe(true);
+    expect(committed).toBe(1);
+    expect(readdirSync(fakeRoot)).toEqual([]);
+
+    writeFileSync(join(world.checkoutRoot, 'bots', 'config.json'), '{ invalid json\n');
+    let spawns = 0;
+    const refused = await dispatchHeadless({
+      executor: EXECUTOR,
+      prompt: 'Work.\n',
+      cwd: world.checkoutRoot,
+      runId: 'run-sandbox-unreadable-config',
+      parentEnv: world.env,
+      boundSeconds: 10,
+      boundIsBudget: false,
+      stateLogPath: join(outDir, 'state.jsonl'),
+      receiptDir: join(outDir, 'receipts'),
+      stdoutLogPath: join(outDir, 'stdout.log'),
+      onSpawn: () => {
+        spawns += 1;
+      },
+    });
+    expect(refused.dispatched).toBe(false);
+    expect(refused.clean).toBe(false);
+    expect(spawns).toBe(0);
+  });
 });
 
 describe('the sandbox isolation boundary', () => {

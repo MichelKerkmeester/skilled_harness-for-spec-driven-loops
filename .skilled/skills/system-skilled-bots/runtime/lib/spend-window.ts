@@ -74,6 +74,9 @@ export interface SpendWindowStateRead {
   damaged: boolean;
 }
 
+/** One run's spend as a host recorded it in the shared state service. */
+export interface SharedSpendEntry { host: string; runId: string; at: string; usd: number }
+
 /** What windowSpend reads to sum a bot's spend. */
 export interface WindowSpendInput {
   stateRoot: string;
@@ -83,6 +86,8 @@ export interface WindowSpendInput {
   now?: Date;
   /** The instant the window starts windowHours before; defaults to now. */
   anchorAt?: Date;
+  /** Other hosts' recorded spend in shared mode; null when the shared list could not be read, which fails closed; absent outside shared mode. */
+  otherHosts?: readonly SharedSpendEntry[] | null;
 }
 
 /** What evaluateSpendWindow reads to check a bot's window after a run. */
@@ -99,6 +104,8 @@ export interface EvaluateSpendWindowInput {
   /** The triggering run's dispatch instant, so a run longer than the window still counts. */
   dispatchedAt?: Date;
   now?: Date;
+  /** Other hosts' recorded spend in shared mode; null when the shared list could not be read, which fails closed; absent outside shared mode. */
+  otherHosts?: readonly SharedSpendEntry[] | null;
 }
 
 /** What one evaluation found. */
@@ -291,10 +298,11 @@ function scanRecords(
  *
  * Metered run records count by their dispatch instant; gateway run records are skipped and each
  * gateway ledger request counts once by its request id. Subscription and unknown bases and null
- * costs never count. An unreadable gateway ledger or a damaged state record returns a refusal so
- * the caller can fail closed.
+ * costs never count. Other hosts' entries count by their dispatch instant. An unreadable gateway
+ * ledger, an unreadable shared spend list or a damaged state record returns a refusal so the
+ * caller can fail closed.
  *
- * @returns The rounded sum in US dollars, or `spend-window-state-damaged` or the gateway refusal.
+ * @returns The rounded sum in US dollars, or `spend-window-state-damaged`, the gateway refusal or `spend-window-shared-unreadable`.
  */
 export function windowSpend(input: WindowSpendInput): Result<number> {
   const stateRead = readSpendWindowState(input.stateRoot, input.identity, input.botId);
@@ -342,11 +350,72 @@ export function windowSpend(input: WindowSpendInput): Result<number> {
     if (!inWindow(entry.at)) continue;
     total += entry.usd;
   }
+
+  if (input.otherHosts === null) return { ok: false, reason: 'spend-window-shared-unreadable', detail: 'the shared spend list could not be read' };
+  if (Array.isArray(input.otherHosts)) {
+    for (const entry of input.otherHosts) {
+      if (!inWindow(entry.at)) continue;
+      total += entry.usd;
+    }
+  }
   return { ok: true, value: roundUsd(total) };
 }
 
 // ───────────────────────────────────────────────────────────────────
-// 4. EVALUATION & PAUSE
+// 4. SHARED SPEND LIST
+// ───────────────────────────────────────────────────────────────────
+
+/**
+ * Parse a shared spend list as a host recorded it in the shared state service.
+ *
+ * Nothing stored yet (null or undefined) is an empty list. Any other shape than
+ * `{ schemaVersion: 1, entries: [...] }` with well-formed entries, or any bad entry, is null so
+ * the caller fails closed rather than reading a damaged list as zero.
+ *
+ * @returns The entries, an empty list when nothing is stored, or null when the value is damaged.
+ */
+export function parseSharedSpend(value: unknown): SharedSpendEntry[] | null {
+  if (value === null || value === undefined) return [];
+  if (!isPlainObject(value)) return null;
+  if (value.schemaVersion !== 1 || !Array.isArray(value.entries)) return null;
+  const entries: SharedSpendEntry[] = [];
+  for (const rawEntry of value.entries) {
+    if (!isPlainObject(rawEntry)) return null;
+    const { host, runId, at, usd } = rawEntry;
+    if (typeof host !== 'string' || typeof runId !== 'string' || !isInstant(at)) return null;
+    if (typeof usd !== 'number' || !Number.isFinite(usd) || usd < 0) return null;
+    entries.push({ host, runId, at, usd });
+  }
+  return entries;
+}
+
+/**
+ * Build the next shared spend list from the entries hosts already recorded.
+ *
+ * Entries older than the window are dropped and any entry for the added run is replaced, then
+ * the added entry is appended when one is given, so a repeated write for one run never appears
+ * twice in the list.
+ *
+ * @returns A new list with the surviving entries and the added entry last.
+ */
+export function nextSharedSpend(
+  entries: readonly SharedSpendEntry[],
+  add: SharedSpendEntry | null,
+  windowHours: number,
+  now: Date,
+): SharedSpendEntry[] {
+  const cutoffMs = now.getTime() - windowHours * 3_600_000;
+  const kept = entries.filter((entry) => {
+    const atMs = Date.parse(entry.at);
+    if (!Number.isFinite(atMs) || atMs < cutoffMs) return false;
+    if (add !== null && entry.runId === add.runId) return false;
+    return true;
+  });
+  return add === null ? kept : [...kept, add];
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 5. EVALUATION & PAUSE
 // ───────────────────────────────────────────────────────────────────
 
 function formatUsd(value: number): string {
@@ -467,6 +536,7 @@ export function evaluateSpendWindow(input: EvaluateSpendWindowInput): Result<Spe
     windowHours,
     now,
     ...(input.dispatchedAt !== undefined ? { anchorAt: input.dispatchedAt } : {}),
+    ...(input.otherHosts !== undefined ? { otherHosts: input.otherHosts } : {}),
   });
 
   // An already paused bot stays paused until the operator resumes it, even if the window has since rolled past.
@@ -528,7 +598,7 @@ export function evaluateSpendWindow(input: EvaluateSpendWindowInput): Result<Spe
 }
 
 // ───────────────────────────────────────────────────────────────────
-// 5. RESUME FLOOR
+// 6. RESUME FLOOR
 // ───────────────────────────────────────────────────────────────────
 
 /**
