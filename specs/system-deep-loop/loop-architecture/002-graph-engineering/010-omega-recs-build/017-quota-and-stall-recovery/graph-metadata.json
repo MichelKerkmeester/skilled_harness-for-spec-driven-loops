@@ -189,7 +189,7 @@
     ],
     "causal_summary": "When a fan-out lineage dies on a provider refusal, `detectQuotaExhaustion` in `cli-guards.cjs` matches plain \"Too Many Requests\" lines as well as real allowance exhaustion, and `classifyLineageFailure` then marks every such lineage `quota` with `retryable: false`",
     "created_at": "2026-12-17T06:16:49Z",
-    "last_save_at": "2026-12-18T13:38:39.678Z",
+    "last_save_at": "2026-12-18T14:01:18.802Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -203,6 +203,6 @@
       "decision-record.md": "3702084a3974123419b4c7575d864ecc84c98524370044d52041d7d980aabb85"
     },
     "last_active_child_id": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/006-vibe-account-pools",
-    "last_active_at": "2026-12-18T13:38:39.678Z"
+    "last_active_at": "2026-12-18T14:01:18.802Z"
   }
 }

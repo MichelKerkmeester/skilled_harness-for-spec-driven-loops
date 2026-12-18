@@ -6,7 +6,7 @@
     "phase",
     "vibe-account-pools"
   ],
-  "lastUpdated": "2026-12-18T13:38:39.617Z",
+  "lastUpdated": "2026-12-18T14:01:18.771Z",
   "specId": "006",
   "folderSlug": "vibe-account-pools",
   "parentChain": [
@@ -16,8 +16,9 @@
     "010-omega-recs-build",
     "017-quota-and-stall-recovery"
   ],
-  "memorySequence": 1,
+  "memorySequence": 2,
   "memoryNameHistory": [
-    "18-12-26_14-38__manual-context-save.md"
+    "18-12-26_14-38__manual-context-save.md",
+    "18-12-26_15-01__confirmed-the-vibe-account-switch-live-on-the.md"
   ]
 }

@@ -202,7 +202,7 @@
     ],
     "causal_summary": "The quota pools hold OpenCode Go accounts only, so a Vibe run whose signed-in account reports its usage limit fails while the operator's second Vibe account still has quota",
     "created_at": "2026-12-18T10:22:52Z",
-    "last_save_at": "2026-12-18T13:38:39.617Z",
+    "last_save_at": "2026-12-18T14:01:18.771Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -213,14 +213,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:66cea27e069ca64b66b331155eac4f866a13354e1b79f5f91c870cd6919fb2d8",
+    "source_fingerprint": "sha256:f457447285f6276b4d16f06035dfd7bf74b2a05ef288d9af86f7f12cd958a0e8",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "277d5a42a52d33b372525601ccadef483abc9c6c6fc6b129ab688eb1a4340c47",
       "plan.md": "261515b06df38b3191b26577b2611415e2d547f18d60e5047e7516172eeedc81",
       "tasks.md": "df783714ab8c9218a9e8626ab538adef833e4fe0cdbb78b827097e7bb7c824db",
       "decision-record.md": "e7fe92407fd2f373c195bacca119296eebc644bbc1e62c35e83bc29f5b135c1a",
-      "implementation-summary.md": "e17528b842174cad86e7fbe1452693b65890753666ef1ee0f92762c8f4ec1652"
+      "implementation-summary.md": "5293ee40df8a86e57f63d1bf667a5e993caa3f62344972dfe267f47ea54e7368"
     },
     "last_active_at": null
   }

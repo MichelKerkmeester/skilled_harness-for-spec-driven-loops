@@ -8,23 +8,23 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/006-vibe-account-pools"
-    last_updated_at: "2026-12-18T13:38:39Z"
+    last_updated_at: "2026-12-18T14:01:18Z"
     last_updated_by: "generate-context"
-    recent_action: "Barter re-pinned to 95fb0cb5b2e and Vibe pools live on the shared default"
-    next_safe_action: "Verify the first Vibe pool failover in a live run"
+    recent_action: "Confirmed a live switch from vibe-a to vibe-b on the shared pools file"
+    next_safe_action: "Verify the first real Vibe usage-limit reply marks its account"
     packet_purpose: "Purpose: A Vibe call, fan-out or single, runs on the first signed-in account with quota left and moves to the next one when Vibe reports a usage limit."
     blockers: []
     key_files:
       - "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/006-vibe-account-pools/spec.md"
     session_dedup:
-      fingerprint: "sha256:498aa2a7b9236be18496d4df345ea15247407b43b106977316c41a93ae5456df"
+      fingerprint: "sha256:14f894330b101dc1ebd2cfa57f5c336039a9df5f743c50d0f0f278c507c68338"
       session_id: "scaffold-006-vibe-account-pools"
       parent_session_id: null
     session_ref:
       runtime: "claude"
       sessionId: "d72781c7-0ea4-4e3e-a4c2-d46847fa744a"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-18T13:38:39Z"
+      savedAt: "2026-12-18T14:01:18Z"
       locatorKind: "transcript_path"
       version: 1
     completion_pct: 100
@@ -110,6 +110,8 @@ Vibe's source settled the account model before any code: the keychain slot is pe
 | `npm run typecheck` | PASS, exit 0 |
 | Documentation drift check | PASS, `"errors": []`, 54 passed |
 | Live call through the helper on vibe-a | PASS, `PONG`, exit 0, refreshed sign-in copied back |
+| Live switch on the shared pools file, vibe-a marked exhausted in a scratch state file | PASS, `PONG`, exit 0, the seeded token matched vibe-b, vibe-a untouched, vibe-b's refreshed token copied back |
+| Barter after the re-pin: `quota-failover-run` and `quota-pool-registry` suites | PASS, 35 passed |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -120,7 +122,7 @@ Vibe's source settled the account model before any code: the keychain slot is pe
 1. **The single-executor path reads no pools.** `dispatch-iteration.cjs` runs `/deep:review` and `/deep:research` with one executor and reads no pools for any kind, so a Vibe run there uses its own home's sign-in.
 2. **Plan exhaustion wording was not seen live.** The `usage_limit` and `billing_denied` codes, the 402 status and the `billing_*` types cover the shapes in Vibe's source and the recorded 402 export.
 3. **`VIBE_TEST_DISABLE_KEYRING` has a test name.** It was checked on `vibe 3.2.4`, which the runner pins, and the start check refuses a pool home with no token file.
-4. **The live pools file waits for the merge.** The Vibe entries are ready in `~/.local/share/opencode-pools/quota-pools.with-vibe.json`.
+4. **The pools file lives on this Mac only.** `~/.local/share/opencode-pools/quota-pools.json` now holds the Vibe entries for Skilled and Barter runs on this machine, with the earlier file kept as `quota-pools.json.bak-20261218`. Neither repository ships it.
 <!-- /ANCHOR:limitations -->
 
 ---
