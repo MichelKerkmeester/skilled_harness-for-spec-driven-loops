@@ -1,5 +1,5 @@
 {
-  "manifestHash": "641b46d3091c55ea998e7dc3561f7b0176c58be8ee089d139cabbce0c4e897c8",
+  "manifestHash": "3ac43d9b3d66537491c11577238e4ce2f83a72036c6340a226db7b3e9122e8e4",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -485,9 +485,6 @@
     "002 channel names and hygiene review": [
       "002-channel-names-and-hygiene review"
     ],
-    "002 cli deepseek harness creation operator decisions": [
-      "002-cli-deepseek-harness-creation operator decisions"
-    ],
     "002 cli help aliases errors plan": [
       "002-cli-help-aliases-errors plan"
     ],
@@ -545,9 +542,6 @@
     "002 decision worklist operator decisions": [
       "002-decision-worklist operator decisions"
     ],
-    "002 deepseek harness persona probe operator decisions": [
-      "002-deepseek-harness-persona-probe operator decisions"
-    ],
     "002 deprecate coco index changelog index": [
       "002-deprecate-coco-index changelog index"
     ],
@@ -556,9 +550,6 @@
     ],
     "002 deprecate coco index rollup": [
       "002-deprecate-coco-index rollup"
-    ],
-    "002 devin lane operator decisions": [
-      "002-devin-lane operator decisions"
     ],
     "002 dispatch line continuation operator decisions": [
       "002-dispatch-line-continuation operator decisions"
@@ -849,9 +840,6 @@
     ],
     "003 documentation truth validation resource map": [
       "003-documentation-truth-validation resource map"
-    ],
-    "003 dsh mistral route operator decisions": [
-      "003-dsh-mistral-route operator decisions"
     ],
     "003 embedder testing and architecture changelog index": [
       "003-embedder-testing-and-architecture changelog index"
@@ -1411,9 +1399,6 @@
     "004 stress test folder completion resource map": [
       "004-stress-test-folder-completion resource map"
     ],
-    "004 symlink vibe and dsh runtimes operator decisions": [
-      "004-symlink-vibe-and-dsh-runtimes operator decisions"
-    ],
     "004 tasks rerank benchmark": [
       "004 tasks rerank benchmark"
     ],
@@ -1575,9 +1560,6 @@
     ],
     "005 cli automation compact completion tasks": [
       "005-cli-automation-compact-completion tasks"
-    ],
-    "005 cli devin cursor dsh deprecation operator decisions": [
-      "005-cli-devin-cursor-dsh-deprecation operator decisions"
     ],
     "005 code graph fast fail": [
       "005 code graph fast fail"
@@ -3173,9 +3155,6 @@
     "011 degradation ladder review": [
       "011-degradation-ladder review"
     ],
-    "011 devin swe 2 1 only roster operator decisions": [
-      "011-devin-swe-2-1-only-roster operator decisions"
-    ],
     "011 embedding stack hardening changelog index": [
       "011-embedding-stack-hardening changelog index"
     ],
@@ -3812,9 +3791,6 @@
     "014 deep review 30 surfaces": [
       "014 deep review 30 surfaces"
     ],
-    "014 devin vibe lock probe operator decisions": [
-      "014-devin-vibe-lock-probe operator decisions"
-    ],
     "014 docs stress refresh rollup": [
       "014 docs stress refresh rollup"
     ],
@@ -3928,9 +3904,6 @@
     ],
     "015 deep research loop and phase 5": [
       "015 deep-research loop and phase 5"
-    ],
-    "015 devin database reader operator decisions": [
-      "015-devin-database-reader operator decisions"
     ],
     "015 docs drift review": [
       "015 docs drift review"
@@ -4338,9 +4311,6 @@
     "016 calibration isolation rerun operator decisions": [
       "016-calibration-isolation-rerun operator decisions"
     ],
-    "016 ci red check repairs operator decisions": [
-      "016-ci-red-check-repairs operator decisions"
-    ],
     "016 decision record": [
       "016 decision record"
     ],
@@ -4524,9 +4494,6 @@
     ],
     "017 default flip plan": [
       "017 default flip plan"
-    ],
-    "017 dsh rc3 repin operator decisions": [
-      "017-dsh-rc3-repin operator decisions"
     ],
     "017 enrichment reconsolidation default on": [
       "017 enrichment reconsolidation default on"
@@ -4719,9 +4686,6 @@
     ],
     "018 directive lifecycle review": [
       "018 directive-lifecycle review"
-    ],
-    "018 dsh single executor loop operator decisions": [
-      "018-dsh-single-executor-loop operator decisions"
     ],
     "018 feature catalog degraded": [
       "018 feature catalog degraded"
@@ -4950,9 +4914,6 @@
     ],
     "019 decision record": [
       "019 decision record"
-    ],
-    "019 dsh single executor hardening operator decisions": [
-      "019-dsh-single-executor-hardening operator decisions"
     ],
     "019 feature catalog shape realignment": [
       "019-feature-catalog-shape-realignment"
@@ -7655,12 +7616,6 @@
     "040 v rule cross spec overreach fix": [
       "040 V-rule cross-spec overreach fix"
     ],
-    "041 cli devin executor": [
-      "041 cli devin executor"
-    ],
-    "041 cli devin tasks": [
-      "041 cli devin tasks"
-    ],
     "041 cocoindex ipc observability": [
       "041 cocoindex ipc observability"
     ],
@@ -7672,9 +7627,6 @@
     ],
     "041 implementation summary": [
       "041 implementation summary"
-    ],
-    "041 plan": [
-      "041 plan"
     ],
     "041 tasks": [
       "041 tasks"
@@ -7993,21 +7945,6 @@
     ],
     "057 tasks": [
       "057 tasks"
-    ],
-    "059 implementation": [
-      "059 implementation"
-    ],
-    "059 plan": [
-      "059 plan"
-    ],
-    "059 resource map": [
-      "059 resource map"
-    ],
-    "059 spec": [
-      "059 spec"
-    ],
-    "059 tasks": [
-      "059 tasks"
     ],
     "060 create goal mode": [
       "060-create-goal-mode"
@@ -8606,9 +8543,6 @@
     "acceptance criteria file line enforcement": [
       "acceptance criteria file line enforcement"
     ],
-    "acceptance criteria for the devin cursor dsh regeneration phase": [
-      "acceptance criteria for the devin cursor dsh regeneration phase"
-    ],
     "acceptance criteria goal": [
       "acceptance criteria goal"
     ],
@@ -9023,9 +8957,6 @@
     "add deepseek v4 1 flash 1214 beside 1017": [
       "add deepseek v4 1 flash 1214 beside 1017"
     ],
-    "add devin executor kind": [
-      "add devin executor kind"
-    ],
     "add emoji reaction": [
       "add emoji reaction"
     ],
@@ -9079,9 +9010,6 @@
     ],
     "add task to list": [
       "add task to list"
-    ],
-    "add the mistral vibe and dsh runtimes": [
-      "add the mistral vibe and dsh runtimes"
     ],
     "add the module header to the headerless compiled routing code files": [
       "add the module header to the headerless compiled routing code files"
@@ -11880,9 +11808,6 @@
     "agents md manifest acceptance criteria": [
       "agents md manifest acceptance criteria"
     ],
-    "agents md manifest history body hash": [
-      "agents-md manifest history body hash"
-    ],
     "agents md manifest implementation summary": [
       "agents md manifest implementation summary"
     ],
@@ -12589,18 +12514,6 @@
     "alignment mode retired six modes": [
       "alignment mode retired six modes"
     ],
-    "alignment open findings": [
-      "alignment open findings"
-    ],
-    "alignment open findings implementation summary": [
-      "alignment open findings implementation summary"
-    ],
-    "alignment open findings plan": [
-      "alignment open findings plan"
-    ],
-    "alignment open findings tasks": [
-      "alignment open findings tasks"
-    ],
     "alignment p1 remediation": [
       "alignment p1 remediation"
     ],
@@ -12648,18 +12561,6 @@
     ],
     "alignment registry sealing tasks": [
       "alignment registry sealing tasks"
-    ],
-    "alignment remaining findings": [
-      "alignment remaining findings"
-    ],
-    "alignment remaining findings implementation summary": [
-      "alignment remaining findings implementation summary"
-    ],
-    "alignment remaining findings plan": [
-      "alignment remaining findings plan"
-    ],
-    "alignment remaining findings tasks": [
-      "alignment remaining findings tasks"
     ],
     "alignment remediation": [
       "alignment remediation"
@@ -15762,9 +15663,6 @@
     ],
     "background sleeptime agent memory": [
       "background sleeptime agent memory"
-    ],
-    "backgrounded reconcile drift marker": [
-      "backgrounded reconcile drift marker"
     ],
     "backlog age gauge approach": [
       "backlog age gauge approach"
@@ -19235,9 +19133,6 @@
     ],
     "buildcopilotpromptarg verification": [
       "buildCopilotPromptArg verification"
-    ],
-    "builddevinlineagecommand fix": [
-      "buildDevinLineageCommand fix"
     ],
     "buildlineagecommand delegation plan": [
       "buildLineageCommand delegation plan"
@@ -23527,9 +23422,6 @@
     "ci push triggers tasks": [
       "ci push triggers tasks"
     ],
-    "ci red check documentation audit": [
-      "ci red check documentation audit"
-    ],
     "ci red check repairs": [
       "ci red check repairs"
     ],
@@ -23541,30 +23433,6 @@
     ],
     "ci red check repairs tasks": [
       "ci red check repairs tasks"
-    ],
-    "ci red checks after council retirement": [
-      "ci red checks after council retirement"
-    ],
-    "ci red checks after council retirement implementation summary": [
-      "ci red checks after council retirement implementation summary"
-    ],
-    "ci red checks after council retirement plan": [
-      "ci red checks after council retirement plan"
-    ],
-    "ci red checks after council retirement tasks": [
-      "ci red checks after council retirement tasks"
-    ],
-    "ci red checks after vibe and loop counters": [
-      "ci red checks after vibe and loop counters"
-    ],
-    "ci red checks after vibe and loop counters implementation summary": [
-      "ci red checks after vibe and loop counters implementation summary"
-    ],
-    "ci red checks after vibe and loop counters plan": [
-      "ci red checks after vibe and loop counters plan"
-    ],
-    "ci red checks after vibe and loop counters tasks": [
-      "ci red checks after vibe and loop counters tasks"
     ],
     "ci regression gate comparison rule sets": [
       "ci regression gate comparison rule sets"
@@ -25621,72 +25489,17 @@
     "cli core phase": [
       "cli core phase"
     ],
-    "cli cursor": [
-      "cli cursor"
-    ],
-    "cli cursor dispatch rules": [
-      "cli cursor dispatch rules"
-    ],
     "cli cursor grok": [
       "cli-cursor grok"
-    ],
-    "cli cursor implementation summary": [
-      "cli cursor implementation summary"
-    ],
-    "cli cursor plan": [
-      "cli cursor plan"
-    ],
-    "cli cursor tasks": [
-      "cli cursor tasks"
     ],
     "cli decommission orphan removal": [
       "cli decommission orphan removal"
     ],
-    "cli deepseek harness": [
-      "cli-deepseek-harness"
-    ],
-    "cli deepseek harness commit follow up": [
-      "cli-deepseek-harness commit follow-up"
-    ],
-    "cli deepseek harness creation phase parent spec": [
-      "cli deepseek harness creation phase parent spec"
-    ],
-    "cli deepseek harness hard rules": [
-      "cli-deepseek-harness hard rules"
-    ],
-    "cli deepseek harness research": [
-      "cli-deepseek-harness research"
-    ],
-    "cli deepseek harness skill packet": [
-      "cli deepseek harness skill packet"
-    ],
-    "cli deepseek harness skill packet acceptance criteria": [
-      "cli deepseek harness skill packet acceptance criteria"
-    ],
-    "cli deepseek harness skill packet goal": [
-      "cli deepseek harness skill packet goal"
-    ],
-    "cli deepseek harness skill packet implementation summary": [
-      "cli deepseek harness skill packet implementation summary"
-    ],
-    "cli deepseek harness skill packet plan": [
-      "cli deepseek harness skill packet plan"
-    ],
-    "cli deepseek harness skill packet tasks": [
-      "cli deepseek harness skill packet tasks"
-    ],
-    "cli deepseek research scope": [
-      "cli-deepseek research scope"
-    ],
     "cli devin": [
-      "cli devin",
       "cli-devin"
     ],
     "cli devin 17 skill audit": [
       "cli-devin 17-skill audit"
-    ],
-    "cli devin alignment lane": [
-      "cli-devin alignment lane"
     ],
     "cli devin cli codex cli pi fanout wiring": [
       "cli-devin cli-codex cli-pi fanout wiring"
@@ -25697,74 +25510,11 @@
     "cli devin cli opencode readme pipeline": [
       "cli-devin cli-opencode readme pipeline"
     ],
-    "cli devin conversation plan": [
-      "cli devin conversation plan"
-    ],
-    "cli devin conversation scenarios": [
-      "cli devin conversation scenarios"
-    ],
-    "cli devin conversation tasks": [
-      "cli devin conversation tasks"
-    ],
-    "cli devin cursor dispatch rules": [
-      "cli devin cursor dispatch rules"
-    ],
-    "cli devin cursor dispatch rules plan": [
-      "cli devin cursor dispatch rules plan"
-    ],
-    "cli devin cursor dispatch rules tasks": [
-      "cli devin cursor dispatch rules tasks"
-    ],
-    "cli devin cursor dsh deprecation phase parent spec": [
-      "cli devin cursor dsh deprecation phase parent spec"
-    ],
-    "cli devin cursor fanout rule scope": [
-      "cli devin cursor fanout rule scope"
-    ],
-    "cli devin cursor fanout scope evidence": [
-      "cli devin cursor fanout scope evidence"
-    ],
-    "cli devin cursor fanout scope plan": [
-      "cli devin cursor fanout scope plan"
-    ],
-    "cli devin cursor fanout scope tasks": [
-      "cli devin cursor fanout scope tasks"
-    ],
     "cli devin deep loop alignment": [
       "cli-devin deep-loop alignment"
     ],
-    "cli devin dispatch rules": [
-      "cli devin dispatch rules"
-    ],
-    "cli devin executor repair": [
-      "cli-devin executor repair"
-    ],
-    "cli devin executor repair implementation summary": [
-      "cli-devin executor repair implementation summary"
-    ],
-    "cli devin executor repair plan": [
-      "cli-devin executor repair plan"
-    ],
-    "cli devin executor repair tasks": [
-      "cli-devin executor repair tasks"
-    ],
-    "cli devin executor tasks": [
-      "cli-devin executor tasks"
-    ],
-    "cli devin executor wiring": [
-      "cli-devin executor wiring"
-    ],
     "cli devin glm": [
       "cli-devin glm"
-    ],
-    "cli devin implementation summary": [
-      "cli devin implementation summary"
-    ],
-    "cli devin model list drift": [
-      "cli-devin model list drift"
-    ],
-    "cli devin plan": [
-      "cli devin plan"
     ],
     "cli devin playbook smart precondition": [
       "cli-devin playbook smart precondition"
@@ -25780,12 +25530,6 @@
     ],
     "cli devin swe 1 6 review run": [
       "cli-devin SWE 1.6 review run"
-    ],
-    "cli devin tasks": [
-      "cli devin tasks"
-    ],
-    "cli devin wiring plan": [
-      "cli-devin wiring plan"
     ],
     "cli dispatch": [
       "cli dispatch"
@@ -33295,9 +33039,6 @@
     "containment violation": [
       "containment_violation"
     ],
-    "containment violation row gateway": [
-      "containment violation row gateway"
-    ],
     "content addressed causal edge plan": [
       "content-addressed causal edge plan"
     ],
@@ -34065,9 +33806,6 @@
     "convergence trajectory": [
       "convergence trajectory"
     ],
-    "convergence tsx lazy resolve": [
-      "convergence tsx lazy resolve"
-    ],
     "convergencemode off": [
       "convergenceMode off"
     ],
@@ -34733,9 +34471,6 @@
     ],
     "council resume continuity projection": [
       "council resume continuity projection"
-    ],
-    "council seat roster": [
-      "council seat roster"
     ],
     "council shadow parity rollback tasks": [
       "council shadow parity rollback tasks"
@@ -35661,9 +35396,6 @@
     "credential check dispatch": [
       "credential check dispatch"
     ],
-    "credential free dsh contract": [
-      "credential-free dsh contract"
-    ],
     "credential gateway": [
       "credential gateway"
     ],
@@ -36394,50 +36126,17 @@
     "cursor devin dsh removal": [
       "cursor devin dsh removal"
     ],
-    "cursor goal fail open": [
-      "cursor goal fail-open"
-    ],
-    "cursor goal hooks": [
-      "cursor goal hooks"
-    ],
-    "cursor goal hooks plan": [
-      "cursor goal hooks plan"
-    ],
-    "cursor goal hooks summary": [
-      "cursor goal hooks summary"
-    ],
-    "cursor goal hooks tasks": [
-      "cursor goal hooks tasks"
-    ],
     "cursor grok model allowlist": [
       "cursor grok model allowlist"
     ],
     "cursor hook stderr report": [
       "cursor hook stderr report"
     ],
-    "cursor mode plan trust fanout": [
-      "cursor mode plan trust fanout"
-    ],
     "cursor opencode preflight parity": [
       "cursor opencode preflight parity"
     ],
-    "cursor prebind injection": [
-      "cursor prebind injection"
-    ],
     "cursor pretooluse refresh probe": [
       "cursor preToolUse refresh probe"
-    ],
-    "cursor reconcile hook test exemption": [
-      "cursor reconcile hook test exemption"
-    ],
-    "cursor reconcile test exemption plan": [
-      "cursor reconcile test exemption plan"
-    ],
-    "cursor reconcile test exemption summary": [
-      "cursor reconcile test exemption summary"
-    ],
-    "cursor reconcile test exemption tasks": [
-      "cursor reconcile test exemption tasks"
     ],
     "cursor rule writes removed": [
       "cursor rule writes removed"
@@ -36450,9 +36149,6 @@
     ],
     "cursor scope tenant leak fix": [
       "cursor scope tenant leak fix"
-    ],
-    "cursor sessionstart goal injection": [
-      "cursor sessionStart goal injection"
     ],
     "cursor shell hook removed": [
       "cursor shell hook removed"
@@ -36474,12 +36170,6 @@
     ],
     "cursor style reference": [
       "cursor style reference"
-    ],
-    "cursor task guard test deep review": [
-      "cursor task guard test deep-review"
-    ],
-    "cursor trust gate mode plan fanout": [
-      "cursor trust gate mode plan fanout"
     ],
     "custom dimension review": [
       "custom dimension review"
@@ -36504,9 +36194,6 @@
     ],
     "cut 2 retake acceptance": [
       "cut 2 retake acceptance"
-    ],
-    "cut the cli devin roster to swe 2": [
-      "cut the cli devin roster to swe 2"
     ],
     "cutoff calendar date check": [
       "cutoff calendar date check"
@@ -36552,9 +36239,6 @@
     ],
     "cycle health evidence": [
       "cycle health evidence"
-    ],
-    "d ts module header exemption docs": [
-      "d.ts module header exemption docs"
     ],
     "d1 d8 defect train": [
       "D1 D8 defect train"
@@ -39413,24 +39097,6 @@
     "deep loop mode write ownership": [
       "deep-loop mode write ownership"
     ],
-    "deep loop modes and commands": [
-      "deep loop modes and commands"
-    ],
-    "deep loop modes and commands acceptance criteria": [
-      "deep loop modes and commands acceptance criteria"
-    ],
-    "deep loop modes and commands goal": [
-      "deep loop modes and commands goal"
-    ],
-    "deep loop modes and commands implementation summary": [
-      "deep loop modes and commands implementation summary"
-    ],
-    "deep loop modes and commands plan": [
-      "deep loop modes and commands plan"
-    ],
-    "deep loop modes and commands tasks": [
-      "deep loop modes and commands tasks"
-    ],
     "deep loop muse ember": [
       "deep loop muse ember"
     ],
@@ -39544,9 +39210,6 @@
     ],
     "deep loop policy core": [
       "deep loop policy core"
-    ],
-    "deep loop presentation mistral vibe executor": [
-      "deep loop presentation mistral vibe executor"
     ],
     "deep loop promotion integrity": [
       "deep loop promotion integrity"
@@ -39905,9 +39568,6 @@
     ],
     "deep loop save full auto": [
       "deep loop save full-auto"
-    ],
-    "deep loop save full auto docs": [
-      "deep loop save full-auto docs"
     ],
     "deep loop scenario closure": [
       "deep loop scenario closure"
@@ -40518,9 +40178,6 @@
     ],
     "deep research event vocabulary tasks": [
       "deep-research event vocabulary tasks"
-    ],
-    "deep research executor cli devin": [
-      "deep-research executor cli-devin"
     ],
     "deep research executor enum": [
       "deep-research executor enum"
@@ -41394,9 +41051,6 @@
     "deep review fail release blocking": [
       "deep-review FAIL release-blocking"
     ],
-    "deep review failed required gate verdict docs": [
-      "deep review failed required gate verdict docs"
-    ],
     "deep review fan out dashboard": [
       "deep review fan-out dashboard"
     ],
@@ -42125,12 +41779,6 @@
     "deepseek alignment loop driver": [
       "deepseek alignment loop driver"
     ],
-    "deepseek allowlist addition plan": [
-      "deepseek allowlist addition plan"
-    ],
-    "deepseek allowlist tasks": [
-      "deepseek allowlist tasks"
-    ],
     "deepseek cache overlap check": [
       "deepseek cache overlap check"
     ],
@@ -42206,20 +41854,8 @@
     "deepseek guard implementation": [
       "deepseek guard implementation"
     ],
-    "deepseek harness closeout": [
-      "deepseek harness closeout"
-    ],
-    "deepseek harness council seat": [
-      "deepseek harness council seat"
-    ],
-    "deepseek harness deep research": [
-      "deepseek harness deep research"
-    ],
     "deepseek harness fan out": [
       "DeepSeek Harness fan-out"
-    ],
-    "deepseek harness integration": [
-      "deepseek harness integration"
     ],
     "deepseek harness joins": [
       "deepseek harness joins"
@@ -42227,38 +41863,11 @@
     "deepseek harness mirrors": [
       "DeepSeek Harness mirrors"
     ],
-    "deepseek harness mistral deepseek": [
-      "deepseek harness mistral deepseek"
-    ],
     "deepseek harness mode": [
       "deepseek harness mode"
     ],
     "deepseek harness persona": [
       "DeepSeek Harness persona"
-    ],
-    "deepseek harness persona probe": [
-      "deepseek harness persona probe"
-    ],
-    "deepseek harness persona probe implementation summary": [
-      "deepseek harness persona probe implementation summary"
-    ],
-    "deepseek harness persona probe plan": [
-      "deepseek harness persona probe plan"
-    ],
-    "deepseek harness persona probe tasks": [
-      "deepseek harness persona probe tasks"
-    ],
-    "deepseek harness release handover": [
-      "deepseek harness release handover"
-    ],
-    "deepseek harness research angles": [
-      "deepseek harness research angles"
-    ],
-    "deepseek harness research synthesis": [
-      "deepseek harness research synthesis"
-    ],
-    "deepseek harness resource map": [
-      "deepseek harness resource map"
     ],
     "deepseek like compat warning": [
       "deepseek-like compat warning"
@@ -42325,9 +41934,6 @@
     ],
     "deepseek v4 pro retired": [
       "deepseek v4 pro retired"
-    ],
-    "deepseek via devin enabled": [
-      "deepseek via devin enabled"
     ],
     "default chart palette": [
       "default chart palette"
@@ -43834,26 +43440,11 @@
     "device metrics override": [
       "device metrics override"
     ],
-    "devin adapter plan": [
-      "devin adapter plan"
-    ],
     "devin agents md truncation": [
       "devin agents md truncation"
     ],
     "devin agents md truncation plan": [
       "devin agents md truncation plan"
-    ],
-    "devin allowlist parity plan": [
-      "devin allowlist parity plan"
-    ],
-    "devin allowlist parity shipped": [
-      "devin allowlist parity shipped"
-    ],
-    "devin allowlist parity tasks": [
-      "devin allowlist parity tasks"
-    ],
-    "devin allowlist prune": [
-      "devin allowlist prune"
     ],
     "devin approval per task": [
       "devin approval per task"
@@ -43864,30 +43455,6 @@
     "devin compact recovery": [
       "devin compact recovery"
     ],
-    "devin compaction fallback budget": [
-      "devin compaction fallback budget"
-    ],
-    "devin compaction fallback budget implementation summary": [
-      "devin compaction fallback budget implementation summary"
-    ],
-    "devin compaction fallback budget plan": [
-      "devin compaction fallback budget plan"
-    ],
-    "devin compaction fallback budget tasks": [
-      "devin compaction fallback budget tasks"
-    ],
-    "devin conversation scenario phase": [
-      "Devin conversation scenario phase"
-    ],
-    "devin curated four family scope": [
-      "devin curated four family scope"
-    ],
-    "devin curated scope enforced": [
-      "devin curated scope enforced"
-    ],
-    "devin curated scope enforcement": [
-      "devin curated scope enforcement"
-    ],
     "devin cursor and deepseek": [
       "Devin, Cursor and DeepSeek"
     ],
@@ -43897,26 +43464,8 @@
     "devin cursor deepseek removal": [
       "Devin Cursor DeepSeek removal"
     ],
-    "devin cursor dsh changelog version decision": [
-      "devin cursor dsh changelog version decision"
-    ],
-    "devin cursor dsh removal loop": [
-      "devin cursor dsh removal loop"
-    ],
     "devin cursor dsh removed": [
       "devin cursor dsh removed"
-    ],
-    "devin cursor exec hardening": [
-      "devin cursor exec hardening"
-    ],
-    "devin cursor exec hardening done": [
-      "devin cursor exec hardening done"
-    ],
-    "devin cursor exec hardening plan": [
-      "devin cursor exec hardening plan"
-    ],
-    "devin cursor exec hardening tasks": [
-      "devin cursor exec hardening tasks"
     ],
     "devin cursor pi dispatch regex": [
       "devin cursor pi dispatch regex"
@@ -43924,128 +43473,14 @@
     "devin dangerous mode approval": [
       "devin dangerous mode approval"
     ],
-    "devin database reader": [
-      "devin database reader"
-    ],
-    "devin database reader implementation summary": [
-      "devin database reader implementation summary"
-    ],
-    "devin database reader plan": [
-      "devin database reader plan"
-    ],
-    "devin database reader tasks": [
-      "devin database reader tasks"
-    ],
-    "devin deep loop executor": [
-      "devin deep loop executor"
-    ],
-    "devin deep loop executor summary": [
-      "devin deep loop executor summary"
-    ],
-    "devin deepseek missing runtime": [
-      "devin deepseek missing runtime"
-    ],
-    "devin default model swe runtime": [
-      "devin default model swe runtime"
-    ],
-    "devin default swe runtime": [
-      "devin default swe runtime"
-    ],
-    "devin default swe runtime plan": [
-      "devin default swe runtime plan"
-    ],
-    "devin executor implementation": [
-      "devin executor implementation"
-    ],
-    "devin executor task list": [
-      "devin executor task list"
-    ],
-    "devin fanout allowlist parity": [
-      "devin fanout allowlist parity"
-    ],
-    "devin fanout lineage": [
-      "devin fanout lineage"
-    ],
-    "devin goal adapter implementation": [
-      "devin goal adapter implementation"
-    ],
-    "devin goal hook adapters": [
-      "devin goal hook adapters"
-    ],
-    "devin goal hook conversation results": [
-      "Devin goal hook conversation results"
-    ],
-    "devin goal hooks": [
-      "devin goal hooks"
-    ],
-    "devin goal hooks plan": [
-      "devin goal hooks plan"
-    ],
-    "devin goal hooks summary": [
-      "devin goal hooks summary"
-    ],
-    "devin goal hooks tasks": [
-      "devin goal hooks tasks"
-    ],
-    "devin goal remnant removal": [
-      "devin goal remnant removal"
-    ],
-    "devin goal remnant removal handover": [
-      "devin goal remnant removal handover"
-    ],
-    "devin goal remnant removal status": [
-      "devin goal remnant removal status"
-    ],
-    "devin goal residue tasks": [
-      "devin goal residue tasks"
-    ],
     "devin hooks migration": [
       "devin hooks migration"
     ],
     "devin hop waived": [
       "devin hop waived"
     ],
-    "devin lane": [
-      "devin lane"
-    ],
-    "devin lane implementation summary": [
-      "devin lane implementation summary"
-    ],
-    "devin lane plan": [
-      "devin lane plan"
-    ],
-    "devin lane tasks": [
-      "devin lane tasks"
-    ],
-    "devin message nodes": [
-      "devin message nodes"
-    ],
-    "devin model list reconciliation": [
-      "devin model list reconciliation"
-    ],
-    "devin model list reconciliation shipped": [
-      "devin model list reconciliation shipped"
-    ],
-    "devin model list reconciliation task": [
-      "devin model list reconciliation task"
-    ],
-    "devin prune plan": [
-      "devin prune plan"
-    ],
-    "devin prune shipped": [
-      "devin prune shipped"
-    ],
-    "devin prune tasks": [
-      "devin prune tasks"
-    ],
-    "devin read only auto no sandbox": [
-      "devin read-only auto no sandbox"
-    ],
     "devin roster gpt 6 luna": [
       "devin roster gpt-6 luna"
-    ],
-    "devin sandbox ignores permission mode": [
-      "devin sandbox ignores permission-mode"
     ],
     "devin sessionstart hook fix": [
       "devin sessionstart hook fix"
@@ -44056,56 +43491,8 @@
     "devin stop hook blocking probe": [
       "devin stop hook blocking probe"
     ],
-    "devin stop hook goal verify": [
-      "devin stop hook goal verify"
-    ],
     "devin stop hook probe": [
       "devin stop hook probe"
-    ],
-    "devin supported models runtime": [
-      "devin supported models runtime"
-    ],
-    "devin swe 2 1 only roster": [
-      "devin swe 2 1 only roster"
-    ],
-    "devin swe 2 1 only roster acceptance criteria": [
-      "devin swe 2 1 only roster acceptance criteria"
-    ],
-    "devin swe 2 1 only roster goal": [
-      "devin swe 2 1 only roster goal"
-    ],
-    "devin swe 2 1 only roster implementation summary": [
-      "devin swe 2 1 only roster implementation summary"
-    ],
-    "devin swe 2 1 only roster plan": [
-      "devin swe 2 1 only roster plan"
-    ],
-    "devin swe 2 1 only roster tasks": [
-      "devin swe 2 1 only roster tasks"
-    ],
-    "devin sweep sessions db": [
-      "devin sweep sessions.db"
-    ],
-    "devin transcript missing": [
-      "devin transcript missing"
-    ],
-    "devin userpromptsubmit goal inject": [
-      "devin userpromptsubmit goal inject"
-    ],
-    "devin vibe lock probe": [
-      "devin vibe lock probe"
-    ],
-    "devin vibe lock probe implementation summary": [
-      "devin vibe lock probe implementation summary"
-    ],
-    "devin vibe lock probe plan": [
-      "devin vibe lock probe plan"
-    ],
-    "devin vibe lock probe tasks": [
-      "devin vibe lock probe tasks"
-    ],
-    "devin workspace trust gate": [
-      "devin workspace-trust gate"
     ],
     "devin write tool spec gate": [
       "devin write tool spec gate"
@@ -44779,14 +44166,8 @@
     "dispatch failure emission": [
       "dispatch-failure emission"
     ],
-    "dispatch failure gateway plan": [
-      "dispatch failure gateway plan"
-    ],
     "dispatch failure recursion guard": [
       "dispatch failure recursion guard"
-    ],
-    "dispatch failure row lost on refresh": [
-      "dispatch failure row lost on refresh"
     ],
     "dispatch failure row through the append gateway": [
       "dispatch failure row through the append gateway"
@@ -44941,24 +44322,6 @@
     "dispatch recognition and hard rules tasks": [
       "dispatch recognition and hard rules tasks"
     ],
-    "dispatch recognition and stress adapter": [
-      "dispatch recognition and stress adapter"
-    ],
-    "dispatch recognition and stress adapter acceptance criteria": [
-      "dispatch recognition and stress adapter acceptance criteria"
-    ],
-    "dispatch recognition and stress adapter goal": [
-      "dispatch recognition and stress adapter goal"
-    ],
-    "dispatch recognition and stress adapter implementation summary": [
-      "dispatch recognition and stress adapter implementation summary"
-    ],
-    "dispatch recognition and stress adapter plan": [
-      "dispatch recognition and stress adapter plan"
-    ],
-    "dispatch recognition and stress adapter tasks": [
-      "dispatch recognition and stress adapter tasks"
-    ],
     "dispatch research iteration": [
       "dispatch research iteration"
     ],
@@ -45016,9 +44379,6 @@
     "dispatch split cli name tasks": [
       "dispatch split cli name tasks"
     ],
-    "dispatch test stub dsh path": [
-      "dispatch test stub dsh path"
-    ],
     "dispatch to opencode 1 or 2": [
       "dispatch to opencode 1 or 2"
     ],
@@ -45045,12 +44405,6 @@
     ],
     "dispatched child asks the spec folder question": [
       "dispatched child asks the spec folder question"
-    ],
-    "dispatchenv completioncheck plan": [
-      "dispatchEnv completionCheck plan"
-    ],
-    "dispatchenv completioncheck runauditedexecutorcommand": [
-      "dispatchEnv completionCheck runAuditedExecutorCommand"
     ],
     "display configuration": [
       "display configuration"
@@ -48181,380 +47535,20 @@
     "dry run trigger migration decision": [
       "dry run trigger migration decision"
     ],
-    "dsh adapter layout": [
-      "dsh adapter layout"
-    ],
     "dsh adapter removed": [
       "dsh adapter removed"
-    ],
-    "dsh advisor routing": [
-      "dsh advisor routing"
-    ],
-    "dsh constraints versus other runtimes": [
-      "dsh constraints versus other runtimes"
-    ],
-    "dsh context guards and goal bridge": [
-      "dsh context guards and goal bridge"
-    ],
-    "dsh context guards and goal bridge acceptance criteria": [
-      "dsh context guards and goal bridge acceptance criteria"
-    ],
-    "dsh context guards and goal bridge goal": [
-      "dsh context guards and goal bridge goal"
-    ],
-    "dsh context guards and goal bridge implementation summary": [
-      "dsh context guards and goal bridge implementation summary"
-    ],
-    "dsh context guards and goal bridge plan": [
-      "dsh context guards and goal bridge plan"
-    ],
-    "dsh context guards and goal bridge tasks": [
-      "dsh context guards and goal bridge tasks"
-    ],
-    "dsh council seat decision": [
-      "dsh council seat decision"
-    ],
-    "dsh deep research executor": [
-      "dsh deep research executor"
-    ],
-    "dsh deep review executor": [
-      "dsh deep review executor"
-    ],
-    "dsh direct writer gateway": [
-      "dsh direct writer gateway"
-    ],
-    "dsh direct writer gateway goal": [
-      "dsh direct writer gateway goal"
-    ],
-    "dsh direct writer gateway implementation summary": [
-      "dsh direct writer gateway implementation summary"
-    ],
-    "dsh direct writer gateway plan": [
-      "dsh direct writer gateway plan"
-    ],
-    "dsh direct writer gateway tasks": [
-      "dsh direct writer gateway tasks"
-    ],
-    "dsh dispatchenv allowlist": [
-      "dsh dispatchEnv allowlist"
-    ],
-    "dsh docs alignment": [
-      "dsh docs alignment"
-    ],
-    "dsh docs alignment implementation summary": [
-      "dsh docs alignment implementation summary"
-    ],
-    "dsh docs alignment plan": [
-      "dsh docs alignment plan"
-    ],
-    "dsh docs alignment tasks": [
-      "dsh docs alignment tasks"
-    ],
-    "dsh dump config evidence": [
-      "dsh dump-config evidence"
-    ],
-    "dsh folder": [
-      ".dsh folder"
-    ],
-    "dsh goal context adapter": [
-      "dsh goal-context adapter"
-    ],
-    "dsh guards patch": [
-      "dsh guards patch"
     ],
     "dsh headless dispatch": [
       "dsh headless dispatch"
     ],
-    "dsh headless executor": [
-      "dsh headless executor"
-    ],
     "dsh hook parity": [
       "dsh hook parity"
-    ],
-    "dsh hook parity acceptance criteria": [
-      "dsh hook parity acceptance criteria"
-    ],
-    "dsh hook parity decision record": [
-      "dsh hook parity decision record"
-    ],
-    "dsh hook parity implementation summary": [
-      "dsh hook parity implementation summary"
-    ],
-    "dsh hook parity plan": [
-      "dsh hook parity plan"
-    ],
-    "dsh hook parity tasks": [
-      "dsh hook parity tasks"
-    ],
-    "dsh hook parity timeline": [
-      "dsh hook parity timeline"
-    ],
-    "dsh known context": [
-      "dsh known context"
-    ],
-    "dsh lineage executor check": [
-      "dsh lineage executor check"
-    ],
-    "dsh lineage executor check goal": [
-      "dsh lineage executor check goal"
-    ],
-    "dsh lineage executor check implementation summary": [
-      "dsh lineage executor check implementation summary"
-    ],
-    "dsh lineage executor check plan": [
-      "dsh lineage executor check plan"
-    ],
-    "dsh lineage executor check tasks": [
-      "dsh lineage executor check tasks"
-    ],
-    "dsh lineage leaf marker": [
-      "dsh lineage leaf marker"
-    ],
-    "dsh lineage patch": [
-      "dsh lineage patch"
-    ],
-    "dsh live contract pin": [
-      "dsh live contract pin"
-    ],
-    "dsh live contract pin acceptance criteria": [
-      "dsh live contract pin acceptance criteria"
-    ],
-    "dsh live contract pin goal": [
-      "dsh live contract pin goal"
-    ],
-    "dsh live contract pin implementation summary": [
-      "dsh live contract pin implementation summary"
-    ],
-    "dsh live contract pin plan": [
-      "dsh live contract pin plan"
-    ],
-    "dsh live contract pin tasks": [
-      "dsh live contract pin tasks"
-    ],
-    "dsh manual testing playbook": [
-      "dsh manual testing playbook"
-    ],
-    "dsh mcp code mode": [
-      "dsh mcp code mode"
-    ],
-    "dsh mcp code mode acceptance criteria": [
-      "dsh mcp code mode acceptance criteria"
-    ],
-    "dsh mcp code mode goal": [
-      "dsh mcp code mode goal"
-    ],
-    "dsh mcp code mode implementation summary": [
-      "dsh mcp code mode implementation summary"
-    ],
-    "dsh mcp code mode plan": [
-      "dsh mcp code mode plan"
-    ],
-    "dsh mcp code mode tasks": [
-      "dsh mcp code mode tasks"
-    ],
-    "dsh mcp patch": [
-      "dsh mcp patch"
-    ],
-    "dsh mcp route guard": [
-      "dsh mcp-route-guard"
-    ],
-    "dsh mirror generators": [
-      "dsh mirror generators"
-    ],
-    "dsh mirror generators acceptance criteria": [
-      "dsh mirror generators acceptance criteria"
-    ],
-    "dsh mirror generators goal": [
-      "dsh mirror generators goal"
-    ],
-    "dsh mirror generators implementation summary": [
-      "dsh mirror generators implementation summary"
-    ],
-    "dsh mirror generators plan": [
-      "dsh mirror generators plan"
-    ],
-    "dsh mirror generators tasks": [
-      "dsh mirror generators tasks"
-    ],
-    "dsh mistral route": [
-      "dsh mistral route"
-    ],
-    "dsh mistral route goal": [
-      "dsh mistral route goal"
-    ],
-    "dsh mistral route implementation summary": [
-      "dsh mistral route implementation summary"
-    ],
-    "dsh mistral route plan": [
-      "dsh mistral route plan"
-    ],
-    "dsh mistral route tasks": [
-      "dsh mistral route tasks"
-    ],
-    "dsh offline contract pin": [
-      "dsh offline contract pin"
-    ],
-    "dsh offline contract pin acceptance criteria": [
-      "dsh offline contract pin acceptance criteria"
-    ],
-    "dsh offline contract pin goal": [
-      "dsh offline contract pin goal"
-    ],
-    "dsh offline contract pin implementation summary": [
-      "dsh offline contract pin implementation summary"
-    ],
-    "dsh offline contract pin plan": [
-      "dsh offline contract pin plan"
-    ],
-    "dsh offline contract pin tasks": [
-      "dsh offline contract pin tasks"
-    ],
-    "dsh packet goal bridge": [
-      "dsh packet goal bridge"
-    ],
-    "dsh prompt local stub untracked": [
-      "dsh prompt local stub untracked"
-    ],
-    "dsh rc3 repin": [
-      "dsh rc3 repin"
-    ],
-    "dsh rc3 repin implementation summary": [
-      "dsh rc3 repin implementation summary"
-    ],
-    "dsh rc3 repin plan": [
-      "dsh rc3 repin plan"
-    ],
-    "dsh rc3 repin tasks": [
-      "dsh rc3 repin tasks"
-    ],
-    "dsh release v4 0 2 0": [
-      "dsh release v4.0.2.0"
-    ],
-    "dsh remaining direct writers": [
-      "dsh remaining direct writers"
-    ],
-    "dsh remaining direct writers goal": [
-      "dsh remaining direct writers goal"
-    ],
-    "dsh remaining direct writers implementation summary": [
-      "dsh remaining direct writers implementation summary"
-    ],
-    "dsh remaining direct writers plan": [
-      "dsh remaining direct writers plan"
-    ],
-    "dsh remaining direct writers tasks": [
-      "dsh remaining direct writers tasks"
-    ],
-    "dsh repo guards plugin": [
-      "dsh repo-guards plugin"
-    ],
-    "dsh repo guards safety wave": [
-      "dsh repo guards safety wave"
-    ],
-    "dsh repo guards safety wave acceptance criteria": [
-      "dsh repo guards safety wave acceptance criteria"
-    ],
-    "dsh repo guards safety wave goal": [
-      "dsh repo guards safety wave goal"
-    ],
-    "dsh repo guards safety wave implementation summary": [
-      "dsh repo guards safety wave implementation summary"
-    ],
-    "dsh repo guards safety wave plan": [
-      "dsh repo guards safety wave plan"
-    ],
-    "dsh repo guards safety wave tasks": [
-      "dsh repo guards safety wave tasks"
-    ],
-    "dsh research lineages": [
-      "dsh research lineages"
-    ],
-    "dsh route patch": [
-      "dsh route patch"
     ],
     "dsh route receipt at compaction": [
       "dsh route receipt at compaction"
     ],
-    "dsh route verification": [
-      "dsh route verification"
-    ],
     "dsh run surface advisory": [
       "dsh run surface advisory"
-    ],
-    "dsh runtime folder and patches": [
-      "dsh runtime folder and patches"
-    ],
-    "dsh runtime folder and patches acceptance criteria": [
-      "dsh runtime folder and patches acceptance criteria"
-    ],
-    "dsh runtime folder and patches goal": [
-      "dsh runtime folder and patches goal"
-    ],
-    "dsh runtime folder and patches implementation summary": [
-      "dsh runtime folder and patches implementation summary"
-    ],
-    "dsh runtime folder and patches plan": [
-      "dsh runtime folder and patches plan"
-    ],
-    "dsh runtime folder and patches tasks": [
-      "dsh runtime folder and patches tasks"
-    ],
-    "dsh runtime integration findings": [
-      "dsh runtime integration findings"
-    ],
-    "dsh single executor deep review": [
-      "dsh single executor deep review"
-    ],
-    "dsh single executor hardening": [
-      "dsh single executor hardening"
-    ],
-    "dsh single executor hardening acceptance criteria": [
-      "dsh single executor hardening acceptance criteria"
-    ],
-    "dsh single executor hardening goal": [
-      "dsh single executor hardening goal"
-    ],
-    "dsh single executor hardening implementation summary": [
-      "dsh single executor hardening implementation summary"
-    ],
-    "dsh single executor hardening plan": [
-      "dsh single executor hardening plan"
-    ],
-    "dsh single executor hardening tasks": [
-      "dsh single executor hardening tasks"
-    ],
-    "dsh single executor loop": [
-      "dsh single executor loop"
-    ],
-    "dsh single executor loop acceptance criteria": [
-      "dsh single executor loop acceptance criteria"
-    ],
-    "dsh single executor loop implementation summary": [
-      "dsh single executor loop implementation summary"
-    ],
-    "dsh single executor loop plan": [
-      "dsh single executor loop plan"
-    ],
-    "dsh single executor loop tasks": [
-      "dsh single executor loop tasks"
-    ],
-    "dsh skill packet references": [
-      "dsh skill packet references"
-    ],
-    "dsh verify iteration executor": [
-      "dsh verify iteration executor"
-    ],
-    "dsh verify iteration executor goal": [
-      "dsh verify iteration executor goal"
-    ],
-    "dsh verify iteration executor implementation summary": [
-      "dsh verify iteration executor implementation summary"
-    ],
-    "dsh verify iteration executor plan": [
-      "dsh verify iteration executor plan"
-    ],
-    "dsh verify iteration executor tasks": [
-      "dsh verify iteration executor tasks"
     ],
     "dtype embedding profile key": [
       "dtype embedding profile key"
@@ -49211,9 +48205,6 @@
     "eight mode gates event ledger": [
       "eight mode gates event ledger"
     ],
-    "eight runtime docs reconciliation": [
-      "eight runtime docs reconciliation"
-    ],
     "eighteen code deviations found": [
       "eighteen code deviations found"
     ],
@@ -49225,12 +48216,6 @@
     ],
     "eighteen item no go list tasks": [
       "eighteen item no-go list tasks"
-    ],
-    "eighth cli runtime": [
-      "eighth cli runtime"
-    ],
-    "eighth hub mode": [
-      "eighth hub mode"
     ],
     "either root completion criteria": [
       "either root completion criteria"
@@ -51472,9 +50457,6 @@
     "execute the specs flip": [
       "execute the specs flip"
     ],
-    "executed post dispatch gate executor identity": [
-      "executed post-dispatch gate executor identity"
-    ],
     "executepipeline detector recomputation harness": [
       "executePipeline detector recomputation harness"
     ],
@@ -51631,15 +50613,6 @@
     "executor config": [
       "executor config"
     ],
-    "executor config devin allowlist": [
-      "executor config devin allowlist"
-    ],
-    "executor config devin tasks": [
-      "executor config devin tasks"
-    ],
-    "executor config devin update plan": [
-      "executor config devin update plan"
-    ],
     "executor config ts": [
       "executor-config.ts"
     ],
@@ -51721,9 +50694,6 @@
     "executor matrix audit tasks": [
       "executor matrix audit tasks"
     ],
-    "executor missing failure mode docs": [
-      "executor_missing failure mode docs"
-    ],
     "executor missing redispatch": [
       "executor_missing redispatch"
     ],
@@ -51738,24 +50708,6 @@
     ],
     "executor routing closure criteria": [
       "executor routing closure criteria"
-    ],
-    "executor runtime code": [
-      "executor runtime code"
-    ],
-    "executor runtime code acceptance criteria": [
-      "executor runtime code acceptance criteria"
-    ],
-    "executor runtime code goal": [
-      "executor runtime code goal"
-    ],
-    "executor runtime code implementation summary": [
-      "executor runtime code implementation summary"
-    ],
-    "executor runtime code plan": [
-      "executor runtime code plan"
-    ],
-    "executor runtime code tasks": [
-      "executor runtime code tasks"
     ],
     "executor selection contract": [
       "executor selection contract"
@@ -53186,9 +52138,6 @@
     "fan out lineage executor check": [
       "fan-out lineage executor check"
     ],
-    "fan out lineage executor missing": [
-      "fan-out lineage executor_missing"
-    ],
     "fan out lineage preview": [
       "fan-out lineage preview"
     ],
@@ -53360,17 +52309,8 @@
     "fan out write failure salvage": [
       "fan-out write-failure salvage"
     ],
-    "fanout allowlist task list": [
-      "fanout allowlist task list"
-    ],
     "fanout brief direct state write": [
       "fanout brief direct state write"
-    ],
-    "fanout builder re map plan": [
-      "fanout builder re-map plan"
-    ],
-    "fanout builder re map tasks": [
-      "fanout builder re-map tasks"
     ],
     "fanout codex unauthorized": [
       "fanout codex unauthorized"
@@ -53401,12 +52341,6 @@
     ],
     "fanout dispatch integrity": [
       "fanout dispatch integrity"
-    ],
-    "fanout duplicated allowlist aligned": [
-      "fanout duplicated allowlist aligned"
-    ],
-    "fanout duplicated allowlist alignment": [
-      "fanout duplicated allowlist alignment"
     ],
     "fanout executor gap register": [
       "fanout executor gap register"
@@ -53495,9 +52429,6 @@
     "fanout merge cjs": [
       "fanout-merge.cjs"
     ],
-    "fanout mirror parity test": [
-      "fanout mirror parity test"
-    ],
     "fanout orphan liveness": [
       "fanout orphan liveness"
     ],
@@ -53554,9 +52485,6 @@
     ],
     "fanout pre spawn receipt": [
       "fanout pre-spawn receipt"
-    ],
-    "fanout read only containment devin cursor": [
-      "fanout read-only containment devin cursor"
     ],
     "fanout record admission plan": [
       "fanout record admission plan"
@@ -53620,9 +52548,6 @@
     ],
     "fanout run cli pi lineage": [
       "fanout run cli pi lineage"
-    ],
-    "fanout run devin adapter": [
-      "fanout-run devin adapter"
     ],
     "fanout run failure propagation": [
       "fanout-run failure propagation"
@@ -55712,9 +54637,6 @@
     ],
     "fixclass allow list": [
       "fixClass allow-list"
-    ],
-    "fixed length goal state key": [
-      "fixed length goal state key"
     ],
     "fixed or overridable floor rule": [
       "fixed or overridable floor rule"
@@ -59893,9 +58815,6 @@
     "goal isolation implementation summary": [
       "goal isolation implementation summary"
     ],
-    "goal isolation phase 6 handover": [
-      "goal isolation phase 6 handover"
-    ],
     "goal isolation plan": [
       "goal isolation plan"
     ],
@@ -60399,12 +59318,6 @@
     ],
     "goal state in specs": [
       "goal state in specs"
-    ],
-    "goal state migration status": [
-      "goal state migration status"
-    ],
-    "goal state migration tasks": [
-      "goal state migration tasks"
     ],
     "goal state store retirement": [
       "goal state store retirement"
@@ -61493,12 +60406,6 @@
     ],
     "grok implementer luna verifier": [
       "grok implementer luna verifier"
-    ],
-    "grok via devin fan out rejected": [
-      "grok via devin fan-out rejected"
-    ],
-    "grok via devin fanout enabled": [
-      "grok via devin fanout enabled"
     ],
     "grounded threat model": [
       "grounded threat model"
@@ -63272,9 +62179,6 @@
     "hook adapter implementation summary": [
       "hook adapter implementation summary"
     ],
-    "hook adapter path parity cursor": [
-      "hook adapter path parity cursor"
-    ],
     "hook adapter port": [
       "hook adapter port"
     ],
@@ -64361,9 +63265,6 @@
     "hub registration and routing": [
       "hub registration and routing"
     ],
-    "hub registration and routing acceptance criteria": [
-      "hub registration and routing acceptance criteria"
-    ],
     "hub registration and routing goal": [
       "hub registration and routing goal"
     ],
@@ -65059,9 +63960,6 @@
     ],
     "idle worktree daemon sweep": [
       "idle worktree daemon sweep"
-    ],
-    "if cli deepseek harness single lineage edits": [
-      "if_cli_deepseek_harness single lineage edits"
     ],
     "ignore and commit guard": [
       "ignore and commit guard"
@@ -67109,9 +66007,6 @@
     "keychain secret store": [
       "keychain secret store"
     ],
-    "keyed dsh pin": [
-      "keyed dsh pin"
-    ],
     "keyed runtime discovery": [
       "keyed runtime discovery"
     ],
@@ -68733,9 +67628,6 @@
     "legacy goal migration": [
       "legacy goal migration"
     ],
-    "legacy goal state migration": [
-      "legacy goal state migration"
-    ],
     "legacy grandfathered": [
       "legacy grandfathered"
     ],
@@ -69371,12 +68263,6 @@
     ],
     "lineage executor schema": [
       "lineage executor schema"
-    ],
-    "lineage invocation metadata executor check": [
-      "lineage invocation metadata executor check"
-    ],
-    "lineage invocation metadata plan": [
-      "lineage invocation metadata plan"
     ],
     "lineage iteration count": [
       "lineage iteration count"
@@ -77757,15 +76643,6 @@
     "mirror parity gate plan": [
       "mirror parity gate plan"
     ],
-    "mirror parity tasks": [
-      "mirror parity tasks"
-    ],
-    "mirror parity test plan": [
-      "mirror parity test plan"
-    ],
-    "mirror parity test shipped": [
-      "mirror parity test shipped"
-    ],
     "mirror regeneration": [
       "mirror regeneration"
     ],
@@ -77975,9 +76852,6 @@
     ],
     "mistral vibe runtime hooks": [
       "mistral vibe runtime hooks"
-    ],
-    "mistral vibe session handover docs": [
-      "mistral vibe session handover docs"
     ],
     "mistral zai glm 5 3 flash route": [
       "mistral zai glm 5 3 flash route"
@@ -82673,24 +81547,6 @@
     "opencode destructive scope violation": [
       "opencode destructive scope violation"
     ],
-    "opencode devin live capture": [
-      "opencode devin live capture"
-    ],
-    "opencode devin live capture acceptance criteria": [
-      "opencode devin live capture acceptance criteria"
-    ],
-    "opencode devin live capture goal": [
-      "opencode devin live capture goal"
-    ],
-    "opencode devin live capture implementation summary": [
-      "opencode devin live capture implementation summary"
-    ],
-    "opencode devin live capture plan": [
-      "opencode devin live capture plan"
-    ],
-    "opencode devin live capture tasks": [
-      "opencode devin live capture tasks"
-    ],
     "opencode dispatch audit": [
       "opencode dispatch audit"
     ],
@@ -82797,26 +81653,8 @@
     "opencode goal headless validation report": [
       "opencode-goal headless validation report"
     ],
-    "opencode goal optimization": [
-      "opencode goal optimization"
-    ],
-    "opencode goal optimization handover": [
-      "opencode goal optimization handover"
-    ],
-    "opencode goal optimization plan": [
-      "opencode goal optimization plan"
-    ],
-    "opencode goal optimization summary": [
-      "opencode goal optimization summary"
-    ],
-    "opencode goal optimization tasks": [
-      "opencode goal optimization tasks"
-    ],
     "opencode goal plugin": [
       "opencode goal plugin"
-    ],
-    "opencode goal state migration": [
-      "opencode goal state migration"
     ],
     "opencode goal suppressed record resume": [
       "opencode goal suppressed record resume"
@@ -85538,24 +84376,6 @@
     "packets filed under tracks": [
       "packets filed under tracks"
     ],
-    "packets folders and docs": [
-      "packets folders and docs"
-    ],
-    "packets folders and docs acceptance criteria": [
-      "packets folders and docs acceptance criteria"
-    ],
-    "packets folders and docs goal": [
-      "packets folders and docs goal"
-    ],
-    "packets folders and docs implementation summary": [
-      "packets folders and docs implementation summary"
-    ],
-    "packets folders and docs plan": [
-      "packets folders and docs plan"
-    ],
-    "packets folders and docs tasks": [
-      "packets folders and docs tasks"
-    ],
     "page actions": [
       "page actions"
     ],
@@ -87611,21 +86431,6 @@
     "phase 1 engine out of tree overlay folder": [
       "phase 1 engine out of tree overlay folder"
     ],
-    "phase 1 executor runtime code": [
-      "phase 1 executor runtime code"
-    ],
-    "phase 1 executor runtime code acceptance criteria": [
-      "phase 1 executor runtime code acceptance criteria"
-    ],
-    "phase 1 executor runtime code goal": [
-      "phase 1 executor runtime code goal"
-    ],
-    "phase 1 executor runtime code implementation plan": [
-      "phase 1 executor runtime code implementation plan"
-    ],
-    "phase 1 executor runtime code task list": [
-      "phase 1 executor runtime code task list"
-    ],
     "phase 1 fanout persona tool mapping": [
       "phase 1 fanout persona tool mapping"
     ],
@@ -87860,9 +86665,6 @@
     "phase 10 documentation sweep": [
       "phase 10 documentation sweep"
     ],
-    "phase 10 dsh mcp code mode": [
-      "phase 10 dsh mcp code mode"
-    ],
     "phase 10 event intake": [
       "phase 10 event intake"
     ],
@@ -88031,9 +86833,6 @@
     "phase 11 goal fallback bound": [
       "phase 11 goal fallback bound"
     ],
-    "phase 11 hub registration and routing": [
-      "phase 11 hub registration and routing"
-    ],
     "phase 11 level match operator record": [
       "phase 11 level match operator record"
     ],
@@ -88135,9 +86934,6 @@
     ],
     "phase 12 channel messages": [
       "phase 12 channel messages"
-    ],
-    "phase 12 deep loop modes and commands": [
-      "phase 12 deep loop modes and commands"
     ],
     "phase 12 doc truth and run scheduling": [
       "phase 12 doc truth and run scheduling"
@@ -88268,14 +87064,8 @@
     "phase 13 corpus wide validation repair": [
       "phase 13 corpus wide validation repair"
     ],
-    "phase 13 devin compaction fallback budget": [
-      "phase 13 devin compaction fallback budget"
-    ],
     "phase 13 drift guard probe script errors": [
       "phase 13 drift guard probe script errors"
-    ],
-    "phase 13 dsh live contract pin": [
-      "phase 13 dsh live contract pin"
     ],
     "phase 13 fix alignment findings for browser hub": [
       "phase 13 fix alignment findings for browser hub"
@@ -88355,9 +87145,6 @@
     "phase 14 dead runner and step cleanup": [
       "phase 14 dead runner and step cleanup"
     ],
-    "phase 14 devin vibe lock probe": [
-      "phase 14 devin vibe lock probe"
-    ],
     "phase 14 doctor and ci gate honesty": [
       "phase 14 doctor and ci gate honesty"
     ],
@@ -88381,9 +87168,6 @@
     ],
     "phase 14 overlay folder readmes": [
       "phase 14 overlay folder readmes"
-    ],
-    "phase 14 playbook docs and closeout": [
-      "phase 14 playbook docs and closeout"
     ],
     "phase 14 prompt improver model eligibility": [
       "phase 14 prompt improver model eligibility"
@@ -88481,12 +87265,6 @@
     "phase 15 deep review tasks": [
       "phase 15 deep review tasks"
     ],
-    "phase 15 devin database reader": [
-      "phase 15 devin database reader"
-    ],
-    "phase 15 dsh hook parity": [
-      "phase 15 dsh hook parity"
-    ],
     "phase 15 fix follow up review findings": [
       "phase 15 fix follow up review findings"
     ],
@@ -88562,9 +87340,6 @@
     "phase 16 authoring hub manifests and drift": [
       "phase 16 authoring hub manifests and drift"
     ],
-    "phase 16 ci red check repairs": [
-      "phase 16 ci red check repairs"
-    ],
     "phase 16 claude create reach and doctor default": [
       "phase 16 claude create reach and doctor default"
     ],
@@ -88637,14 +87412,8 @@
     "phase 17 architecture map": [
       "phase 17 architecture map"
     ],
-    "phase 17 cli devin": [
-      "phase 17 cli devin"
-    ],
     "phase 17 closure gate": [
       "phase 17 closure gate"
-    ],
-    "phase 17 dsh rc3 repin": [
-      "phase 17 dsh rc3 repin"
     ],
     "phase 17 fleet front door stdin": [
       "phase 17 fleet front door stdin"
@@ -88724,9 +87493,6 @@
     "phase 18 create sh unknown options": [
       "phase 18 create sh unknown options"
     ],
-    "phase 18 dsh single executor loop": [
-      "phase 18 dsh single executor loop"
-    ],
     "phase 18 holdout row retirement": [
       "phase 18 holdout row retirement"
     ],
@@ -88780,9 +87546,6 @@
     ],
     "phase 19 closure gate": [
       "phase 19 closure gate"
-    ],
-    "phase 19 dsh single executor hardening": [
-      "phase 19 dsh single executor hardening"
     ],
     "phase 19 first run setup": [
       "phase 19 first run setup"
@@ -88916,12 +87679,6 @@
     "phase 2 deep ai council": [
       "phase 2 deep ai council"
     ],
-    "phase 2 deepseek harness persona probe": [
-      "phase 2 deepseek harness persona probe"
-    ],
-    "phase 2 devin lane": [
-      "phase 2 devin lane"
-    ],
     "phase 2 docs and release": [
       "phase 2 docs and release"
     ],
@@ -88936,9 +87693,6 @@
     ],
     "phase 2 doctor surface": [
       "phase 2 doctor surface"
-    ],
-    "phase 2 dsh offline contract pin": [
-      "phase 2 dsh offline contract pin"
     ],
     "phase 2 engine framework root source layout": [
       "phase 2 engine framework root source layout"
@@ -89129,9 +87883,6 @@
     "phase 2 routing checklist": [
       "phase 2 routing checklist"
     ],
-    "phase 2 runtime hosting support": [
-      "phase 2 runtime hosting support"
-    ],
     "phase 2 schedule predicates and checker": [
       "phase 2 schedule predicates and checker"
     ],
@@ -89231,9 +87982,6 @@
     "phase 20 desktop grade look": [
       "phase 20 desktop grade look"
     ],
-    "phase 20 dsh direct writer gateway": [
-      "phase 20 dsh direct writer gateway"
-    ],
     "phase 20 fork session guards": [
       "phase 20 fork session guards"
     ],
@@ -89321,9 +88069,6 @@
     "phase 21 closure gate": [
       "phase 21 closure gate"
     ],
-    "phase 21 dsh remaining direct writers": [
-      "phase 21 dsh remaining direct writers"
-    ],
     "phase 21 epic verification": [
       "phase 21 epic verification"
     ],
@@ -89381,9 +88126,6 @@
     "phase 22 collapse plan": [
       "phase 22 collapse plan"
     ],
-    "phase 22 dsh verify iteration executor": [
-      "phase 22 dsh verify iteration executor"
-    ],
     "phase 22 implementation summary": [
       "phase 22 implementation summary"
     ],
@@ -89417,9 +88159,6 @@
     "phase 23 deep review remediation": [
       "phase 23 deep review remediation"
     ],
-    "phase 23 dsh lineage executor check": [
-      "phase 23 dsh lineage executor check"
-    ],
     "phase 23 epic review doc fixes": [
       "phase 23 epic review doc fixes"
     ],
@@ -89437,9 +88176,6 @@
     ],
     "phase 23 vibe review remediation": [
       "phase 23 vibe review remediation"
-    ],
-    "phase 24 dsh docs alignment": [
-      "phase 24 dsh docs alignment"
     ],
     "phase 24 fable review remediation": [
       "phase 24 fable review remediation"
@@ -89471,9 +88207,6 @@
     "phase 24 vibe hook review 2 remediation": [
       "phase 24 vibe hook review 2 remediation"
     ],
-    "phase 25 alignment open findings": [
-      "phase 25 alignment open findings"
-    ],
     "phase 25 cli opencode docs": [
       "phase 25 cli opencode docs"
     ],
@@ -89501,9 +88234,6 @@
     "phase 26 alignment findings fixes": [
       "phase 26 alignment findings fixes"
     ],
-    "phase 26 alignment remaining findings": [
-      "phase 26 alignment remaining findings"
-    ],
     "phase 26 ci and test runners": [
       "phase 26 ci and test runners"
     ],
@@ -89522,9 +88252,6 @@
     "phase 27 alignment preexisting gaps": [
       "phase 27 alignment preexisting gaps"
     ],
-    "phase 27 ci red checks": [
-      "phase 27 ci red checks"
-    ],
     "phase 27 goal rebind claude and codex": [
       "phase 27 goal rebind claude and codex"
     ],
@@ -89542,9 +88269,6 @@
     ],
     "phase 28 changelog release extension": [
       "phase 28 changelog release extension"
-    ],
-    "phase 28 ci red checks": [
-      "phase 28 ci red checks"
     ],
     "phase 28 direct call off switch": [
       "phase 28 direct call off switch"
@@ -89627,9 +88351,6 @@
     "phase 3 cli codex": [
       "phase 3 cli codex"
     ],
-    "phase 3 cli deepseek harness skill packet": [
-      "phase 3 cli deepseek harness skill packet"
-    ],
     "phase 3 cli fanout output audit": [
       "phase 3 cli fanout output audit"
     ],
@@ -89689,9 +88410,6 @@
     ],
     "phase 3 drift guard warning count": [
       "phase 3 drift guard warning count"
-    ],
-    "phase 3 dsh mistral route": [
-      "phase 3 dsh mistral route"
     ],
     "phase 3 example tolerant drift guards": [
       "phase 3 example tolerant drift guards"
@@ -89800,21 +88518,6 @@
     ],
     "phase 3 overlay docs": [
       "phase 3 overlay docs"
-    ],
-    "phase 3 packets folders and docs": [
-      "phase 3 packets folders and docs"
-    ],
-    "phase 3 packets folders and docs acceptance criteria": [
-      "phase 3 packets folders and docs acceptance criteria"
-    ],
-    "phase 3 packets folders and docs goal": [
-      "phase 3 packets folders and docs goal"
-    ],
-    "phase 3 packets folders and docs plan": [
-      "phase 3 packets folders and docs plan"
-    ],
-    "phase 3 packets folders and docs tasks": [
-      "phase 3 packets folders and docs tasks"
     ],
     "phase 3 peekaboo code mode": [
       "phase 3 peekaboo code mode"
@@ -90095,9 +88798,6 @@
     "phase 4 claude window unknown": [
       "phase 4 claude window unknown"
     ],
-    "phase 4 cli cursor": [
-      "phase 4 cli cursor"
-    ],
     "phase 4 closure gate": [
       "phase 4 closure gate"
     ],
@@ -90182,9 +88882,6 @@
     "phase 4 doctrine tasks": [
       "phase 4 doctrine tasks"
     ],
-    "phase 4 dsh runtime folder and patches": [
-      "phase 4 dsh runtime folder and patches"
-    ],
     "phase 4 final deep review": [
       "phase 4 final deep review"
     ],
@@ -90260,9 +88957,6 @@
     "phase 4 open items fixes": [
       "phase 4 open items fixes"
     ],
-    "phase 4 opencode devin live capture": [
-      "phase 4 opencode devin live capture"
-    ],
     "phase 4 parallel task overlap check": [
       "phase 4 parallel task overlap check"
     ],
@@ -90298,9 +88992,6 @@
     ],
     "phase 4 reference routing wiring": [
       "phase 4 reference routing wiring"
-    ],
-    "phase 4 regeneration changelog and sweep": [
-      "phase 4 regeneration changelog and sweep"
     ],
     "phase 4 residue and machine cleanup": [
       "phase 4 residue and machine cleanup"
@@ -90485,9 +89176,6 @@
     "phase 5 claim corrections": [
       "phase 5 claim corrections"
     ],
-    "phase 5 cli devin": [
-      "phase 5 cli devin"
-    ],
     "phase 5 cli mistral vibe skill packet": [
       "phase 5 cli mistral vibe skill packet"
     ],
@@ -90529,9 +89217,6 @@
     ],
     "phase 5 doctor git ci runtime": [
       "phase 5 doctor git ci runtime"
-    ],
-    "phase 5 dsh mirror generators": [
-      "phase 5 dsh mirror generators"
     ],
     "phase 5 external user guide": [
       "phase 5 external user guide"
@@ -90850,9 +89535,6 @@
     ],
     "phase 6 declared workflows": [
       "phase 6 declared workflows"
-    ],
-    "phase 6 deep loop executor kind": [
-      "phase 6 deep loop executor kind"
     ],
     "phase 6 deep loop findings parser": [
       "phase 6 deep loop findings parser"
@@ -91187,9 +89869,6 @@
     "phase 7 dispatch recognition and hard rules": [
       "phase 7 dispatch recognition and hard rules"
     ],
-    "phase 7 dispatch recognition and stress adapter": [
-      "phase 7 dispatch recognition and stress adapter"
-    ],
     "phase 7 dispatch wrapper scan": [
       "phase 7 dispatch wrapper scan"
     ],
@@ -91412,9 +90091,6 @@
     "phase 8 doctor and ci": [
       "phase 8 doctor and ci"
     ],
-    "phase 8 dsh repo guards safety wave": [
-      "phase 8 dsh repo guards safety wave"
-    ],
     "phase 8 embedder setup and cost": [
       "phase 8 embedder setup and cost"
     ],
@@ -91624,9 +90300,6 @@
     ],
     "phase 9 document corrections": [
       "phase 9 document corrections"
-    ],
-    "phase 9 dsh context guards and goal bridge": [
-      "phase 9 dsh context guards and goal bridge"
     ],
     "phase 9 executor guards and secrets": [
       "phase 9 executor guards and secrets"
@@ -94000,9 +92673,6 @@
     "playbook docs and closeout": [
       "playbook docs and closeout"
     ],
-    "playbook docs and closeout acceptance criteria": [
-      "playbook docs and closeout acceptance criteria"
-    ],
     "playbook docs and closeout goal": [
       "playbook docs and closeout goal"
     ],
@@ -96307,9 +94977,6 @@
     "projection surface contracts": [
       "projection surface contracts"
     ],
-    "promote cli deepseek harness": [
-      "promote cli-deepseek-harness"
-    ],
     "promote qwen default reranker": [
       "promote qwen default reranker"
     ],
@@ -97128,9 +95795,6 @@
     ],
     "proxy only benchmark gate adr": [
       "proxy only benchmark gate adr"
-    ],
-    "prune adaptive opus aliases": [
-      "prune adaptive opus aliases"
     ],
     "prune foreign identity children": [
       "prune foreign identity children"
@@ -100058,9 +98722,6 @@
     "record command": [
       "Record command"
     ],
-    "record executor audit gateway": [
-      "record executor audit gateway"
-    ],
     "record iteration evidence plan": [
       "record iteration evidence plan"
     ],
@@ -101034,14 +99695,8 @@
     "regenerate 113 clean packets": [
       "regenerate 113 clean packets"
     ],
-    "regenerate after devin cursor dsh removal": [
-      "regenerate after devin cursor dsh removal"
-    ],
     "regenerate after hermes removal": [
       "regenerate after hermes removal"
-    ],
-    "regenerate and record the devin cursor dsh removal": [
-      "regenerate and record the devin cursor dsh removal"
     ],
     "regenerate chart screenshots": [
       "regenerate chart screenshots"
@@ -101082,24 +99737,6 @@
     "regeneration and verification tasks": [
       "regeneration and verification tasks"
     ],
-    "regeneration changelog and sweep": [
-      "regeneration changelog and sweep"
-    ],
-    "regeneration changelog and sweep acceptance criteria": [
-      "regeneration changelog and sweep acceptance criteria"
-    ],
-    "regeneration changelog and sweep decision record": [
-      "regeneration changelog and sweep decision record"
-    ],
-    "regeneration changelog and sweep implementation summary": [
-      "regeneration changelog and sweep implementation summary"
-    ],
-    "regeneration changelog and sweep plan": [
-      "regeneration changelog and sweep plan"
-    ],
-    "regeneration changelog and sweep tasks": [
-      "regeneration changelog and sweep tasks"
-    ],
     "regeneration identical criterion": [
       "regeneration identical criterion"
     ],
@@ -101129,9 +99766,6 @@
     ],
     "register child identity rule": [
       "register child identity rule"
-    ],
-    "register cli deepseek harness": [
-      "register cli-deepseek-harness"
     ],
     "register cli hermes": [
       "register cli-hermes"
@@ -103094,9 +101728,6 @@
     "remove chat reply": [
       "remove chat reply"
     ],
-    "remove cli devin cli cursor cli deepseek harness executors": [
-      "remove cli-devin cli-cursor cli-deepseek-harness executors"
-    ],
     "remove cli hermes executor code": [
       "remove cli-hermes executor code"
     ],
@@ -103135,12 +101766,6 @@
     ],
     "remove dependency": [
       "remove dependency"
-    ],
-    "remove devin cursor dsh docs": [
-      "remove devin cursor dsh docs"
-    ],
-    "remove devin goal remnants": [
-      "remove devin goal remnants"
     ],
     "remove dispatch directive plan": [
       "remove dispatch directive plan"
@@ -103889,9 +102514,6 @@
     ],
     "repin decision record": [
       "repin decision record"
-    ],
-    "repin dsh to rc 3": [
-      "repin dsh to rc.3"
     ],
     "repin folder becomes file upstream": [
       "repin folder becomes file upstream"
@@ -105946,18 +104568,6 @@
     "respawn lock staleness": [
       "respawn lock staleness"
     ],
-    "respect workspace trust false": [
-      "respect-workspace-trust false"
-    ],
-    "respect workspace trust false fix": [
-      "respect-workspace-trust false fix"
-    ],
-    "respect workspace trust false landed": [
-      "respect-workspace-trust false landed"
-    ],
-    "respect workspace trust false task": [
-      "respect-workspace-trust false task"
-    ],
     "response budget": [
       "response budget"
     ],
@@ -106194,9 +104804,6 @@
     ],
     "resume containment work": [
       "resume containment work"
-    ],
-    "resume continue devin live run": [
-      "resume-continue Devin live run"
     ],
     "resume contract owned assets": [
       "resume contract owned assets"
@@ -109711,9 +108318,6 @@
     "routing corpus baseline recapture": [
       "routing corpus baseline recapture"
     ],
-    "routing corpus pin recapture": [
-      "routing corpus pin recapture"
-    ],
     "routing corpus proof commands": [
       "routing corpus proof commands"
     ],
@@ -111033,24 +109637,6 @@
     ],
     "runtime hooks": [
       "runtime hooks"
-    ],
-    "runtime hosting support": [
-      "runtime hosting support"
-    ],
-    "runtime hosting support acceptance criteria": [
-      "runtime hosting support acceptance criteria"
-    ],
-    "runtime hosting support goal": [
-      "runtime hosting support goal"
-    ],
-    "runtime hosting support implementation summary": [
-      "runtime hosting support implementation summary"
-    ],
-    "runtime hosting support plan": [
-      "runtime hosting support plan"
-    ],
-    "runtime hosting support tasks": [
-      "runtime hosting support tasks"
     ],
     "runtime initialized health field": [
       "runtime_initialized health field"
@@ -116416,9 +115002,6 @@
     ],
     "single line prompt header": [
       "single-line prompt header"
-    ],
-    "single lineage cli deepseek harness": [
-      "single lineage cli-deepseek-harness"
     ],
     "single lineage contested containment": [
       "single-lineage contested containment"
@@ -130272,9 +128855,6 @@
     "stale dot opencode references in release docs": [
       "stale dot-opencode references in release docs"
     ],
-    "stale dsh home sweep": [
-      "stale dsh home sweep"
-    ],
     "stale embedder references": [
       "stale embedder references"
     ],
@@ -130486,9 +129066,6 @@
     ],
     "stale specfolder identifiers": [
       "stale specFolder identifiers"
-    ],
-    "stale specs hooks references": [
-      "stale specs hooks references"
     ],
     "stale surface corrections": [
       "stale surface corrections"
@@ -132724,9 +131301,6 @@
     "sweep rrf sh sweep rrf py": [
       "sweep-rrf.sh sweep-rrf.py"
     ],
-    "sweep session lock ancestry": [
-      "sweep session lock ancestry"
-    ],
     "sweep stale mcp processes": [
       "sweep stale mcp processes"
     ],
@@ -132889,21 +131463,6 @@
     ],
     "symlink traversal disabled at open": [
       "symlink traversal disabled at open"
-    ],
-    "symlink vibe and dsh runtimes": [
-      "symlink vibe and dsh runtimes"
-    ],
-    "symlink vibe and dsh runtimes goal": [
-      "symlink vibe and dsh runtimes goal"
-    ],
-    "symlink vibe and dsh runtimes implementation summary": [
-      "symlink vibe and dsh runtimes implementation summary"
-    ],
-    "symlink vibe and dsh runtimes plan": [
-      "symlink vibe and dsh runtimes plan"
-    ],
-    "symlink vibe and dsh runtimes tasks": [
-      "symlink vibe and dsh runtimes tasks"
     ],
     "symlinked parent escape": [
       "symlinked parent escape"
@@ -138923,9 +137482,6 @@
     "track root sweep script": [
       "track root sweep script"
     ],
-    "track roots spec md rule docs": [
-      "track roots spec.md rule docs"
-    ],
     "track roots sweep script": [
       "track roots sweep script"
     ],
@@ -143148,12 +141704,6 @@
     "verification confidence scoring": [
       "verification confidence scoring"
     ],
-    "verification degraded gateway plan": [
-      "verification degraded gateway plan"
-    ],
-    "verification degraded row lost on refresh": [
-      "verification degraded row lost on refresh"
-    ],
     "verification degraded row through the append gateway": [
       "verification_degraded row through the append gateway"
     ],
@@ -143372,9 +141922,6 @@
     ],
     "verify iteration dispatch failure": [
       "verify iteration dispatch failure"
-    ],
-    "verify iteration executor check plan": [
-      "verify-iteration executor check plan"
     ],
     "verify iteration executor missing": [
       "verify-iteration executor_missing"
@@ -143970,9 +142517,6 @@
     ],
     "vibe live hop": [
       "vibe live hop"
-    ],
-    "vibe local prompt stub gitignore": [
-      "vibe local prompt stub gitignore"
     ],
     "vibe mirror checks in ci": [
       "vibe mirror checks in ci"
@@ -146041,9 +144585,6 @@
     ],
     "workspace teams": [
       "workspace teams"
-    ],
-    "workspace trust flag": [
-      "workspace-trust flag"
     ],
     "workspace write": [
       "workspace-write"

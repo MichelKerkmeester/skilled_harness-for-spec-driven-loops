@@ -1,5 +1,5 @@
 {
-  "corpusHash": "8bc48193acba03c7d9690ac75bef5c15b656aa152b68b6d9ed66c414caad5dbb",
+  "corpusHash": "c1bf01f53c8e12ae719ded423a7def79f059a5105343c4cf9adfae3958a5cd1c",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31473,
+  "includedPathCount": 31115,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -8543,51 +8543,6 @@
     ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--codex-registered-path-verified/findings-and-recommendations.md",
     ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--codex-registered-path-verified/skill-benchmark-report.md",
     ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--codex-registered-path-verified/source.md",
-    ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-adapter/README.md",
-    ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-adapter/failed-runs.md",
-    ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-adapter/findings-and-recommendations.md",
-    ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-adapter/skill-benchmark-report.md",
-    ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-adapter/source.md",
-    ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-native-host-final/README.md",
-    ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-native-host-final/failed-runs.md",
-    ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-native-host-final/findings-and-recommendations.md",
-    ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-native-host-final/skill-benchmark-report.md",
-    ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-native-host-final/source.md",
-    ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-native-host-verified/README.md",
-    ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-native-host-verified/failed-runs.md",
-    ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-native-host-verified/findings-and-recommendations.md",
-    ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-native-host-verified/skill-benchmark-report.md",
-    ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-native-host-verified/source.md",
-    ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-native-host/README.md",
-    ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-native-host/failed-runs.md",
-    ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-native-host/findings-and-recommendations.md",
-    ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-native-host/skill-benchmark-report.md",
-    ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-native-host/source.md",
-    ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-registered-path-final/README.md",
-    ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-registered-path-final/failed-runs.md",
-    ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-registered-path-final/findings-and-recommendations.md",
-    ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-registered-path-final/skill-benchmark-report.md",
-    ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-registered-path-final/source.md",
-    ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-registered-path-verified/README.md",
-    ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-registered-path-verified/failed-runs.md",
-    ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-registered-path-verified/findings-and-recommendations.md",
-    ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-registered-path-verified/skill-benchmark-report.md",
-    ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-registered-path-verified/source.md",
-    ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-adapter/README.md",
-    ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-adapter/failed-runs.md",
-    ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-adapter/findings-and-recommendations.md",
-    ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-adapter/skill-benchmark-report.md",
-    ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-adapter/source.md",
-    ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-registered-path-final/README.md",
-    ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-registered-path-final/failed-runs.md",
-    ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-registered-path-final/findings-and-recommendations.md",
-    ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-registered-path-final/skill-benchmark-report.md",
-    ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-registered-path-final/source.md",
-    ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-registered-path-verified/README.md",
-    ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-registered-path-verified/failed-runs.md",
-    ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-registered-path-verified/findings-and-recommendations.md",
-    ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-registered-path-verified/skill-benchmark-report.md",
-    ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-registered-path-verified/source.md",
     ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--directive-unit-final/README.md",
     ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--directive-unit-final/failed-runs.md",
     ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--directive-unit-final/findings-and-recommendations.md",
@@ -9581,11 +9536,6 @@
     "specs/agents/007-agent-alignment-follow-ups/001-fanout-persona-tool-mapping/plan.md",
     "specs/agents/007-agent-alignment-follow-ups/001-fanout-persona-tool-mapping/spec.md",
     "specs/agents/007-agent-alignment-follow-ups/001-fanout-persona-tool-mapping/tasks.md",
-    "specs/agents/007-agent-alignment-follow-ups/002-deepseek-harness-persona-probe/decision-record.md",
-    "specs/agents/007-agent-alignment-follow-ups/002-deepseek-harness-persona-probe/implementation-summary.md",
-    "specs/agents/007-agent-alignment-follow-ups/002-deepseek-harness-persona-probe/plan.md",
-    "specs/agents/007-agent-alignment-follow-ups/002-deepseek-harness-persona-probe/spec.md",
-    "specs/agents/007-agent-alignment-follow-ups/002-deepseek-harness-persona-probe/tasks.md",
     "specs/agents/007-agent-alignment-follow-ups/003-orchestrate-task-package-agent-names/decision-record.md",
     "specs/agents/007-agent-alignment-follow-ups/003-orchestrate-task-package-agent-names/implementation-summary.md",
     "specs/agents/007-agent-alignment-follow-ups/003-orchestrate-task-package-agent-names/plan.md",
@@ -9956,10 +9906,6 @@
     "specs/commands/002-doctor-audit-and-fixes/002-doctor-audit-followups/029-main-ci-regenerations/plan.md",
     "specs/commands/002-doctor-audit-and-fixes/002-doctor-audit-followups/029-main-ci-regenerations/spec.md",
     "specs/commands/002-doctor-audit-and-fixes/002-doctor-audit-followups/029-main-ci-regenerations/tasks.md",
-    "specs/commands/002-doctor-audit-and-fixes/002-doctor-audit-followups/030-cursor-reconcile-test-exemption/implementation-summary.md",
-    "specs/commands/002-doctor-audit-and-fixes/002-doctor-audit-followups/030-cursor-reconcile-test-exemption/plan.md",
-    "specs/commands/002-doctor-audit-and-fixes/002-doctor-audit-followups/030-cursor-reconcile-test-exemption/spec.md",
-    "specs/commands/002-doctor-audit-and-fixes/002-doctor-audit-followups/030-cursor-reconcile-test-exemption/tasks.md",
     "specs/commands/002-doctor-audit-and-fixes/002-doctor-audit-followups/031-changelog-v4003-reality-check/implementation-summary.md",
     "specs/commands/002-doctor-audit-and-fixes/002-doctor-audit-followups/031-changelog-v4003-reality-check/plan.md",
     "specs/commands/002-doctor-audit-and-fixes/002-doctor-audit-followups/031-changelog-v4003-reality-check/spec.md",
@@ -10110,11 +10056,6 @@
     "specs/commands/007-alignment-lane-runner/001-alignment-lane-result-parser/plan.md",
     "specs/commands/007-alignment-lane-runner/001-alignment-lane-result-parser/spec.md",
     "specs/commands/007-alignment-lane-runner/001-alignment-lane-result-parser/tasks.md",
-    "specs/commands/007-alignment-lane-runner/002-devin-lane/decision-record.md",
-    "specs/commands/007-alignment-lane-runner/002-devin-lane/implementation-summary.md",
-    "specs/commands/007-alignment-lane-runner/002-devin-lane/plan.md",
-    "specs/commands/007-alignment-lane-runner/002-devin-lane/spec.md",
-    "specs/commands/007-alignment-lane-runner/002-devin-lane/tasks.md",
     "specs/commands/007-alignment-lane-runner/spec.md",
     "specs/commands/008-unified-local-alignment/decision-record.md",
     "specs/commands/008-unified-local-alignment/goal.md",
@@ -10170,12 +10111,6 @@
     "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/003-codex-and-pi-capture/plan.md",
     "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/003-codex-and-pi-capture/spec.md",
     "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/003-codex-and-pi-capture/tasks.md",
-    "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/004-opencode-devin-live-capture/acceptance-criteria.md",
-    "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/004-opencode-devin-live-capture/goal.md",
-    "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/004-opencode-devin-live-capture/implementation-summary.md",
-    "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/004-opencode-devin-live-capture/plan.md",
-    "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/004-opencode-devin-live-capture/spec.md",
-    "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/004-opencode-devin-live-capture/tasks.md",
     "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/005-chat-question-detection/acceptance-criteria.md",
     "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/005-chat-question-detection/decision-record.md",
     "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/005-chat-question-detection/goal.md",
@@ -10230,16 +10165,6 @@
     "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/013-session-signal-sweeps/plan.md",
     "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/013-session-signal-sweeps/spec.md",
     "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/013-session-signal-sweeps/tasks.md",
-    "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/014-devin-vibe-lock-probe/decision-record.md",
-    "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/014-devin-vibe-lock-probe/implementation-summary.md",
-    "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/014-devin-vibe-lock-probe/plan.md",
-    "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/014-devin-vibe-lock-probe/spec.md",
-    "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/014-devin-vibe-lock-probe/tasks.md",
-    "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/015-devin-database-reader/decision-record.md",
-    "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/015-devin-database-reader/implementation-summary.md",
-    "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/015-devin-database-reader/plan.md",
-    "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/015-devin-database-reader/spec.md",
-    "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/015-devin-database-reader/tasks.md",
     "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/016-stop-hook-auto-record/acceptance-criteria.md",
     "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/016-stop-hook-auto-record/decision-record.md",
     "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/016-stop-hook-auto-record/implementation-summary.md",
@@ -10551,14 +10476,6 @@
     "specs/hooks-plugins-extensions/goal/001-goal-hooks-cross-runtime/002-capability-probes/plan.md",
     "specs/hooks-plugins-extensions/goal/001-goal-hooks-cross-runtime/002-capability-probes/spec.md",
     "specs/hooks-plugins-extensions/goal/001-goal-hooks-cross-runtime/002-capability-probes/tasks.md",
-    "specs/hooks-plugins-extensions/goal/001-goal-hooks-cross-runtime/003-devin-goal-hooks/implementation-summary.md",
-    "specs/hooks-plugins-extensions/goal/001-goal-hooks-cross-runtime/003-devin-goal-hooks/plan.md",
-    "specs/hooks-plugins-extensions/goal/001-goal-hooks-cross-runtime/003-devin-goal-hooks/spec.md",
-    "specs/hooks-plugins-extensions/goal/001-goal-hooks-cross-runtime/003-devin-goal-hooks/tasks.md",
-    "specs/hooks-plugins-extensions/goal/001-goal-hooks-cross-runtime/004-cursor-goal-hooks/implementation-summary.md",
-    "specs/hooks-plugins-extensions/goal/001-goal-hooks-cross-runtime/004-cursor-goal-hooks/plan.md",
-    "specs/hooks-plugins-extensions/goal/001-goal-hooks-cross-runtime/004-cursor-goal-hooks/spec.md",
-    "specs/hooks-plugins-extensions/goal/001-goal-hooks-cross-runtime/004-cursor-goal-hooks/tasks.md",
     "specs/hooks-plugins-extensions/goal/001-goal-hooks-cross-runtime/005-pi-goal-hooks/implementation-summary.md",
     "specs/hooks-plugins-extensions/goal/001-goal-hooks-cross-runtime/005-pi-goal-hooks/plan.md",
     "specs/hooks-plugins-extensions/goal/001-goal-hooks-cross-runtime/005-pi-goal-hooks/spec.md",
@@ -10602,11 +10519,6 @@
     "specs/hooks-plugins-extensions/goal/003-goal-isolation/005-verification-and-validation/plan.md",
     "specs/hooks-plugins-extensions/goal/003-goal-isolation/005-verification-and-validation/spec.md",
     "specs/hooks-plugins-extensions/goal/003-goal-isolation/005-verification-and-validation/tasks.md",
-    "specs/hooks-plugins-extensions/goal/003-goal-isolation/006-opencode-goal-optimization-and-devin-removal/handover.md",
-    "specs/hooks-plugins-extensions/goal/003-goal-isolation/006-opencode-goal-optimization-and-devin-removal/implementation-summary.md",
-    "specs/hooks-plugins-extensions/goal/003-goal-isolation/006-opencode-goal-optimization-and-devin-removal/plan.md",
-    "specs/hooks-plugins-extensions/goal/003-goal-isolation/006-opencode-goal-optimization-and-devin-removal/spec.md",
-    "specs/hooks-plugins-extensions/goal/003-goal-isolation/006-opencode-goal-optimization-and-devin-removal/tasks.md",
     "specs/hooks-plugins-extensions/goal/003-goal-isolation/decision-record.md",
     "specs/hooks-plugins-extensions/goal/003-goal-isolation/implementation-summary.md",
     "specs/hooks-plugins-extensions/goal/003-goal-isolation/plan.md",
@@ -11112,10 +11024,6 @@
     "specs/hooks-plugins-extensions/session-handover/001-history-lookup-handover-integration/012-opencode-model-carry/plan.md",
     "specs/hooks-plugins-extensions/session-handover/001-history-lookup-handover-integration/012-opencode-model-carry/spec.md",
     "specs/hooks-plugins-extensions/session-handover/001-history-lookup-handover-integration/012-opencode-model-carry/tasks.md",
-    "specs/hooks-plugins-extensions/session-handover/001-history-lookup-handover-integration/013-devin-compaction-fallback-budget/implementation-summary.md",
-    "specs/hooks-plugins-extensions/session-handover/001-history-lookup-handover-integration/013-devin-compaction-fallback-budget/plan.md",
-    "specs/hooks-plugins-extensions/session-handover/001-history-lookup-handover-integration/013-devin-compaction-fallback-budget/spec.md",
-    "specs/hooks-plugins-extensions/session-handover/001-history-lookup-handover-integration/013-devin-compaction-fallback-budget/tasks.md",
     "specs/hooks-plugins-extensions/session-handover/001-history-lookup-handover-integration/decision-record.md",
     "specs/hooks-plugins-extensions/session-handover/001-history-lookup-handover-integration/review-archive/20261115T173303Z/fanout-attribution.md",
     "specs/hooks-plugins-extensions/session-handover/001-history-lookup-handover-integration/review-archive/20261115T173303Z/review-report.md",
@@ -14845,10 +14753,6 @@
     "specs/sk-doc/authoring-modes-and-playbooks/004-conversation-playbook-scenarios/004-conversation-adoption-build/016-cli-codex/plan.md",
     "specs/sk-doc/authoring-modes-and-playbooks/004-conversation-playbook-scenarios/004-conversation-adoption-build/016-cli-codex/spec.md",
     "specs/sk-doc/authoring-modes-and-playbooks/004-conversation-playbook-scenarios/004-conversation-adoption-build/016-cli-codex/tasks.md",
-    "specs/sk-doc/authoring-modes-and-playbooks/004-conversation-playbook-scenarios/004-conversation-adoption-build/017-cli-devin/implementation-summary.md",
-    "specs/sk-doc/authoring-modes-and-playbooks/004-conversation-playbook-scenarios/004-conversation-adoption-build/017-cli-devin/plan.md",
-    "specs/sk-doc/authoring-modes-and-playbooks/004-conversation-playbook-scenarios/004-conversation-adoption-build/017-cli-devin/spec.md",
-    "specs/sk-doc/authoring-modes-and-playbooks/004-conversation-playbook-scenarios/004-conversation-adoption-build/017-cli-devin/tasks.md",
     "specs/sk-doc/authoring-modes-and-playbooks/004-conversation-playbook-scenarios/004-conversation-adoption-build/018-runner-gaps/plan.md",
     "specs/sk-doc/authoring-modes-and-playbooks/004-conversation-playbook-scenarios/004-conversation-adoption-build/018-runner-gaps/spec.md",
     "specs/sk-doc/authoring-modes-and-playbooks/004-conversation-playbook-scenarios/004-conversation-adoption-build/018-runner-gaps/tasks.md",
@@ -14874,16 +14778,6 @@
     "specs/sk-doc/authoring-modes-and-playbooks/005-skill-readability-refinement/002-system-cli-orchestration/003-cli-codex/plan.md",
     "specs/sk-doc/authoring-modes-and-playbooks/005-skill-readability-refinement/002-system-cli-orchestration/003-cli-codex/spec.md",
     "specs/sk-doc/authoring-modes-and-playbooks/005-skill-readability-refinement/002-system-cli-orchestration/003-cli-codex/tasks.md",
-    "specs/sk-doc/authoring-modes-and-playbooks/005-skill-readability-refinement/002-system-cli-orchestration/004-cli-cursor/goal.md",
-    "specs/sk-doc/authoring-modes-and-playbooks/005-skill-readability-refinement/002-system-cli-orchestration/004-cli-cursor/implementation-summary.md",
-    "specs/sk-doc/authoring-modes-and-playbooks/005-skill-readability-refinement/002-system-cli-orchestration/004-cli-cursor/plan.md",
-    "specs/sk-doc/authoring-modes-and-playbooks/005-skill-readability-refinement/002-system-cli-orchestration/004-cli-cursor/spec.md",
-    "specs/sk-doc/authoring-modes-and-playbooks/005-skill-readability-refinement/002-system-cli-orchestration/004-cli-cursor/tasks.md",
-    "specs/sk-doc/authoring-modes-and-playbooks/005-skill-readability-refinement/002-system-cli-orchestration/005-cli-devin/goal.md",
-    "specs/sk-doc/authoring-modes-and-playbooks/005-skill-readability-refinement/002-system-cli-orchestration/005-cli-devin/implementation-summary.md",
-    "specs/sk-doc/authoring-modes-and-playbooks/005-skill-readability-refinement/002-system-cli-orchestration/005-cli-devin/plan.md",
-    "specs/sk-doc/authoring-modes-and-playbooks/005-skill-readability-refinement/002-system-cli-orchestration/005-cli-devin/spec.md",
-    "specs/sk-doc/authoring-modes-and-playbooks/005-skill-readability-refinement/002-system-cli-orchestration/005-cli-devin/tasks.md",
     "specs/sk-doc/authoring-modes-and-playbooks/005-skill-readability-refinement/002-system-cli-orchestration/006-cli-hermes/goal.md",
     "specs/sk-doc/authoring-modes-and-playbooks/005-skill-readability-refinement/002-system-cli-orchestration/006-cli-hermes/implementation-summary.md",
     "specs/sk-doc/authoring-modes-and-playbooks/005-skill-readability-refinement/002-system-cli-orchestration/006-cli-hermes/plan.md",
@@ -16361,13 +16255,6 @@
     "specs/system-cli-orchestration/model-rosters/010-openscale-concurrency-limit/plan.md",
     "specs/system-cli-orchestration/model-rosters/010-openscale-concurrency-limit/spec.md",
     "specs/system-cli-orchestration/model-rosters/010-openscale-concurrency-limit/tasks.md",
-    "specs/system-cli-orchestration/model-rosters/011-devin-swe-2-1-only-roster/acceptance-criteria.md",
-    "specs/system-cli-orchestration/model-rosters/011-devin-swe-2-1-only-roster/decision-record.md",
-    "specs/system-cli-orchestration/model-rosters/011-devin-swe-2-1-only-roster/goal.md",
-    "specs/system-cli-orchestration/model-rosters/011-devin-swe-2-1-only-roster/implementation-summary.md",
-    "specs/system-cli-orchestration/model-rosters/011-devin-swe-2-1-only-roster/plan.md",
-    "specs/system-cli-orchestration/model-rosters/011-devin-swe-2-1-only-roster/spec.md",
-    "specs/system-cli-orchestration/model-rosters/011-devin-swe-2-1-only-roster/tasks.md",
     "specs/system-cli-orchestration/model-rosters/012-gpt-6-3-astra-6-2-sol-roster/implementation-summary.md",
     "specs/system-cli-orchestration/model-rosters/012-gpt-6-3-astra-6-2-sol-roster/plan.md",
     "specs/system-cli-orchestration/model-rosters/012-gpt-6-3-astra-6-2-sol-roster/spec.md",
@@ -16905,180 +16792,6 @@
     "specs/system-cli-orchestration/runtime-lifecycle/001-cli-hermes-creation/016-dispatch-enforcement-ci-guard/tasks.md",
     "specs/system-cli-orchestration/runtime-lifecycle/001-cli-hermes-creation/goal.md",
     "specs/system-cli-orchestration/runtime-lifecycle/001-cli-hermes-creation/spec.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/001-deep-research/acceptance-criteria.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/001-deep-research/goal.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/001-deep-research/implementation-summary.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/001-deep-research/plan.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/001-deep-research/research-angles.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/001-deep-research/research/research.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/001-deep-research/resource-map.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/001-deep-research/spec.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/001-deep-research/tasks.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/002-dsh-offline-contract-pin/acceptance-criteria.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/002-dsh-offline-contract-pin/goal.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/002-dsh-offline-contract-pin/implementation-summary.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/002-dsh-offline-contract-pin/plan.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/002-dsh-offline-contract-pin/spec.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/002-dsh-offline-contract-pin/tasks.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/003-cli-deepseek-harness-skill-packet/acceptance-criteria.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/003-cli-deepseek-harness-skill-packet/goal.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/003-cli-deepseek-harness-skill-packet/implementation-summary.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/003-cli-deepseek-harness-skill-packet/plan.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/003-cli-deepseek-harness-skill-packet/spec.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/003-cli-deepseek-harness-skill-packet/tasks.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/004-dsh-runtime-folder-and-patches/acceptance-criteria.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/004-dsh-runtime-folder-and-patches/goal.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/004-dsh-runtime-folder-and-patches/implementation-summary.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/004-dsh-runtime-folder-and-patches/plan.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/004-dsh-runtime-folder-and-patches/spec.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/004-dsh-runtime-folder-and-patches/tasks.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/005-dsh-mirror-generators/acceptance-criteria.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/005-dsh-mirror-generators/goal.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/005-dsh-mirror-generators/implementation-summary.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/005-dsh-mirror-generators/plan.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/005-dsh-mirror-generators/spec.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/005-dsh-mirror-generators/tasks.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/006-deep-loop-executor-kind/acceptance-criteria.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/006-deep-loop-executor-kind/goal.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/006-deep-loop-executor-kind/implementation-summary.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/006-deep-loop-executor-kind/plan.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/006-deep-loop-executor-kind/spec.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/006-deep-loop-executor-kind/tasks.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/007-dispatch-recognition-and-stress-adapter/acceptance-criteria.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/007-dispatch-recognition-and-stress-adapter/goal.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/007-dispatch-recognition-and-stress-adapter/implementation-summary.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/007-dispatch-recognition-and-stress-adapter/plan.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/007-dispatch-recognition-and-stress-adapter/spec.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/007-dispatch-recognition-and-stress-adapter/tasks.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/008-dsh-repo-guards-safety-wave/acceptance-criteria.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/008-dsh-repo-guards-safety-wave/goal.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/008-dsh-repo-guards-safety-wave/implementation-summary.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/008-dsh-repo-guards-safety-wave/plan.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/008-dsh-repo-guards-safety-wave/spec.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/008-dsh-repo-guards-safety-wave/tasks.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/009-dsh-context-guards-and-goal-bridge/acceptance-criteria.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/009-dsh-context-guards-and-goal-bridge/goal.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/009-dsh-context-guards-and-goal-bridge/implementation-summary.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/009-dsh-context-guards-and-goal-bridge/plan.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/009-dsh-context-guards-and-goal-bridge/spec.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/009-dsh-context-guards-and-goal-bridge/tasks.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/010-dsh-mcp-code-mode/acceptance-criteria.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/010-dsh-mcp-code-mode/goal.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/010-dsh-mcp-code-mode/implementation-summary.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/010-dsh-mcp-code-mode/plan.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/010-dsh-mcp-code-mode/spec.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/010-dsh-mcp-code-mode/tasks.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/011-hub-registration-and-routing/acceptance-criteria.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/011-hub-registration-and-routing/goal.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/011-hub-registration-and-routing/implementation-summary.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/011-hub-registration-and-routing/plan.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/011-hub-registration-and-routing/spec.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/011-hub-registration-and-routing/tasks.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/012-deep-loop-modes-and-commands/acceptance-criteria.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/012-deep-loop-modes-and-commands/decision-record.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/012-deep-loop-modes-and-commands/goal.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/012-deep-loop-modes-and-commands/implementation-summary.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/012-deep-loop-modes-and-commands/plan.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/012-deep-loop-modes-and-commands/spec.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/012-deep-loop-modes-and-commands/tasks.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/013-dsh-live-contract-pin/acceptance-criteria.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/013-dsh-live-contract-pin/evidence/confinement.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/013-dsh-live-contract-pin/evidence/fanout-lineage.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/013-dsh-live-contract-pin/evidence/latency-and-tokens.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/013-dsh-live-contract-pin/evidence/reasoning-max.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/013-dsh-live-contract-pin/goal.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/013-dsh-live-contract-pin/implementation-summary.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/013-dsh-live-contract-pin/plan.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/013-dsh-live-contract-pin/spec.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/013-dsh-live-contract-pin/tasks.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/014-playbook-docs-and-closeout/acceptance-criteria.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/014-playbook-docs-and-closeout/evidence/playbook-run/summary.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/014-playbook-docs-and-closeout/goal.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/014-playbook-docs-and-closeout/implementation-summary.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/014-playbook-docs-and-closeout/plan.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/014-playbook-docs-and-closeout/spec.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/014-playbook-docs-and-closeout/tasks.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/015-dsh-hook-parity/acceptance-criteria.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/015-dsh-hook-parity/decision-record.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/015-dsh-hook-parity/implementation-summary.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/015-dsh-hook-parity/plan.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/015-dsh-hook-parity/spec.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/015-dsh-hook-parity/tasks.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/015-dsh-hook-parity/timeline.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/016-ci-red-check-repairs/decision-record.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/016-ci-red-check-repairs/implementation-summary.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/016-ci-red-check-repairs/plan.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/016-ci-red-check-repairs/research/research.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/016-ci-red-check-repairs/spec.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/016-ci-red-check-repairs/tasks.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/017-dsh-rc3-repin/decision-record.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/017-dsh-rc3-repin/implementation-summary.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/017-dsh-rc3-repin/plan.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/017-dsh-rc3-repin/spec.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/017-dsh-rc3-repin/tasks.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/018-dsh-single-executor-loop/acceptance-criteria.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/018-dsh-single-executor-loop/decision-record.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/018-dsh-single-executor-loop/implementation-summary.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/018-dsh-single-executor-loop/plan.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/018-dsh-single-executor-loop/spec.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/018-dsh-single-executor-loop/tasks.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/019-dsh-single-executor-hardening/acceptance-criteria.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/019-dsh-single-executor-hardening/decision-record.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/019-dsh-single-executor-hardening/goal.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/019-dsh-single-executor-hardening/implementation-summary.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/019-dsh-single-executor-hardening/plan.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/019-dsh-single-executor-hardening/review/deep-review-dashboard.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/019-dsh-single-executor-hardening/review/deep-review-strategy.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/019-dsh-single-executor-hardening/review/iterations/iteration-001.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/019-dsh-single-executor-hardening/review/prompts/iteration-1.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/019-dsh-single-executor-hardening/review/resource-map.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/019-dsh-single-executor-hardening/review/review-report.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/019-dsh-single-executor-hardening/spec.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/019-dsh-single-executor-hardening/tasks.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/020-dsh-direct-writer-gateway/goal.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/020-dsh-direct-writer-gateway/implementation-summary.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/020-dsh-direct-writer-gateway/plan.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/020-dsh-direct-writer-gateway/spec.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/020-dsh-direct-writer-gateway/tasks.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/021-dsh-remaining-direct-writers/goal.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/021-dsh-remaining-direct-writers/implementation-summary.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/021-dsh-remaining-direct-writers/plan.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/021-dsh-remaining-direct-writers/spec.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/021-dsh-remaining-direct-writers/tasks.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/022-dsh-verify-iteration-executor/goal.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/022-dsh-verify-iteration-executor/implementation-summary.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/022-dsh-verify-iteration-executor/plan.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/022-dsh-verify-iteration-executor/spec.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/022-dsh-verify-iteration-executor/tasks.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/023-dsh-lineage-executor-check/goal.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/023-dsh-lineage-executor-check/implementation-summary.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/023-dsh-lineage-executor-check/plan.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/023-dsh-lineage-executor-check/spec.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/023-dsh-lineage-executor-check/tasks.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/024-dsh-docs-alignment/implementation-summary.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/024-dsh-docs-alignment/plan.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/024-dsh-docs-alignment/spec.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/024-dsh-docs-alignment/tasks.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/025-alignment-open-findings/implementation-summary.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/025-alignment-open-findings/plan.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/025-alignment-open-findings/spec.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/025-alignment-open-findings/tasks.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/026-alignment-remaining-findings/implementation-summary.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/026-alignment-remaining-findings/plan.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/026-alignment-remaining-findings/spec.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/026-alignment-remaining-findings/tasks.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/027-ci-red-checks-after-council-retirement/implementation-summary.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/027-ci-red-checks-after-council-retirement/plan.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/027-ci-red-checks-after-council-retirement/spec.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/027-ci-red-checks-after-council-retirement/tasks.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/028-ci-red-checks-after-vibe-and-loop-counters/implementation-summary.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/028-ci-red-checks-after-vibe-and-loop-counters/plan.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/028-ci-red-checks-after-vibe-and-loop-counters/spec.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/028-ci-red-checks-after-vibe-and-loop-counters/tasks.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/decision-record.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/goal.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/handover.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/spec.md",
     "specs/system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/001-runtime-code-and-tests/acceptance-criteria.md",
     "specs/system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/001-runtime-code-and-tests/implementation-summary.md",
     "specs/system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/001-runtime-code-and-tests/plan.md",
@@ -17114,12 +16827,6 @@
     "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/002-mistral-provider-roster/plan.md",
     "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/002-mistral-provider-roster/spec.md",
     "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/002-mistral-provider-roster/tasks.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/003-dsh-mistral-route/decision-record.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/003-dsh-mistral-route/goal.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/003-dsh-mistral-route/implementation-summary.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/003-dsh-mistral-route/plan.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/003-dsh-mistral-route/spec.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/003-dsh-mistral-route/tasks.md",
     "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/004-vibe-contract-pin/evidence/catalog.md",
     "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/004-vibe-contract-pin/evidence/stdin.md",
     "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/004-vibe-contract-pin/goal.md",
@@ -17248,35 +16955,6 @@
     "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/review/fanout-attribution.md",
     "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/review/review-report.md",
     "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/spec.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/001-executor-runtime-code/acceptance-criteria.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/001-executor-runtime-code/goal.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/001-executor-runtime-code/implementation-summary.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/001-executor-runtime-code/plan.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/001-executor-runtime-code/spec.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/001-executor-runtime-code/tasks.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/002-runtime-hosting-support/acceptance-criteria.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/002-runtime-hosting-support/goal.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/002-runtime-hosting-support/implementation-summary.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/002-runtime-hosting-support/plan.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/002-runtime-hosting-support/spec.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/002-runtime-hosting-support/tasks.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/003-packets-folders-and-docs/acceptance-criteria.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/003-packets-folders-and-docs/goal.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/003-packets-folders-and-docs/implementation-summary.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/003-packets-folders-and-docs/plan.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/003-packets-folders-and-docs/spec.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/003-packets-folders-and-docs/tasks.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/004-regeneration-changelog-and-sweep/acceptance-criteria.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/004-regeneration-changelog-and-sweep/decision-record.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/004-regeneration-changelog-and-sweep/goal.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/004-regeneration-changelog-and-sweep/implementation-summary.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/004-regeneration-changelog-and-sweep/plan.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/004-regeneration-changelog-and-sweep/spec.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/004-regeneration-changelog-and-sweep/tasks.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/decision-record.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/goal.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/loop.md",
-    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/spec.md",
     "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/001-research-inputs-and-architecture/001-deep-loop-market-research/decision-record.md",
     "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/001-research-inputs-and-architecture/001-deep-loop-market-research/implementation-summary.md",
     "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/001-research-inputs-and-architecture/001-deep-loop-market-research/plan.md",
@@ -18080,11 +17758,6 @@
     "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/001-cli-codex-read-only-audit-leaf/plan.md",
     "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/001-cli-codex-read-only-audit-leaf/spec.md",
     "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/001-cli-codex-read-only-audit-leaf/tasks.md",
-    "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/002-cli-devin-executor-wiring/handover.md",
-    "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/002-cli-devin-executor-wiring/implementation-summary.md",
-    "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/002-cli-devin-executor-wiring/plan.md",
-    "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/002-cli-devin-executor-wiring/spec.md",
-    "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/002-cli-devin-executor-wiring/tasks.md",
     "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/001-executor-matrix-audit/implementation-summary.md",
     "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/001-executor-matrix-audit/plan.md",
     "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/001-executor-matrix-audit/spec.md",
@@ -18093,10 +17766,6 @@
     "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/002-cli-pi-fanout-wiring/plan.md",
     "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/002-cli-pi-fanout-wiring/spec.md",
     "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/002-cli-pi-fanout-wiring/tasks.md",
-    "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/003-devin-cursor-exec-hardening/implementation-summary.md",
-    "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/003-devin-cursor-exec-hardening/plan.md",
-    "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/003-devin-cursor-exec-hardening/spec.md",
-    "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/003-devin-cursor-exec-hardening/tasks.md",
     "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/004-per-mode-executor-parity/implementation-summary.md",
     "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/004-per-mode-executor-parity/plan.md",
     "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/004-per-mode-executor-parity/spec.md",
@@ -18110,14 +17779,6 @@
     "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/006-docs-and-closeout/spec.md",
     "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/006-docs-and-closeout/tasks.md",
     "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/spec.md",
-    "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/004-devin-fanout-allowlist-parity/implementation-summary.md",
-    "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/004-devin-fanout-allowlist-parity/plan.md",
-    "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/004-devin-fanout-allowlist-parity/spec.md",
-    "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/004-devin-fanout-allowlist-parity/tasks.md",
-    "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/005-devin-allowlist-prune-and-deepseek/implementation-summary.md",
-    "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/005-devin-allowlist-prune-and-deepseek/plan.md",
-    "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/005-devin-allowlist-prune-and-deepseek/spec.md",
-    "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/005-devin-allowlist-prune-and-deepseek/tasks.md",
     "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/spec.md",
     "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/003-write-containment-hardening/001-cli-codex-write-containment/implementation-summary.md",
     "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/003-write-containment-hardening/001-cli-codex-write-containment/plan.md",
@@ -18149,10 +17810,6 @@
     "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/006-residual-finding-closeouts/plan.md",
     "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/006-residual-finding-closeouts/spec.md",
     "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/006-residual-finding-closeouts/tasks.md",
-    "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/007-cli-devin-executor-repair/implementation-summary.md",
-    "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/007-cli-devin-executor-repair/plan.md",
-    "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/007-cli-devin-executor-repair/spec.md",
-    "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/007-cli-devin-executor-repair/tasks.md",
     "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/008-cli-pi-devpass-glm-route/implementation-summary.md",
     "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/008-cli-pi-devpass-glm-route/plan.md",
     "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/008-cli-pi-devpass-glm-route/spec.md",
@@ -22520,12 +22177,6 @@
     "specs/system-skilled-doctor/003-removed-folder-classification/plan.md",
     "specs/system-skilled-doctor/003-removed-folder-classification/spec.md",
     "specs/system-skilled-doctor/003-removed-folder-classification/tasks.md",
-    "specs/system-skilled-doctor/004-symlink-vibe-and-dsh-runtimes/decision-record.md",
-    "specs/system-skilled-doctor/004-symlink-vibe-and-dsh-runtimes/goal.md",
-    "specs/system-skilled-doctor/004-symlink-vibe-and-dsh-runtimes/implementation-summary.md",
-    "specs/system-skilled-doctor/004-symlink-vibe-and-dsh-runtimes/plan.md",
-    "specs/system-skilled-doctor/004-symlink-vibe-and-dsh-runtimes/spec.md",
-    "specs/system-skilled-doctor/004-symlink-vibe-and-dsh-runtimes/tasks.md",
     "specs/system-skilled-doctor/005-barter-upstream-fixes/acceptance-criteria.md",
     "specs/system-skilled-doctor/005-barter-upstream-fixes/decision-record.md",
     "specs/system-skilled-doctor/005-barter-upstream-fixes/implementation-summary.md",
@@ -24356,11 +24007,6 @@
     "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/054-root-readme-deep-research/resource-map.md",
     "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/054-root-readme-deep-research/spec.md",
     "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/054-root-readme-deep-research/tasks.md",
-    "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-cli-devin-deep-loop-alignment/implementation-summary.md",
-    "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-cli-devin-deep-loop-alignment/plan.md",
-    "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-cli-devin-deep-loop-alignment/resource-map.md",
-    "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-cli-devin-deep-loop-alignment/spec.md",
-    "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-cli-devin-deep-loop-alignment/tasks.md",
     "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/HANDOVER-2026-05-14-evening.md",
     "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/befor-vs-after.md",
     "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/handover.md",
@@ -30101,10 +29747,6 @@
     "specs/system-speckit/runtime-and-release/001-system-speckit-v4/063-cli-codex-dispatch-rules/plan.md",
     "specs/system-speckit/runtime-and-release/001-system-speckit-v4/063-cli-codex-dispatch-rules/spec.md",
     "specs/system-speckit/runtime-and-release/001-system-speckit-v4/063-cli-codex-dispatch-rules/tasks.md",
-    "specs/system-speckit/runtime-and-release/001-system-speckit-v4/064-cli-devin-cursor-dispatch-rules/implementation-summary.md",
-    "specs/system-speckit/runtime-and-release/001-system-speckit-v4/064-cli-devin-cursor-dispatch-rules/plan.md",
-    "specs/system-speckit/runtime-and-release/001-system-speckit-v4/064-cli-devin-cursor-dispatch-rules/spec.md",
-    "specs/system-speckit/runtime-and-release/001-system-speckit-v4/064-cli-devin-cursor-dispatch-rules/tasks.md",
     "specs/system-speckit/runtime-and-release/001-system-speckit-v4/065-cli-hermes-pi-dispatch-rules/implementation-summary.md",
     "specs/system-speckit/runtime-and-release/001-system-speckit-v4/065-cli-hermes-pi-dispatch-rules/plan.md",
     "specs/system-speckit/runtime-and-release/001-system-speckit-v4/065-cli-hermes-pi-dispatch-rules/spec.md",
@@ -31497,7 +31139,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "641b46d3091c55ea998e7dc3561f7b0176c58be8ee089d139cabbce0c4e897c8",
+  "manifestHash": "3ac43d9b3d66537491c11577238e4ce2f83a72036c6340a226db7b3e9122e8e4",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -32444,10 +32086,6 @@
       "reason": "excluded directory"
     },
     {
-      "path": "specs/agents/007-agent-alignment-follow-ups/002-deepseek-harness-persona-probe/scratch",
-      "reason": "excluded directory"
-    },
-    {
       "path": "specs/agents/007-agent-alignment-follow-ups/003-orchestrate-task-package-agent-names/scratch",
       "reason": "excluded directory"
     },
@@ -32864,10 +32502,6 @@
       "reason": "excluded directory"
     },
     {
-      "path": "specs/commands/002-doctor-audit-and-fixes/002-doctor-audit-followups/030-cursor-reconcile-test-exemption/scratch",
-      "reason": "excluded directory"
-    },
-    {
       "path": "specs/commands/002-doctor-audit-and-fixes/002-doctor-audit-followups/031-changelog-v4003-reality-check/scratch",
       "reason": "excluded directory"
     },
@@ -32980,10 +32614,6 @@
       "reason": "excluded directory"
     },
     {
-      "path": "specs/commands/007-alignment-lane-runner/002-devin-lane/scratch",
-      "reason": "excluded directory"
-    },
-    {
       "path": "specs/commands/007-alignment-lane-runner/scratch",
       "reason": "excluded directory"
     },
@@ -33036,10 +32666,6 @@
       "reason": "excluded directory"
     },
     {
-      "path": "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/004-opencode-devin-live-capture/scratch",
-      "reason": "excluded directory"
-    },
-    {
       "path": "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/005-chat-question-detection/scratch",
       "reason": "excluded directory"
     },
@@ -33076,14 +32702,6 @@
       "reason": "excluded directory"
     },
     {
-      "path": "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/014-devin-vibe-lock-probe/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/015-devin-database-reader/scratch",
-      "reason": "excluded directory"
-    },
-    {
       "path": "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/016-stop-hook-auto-record/scratch",
       "reason": "excluded directory"
     },
@@ -33093,10 +32711,6 @@
     },
     {
       "path": "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/018-auto-record-bound-packet/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/research/lineages",
       "reason": "excluded directory"
     },
     {
@@ -33281,10 +32895,6 @@
     },
     {
       "path": "specs/hooks-plugins-extensions/goal/003-goal-isolation/005-verification-and-validation/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/hooks-plugins-extensions/goal/003-goal-isolation/006-opencode-goal-optimization-and-devin-removal/scratch",
       "reason": "excluded directory"
     },
     {
@@ -33741,10 +33351,6 @@
     },
     {
       "path": "specs/hooks-plugins-extensions/session-handover/001-history-lookup-handover-integration/012-opencode-model-carry/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/hooks-plugins-extensions/session-handover/001-history-lookup-handover-integration/013-devin-compaction-fallback-budget/scratch",
       "reason": "excluded directory"
     },
     {
@@ -36464,10 +36070,6 @@
       "reason": "excluded directory"
     },
     {
-      "path": "specs/sk-doc/authoring-modes-and-playbooks/004-conversation-playbook-scenarios/004-conversation-adoption-build/017-cli-devin/scratch",
-      "reason": "excluded directory"
-    },
-    {
       "path": "specs/sk-doc/authoring-modes-and-playbooks/004-conversation-playbook-scenarios/004-conversation-adoption-build/018-runner-gaps/scratch",
       "reason": "excluded directory"
     },
@@ -36513,14 +36115,6 @@
     },
     {
       "path": "specs/sk-doc/authoring-modes-and-playbooks/005-skill-readability-refinement/002-system-cli-orchestration/003-cli-codex/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-doc/authoring-modes-and-playbooks/005-skill-readability-refinement/002-system-cli-orchestration/004-cli-cursor/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-doc/authoring-modes-and-playbooks/005-skill-readability-refinement/002-system-cli-orchestration/005-cli-devin/scratch",
       "reason": "excluded directory"
     },
     {
@@ -37812,10 +37406,6 @@
       "reason": "excluded directory"
     },
     {
-      "path": "specs/system-cli-orchestration/model-rosters/011-devin-swe-2-1-only-roster/scratch",
-      "reason": "excluded directory"
-    },
-    {
       "path": "specs/system-cli-orchestration/model-rosters/012-gpt-6-3-astra-6-2-sol-roster/scratch",
       "reason": "excluded directory"
     },
@@ -38428,174 +38018,6 @@
       "reason": "excluded directory"
     },
     {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/001-deep-research/research/deep-research-audit-ledger",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/001-deep-research/research/deep-research-ledger",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/001-deep-research/research/lineages",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/001-deep-research/research/locks-and-fencing-v1",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/001-deep-research/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/002-dsh-offline-contract-pin/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/003-cli-deepseek-harness-skill-packet/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/004-dsh-runtime-folder-and-patches/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/005-dsh-mirror-generators/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/006-deep-loop-executor-kind/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/007-dispatch-recognition-and-stress-adapter/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/008-dsh-repo-guards-safety-wave/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/009-dsh-context-guards-and-goal-bridge/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/010-dsh-mcp-code-mode/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/011-hub-registration-and-routing/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/012-deep-loop-modes-and-commands/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/013-dsh-live-contract-pin/research/fanout-live",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/013-dsh-live-contract-pin/research/fanout-live-2",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/013-dsh-live-contract-pin/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/014-playbook-docs-and-closeout/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/015-dsh-hook-parity/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/016-ci-red-check-repairs/research/deep-research-audit-ledger",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/016-ci-red-check-repairs/research/deep-research-ledger",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/016-ci-red-check-repairs/research/deltas",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/016-ci-red-check-repairs/research/dispatch-receipts",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/016-ci-red-check-repairs/research/iterations",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/016-ci-red-check-repairs/research/locks-and-fencing-v1",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/016-ci-red-check-repairs/research/prompts",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/016-ci-red-check-repairs/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/017-dsh-rc3-repin/research/fanout-rc3",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/017-dsh-rc3-repin/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/018-dsh-single-executor-loop/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/019-dsh-single-executor-hardening/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/020-dsh-direct-writer-gateway/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/021-dsh-remaining-direct-writers/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/022-dsh-verify-iteration-executor/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/023-dsh-lineage-executor-check/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/024-dsh-docs-alignment/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/025-alignment-open-findings/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/026-alignment-remaining-findings/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/027-ci-red-checks-after-council-retirement/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/028-ci-red-checks-after-vibe-and-loop-counters/scratch",
-      "reason": "excluded directory"
-    },
-    {
       "path": "specs/system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/001-runtime-code-and-tests/scratch",
       "reason": "excluded directory"
     },
@@ -38637,10 +38059,6 @@
     },
     {
       "path": "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/002-mistral-provider-roster/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/003-dsh-mistral-route/scratch",
       "reason": "excluded directory"
     },
     {
@@ -38749,26 +38167,6 @@
     },
     {
       "path": "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/001-executor-runtime-code/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/002-runtime-hosting-support/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/003-packets-folders-and-docs/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/004-regeneration-changelog-and-sweep/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/scratch",
       "reason": "excluded directory"
     },
     {
@@ -38916,18 +38314,6 @@
       "reason": "excluded directory"
     },
     {
-      "path": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/002-cli-devin-executor-wiring/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/004-devin-fanout-allowlist-parity/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/005-devin-allowlist-prune-and-deepseek/scratch",
-      "reason": "excluded directory"
-    },
-    {
       "path": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/003-write-containment-hardening/002-fanout-containment-sibling/scratch",
       "reason": "excluded directory"
     },
@@ -38993,10 +38379,6 @@
     },
     {
       "path": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/010-fanout-write-containment-hardening/013-review-lane-advisory-and-strict-config/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/010-fanout-write-containment-hardening/014-alignment-review/review/lineages",
       "reason": "excluded directory"
     },
     {
@@ -42048,10 +41430,6 @@
       "reason": "excluded directory"
     },
     {
-      "path": "specs/system-skilled-doctor/004-symlink-vibe-and-dsh-runtimes/scratch",
-      "reason": "excluded directory"
-    },
-    {
       "path": "specs/system-skilled-doctor/005-barter-upstream-fixes/scratch",
       "reason": "excluded directory"
     },
@@ -42940,10 +42318,6 @@
       "reason": "excluded directory"
     },
     {
-      "path": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-cli-devin-deep-loop-alignment/scratch",
-      "reason": "excluded directory"
-    },
-    {
       "path": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/002-spec-memory-stack/005-context-server-memory-reduction-research/research/iterations",
       "reason": "excluded directory"
     },
@@ -43065,10 +42439,6 @@
     },
     {
       "path": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/review/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch",
       "reason": "excluded directory"
     },
     {
@@ -43905,10 +43275,6 @@
     },
     {
       "path": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/001-release-cleanup/016-dead-code-and-architecture-audit/research/lineages",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/001-release-cleanup/016-dead-code-and-architecture-audit/research/manual-devin",
       "reason": "excluded directory"
     },
     {
@@ -45101,10 +44467,6 @@
     },
     {
       "path": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/063-cli-codex-dispatch-rules/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/064-cli-devin-cursor-dispatch-rules/scratch",
       "reason": "excluded directory"
     },
     {
@@ -46441,10 +45803,6 @@
     },
     {
       "path": "specs/system-speckit/spec-folder-tooling/005-subtrack-proposal-and-archive-reach/013-skill-docs-and-housekeeping/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-speckit/spec-folder-tooling/005-subtrack-proposal-and-archive-reach/review/lineages",
       "reason": "excluded directory"
     },
     {
