@@ -696,10 +696,12 @@ describe('the spend ledger', () => {
     expect(await dispatchHeadless(first)).toMatchObject({ reason: 'cost-capped' });
     const callsAfterFirst = w.upstream.calls.length;
 
-    const retry = routedInput(w.stateRoot, { runId: 'run-retry', prompt: 'CALLS=1', route: { requestId: 'req-1', maxCostUsd: 0.01 } });
+    // A retry and a recovery reach the gateway with the same request id, cap and prompt and differ
+    // only in the run id, so one dispatch stands for both; the ledger-key test above already checks
+    // that both keep the request id.
+    const retryOrRecovery = routedInput(w.stateRoot, { runId: 'run-retry', prompt: 'CALLS=1', route: { requestId: 'req-1', maxCostUsd: 0.01 } });
     const resume = routedInput(w.stateRoot, { runId: 'run-resume', prompt: 'CALLS=1', route: { requestId: 'req-resume', resumedRunId: 'run-first', maxCostUsd: 0.01 } });
-    const recovery = routedInput(w.stateRoot, { runId: 'run-recovery', prompt: 'CALLS=1', route: { requestId: 'req-1', maxCostUsd: 0.01 } });
-    for (const input of [retry, resume, recovery]) {
+    for (const input of [retryOrRecovery, resume]) {
       const outcome = await dispatchHeadless(input);
       expect(outcome, input.runId).toMatchObject({ clean: false, reason: 'cost-capped', dispatched: false, detail: 'cap-reached: spent $0.018 of $0.01' });
       expect(childSaw(input.home), input.runId).toBeNull();
