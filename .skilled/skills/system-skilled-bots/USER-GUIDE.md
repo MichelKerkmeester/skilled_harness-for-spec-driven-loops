@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.129.0
+version: 1.2.130.0
 ---
 
 # Skilled Bots User Guide
@@ -1700,25 +1700,25 @@ Documented, not run here.
 
 ### 7.8 ntfy
 
-**What you create** A user, access token and notice topic on a deny-all ntfy server. `bots channel setup ntfy` stores the token, the server address and the deep link a notice opens. [assets/channels/ntfy.md](../assets/channels/ntfy.md) has the manual steps, and [Messaging Channels section 8](skilled-bot-execution/references/messaging-channels.md#8-ntfy) covers the server check, the reply topic and answering from the phone.
+**What you create** A user, access token and notice topic on a deny-all ntfy server. `bots channel setup ntfy` stores the token, the server address and the deep link a notice opens. [assets/channels/ntfy.md](assets/channels/ntfy.md) has the manual steps, and [Messaging Channels section 8](skilled-bot-execution/references/messaging-channels.md#8-ntfy) covers the server check, the reply topic and answering from the phone.
 
 **Start and check** `bots channel listen ntfy` checks the server and its token, logs `bots: ntfy ready as <user> at <host>`, and holds the reply stream once a reply topic is linked.
 
 ### 7.9 Discord
 
-**What you create** A Discord application with a bot token, added to a server with the scopes the bot needs. [assets/channels/discord.md](../assets/channels/discord.md) holds the manual steps, and [Messaging Channels section 9](skilled-bot-execution/references/messaging-channels.md#9-discord) covers the Gateway connection, the daily identify limit and the health records.
+**What you create** A Discord application with a bot token, added to a server with the scopes the bot needs. [assets/channels/discord.md](assets/channels/discord.md) holds the manual steps, and [Messaging Channels section 9](skilled-bot-execution/references/messaging-channels.md#9-discord) covers the Gateway connection, the daily identify limit and the health records.
 
 **Start and check** `bots channel link discord` prints a code to send to the bot in a direct message, and `bots channel listen discord` calls `/users/@me` once and logs `bots: discord ready as <bot username>`.
 
 ### 7.10 Microsoft Teams
 
-**What you create** A single-tenant Azure Bot resource, its app registration and client secret, and an HTTPS ingress that forwards your bot's messaging endpoint to the listener. [assets/channels/teams.md](../assets/channels/teams.md) holds the manual steps, and [Messaging Channels section 10](skilled-bot-execution/references/messaging-channels.md#10-microsoft-teams) covers the token check and the Adaptive Card.
+**What you create** A single-tenant Azure Bot resource, its app registration and client secret, and an HTTPS ingress that forwards your bot's messaging endpoint to the listener. [assets/channels/teams.md](assets/channels/teams.md) holds the manual steps, and [Messaging Channels section 10](skilled-bot-execution/references/messaging-channels.md#10-microsoft-teams) covers the token check and the Adaptive Card.
 
 **Start and check** `bots channel listen teams` binds `127.0.0.1:8790` at `/api/messages` and logs `bots: teams listening on 127.0.0.1:8790/api/messages`. Setup builds no tunnel for Teams; your own ingress forwards to it.
 
 ### 7.11 Web push
 
-**What you create** A page origin and a browser that opens the page's link. Setup makes the token key and the VAPID key on the host. [assets/channels/webpush.md](../assets/channels/webpush.md) holds the manual steps, and [Messaging Channels section 11](skilled-bot-execution/references/messaging-channels.md#11-web-push) covers the encrypted push, the single-use answer tokens and the page's bounds.
+**What you create** A page origin and a browser that opens the page's link. Setup makes the token key and the VAPID key on the host. [assets/channels/webpush.md](assets/channels/webpush.md) holds the manual steps, and [Messaging Channels section 11](skilled-bot-execution/references/messaging-channels.md#11-web-push) covers the encrypted push, the single-use answer tokens and the page's bounds.
 
 **Start and check** `bots channel listen webpush` binds the page server on `127.0.0.1:8789` and logs `bots: webpush page listening on 127.0.0.1:8789`. Your own HTTPS ingress must forward the stored origin to it.
 
@@ -1730,19 +1730,19 @@ Documented, not run here.
 
 ### 7.13 SMS
 
-**What you create** A Twilio account and number, its account SID and auth token, and an HTTPS ingress forwarding the provider's address to the listener. [assets/channels/sms.md](../assets/channels/sms.md) holds the manual steps, and [Messaging Channels section 13](skilled-bot-execution/references/messaging-channels.md#13-sms) covers the signature check, the keyword rule and the paced send.
+**What you create** A Twilio account and number, its account SID and auth token, and an HTTPS ingress forwarding the provider's address to the listener. [assets/channels/sms.md](assets/channels/sms.md) holds the manual steps, and [Messaging Channels section 13](skilled-bot-execution/references/messaging-channels.md#13-sms) covers the signature check, the keyword rule and the paced send.
 
 **Start and check** `bots channel listen sms` binds `127.0.0.1:8788` and logs `bots: sms listening on 127.0.0.1:8788`. Setup installs no tunnel for SMS; your own ingress forwards to it.
 
 ### 7.14 Email
 
-**What you create** A mailbox with IMAP and SMTP access, an app password, the mail server's authserv-id and the two server names. [assets/channels/email.md](../assets/channels/email.md) holds the manual steps, and [Messaging Channels section 14](skilled-bot-execution/references/messaging-channels.md#14-email) covers the trust rule and the reply reference. No mail library is approved for the runtime yet, so setup stops at the probe with `email-client-missing` and the listener writes a halted health record.
+**What you create** A mailbox with IMAP and SMTP access, an app password, the mail server's authserv-id and the two server names. [assets/channels/email.md](assets/channels/email.md) holds the manual steps, and [Messaging Channels section 14](skilled-bot-execution/references/messaging-channels.md#14-email) covers the trust rule and the reply reference. No mail library is approved for the runtime yet, so setup stops at the probe with `email-client-missing` and the listener writes a halted health record.
 
 **Start and check** `bots channel listen email` reads the inbox over IMAP IDLE and logs `bots: email ready` once a mail client is bound.
 
 ### 7.15 Matrix
 
-**What you create** A bot account on a homeserver you trust, its access token and its homeserver address, and a direct room with encryption off. [assets/channels/matrix.md](../assets/channels/matrix.md) holds the manual steps, and [Messaging Channels section 15](skilled-bot-execution/references/messaging-channels.md#15-matrix) covers the sync loop, the transaction ids and the gap read.
+**What you create** A bot account on a homeserver you trust, its access token and its homeserver address, and a direct room with encryption off. [assets/channels/matrix.md](assets/channels/matrix.md) holds the manual steps, and [Messaging Channels section 15](skilled-bot-execution/references/messaging-channels.md#15-matrix) covers the sync loop, the transaction ids and the gap read.
 
 **Start and check** `bots channel link matrix` prints a code for a direct room, and `bots channel listen matrix` calls `/account/whoami` once and logs `bots: matrix ready as <user id>`.
 
