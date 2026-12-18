@@ -42,6 +42,7 @@
       "implementation-summary.md",
       ".vibe/config.toml",
       ".skilled/hooks/cli-dispatch/lib/dispatch-rule-checks.mjs",
+      ".skilled/commands/assets/local-skilled-alignment/run-lanes.cjs",
       ".skilled/hooks/cli-dispatch/lib/dispatch-rule-checks.test.mjs",
       ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts",
       ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
@@ -95,6 +96,12 @@
         "name": "dispatch-rule-checks.mjs",
         "kind": "file",
         "path": ".skilled/hooks/cli-dispatch/lib/dispatch-rule-checks.mjs",
+        "source": "derived"
+      },
+      {
+        "name": "run-lanes.cjs",
+        "kind": "file",
+        "path": ".skilled/commands/assets/local-skilled-alignment/run-lanes.cjs",
         "source": "derived"
       },
       {
@@ -192,17 +199,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "Mistral launched Mistral 5 Flash, and the operator wants the next alignment run on it through Vibe",
     "created_at": "2026-12-18T06:29:05Z",
-    "last_save_at": "2026-12-18T07:01:18.163Z",
+    "last_save_at": "2026-12-18T07:11:15.444Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -212,13 +213,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:27d63112eb206685eab5cf242b5479ae108b0a1a1ba43fdcf93dfa81d5a5a4fd",
+    "source_fingerprint": "sha256:4defd6a0d1df71b80308be6199474e39178137cd368e761e2a0de477e1907113",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "6e310b30f7d902d87940fa366e1237c6259e4444512de038556e2c9802d56218",
       "plan.md": "fb3c9beb59ee2785a56722725554cf3a29e6c17531e29e112325ad9d3145ad7d",
       "tasks.md": "332ccf16b12b0ec2841b719a1251e91b1de083ae120133ed1d6858b468fa3e24",
-      "implementation-summary.md": "5fb935a140e1f1fbda8c7e5df908cd8399a8a4e8f2cbdd25b1ff07a7c0939412"
+      "implementation-summary.md": "0a8bbb997f30cddea5fa6c274350ffa71aba923be8f8c92650355fbb4dc672eb"
     },
     "last_active_at": null
   }

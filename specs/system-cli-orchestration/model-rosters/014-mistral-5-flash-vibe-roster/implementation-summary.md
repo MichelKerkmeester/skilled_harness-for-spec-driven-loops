@@ -109,7 +109,7 @@ The Mistral API probe came first and fixed the level at `max`. The config row fo
 
 1. **The API level probe was not saved as a file.** The sending session observed which levels Mistral accepts and refuses. The smoke export in `scratch/evidence/` is the saved proof that `max` runs.
 2. **The live stress contract still lists only `deepseek-flash`.** `tests/stress/cli-adapter/live-contracts.json` says the model must be that alias. Widening it adds a live run, so it waits for a decision.
-3. **`run-lanes.cjs` was never edited.** The handoff note listed a `VIBE_ROSTER` edit in that file, but no such file exists in the checkout, so there was nothing to change.
+3. **The alignment lane roster is operator-local.** `VIBE_ROSTER` in `.skilled/commands/assets/local-skilled-alignment/run-lanes.cjs` holds `mistral-5-flash`, but `.gitignore` excludes that folder, so the edit lives only in the primary checkout. Its list also carries `glm-flash`, which `.vibe/config.toml` has no row for.
 <!-- /ANCHOR:limitations -->
 
 ---
