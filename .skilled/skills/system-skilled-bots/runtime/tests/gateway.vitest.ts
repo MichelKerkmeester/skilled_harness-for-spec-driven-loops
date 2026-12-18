@@ -376,9 +376,6 @@ describe('the credential gateway', () => {
   it('charges a cut off call the room it held and releases the hold when its child gives up on the answer', async () => {
     const w = await world({ hold: true });
     const capped = token(w.paths, 'run-a', { maxCostUsd: 0.01 });
-    const estimate = callEstimateUsd(Buffer.from(JSON.stringify(NEAR_CAP_BODY)), PRICED);
-    expect(estimate).not.toBeNull();
-    const held = Math.round((estimate ?? 0) * 1_000_000) / 1_000_000;
     const body = JSON.stringify(NEAR_CAP_BODY);
     const client = httpRequest(`${w.gateway.baseUrl}/r/run-a/openai/v1/responses`, {
       method: 'POST',
@@ -387,13 +384,17 @@ describe('the credential gateway', () => {
     client.on('error', () => undefined);
     client.end(body);
     await until(() => w.upstream.calls.length === 1);
+    await until(() => Object.values(readLedger(w.paths, 'request-run-a').inflight).some((hold) => hold.runId === 'run-a'));
+    // The hold is read from the ledger while the call is live, so the charge is checked against what the gateway reserved rather than a second run of the pricing.
+    const held = Object.values(readLedger(w.paths, 'request-run-a').inflight).find((hold) => hold.runId === 'run-a')?.usd;
+    expect(held).toBeGreaterThan(0);
     client.destroy();
     // A call nobody reads may still be billed, so it is charged what it held and its hold is cleared.
     await until(() => readLedger(w.paths, 'request-run-a').runs['run-a']?.unreported === 1);
     const ledger = readLedger(w.paths, 'request-run-a');
     expect(ledger).toMatchObject({ inflight: {}, runs: { 'run-a': { unreported: 1 } } });
-    expect(ledger.runs['run-a']?.spentUsd).toBeCloseTo(held, 6);
-    expect(ledger.spentUsd).toBeCloseTo(held, 6);
+    expect(ledger.runs['run-a']?.spentUsd).toBeCloseTo(held ?? Number.NaN, 6);
+    expect(ledger.spentUsd).toBeCloseTo(held ?? Number.NaN, 6);
     // The room left is the cap less that charge, and this call alone still takes what is left of it.
     w.upstream.release();
     expect((await call(w.gateway, 'run-a', capped, NEAR_CAP_BODY)).status).toBe(200);
@@ -645,9 +646,6 @@ describe('a routed dispatch', () => {
     });
     expect(prepared.kind).toBe('routed');
     if (prepared.kind !== 'routed') return;
-    const estimate = callEstimateUsd(Buffer.from(JSON.stringify({ model: PRICED, input: 'hello' })), PRICED);
-    expect(estimate).not.toBeNull();
-    const held = Math.round((estimate ?? 0) * 1_000_000) / 1_000_000;
     const controller = new AbortController();
     const pending = fetch(`${prepared.env.OPENAI_BASE_URL as string}/responses`, {
       method: 'POST',
@@ -657,7 +655,9 @@ describe('a routed dispatch', () => {
     }).then((answer) => answer.text()).catch(() => null);
     await until(() => w.upstream.calls.length === 1
       && Object.values(readLedger(w.paths, 'run-run-held').inflight).some((hold) => hold.runId === 'run-held'));
-
+    // The hold is read from the ledger while the call is live, so the charge is checked against what the gateway reserved rather than a second run of the pricing.
+    const held = Object.values(readLedger(w.paths, 'run-run-held').inflight).find((hold) => hold.runId === 'run-held')?.usd;
+    expect(held).toBeGreaterThan(0);
     const settled = prepared.settle();
     expect(settled.cost).toEqual({ costUsd: null, costSource: 'unreported' });
 
@@ -667,8 +667,8 @@ describe('a routed dispatch', () => {
     // The abandoned call is charged what it held, so the ledger records that charge even though the run settled as unreported.
     const ledger = readLedger(w.paths, 'run-run-held');
     expect(ledger).toMatchObject({ inflight: {}, runs: { 'run-held': { unreported: 1 } } });
-    expect(ledger.runs['run-held']?.spentUsd).toBeCloseTo(held, 6);
-    expect(ledger.spentUsd).toBeCloseTo(held, 6);
+    expect(ledger.runs['run-held']?.spentUsd).toBeCloseTo(held ?? Number.NaN, 6);
+    expect(ledger.spentUsd).toBeCloseTo(held ?? Number.NaN, 6);
   }, 30_000);
 });
 
