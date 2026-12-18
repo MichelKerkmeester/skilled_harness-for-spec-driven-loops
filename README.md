@@ -33,7 +33,7 @@ Built for Claude Code, Codex, OpenCode, Pi Agent and Mistral Vibe.
 - **14 On-Demand Skills** - eight parent hubs with 43 modes, plus standalone skills for specs, git and prompts
 - **26 Shared Hooks** - session handover, goals, routing, quality checks, git and secret guards, running in all five runtimes through one thin adapter each
 - **11 Specialized Agents** - focused roles for implementation, review, research, docs, design and orchestration
-- **17 Doctor Commands** - install Skilled in your own project, check the setup and keep it current
+- **18 Doctor Commands** - install Skilled in your own project, check the setup and keep it current
 - **Code Mode MCP** - external MCP tools called through one TypeScript interface
 
 &nbsp;
@@ -148,7 +148,7 @@ From request to documented result:
          ┌──────────────────────────────────────────┐
          │    HOOKS, PLUGINS + EXTENSIONS           │
          │  26 shared hooks, one thin adapter in    │
-         │  each of the 8 runtimes                  │
+         │  each of the 5 runtimes                  │
          │                                          │
          │  Enforce the gates, guard secrets and    │
          │  git, carry the session across resets    │
@@ -180,7 +180,7 @@ From request to documented result:
          ┌──────────────────────────────────────────┐
          │     SPEC KIT (documentation framework)   │
          │  specs/<track>/###-feature/ - scratch/   │
-         │  4 levels - template set - 43 rules      │
+         │  4 levels - template set - 45 rules      │
          │  trigger index │ ripgrep retrieval       │
          └──────────────────────────────────────────┘
 ```
@@ -207,7 +207,7 @@ The advisor is a resident daemon behind one command-line front door. When the da
 
 Every conversation that changes files gets a numbered folder in the specs tree, grouped by track. The depth of its documents scales with the task. There are four documentation levels (1, 2, 3 and 3+). Level 1 holds a spec, a plan, a task list and an implementation summary. Level 2 adds acceptance criteria, and each row must be met, or settled in a decision record, before the packet can close. Level 3 adds architecture sections and a decision record. Level 3+ adds governance for complex work.
 
-Beside those documents, each folder keeps two small metadata files that the save step refreshes and a scratch folder for temporary work. The validator runs 43 rules against a folder and reports what fails.
+Beside those documents, each folder keeps two small metadata files that the save step refreshes and a scratch folder for temporary work. The validator runs 45 rules against a folder and reports what fails.
 
 Folders nest in a fixed way. A track is the top folder, usually named after the skill or system the work touches. As a track grows, it can hold one level of named sub-tracks that group its packets by theme. Each sub-track numbers its own packets from 001 and keeps its own archive for finished work. A sub-track is always a proposal you approve.
 
@@ -252,6 +252,8 @@ The commands below are what runs underneath. Type one yourself only when you wan
 `/deep:loop` builds a loop on demand inside the packet that owns the work. It runs a list, a rotation or a graph of items, and an item counts as done only when its verify command exits 0. The packet's goal sets a round cap and a no-progress exit, so every loop stops on its own: done, blocked, capped or out of progress.
 
 Research and review are the other two deep loops. `/deep:research` investigates a question one focused pass at a time. Results grow in one research document inside the spec folder. `/deep:review` audits code in passes, ranks every finding P0, P1 or P2 and never edits the code it reviews.
+
+Every deep-loop run lives in a child phase of a phase parent, so its follow-up phases have a parent to join. Name a track or a phase parent and the run gets the next child. A plain packet is refused, because a standard packet may not gain phase children.
 
 Each pass runs in a fresh context against state kept on disk. A script, not the agent, decides when to stop. A review stays open below its minimum iteration count, while a P0 is active or while a required check still fails, and it ends in a PASS, CONDITIONAL or FAIL verdict. A loop survives crashes and new sessions, because its progress lives in files.
 
@@ -664,9 +666,9 @@ Eighteen doctor commands check and repair the setup, one area each. Seventeen be
 
 ## 12. 🔗 CODE MODE MCP
 
-Code Mode lets the agent call external tools, such as Figma, GitHub, Chrome DevTools, ClickUp and Webflow, through one TypeScript interface. Tool definitions load when a call needs them, not up front, so they cost no context until then.
+Code Mode lets the agent call external tools, such as Figma, GitHub, Chrome DevTools, ClickUp and Notion, through one TypeScript interface. Tool definitions load when a call needs them, not up front, so they cost no context until then.
 
-Code Mode is the only MCP server Skilled registers. Its seven tools find tools, describe one, list them all, run a chain of calls, add or remove a provider and name the keys a tool needs. A provider config file declares 16 external providers, among them Peekaboo for macOS screen automation and `chrome_devtools_headless` for the signed-in headless browser. Their keys live in a dotenv file that only Code Mode reads.
+Code Mode is the only MCP server Skilled registers. Its seven tools find tools, describe one, list them all, run a chain of calls, add or remove a provider and name the keys a tool needs. A provider config file declares 14 external providers, among them Peekaboo for macOS screen automation and `chrome_devtools_headless` for the signed-in headless browser. Their keys live in a dotenv file that only Code Mode reads.
 
 `/doctor:mcp install` builds Code Mode and registers it in five project config files for four runtimes: OpenCode, Claude Code (two files), Codex and Pi. Each write waits for its own approval. Mistral Vibe has no Code Mode registration. `/doctor:mcp debug` reports PASS, WARN, FAIL or SKIP per check, including an optional Peekaboo check that reads SKIP when the manual is not registered, and its fix mode adds guided repair.
 
