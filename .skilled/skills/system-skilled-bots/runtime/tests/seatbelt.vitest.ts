@@ -16,6 +16,7 @@ import { performance } from 'node:perf_hooks';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { SEATBELT_NESTED, SEATBELT_ROOT_MISSING, SEATBELT_UNAVAILABLE, buildSeatbeltProfile, gitConfinement, isNestedSandboxFailure, wrapCommand } from '../lib/seatbelt.js';
+import { stressIt } from './stress-support.js';
 import { cleanupTemp, isolatedEnv, tempDir, TEST_MARKER_ENV } from './support.js';
 
 /** The launcher macOS ships for seatbelt profiles; no other platform has one. */
@@ -572,7 +573,7 @@ describe('worktree git', () => {
 // ───────────────────────────────────────────────────────────────────
 
 describe('timing', () => {
-  it('builds a profile and wraps the command in under 10 ms per dispatch, measured over 100 calls', () => {
+  stressIt('builds a profile and wraps the command in under 10 ms per dispatch, measured over 100 calls', () => {
     const world = stubWorld();
     const cwd = join(world.root, 'work');
     const lineage = join(world.root, 'lineage');

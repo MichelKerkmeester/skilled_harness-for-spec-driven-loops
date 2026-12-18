@@ -18,6 +18,7 @@ import { join, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { billingBasis, costFor, costSourceBasis, PRICE_TABLE, priceUsage, readRunCost, STDOUT_READ_BYTES, unpricedSource, VIBE_EXPORT_FILE } from '../lib/run-cost.js';
+import { stressIt } from './stress-support.js';
 import { cleanupTemp, tempDir } from './support.js';
 
 afterEach(cleanupTemp);
@@ -206,7 +207,7 @@ describe('billing basis and the vibe record', () => {
 });
 
 describe('parse time', () => {
-  it('reads a stream a hundred times the largest fixture in under 50 ms', () => {
+  stressIt('reads a stream a hundred times the largest fixture in under 50 ms', () => {
     const largest = ['claude-stream.jsonl', 'codex-exec.jsonl', 'opencode-steps.jsonl', 'opencode-real-unpriced.jsonl']
       .map(fixture)
       .sort((a, b) => b.length - a.length)[0] as string;
