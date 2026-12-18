@@ -1,18 +1,18 @@
 {
   "mergedFrom": [
-    "devin-1",
-    "devin-2",
+    "removed-cli-1",
+    "removed-cli-2",
     "vibe-1",
     "vibe-2"
   ],
   "lineageExecutors": {
-    "devin-1": {
-      "kind": "cli-devin",
+    "removed-cli-1": {
+      "kind": "removed-cli",
       "model": "deepseek-v4-1-flash-max",
       "reasoningEffort": null
     },
-    "devin-2": {
-      "kind": "cli-devin",
+    "removed-cli-2": {
+      "kind": "removed-cli",
       "model": "deepseek-v4-1-flash-max",
       "reasoningEffort": null
     },
@@ -40,7 +40,7 @@
       "resolvedAtIteration": 3,
       "frontierStatus": "answered",
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "resolved": false
     },
@@ -56,7 +56,7 @@
       "resolvedAtIteration": 2,
       "frontierStatus": "answered",
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "resolved": false
     },
@@ -72,7 +72,7 @@
       "resolvedAtIteration": 7,
       "frontierStatus": "exhausted",
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "resolved": false
     },
@@ -88,7 +88,7 @@
       "resolvedAtIteration": 7,
       "frontierStatus": "exhausted",
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "resolved": false
     },
@@ -104,7 +104,7 @@
       "resolvedAtIteration": 8,
       "frontierStatus": "answered",
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "resolved": false
     },
@@ -120,7 +120,7 @@
       "resolvedAtIteration": 9,
       "frontierStatus": "answered",
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "resolved": false
     },
@@ -136,7 +136,7 @@
       "resolvedAtIteration": 10,
       "frontierStatus": "answered",
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "resolved": false
     },
@@ -152,7 +152,7 @@
       "resolvedAtIteration": 11,
       "frontierStatus": "answered",
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "resolved": false
     }
@@ -361,14 +361,14 @@
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:32-33, :59, :133, :177, :281",
         ".skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:55",
         "`rg -n \"operators\" .skilled/skills/system-skilled-bots/runtime/lib/ .skilled/bin/bots.cjs` (no matches)",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/steer.md (absent; no lead rulings to apply)"
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/steer.md (absent; no lead rulings to apply)"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-2",
+          "lineage": "removed-cli-2",
           "reason": "runner_failed:quota"
         }
       ]
@@ -401,11 +401,11 @@
         "Live CLI output: `bots activity`, `bots inbox --json`, `bots answer item-1 yes --as ada`"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -508,14 +508,14 @@
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:32-33, :59, :133, :177, :281",
         ".skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:55",
         "`rg -n \"operators\" .skilled/skills/system-skilled-bots/runtime/lib/ .skilled/bin/bots.cjs` (no matches)",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/steer.md (absent; no lead rulings to apply)"
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/steer.md (absent; no lead rulings to apply)"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-2",
+          "lineage": "removed-cli-2",
           "reason": "runner_failed:quota"
         }
       ]
@@ -548,11 +548,11 @@
         "Live CLI output: `bots activity`, `bots inbox --json`, `bots answer item-1 yes --as ada`"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -655,11 +655,11 @@
         "Live CLI output: `bots activity`, `bots inbox --json`, `bots answer item-1 yes --as ada`"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -685,14 +685,14 @@
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:32-33, :59, :133, :177, :281",
         ".skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:55",
         "`rg -n \"operators\" .skilled/skills/system-skilled-bots/runtime/lib/ .skilled/bin/bots.cjs` (no matches)",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/steer.md (absent; no lead rulings to apply)"
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/steer.md (absent; no lead rulings to apply)"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-2",
+          "lineage": "removed-cli-2",
           "reason": "runner_failed:quota"
         }
       ]
@@ -718,14 +718,14 @@
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:32-33, :59, :133, :177, :281",
         ".skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:55",
         "`rg -n \"operators\" .skilled/skills/system-skilled-bots/runtime/lib/ .skilled/bin/bots.cjs` (no matches)",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/steer.md (absent; no lead rulings to apply)"
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/steer.md (absent; no lead rulings to apply)"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-2",
+          "lineage": "removed-cli-2",
           "reason": "runner_failed:quota"
         }
       ]
@@ -786,11 +786,11 @@
         "Live CLI output: `bots activity`, `bots inbox --json`, `bots answer item-1 yes --as ada`"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -865,14 +865,14 @@
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:32-33, :59, :133, :177, :281",
         ".skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:55",
         "`rg -n \"operators\" .skilled/skills/system-skilled-bots/runtime/lib/ .skilled/bin/bots.cjs` (no matches)",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/steer.md (absent; no lead rulings to apply)"
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/steer.md (absent; no lead rulings to apply)"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-2",
+          "lineage": "removed-cli-2",
           "reason": "runner_failed:quota"
         }
       ]
@@ -947,14 +947,14 @@
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:32-33, :59, :133, :177, :281",
         ".skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:55",
         "`rg -n \"operators\" .skilled/skills/system-skilled-bots/runtime/lib/ .skilled/bin/bots.cjs` (no matches)",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/steer.md (absent; no lead rulings to apply)"
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/steer.md (absent; no lead rulings to apply)"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-2",
+          "lineage": "removed-cli-2",
           "reason": "runner_failed:quota"
         }
       ]
@@ -1119,14 +1119,14 @@
         "specs/system-skilled-bots/003-openbot-parity-build/009-skills/spec.md:169",
         ".skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:253",
         ".skilled/skills/system-skilled-bots/runtime/lib/status.ts:323, :350",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/steer.md (absent; no lead rulings to apply)"
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/steer.md (absent; no lead rulings to apply)"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-2",
+          "lineage": "removed-cli-2",
           "reason": "runner_failed:quota"
         }
       ]
@@ -1161,11 +1161,11 @@
         ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -1189,7 +1189,7 @@
     },
     {
       "id": "finding-10-2-p1-phase-008-plan-md-31-and-req-007-the-scan-covers-the-run-folder-only-while-th",
-      "text": "**P1 — phase 008, `plan.md:31` and REQ-007: the scan covers the run folder only, while the child's own transcript and workspace are outside it.** The value reaches the child environment by design; the child (Codex, Claude Code, OpenCode, Devin) writes its own session transcript under its own store, and it can write the value into the checkout or worktree. The scan of `$RUN`, the record and the delivery message cannot see either. The claim \"the value reaches exactly one child environment and no other surface\" is true of the runtime's writes and false of the child's. **Exact edit:** narrow the claim to \"the runtime writes the value to no surface; the child can copy it anywhere it can write\", add a scan of the executor's known session store where the executor names one, and document the boundary in §6. [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/008-vault/plan.md:31] [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/008-vault/spec.md:96]",
+      "text": "**P1 — phase 008, `plan.md:31` and REQ-007: the scan covers the run folder only, while the child's own transcript and workspace are outside it.** The value reaches the child environment by design; the child (Codex, Claude Code, OpenCode, removed-cli) writes its own session transcript under its own store, and it can write the value into the checkout or worktree. The scan of `$RUN`, the record and the delivery message cannot see either. The claim \"the value reaches exactly one child environment and no other surface\" is true of the runtime's writes and false of the child's. **Exact edit:** narrow the claim to \"the runtime writes the value to no surface; the child can copy it anywhere it can write\", add a scan of the executor's known session store where the executor names one, and document the boundary in §6. [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/008-vault/plan.md:31] [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/008-vault/spec.md:96]",
       "addedAtIteration": 10,
       "sources": [
         "specs/system-skilled-bots/003-openbot-parity-build/008-vault/plan.md",
@@ -1201,11 +1201,11 @@
         ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -1239,14 +1239,14 @@
         "specs/system-skilled-bots/003-openbot-parity-build/009-skills/spec.md:169",
         ".skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:253",
         ".skilled/skills/system-skilled-bots/runtime/lib/status.ts:323, :350",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/steer.md (absent; no lead rulings to apply)"
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/steer.md (absent; no lead rulings to apply)"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-2",
+          "lineage": "removed-cli-2",
           "reason": "runner_failed:quota"
         }
       ]
@@ -1314,14 +1314,14 @@
         "specs/system-skilled-bots/003-openbot-parity-build/009-skills/spec.md:169",
         ".skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:253",
         ".skilled/skills/system-skilled-bots/runtime/lib/status.ts:323, :350",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/steer.md (absent; no lead rulings to apply)"
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/steer.md (absent; no lead rulings to apply)"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-2",
+          "lineage": "removed-cli-2",
           "reason": "runner_failed:quota"
         }
       ]
@@ -1340,11 +1340,11 @@
         ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -1439,14 +1439,14 @@
         "specs/system-skilled-bots/003-openbot-parity-build/009-skills/tasks.md:152",
         "specs/system-skilled-bots/003-openbot-parity-build/008-vault/tasks.md:165",
         "All eleven `spec.md` `REQ` tables and `acceptance-criteria.md` `AC` tables (mechanical diff)",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/steer.md (absent; no lead rulings to apply)"
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/steer.md (absent; no lead rulings to apply)"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-2",
+          "lineage": "removed-cli-2",
           "reason": "runner_failed:quota"
         }
       ]
@@ -1468,11 +1468,11 @@
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/plan.md"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -1532,11 +1532,11 @@
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/plan.md"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -1551,14 +1551,14 @@
         "specs/system-skilled-bots/003-openbot-parity-build/009-skills/tasks.md:152",
         "specs/system-skilled-bots/003-openbot-parity-build/008-vault/tasks.md:165",
         "All eleven `spec.md` `REQ` tables and `acceptance-criteria.md` `AC` tables (mechanical diff)",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/steer.md (absent; no lead rulings to apply)"
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/steer.md (absent; no lead rulings to apply)"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-2",
+          "lineage": "removed-cli-2",
           "reason": "runner_failed:quota"
         }
       ]
@@ -1621,14 +1621,14 @@
         "specs/system-skilled-bots/003-openbot-parity-build/009-skills/tasks.md:152",
         "specs/system-skilled-bots/003-openbot-parity-build/008-vault/tasks.md:165",
         "All eleven `spec.md` `REQ` tables and `acceptance-criteria.md` `AC` tables (mechanical diff)",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/steer.md (absent; no lead rulings to apply)"
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/steer.md (absent; no lead rulings to apply)"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-2",
+          "lineage": "removed-cli-2",
           "reason": "runner_failed:quota"
         }
       ]
@@ -1743,14 +1743,14 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:82",
         ".utcp_config.json:130, :149",
         "specs/system-skilled-bots/003-openbot-parity-build/008-vault/spec.md:153, :160",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/steer.md (absent; no lead rulings to apply)"
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/steer.md (absent; no lead rulings to apply)"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-2",
+          "lineage": "removed-cli-2",
           "reason": "runner_failed:quota"
         }
       ]
@@ -1775,11 +1775,11 @@
         ".opencode/bin (readlink)"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -2085,11 +2085,11 @@
         ".opencode/bin (readlink)"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -2121,14 +2121,14 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:82",
         ".utcp_config.json:130, :149",
         "specs/system-skilled-bots/003-openbot-parity-build/008-vault/spec.md:153, :160",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/steer.md (absent; no lead rulings to apply)"
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/steer.md (absent; no lead rulings to apply)"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-2",
+          "lineage": "removed-cli-2",
           "reason": "runner_failed:quota"
         }
       ]
@@ -2395,11 +2395,11 @@
         ".opencode/bin (readlink)"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -2431,14 +2431,14 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:82",
         ".utcp_config.json:130, :149",
         "specs/system-skilled-bots/003-openbot-parity-build/008-vault/spec.md:153, :160",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/steer.md (absent; no lead rulings to apply)"
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/steer.md (absent; no lead rulings to apply)"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-2",
+          "lineage": "removed-cli-2",
           "reason": "runner_failed:quota"
         }
       ]
@@ -2722,11 +2722,11 @@
         ".opencode/bin (readlink)"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -3271,15 +3271,15 @@
         "specs/system-skilled-bots/003-openbot-parity-build/001-activity-and-actor/tasks.md:54",
         "specs/system-skilled-bots/003-openbot-parity-build/004-computer-exposure/tasks.md:141",
         "specs/system-skilled-bots/003-openbot-parity-build/004-computer-exposure/spec.md:32",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/iterations/iteration-006.md:21, iteration-007.md:23, iteration-012.md:20",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/steer.md (absent; no lead rulings to apply)"
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/iterations/iteration-006.md:21, iteration-007.md:23, iteration-012.md:20",
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/steer.md (absent; no lead rulings to apply)"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-2",
+          "lineage": "removed-cli-2",
           "reason": "runner_failed:quota"
         }
       ]
@@ -3340,7 +3340,7 @@
     },
     {
       "id": "finding-13-2-p2-the-reducer-registry-lists-45-findings-where-the-delta-set-holds-40-because-f",
-      "text": "**P2 — The reducer registry lists 45 findings where the delta set holds 40, because five \"Verified —\" observations are numbered inside three iterations' `## Findings` sections.** Iterations 6, 7 and 12 number their verified observations alongside their findings [SOURCE: specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/iterations/iteration-006.md:21] [SOURCE: specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/iterations/iteration-007.md:23] [SOURCE: specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/iterations/iteration-012.md:20], and the reducer indexes every numbered line, so the registry counts 45 while the delta rows — the canonical finding set — count 40. The iteration files are write-once and were not edited; the synthesis records the canonical count and the reason for the difference. **Exact edit for future runs**: keep verified observations in `## Ruled Out` or a separate `## Verified` section, never as numbered Findings lines.",
+      "text": "**P2 — The reducer registry lists 45 findings where the delta set holds 40, because five \"Verified —\" observations are numbered inside three iterations' `## Findings` sections.** Iterations 6, 7 and 12 number their verified observations alongside their findings [SOURCE: specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/iterations/iteration-006.md:21] [SOURCE: specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/iterations/iteration-007.md:23] [SOURCE: specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/iterations/iteration-012.md:20], and the reducer indexes every numbered line, so the registry counts 45 while the delta rows — the canonical finding set — count 40. The iteration files are write-once and were not edited; the synthesis records the canonical count and the reason for the difference. **Exact edit for future runs**: keep verified observations in `## Ruled Out` or a separate `## Verified` section, never as numbered Findings lines.",
       "addedAtIteration": 13,
       "sources": [
         "All twelve `deltas/iter-*.jsonl` finding rows (40)",
@@ -3350,15 +3350,15 @@
         "specs/system-skilled-bots/003-openbot-parity-build/001-activity-and-actor/tasks.md:54",
         "specs/system-skilled-bots/003-openbot-parity-build/004-computer-exposure/tasks.md:141",
         "specs/system-skilled-bots/003-openbot-parity-build/004-computer-exposure/spec.md:32",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/iterations/iteration-006.md:21, iteration-007.md:23, iteration-012.md:20",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/steer.md (absent; no lead rulings to apply)"
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/iterations/iteration-006.md:21, iteration-007.md:23, iteration-012.md:20",
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/steer.md (absent; no lead rulings to apply)"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-2",
+          "lineage": "removed-cli-2",
           "reason": "runner_failed:quota"
         }
       ]
@@ -3393,15 +3393,15 @@
         "specs/system-skilled-bots/003-openbot-parity-build/001-activity-and-actor/tasks.md:54",
         "specs/system-skilled-bots/003-openbot-parity-build/004-computer-exposure/tasks.md:141",
         "specs/system-skilled-bots/003-openbot-parity-build/004-computer-exposure/spec.md:32",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/iterations/iteration-006.md:21, iteration-007.md:23, iteration-012.md:20",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/steer.md (absent; no lead rulings to apply)"
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/iterations/iteration-006.md:21, iteration-007.md:23, iteration-012.md:20",
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/steer.md (absent; no lead rulings to apply)"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-2",
+          "lineage": "removed-cli-2",
           "reason": "runner_failed:quota"
         }
       ]
@@ -3529,14 +3529,14 @@
         "specs/system-skilled-bots/003-openbot-parity-build/010-conversations/spec.md:148, :149, :163",
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:178, :185, :209",
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/plan.md:77, :90",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/steer.md (absent; no lead rulings to apply)"
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/steer.md (absent; no lead rulings to apply)"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-2",
+          "lineage": "removed-cli-2",
           "reason": "runner_failed:quota"
         }
       ]
@@ -3561,11 +3561,11 @@
         "Host command output: `security help add-generic-password`"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -3659,14 +3659,14 @@
         "specs/system-skilled-bots/003-openbot-parity-build/010-conversations/spec.md:148, :149, :163",
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:178, :185, :209",
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/plan.md:77, :90",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/steer.md (absent; no lead rulings to apply)"
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/steer.md (absent; no lead rulings to apply)"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-2",
+          "lineage": "removed-cli-2",
           "reason": "runner_failed:quota"
         }
       ]
@@ -3691,11 +3691,11 @@
         "Host command output: `security help add-generic-password`"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -3740,11 +3740,11 @@
         "Host command output: `security help add-generic-password`"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -3784,14 +3784,14 @@
         "specs/system-skilled-bots/003-openbot-parity-build/010-conversations/spec.md:148, :149, :163",
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:178, :185, :209",
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/plan.md:77, :90",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/steer.md (absent; no lead rulings to apply)"
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/steer.md (absent; no lead rulings to apply)"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-2",
+          "lineage": "removed-cli-2",
           "reason": "runner_failed:quota"
         }
       ]
@@ -3863,11 +3863,11 @@
         "Host command output: `security help add-generic-password`"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -3887,14 +3887,14 @@
         "specs/system-skilled-bots/003-openbot-parity-build/010-conversations/spec.md:148, :149, :163",
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:178, :185, :209",
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/plan.md:77, :90",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/steer.md (absent; no lead rulings to apply)"
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/steer.md (absent; no lead rulings to apply)"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-2",
+          "lineage": "removed-cli-2",
           "reason": "runner_failed:quota"
         }
       ]
@@ -3966,11 +3966,11 @@
         "Host command output: `security help add-generic-password`"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -3990,14 +3990,14 @@
         "specs/system-skilled-bots/003-openbot-parity-build/010-conversations/spec.md:148, :149, :163",
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:178, :185, :209",
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/plan.md:77, :90",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/steer.md (absent; no lead rulings to apply)"
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/steer.md (absent; no lead rulings to apply)"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-2",
+          "lineage": "removed-cli-2",
           "reason": "runner_failed:quota"
         }
       ]
@@ -4091,14 +4091,14 @@
         "specs/system-skilled-bots/003-openbot-parity-build/010-conversations/spec.md:148, :149, :163",
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:178, :185, :209",
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/plan.md:77, :90",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/steer.md (absent; no lead rulings to apply)"
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/steer.md (absent; no lead rulings to apply)"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-2",
+          "lineage": "removed-cli-2",
           "reason": "runner_failed:quota"
         }
       ]
@@ -4183,14 +4183,14 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:117",
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:123, :240",
         ".skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:253",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/steer.md (absent; no lead rulings to apply)"
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/steer.md (absent; no lead rulings to apply)"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-2",
+          "lineage": "removed-cli-2",
           "reason": "runner_failed:quota"
         }
       ]
@@ -4247,11 +4247,11 @@
         "Host toolchain output: `cargo --version`, `cargo clippy --version`, `cargo fmt --version`"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -4329,11 +4329,11 @@
         "Host toolchain output: `cargo --version`, `cargo clippy --version`, `cargo fmt --version`"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -4358,14 +4358,14 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:117",
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:123, :240",
         ".skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:253",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/steer.md (absent; no lead rulings to apply)"
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/steer.md (absent; no lead rulings to apply)"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-2",
+          "lineage": "removed-cli-2",
           "reason": "runner_failed:quota"
         }
       ]
@@ -4436,14 +4436,14 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:117",
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:123, :240",
         ".skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:253",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/steer.md (absent; no lead rulings to apply)"
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/steer.md (absent; no lead rulings to apply)"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-2",
+          "lineage": "removed-cli-2",
           "reason": "runner_failed:quota"
         }
       ]
@@ -4475,11 +4475,11 @@
         "Host toolchain output: `cargo --version`, `cargo clippy --version`, `cargo fmt --version`"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -4557,11 +4557,11 @@
         "Host toolchain output: `cargo --version`, `cargo clippy --version`, `cargo fmt --version`"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -4660,11 +4660,11 @@
         "Host toolchain output: `cargo --version`, `cargo clippy --version`, `cargo fmt --version`"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -4761,14 +4761,14 @@
         "specs/system-skilled-bots/003-openbot-parity-build/009-skills/spec.md:170",
         ".skilled/bin/bots.cjs:17, :64, :425",
         "`.opencode/bin/bots.cjs` and `.skilled/bin/bots.cjs` SHA-1 comparison (identical)",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/steer.md (absent; no lead rulings to apply)"
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/steer.md (absent; no lead rulings to apply)"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-2",
+          "lineage": "removed-cli-2",
           "reason": "runner_failed:quota"
         }
       ]
@@ -4795,11 +4795,11 @@
         ".skilled/commands/doctor/scripts/mcp-doctor-lib.sh"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -4890,11 +4890,11 @@
         ".skilled/commands/doctor/scripts/mcp-doctor-lib.sh"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -4916,14 +4916,14 @@
         "specs/system-skilled-bots/003-openbot-parity-build/009-skills/spec.md:170",
         ".skilled/bin/bots.cjs:17, :64, :425",
         "`.opencode/bin/bots.cjs` and `.skilled/bin/bots.cjs` SHA-1 comparison (identical)",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/steer.md (absent; no lead rulings to apply)"
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/steer.md (absent; no lead rulings to apply)"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-2",
+          "lineage": "removed-cli-2",
           "reason": "runner_failed:quota"
         }
       ]
@@ -4982,11 +4982,11 @@
         ".skilled/commands/doctor/scripts/mcp-doctor-lib.sh"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -5024,14 +5024,14 @@
         "specs/system-skilled-bots/003-openbot-parity-build/009-skills/spec.md:170",
         ".skilled/bin/bots.cjs:17, :64, :425",
         "`.opencode/bin/bots.cjs` and `.skilled/bin/bots.cjs` SHA-1 comparison (identical)",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/steer.md (absent; no lead rulings to apply)"
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/steer.md (absent; no lead rulings to apply)"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-2",
+          "lineage": "removed-cli-2",
           "reason": "runner_failed:quota"
         }
       ]
@@ -5101,14 +5101,14 @@
         "specs/system-skilled-bots/003-openbot-parity-build/009-skills/spec.md:170",
         ".skilled/bin/bots.cjs:17, :64, :425",
         "`.opencode/bin/bots.cjs` and `.skilled/bin/bots.cjs` SHA-1 comparison (identical)",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/steer.md (absent; no lead rulings to apply)"
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/steer.md (absent; no lead rulings to apply)"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-2",
+          "lineage": "removed-cli-2",
           "reason": "runner_failed:quota"
         }
       ]
@@ -5135,11 +5135,11 @@
         ".skilled/commands/doctor/scripts/mcp-doctor-lib.sh"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -5198,11 +5198,11 @@
         ".skilled/commands/doctor/scripts/mcp-doctor-lib.sh"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -5301,14 +5301,14 @@
         "specs/system-skilled-bots/003-openbot-parity-build/004-computer-exposure/spec.md:147",
         "specs/system-skilled-bots/003-openbot-parity-build/005-memory/spec.md:150, :151, :152",
         "specs/system-skilled-bots/003-openbot-parity-build/005-memory/plan.md:150",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/steer.md (absent; no lead rulings to apply)"
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/steer.md (absent; no lead rulings to apply)"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-2",
+          "lineage": "removed-cli-2",
           "reason": "runner_failed:quota"
         }
       ]
@@ -5342,11 +5342,11 @@
         ".skilled/skills/system-skilled-bots/bots-run/references/"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -5443,11 +5443,11 @@
         ".skilled/skills/system-skilled-bots/bots-run/references/"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -5485,14 +5485,14 @@
         "specs/system-skilled-bots/003-openbot-parity-build/004-computer-exposure/spec.md:147",
         "specs/system-skilled-bots/003-openbot-parity-build/005-memory/spec.md:150, :151, :152",
         "specs/system-skilled-bots/003-openbot-parity-build/005-memory/plan.md:150",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/steer.md (absent; no lead rulings to apply)"
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/steer.md (absent; no lead rulings to apply)"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-2",
+          "lineage": "removed-cli-2",
           "reason": "runner_failed:quota"
         }
       ]
@@ -5567,11 +5567,11 @@
         ".skilled/skills/system-skilled-bots/bots-run/references/"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -5590,14 +5590,14 @@
         "specs/system-skilled-bots/003-openbot-parity-build/004-computer-exposure/spec.md:147",
         "specs/system-skilled-bots/003-openbot-parity-build/005-memory/spec.md:150, :151, :152",
         "specs/system-skilled-bots/003-openbot-parity-build/005-memory/plan.md:150",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/steer.md (absent; no lead rulings to apply)"
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/steer.md (absent; no lead rulings to apply)"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-2",
+          "lineage": "removed-cli-2",
           "reason": "runner_failed:quota"
         }
       ]
@@ -5631,11 +5631,11 @@
         ".skilled/skills/system-skilled-bots/bots-run/references/"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -5710,11 +5710,11 @@
         ".skilled/skills/system-skilled-bots/bots-run/references/"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -5841,11 +5841,11 @@
         "Live CLI output: `bots channel list`, `bots chat my-bot --transcript`"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -5880,14 +5880,14 @@
         "specs/system-skilled-bots/003-openbot-parity-build/009-skills/spec.md:254",
         "specs/system-skilled-bots/003-openbot-parity-build/010-conversations/spec.md:162",
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:65, :172",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/steer.md (absent; no lead rulings to apply)"
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/steer.md (absent; no lead rulings to apply)"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-2",
+          "lineage": "removed-cli-2",
           "reason": "runner_failed:quota"
         }
       ]
@@ -5910,11 +5910,11 @@
         "Live CLI output: `bots channel list`, `bots chat my-bot --transcript`"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -5949,14 +5949,14 @@
         "specs/system-skilled-bots/003-openbot-parity-build/009-skills/spec.md:254",
         "specs/system-skilled-bots/003-openbot-parity-build/010-conversations/spec.md:162",
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:65, :172",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/steer.md (absent; no lead rulings to apply)"
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/steer.md (absent; no lead rulings to apply)"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-2",
+          "lineage": "removed-cli-2",
           "reason": "runner_failed:quota"
         }
       ]
@@ -6001,11 +6001,11 @@
         "Live CLI output: `bots channel list`, `bots chat my-bot --transcript`"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -6062,14 +6062,14 @@
         "specs/system-skilled-bots/003-openbot-parity-build/009-skills/spec.md:254",
         "specs/system-skilled-bots/003-openbot-parity-build/010-conversations/spec.md:162",
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:65, :172",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/steer.md (absent; no lead rulings to apply)"
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/steer.md (absent; no lead rulings to apply)"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-2",
+          "lineage": "removed-cli-2",
           "reason": "runner_failed:quota"
         }
       ]
@@ -6132,11 +6132,11 @@
         "Live CLI output: `bots channel list`, `bots chat my-bot --transcript`"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -6153,14 +6153,14 @@
         "specs/system-skilled-bots/003-openbot-parity-build/009-skills/spec.md:254",
         "specs/system-skilled-bots/003-openbot-parity-build/010-conversations/spec.md:162",
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:65, :172",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/steer.md (absent; no lead rulings to apply)"
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/steer.md (absent; no lead rulings to apply)"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-2",
+          "lineage": "removed-cli-2",
           "reason": "runner_failed:quota"
         }
       ]
@@ -6201,11 +6201,11 @@
         "Live CLI output: `bots channel list`, `bots chat my-bot --transcript`"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -6268,11 +6268,11 @@
         "Host command output: `python3 --version`, `bot-check.cjs .`"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -6307,14 +6307,14 @@
         "specs/system-skilled-bots/003-openbot-parity-build/006-approval-grants/spec.md:103, :104, :147, :173",
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:43, :45, :62",
         ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:117",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/steer.md (absent; no lead rulings to apply)"
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/steer.md (absent; no lead rulings to apply)"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-2",
+          "lineage": "removed-cli-2",
           "reason": "runner_failed:quota"
         }
       ]
@@ -6372,14 +6372,14 @@
         "specs/system-skilled-bots/003-openbot-parity-build/006-approval-grants/spec.md:103, :104, :147, :173",
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:43, :45, :62",
         ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:117",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/steer.md (absent; no lead rulings to apply)"
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/steer.md (absent; no lead rulings to apply)"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-2",
+          "lineage": "removed-cli-2",
           "reason": "runner_failed:quota"
         }
       ]
@@ -6402,11 +6402,11 @@
         "Host command output: `python3 --version`, `bot-check.cjs .`"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -6464,14 +6464,14 @@
         "specs/system-skilled-bots/003-openbot-parity-build/006-approval-grants/spec.md:103, :104, :147, :173",
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:43, :45, :62",
         ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:117",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/steer.md (absent; no lead rulings to apply)"
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/steer.md (absent; no lead rulings to apply)"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-2",
+          "lineage": "removed-cli-2",
           "reason": "runner_failed:quota"
         }
       ]
@@ -6494,11 +6494,11 @@
         "Host command output: `python3 --version`, `bot-check.cjs .`"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -6579,14 +6579,14 @@
         "specs/system-skilled-bots/003-openbot-parity-build/006-approval-grants/spec.md:103, :104, :147, :173",
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:43, :45, :62",
         ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:117",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/steer.md (absent; no lead rulings to apply)"
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/steer.md (absent; no lead rulings to apply)"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-2",
+          "lineage": "removed-cli-2",
           "reason": "runner_failed:quota"
         }
       ]
@@ -6717,11 +6717,11 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -6735,14 +6735,14 @@
         "specs/system-skilled-bots/003-openbot-parity-build/008-vault/spec.md:148, :149, :153, :160, :189, :243",
         "specs/system-skilled-bots/003-openbot-parity-build/010-conversations/spec.md:148, :209",
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:175, :176, :177, :223",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/steer.md (absent; no lead rulings to apply)"
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/steer.md (absent; no lead rulings to apply)"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-2",
+          "lineage": "removed-cli-2",
           "reason": "runner_failed:quota"
         }
       ]
@@ -6798,14 +6798,14 @@
         "specs/system-skilled-bots/003-openbot-parity-build/008-vault/spec.md:148, :149, :153, :160, :189, :243",
         "specs/system-skilled-bots/003-openbot-parity-build/010-conversations/spec.md:148, :209",
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:175, :176, :177, :223",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/steer.md (absent; no lead rulings to apply)"
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/steer.md (absent; no lead rulings to apply)"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-2",
+          "lineage": "removed-cli-2",
           "reason": "runner_failed:quota"
         }
       ]
@@ -6826,11 +6826,11 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -6884,14 +6884,14 @@
         "specs/system-skilled-bots/003-openbot-parity-build/008-vault/spec.md:148, :149, :153, :160, :189, :243",
         "specs/system-skilled-bots/003-openbot-parity-build/010-conversations/spec.md:148, :209",
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:175, :176, :177, :223",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/steer.md (absent; no lead rulings to apply)"
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/steer.md (absent; no lead rulings to apply)"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-2",
+          "lineage": "removed-cli-2",
           "reason": "runner_failed:quota"
         }
       ]
@@ -6912,11 +6912,11 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -6981,11 +6981,11 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -7088,11 +7088,11 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -7129,14 +7129,14 @@
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:179",
         ".skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:24",
         ".skilled/skills/system-skilled-bots/runtime/lib/status.ts:106",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/steer.md (absent; no lead rulings to apply)"
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/steer.md (absent; no lead rulings to apply)"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-2",
+          "lineage": "removed-cli-2",
           "reason": "runner_failed:quota"
         }
       ]
@@ -7172,11 +7172,11 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -7213,14 +7213,14 @@
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:179",
         ".skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:24",
         ".skilled/skills/system-skilled-bots/runtime/lib/status.ts:106",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/steer.md (absent; no lead rulings to apply)"
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/steer.md (absent; no lead rulings to apply)"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-2",
+          "lineage": "removed-cli-2",
           "reason": "runner_failed:quota"
         }
       ]
@@ -7272,14 +7272,14 @@
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:179",
         ".skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:24",
         ".skilled/skills/system-skilled-bots/runtime/lib/status.ts:106",
-        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/devin-2/steer.md (absent; no lead rulings to apply)"
+        "specs/system-skilled-bots/002-openbot-parity-research/002-plan-review-research/research/lineages/removed-cli-2/steer.md (absent; no lead rulings to apply)"
       ],
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-2",
+          "lineage": "removed-cli-2",
           "reason": "runner_failed:quota"
         }
       ]
@@ -7298,11 +7298,11 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -7340,11 +7340,11 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts"
       ],
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ],
       "_untrusted": [
         {
-          "lineage": "devin-1",
+          "lineage": "removed-cli-1",
           "reason": "runner_failed:quota"
         }
       ]
@@ -7410,7 +7410,7 @@
       "contentHash": "13ee751f6aba",
       "addedAtIteration": 1,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -7437,7 +7437,7 @@
       "contentHash": "73efb7a3d95b",
       "addedAtIteration": 1,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -7455,7 +7455,7 @@
       "contentHash": "7ec34965f841",
       "addedAtIteration": 1,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -7464,7 +7464,7 @@
       "contentHash": "8777286c5c9d",
       "addedAtIteration": 1,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -7473,7 +7473,7 @@
       "contentHash": "8aa13846bc02",
       "addedAtIteration": 1,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -7482,7 +7482,7 @@
       "contentHash": "b2b83381764d",
       "addedAtIteration": 1,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -7500,7 +7500,7 @@
       "contentHash": "b8589413c485",
       "addedAtIteration": 1,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -7518,7 +7518,7 @@
       "contentHash": "dac5741e432f",
       "addedAtIteration": 1,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -7554,7 +7554,7 @@
       "contentHash": "f7de34fea184",
       "addedAtIteration": 1,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -7563,7 +7563,7 @@
       "contentHash": "129ef07e1348",
       "addedAtIteration": 10,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -7572,7 +7572,7 @@
       "contentHash": "16743974f8bd",
       "addedAtIteration": 10,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -7590,7 +7590,7 @@
       "contentHash": "20af0bfbbcb7",
       "addedAtIteration": 10,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -7644,7 +7644,7 @@
       "contentHash": "c279b18850e9",
       "addedAtIteration": 10,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -7653,7 +7653,7 @@
       "contentHash": "c83b38e2e9a0",
       "addedAtIteration": 10,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -7680,7 +7680,7 @@
       "contentHash": "ebb89f52aac4",
       "addedAtIteration": 10,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -7707,7 +7707,7 @@
       "contentHash": "092c99fc5409",
       "addedAtIteration": 11,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -7725,7 +7725,7 @@
       "contentHash": "37066beac28a",
       "addedAtIteration": 11,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -7761,7 +7761,7 @@
       "contentHash": "768a07d29823",
       "addedAtIteration": 11,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -7770,7 +7770,7 @@
       "contentHash": "7e34a6dc7cc5",
       "addedAtIteration": 11,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -7806,7 +7806,7 @@
       "contentHash": "96e106900ff9",
       "addedAtIteration": 11,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -7842,7 +7842,7 @@
       "contentHash": "fb5bc2004197",
       "addedAtIteration": 11,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -7869,7 +7869,7 @@
       "contentHash": "19767a2947fc",
       "addedAtIteration": 12,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -7878,7 +7878,7 @@
       "contentHash": "22fa714630c0",
       "addedAtIteration": 12,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -7887,7 +7887,7 @@
       "contentHash": "382fc8b23c9a",
       "addedAtIteration": 12,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -7923,7 +7923,7 @@
       "contentHash": "5df62ea188d6",
       "addedAtIteration": 12,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -7932,7 +7932,7 @@
       "contentHash": "5f1e61e25d1f",
       "addedAtIteration": 12,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -7950,7 +7950,7 @@
       "contentHash": "8287f0e9c243",
       "addedAtIteration": 12,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -7977,7 +7977,7 @@
       "contentHash": "b752c8615db2",
       "addedAtIteration": 12,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -8031,7 +8031,7 @@
       "contentHash": "2bc02cb280f4",
       "addedAtIteration": 13,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -8049,7 +8049,7 @@
       "contentHash": "32c2c59cfbc4",
       "addedAtIteration": 13,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -8058,7 +8058,7 @@
       "contentHash": "48f6732bd0fa",
       "addedAtIteration": 13,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -8094,7 +8094,7 @@
       "contentHash": "86ac2da3c733",
       "addedAtIteration": 13,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -8166,7 +8166,7 @@
       "contentHash": "2f5a560a9c18",
       "addedAtIteration": 2,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -8175,7 +8175,7 @@
       "contentHash": "30e580b0f93d",
       "addedAtIteration": 2,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -8193,7 +8193,7 @@
       "contentHash": "53ef8b44b3e3",
       "addedAtIteration": 2,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -8220,7 +8220,7 @@
       "contentHash": "83dea89b8d2d",
       "addedAtIteration": 2,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -8238,7 +8238,7 @@
       "contentHash": "90e7a245a845",
       "addedAtIteration": 2,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -8256,7 +8256,7 @@
       "contentHash": "b699b348bd6a",
       "addedAtIteration": 2,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -8265,7 +8265,7 @@
       "contentHash": "bbc6b4ae0ee0",
       "addedAtIteration": 2,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -8274,7 +8274,7 @@
       "contentHash": "fe822f753a87",
       "addedAtIteration": 2,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -8301,7 +8301,7 @@
       "contentHash": "372fcd67ac3e",
       "addedAtIteration": 3,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -8310,7 +8310,7 @@
       "contentHash": "3e4381d3d59c",
       "addedAtIteration": 3,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -8328,7 +8328,7 @@
       "contentHash": "48cb94dc2464",
       "addedAtIteration": 3,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -8337,7 +8337,7 @@
       "contentHash": "4a349b7818e8",
       "addedAtIteration": 3,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -8346,7 +8346,7 @@
       "contentHash": "4f61c3c927c5",
       "addedAtIteration": 3,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -8364,7 +8364,7 @@
       "contentHash": "6343bb41349d",
       "addedAtIteration": 3,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -8373,7 +8373,7 @@
       "contentHash": "75fa0e8662f0",
       "addedAtIteration": 3,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -8391,7 +8391,7 @@
       "contentHash": "9dad060832ab",
       "addedAtIteration": 3,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -8418,7 +8418,7 @@
       "contentHash": "cfbd9114972c",
       "addedAtIteration": 3,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -8454,7 +8454,7 @@
       "contentHash": "2b3e6192470f",
       "addedAtIteration": 4,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -8490,7 +8490,7 @@
       "contentHash": "9e6cb176d302",
       "addedAtIteration": 4,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -8508,7 +8508,7 @@
       "contentHash": "a8bf25eb1cc4",
       "addedAtIteration": 4,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -8526,7 +8526,7 @@
       "contentHash": "b5b6418fcba6",
       "addedAtIteration": 4,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -8535,7 +8535,7 @@
       "contentHash": "ba32e6c00431",
       "addedAtIteration": 4,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -8544,7 +8544,7 @@
       "contentHash": "bf7a97e95dab",
       "addedAtIteration": 4,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -8553,7 +8553,7 @@
       "contentHash": "c464e7dc5228",
       "addedAtIteration": 4,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -8571,7 +8571,7 @@
       "contentHash": "c8e42008fe15",
       "addedAtIteration": 4,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -8580,7 +8580,7 @@
       "contentHash": "ce918995c484",
       "addedAtIteration": 4,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -8607,7 +8607,7 @@
       "contentHash": "31385a0b8841",
       "addedAtIteration": 5,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -8625,7 +8625,7 @@
       "contentHash": "42822d484b80",
       "addedAtIteration": 5,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -8643,7 +8643,7 @@
       "contentHash": "535efadd4155",
       "addedAtIteration": 5,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -8652,7 +8652,7 @@
       "contentHash": "64d605e96338",
       "addedAtIteration": 5,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -8706,7 +8706,7 @@
       "contentHash": "a7f700648e77",
       "addedAtIteration": 5,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -8715,7 +8715,7 @@
       "contentHash": "c75cca5ecc32",
       "addedAtIteration": 5,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -8724,7 +8724,7 @@
       "contentHash": "cd6f067cf1d5",
       "addedAtIteration": 5,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -8733,7 +8733,7 @@
       "contentHash": "f73fe96d1248",
       "addedAtIteration": 5,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -8742,7 +8742,7 @@
       "contentHash": "1526401ab58f",
       "addedAtIteration": 6,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -8778,7 +8778,7 @@
       "contentHash": "598b232e576e",
       "addedAtIteration": 6,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -8805,7 +8805,7 @@
       "contentHash": "7093aa05f696",
       "addedAtIteration": 6,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -8823,7 +8823,7 @@
       "contentHash": "778903e7d721",
       "addedAtIteration": 6,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -8850,7 +8850,7 @@
       "contentHash": "dd1892ba1a50",
       "addedAtIteration": 6,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -8859,7 +8859,7 @@
       "contentHash": "f0649c67b972",
       "addedAtIteration": 6,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -8886,7 +8886,7 @@
       "contentHash": "0b24c189b6c1",
       "addedAtIteration": 7,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -8895,7 +8895,7 @@
       "contentHash": "0ffcee23026d",
       "addedAtIteration": 7,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -8985,7 +8985,7 @@
       "contentHash": "9e018ee773fa",
       "addedAtIteration": 7,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -8994,7 +8994,7 @@
       "contentHash": "9ed59d464b47",
       "addedAtIteration": 7,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -9003,7 +9003,7 @@
       "contentHash": "b65c44570402",
       "addedAtIteration": 7,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -9012,7 +9012,7 @@
       "contentHash": "b92d1133a9c8",
       "addedAtIteration": 7,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -9021,7 +9021,7 @@
       "contentHash": "c7498278e1c7",
       "addedAtIteration": 7,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -9039,7 +9039,7 @@
       "contentHash": "056b80d38c41",
       "addedAtIteration": 8,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -9048,7 +9048,7 @@
       "contentHash": "0b129f3684da",
       "addedAtIteration": 8,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -9075,7 +9075,7 @@
       "contentHash": "3795e10c91f4",
       "addedAtIteration": 8,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -9084,7 +9084,7 @@
       "contentHash": "46e89b95a6fc",
       "addedAtIteration": 8,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -9093,7 +9093,7 @@
       "contentHash": "620c58f34901",
       "addedAtIteration": 8,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -9120,7 +9120,7 @@
       "contentHash": "93f96cfe603b",
       "addedAtIteration": 8,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -9147,7 +9147,7 @@
       "contentHash": "c95991bf1261",
       "addedAtIteration": 8,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -9156,7 +9156,7 @@
       "contentHash": "cbf316686595",
       "addedAtIteration": 8,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -9210,7 +9210,7 @@
       "contentHash": "05c148c15537",
       "addedAtIteration": 9,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -9219,7 +9219,7 @@
       "contentHash": "1625a8502f67",
       "addedAtIteration": 9,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -9228,7 +9228,7 @@
       "contentHash": "1a2825780a27",
       "addedAtIteration": 9,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -9255,7 +9255,7 @@
       "contentHash": "3ddd8297f992",
       "addedAtIteration": 9,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -9282,7 +9282,7 @@
       "contentHash": "72d48f238010",
       "addedAtIteration": 9,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     },
     {
@@ -9291,7 +9291,7 @@
       "contentHash": "7c8a9092ea83",
       "addedAtIteration": 9,
       "_lineages": [
-        "devin-1"
+        "removed-cli-1"
       ]
     },
     {
@@ -9354,7 +9354,7 @@
       "contentHash": "fe604f53de82",
       "addedAtIteration": 9,
       "_lineages": [
-        "devin-2"
+        "removed-cli-2"
       ]
     }
   ],
@@ -9370,13 +9370,13 @@
   },
   "untrustedLineages": [
     {
-      "lineage": "devin-1",
+      "lineage": "removed-cli-1",
       "runnerStatus": "failed",
       "failureClass": "quota",
       "unexaminedPasses": []
     },
     {
-      "lineage": "devin-2",
+      "lineage": "removed-cli-2",
       "runnerStatus": "failed",
       "failureClass": "quota",
       "unexaminedPasses": []
@@ -9385,7 +9385,7 @@
   "frontier": {
     "nodes": [
       {
-        "nodeId": "devin-1:F-1-001",
+        "nodeId": "removed-cli-1:F-1-001",
         "parentId": "root",
         "depth": 1,
         "scope": "specs/system-skilled-bots/003-openbot-parity-build/*/plan.md, specs/system-skilled-bots/003-openbot-parity-build/*/tasks.md, specs/system-skilled-bots/003-openbot-parity-build/*/acceptance-criteria.md, .skilled/skills/system-skilled-bots/runtime/lib, .skilled/bin/bots.cjs, .skilled/skills/system-skilled-bots/runtime/tests",
@@ -9394,10 +9394,10 @@
         "reason": "budget",
         "iteration": 0,
         "lineageNodeId": "F-1-001",
-        "lineage": "devin-1"
+        "lineage": "removed-cli-1"
       },
       {
-        "nodeId": "devin-1:F-1-005",
+        "nodeId": "removed-cli-1:F-1-005",
         "parentId": "root",
         "depth": 1,
         "scope": "specs/system-skilled-bots/003-openbot-parity-build/005-memory, specs/system-skilled-bots/003-openbot-parity-build/006-approval-grants, specs/system-skilled-bots/003-openbot-parity-build/007-per-bot-apps, specs/system-skilled-bots/003-openbot-parity-build/008-vault, specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels",
@@ -9406,11 +9406,11 @@
         "reason": "budget",
         "iteration": 0,
         "lineageNodeId": "F-1-005",
-        "lineage": "devin-1"
+        "lineage": "removed-cli-1"
       },
       {
-        "nodeId": "devin-1:F-2-006",
-        "parentId": "devin-1:F-1-005",
+        "nodeId": "removed-cli-1:F-2-006",
+        "parentId": "removed-cli-1:F-1-005",
         "depth": 2,
         "scope": "specs/system-skilled-bots/003-openbot-parity-build/006-approval-grants, specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels, specs/system-skilled-bots/003-openbot-parity-build/001-activity-and-actor",
         "question": "Who is allowed to answer a needs-you item, and can a chat sender be linked to the operator before any approval is honored across the 006, 011 and 001 plans?",
@@ -9418,11 +9418,11 @@
         "reason": null,
         "iteration": 8,
         "lineageNodeId": "F-2-006",
-        "lineage": "devin-1"
+        "lineage": "removed-cli-1"
       },
       {
-        "nodeId": "devin-1:F-2-007",
-        "parentId": "devin-1:F-1-005",
+        "nodeId": "removed-cli-1:F-2-007",
+        "parentId": "removed-cli-1:F-1-005",
         "depth": 2,
         "scope": "specs/system-skilled-bots/003-openbot-parity-build/006-approval-grants",
         "question": "How is a standing grant listed, revoked or expired once a rule store exists, and what stops an `always` grant from becoming permanent silent authority?",
@@ -9430,11 +9430,11 @@
         "reason": null,
         "iteration": 9,
         "lineageNodeId": "F-2-007",
-        "lineage": "devin-1"
+        "lineage": "removed-cli-1"
       },
       {
-        "nodeId": "devin-1:F-2-008",
-        "parentId": "devin-1:F-1-005",
+        "nodeId": "removed-cli-1:F-2-008",
+        "parentId": "removed-cli-1:F-1-005",
         "depth": 2,
         "scope": "specs/system-skilled-bots/003-openbot-parity-build/008-vault, .skilled/skills/system-skilled-bots/runtime/lib",
         "question": "Do the secret scans cover child transcripts and logs written outside the run folder, such as an executor's own session store, or only the run folder the plan scans?",
@@ -9442,11 +9442,11 @@
         "reason": null,
         "iteration": 10,
         "lineageNodeId": "F-2-008",
-        "lineage": "devin-1"
+        "lineage": "removed-cli-1"
       },
       {
-        "nodeId": "devin-1:F-2-009",
-        "parentId": "devin-1:F-1-001",
+        "nodeId": "removed-cli-1:F-2-009",
+        "parentId": "removed-cli-1:F-1-001",
         "depth": 2,
         "scope": "specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen, specs/system-skilled-bots/003-openbot-parity-build/004-computer-exposure, .skilled/skills/system-skilled-bots/runtime/lib/status.ts",
         "question": "Do the eleven plans agree on the `bots status --json` key set that phase 003's header and phase 004's lastRun fields both extend, and does any phase add a key without updating the terminal screen's parser?",
@@ -9454,10 +9454,10 @@
         "reason": null,
         "iteration": 11,
         "lineageNodeId": "F-2-009",
-        "lineage": "devin-1"
+        "lineage": "removed-cli-1"
       },
       {
-        "nodeId": "devin-2:F-1-002",
+        "nodeId": "removed-cli-2:F-1-002",
         "parentId": "root",
         "depth": 1,
         "scope": "specs/system-skilled-bots/003-openbot-parity-build/0*/spec.md, specs/system-skilled-bots/003-openbot-parity-build/0*/plan.md",
@@ -9466,10 +9466,10 @@
         "reason": null,
         "iteration": 3,
         "lineageNodeId": "F-1-002",
-        "lineage": "devin-2"
+        "lineage": "removed-cli-2"
       },
       {
-        "nodeId": "devin-2:F-1-006",
+        "nodeId": "removed-cli-2:F-1-006",
         "parentId": "root",
         "depth": 1,
         "scope": "specs/system-skilled-bots/003-openbot-parity-build/002-routine-layer, specs/system-skilled-bots/003-openbot-parity-build/005-memory, specs/system-skilled-bots/003-openbot-parity-build/009-skills, specs/system-skilled-bots/003-openbot-parity-build/010-conversations, specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels",
@@ -9478,7 +9478,7 @@
         "reason": null,
         "iteration": 2,
         "lineageNodeId": "F-1-006",
-        "lineage": "devin-2"
+        "lineage": "removed-cli-2"
       },
       {
         "nodeId": "vibe-1:F-1-003",

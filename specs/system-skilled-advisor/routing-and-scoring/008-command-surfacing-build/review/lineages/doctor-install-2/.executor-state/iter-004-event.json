@@ -87,7 +87,7 @@
       "bugClass": "runtime_list_count",
       "hypothesis": "the install guide still says seven runtimes while offering six",
       "searchActions": [
-        { "method": "direct_read", "queryOrPath": ".skilled/commands/doctor/assets/doctor-install-presentation.txt:78", "result": "the six names plus the ones already there, and the DSH decision", "evidenceRefs": [".skilled/commands/doctor/assets/doctor-install-presentation.txt:78"] }
+        { "method": "direct_read", "queryOrPath": ".skilled/commands/doctor/assets/doctor-install-presentation.txt:78", "result": "the six names plus the ones already there, and the removed-cli decision", "evidenceRefs": [".skilled/commands/doctor/assets/doctor-install-presentation.txt:78"] }
       ],
       "disposition": "ruled_out",
       "rationale": "the count phrase is gone and the manifest has six runtime keys",

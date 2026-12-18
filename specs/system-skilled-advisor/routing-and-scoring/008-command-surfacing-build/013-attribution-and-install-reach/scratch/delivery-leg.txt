@@ -4,7 +4,7 @@ $ node hook-wiring-check.cjs --root .
 ok claude
 ok codex
 ok cursor
-ok devin
+ok removed-cli
 exit=0
 $ node codex-hook-approval-check.cjs --root .
 WARN codex-hooks-unapproved .

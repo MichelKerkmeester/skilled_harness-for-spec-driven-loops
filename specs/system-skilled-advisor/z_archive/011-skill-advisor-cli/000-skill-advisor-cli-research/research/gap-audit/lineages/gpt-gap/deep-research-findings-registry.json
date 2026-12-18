@@ -21,12 +21,12 @@
     {
       "id": "G2",
       "severity": "P1",
-      "summary": "D7 research acceptance omits Devin while phase 3 requires all four runtime configs.",
+      "summary": "D7 research acceptance omits removed-cli while phase 3 requires all four runtime configs.",
       "sources": [
         ".opencode/specs/system-spec-kit/027-xce-research-based-refinement/004-shared-infrastructure/001-mcp-to-cli-tool-transition/003-skill-advisor-cli/000-skill-advisor-cli-research/research/lineages/gpt/research.md:89",
         ".opencode/specs/system-spec-kit/027-xce-research-based-refinement/004-shared-infrastructure/001-mcp-to-cli-tool-transition/003-skill-advisor-cli/003-runtime-integration/spec.md:126",
-        ".devin/config.json:37",
-        ".devin/config.local.json:8"
+        ".removed-cli/config.json:37",
+        ".removed-cli/config.local.json:8"
       ]
     },
     {
@@ -47,7 +47,7 @@
         ".opencode/specs/system-spec-kit/027-xce-research-based-refinement/004-shared-infrastructure/001-mcp-to-cli-tool-transition/003-skill-advisor-cli/003-runtime-integration/spec.md:93",
         ".codex/settings.json:14",
         ".claude/settings.local.json:31",
-        ".devin/hooks.v1.json:1",
+        ".removed-cli/hooks.v1.json:1",
         ".opencode/plugins/mk-skill-advisor.js:710"
       ]
     },
@@ -78,7 +78,7 @@
       "sources": [
         ".opencode/specs/system-spec-kit/027-xce-research-based-refinement/004-shared-infrastructure/001-mcp-to-cli-tool-transition/003-skill-advisor-cli/003-runtime-integration/spec.md:120",
         ".opencode/specs/system-spec-kit/027-xce-research-based-refinement/004-shared-infrastructure/001-mcp-to-cli-tool-transition/003-skill-advisor-cli/001-cli-core/spec.md:126",
-        ".opencode/skills/system-skill-advisor/hooks/devin/user-prompt-submit.ts:198"
+        ".opencode/skills/system-skill-advisor/hooks/removed-cli/user-prompt-submit.ts:198"
       ]
     },
     {

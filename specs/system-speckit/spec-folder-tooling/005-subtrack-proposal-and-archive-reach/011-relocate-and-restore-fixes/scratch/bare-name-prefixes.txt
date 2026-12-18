@@ -184,11 +184,11 @@
    5 000
    5 `anobel.com
    5 `149-kimi-k2-7-code-support
-   5 `113-cli-devin-prompt-quality
+   5 `113-removed-cli-prompt-quality
    5 `071
    5 `048
-   5 `030-cli-cursor-creation
-   5 `029-cli-devin-revival
+   5 `030-removed-cli-creation
+   5 `029-removed-cli-revival
    5 `026-goal-opencode-plugin
    5 `013-embedder-testing-and-architecture
    5 `010
@@ -328,7 +328,7 @@
    2 "system-skilled-doctor
    2 "research
    2 "demo-phase
-   2 "cli-codex-113-cli-devin-prompt-quality
+   2 "cli-codex-113-removed-cli-prompt-quality
    2 "003-deep-loop-workflows
    2 "...pec-kit
    2 "...id-rag-fusion

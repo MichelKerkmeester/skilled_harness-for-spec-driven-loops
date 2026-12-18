@@ -5,7 +5,7 @@
   ],
   "lineageExecutors": {
     "deepseek-flash-max": {
-      "kind": "cli-devin",
+      "kind": "removed-cli",
       "model": "deepseek-v4-1-flash-max",
       "reasoningEffort": null
     },
@@ -601,12 +601,12 @@
       ]
     },
     {
-      "id": "finding-2-1-the-twelve-files-are-six-real-test-surfaces-not-twelve-seven-of-them-cli-cursor-",
-      "text": "The twelve files are six real test surfaces, not twelve: seven of them (`cli-cursor`, `cli-devin`, `cli-pi`, `cli-deepseek-harness`, `cli-opencode`, `cli-claude-code`, and the shared factory's callers) are 7-line wrappers that each call `defineAdapterStressSuite('<kind>')` from one fixture module. The real code is `fanout-run.vitest.ts` (5925 lines, 171 tests), `stress/cli-adapter/fanout.vitest.ts` (843 lines, 19 tests), `stress/cli-adapter/cli-codex.vitest.ts` (520 lines, 26 tests), `integration/deep-research-postflip-fanout.vitest.ts` (612 lines, 4 tests), `unit/lineage-timestamp-window.vitest.ts` (257 lines, 5 tests) and `lifecycle/db-open-close.vitest.ts` (97 lines, 2 tests). `[SOURCE: .skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/cli-cursor.vitest.ts:6]` `[SOURCE: .skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/fixtures/adapter-suite.ts:1]`",
+      "id": "finding-2-1-the-twelve-files-are-six-real-test-surfaces-not-twelve-seven-of-them-removed-cli-",
+      "text": "The twelve files are six real test surfaces, not twelve: seven of them (`removed-cli`, `removed-cli`, `cli-pi`, `removed-cli`, `cli-opencode`, `cli-claude-code`, and the shared factory's callers) are 7-line wrappers that each call `defineAdapterStressSuite('<kind>')` from one fixture module. The real code is `fanout-run.vitest.ts` (5925 lines, 171 tests), `stress/cli-adapter/fanout.vitest.ts` (843 lines, 19 tests), `stress/cli-adapter/cli-codex.vitest.ts` (520 lines, 26 tests), `integration/deep-research-postflip-fanout.vitest.ts` (612 lines, 4 tests), `unit/lineage-timestamp-window.vitest.ts` (257 lines, 5 tests) and `lifecycle/db-open-close.vitest.ts` (97 lines, 2 tests). `[SOURCE: .skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/removed-cli.vitest.ts:6]` `[SOURCE: .skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/fixtures/adapter-suite.ts:1]`",
       "addedAtIteration": 2,
       "sources": [
         "`.skilled/skills/system-deep-loop/runtime/vitest.config.ts` (SERIAL_FILES and project wiring)",
-        "`.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/cli-cursor.vitest.ts:6`",
+        "`.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/removed-cli.vitest.ts:6`",
         "`.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/fixtures/adapter-suite.ts:1`",
         "`.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/cli-codex.vitest.ts:112`",
         "`.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/fanout.vitest.ts:118`",
@@ -630,7 +630,7 @@
       "addedAtIteration": 2,
       "sources": [
         "`.skilled/skills/system-deep-loop/runtime/vitest.config.ts` (SERIAL_FILES and project wiring)",
-        "`.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/cli-cursor.vitest.ts:6`",
+        "`.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/removed-cli.vitest.ts:6`",
         "`.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/fixtures/adapter-suite.ts:1`",
         "`.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/cli-codex.vitest.ts:112`",
         "`.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/fanout.vitest.ts:118`",
@@ -670,7 +670,7 @@
       "addedAtIteration": 2,
       "sources": [
         "`.skilled/skills/system-deep-loop/runtime/vitest.config.ts` (SERIAL_FILES and project wiring)",
-        "`.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/cli-cursor.vitest.ts:6`",
+        "`.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/removed-cli.vitest.ts:6`",
         "`.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/fixtures/adapter-suite.ts:1`",
         "`.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/cli-codex.vitest.ts:112`",
         "`.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/fanout.vitest.ts:118`",
@@ -694,7 +694,7 @@
       "addedAtIteration": 2,
       "sources": [
         "`.skilled/skills/system-deep-loop/runtime/vitest.config.ts` (SERIAL_FILES and project wiring)",
-        "`.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/cli-cursor.vitest.ts:6`",
+        "`.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/removed-cli.vitest.ts:6`",
         "`.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/fixtures/adapter-suite.ts:1`",
         "`.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/cli-codex.vitest.ts:112`",
         "`.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/fanout.vitest.ts:118`",
@@ -718,7 +718,7 @@
       "addedAtIteration": 2,
       "sources": [
         "`.skilled/skills/system-deep-loop/runtime/vitest.config.ts` (SERIAL_FILES and project wiring)",
-        "`.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/cli-cursor.vitest.ts:6`",
+        "`.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/removed-cli.vitest.ts:6`",
         "`.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/fixtures/adapter-suite.ts:1`",
         "`.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/cli-codex.vitest.ts:112`",
         "`.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/fanout.vitest.ts:118`",
@@ -742,7 +742,7 @@
       "addedAtIteration": 2,
       "sources": [
         "`.skilled/skills/system-deep-loop/runtime/vitest.config.ts` (SERIAL_FILES and project wiring)",
-        "`.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/cli-cursor.vitest.ts:6`",
+        "`.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/removed-cli.vitest.ts:6`",
         "`.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/fixtures/adapter-suite.ts:1`",
         "`.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/cli-codex.vitest.ts:112`",
         "`.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/fanout.vitest.ts:118`",
@@ -766,7 +766,7 @@
       "addedAtIteration": 2,
       "sources": [
         "`.skilled/skills/system-deep-loop/runtime/vitest.config.ts` (SERIAL_FILES and project wiring)",
-        "`.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/cli-cursor.vitest.ts:6`",
+        "`.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/removed-cli.vitest.ts:6`",
         "`.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/fixtures/adapter-suite.ts:1`",
         "`.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/cli-codex.vitest.ts:112`",
         "`.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/fanout.vitest.ts:118`",
@@ -786,7 +786,7 @@
     },
     {
       "id": "finding-3-1-the-configured-serial-bucket-contains-twelve-files-eight-cli-adapter-stress-suit",
-      "text": "The configured serial bucket contains twelve files: eight CLI-adapter stress suites (cli-claude-code.vitest.ts, cli-codex.vitest.ts, cli-cursor.vitest.ts, cli-deepseek-harness.vitest.ts, cli-devin.vitest.ts, cli-opencode.vitest.ts, cli-pi.vitest.ts, fanout.vitest.ts), lifecycle db-open-close, unit fanout-run, unit lineage-timestamp-window, and integration deep-research-postflip-fanout. The config excludes this set from the parallel project and runs it in a second project with fileParallelism disabled after groupOrder 0. [SOURCE: .skilled/skills/system-deep-loop/runtime/vitest.config.ts:16] [SOURCE: .skilled/skills/system-deep-loop/runtime/vitest.config.ts:37] [SOURCE: .skilled/skills/system-deep-loop/runtime/vitest.config.ts:51]",
+      "text": "The configured serial bucket contains twelve files: eight CLI-adapter stress suites (cli-claude-code.vitest.ts, cli-codex.vitest.ts, removed-cli.vitest.ts, removed-cli.vitest.ts, removed-cli.vitest.ts, cli-opencode.vitest.ts, cli-pi.vitest.ts, fanout.vitest.ts), lifecycle db-open-close, unit fanout-run, unit lineage-timestamp-window, and integration deep-research-postflip-fanout. The config excludes this set from the parallel project and runs it in a second project with fileParallelism disabled after groupOrder 0. [SOURCE: .skilled/skills/system-deep-loop/runtime/vitest.config.ts:16] [SOURCE: .skilled/skills/system-deep-loop/runtime/vitest.config.ts:37] [SOURCE: .skilled/skills/system-deep-loop/runtime/vitest.config.ts:51]",
       "addedAtIteration": 3,
       "sources": [
         ".skilled/skills/system-deep-loop/runtime/vitest.config.ts:14-59",
@@ -796,9 +796,9 @@
         ".skilled/skills/system-deep-loop/runtime/tests/integration/deep-research-postflip-fanout.vitest.ts:46-54",
         ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/cli-claude-code.vitest.ts",
         ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/cli-codex.vitest.ts",
-        ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/cli-cursor.vitest.ts",
-        ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/cli-deepseek-harness.vitest.ts",
-        ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/cli-devin.vitest.ts",
+        ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/removed-cli.vitest.ts",
+        ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/removed-cli.vitest.ts",
+        ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/removed-cli.vitest.ts",
         ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/cli-opencode.vitest.ts",
         ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/cli-pi.vitest.ts",
         ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/fanout.vitest.ts",
@@ -841,9 +841,9 @@
         ".skilled/skills/system-deep-loop/runtime/tests/integration/deep-research-postflip-fanout.vitest.ts:46-54",
         ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/cli-claude-code.vitest.ts",
         ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/cli-codex.vitest.ts",
-        ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/cli-cursor.vitest.ts",
-        ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/cli-deepseek-harness.vitest.ts",
-        ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/cli-devin.vitest.ts",
+        ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/removed-cli.vitest.ts",
+        ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/removed-cli.vitest.ts",
+        ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/removed-cli.vitest.ts",
         ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/cli-opencode.vitest.ts",
         ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/cli-pi.vitest.ts",
         ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/fanout.vitest.ts",
@@ -906,9 +906,9 @@
         ".skilled/skills/system-deep-loop/runtime/tests/integration/deep-research-postflip-fanout.vitest.ts:46-54",
         ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/cli-claude-code.vitest.ts",
         ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/cli-codex.vitest.ts",
-        ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/cli-cursor.vitest.ts",
-        ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/cli-deepseek-harness.vitest.ts",
-        ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/cli-devin.vitest.ts",
+        ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/removed-cli.vitest.ts",
+        ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/removed-cli.vitest.ts",
+        ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/removed-cli.vitest.ts",
         ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/cli-opencode.vitest.ts",
         ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/cli-pi.vitest.ts",
         ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/fanout.vitest.ts",

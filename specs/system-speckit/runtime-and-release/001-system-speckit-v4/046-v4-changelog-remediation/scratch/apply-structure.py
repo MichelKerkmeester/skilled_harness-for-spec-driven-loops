@@ -145,7 +145,7 @@ GLANCE = [
     L[40],  # Docs that make anything (verbatim)
     "- **One prompt skill.** Prompt work lives in `sk-prompt`, a standalone skill with seven frameworks behind `/prompt:improve`.",
     "- **A local vision skill.** `sk-vision` reads screenshots for text-only models through a private Moondream runtime, off by default, on demand through `/vision`.",
-    "- **Goals live in the packet.** A session binds to a spec packet and that packet's `goal.md` is the goal, on OpenCode, Pi, Cursor and Devin alike.",
+    "- **Goals live in the packet.** A session binds to a spec packet and that packet's `goal.md` is the goal, on OpenCode, Pi, Cursor and removed-cli alike.",
     L[42],  # Safer git (verbatim)
     "- **Plain-English replies, by opt-in.** The projection lane rewrites terse CLI output into readable prose. Nothing rewrites rewrites your output until you flip the switch.",
 ]

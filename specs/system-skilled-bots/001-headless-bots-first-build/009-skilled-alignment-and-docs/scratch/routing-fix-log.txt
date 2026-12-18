@@ -1308,13 +1308,13 @@ $ python3 <scratchpad>/ngram-proof.py
 (exit 0)
 
 === [gate: runtime mirror parity (skills are symlinked; check mode only)] 2026-11-23 23:24:01
-$ node .skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/sync-runtime-mirrors.cjs --check 2>&1 | tail -3; node .skilled/skills/system-spec-kit/runtime/cli/vibe/sync-skills-vibe.cjs --check 2>&1 | grep -vE 'EXCLUDED' | tail -2; node .skilled/skills/system-spec-kit/runtime/cli/dsh/sync-skills-dsh.cjs --check 2>&1 | grep -vE 'EXCLUDED' | tail -2
+$ node .skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/sync-runtime-mirrors.cjs --check 2>&1 | tail -3; node .skilled/skills/system-spec-kit/runtime/cli/vibe/sync-skills-vibe.cjs --check 2>&1 | grep -vE 'EXCLUDED' | tail -2; node .skilled/skills/system-spec-kit/runtime/cli/removed-cli/sync-skills-removed-cli.cjs --check 2>&1 | grep -vE 'EXCLUDED' | tail -2
 [runtime-mirror-sync] visibility claude 49/49, cursor 49/49
 [runtime-mirror-sync] PASS: 271 mirrors across 10 trees are in sync.
 [vibe-skill-sync] LINKS: 62
 [vibe-skill-sync] PASS: 62 skill links are in sync.
-[dsh-skill-sync] LINKS: 62
-[dsh-skill-sync] PASS: 62 skill links are in sync.
+[removed-cli-skill-sync] LINKS: 62
+[removed-cli-skill-sync] PASS: 62 skill links are in sync.
 (exit 0)
 
 === SUMMARY: before/after per probe (both stages; from the baseline replay and the post-change replay above)

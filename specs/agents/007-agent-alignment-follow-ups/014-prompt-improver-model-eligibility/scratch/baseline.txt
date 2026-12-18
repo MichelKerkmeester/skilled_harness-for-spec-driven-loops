@@ -21,7 +21,7 @@ Model and effort: no agent file here pins a model. Dispatched routes pass model 
   explicitly; manual invocation inherits the runtime default, so a silent tree means no pin,
   not an unowned setting.
 exit=0
-$ rg -n '^model' .claude/agents/prompt-improver.md .pi/agents/prompt-improver.md .dsh/agents/prompt-improver.patch.yml .codex/agents/prompt-improver.toml
+$ rg -n '^model' .claude/agents/prompt-improver.md .pi/agents/prompt-improver.md .removed-cli/agents/prompt-improver.patch.yml .codex/agents/prompt-improver.toml
 .codex/agents/prompt-improver.toml:6:model = "gpt-6-luna"
 .codex/agents/prompt-improver.toml:7:model_reasoning_effort = "high"
 exit=0

@@ -15,7 +15,7 @@
     "evidence": ".skilled/commands/deep/assets/deep-research.yaml"
   },
   {
-    "question": "Cross-CLI parity: where do cli-claude-code, cli-opencode, cli-codex, cli-pi, cli-devin, cli-cursor, cli-deepseek-harness and cli-mistral-vibe lineages still differ in permissions, effort flags, failure classes, resume and log shape, and what single executor contract would remove the differences?",
+    "question": "Cross-CLI parity: where do cli-claude-code, cli-opencode, cli-codex, cli-pi, removed-cli, removed-cli, removed-cli and cli-mistral-vibe lineages still differ in permissions, effort flags, failure classes, resume and log shape, and what single executor contract would remove the differences?",
     "scope": ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs, .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts",
     "evidence": ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts"
   },

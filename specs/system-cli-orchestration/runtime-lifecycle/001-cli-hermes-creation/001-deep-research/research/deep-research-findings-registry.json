@@ -5,12 +5,12 @@
   ],
   "lineageExecutors": {
     "deepseek": {
-      "kind": "cli-devin",
+      "kind": "removed-cli",
       "model": "deepseek-v4-flash-max",
       "reasoningEffort": null
     },
     "swe2": {
-      "kind": "cli-devin",
+      "kind": "removed-cli",
       "model": "swe-2-max",
       "reasoningEffort": null
     }
@@ -593,7 +593,7 @@
       "type": "finding",
       "id": "f-iter008-002",
       "severity": "P1",
-      "label": "No preventive OS sandbox: same class as opencode/devin/pi",
+      "label": "No preventive OS sandbox: same class as opencode/removed-cli/pi",
       "summary": "EXECUTOR_PREVENTIVE_SANDBOX_CAPABILITY false; flag support: model, reasoningEffort (--reasoning first-class), timeoutSeconds, liveTools; no sandboxMode/serviceTier",
       "evidence": "file:.opencode/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:79-135",
       "iteration": 8,
@@ -985,7 +985,7 @@
       "id": "f-iter007-006",
       "severity": "P1",
       "label": "Structural difference: six runtimes carry MCP config in-repo, Hermes does not",
-      "summary": "opencode.json/.claude/mcp.json/.codex/config.toml/.cursor/mcp.json/.pi/mcp.json/.devin/mcp_config.json vs user-level mcp_servers; hard-rule candidate mcp-config-operator-required",
+      "summary": "opencode.json/.claude/mcp.json/.codex/config.toml/.cursor/mcp.json/.pi/mcp.json/.removed-cli/mcp_config.json vs user-level mcp_servers; hard-rule candidate mcp-config-operator-required",
       "evidence": "resource-map Config; hermes_cli/mcp_config.py:55-141",
       "iteration": 7,
       "_lineages": [
@@ -1095,7 +1095,7 @@
       "severity": "P1",
       "label": "Seven hard rules for the cli-hermes packet",
       "summary": "stdin-redirect-required, hermes-availability-required, yolo-required-for-writes, hermes-home-isolation-required, mcp-config-operator-required, hooks-user-level, web-search-explicit",
-      "evidence": "synthesized from iterations 1-9; cli-pi/cli-devin hard-rule precedent",
+      "evidence": "synthesized from iterations 1-9; cli-pi/removed-cli hard-rule precedent",
       "iteration": 9,
       "_lineages": [
         "deepseek"

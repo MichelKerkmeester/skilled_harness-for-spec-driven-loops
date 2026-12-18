@@ -17,7 +17,7 @@
     "emit": true
   },
   "executor": {
-    "type": "cli-devin",
+    "type": "removed-cli",
     "model": "swe-2-max",
     "sandboxMode": "workspace-write",
     "label": "swe2max"

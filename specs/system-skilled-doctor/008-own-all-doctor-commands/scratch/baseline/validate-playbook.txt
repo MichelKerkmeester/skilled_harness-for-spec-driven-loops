@@ -2,7 +2,7 @@ contract=operator-scenario routing_gold_contract=routing-gold strict=on
 manifest=.skilled/skills/sk-doc/sk-create-manual-testing-playbook/playbook-corpus-manifest.json
 warn_packages=
 PASS package=.skilled/manual-testing-playbook tier=FAIL_CLOSED scenarios=66 categories=1 operator=66 routing_gold_excluded=0 violations=0 warnings=13
-  WARN BACKTICK_PATH_UNRESOLVED doctor-commands/doctor-agents-md-block-devin-quote.md:14 backticked path resolves from no scenario, playbook, skill, hub or repository base: .cursor/rules/repo-local.md
+  WARN BACKTICK_PATH_UNRESOLVED doctor-commands/doctor-agents-md-block-removed-cli-quote.md:14 backticked path resolves from no scenario, playbook, skill, hub or repository base: .cursor/rules/repo-local.md
   WARN BACKTICK_PATH_UNRESOLVED doctor-commands/doctor-agents-md-cursor-mirror-load.md:14 backticked path resolves from no scenario, playbook, skill, hub or repository base: .cursor/rules/repo-local.md
   WARN BACKTICK_PATH_UNRESOLVED doctor-commands/doctor-agents-md-embed-restore.md:108 backticked path resolves from no scenario, playbook, skill, hub or repository base: .cursor/rules/repo-local.md
   WARN BACKTICK_PATH_UNRESOLVED doctor-commands/doctor-ci-toggle-conversation.md:121 backticked path resolves from no scenario, playbook, skill, hub or repository base: .claude/settings.local.json
@@ -26,14 +26,14 @@ PASS package=system-cli-orchestration/cli-codex tier=FAIL_CLOSED scenarios=43 ca
   WARN PROMPT_UNSYNCED manual-testing-playbook.md:235 cli-invocation/codex-exec-review.md:29 scenario contract prompt differs from the root summary prompt
   WARN PROMPT_UNSYNCED manual-testing-playbook.md:733 codex-cloud/codex-cloud-dispatch.md:29 scenario contract prompt differs from the root summary prompt
   WARN PROMPT_UNSYNCED manual-testing-playbook.md:295 sandbox-modes/workspace-write-sandbox.md:29 scenario contract prompt differs from the root summary prompt
-PASS package=system-cli-orchestration/cli-cursor tier=FAIL_CLOSED scenarios=40 categories=13 operator=40 routing_gold_excluded=0 violations=0 warnings=5
+PASS package=system-cli-orchestration/removed-cli tier=FAIL_CLOSED scenarios=40 categories=13 operator=40 routing_gold_excluded=0 violations=0 warnings=5
   WARN BACKTICK_PATH_UNRESOLVED manual-testing-playbook.md:361 backticked path resolves from no scenario, playbook, skill, hub or repository base: .cursor/worktrees.json
   WARN HAND_TYPED_CENSUS manual-testing-playbook.md root contains a hand-typed census (40 scenarios, 13 categories); derived census is 40 scenarios across 13 categories
   WARN PROMPT_UNSYNCED agents-skills-rules/command-roster-invocation.md:80 agents-skills-rules/command-roster-invocation.md:25 scenario contract prompt differs from the execution table's Exact Prompt
   WARN PROMPT_UNSYNCED mcp-integration/mcp-list-list-tools.md:50 mcp-integration/mcp-list-list-tools.md:29 scenario contract prompt differs from the execution table's Exact Prompt
   WARN BACKTICK_PATH_UNRESOLVED worktree-isolation/worktree-dry-run-inspection.md:15 backticked path resolves from no scenario, playbook, skill, hub or repository base: .cursor/worktrees.json
-PASS package=system-cli-orchestration/cli-deepseek-harness tier=FAIL_CLOSED scenarios=25 categories=7 operator=25 routing_gold_excluded=0 violations=0 warnings=0
-PASS package=system-cli-orchestration/cli-devin tier=FAIL_CLOSED scenarios=38 categories=12 operator=38 routing_gold_excluded=0 violations=0 warnings=2
+PASS package=system-cli-orchestration/removed-cli tier=FAIL_CLOSED scenarios=25 categories=7 operator=25 routing_gold_excluded=0 violations=0 warnings=0
+PASS package=system-cli-orchestration/removed-cli tier=FAIL_CLOSED scenarios=38 categories=12 operator=38 routing_gold_excluded=0 violations=0 warnings=2
   WARN HAND_TYPED_CENSUS manual-testing-playbook.md root contains a hand-typed census (38 scenarios, 12 categories); derived census is 38 scenarios across 12 categories
   WARN PROMPT_UNSYNCED hooks/confirmed-events-smoke-matrix.md:55 hooks/confirmed-events-smoke-matrix.md:25 scenario contract prompt differs from the execution table's Exact Prompt
 PASS package=system-cli-orchestration/cli-mistral-vibe tier=FAIL_CLOSED scenarios=55 categories=10 operator=55 routing_gold_excluded=0 violations=0 warnings=0

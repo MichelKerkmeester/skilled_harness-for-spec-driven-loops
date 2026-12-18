@@ -46,7 +46,7 @@ const STOP_FILE = path.join(HERE, process.env.DRIVER_STOP || 'STOP');
 const WRITERS = {
   hy4: { label: 'opencode-go/hy4-flash-free#high through opencode run, with opencode-go/glm-5.3-flash#high when Hy4 is limited or fails' },
   glm53: { label: 'opencode-go/glm-5.3-flash#high through opencode run' },
-  glm: { label: 'glm-5-2 through devin -p' },
+  glm: { label: 'glm-5-2 through removed-cli -p' },
 };
 const HY4_WRITER = 'opencode-go/hy4-flash-free#high';
 const GLM_WRITER = 'opencode-go/glm-5.3-flash#high';
@@ -54,10 +54,10 @@ const GLM_WRITER = 'opencode-go/glm-5.3-flash#high';
 // a draft is never judged by the family that wrote it. Each list is tried in
 // order until one returns a verdict.
 const CHECKERS = {
-  hy4: ['opencode-go/glm-5.3-flash#high', 'opencode/glm-5.3-flash-free#high', 'devin:glm-5-2'],
-  glm: ['opencode-go/hy4-flash-free#high', 'devin:swe-2-max'],
+  hy4: ['opencode-go/glm-5.3-flash#high', 'opencode/glm-5.3-flash-free#high', 'removed-cli:glm-5-2'],
+  glm: ['opencode-go/hy4-flash-free#high', 'removed-cli:swe-2-max'],
 };
-const VERIFY_LABEL = 'a model from another family than the writer: GLM 5.3 Flash at high on opencode-go for a Hy4 draft and Hy4 Flash Free for a GLM draft, with free GLM and Devin models as the backup';
+const VERIFY_LABEL = 'a model from another family than the writer: GLM 5.3 Flash at high on opencode-go for a Hy4 draft and Hy4 Flash Free for a GLM draft, with free GLM and removed-cli models as the backup';
 // A large entry can need more rounds of feedback, so a retry run may raise it.
 const MAX_ATTEMPTS = Number(process.env.DRIVER_MAX_ATTEMPTS || 3);
 const MAX_SLOTS = 4;
@@ -344,8 +344,8 @@ async function factCheck(oldText, newText, tag, writerFamily = 'hy4', file = '')
   const prompt = fillVerify(oldText, newText, file);
   const outputs = [];
   for (const checker of CHECKERS[writerFamily]) {
-    const r = checker.startsWith('devin:')
-      ? await runDevin(prompt, tag, 'verify-devin', VERIFY_TIMEOUT_MS, checker.slice('devin:'.length)).then((d) => ({ ok: d.code === 0, reply: d.output, output: d.output }))
+    const r = checker.startsWith('removed-cli:')
+      ? await runDevin(prompt, tag, 'verify-removed-cli', VERIFY_TIMEOUT_MS, checker.slice('removed-cli:'.length)).then((d) => ({ ok: d.code === 0, reply: d.output, output: d.output }))
       : await runOpencode(checker, prompt, tag, `verify-${checker.split('/')[1].replace(/[^a-z0-9.]+/gi, '-')}`, VERIFY_TIMEOUT_MS);
     const verdict = r.ok ? extractVerdict(r.reply) : null;
     if (verdict) return { verdict, by: checker, limited: false };
@@ -354,20 +354,20 @@ async function factCheck(oldText, newText, tag, writerFamily = 'hy4', file = '')
   return { verdict: null, by: null, limited: outputs.every((o) => LIMIT_RE.test(o)) };
 }
 
-// Devin refuses an untrusted folder, so it runs from the repository in its
+// removed-cli refuses an untrusted folder, so it runs from the repository in its
 // read-only permission mode.
 async function runDevin(prompt, tag, kind, timeoutMs, model = 'glm-5-2') {
   const promptFile = path.join(RUN_DIR, `${tag}.${kind}.prompt.md`);
   fs.writeFileSync(promptFile, prompt);
   const log = path.join(RUN_DIR, `${tag}.${kind}.log`);
-  const res = await runProcess('devin', ['-p', '--model', model, '--permission-mode', 'auto', '--prompt-file', promptFile], { cwd: ROOT, log, timeoutMs });
+  const res = await runProcess('removed-cli', ['-p', '--model', model, '--permission-mode', 'auto', '--prompt-file', promptFile], { cwd: ROOT, log, timeoutMs });
   fs.rmSync(promptFile, { force: true });
   return res;
 }
 
 async function writeWithGlm(prompt, tag) {
   const res = await runDevin(prompt, tag, 'writer', WRITE_TIMEOUT_MS);
-  return { ok: res.code === 0 && !res.timedOut, reply: res.output, output: res.output, usage: null, outcome: res.timedOut ? 'timed out' : `exit ${res.code}`, family: 'glm', model: 'devin:glm-5-2' };
+  return { ok: res.code === 0 && !res.timedOut, reply: res.output, output: res.output, usage: null, outcome: res.timedOut ? 'timed out' : `exit ${res.code}`, family: 'glm', model: 'removed-cli:glm-5-2' };
 }
 
 function withOriginalFrontmatter(draft, oldText) {

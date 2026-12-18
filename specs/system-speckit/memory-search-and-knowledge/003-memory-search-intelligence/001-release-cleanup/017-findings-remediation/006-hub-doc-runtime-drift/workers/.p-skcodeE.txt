@@ -20,4 +20,4 @@ RISK: <what this could break and how you checked>
 
 FINDING skcodeE
 FILES YOU OWN: .opencode/skills/sk-code/changelog/v4.1.0.0.md (ONLY)
-TASK: devin-01:F5 — the v4.1.0.0 changelog states a surface/mode count for sk-code that contradicts the authoritative .opencode/skills/sk-code/mode-registry.json. Read the registry, count its real modes and surfaces, and correct the changelog prose to match. The registry is the truth. Do NOT edit mode-registry.json.
+TASK: removed-cli-01:F5 — the v4.1.0.0 changelog states a surface/mode count for sk-code that contradicts the authoritative .opencode/skills/sk-code/mode-registry.json. Read the registry, count its real modes and surfaces, and correct the changelog prose to match. The registry is the truth. Do NOT edit mode-registry.json.

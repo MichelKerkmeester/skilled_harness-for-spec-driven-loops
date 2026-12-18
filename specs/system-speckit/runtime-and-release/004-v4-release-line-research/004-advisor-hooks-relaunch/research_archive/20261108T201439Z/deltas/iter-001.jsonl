@@ -16,4 +16,4 @@
 {"type":"ruled_out","direction":"Deep-loop workflowModes research/review/ai-council as missing packet directories","reason":"Each registry entry carries packet deep-research/deep-review/deep-ai-council; folder checks must resolve packet, not workflowMode.","iteration":1}
 {"type":"ruled_out","direction":"sk-create-skill-parent as a missing packet","reason":"The mode shares packet sk-create-skill; the doctor compares the folder leaf to packetSkillName, not workflowMode.","iteration":1}
 {"type":"ruled_out","direction":"ROUTER.md version lag as drift","reason":"sk-code SKILL.md:22 states ROUTER.md and README.md keep their own document versions.","iteration":1}
-{"type":"ruled_out","direction":"54 vs 55 skill-count drift","reason":"Tag v4.0.1.0 has 54 SKILL.md; head has 55 after cli-hermes removal and the cli-deepseek-harness and system-skilled-doctor additions.","iteration":1}
+{"type":"ruled_out","direction":"54 vs 55 skill-count drift","reason":"Tag v4.0.1.0 has 54 SKILL.md; head has 55 after cli-hermes removal and the removed-cli and system-skilled-doctor additions.","iteration":1}

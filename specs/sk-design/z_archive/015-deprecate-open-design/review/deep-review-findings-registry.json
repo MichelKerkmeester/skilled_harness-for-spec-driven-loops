@@ -564,17 +564,17 @@
     {
       "findingId": "P1-017",
       "severity": "P1",
-      "title": "Cursor and Devin runtime agents/commands are outside the cross-runtime removal inventory",
+      "title": "Cursor and removed-cli runtime agents/commands are outside the cross-runtime removal inventory",
       "file": ".cursor/agents/design.md:3,50,65,77-78",
       "line": null,
       "description": "",
       "findingClass": "cross-consumer",
       "deltaStatus": "active",
-      "scopeProof": "Corrected sweep found five Cursor files and two Devin agent files outside every plan prefix; direct reads confirmed active design-agent mode maps and a Cursor command reference.",
+      "scopeProof": "Corrected sweep found five Cursor files and two removed-cli agent files outside every plan prefix; direct reads confirmed active design-agent mode maps and a Cursor command reference.",
       "affectedSurfaceHints": [
         ".cursor/agents/**",
         ".cursor/commands/**",
-        ".devin/agents/**",
+        ".removed-cli/agents/**",
         "runtime parity matrix",
         "T025/REQ-004"
       ],

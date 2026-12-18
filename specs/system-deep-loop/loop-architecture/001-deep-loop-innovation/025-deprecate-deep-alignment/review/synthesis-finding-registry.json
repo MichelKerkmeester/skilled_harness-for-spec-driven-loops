@@ -63,7 +63,7 @@
       "status": "active",
       "occurrences": 1,
       "sourceIteration": "iteration-002.md",
-      "narrativeDetail": "P2-003 cli-codex single-executor branch does not share buildLineageCommand (pre-existing, observation-only) - **File:** `.opencode/commands/deep/assets/deep-review-auto.yaml:1393-1495` (if_cli_codex) vs `:1496-1677` (if_cli_cursor/devin/pi) - **Claim:** The pre-existing `if_cli_codex` branch performs its binary preflight inline (`execFileSync('/bin/sh', ['-c', 'command -v codex"
+      "narrativeDetail": "P2-003 cli-codex single-executor branch does not share buildLineageCommand (pre-existing, observation-only) - **File:** `.opencode/commands/deep/assets/deep-review-auto.yaml:1393-1495` (if_cli_codex) vs `:1496-1677` (if_cli_cursor/removed-cli/pi) - **Claim:** The pre-existing `if_cli_codex` branch performs its binary preflight inline (`execFileSync('/bin/sh', ['-c', 'command -v codex"
     },
     {
       "id": "P2-004",

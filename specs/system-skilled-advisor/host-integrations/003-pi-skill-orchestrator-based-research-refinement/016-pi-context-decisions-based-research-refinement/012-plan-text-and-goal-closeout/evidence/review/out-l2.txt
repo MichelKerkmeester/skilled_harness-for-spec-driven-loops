@@ -2,7 +2,7 @@ FINDINGS: 4
 
 I found no P0 or P1 in this lane. On the normal crash paths, a throw now yields the timeout or skipped fallback as valid JSON. That covers a throw in the renderer, the producer or the clock, and a throw inside dedup. The fallback goes through the same directive dedup and deferred receipt as a normal turn. A throw inside the fallback path itself ends in `{}` (`user-prompt-submit.ts:630-632`), so the handler never rejects.
 
-Pi, DSH and Vibe each read only `hookSpecificOutput.additionalContext`, so the crash output reaches them in the same shape as a normal turn.
+Pi, removed-cli and Vibe each read only `hookSpecificOutput.additionalContext`, so the crash output reaches them in the same shape as a normal turn.
 
 [P2] A crash before line 580 runs with an empty delivery state, so the crash fallback's policy observation carries no session. The REQ-005 test cannot see this because it only crashes after line 580.
   Where: .skilled/skills/system-skill-advisor/hooks/claude/user-prompt-submit.ts:504, :580, :622, :629; runtime/tests/hooks/claude-user-prompt-submit-hook.vitest.ts ("records the crash fallback policy once under the runtime")
@@ -12,7 +12,7 @@ Pi, DSH and Vibe each read only `hookSpecificOutput.additionalContext`, so the c
 
 [P2] With the working directory removed, a null or promptless payload gets the outage fallback, although the hook doc says invalid input returns `{}`. The recorded limitation names only the disabled-hook case, so it understates the scope.
   Where: .skilled/skills/system-skill-advisor/hooks/claude/user-prompt-submit.ts:523 and :536 (via `workspaceRootFor` -> `process.cwd()` at :210), :626-629; hooks/skill-advisor-hook.md:57; P/009-crash-fallback-edge-cases/implementation-summary.md:109
-  Scenario: in-process callers (Pi, DSH, Vibe) whose process cwd was deleted, with `input === null`. The diagnostic argument `workspaceRoot: process.cwd()` at :523 is evaluated outside `emitDiagnostic`'s own try and throws. The catch then renders `renderAdvisorTimeoutFallback` and returns an outage envelope instead of `{}`. The same happens for a payload with no `prompt` and no `cwd`, where `workspaceRootFor` calls `process.cwd()` at :210. The model is told the advisor is down on a turn that had no prompt to route.
+  Scenario: in-process callers (Pi, removed-cli, Vibe) whose process cwd was deleted, with `input === null`. The diagnostic argument `workspaceRoot: process.cwd()` at :523 is evaluated outside `emitDiagnostic`'s own try and throws. The catch then renders `renderAdvisorTimeoutFallback` and returns an outage envelope instead of `{}`. The same happens for a payload with no `prompt` and no `cwd`, where `workspaceRootFor` calls `process.cwd()` at :210. The model is told the advisor is down on a turn that had no prompt to route.
   Evidence: doc line 57: "It also returns `{}` when input is invalid." Limitation 1 says only: "A disabled hook in a removed working directory shows the outage fallback … Both conditions together are needed". The `!input` branch at :520-532 reaches the same catch, and that branch is not disabled-only.
   Confidence: confirmed by trace. Main rejected here rather than returning `{}`, so this is a changed result, not a new silence.
 
@@ -28,7 +28,7 @@ Pi, DSH and Vibe each read only `hookSpecificOutput.additionalContext`, so the c
   Evidence: `const DEFAULT_CONFIDENCE_THRESHOLD = resolvedConfidenceThreshold();` (fusion.ts:73); `recommendation.confidence >= (thresholdConfig?.confidenceThreshold ?? resolvedConfidenceThreshold())` (render.ts:533). The row: "The value is read once when the daemon starts, so a later change has no effect until a restart".
   Confidence: plausible. A direct CLI call with the daemon stopped, before and after changing the variable, would confirm it.
 
-Paths I checked with nothing to report: the outer and nested try/catch structure (:507-633), the hoisted turn state, the guarded `elapsed`, the skipped-versus-outage choice and the setup wording in the catch (:622-625), `applyDirectiveLifecycle` with deferred and immediate receipts against `directive-lifecycle.ts:107-176`, the `finishAdvisorDelivery` receipt attach, and the guarded `observeEmittedAdvisorPolicy` (render.ts:469-501). I also checked the CLI `main` catch, the dedup that the Pi, DSH and Vibe adapters each apply to what the handler returns, and the `confidenceOnly` clause (render.ts:535 matches "skips only the uncertainty check").
+Paths I checked with nothing to report: the outer and nested try/catch structure (:507-633), the hoisted turn state, the guarded `elapsed`, the skipped-versus-outage choice and the setup wording in the catch (:622-625), `applyDirectiveLifecycle` with deferred and immediate receipts against `directive-lifecycle.ts:107-176`, the `finishAdvisorDelivery` receipt attach, and the guarded `observeEmittedAdvisorPolicy` (render.ts:469-501). I also checked the CLI `main` catch, the dedup that the Pi, removed-cli and Vibe adapters each apply to what the handler returns, and the `confidenceOnly` clause (render.ts:535 matches "skips only the uncertainty check").
 
 Not checked: I did not run the report checker scripts. This handback follows the dispatcher's FINDINGS format, which has no `Review status:` line for them to check. I ran no tests, and none of the four findings were confirmed by running code. I did not read `policy-plan.ts` or the `skill-advisor.cjs` local-scorer routing. Confidence: MEDIUM.
 
@@ -39,7 +39,7 @@ FILES READ:
 - .skilled/skills/system-skill-advisor/runtime/tests/hooks/claude-user-prompt-submit-hook.vitest.ts (diff of 98a58b6245b)
 - .skilled/skills/system-skill-advisor/hooks/lib/directive-lifecycle.ts (:40-200)
 - .skilled/skills/system-skill-advisor/runtime/lib/render.ts (:469-560, :651-674)
-- .skilled/skills/system-skill-advisor/hooks/dsh/prompt-advisor.mjs (:80-110, :125-222)
+- .skilled/skills/system-skill-advisor/hooks/removed-cli/prompt-advisor.mjs (:80-110, :125-222)
 - .skilled/skills/system-skill-advisor/hooks/vibe/prompt-advisor.mjs (:150-250)
 - .skilled/skills/system-skill-advisor/hooks/pi/prompt-advisor.ts (:255-360)
 - .skilled/skills/system-spec-kit/runtime/hooks/claude/user-prompt-submit.ts (:17-32, :140-204)

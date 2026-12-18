@@ -63,7 +63,7 @@
     {
       "id": "question-5-can-a-model-start-a-slash-command-itself-on-claude-code-opencode-codex-pi-cursor",
       "inboxId": null,
-      "text": "Can a model start a slash command itself on Claude Code, OpenCode, Codex, Pi, Cursor, Devin and DSH, and what is the fallback where it cannot?",
+      "text": "Can a model start a slash command itself on Claude Code, OpenCode, Codex, Pi, Cursor, removed-cli and removed-cli, and what is the fallback where it cannot?",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -182,7 +182,7 @@
     {
       "id": "question-5-can-a-model-start-a-slash-command-itself-on-claude-code-opencode-codex-pi-cursor",
       "inboxId": null,
-      "text": "Can a model start a slash command itself on Claude Code, OpenCode, Codex, Pi, Cursor, Devin and DSH, and what is the fallback where it cannot?",
+      "text": "Can a model start a slash command itself on Claude Code, OpenCode, Codex, Pi, Cursor, removed-cli and removed-cli, and what is the fallback where it cannot?",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -639,7 +639,7 @@
       "text": "A command file is a thin router of plain repository markdown: for example `.skilled/commands/doctor/skill-advisor.md` resolves a target from `_routes.yaml` and loads a target workflow YAML. A model that can read files and run tools can therefore execute the workflow without the runtime expanding a slash. [SOURCE: .skilled/commands/doctor/skill-advisor.md:12]",
       "addedAtIteration": 5,
       "sources": [
-        "`.claude/commands`, `.opencode/commands`, `.cursor/commands`, `.codex/prompts`, `.pi/prompts`, `.dsh/prompts`, `.devin`",
+        "`.claude/commands`, `.opencode/commands`, `.cursor/commands`, `.codex/prompts`, `.pi/prompts`, `.removed-cli/prompts`, `.removed-cli`",
         "`.skilled/commands/README.txt:19`",
         "`AGENTS.md:63-69,90`",
         "`.skilled/skills/system-skill-advisor/runtime/lib/render.ts:590`",
@@ -649,11 +649,11 @@
       ]
     },
     {
-      "id": "finding-5-1-every-runtime-except-devin-mirrors-the-command-tree-into-a-user-facing-slash-sur",
-      "text": "Every runtime except Devin mirrors the command tree into a user-facing slash surface, in different shapes: `.claude/commands` holds 45 markdown files in group directories, `.opencode/commands` symlinks the source group directories, `.cursor/commands` holds 46 flat files, `.codex/prompts` 45, `.pi/prompts` 46, and `.dsh/prompts` 45. `.devin` contains agents, hooks, skills and repo-rules but no commands or prompts directory. [SOURCE: .claude/commands:1] [SOURCE: .opencode/commands:1] [SOURCE: .devin/SYNC.md:1]",
+      "id": "finding-5-1-every-runtime-except-removed-cli-mirrors-the-command-tree-into-a-user-facing-slash-sur",
+      "text": "Every runtime except removed-cli mirrors the command tree into a user-facing slash surface, in different shapes: `.claude/commands` holds 45 markdown files in group directories, `.opencode/commands` symlinks the source group directories, `.cursor/commands` holds 46 flat files, `.codex/prompts` 45, `.pi/prompts` 46, and `.removed-cli/prompts` 45. `.removed-cli` contains agents, hooks, skills and repo-rules but no commands or prompts directory. [SOURCE: .claude/commands:1] [SOURCE: .opencode/commands:1] [SOURCE: .removed-cli/SYNC.md:1]",
       "addedAtIteration": 5,
       "sources": [
-        "`.claude/commands`, `.opencode/commands`, `.cursor/commands`, `.codex/prompts`, `.pi/prompts`, `.dsh/prompts`, `.devin`",
+        "`.claude/commands`, `.opencode/commands`, `.cursor/commands`, `.codex/prompts`, `.pi/prompts`, `.removed-cli/prompts`, `.removed-cli`",
         "`.skilled/commands/README.txt:19`",
         "`AGENTS.md:63-69,90`",
         "`.skilled/skills/system-skill-advisor/runtime/lib/render.ts:590`",
@@ -667,7 +667,7 @@
       "text": "The command tree defines commands as user-invoked: \"Commands are invoked as slash commands ... Each command is a markdown file with YAML frontmatter that defines its description, argument hints, and allowed tools.\" The definition names no model-callable surface. [SOURCE: .skilled/commands/README.txt:19]",
       "addedAtIteration": 5,
       "sources": [
-        "`.claude/commands`, `.opencode/commands`, `.cursor/commands`, `.codex/prompts`, `.pi/prompts`, `.dsh/prompts`, `.devin`",
+        "`.claude/commands`, `.opencode/commands`, `.cursor/commands`, `.codex/prompts`, `.pi/prompts`, `.removed-cli/prompts`, `.removed-cli`",
         "`.skilled/commands/README.txt:19`",
         "`AGENTS.md:63-69,90`",
         "`.skilled/skills/system-skill-advisor/runtime/lib/render.ts:590`",
@@ -678,10 +678,10 @@
     },
     {
       "id": "finding-5-7-the-delivery-channel-is-not-the-constraint-the-advisor-already-delivers-a-brief-",
-      "text": "The delivery channel is not the constraint: the advisor already delivers a brief on Claude, Codex, Cursor, Devin, DSH, OpenCode and Pi through one shared renderer, while the command mirrors exist on six of those seven runtimes. The missing piece is a model-callable command entry, not a context channel. [SOURCE: .skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md:53]",
+      "text": "The delivery channel is not the constraint: the advisor already delivers a brief on Claude, Codex, Cursor, removed-cli, removed-cli, OpenCode and Pi through one shared renderer, while the command mirrors exist on six of those seven runtimes. The missing piece is a model-callable command entry, not a context channel. [SOURCE: .skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md:53]",
       "addedAtIteration": 5,
       "sources": [
-        "`.claude/commands`, `.opencode/commands`, `.cursor/commands`, `.codex/prompts`, `.pi/prompts`, `.dsh/prompts`, `.devin`",
+        "`.claude/commands`, `.opencode/commands`, `.cursor/commands`, `.codex/prompts`, `.pi/prompts`, `.removed-cli/prompts`, `.removed-cli`",
         "`.skilled/commands/README.txt:19`",
         "`AGENTS.md:63-69,90`",
         "`.skilled/skills/system-skill-advisor/runtime/lib/render.ts:590`",
@@ -695,7 +695,7 @@
       "text": "The model-facing routing rule in `AGENTS.md` Gate 2 tells the model to use the hook brief or run `node .skilled/bin/skill-advisor.cjs advisor_recommend ...` and to emit `SKILL ROUTING: ...`; it never tells the model to type a slash command. Gate 4 names the `command-spec-kit` bridge as a tiebreak, again not as an invocation. [SOURCE: AGENTS.md:63] [SOURCE: AGENTS.md:90]",
       "addedAtIteration": 5,
       "sources": [
-        "`.claude/commands`, `.opencode/commands`, `.cursor/commands`, `.codex/prompts`, `.pi/prompts`, `.dsh/prompts`, `.devin`",
+        "`.claude/commands`, `.opencode/commands`, `.cursor/commands`, `.codex/prompts`, `.pi/prompts`, `.removed-cli/prompts`, `.removed-cli`",
         "`.skilled/commands/README.txt:19`",
         "`AGENTS.md:63-69,90`",
         "`.skilled/skills/system-skill-advisor/runtime/lib/render.ts:590`",
@@ -709,7 +709,7 @@
       "text": "The one model-executable precedent in the advisor is the outage fallback, which prints `route by hand: node .skilled/bin/skill-advisor.cjs advisor_recommend --json '{\"prompt\":\"<request>\"}' --format json` for the model to run. The precedent covers a shell entry point, not a slash command. [SOURCE: .skilled/skills/system-skill-advisor/runtime/lib/render.ts:590]",
       "addedAtIteration": 5,
       "sources": [
-        "`.claude/commands`, `.opencode/commands`, `.cursor/commands`, `.codex/prompts`, `.pi/prompts`, `.dsh/prompts`, `.devin`",
+        "`.claude/commands`, `.opencode/commands`, `.cursor/commands`, `.codex/prompts`, `.pi/prompts`, `.removed-cli/prompts`, `.removed-cli`",
         "`.skilled/commands/README.txt:19`",
         "`AGENTS.md:63-69,90`",
         "`.skilled/skills/system-skill-advisor/runtime/lib/render.ts:590`",
@@ -720,10 +720,10 @@
     },
     {
       "id": "finding-5-6-two-fallbacks-cover-every-runtime-a-name-the-command-and-ask-the-user-to-type-it",
-      "text": "Two fallbacks cover every runtime: (a) name the command and ask the user to type it, which requires a user-facing slash surface; (b) load the command document and follow its workflow, which works on all seven runtimes including Devin because it needs only file reads and the model's ordinary tools. [INFERENCE: from findings 1-5]",
+      "text": "Two fallbacks cover every runtime: (a) name the command and ask the user to type it, which requires a user-facing slash surface; (b) load the command document and follow its workflow, which works on all seven runtimes including removed-cli because it needs only file reads and the model's ordinary tools. [INFERENCE: from findings 1-5]",
       "addedAtIteration": 5,
       "sources": [
-        "`.claude/commands`, `.opencode/commands`, `.cursor/commands`, `.codex/prompts`, `.pi/prompts`, `.dsh/prompts`, `.devin`",
+        "`.claude/commands`, `.opencode/commands`, `.cursor/commands`, `.codex/prompts`, `.pi/prompts`, `.removed-cli/prompts`, `.removed-cli`",
         "`.skilled/commands/README.txt:19`",
         "`AGENTS.md:63-69,90`",
         "`.skilled/skills/system-skill-advisor/runtime/lib/render.ts:590`",
@@ -1157,7 +1157,7 @@
     },
     {
       "id": "finding-9-9-contradicting-evidence-host-frontmatter-is-platform-specific-claude-code-reads-c",
-      "text": "Contradicting evidence: host frontmatter is platform-specific. Claude Code reads `.claude` skill frontmatter; OpenCode, Pi, Cursor, Devin and DSH do not read Claude's frontmatter. A repo-level policy therefore must live in the repository's command metadata and be rendered by the advisor, not rely on host frontmatter alone. [SOURCE: https://code.claude.com/docs/en/skills]",
+      "text": "Contradicting evidence: host frontmatter is platform-specific. Claude Code reads `.claude` skill frontmatter; OpenCode, Pi, Cursor, removed-cli and removed-cli do not read Claude's frontmatter. A repo-level policy therefore must live in the repository's command metadata and be rendered by the advisor, not rely on host frontmatter alone. [SOURCE: https://code.claude.com/docs/en/skills]",
       "addedAtIteration": 9,
       "sources": [
         "https://code.claude.com/docs/en/skills",
@@ -1426,7 +1426,7 @@
     },
     {
       "id": "ruled-out-29c064a0c049",
-      "text": "Treating Devin as a delivery exception: it receives the brief and can load and follow a command doc; it simply has no slash surface for the user.",
+      "text": "Treating removed-cli as a delivery exception: it receives the brief and can load and follow a command doc; it simply has no slash surface for the user.",
       "contentHash": "29c064a0c049",
       "addedAtIteration": 5
     },

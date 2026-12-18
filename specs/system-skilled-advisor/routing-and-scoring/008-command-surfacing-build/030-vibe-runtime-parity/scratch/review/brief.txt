@@ -6,7 +6,7 @@ Read first: the REQ tables and the Mechanism per Path table of spec.md, and deci
 
 Answer each question with evidence (file:line, a command you ran and its output):
 1. Does every tool call a Vibe run records reach `normalize` in session order, through `vibeRecords` and the Vibe branch of `scoreRun`? Can a call be dropped, duplicated or reordered?
-2. Can any non-Vibe score change? Compare the paths claude, codex, opencode, pi, devin and dsh take through `scoreRun` before and after.
+2. Can any non-Vibe score change? Compare the paths claude, codex, opencode, pi, removed-cli and removed-cli take through `scoreRun` before and after.
 3. Can the wiring check pass a `.vibe/hooks.toml` whose prompt hook does not run, or fail one whose hook does? Name the TOML shapes it reads wrongly and which way each fails.
 4. Do the three Vibe rows in the runtime-mirrors workflow and route keep the n/a rule while `.vibe/` is absent, and never create that folder?
 5. Can `withCommandDocuments` name a wrong or missing path, match a token that is not a command (a score, a path, a URL, a slash inside a word), or break the repeated-head receipt?

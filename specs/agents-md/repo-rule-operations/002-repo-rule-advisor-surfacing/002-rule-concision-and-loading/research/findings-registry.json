@@ -7,7 +7,7 @@
   ],
   "lineageExecutors": {
     "deepseek-v4-1-flash-max": {
-      "kind": "cli-devin",
+      "kind": "removed-cli",
       "model": "deepseek-v4-1-flash-max",
       "reasoningEffort": null
     },
@@ -22,7 +22,7 @@
       "reasoningEffort": "max"
     },
     "swe-2-max": {
-      "kind": "cli-devin",
+      "kind": "removed-cli",
       "model": "swe-2-max",
       "reasoningEffort": null
     }
@@ -327,7 +327,7 @@
     },
     {
       "id": "F10",
-      "statement": "Option 2 resident cards: +2,509 B to +17,882 B; zero per-turn; full text on demand 1.4-3.0k per file; silence model-mediated; reset at compaction; verified delivery only Claude and Devin.",
+      "statement": "Option 2 resident cards: +2,509 B to +17,882 B; zero per-turn; full text on demand 1.4-3.0k per file; silence model-mediated; reset at compaction; verified delivery only Claude and removed-cli.",
       "evidence": [
         "card measurements",
         "AGENTS.md:261",
@@ -339,12 +339,12 @@
     },
     {
       "id": "F27",
-      "statement": "Runtime caps sourced: Claude Code no hard cap on CLAUDE.md (200-line/25KB caps apply to auto-memory MEMORY.md only); Codex project_doc_max_bytes default 32 KiB cumulative across the AGENTS.md chain (local config has no override); Devin 16,384 B observed; Cursor no enforced cap sourced (advisory 500 lines; 1k-char prerelease warning reported as visual bug); OpenCode no byte guard (entire file injected every loop; effective cap = context window); Pi UNKNOWN (no byte cap documented).",
+      "statement": "Runtime caps sourced: Claude Code no hard cap on CLAUDE.md (200-line/25KB caps apply to auto-memory MEMORY.md only); Codex project_doc_max_bytes default 32 KiB cumulative across the AGENTS.md chain (local config has no override); removed-cli 16,384 B observed; Cursor no enforced cap sourced (advisory 500 lines; 1k-char prerelease warning reported as visual bug); OpenCode no byte guard (entire file injected every loop; effective cap = context window); Pi UNKNOWN (no byte cap documented).",
       "evidence": [
         "code.claude.com/docs/en/memory",
         "developers.openai.com/codex/guides/agents-md",
         "openai/codex code constant 32*1024",
-        "this session's rule block (Devin 16384)",
+        "this session's rule block (removed-cli 16384)",
         "cursor.com/docs/rules.md",
         "opencode.ai/v2/docs/instructions",
         "github.com/anomalyco/opencode/issues/18037",
@@ -456,7 +456,7 @@
     },
     {
       "id": "F20",
-      "statement": "Coverage: Claude/Devin/Codex/OpenCode/Pi covered; Cursor reset covered but delivery contradicted within the contract; dedup proof needs transcript evidence or delivery stays full every turn (once-per-window not met on transcript-less runtimes).",
+      "statement": "Coverage: Claude/removed-cli/Codex/OpenCode/Pi covered; Cursor reset covered but delivery contradicted within the contract; dedup proof needs transcript evidence or delivery stays full every turn (once-per-window not met on transcript-less runtimes).",
       "evidence": [
         "injection-contract.md:64,66,100,233,261",
         "directive-lifecycle.ts:129-135"
@@ -520,7 +520,7 @@
     },
     {
       "id": "F1",
-      "statement": "AGENTS.md reaches the model as the session rules block; in this Devin session it was delivered truncated at 16,384 bytes (about 10.6 KB not resident).",
+      "statement": "AGENTS.md reaches the model as the session rules block; in this removed-cli session it was delivered truncated at 16,384 bytes (about 10.6 KB not resident).",
       "evidence": [
         "this session's injected rule block",
         "AGENTS.md:1-3",

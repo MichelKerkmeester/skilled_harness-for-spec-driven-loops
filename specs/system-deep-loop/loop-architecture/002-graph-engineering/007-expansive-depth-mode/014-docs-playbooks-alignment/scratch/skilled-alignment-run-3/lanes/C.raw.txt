@@ -8,8 +8,8 @@ drwxr-xr-x@ 24 michelkerkmeester  staff    768 Nov 17 22:00 ..
 drwxr-xr-x@ 14 michelkerkmeester  staff    448 Nov 17 19:33 .claude
 drwxr-xr-x@ 11 michelkerkmeester  staff    352 Nov 17 19:33 .codex
 drwxr-xr-x@ 13 michelkerkmeester  staff    416 Nov 17 19:33 .cursor
-drwxr-xr-x@ 12 michelkerkmeester  staff    384 Nov 17 19:33 .devin
-drwxr-xr-x@ 10 michelkerkmeester  staff    320 Nov 17 19:33 .dsh
+drwxr-xr-x@ 12 michelkerkmeester  staff    384 Nov 17 19:33 .removed-cli
+drwxr-xr-x@ 10 michelkerkmeester  staff    320 Nov 17 19:33 .removed-cli
 -rw-r--r--@  1 michelkerkmeester  staff  54080 Nov 17 19:33 .env.example
 -rw-r--r--@  1 michelkerkmeester  staff    105 Nov 17 19:33 .git
 drwxr-xr-x@  6 michelkerkmeester  staff    192 Nov 17 19:33 .github
@@ -1385,7 +1385,7 @@ allow-ref review/review-report.md | the review workflow writes it inside the tar
 .skilled/skills/sk-doc/sk-create-readme/assets/runtime-plugin-readme-template.md:65:- Keep counts a reader can check against the folder. A count that drifts needs a `readme-check` allow comment that says where it comes from.
 > build · deepseek-v4.1-flash
 [0m$ [0mgrep -n "two files" README.md
-674:`/doctor:mcp install` builds Code Mode and registers it in seven project config files for six runtimes: OpenCode, Claude Code (two files), Codex, Cursor, Pi and Devin. Each write waits for its own approval. DSH loads Code Mode from a hand-written patch, and Mistral Vibe has no Code Mode registration. `/doctor:mcp debug` reports PASS, WARN or FAIL per check, and its fix mode adds guided repair.
+674:`/doctor:mcp install` builds Code Mode and registers it in seven project config files for six runtimes: OpenCode, Claude Code (two files), Codex, Cursor, Pi and removed-cli. Each write waits for its own approval. removed-cli loads Code Mode from a hand-written patch, and Mistral Vibe has no Code Mode registration. `/doctor:mcp debug` reports PASS, WARN or FAIL per check, and its fix mode adds guided repair.
 784:allow-count two files | the install writes the two Claude Code config files, not files in this folder
 [0m$ [0mgrep -n "deep-research\|deep-review\|system-deep-loop\|Deep Research\|Deep Review\|deep:research\|deep:review" README.md | head -60
 249:### Deep Research And Deep Review
@@ -1418,7 +1418,7 @@ An assistant framework that gives your AI coding agent a memory, a paper trail a
 
 All of it lives inside your own repository, as files you can read and diff.
 
-Built for Claude Code, Codex, OpenCode, Pi Agent, Devin, Cursor CLI, DeepSeek Harness and Mistral Vibe.
+Built for Claude Code, Codex, OpenCode, Pi Agent, removed-cli, removed-cli, removed-cli and Mistral Vibe.
 
 **What's inside**
 
@@ -1522,7 +1522,7 @@ Fourteen skills ship with Skilled. Gate 2 loads one when the advisor matches it 
 
 **[system-deep-loop](.skilled/skills/system-deep-loop/README.md)** runs the autonomous loops over one shared runtime. Its two modes are deep research and deep review.
 
-**[system-cli-orchestration](.skilled/skills/system-cli-orchestration/README.md)** hands work to another AI CLI. Its eight modes are bridges to OpenCode, Claude Code, Codex, Cursor, Devin, Pi, DeepSeek Harness and Mistral Vibe.
+**[system-cli-orchestration](.skilled/skills/system-cli-orchestration/README.md)** hands work to another AI CLI. Its eight modes are bridges to OpenCode, Claude Code, Codex, Cursor, removed-cli, Pi, removed-cli and Mistral Vibe.
 
 
 **[mcp-tooling](.skilled/skills/mcp-tooling/README.md)** bridges outside tools through Code Mode. Its eight modes cover Chrome DevTools, ClickUp, the Aside browser, Notion and Obsidian. Three more are read-only design sources: Figma, Refero and Mobbin.
@@ -3210,9 +3210,9 @@ All variables are optional. The engine runs with sensible defaults when none are
 
 `/doctor:env` reads this file at run time, then adds every setting in the root `.env.example` that this file does not document, with the default and description written on that line. It shows a switch's default and where it is set, by name only, and saves a preference only after you approve the exact line and destination. The root README's Environment Settings section says where to set a value locally.
 
-**What this package still is.** The memory engine was removed. The MCP transport (`context-server`), the memory tools and handlers, the memory database and its launcher, sqlite vector search, the in-package embedders, the evals and migrations, and the spec-memory CLI shim and plugin bridge are all gone. What remains is the spec-kit engine: the validation orchestrator, the graph and description metadata generators, the documentation level contracts, the continuity writer's imports, and the runtime hook adapters under `hooks/` for Claude, Codex, Cursor, Devin and Pi.
+**What this package still is.** The memory engine was removed. The MCP transport (`context-server`), the memory tools and handlers, the memory database and its launcher, sqlite vector search, the in-package embedders, the evals and migrations, and the spec-memory CLI shim and plugin bridge are all gone. What remains is the spec-kit engine: the validation orchestrator, the graph and description metadata generators, the documentation level contracts, the continuity writer's imports, and the runtime hook adapters under `hooks/` for Claude, Codex, Cursor, removed-cli and Pi.
 
-**What is documented elsewhere but kept here.** The skill advisor, the shared HF model server and its `hf-embed` socket, and the shared embeddings and IPC code under `.skilled/skills/system-spec-kit/shared` and `.skilled/bin` were not touched by the removal. Their variables keep rows below, and each row's Source column names the file that reads it so ownership is unambiguous. The DeepSeek Harness run surface is documented by name only for adjacent setup. Its runtime owns those settings.
+**What is documented elsewhere but kept here.** The skill advisor, the shared HF model server and its `hf-embed` socket, and the shared embeddings and IPC code under `.skilled/skills/system-spec-kit/shared` and `.skilled/bin` were not touched by the removal. Their variables keep rows below, and each row's Source column names the file that reads it so ownership is unambiguous. The removed-cli run surface is documented by name only for adjacent setup. Its runtime owns those settings.
 
 **Flag convention:**
 
@@ -3228,7 +3228,7 @@ All variables are optional. The engine runs with sensible defaults when none are
 **There is no longer a feature-flag registry to tabulate.** `lib/search/search-flags.ts` was deleted with the memory engine, taking about ninety retrieval, ranking, graph, cognitive and feedback gates with it. `lib/config/capability-flags.ts` survives but now declares six gates, all of them in [Section 3](#3-spec-validation-and-generated-metadata): `SPECKIT_GENERATOR_HARDENING`, `SPECKIT_GENERATED_METADATA_GRANDFATHER`, `SPECKIT_GENERATED_METADATA_DRIFT_GATE`, `SPECKIT_IDENTITY_MERGE_SAFETY`, `SPECKIT_IDEMPOTENT_DESCRIPTION_WRITES` and `SPECKIT_STATUS_COMPLETION_CONSISTENCY_GATE`.
 
 Every variable below now lives in the section that owns its reader, and each row's Source column names that file. If you are looking for a flag that used to be in this table and cannot find it, it was retired: nothing reads it, and setting it does nothing.
-Total unique variables documented: 214, counted as unique backticked names in the `Variable` column of every table below. Recount with that method when adding rows. Multi-variable cells count once per name. The flag tables name their variables in a `governing env var` column instead, so the four names that appear only there (`SPECKIT_DIRECTIVE_LIFECYCLE_DEDUP`, `SPECKIT_DIRECTIVE_LIFECYCLE_STATE_DIR`, `SPECKIT_ENTITY_CONFIG_PATH`, `SPECKIT_PI_DIRECTIVE_DEDUP`) sit outside this count. With them the document names 218. Every spec-kit-owned name must have a verified reader in its source. The DeepSeek Harness names are listed for adjacent setup and are verified against its external run-surface documentation.
+Total unique variables documented: 214, counted as unique backticked names in the `Variable` column of every table below. Recount with that method when adding rows. Multi-variable cells count once per name. The flag tables name their variables in a `governing env var` column instead, so the four names that appear only there (`SPECKIT_DIRECTIVE_LIFECYCLE_DEDUP`, `SPECKIT_DIRECTIVE_LIFECYCLE_STATE_DIR`, `SPECKIT_ENTITY_CONFIG_PATH`, `SPECKIT_PI_DIRECTIVE_DEDUP`) sit outside this count. With them the document names 218. Every spec-kit-owned name must have a verified reader in its source. The removed-cli names are listed for adjacent setup and are verified against its external run-surface documentation.
 
 ### Data Quality and Generator Hardening (028/005)
 
@@ -3300,7 +3300,7 @@ To start every runtime under the wrapper, add the wrapper to your shell profile.
 
 The note carries what the next session needs. It holds the goal and what is left. It also names the running command with its mode and arguments. The model, the launch flags and the session name carry over too, and so does the effort on the runtimes that take one at launch. Vibe is the one runtime that keeps no model. The hop waits for the session's background tasks, and your next prompt calls off a hop that is still waiting.
 
-Handover is on by default for Claude Code only. You can turn it on for every runtime at once or for one runtime at a time, and a runtime's own setting wins. Only Claude Code, Codex, Pi, OpenCode and Mistral Vibe nudge and hop on their own. On Cursor and Devin, `/speckit:handoff` writes the note and you start the next session with the printed claim command. One off switch beats every on setting. While handover is off for a runtime, `/speckit:handoff` refuses there and the runtime's own compaction handles a full window.
+Handover is on by default for Claude Code only. You can turn it on for every runtime at once or for one runtime at a time, and a runtime's own setting wins. Only Claude Code, Codex, Pi, OpenCode and Mistral Vibe nudge and hop on their own. On Cursor and removed-cli, `/speckit:handoff` writes the note and you start the next session with the printed claim command. One off switch beats every on setting. While handover is off for a runtime, `/speckit:handoff` refuses there and the runtime's own compaction handles a full window.
 
 When the sender ran one of those five runtimes, the session that claims the note can also read the sender's earlier turns back through a printed lookup command, as the [handoff protocol](.skilled/hooks/session-handover/handoff-protocol.md#3-history-lookup-after-a-claim) explains.
 
@@ -4363,7 +4363,7 @@ function main() {
 152:| pass | P2 | no | `S13-env-tokens` | 0 | 187 |
 253:### S5 READMEs match sk-create-readme, root included
 255:- **BAT-16** P2 judgment: S5-derived-counts failed (exit 1).
-256:  - Evidence: `python3 .skilled/skills/sk-doc/sk-create-readme/scripts/check_derived_readme_counts.py .skilled/bin/README.md .skilled/skills/system-deep-loop/README.md .skilled/skills/system-deep-loop/deep-research/...` exit 1: ...evin. Each write waits for its own approval. DSH loads Code Mode from a hand-written patch, and Mistral Vibe has no Code Mode registration. `/doctor:mcp debug` reports PASS, WARN or FAIL per check, and its fix mode adds guided repair. FAIL README.md: claims=1 failures=1 SUMMARY files=5 pass=4 fail=1
+256:  - Evidence: `python3 .skilled/skills/sk-doc/sk-create-readme/scripts/check_derived_readme_counts.py .skilled/bin/README.md .skilled/skills/system-deep-loop/README.md .skilled/skills/system-deep-loop/deep-research/...` exit 1: ...evin. Each write waits for its own approval. removed-cli loads Code Mode from a hand-written patch, and Mistral Vibe has no Code Mode registration. `/doctor:mcp debug` reports PASS, WARN or FAIL per check, and its fix mode adds guided repair. FAIL README.md: claims=1 failures=1 SUMMARY files=5 pass=4 fail=1
 257:- **BAT-17** P2 judgment: S5-readme-references failed (exit 1).
 258:  - Evidence: `python3 .skilled/skills/sk-doc/sk-create-readme/scripts/check_readme_references.py .skilled/bin/README.md .skilled/skills/system-deep-loop/README.md .skilled/skills/system-deep-loop/deep-research/READ...` exit 1: ...-map.md': path does not exist line 139: table 'iterations/iteration-NNN.md': path does not exist FAIL .skilled/skills/system-deep-loop/deep-review/README.md: references=80 unresolved=4 examples=0 allowed=0 PASS README.md: references=220 unresolved=0 examples=0 allowed=0 SUMMARY files=5 pass=3 fail=2
 279:0 variables read in changed code, 0 not in .env.example.
@@ -4385,7 +4385,7 @@ function main() {
 ### S5 READMEs match sk-create-readme, root included
 
 - **BAT-16** P2 judgment: S5-derived-counts failed (exit 1).
-  - Evidence: `python3 .skilled/skills/sk-doc/sk-create-readme/scripts/check_derived_readme_counts.py .skilled/bin/README.md .skilled/skills/system-deep-loop/README.md .skilled/skills/system-deep-loop/deep-research/...` exit 1: ...evin. Each write waits for its own approval. DSH loads Code Mode from a hand-written patch, and Mistral Vibe has no Code Mode registration. `/doctor:mcp debug` reports PASS, WARN or FAIL per check, and its fix mode adds guided repair. FAIL README.md: claims=1 failures=1 SUMMARY files=5 pass=4 fail=1
+  - Evidence: `python3 .skilled/skills/sk-doc/sk-create-readme/scripts/check_derived_readme_counts.py .skilled/bin/README.md .skilled/skills/system-deep-loop/README.md .skilled/skills/system-deep-loop/deep-research/...` exit 1: ...evin. Each write waits for its own approval. removed-cli loads Code Mode from a hand-written patch, and Mistral Vibe has no Code Mode registration. `/doctor:mcp debug` reports PASS, WARN or FAIL per check, and its fix mode adds guided repair. FAIL README.md: claims=1 failures=1 SUMMARY files=5 pass=4 fail=1
 - **BAT-17** P2 judgment: S5-readme-references failed (exit 1).
   - Evidence: `python3 .skilled/skills/sk-doc/sk-create-readme/scripts/check_readme_references.py .skilled/bin/README.md .skilled/skills/system-deep-loop/README.md .skilled/skills/system-deep-loop/deep-research/READ...` exit 1: ...-map.md': path does not exist line 139: table 'iterations/iteration-NNN.md': path does not exist FAIL .skilled/skills/system-deep-loop/deep-review/README.md: references=80 unresolved=4 examples=0 allowed=0 PASS README.md: references=220 unresolved=0 examples=0 allowed=0 SUMMARY files=5 pass=3 fail=2
 

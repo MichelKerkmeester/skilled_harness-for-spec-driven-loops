@@ -1,8 +1,8 @@
 specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/023-readme-freshness-research/research/iterations/iteration-007.md
 specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/023-readme-freshness-research/research/iterations/iteration-008.md
-specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/025-external-surface-priority-research/research/lineages/dsflash-devin/iterations/iteration-005.md
-specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/025-external-surface-priority-research/research/lineages/dsflash-devin/iterations/iteration-006.md
-specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/025-external-surface-priority-research/research/lineages/swe2max-devin/iterations/iteration-003.md
+specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/025-external-surface-priority-research/research/lineages/dsflash-removed-cli/iterations/iteration-005.md
+specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/025-external-surface-priority-research/research/lineages/dsflash-removed-cli/iterations/iteration-006.md
+specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/025-external-surface-priority-research/research/lineages/swe2max-removed-cli/iterations/iteration-003.md
 specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/025-external-surface-priority-research/research/resource-map.md
 specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/026-external-surface-priority-build/002-doctor-guard-sync-messages/review/deep-review-strategy.md
 specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/026-external-surface-priority-build/002-doctor-guard-sync-messages/review/iterations/iteration-003.md

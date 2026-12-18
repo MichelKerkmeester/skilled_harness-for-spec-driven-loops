@@ -344,7 +344,7 @@ index d478c7f5621..95de1411d46 100644
  
  ### Capabilities
  
-@@ -170,7 +170,7 @@ Devin's built-in surface is materially larger (file ops, shell, fetch, `run_suba
+@@ -170,7 +170,7 @@ removed-cli's built-in surface is materially larger (file ops, shell, fetch, `run_suba
  - A read-only review or any task that must not write files
  - Prefer this over a prompt-only instruction not to edit — the flag is enforced by the CLI, a prompt sentence is not
  

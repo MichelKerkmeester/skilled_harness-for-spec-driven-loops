@@ -103,9 +103,9 @@ M .claude/settings.local.json
  M .opencode/skills/cli-codex/assets/prompt_quality_card.md
  M .opencode/skills/cli-codex/manual_testing_playbook/07--prompt-templates/023-clear-scoring-quality-card.md
  M .opencode/skills/cli-codex/manual_testing_playbook/manual_testing_playbook.md
- M .opencode/skills/cli-devin/SKILL.md
- M .opencode/skills/cli-devin/assets/prompt_quality_card.md
- M .opencode/skills/cli-devin/assets/prompt_templates.md
+ M .opencode/skills/removed-cli/SKILL.md
+ M .opencode/skills/removed-cli/assets/prompt_quality_card.md
+ M .opencode/skills/removed-cli/assets/prompt_templates.md
  M .opencode/skills/cli-gemini/SKILL.md
  M .opencode/skills/cli-gemini/assets/prompt_quality_card.md
  M .opencode/skills/cli-opencode/SKILL.md
@@ -211,7 +211,7 @@ M .claude/settings.local.json
  M opencode.json
 ?? .opencode/skills/cli-claude-code/changelog/v1.1.8.0.md
 ?? .opencode/skills/cli-codex/changelog/v1.4.5.0.md
-?? .opencode/skills/cli-devin/changelog/v1.0.7.0.md
+?? .opencode/skills/removed-cli/changelog/v1.0.7.0.md
 ?? .opencode/skills/cli-gemini/changelog/v1.2.8.0.md
 ?? .opencode/skills/cli-opencode/changelog/v1.3.7.0.md
 ?? .opencode/skills/deep-ai-council/assets/prompt_pack_round.md

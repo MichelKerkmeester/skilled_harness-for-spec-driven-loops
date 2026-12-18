@@ -3,10 +3,10 @@ specs/sk-doc/authoring-modes-and-playbooks/003-feature-catalog-template-anchor-d
 specs/sk-doc/authoring-modes-and-playbooks/003-feature-catalog-template-anchor-deprecation/008-remediation-deep-review/review/iterations/iteration-003.md
 specs/sk-doc/authoring-modes-and-playbooks/003-feature-catalog-template-anchor-deprecation/008-remediation-deep-review/review/iterations/iteration-004.md
 specs/sk-doc/authoring-modes-and-playbooks/003-feature-catalog-template-anchor-deprecation/008-remediation-deep-review/review/review-report.md
-specs/sk-doc/authoring-modes-and-playbooks/004-conversation-playbook-scenarios/003-conversation-adoption-research/research/lineages/devin/deep-research-dashboard.md
-specs/sk-doc/authoring-modes-and-playbooks/004-conversation-playbook-scenarios/003-conversation-adoption-research/research/lineages/devin/deep-research-strategy.md
-specs/sk-doc/authoring-modes-and-playbooks/004-conversation-playbook-scenarios/003-conversation-adoption-research/research/lineages/devin/iterations/iteration-001.md
-specs/sk-doc/authoring-modes-and-playbooks/004-conversation-playbook-scenarios/003-conversation-adoption-research/research/lineages/devin/research.md
+specs/sk-doc/authoring-modes-and-playbooks/004-conversation-playbook-scenarios/003-conversation-adoption-research/research/lineages/removed-cli/deep-research-dashboard.md
+specs/sk-doc/authoring-modes-and-playbooks/004-conversation-playbook-scenarios/003-conversation-adoption-research/research/lineages/removed-cli/deep-research-strategy.md
+specs/sk-doc/authoring-modes-and-playbooks/004-conversation-playbook-scenarios/003-conversation-adoption-research/research/lineages/removed-cli/iterations/iteration-001.md
+specs/sk-doc/authoring-modes-and-playbooks/004-conversation-playbook-scenarios/003-conversation-adoption-research/research/lineages/removed-cli/research.md
 specs/sk-doc/authoring-modes-and-playbooks/004-conversation-playbook-scenarios/003-conversation-adoption-research/research/research.md
 specs/sk-doc/authoring-modes-and-playbooks/004-conversation-playbook-scenarios/003-conversation-adoption-research/research/resource-map.md
 specs/sk-doc/authoring-modes-and-playbooks/005-skill-readability-refinement/002-cli-external-orchestration/002-cli-claude-code/scratch/review-2.md

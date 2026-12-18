@@ -1,5 +1,5 @@
 {
-  "topic": "Hermes Agent (Nous Research, installed at ~/.hermes, v0.21.1) as the seventh system-cli-orchestration runtime: what it can and cannot do as a headless dispatch target; how its providers, repo-local .hermes configuration, skills, agents, commands, hooks, plugins and MCP host compare with the six existing runtimes (cli-opencode, cli-claude-code, cli-codex, cli-cursor, cli-devin, cli-pi); whether it is fit for deep-loop fan-out; and what phase plan the integration should follow.",
+  "topic": "Hermes Agent (Nous Research, installed at ~/.hermes, v0.21.1) as the seventh system-cli-orchestration runtime: what it can and cannot do as a headless dispatch target; how its providers, repo-local .hermes configuration, skills, agents, commands, hooks, plugins and MCP host compare with the six existing runtimes (cli-opencode, cli-claude-code, cli-codex, removed-cli, removed-cli, cli-pi); whether it is fit for deep-loop fan-out; and what phase plan the integration should follow.",
   "maxIterations": 10,
   "minIterations": 3,
   "convergenceThreshold": 0.05,
@@ -23,7 +23,7 @@
   "executionMode": "auto",
   "stop_policy": "max-iterations",
   "executor": {
-    "kind": "cli-devin",
+    "kind": "removed-cli",
     "model": "deepseek-v4-flash-max",
     "reasoningEffort": null,
     "serviceTier": null,

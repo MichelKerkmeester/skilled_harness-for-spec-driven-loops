@@ -25,7 +25,7 @@ PER-FILE NOTES. These tests pinned inline text that moved into scripts.
   `containment.contested.length > 0`, `containment.contested.map(`, `containment.contestedNote`).
 - executor-branch-contract: assert that each of the eight branches (if_native,
   if_cli_claude_code, if_cli_codex, if_cli_cursor, if_cli_devin, if_cli_pi, if_cli_opencode,
-  if_cli_deepseek_harness) appears exactly once inside `step_dispatch_iteration` of each single
+  if_cli_removed-cli) appears exactly once inside `step_dispatch_iteration` of each single
   file, that `if_cli_opencode` calls `dispatch-iteration.cjs --executor cli-opencode`, and that
   dispatch-iteration.cjs contains `buildLineageCommand`.
 - check-ledger-stem-producers: the test's own `PRODUCER_SURFACE` list takes the two single files

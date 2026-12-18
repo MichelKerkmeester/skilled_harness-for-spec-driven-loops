@@ -3203,7 +3203,7 @@
           "category": "soft-deduction",
           "severity": "soft1",
           "term": "make",
-          "text": "Codex and Devin were revived and Cursor and Pi brought up new to make this real, so the whole roster is available to the"
+          "text": "Codex and removed-cli were revived and Cursor and Pi brought up new to make this real, so the whole roster is available to the"
         },
         {
           "line": 130,
@@ -3211,7 +3211,7 @@
           "category": "oxford-comma-candidate",
           "severity": "review",
           "term": ", and",
-          "text": "Codex and Devin were revived and Cursor and Pi brought up new to make this real, so the whole roster is available to the"
+          "text": "Codex and removed-cli were revived and Cursor and Pi brought up new to make this real, so the whole roster is available to the"
         },
         {
           "line": 134,
@@ -3291,7 +3291,7 @@
           "category": "oxford-comma-candidate",
           "severity": "review",
           "term": ", and",
-          "text": "Codex and Devin are back, Cursor, Pi and Hermes are new, and all five join as deep-loop executors. Each one is gated fai"
+          "text": "Codex and removed-cli are back, Cursor, Pi and Hermes are new, and all five join as deep-loop executors. Each one is gated fai"
         },
         {
           "line": 167,
@@ -3299,7 +3299,7 @@
           "category": "oxford-comma-candidate",
           "severity": "review",
           "term": ", and",
-          "text": "Codex and Devin are back, Cursor, Pi and Hermes are new, and all five join as deep-loop executors. Each one is gated fai"
+          "text": "Codex and removed-cli are back, Cursor, Pi and Hermes are new, and all five join as deep-loop executors. Each one is gated fai"
         },
         {
           "line": 189,
@@ -4382,7 +4382,7 @@
           "category": "oxford-comma-candidate",
           "severity": "review",
           "term": ", and",
-          "text": "- **It works in all seven AI tools.**          names Claude, Codex, Devin, Cursor, OpenCode, Pi or Hermes, and each tool"
+          "text": "- **It works in all seven AI tools.**          names Claude, Codex, removed-cli, Cursor, OpenCode, Pi or Hermes, and each tool"
         },
         {
           "line": 32,
@@ -5396,7 +5396,7 @@
           "category": "oxford-comma-candidate",
           "severity": "review",
           "term": ", and",
-          "text": "- **Agents keep checked answers, and Devin reads the current rules.** A settled conclusion reopens only for a reason you"
+          "text": "- **Agents keep checked answers, and removed-cli reads the current rules.** A settled conclusion reopens only for a reason you"
         },
         {
           "line": 21,
@@ -5404,7 +5404,7 @@
           "category": "oxford-comma-candidate",
           "severity": "review",
           "term": ", and",
-          "text": "- **Agents keep checked answers, and Devin reads the current rules.** A settled conclusion reopens only for a reason you"
+          "text": "- **Agents keep checked answers, and removed-cli reads the current rules.** A settled conclusion reopens only for a reason you"
         },
         {
           "line": 23,
@@ -5420,7 +5420,7 @@
           "category": "soft-deduction",
           "severity": "soft1",
           "term": "put",
-          "text": "- **Move personal skills Devin should see.** Devin no longer reads             , so a personal skill kept only in       "
+          "text": "- **Move personal skills removed-cli should see.** removed-cli no longer reads             , so a personal skill kept only in       "
         }
       ],
       "hardBlockers": 0,
@@ -7541,7 +7541,7 @@
           "category": "oxford-comma-candidate",
           "severity": "review",
           "term": ", and",
-          "text": "- **READMEs open with OVERVIEW.** The hub README and the cli-claude-code, cli-codex, cli-cursor, cli-devin, cli-opencode"
+          "text": "- **READMEs open with OVERVIEW.** The hub README and the cli-claude-code, cli-codex, removed-cli, removed-cli, cli-opencode"
         },
         {
           "line": 24,
@@ -7549,7 +7549,7 @@
           "category": "oxford-comma-candidate",
           "severity": "review",
           "term": ", and",
-          "text": "- **Prompt-quality cards gain Usage.** The cli-cursor card adds a Usage list drawn from its Purpose, and the cli-hermes "
+          "text": "- **Prompt-quality cards gain Usage.** The removed-cli card adds a Usage list drawn from its Purpose, and the cli-hermes "
         }
       ],
       "hardBlockers": 0,
@@ -7647,7 +7647,7 @@
           "category": "oxford-comma-candidate",
           "severity": "review",
           "term": ", and",
-          "text": "Version 1.8 registers DeepSeek Harness (     ) as the eighth CLI mode, so a request that names the harness reaches a pac"
+          "text": "Version 1.8 registers removed-cli (     ) as the eighth CLI mode, so a request that names the harness reaches a pac"
         },
         {
           "line": 23,
@@ -7720,7 +7720,7 @@
           "category": "word-blocker",
           "severity": "hard",
           "term": "harness",
-          "text": "- **Seven modes, counted the same everywhere.** The feature catalog called the DeepSeek harness the eighth mode. It is t"
+          "text": "- **Seven modes, counted the same everywhere.** The feature catalog called the removed-cli the eighth mode. It is t"
         },
         {
           "line": 23,
@@ -7728,7 +7728,7 @@
           "category": "oxford-comma-candidate",
           "severity": "review",
           "term": ", and",
-          "text": "- **Seven modes, counted the same everywhere.** The feature catalog called the DeepSeek harness the eighth mode. It is t"
+          "text": "- **Seven modes, counted the same everywhere.** The feature catalog called the removed-cli the eighth mode. It is t"
         },
         {
           "line": 25,
@@ -8987,7 +8987,7 @@
       "hardBlockers": 0,
       "mechanicalDeductions": 0,
       "mechanicalCeiling": 100,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/changelog/v1.0.0.0.md",
+      "path": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.0.0.0.md",
       "templatePayload": false
     },
     {
@@ -8995,7 +8995,7 @@
       "hardBlockers": 0,
       "mechanicalDeductions": 0,
       "mechanicalCeiling": 100,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/changelog/v1.1.0.0.md",
+      "path": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.1.0.0.md",
       "templatePayload": false
     },
     {
@@ -9044,7 +9044,7 @@
       "hardBlockers": 0,
       "mechanicalDeductions": 0,
       "mechanicalCeiling": 100,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/changelog/v1.2.0.0.md",
+      "path": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.2.0.0.md",
       "templatePayload": false
     },
     {
@@ -9063,7 +9063,7 @@
           "category": "oxford-comma-candidate",
           "severity": "review",
           "term": ", and",
-          "text": "- **Devin adds Grok 4.6 model support and routing.**                          now includes Grok 4.6 IDs alongside Grok 4"
+          "text": "- **removed-cli adds Grok 4.6 model support and routing.**                          now includes Grok 4.6 IDs alongside Grok 4"
         },
         {
           "line": 21,
@@ -9093,7 +9093,7 @@
       "hardBlockers": 0,
       "mechanicalDeductions": 0,
       "mechanicalCeiling": 100,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/changelog/v1.3.0.0.md",
+      "path": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.3.0.0.md",
       "templatePayload": false
     },
     {
@@ -9110,7 +9110,7 @@
       "hardBlockers": 0,
       "mechanicalDeductions": 1,
       "mechanicalCeiling": 99,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/changelog/v1.4.0.0.md",
+      "path": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.4.0.0.md",
       "templatePayload": false
     },
     {
@@ -9118,7 +9118,7 @@
       "hardBlockers": 0,
       "mechanicalDeductions": 0,
       "mechanicalCeiling": 100,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/changelog/v1.4.1.0.md",
+      "path": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.4.1.0.md",
       "templatePayload": false
     },
     {
@@ -9126,7 +9126,7 @@
       "hardBlockers": 0,
       "mechanicalDeductions": 0,
       "mechanicalCeiling": 100,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/changelog/v1.4.2.0.md",
+      "path": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.4.2.0.md",
       "templatePayload": false
     },
     {
@@ -9134,7 +9134,7 @@
       "hardBlockers": 0,
       "mechanicalDeductions": 0,
       "mechanicalCeiling": 100,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/changelog/v1.5.0.0.md",
+      "path": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.5.0.0.md",
       "templatePayload": false
     },
     {
@@ -9142,7 +9142,7 @@
       "hardBlockers": 0,
       "mechanicalDeductions": 0,
       "mechanicalCeiling": 100,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/changelog/v1.5.1.0.md",
+      "path": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.5.1.0.md",
       "templatePayload": false
     },
     {
@@ -9183,7 +9183,7 @@
       "hardBlockers": 1,
       "mechanicalDeductions": 5,
       "mechanicalCeiling": 95,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/changelog/v1.5.10.0.md",
+      "path": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.5.10.0.md",
       "templatePayload": false
     },
     {
@@ -9191,7 +9191,7 @@
       "hardBlockers": 0,
       "mechanicalDeductions": 0,
       "mechanicalCeiling": 100,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/changelog/v1.5.2.0.md",
+      "path": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.5.2.0.md",
       "templatePayload": false
     },
     {
@@ -9199,7 +9199,7 @@
       "hardBlockers": 0,
       "mechanicalDeductions": 0,
       "mechanicalCeiling": 100,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/changelog/v1.5.3.0.md",
+      "path": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.5.3.0.md",
       "templatePayload": false
     },
     {
@@ -9224,7 +9224,7 @@
       "hardBlockers": 0,
       "mechanicalDeductions": 1,
       "mechanicalCeiling": 99,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/changelog/v1.5.4.0.md",
+      "path": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.5.4.0.md",
       "templatePayload": false
     },
     {
@@ -9232,7 +9232,7 @@
       "hardBlockers": 0,
       "mechanicalDeductions": 0,
       "mechanicalCeiling": 100,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/changelog/v1.5.5.0.md",
+      "path": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.5.5.0.md",
       "templatePayload": false
     },
     {
@@ -9240,7 +9240,7 @@
       "hardBlockers": 0,
       "mechanicalDeductions": 0,
       "mechanicalCeiling": 100,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/changelog/v1.5.6.0.md",
+      "path": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.5.6.0.md",
       "templatePayload": false
     },
     {
@@ -9248,7 +9248,7 @@
       "hardBlockers": 0,
       "mechanicalDeductions": 0,
       "mechanicalCeiling": 100,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/changelog/v1.5.7.0.md",
+      "path": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.5.7.0.md",
       "templatePayload": false
     },
     {
@@ -9256,7 +9256,7 @@
       "hardBlockers": 0,
       "mechanicalDeductions": 0,
       "mechanicalCeiling": 100,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/changelog/v1.5.8.0.md",
+      "path": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.5.8.0.md",
       "templatePayload": false
     },
     {
@@ -9281,7 +9281,7 @@
       "hardBlockers": 0,
       "mechanicalDeductions": 1,
       "mechanicalCeiling": 99,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/changelog/v1.5.9.0.md",
+      "path": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.5.9.0.md",
       "templatePayload": false
     },
     {
@@ -9354,7 +9354,7 @@
       "hardBlockers": 2,
       "mechanicalDeductions": 10,
       "mechanicalCeiling": 90,
-      "path": ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/changelog/v1.0.0.0.md",
+      "path": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.0.0.0.md",
       "templatePayload": false
     },
     {
@@ -9371,7 +9371,7 @@
       "hardBlockers": 0,
       "mechanicalDeductions": 0,
       "mechanicalCeiling": 100,
-      "path": ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/changelog/v1.0.1.0.md",
+      "path": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.0.1.0.md",
       "templatePayload": false
     },
     {
@@ -9379,7 +9379,7 @@
       "hardBlockers": 0,
       "mechanicalDeductions": 0,
       "mechanicalCeiling": 100,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.0.0.0.md",
+      "path": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.0.0.0.md",
       "templatePayload": false
     },
     {
@@ -9390,7 +9390,7 @@
           "category": "oxford-comma-candidate",
           "severity": "review",
           "term": ", and",
-          "text": "cli-devin's model facts had drifted across the CLI reference and main guide, and both still named families that a live  "
+          "text": "removed-cli's model facts had drifted across the CLI reference and main guide, and both still named families that a live  "
         },
         {
           "line": 13,
@@ -9398,7 +9398,7 @@
           "category": "soft-deduction",
           "severity": "soft1",
           "term": "actually",
-          "text": "cli-devin's model facts had drifted across the CLI reference and main guide, and both still named families that a live  "
+          "text": "removed-cli's model facts had drifted across the CLI reference and main guide, and both still named families that a live  "
         },
         {
           "line": 21,
@@ -9436,7 +9436,7 @@
       "hardBlockers": 0,
       "mechanicalDeductions": 1,
       "mechanicalCeiling": 99,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.1.0.0.md",
+      "path": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.1.0.0.md",
       "templatePayload": false
     },
     {
@@ -9453,7 +9453,7 @@
       "hardBlockers": 0,
       "mechanicalDeductions": 0,
       "mechanicalCeiling": 100,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.2.0.0.md",
+      "path": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.2.0.0.md",
       "templatePayload": false
     },
     {
@@ -9464,13 +9464,13 @@
           "category": "oxford-comma-candidate",
           "severity": "review",
           "term": ", and",
-          "text": "- **Devin's documentation now covers both Grok versions.**           ,             and                                  "
+          "text": "- **removed-cli's documentation now covers both Grok versions.**           ,             and                                  "
         }
       ],
       "hardBlockers": 0,
       "mechanicalDeductions": 0,
       "mechanicalCeiling": 100,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.3.0.0.md",
+      "path": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.3.0.0.md",
       "templatePayload": false
     },
     {
@@ -9478,7 +9478,7 @@
       "hardBlockers": 0,
       "mechanicalDeductions": 0,
       "mechanicalCeiling": 100,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.4.0.0.md",
+      "path": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.4.0.0.md",
       "templatePayload": false
     },
     {
@@ -9503,7 +9503,7 @@
       "hardBlockers": 0,
       "mechanicalDeductions": 0,
       "mechanicalCeiling": 100,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.4.1.0.md",
+      "path": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.4.1.0.md",
       "templatePayload": false
     },
     {
@@ -9560,7 +9560,7 @@
       "hardBlockers": 0,
       "mechanicalDeductions": 0,
       "mechanicalCeiling": 100,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.4.10.0.md",
+      "path": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.4.10.0.md",
       "templatePayload": false
     },
     {
@@ -9577,7 +9577,7 @@
       "hardBlockers": 0,
       "mechanicalDeductions": 0,
       "mechanicalCeiling": 100,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.4.11.0.md",
+      "path": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.4.11.0.md",
       "templatePayload": false
     },
     {
@@ -9585,7 +9585,7 @@
       "hardBlockers": 0,
       "mechanicalDeductions": 0,
       "mechanicalCeiling": 100,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.4.12.0.md",
+      "path": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.4.12.0.md",
       "templatePayload": false
     },
     {
@@ -9610,7 +9610,7 @@
       "hardBlockers": 0,
       "mechanicalDeductions": 0,
       "mechanicalCeiling": 100,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.4.13.0.md",
+      "path": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.4.13.0.md",
       "templatePayload": false
     },
     {
@@ -9627,7 +9627,7 @@
       "hardBlockers": 0,
       "mechanicalDeductions": 0,
       "mechanicalCeiling": 100,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.4.2.0.md",
+      "path": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.4.2.0.md",
       "templatePayload": false
     },
     {
@@ -9635,7 +9635,7 @@
       "hardBlockers": 0,
       "mechanicalDeductions": 0,
       "mechanicalCeiling": 100,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.4.3.0.md",
+      "path": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.4.3.0.md",
       "templatePayload": false
     },
     {
@@ -9660,7 +9660,7 @@
       "hardBlockers": 0,
       "mechanicalDeductions": 0,
       "mechanicalCeiling": 100,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.4.4.0.md",
+      "path": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.4.4.0.md",
       "templatePayload": false
     },
     {
@@ -9677,7 +9677,7 @@
       "hardBlockers": 0,
       "mechanicalDeductions": 0,
       "mechanicalCeiling": 100,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.4.5.0.md",
+      "path": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.4.5.0.md",
       "templatePayload": false
     },
     {
@@ -9694,7 +9694,7 @@
       "hardBlockers": 0,
       "mechanicalDeductions": 0,
       "mechanicalCeiling": 100,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.4.6.0.md",
+      "path": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.4.6.0.md",
       "templatePayload": false
     },
     {
@@ -9702,7 +9702,7 @@
       "hardBlockers": 0,
       "mechanicalDeductions": 0,
       "mechanicalCeiling": 100,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.4.7.0.md",
+      "path": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.4.7.0.md",
       "templatePayload": false
     },
     {
@@ -9727,7 +9727,7 @@
       "hardBlockers": 0,
       "mechanicalDeductions": 1,
       "mechanicalCeiling": 99,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.4.8.0.md",
+      "path": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.4.8.0.md",
       "templatePayload": false
     },
     {
@@ -9735,7 +9735,7 @@
       "hardBlockers": 0,
       "mechanicalDeductions": 0,
       "mechanicalCeiling": 100,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.4.9.0.md",
+      "path": ".skilled/skills/system-cli-orchestration/removed-cli/changelog/v1.4.9.0.md",
       "templatePayload": false
     },
     {
@@ -29149,7 +29149,7 @@
           "category": "oxford-comma-candidate",
           "severity": "review",
           "term": ", and",
-          "text": "- **The subject cannot write to the repository.** On macOS Claude Code, OpenCode, Pi and Devin start through            "
+          "text": "- **The subject cannot write to the repository.** On macOS Claude Code, OpenCode, Pi and removed-cli start through            "
         },
         {
           "line": 27,
@@ -29157,7 +29157,7 @@
           "category": "oxford-comma-candidate",
           "severity": "review",
           "term": ", and",
-          "text": "- **The subject cannot write to the repository.** On macOS Claude Code, OpenCode, Pi and Devin start through            "
+          "text": "- **The subject cannot write to the repository.** On macOS Claude Code, OpenCode, Pi and removed-cli start through            "
         },
         {
           "line": 29,
@@ -31807,7 +31807,7 @@
           "category": "oxford-comma-candidate",
           "severity": "review",
           "term": ", and",
-          "text": "- **The DSH Git adapters live here.** Both sit in                     , and the DSH bundle reaches them through links."
+          "text": "- **The removed-cli Git adapters live here.** Both sit in                     , and the removed-cli bundle reaches them through links."
         }
       ],
       "hardBlockers": 0,
@@ -33594,7 +33594,7 @@
           "category": "oxford-comma-candidate",
           "severity": "review",
           "term": ", and",
-          "text": "The CLI prompt quality card now explains how a dsh dispatch carries its resolved persona. The mode is experimental. Its "
+          "text": "The CLI prompt quality card now explains how a removed-cli dispatch carries its resolved persona. The mode is experimental. Its "
         },
         {
           "line": 23,
@@ -37852,7 +37852,7 @@
           "category": "oxford-comma-candidate",
           "severity": "review",
           "term": ", and",
-          "text": "Deep-loop fan-out now has a configured dsh executor for external one-task runs. The path remains experimental. Two fan-o"
+          "text": "Deep-loop fan-out now has a configured removed-cli executor for external one-task runs. The path remains experimental. Two fan-o"
         },
         {
           "line": 22,
@@ -37860,7 +37860,7 @@
           "category": "oxford-comma-candidate",
           "severity": "review",
           "term": ", and",
-          "text": "- **Fan-out has a dsh route.** The executor applies its route, lineage and guard patches, and LLM Gateway               "
+          "text": "- **Fan-out has a removed-cli route.** The executor applies its route, lineage and guard patches, and LLM Gateway               "
         }
       ],
       "hardBlockers": 0,
@@ -38165,7 +38165,7 @@
           "category": "oxford-comma-candidate",
           "severity": "review",
           "term": ", and",
-          "text": "The advisor then ran its own test scenarios inside Pi, OpenCode, Devin, Cursor and Codex. Those runs found a launcher ru"
+          "text": "The advisor then ran its own test scenarios inside Pi, OpenCode, removed-cli, Cursor and Codex. Those runs found a launcher ru"
         },
         {
           "line": 29,
@@ -38205,7 +38205,7 @@
           "category": "oxford-comma-candidate",
           "severity": "review",
           "term": ", and",
-          "text": "In Claude, Codex, Cursor and Devin the hook runs inside a system-spec-kit shim that stops it after 2,500 ms. The hook ga"
+          "text": "In Claude, Codex, Cursor and removed-cli the hook runs inside a system-spec-kit shim that stops it after 2,500 ms. The hook ga"
         },
         {
           "line": 70,
@@ -38277,7 +38277,7 @@
           "category": "oxford-comma-candidate",
           "severity": "review",
           "term": ", and",
-          "text": "Diagnostic records now carry the runtime that ran the hook and the bytes it delivered, where Codex, Cursor and Devin tur"
+          "text": "Diagnostic records now carry the runtime that ran the hook and the bytes it delivered, where Codex, Cursor and removed-cli tur"
         },
         {
           "line": 114,
@@ -38285,7 +38285,7 @@
           "category": "oxford-comma-candidate",
           "severity": "review",
           "term": ", and",
-          "text": "Diagnostic records now carry the runtime that ran the hook and the bytes it delivered, where Codex, Cursor and Devin tur"
+          "text": "Diagnostic records now carry the runtime that ran the hook and the bytes it delivered, where Codex, Cursor and removed-cli tur"
         },
         {
           "line": 122,
@@ -39719,7 +39719,7 @@
           "category": "soft-deduction",
           "severity": "soft1",
           "term": "get",
-          "text": "- **Interactive DSH sessions get the brief.** The DSH prompt-advisor adapter lives in              and runs only in an i"
+          "text": "- **Interactive removed-cli sessions get the brief.** The removed-cli prompt-advisor adapter lives in              and runs only in an i"
         },
         {
           "line": 27,
@@ -39727,7 +39727,7 @@
           "category": "oxford-comma-candidate",
           "severity": "review",
           "term": ", and",
-          "text": "- **Interactive DSH sessions get the brief.** The DSH prompt-advisor adapter lives in              and runs only in an i"
+          "text": "- **Interactive removed-cli sessions get the brief.** The removed-cli prompt-advisor adapter lives in              and runs only in an i"
         }
       ],
       "hardBlockers": 0,
@@ -40242,7 +40242,7 @@
           "category": "oxford-comma-candidate",
           "severity": "review",
           "term": ", and",
-          "text": "Claude, Codex, Cursor, Devin and Pi register the same                 hook. It only asks the engine whether a path is ow"
+          "text": "Claude, Codex, Cursor, removed-cli and Pi register the same                 hook. It only asks the engine whether a path is ow"
         },
         {
           "line": 72,
@@ -42677,7 +42677,7 @@
           "category": "oxford-comma-candidate",
           "severity": "review",
           "term": ", and",
-          "text": "The hook shim that runs the skill advisor hook in Claude, Codex, Cursor and Devin stopped the hook at the same moment th"
+          "text": "The hook shim that runs the skill advisor hook in Claude, Codex, Cursor and removed-cli stopped the hook at the same moment th"
         },
         {
           "line": 23,
@@ -43872,7 +43872,7 @@
           "category": "oxford-comma-candidate",
           "severity": "review",
           "term": ", and",
-          "text": "Three generators now keep dsh skills, prompt stubs and agent patches aligned with their authored sources. The integratio"
+          "text": "Three generators now keep removed-cli skills, prompt stubs and agent patches aligned with their authored sources. The integratio"
         },
         {
           "line": 26,
@@ -43880,7 +43880,7 @@
           "category": "oxford-comma-candidate",
           "severity": "review",
           "term": ", and",
-          "text": "- **Saves sweep DSH sessions.**                 runs                 beside the other runtime sweeps, and               "
+          "text": "- **Saves sweep removed-cli sessions.**                 runs                 beside the other runtime sweeps, and               "
         }
       ],
       "hardBlockers": 0,
@@ -43945,7 +43945,7 @@
           "category": "oxford-comma-candidate",
           "severity": "review",
           "term": ", and",
-          "text": "- **Readers are stricter.** A Devin session whose turns are not in its database falls back to its transcript, and an Ope"
+          "text": "- **Readers are stricter.** A removed-cli session whose turns are not in its database falls back to its transcript, and an Ope"
         },
         {
           "line": 35,
@@ -44253,7 +44253,7 @@
           "category": "word-blocker",
           "severity": "hard",
           "term": "harness",
-          "text": "- **The handback contract counts seven CLI modes.** It listed the modes from before the DeepSeek harness joined and cli-"
+          "text": "- **The handback contract counts seven CLI modes.** It listed the modes from before the removed-cli joined and cli-"
         }
       ],
       "hardBlockers": 1,

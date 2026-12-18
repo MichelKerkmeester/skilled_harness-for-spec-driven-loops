@@ -674,7 +674,7 @@ cite dead: specs/system-speckit/runtime-and-release/001-system-speckit-v4/038-go
 cite dead: specs/system-speckit/runtime-and-release/001-system-speckit-v4/038-goal-unification/010-repo-wide-goal-research/research/lineages/deepseek/iterations/iteration-004.md:506 -> AGENTS.md:291
 cite dead: specs/system-speckit/runtime-and-release/001-system-speckit-v4/041-skilled-source-root-migration/002-per-runtime-reference-map/research/lineages/swe2/iterations/iteration-001.md:18 -> .hermes/SYNC.md:209
 cite dead: specs/system-speckit/runtime-and-release/001-system-speckit-v4/041-skilled-source-root-migration/002-per-runtime-reference-map/research/lineages/swe2/iterations/iteration-002.md:10 -> .cursor/SYNC.md:122
-cite dead: specs/system-speckit/runtime-and-release/001-system-speckit-v4/041-skilled-source-root-migration/002-per-runtime-reference-map/research/lineages/swe2/iterations/iteration-002.md:13 -> .devin/SYNC.md:166
+cite dead: specs/system-speckit/runtime-and-release/001-system-speckit-v4/041-skilled-source-root-migration/002-per-runtime-reference-map/research/lineages/swe2/iterations/iteration-002.md:13 -> .removed-cli/SYNC.md:166
 cite dead: specs/system-speckit/runtime-and-release/001-system-speckit-v4/041-skilled-source-root-migration/002-per-runtime-reference-map/research/lineages/swe2/iterations/iteration-002.md:17 -> .pi/SYNC.md:256
 cite dead: specs/system-speckit/runtime-and-release/001-system-speckit-v4/041-skilled-source-root-migration/002-per-runtime-reference-map/research/lineages/swe2/iterations/iteration-004.md:15 -> .cursor/SYNC.md:129
 cite dead: specs/system-speckit/runtime-and-release/001-system-speckit-v4/041-skilled-source-root-migration/003-layout-probes/probes/untracked-ignored-files.md:176 -> .opencode/package.json:3

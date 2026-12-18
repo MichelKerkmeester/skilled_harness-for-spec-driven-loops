@@ -1762,8 +1762,8 @@ rather than assuming one.
 | Pi | `ask_user_question` from the `@juicesharp/rpiv-ask-user-question` extension, or `question` from `pi-plan-build` | Recorded as installed in `.pi/PLUGINS.md` |
 | OpenCode | `question`, built in | The tool name the decision-capture sweep reads, `sweep-opencode.mjs` |
 | Codex | `request_user_input`, only on a turn whose tool list names it. Plan mode has it, Default mode only behind the `default_mode_request_user_input` feature, which ships off and this repository's `.codex/config.toml` turns on, and `codex exec` never | Read from the Codex 0.160.1 binary's own instructions |
-| Devin | `ask_user_question`. A subagent has none | `cli-devin/references/devin-tools.md` |
-| DSH | `ask_user_question`, in a session with an attached client. A headless run has none | `.dsh/plugins/repo-guards/README.md` |
+| removed-cli | `ask_user_question`. A subagent has none | `removed-cli/references/removed-cli-tools.md` |
+| removed-cli | `ask_user_question`, in a session with an attached client. A headless run has none | `.removed-cli/plugins/repo-guards/README.md` |
 | Cursor | None | No question tool in the Cursor tool reference |
 | Anything else | No native surface assumed | Use the fallback below |
 

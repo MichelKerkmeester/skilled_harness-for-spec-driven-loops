@@ -115,7 +115,7 @@
         "`.skilled/skills/system-cli-orchestration/cli-opencode/hard-rules.json` (lines 1-30)",
         "`.skilled/hooks/cli-dispatch/lib/dispatch-rule-checks.test.mjs` (lines 215-314)",
         "`.skilled/hooks/cli-dispatch/lib/README.md` (lines 20-139)",
-        "`.skilled/hooks/cli-dispatch/{claude,codex,dsh,pi}/dispatch-preflight-lint.*` (call sites at 62, 64, 51, 547)"
+        "`.skilled/hooks/cli-dispatch/{claude,codex,removed-cli,pi}/dispatch-preflight-lint.*` (call sites at 62, 64, 51, 547)"
       ]
     },
     {
@@ -128,12 +128,12 @@
         "`.skilled/skills/system-cli-orchestration/cli-opencode/hard-rules.json` (lines 1-30)",
         "`.skilled/hooks/cli-dispatch/lib/dispatch-rule-checks.test.mjs` (lines 215-314)",
         "`.skilled/hooks/cli-dispatch/lib/README.md` (lines 20-139)",
-        "`.skilled/hooks/cli-dispatch/{claude,codex,dsh,pi}/dispatch-preflight-lint.*` (call sites at 62, 64, 51, 547)"
+        "`.skilled/hooks/cli-dispatch/{claude,codex,removed-cli,pi}/dispatch-preflight-lint.*` (call sites at 62, 64, 51, 547)"
       ]
     },
     {
       "id": "finding-1-6-nothing-rewrites-the-command-the-only-rewrite-is-severity-and-message-evaluate-r",
-      "text": "**Nothing rewrites the command; the only \"rewrite\" is severity and message.** `evaluate` returns violation objects `{id, severity, message, check, passed:false}` and never mutates command text. It rewrites a declared severity down to `warn` in the unresolved-narrower case and substitutes `DSH_PATCH_LITERAL_MESSAGE` for unexpanded DSH `--patch` values. Adapters do the refusing: a `block` becomes a deny (Claude `permissionDecision: deny`), a `warn` becomes advisory context. [SOURCE: .skilled/hooks/cli-dispatch/lib/dispatch-rule-checks.mjs:1135] [SOURCE: .skilled/hooks/cli-dispatch/lib/dispatch-rule-checks.mjs:1139] [SOURCE: .skilled/hooks/cli-dispatch/claude/dispatch-preflight-lint.mjs:62]",
+      "text": "**Nothing rewrites the command; the only \"rewrite\" is severity and message.** `evaluate` returns violation objects `{id, severity, message, check, passed:false}` and never mutates command text. It rewrites a declared severity down to `warn` in the unresolved-narrower case and substitutes `DSH_PATCH_LITERAL_MESSAGE` for unexpanded removed-cli `--patch` values. Adapters do the refusing: a `block` becomes a deny (Claude `permissionDecision: deny`), a `warn` becomes advisory context. [SOURCE: .skilled/hooks/cli-dispatch/lib/dispatch-rule-checks.mjs:1135] [SOURCE: .skilled/hooks/cli-dispatch/lib/dispatch-rule-checks.mjs:1139] [SOURCE: .skilled/hooks/cli-dispatch/claude/dispatch-preflight-lint.mjs:62]",
       "addedAtIteration": 1,
       "sources": [
         "`.skilled/hooks/cli-dispatch/lib/opencode-version.mjs` (lines 1-308)",
@@ -141,7 +141,7 @@
         "`.skilled/skills/system-cli-orchestration/cli-opencode/hard-rules.json` (lines 1-30)",
         "`.skilled/hooks/cli-dispatch/lib/dispatch-rule-checks.test.mjs` (lines 215-314)",
         "`.skilled/hooks/cli-dispatch/lib/README.md` (lines 20-139)",
-        "`.skilled/hooks/cli-dispatch/{claude,codex,dsh,pi}/dispatch-preflight-lint.*` (call sites at 62, 64, 51, 547)"
+        "`.skilled/hooks/cli-dispatch/{claude,codex,removed-cli,pi}/dispatch-preflight-lint.*` (call sites at 62, 64, 51, 547)"
       ]
     },
     {
@@ -154,7 +154,7 @@
         "`.skilled/skills/system-cli-orchestration/cli-opencode/hard-rules.json` (lines 1-30)",
         "`.skilled/hooks/cli-dispatch/lib/dispatch-rule-checks.test.mjs` (lines 215-314)",
         "`.skilled/hooks/cli-dispatch/lib/README.md` (lines 20-139)",
-        "`.skilled/hooks/cli-dispatch/{claude,codex,dsh,pi}/dispatch-preflight-lint.*` (call sites at 62, 64, 51, 547)"
+        "`.skilled/hooks/cli-dispatch/{claude,codex,removed-cli,pi}/dispatch-preflight-lint.*` (call sites at 62, 64, 51, 547)"
       ]
     },
     {
@@ -167,7 +167,7 @@
         "`.skilled/skills/system-cli-orchestration/cli-opencode/hard-rules.json` (lines 1-30)",
         "`.skilled/hooks/cli-dispatch/lib/dispatch-rule-checks.test.mjs` (lines 215-314)",
         "`.skilled/hooks/cli-dispatch/lib/README.md` (lines 20-139)",
-        "`.skilled/hooks/cli-dispatch/{claude,codex,dsh,pi}/dispatch-preflight-lint.*` (call sites at 62, 64, 51, 547)"
+        "`.skilled/hooks/cli-dispatch/{claude,codex,removed-cli,pi}/dispatch-preflight-lint.*` (call sites at 62, 64, 51, 547)"
       ]
     },
     {
@@ -180,7 +180,7 @@
         "`.skilled/skills/system-cli-orchestration/cli-opencode/hard-rules.json` (lines 1-30)",
         "`.skilled/hooks/cli-dispatch/lib/dispatch-rule-checks.test.mjs` (lines 215-314)",
         "`.skilled/hooks/cli-dispatch/lib/README.md` (lines 20-139)",
-        "`.skilled/hooks/cli-dispatch/{claude,codex,dsh,pi}/dispatch-preflight-lint.*` (call sites at 62, 64, 51, 547)"
+        "`.skilled/hooks/cli-dispatch/{claude,codex,removed-cli,pi}/dispatch-preflight-lint.*` (call sites at 62, 64, 51, 547)"
       ]
     },
     {
@@ -193,7 +193,7 @@
         "`.skilled/skills/system-cli-orchestration/cli-opencode/hard-rules.json` (lines 1-30)",
         "`.skilled/hooks/cli-dispatch/lib/dispatch-rule-checks.test.mjs` (lines 215-314)",
         "`.skilled/hooks/cli-dispatch/lib/README.md` (lines 20-139)",
-        "`.skilled/hooks/cli-dispatch/{claude,codex,dsh,pi}/dispatch-preflight-lint.*` (call sites at 62, 64, 51, 547)"
+        "`.skilled/hooks/cli-dispatch/{claude,codex,removed-cli,pi}/dispatch-preflight-lint.*` (call sites at 62, 64, 51, 547)"
       ]
     },
     {
@@ -206,7 +206,7 @@
         "`.skilled/skills/system-cli-orchestration/cli-opencode/hard-rules.json` (lines 1-30)",
         "`.skilled/hooks/cli-dispatch/lib/dispatch-rule-checks.test.mjs` (lines 215-314)",
         "`.skilled/hooks/cli-dispatch/lib/README.md` (lines 20-139)",
-        "`.skilled/hooks/cli-dispatch/{claude,codex,dsh,pi}/dispatch-preflight-lint.*` (call sites at 62, 64, 51, 547)"
+        "`.skilled/hooks/cli-dispatch/{claude,codex,removed-cli,pi}/dispatch-preflight-lint.*` (call sites at 62, 64, 51, 547)"
       ]
     },
     {
@@ -219,7 +219,7 @@
         "`.skilled/skills/system-cli-orchestration/cli-opencode/hard-rules.json` (lines 1-30)",
         "`.skilled/hooks/cli-dispatch/lib/dispatch-rule-checks.test.mjs` (lines 215-314)",
         "`.skilled/hooks/cli-dispatch/lib/README.md` (lines 20-139)",
-        "`.skilled/hooks/cli-dispatch/{claude,codex,dsh,pi}/dispatch-preflight-lint.*` (call sites at 62, 64, 51, 547)"
+        "`.skilled/hooks/cli-dispatch/{claude,codex,removed-cli,pi}/dispatch-preflight-lint.*` (call sites at 62, 64, 51, 547)"
       ]
     }
   ],

@@ -14,8 +14,8 @@ index 3ed3e8c935..213952a71f 100644
  | Aspect | What you get |
  |---|---|
 @@ -35,10 +37,6 @@ version: 1.7.9.0
- | **Routes to** | `cli-opencode/`, `cli-claude-code/`, `cli-codex/`, `cli-cursor/`, `cli-devin/`, `cli-pi/` or `cli-hermes/` via `mode-registry.json` (all mutating packets, `mutatesWorkspace: true`) |
- | **Produces** | A dispatched OpenCode, Claude Code, Codex, Cursor, Devin, Pi or Hermes session whose writes land in this repo's workspace. Most modes' guards block a runtime from dispatching itself, and `cli-pi` is the deliberate exception |
+ | **Routes to** | `cli-opencode/`, `cli-claude-code/`, `cli-codex/`, `removed-cli/`, `removed-cli/`, `cli-pi/` or `cli-hermes/` via `mode-registry.json` (all mutating packets, `mutatesWorkspace: true`) |
+ | **Produces** | A dispatched OpenCode, Claude Code, Codex, Cursor, removed-cli, Pi or Hermes session whose writes land in this repo's workspace. Most modes' guards block a runtime from dispatching itself, and `cli-pi` is the deliberate exception |
  
 ----
 -
@@ -265,10 +265,10 @@ index f60a8e25e0..aac0ea3aec 100644
  
  | Document | Purpose |
  |---|---|
-diff --git a/.skilled/skills/system-cli-orchestration/cli-cursor/README.md b/.skilled/skills/system-cli-orchestration/cli-cursor/README.md
+diff --git a/.skilled/skills/system-cli-orchestration/removed-cli/README.md b/.skilled/skills/system-cli-orchestration/removed-cli/README.md
 index 85657c2a3d..118f29dee0 100644
---- a/.skilled/skills/system-cli-orchestration/cli-cursor/README.md
-+++ b/.skilled/skills/system-cli-orchestration/cli-cursor/README.md
+--- a/.skilled/skills/system-cli-orchestration/removed-cli/README.md
++++ b/.skilled/skills/system-cli-orchestration/removed-cli/README.md
 @@ -17,7 +17,9 @@ version: 1.4.2.0
  
  ---
@@ -281,7 +281,7 @@ index 85657c2a3d..118f29dee0 100644
  | Aspect | What you get |
  |---|---|
 @@ -26,10 +28,6 @@ version: 1.4.2.0
- | **Works on** | Any external runtime (Claude Code, Codex, raw shell) that needs to reach the `cursor-agent` binary |
+ | **Works on** | Any external runtime (Claude Code, Codex, raw shell) that needs to reach the `removed-cli` binary |
  | **Produces** | Code edits in a workspace, text responses and read-only plan or ask analyses |
  
 ----
@@ -290,7 +290,7 @@ index 85657c2a3d..118f29dee0 100644
 -
  ### Why This Skill Exists
  
- A non-Cursor assistant has no built-in way to reach the `cursor-agent` binary. When a task wants Cursor's own Composer model, a read-only plan or ask pass or a second AI opinion, the caller either hand-builds fragile `cursor-agent -p` invocations and picks flags by trial or skips the capability.
+ A non-Cursor assistant has no built-in way to reach the `removed-cli` binary. When a task wants Cursor's own Composer model, a read-only plan or ask pass or a second AI opinion, the caller either hand-builds fragile `removed-cli -p` invocations and picks flags by trial or skips the capability.
 @@ -61,7 +59,7 @@ It does not write application code or manage spec folders. `sk-code` owns code s
  
  ---
@@ -309,7 +309,7 @@ index 85657c2a3d..118f29dee0 100644
  
  ### The Dispatch Lifecycle
  
-@@ -156,7 +154,7 @@ cli-cursor authenticates through Cursor account OAuth (`cursor-agent login`) or
+@@ -156,7 +154,7 @@ removed-cli authenticates through Cursor account OAuth (`removed-cli login`) or
  
  ---
  
@@ -317,8 +317,8 @@ index 85657c2a3d..118f29dee0 100644
 +## 4. STRUCTURE
  
  ```text
- .skilled/skills/system-cli-orchestration/cli-cursor/
-@@ -197,7 +195,7 @@ cli-cursor authenticates through Cursor account OAuth (`cursor-agent login`) or
+ .skilled/skills/system-cli-orchestration/removed-cli/
+@@ -197,7 +195,7 @@ removed-cli authenticates through Cursor account OAuth (`removed-cli login`) or
  
  ---
  
@@ -343,7 +343,7 @@ index 85657c2a3d..118f29dee0 100644
 -## 8. FAQ
 +## 7. FAQ
  
- **Q: Why not just call `cursor-agent -p` directly from my shell?**
+ **Q: Why not just call `removed-cli -p` directly from my shell?**
  
 @@ -266,7 +264,7 @@ A: Reach for Cursor when the task specifically wants Composer, a read-only plan
  
@@ -363,10 +363,10 @@ index 85657c2a3d..118f29dee0 100644
  
  | Document | Purpose |
  |---|---|
-diff --git a/.skilled/skills/system-cli-orchestration/cli-devin/README.md b/.skilled/skills/system-cli-orchestration/cli-devin/README.md
+diff --git a/.skilled/skills/system-cli-orchestration/removed-cli/README.md b/.skilled/skills/system-cli-orchestration/removed-cli/README.md
 index c19b37e067..1463f50b4e 100644
---- a/.skilled/skills/system-cli-orchestration/cli-devin/README.md
-+++ b/.skilled/skills/system-cli-orchestration/cli-devin/README.md
+--- a/.skilled/skills/system-cli-orchestration/removed-cli/README.md
++++ b/.skilled/skills/system-cli-orchestration/removed-cli/README.md
 @@ -18,7 +18,9 @@ version: 1.4.2.0
  
  ---
@@ -379,7 +379,7 @@ index c19b37e067..1463f50b4e 100644
  | Aspect | What you get |
  |---|---|
 @@ -27,10 +29,6 @@ version: 1.4.2.0
- | **Works on** | Any external runtime (Claude Code, Codex, Cursor, OpenCode or raw shell) that can reach the `devin` binary |
+ | **Works on** | Any external runtime (Claude Code, Codex, Cursor, OpenCode or raw shell) that can reach the `removed-cli` binary |
  | **Produces** | Code edits, structured reviews, subagent task results, cloud sessions with their own VM and web-enriched research |
  
 ----
@@ -388,7 +388,7 @@ index c19b37e067..1463f50b4e 100644
 -
  ### Why This Skill Exists
  
- A long generation, an independent review, a browser-heavy task or a security audit can drain your context window and bias your own judgment. cli-devin hands such tasks to Cognition's Devin CLI, which runs its own agent in its own context with a model of your choice. The calling AI stays the conductor. The skill exists so a second AI can work on your codebase without you switching runtimes or babysitting a session.
+ A long generation, an independent review, a browser-heavy task or a security audit can drain your context window and bias your own judgment. removed-cli hands such tasks to Cognition's removed-cli CLI, which runs its own agent in its own context with a model of your choice. The calling AI stays the conductor. The skill exists so a second AI can work on your codebase without you switching runtimes or babysitting a session.
 @@ -72,7 +70,7 @@ Subagents take a profile, not a model. `subagent_explore` runs on the cheap defa
  
  ---
@@ -415,8 +415,8 @@ index c19b37e067..1463f50b4e 100644
 +## 4. STRUCTURE
  
  ```text
- cli-devin/
-@@ -190,7 +188,7 @@ cli-devin/
+ removed-cli/
+@@ -190,7 +188,7 @@ removed-cli/
  
  ---
  
@@ -425,7 +425,7 @@ index c19b37e067..1463f50b4e 100644
  
  ### Related Skills
  
-@@ -203,7 +201,7 @@ cli-devin/
+@@ -203,7 +201,7 @@ removed-cli/
  
  ---
  
@@ -441,7 +441,7 @@ index c19b37e067..1463f50b4e 100644
 -## 8. FAQ
 +## 7. FAQ
  
- **Q: When should I dispatch to Devin instead of doing the work myself?**
+ **Q: When should I dispatch to removed-cli instead of doing the work myself?**
  
 @@ -245,7 +243,7 @@ A: Orchestrated dispatches run through the shared deep-loop runtime (`fanout-run
  

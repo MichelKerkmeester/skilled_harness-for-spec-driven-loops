@@ -3,8 +3,8 @@
     "Implementation follow-up: add settings to all 13 tools or only inspect/ocr first (recommend inspect/ocr)"
   ],
   "resolvedQuestions": [
-    "F1: Cursor per-server MCP approval is intended security posture; pre-approve via --approve-mcps (CI) / cursor-agent mcp enable (operator) / ~/.cursor/mcp.json",
-    "F2: Devin MCP tools confirmation-gated; permissions.allow mcp__sk-vision__* in .devin/config.local.json is the least-privileged fix; dangerous too broad",
+    "F1: Cursor per-server MCP approval is intended security posture; pre-approve via --approve-mcps (CI) / removed-cli mcp enable (operator) / ~/.cursor/mcp.json",
+    "F2: removed-cli MCP tools confirmation-gated; permissions.allow mcp__sk-vision__* in .removed-cli/config.local.json is the least-privileged fix; dangerous too broad",
     "F3: moondream2 1-token = model-capability gap exposed by unenforced _require_task(ocr); md3 doubling = preview-checkpoint sampling artifact; fix = enforce guard + docs + settings",
     "F4: Cursor reads own scope (.cursor/mcp.json symlinked); per-server env must live there (env block or envFile), not only .claude/mcp.json",
     "F5: Incorrect padding = strict b64decode on unpadded/URL-safe data URL in _resolve_image; settings dropped at TS schema boundary; fixes = tolerant decoder + 3-layer settings passthrough"
@@ -14,14 +14,14 @@
       "id": "f-f1",
       "title": "F1: Cursor MCP approval is intended; --approve-mcps / mcp enable / ~/.cursor/mcp.json are the pre-approval paths",
       "classification": "expected",
-      "fix": "docs change in cli-cursor skill",
+      "fix": "docs change in removed-cli skill",
       "iteration": 2
     },
     {
       "id": "f-f2",
-      "title": "F2: Devin MCP allowlist via permissions.allow mcp__server__tool avoids --permission-mode dangerous",
+      "title": "F2: removed-cli MCP allowlist via permissions.allow mcp__server__tool avoids --permission-mode dangerous",
       "classification": "expected-with-contract-gap",
-      "fix": "docs change in cli-devin skill",
+      "fix": "docs change in removed-cli skill",
       "iteration": 3
     },
     {
@@ -48,8 +48,8 @@
   ],
   "ruledOutDirections": [
     "Cursor trusted/autoApprove mcp.json fields (unsupported)",
-    "Devin --permission-mode smart (unavailable)",
-    "Devin mcp__* blanket allow (too broad)",
+    "removed-cli --permission-mode smart (unavailable)",
+    "removed-cli mcp__* blanket allow (too broad)",
     "sk-vision 1-token generation cap (settings=None, kestrel 768)",
     "sk-vision text-doubling synthesis bug (verbatim return)",
     "env read from .claude/mcp.json as general Cursor mechanism",

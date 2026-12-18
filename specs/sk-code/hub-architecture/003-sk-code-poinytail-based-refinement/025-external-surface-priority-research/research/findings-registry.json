@@ -1,12 +1,12 @@
 {
   "mergedFrom": [
-    "dsflash-devin",
+    "dsflash-removed-cli",
     "luna-max-fast",
     "luna-max-fast-r2",
-    "swe2max-devin"
+    "swe2max-removed-cli"
   ],
   "lineageExecutors": {
-    "dsflash-devin": {
+    "dsflash-removed-cli": {
       "kind": "unknown",
       "model": "unknown",
       "reasoningEffort": null
@@ -21,7 +21,7 @@
       "model": "unknown",
       "reasoningEffort": null
     },
-    "swe2max-devin": {
+    "swe2max-removed-cli": {
       "kind": "unknown",
       "model": "unknown",
       "reasoningEffort": null
@@ -69,7 +69,7 @@
       "addedAtIteration": 0,
       "resolvedAtIteration": 9,
       "_lineages": [
-        "dsflash-devin",
+        "dsflash-removed-cli",
         "luna-max-fast"
       ]
     },
@@ -85,7 +85,7 @@
       "resolvedAtIteration": 1,
       "_lineages": [
         "luna-max-fast-r2",
-        "swe2max-devin"
+        "swe2max-removed-cli"
       ]
     },
     {
@@ -99,7 +99,7 @@
       "addedAtIteration": 0,
       "resolvedAtIteration": 5,
       "_lineages": [
-        "dsflash-devin",
+        "dsflash-removed-cli",
         "luna-max-fast"
       ]
     },
@@ -115,7 +115,7 @@
       "resolvedAtIteration": 3,
       "_lineages": [
         "luna-max-fast-r2",
-        "swe2max-devin"
+        "swe2max-removed-cli"
       ]
     },
     {
@@ -129,7 +129,7 @@
       "addedAtIteration": 0,
       "resolvedAtIteration": 6,
       "_lineages": [
-        "dsflash-devin",
+        "dsflash-removed-cli",
         "luna-max-fast"
       ]
     },
@@ -145,7 +145,7 @@
       "resolvedAtIteration": 2,
       "_lineages": [
         "luna-max-fast-r2",
-        "swe2max-devin"
+        "swe2max-removed-cli"
       ]
     },
     {
@@ -159,7 +159,7 @@
       "addedAtIteration": 0,
       "resolvedAtIteration": 6,
       "_lineages": [
-        "swe2max-devin"
+        "swe2max-removed-cli"
       ]
     },
     {
@@ -173,7 +173,7 @@
       "addedAtIteration": 0,
       "resolvedAtIteration": 7,
       "_lineages": [
-        "dsflash-devin",
+        "dsflash-removed-cli",
         "luna-max-fast"
       ]
     },
@@ -188,7 +188,7 @@
       "addedAtIteration": 0,
       "resolvedAtIteration": 7,
       "_lineages": [
-        "swe2max-devin"
+        "swe2max-removed-cli"
       ]
     },
     {
@@ -202,7 +202,7 @@
       "addedAtIteration": 0,
       "resolvedAtIteration": 8,
       "_lineages": [
-        "dsflash-devin",
+        "dsflash-removed-cli",
         "luna-max-fast"
       ]
     },
@@ -218,7 +218,7 @@
       "resolvedAtIteration": 9,
       "_lineages": [
         "luna-max-fast-r2",
-        "swe2max-devin"
+        "swe2max-removed-cli"
       ]
     },
     {
@@ -232,7 +232,7 @@
       "addedAtIteration": 0,
       "resolvedAtIteration": 9,
       "_lineages": [
-        "dsflash-devin",
+        "dsflash-removed-cli",
         "luna-max-fast"
       ]
     }
@@ -248,7 +248,7 @@
         "Commands: `rg` order-phrase scan over ROUTER.md (0 matches, exit 0); `rg`+`awk` surface-hit scan (hits listed above); `cat -n`/`sed -n` numbered scans (exit 0)"
       ],
       "_lineages": [
-        "dsflash-devin"
+        "dsflash-removed-cli"
       ]
     },
     {
@@ -261,7 +261,7 @@
         "Commands: `rg` order-phrase scan over ROUTER.md (0 matches, exit 0); `rg`+`awk` surface-hit scan (hits listed above); `cat -n`/`sed -n` numbered scans (exit 0)"
       ],
       "_lineages": [
-        "dsflash-devin"
+        "dsflash-removed-cli"
       ]
     },
     {
@@ -274,7 +274,7 @@
         "Commands: `rg` order-phrase scan over ROUTER.md (0 matches, exit 0); `rg`+`awk` surface-hit scan (hits listed above); `cat -n`/`sed -n` numbered scans (exit 0)"
       ],
       "_lineages": [
-        "dsflash-devin"
+        "dsflash-removed-cli"
       ]
     },
     {
@@ -287,7 +287,7 @@
         "Commands: `rg` order-phrase scan over ROUTER.md (0 matches, exit 0); `rg`+`awk` surface-hit scan (hits listed above); `cat -n`/`sed -n` numbered scans (exit 0)"
       ],
       "_lineages": [
-        "dsflash-devin"
+        "dsflash-removed-cli"
       ]
     }
   ],
@@ -298,7 +298,7 @@
       "contentHash": "640a86b2cc47",
       "addedAtIteration": 1,
       "_lineages": [
-        "swe2max-devin"
+        "swe2max-removed-cli"
       ]
     },
     {
@@ -307,7 +307,7 @@
       "contentHash": "81c843dbc860",
       "addedAtIteration": 1,
       "_lineages": [
-        "swe2max-devin"
+        "swe2max-removed-cli"
       ]
     },
     {
@@ -316,7 +316,7 @@
       "contentHash": "9030bcffc8de",
       "addedAtIteration": 1,
       "_lineages": [
-        "dsflash-devin"
+        "dsflash-removed-cli"
       ]
     },
     {
@@ -325,7 +325,7 @@
       "contentHash": "9bedda2d501d",
       "addedAtIteration": 1,
       "_lineages": [
-        "dsflash-devin"
+        "dsflash-removed-cli"
       ]
     },
     {
@@ -334,7 +334,7 @@
       "contentHash": "cd9132f9bb50",
       "addedAtIteration": 1,
       "_lineages": [
-        "dsflash-devin"
+        "dsflash-removed-cli"
       ]
     },
     {
@@ -343,7 +343,7 @@
       "contentHash": "f66d164acf33",
       "addedAtIteration": 1,
       "_lineages": [
-        "swe2max-devin"
+        "swe2max-removed-cli"
       ]
     },
     {
@@ -352,7 +352,7 @@
       "contentHash": "3bd3986bbe74",
       "addedAtIteration": 10,
       "_lineages": [
-        "dsflash-devin"
+        "dsflash-removed-cli"
       ]
     },
     {
@@ -361,7 +361,7 @@
       "contentHash": "a726dae035fd",
       "addedAtIteration": 10,
       "_lineages": [
-        "dsflash-devin"
+        "dsflash-removed-cli"
       ]
     },
     {
@@ -370,7 +370,7 @@
       "contentHash": "d216d5954c87",
       "addedAtIteration": 10,
       "_lineages": [
-        "dsflash-devin"
+        "dsflash-removed-cli"
       ]
     },
     {
@@ -379,7 +379,7 @@
       "contentHash": "fcbb42b4be04",
       "addedAtIteration": 10,
       "_lineages": [
-        "dsflash-devin"
+        "dsflash-removed-cli"
       ]
     },
     {
@@ -397,7 +397,7 @@
       "contentHash": "153ea7a885c2",
       "addedAtIteration": 2,
       "_lineages": [
-        "dsflash-devin"
+        "dsflash-removed-cli"
       ]
     },
     {
@@ -406,7 +406,7 @@
       "contentHash": "23507492de9c",
       "addedAtIteration": 2,
       "_lineages": [
-        "swe2max-devin"
+        "swe2max-removed-cli"
       ]
     },
     {
@@ -415,7 +415,7 @@
       "contentHash": "4c6aadaf9ddf",
       "addedAtIteration": 2,
       "_lineages": [
-        "dsflash-devin"
+        "dsflash-removed-cli"
       ]
     },
     {
@@ -424,7 +424,7 @@
       "contentHash": "9b69a588f805",
       "addedAtIteration": 2,
       "_lineages": [
-        "swe2max-devin"
+        "swe2max-removed-cli"
       ]
     },
     {
@@ -460,7 +460,7 @@
       "contentHash": "c9d3269630ef",
       "addedAtIteration": 2,
       "_lineages": [
-        "swe2max-devin"
+        "swe2max-removed-cli"
       ]
     },
     {
@@ -469,7 +469,7 @@
       "contentHash": "d0be7a6dadec",
       "addedAtIteration": 2,
       "_lineages": [
-        "dsflash-devin"
+        "dsflash-removed-cli"
       ]
     },
     {
@@ -487,7 +487,7 @@
       "contentHash": "f3dddb0454c9",
       "addedAtIteration": 2,
       "_lineages": [
-        "dsflash-devin"
+        "dsflash-removed-cli"
       ]
     },
     {
@@ -496,7 +496,7 @@
       "contentHash": "0b53199f5e6b",
       "addedAtIteration": 3,
       "_lineages": [
-        "swe2max-devin"
+        "swe2max-removed-cli"
       ]
     },
     {
@@ -505,7 +505,7 @@
       "contentHash": "169bc226c7a9",
       "addedAtIteration": 3,
       "_lineages": [
-        "swe2max-devin"
+        "swe2max-removed-cli"
       ]
     },
     {
@@ -514,7 +514,7 @@
       "contentHash": "31a8679662c2",
       "addedAtIteration": 3,
       "_lineages": [
-        "swe2max-devin"
+        "swe2max-removed-cli"
       ]
     },
     {
@@ -523,7 +523,7 @@
       "contentHash": "34f9a51cebe6",
       "addedAtIteration": 3,
       "_lineages": [
-        "dsflash-devin"
+        "dsflash-removed-cli"
       ]
     },
     {
@@ -532,7 +532,7 @@
       "contentHash": "4a0d7ac38d8b",
       "addedAtIteration": 3,
       "_lineages": [
-        "dsflash-devin"
+        "dsflash-removed-cli"
       ]
     },
     {
@@ -541,7 +541,7 @@
       "contentHash": "5eda1d7b87f4",
       "addedAtIteration": 3,
       "_lineages": [
-        "dsflash-devin"
+        "dsflash-removed-cli"
       ]
     },
     {
@@ -559,7 +559,7 @@
       "contentHash": "f75cfd5b5bd6",
       "addedAtIteration": 3,
       "_lineages": [
-        "dsflash-devin"
+        "dsflash-removed-cli"
       ]
     },
     {
@@ -595,7 +595,7 @@
       "contentHash": "938eca4bdac5",
       "addedAtIteration": 4,
       "_lineages": [
-        "swe2max-devin"
+        "swe2max-removed-cli"
       ]
     },
     {
@@ -604,7 +604,7 @@
       "contentHash": "9614ef3aec82",
       "addedAtIteration": 4,
       "_lineages": [
-        "swe2max-devin"
+        "swe2max-removed-cli"
       ]
     },
     {
@@ -631,7 +631,7 @@
       "contentHash": "d19ba144f7ae",
       "addedAtIteration": 4,
       "_lineages": [
-        "swe2max-devin"
+        "swe2max-removed-cli"
       ]
     },
     {
@@ -640,7 +640,7 @@
       "contentHash": "f1aac7f930be",
       "addedAtIteration": 4,
       "_lineages": [
-        "swe2max-devin"
+        "swe2max-removed-cli"
       ]
     },
     {
@@ -649,7 +649,7 @@
       "contentHash": "1895a0fbb654",
       "addedAtIteration": 5,
       "_lineages": [
-        "dsflash-devin"
+        "dsflash-removed-cli"
       ]
     },
     {
@@ -658,7 +658,7 @@
       "contentHash": "1afa5d646a66",
       "addedAtIteration": 5,
       "_lineages": [
-        "swe2max-devin"
+        "swe2max-removed-cli"
       ]
     },
     {
@@ -667,7 +667,7 @@
       "contentHash": "220f6bea18e5",
       "addedAtIteration": 5,
       "_lineages": [
-        "swe2max-devin"
+        "swe2max-removed-cli"
       ]
     },
     {
@@ -676,7 +676,7 @@
       "contentHash": "ba585cf8b7a4",
       "addedAtIteration": 5,
       "_lineages": [
-        "dsflash-devin"
+        "dsflash-removed-cli"
       ]
     },
     {
@@ -685,7 +685,7 @@
       "contentHash": "c329191677bc",
       "addedAtIteration": 5,
       "_lineages": [
-        "dsflash-devin"
+        "dsflash-removed-cli"
       ]
     },
     {
@@ -694,7 +694,7 @@
       "contentHash": "f05a4adaad87",
       "addedAtIteration": 5,
       "_lineages": [
-        "dsflash-devin"
+        "dsflash-removed-cli"
       ]
     },
     {
@@ -703,7 +703,7 @@
       "contentHash": "f4f570ff7051",
       "addedAtIteration": 5,
       "_lineages": [
-        "swe2max-devin"
+        "swe2max-removed-cli"
       ]
     },
     {
@@ -712,7 +712,7 @@
       "contentHash": "3cd2d480cb46",
       "addedAtIteration": 6,
       "_lineages": [
-        "dsflash-devin"
+        "dsflash-removed-cli"
       ]
     },
     {
@@ -739,7 +739,7 @@
       "contentHash": "6c3c0ebeefcb",
       "addedAtIteration": 6,
       "_lineages": [
-        "dsflash-devin"
+        "dsflash-removed-cli"
       ]
     },
     {
@@ -748,7 +748,7 @@
       "contentHash": "799efc5094da",
       "addedAtIteration": 6,
       "_lineages": [
-        "swe2max-devin"
+        "swe2max-removed-cli"
       ]
     },
     {
@@ -766,7 +766,7 @@
       "contentHash": "88f6b9b20512",
       "addedAtIteration": 6,
       "_lineages": [
-        "swe2max-devin"
+        "swe2max-removed-cli"
       ]
     },
     {
@@ -802,7 +802,7 @@
       "contentHash": "abd43b46000c",
       "addedAtIteration": 6,
       "_lineages": [
-        "swe2max-devin"
+        "swe2max-removed-cli"
       ]
     },
     {
@@ -811,7 +811,7 @@
       "contentHash": "ca13cfa12eca",
       "addedAtIteration": 6,
       "_lineages": [
-        "dsflash-devin"
+        "dsflash-removed-cli"
       ]
     },
     {
@@ -829,7 +829,7 @@
       "contentHash": "e0d9ec239dc7",
       "addedAtIteration": 6,
       "_lineages": [
-        "dsflash-devin"
+        "dsflash-removed-cli"
       ]
     },
     {
@@ -847,7 +847,7 @@
       "contentHash": "2248713eba74",
       "addedAtIteration": 7,
       "_lineages": [
-        "dsflash-devin"
+        "dsflash-removed-cli"
       ]
     },
     {
@@ -856,7 +856,7 @@
       "contentHash": "30265e73d491",
       "addedAtIteration": 7,
       "_lineages": [
-        "swe2max-devin"
+        "swe2max-removed-cli"
       ]
     },
     {
@@ -883,7 +883,7 @@
       "contentHash": "905da8226f30",
       "addedAtIteration": 7,
       "_lineages": [
-        "dsflash-devin"
+        "dsflash-removed-cli"
       ]
     },
     {
@@ -892,16 +892,16 @@
       "contentHash": "dbb3a4708555",
       "addedAtIteration": 7,
       "_lineages": [
-        "dsflash-devin"
+        "dsflash-removed-cli"
       ]
     },
     {
       "id": "ruled-out-fa4bc26232cb",
-      "text": "Searching `.github/`, `.devin/`, `.cursor/`, `.codex/`, `.claude/` for surface names — zero hits; CI and those mirror folders are clean by name (the CI coupling is indirect, via repo-walking tests and the drift guard).",
+      "text": "Searching `.github/`, `.removed-cli/`, `.cursor/`, `.codex/`, `.claude/` for surface names — zero hits; CI and those mirror folders are clean by name (the CI coupling is indirect, via repo-walking tests and the drift guard).",
       "contentHash": "fa4bc26232cb",
       "addedAtIteration": 7,
       "_lineages": [
-        "swe2max-devin"
+        "swe2max-removed-cli"
       ]
     },
     {
@@ -910,7 +910,7 @@
       "contentHash": "015c70242a28",
       "addedAtIteration": 8,
       "_lineages": [
-        "swe2max-devin"
+        "swe2max-removed-cli"
       ]
     },
     {
@@ -919,7 +919,7 @@
       "contentHash": "02a16041b748",
       "addedAtIteration": 8,
       "_lineages": [
-        "dsflash-devin"
+        "dsflash-removed-cli"
       ]
     },
     {
@@ -937,7 +937,7 @@
       "contentHash": "8285630cb1cc",
       "addedAtIteration": 8,
       "_lineages": [
-        "dsflash-devin"
+        "dsflash-removed-cli"
       ]
     },
     {
@@ -946,7 +946,7 @@
       "contentHash": "8814421567ec",
       "addedAtIteration": 8,
       "_lineages": [
-        "dsflash-devin"
+        "dsflash-removed-cli"
       ]
     },
     {
@@ -964,7 +964,7 @@
       "contentHash": "e25a2458c880",
       "addedAtIteration": 8,
       "_lineages": [
-        "dsflash-devin"
+        "dsflash-removed-cli"
       ]
     },
     {
@@ -973,7 +973,7 @@
       "contentHash": "e96063a7e624",
       "addedAtIteration": 8,
       "_lineages": [
-        "swe2max-devin"
+        "swe2max-removed-cli"
       ]
     },
     {
@@ -982,7 +982,7 @@
       "contentHash": "32bba0c7f478",
       "addedAtIteration": 9,
       "_lineages": [
-        "swe2max-devin"
+        "swe2max-removed-cli"
       ]
     },
     {
@@ -991,7 +991,7 @@
       "contentHash": "70126ca9ab5d",
       "addedAtIteration": 9,
       "_lineages": [
-        "dsflash-devin"
+        "dsflash-removed-cli"
       ]
     },
     {
@@ -1000,7 +1000,7 @@
       "contentHash": "842d5a30983c",
       "addedAtIteration": 9,
       "_lineages": [
-        "swe2max-devin"
+        "swe2max-removed-cli"
       ]
     },
     {
@@ -1009,7 +1009,7 @@
       "contentHash": "9ad220eb0a53",
       "addedAtIteration": 9,
       "_lineages": [
-        "swe2max-devin"
+        "swe2max-removed-cli"
       ]
     },
     {
@@ -1018,7 +1018,7 @@
       "contentHash": "ae91829e967a",
       "addedAtIteration": 9,
       "_lineages": [
-        "dsflash-devin"
+        "dsflash-removed-cli"
       ]
     },
     {
@@ -1027,7 +1027,7 @@
       "contentHash": "d440b10ae975",
       "addedAtIteration": 9,
       "_lineages": [
-        "swe2max-devin"
+        "swe2max-removed-cli"
       ]
     }
   ],

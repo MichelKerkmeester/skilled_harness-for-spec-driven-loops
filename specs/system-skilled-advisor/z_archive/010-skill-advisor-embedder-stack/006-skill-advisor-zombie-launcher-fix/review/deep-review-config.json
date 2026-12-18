@@ -8,7 +8,7 @@
   "convergenceThreshold": 0.10,
   "executionMode": "auto",
   "executor": {
-    "kind": "cli-devin",
+    "kind": "removed-cli",
     "model": "swe-1.6",
     "permissionMode": "auto",
     "timeoutSeconds": 900

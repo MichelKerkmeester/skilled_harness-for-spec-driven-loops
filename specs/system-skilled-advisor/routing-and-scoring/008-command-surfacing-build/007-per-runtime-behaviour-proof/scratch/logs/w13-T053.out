@@ -2,7 +2,7 @@ T053 done.
 
 **File written** (single file, single row changed):
 - `.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/run-command-behaviour.mjs` (`R`) — Pi row only:
-  - `locator: 'UNKNOWN'` → `locator: { kind: 'runner' }`, matching the dsh row.
+  - `locator: 'UNKNOWN'` → `locator: { kind: 'runner' }`, matching the removed-cli row.
   - `buildArgv: ({ prompt })` → `({ prompt, sessionId })`, with `--session-id` / `sessionId` placed after `--model PI_MODEL` and before the positional prompt.
   - Removed the comment saying Pi's locator is not known; replaced with the durable why (print mode never reports its session, so the runner mints the id instead of guessing the newest file).
 
@@ -13,7 +13,7 @@ $ node $R --print-argv pi
 $ rg -n "UNKNOWN" $R
 194:    locator: 'UNKNOWN',
 ```
-`--print-argv pi` holds `--session-id`; the only remaining `UNKNOWN` hit is line 194, the Devin row's locator. Also ran `node --check` on the file — passes.
+`--print-argv pi` holds `--session-id`; the only remaining `UNKNOWN` hit is line 194, the removed-cli row's locator. Also ran `node --check` on the file — passes.
 
 **Notes**
 - `sessionId` is already minted per turn (`randomUUID()` before `buildArgv`), so nothing else needed plumbing.

@@ -17,7 +17,7 @@
   "status": "initialized",
   "executionMode": "auto",
   "executor": {
-    "kind": "cli-devin",
+    "kind": "removed-cli",
     "model": "gemini-3-8-flash-high",
     "reasoningEffort": null,
     "serviceTier": null,

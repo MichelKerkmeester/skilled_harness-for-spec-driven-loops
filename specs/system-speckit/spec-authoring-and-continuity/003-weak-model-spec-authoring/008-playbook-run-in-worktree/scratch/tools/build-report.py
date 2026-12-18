@@ -30,7 +30,7 @@ reasons = {
     'S5': 'The golden render test printed Tests 12 passed (12) and the fill guidance test printed Tests 16 passed (16). Both exited 0 and neither output held the word failed. The scratch folder was removed (cleanup=ok).',
     'S6': 'The three awk counts printed 4 card lines and 0 guide lines across the four authoring intent blocks, and 1 guide line in the on-demand list.',
     'S7': 'The sync guard exited 0 on the tree with nine PASS lines and CARD SYNC OK. The rsync copy exited 0 with CARD SYNC OK. After the card was deleted from the copy the guard exited 1 with one FAIL card-exists line and CARD SYNC FAILED. The scratch folder was removed (cleanup=ok).',
-    'S8': 'One cli-devin swe-2-max worker (permission mode dangerous) wrote a Level 1 packet from the card. devin exited 0 and the worker returned RESULT: PASSED. The conductor-side strict run printed val_exit=0 and RESULT: PASSED, the leftover token count was 0 and the track was removed (cleanup=ok). It took one attempt with no rate-limit reply.',
+    'S8': 'One removed-cli swe-2-max worker (permission mode dangerous) wrote a Level 1 packet from the card. removed-cli exited 0 and the worker returned RESULT: PASSED. The conductor-side strict run printed val_exit=0 and RESULT: PASSED, the leftover token count was 0 and the track was removed (cleanup=ok). It took one attempt with no rate-limit reply.',
 }
 worker_dir = os.path.join(phase, 'scratch/runs/483.worker-1')
 
@@ -112,7 +112,7 @@ for l, v, p, r in results:
     s = scen[l]
     fname = os.path.basename(s[2])
     pats = ' and '.join('`%s`' % x for x in s[3:6] if x)
-    model = 'cli-devin swe-2-max' if l == 'S8' else 'none, scripted'
+    model = 'removed-cli swe-2-max' if l == 'S8' else 'none, scripted'
     prof += '| %s | %s `%s` | the scenario\'s own `### Commands` blocks, output in `%sscratch/runs/%s.txt` | %s | %s |\n' % (l, p, fname, pr, p, pats, model)
 
 readme = '''# %(folder)s
@@ -144,7 +144,7 @@ One disposable worktree (`%(wt)s`) was created through the sk-git allocator from
 
 Each scenario ran from its own `### Commands` blocks. The runner executes only the `bash` and `sh` fences under that heading in one shell from the worktree root, with stdin closed and a 30 minute alarm (`scratch/tools/run-scenario.sh`). The comparator then requires every non-empty frozen pattern to match the captured run.
 
-Scenario 483 ran through the same runner. Its step 2 dispatched one cli-devin swe-2-max worker with `--permission-mode dangerous`, which the operator approved for this run, and its step 3 validated the packet the worker wrote.
+Scenario 483 ran through the same runner. Its step 2 dispatched one removed-cli swe-2-max worker with `--permission-mode dangerous`, which the operator approved for this run, and its step 3 validated the packet the worker wrote.
 
 Two frozen patterns changed before the first run. S1 used `^warning$` and now uses `^warn$`, because the scenario's own Expected and Pass sections say `warn`. S8 used a `leftover_tokens` line that the conductor was to write, and now matches the lines the scenario itself prints (`devin_exit=0`, the packet path, `val_exit=0`, `RESULT: PASSED`, the bare token count `0`, and `cleanup=ok`).
 

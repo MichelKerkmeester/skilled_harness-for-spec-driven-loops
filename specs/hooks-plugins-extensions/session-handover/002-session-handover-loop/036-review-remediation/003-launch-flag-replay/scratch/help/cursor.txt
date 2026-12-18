@@ -1,6 +1,6 @@
 Usage: agent [options] [command] [prompt...]
 
-Start the Cursor Agent
+Start the removed-cli
 
 Arguments:
   prompt                       Initial prompt for the agent
@@ -86,11 +86,11 @@ Commands:
   team                         View or switch the active team for this account
   bedrock                      Configure AWS Bedrock usage for CLI
   about [options]              Display version, system, and account information
-  update [options]             Update Cursor Agent to the latest version
+  update [options]             Update removed-cli to the latest version
   create-chat                  Create a new empty chat and return its ID
-  generate-rule|rule           Generate a new Cursor rule with interactive
+  generate-rule|rule           Generate a new removed-cli with interactive
                                prompts
-  agent [prompt...]            Start the Cursor Agent
+  agent [prompt...]            Start the removed-cli
   ls                           Resume a chat session
   resume                       Resume the latest chat session
   help [command]               Display help for command

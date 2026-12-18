@@ -22,8 +22,8 @@
       "sources": []
     },
     {
-      "id": "finding-1-3-param-prompt-file-string-executor-cli-opencode-cli-claude-code-cli-devin-cli-cod",
-      "text": "@param {{ prompt_file: string, executor: 'cli-opencode'|'cli-claude-code'|'cli-devin'|'cli-codex', model: string, agent?: string, mock?: boolean, mock_mode?: string, cwd?: string, timeout_ms?: number }} opts",
+      "id": "finding-1-3-param-prompt-file-string-executor-cli-opencode-cli-claude-code-removed-cli-cli-cod",
+      "text": "@param {{ prompt_file: string, executor: 'cli-opencode'|'cli-claude-code'|'removed-cli'|'cli-codex', model: string, agent?: string, mock?: boolean, mock_mode?: string, cwd?: string, timeout_ms?: number }} opts",
       "addedAtIteration": 1,
       "sources": []
     },
@@ -130,8 +130,8 @@
       "sources": []
     },
     {
-      "id": "finding-2-4-executor-cli-opencode-cli-claude-code-cli-devin-cli-codex-cli-gemini",
-      "text": "executor: 'cli-opencode'|'cli-claude-code'|'cli-devin'|'cli-codex'|'cli-gemini',",
+      "id": "finding-2-4-executor-cli-opencode-cli-claude-code-removed-cli-cli-codex-cli-gemini",
+      "text": "executor: 'cli-opencode'|'cli-claude-code'|'removed-cli'|'cli-codex'|'cli-gemini',",
       "addedAtIteration": 2,
       "sources": []
     },

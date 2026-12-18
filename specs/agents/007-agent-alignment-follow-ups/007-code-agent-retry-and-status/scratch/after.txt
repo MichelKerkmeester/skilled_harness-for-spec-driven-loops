@@ -3,7 +3,7 @@ agent-roster: OK
 exit=0
 $ node .skilled/bin/check-agent-mirror-sync.cjs | tail -3
 SAME FILE  review [opencode] .opencode/agents/review.md resolves to the canonical file
-NOT COMPARED  review [dsh] .dsh/agents/review.patch.yml (format-not-comparable)
+NOT COMPARED  review [removed-cli] .removed-cli/agents/review.patch.yml (format-not-comparable)
 agent-mirror-sync: 11 agent(s) checked — all comparable mirrors in sync — OK
 exit=0 (rerun: zsh has no PIPESTATUS)
 $ node --test .opencode/plugins/tests/speckit-review-dispatch-contract.test.cjs | rg pass/fail

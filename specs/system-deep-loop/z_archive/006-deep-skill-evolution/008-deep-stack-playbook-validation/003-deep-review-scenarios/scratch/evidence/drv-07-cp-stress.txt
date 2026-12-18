@@ -1,6 +1,6 @@
 ORCHESTRATOR VERIFICATION — deep-review / 07 command-flow stress (CP-052..057)
-Date 2026-05-27 | Executors: devin auto (blocked, can't write /tmp) -> codex gpt-5.5 workspace-write
-Logs: scratch/logs/drv-07-cp-stress.log (devin), drv-07-cp-stress-codex.log (codex)
+Date 2026-05-27 | Executors: removed-cli auto (blocked, can't write /tmp) -> codex gpt-5.5 workspace-write
+Logs: scratch/logs/drv-07-cp-stress.log (removed-cli), drv-07-cp-stress-codex.log (codex)
 Setup: 007 remediation fixed the stale spec_kit->speckit path; setup-cp-sandbox.sh now builds cleanly (sandbox + speckit present).
 
 Result: 0 PASS / 0 PARTIAL / 0 FAIL / 6 SKIP.

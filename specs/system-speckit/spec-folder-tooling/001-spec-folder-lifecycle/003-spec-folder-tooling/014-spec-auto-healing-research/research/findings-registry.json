@@ -1,7 +1,7 @@
 {
   "mergedFrom": [
     "codex-luna-6-max-fast",
-    "devin-swe-2-max",
+    "removed-cli-swe-2-max",
     "pi-deepseek-flash-max"
   ],
   "lineageExecutors": {
@@ -10,8 +10,8 @@
       "model": "gpt-6-luna",
       "reasoningEffort": "max"
     },
-    "devin-swe-2-max": {
-      "kind": "cli-devin",
+    "removed-cli-swe-2-max": {
+      "kind": "removed-cli",
       "model": "swe-2-max",
       "reasoningEffort": null
     },
@@ -1182,7 +1182,7 @@
         ".skilled/skills/system-spec-kit/runtime/lib/validation/spec-doc-structure.ts"
       ],
       "_lineages": [
-        "devin-swe-2-max"
+        "removed-cli-swe-2-max"
       ]
     },
     {
@@ -1195,7 +1195,7 @@
         ".skilled/skills/system-spec-kit/runtime/cli/spec/heal-spec-docs.cjs"
       ],
       "_lineages": [
-        "devin-swe-2-max"
+        "removed-cli-swe-2-max"
       ]
     },
     {
@@ -1207,7 +1207,7 @@
         ".skilled/skills/system-spec-kit/runtime/cli/spec/upgrade-legacy.mjs"
       ],
       "_lineages": [
-        "devin-swe-2-max"
+        "removed-cli-swe-2-max"
       ]
     },
     {
@@ -1220,7 +1220,7 @@
         "fix-specfolder.mjs (scratchpad)"
       ],
       "_lineages": [
-        "devin-swe-2-max"
+        "removed-cli-swe-2-max"
       ]
     },
     {
@@ -1232,7 +1232,7 @@
         ".skilled/skills/system-spec-kit/templates/core/spec.md.tmpl"
       ],
       "_lineages": [
-        "devin-swe-2-max"
+        "removed-cli-swe-2-max"
       ]
     },
     {
@@ -1244,7 +1244,7 @@
         "scratchpad all-baseline.tsv"
       ],
       "_lineages": [
-        "devin-swe-2-max"
+        "removed-cli-swe-2-max"
       ]
     },
     {
@@ -1256,7 +1256,7 @@
         ".skilled/skills/system-spec-kit/runtime/cli/spec/heal-spec-docs.cjs"
       ],
       "_lineages": [
-        "devin-swe-2-max"
+        "removed-cli-swe-2-max"
       ]
     },
     {
@@ -1267,7 +1267,7 @@
         ".github/workflows/changed-packet-validation.yml"
       ],
       "_lineages": [
-        "devin-swe-2-max"
+        "removed-cli-swe-2-max"
       ]
     },
     {
@@ -1279,7 +1279,7 @@
         ".skilled/skills/system-spec-kit/runtime/cli/spec/sweep-track-roots.mjs"
       ],
       "_lineages": [
-        "devin-swe-2-max"
+        "removed-cli-swe-2-max"
       ]
     },
     {
@@ -1291,7 +1291,7 @@
         ".skilled/skills/system-spec-kit/templates/CONTRACT.md"
       ],
       "_lineages": [
-        "devin-swe-2-max"
+        "removed-cli-swe-2-max"
       ]
     },
     {
@@ -1303,7 +1303,7 @@
         ".skilled/skills/system-spec-kit/templates/addons/"
       ],
       "_lineages": [
-        "devin-swe-2-max"
+        "removed-cli-swe-2-max"
       ]
     },
     {
@@ -1315,7 +1315,7 @@
         ".skilled/skills/system-spec-kit/runtime/cli/spec-gate-core.mjs"
       ],
       "_lineages": [
-        "devin-swe-2-max"
+        "removed-cli-swe-2-max"
       ]
     },
     {
@@ -1327,7 +1327,7 @@
         "git show 6024a0813cd"
       ],
       "_lineages": [
-        "devin-swe-2-max"
+        "removed-cli-swe-2-max"
       ]
     },
     {
@@ -1339,7 +1339,7 @@
         ".skilled/skills/system-spec-kit/runtime/cli/spec/upgrade-legacy.mjs"
       ],
       "_lineages": [
-        "devin-swe-2-max"
+        "removed-cli-swe-2-max"
       ]
     },
     {
@@ -1351,7 +1351,7 @@
         ".github/workflows/changed-packet-validation.yml"
       ],
       "_lineages": [
-        "devin-swe-2-max"
+        "removed-cli-swe-2-max"
       ]
     },
     {

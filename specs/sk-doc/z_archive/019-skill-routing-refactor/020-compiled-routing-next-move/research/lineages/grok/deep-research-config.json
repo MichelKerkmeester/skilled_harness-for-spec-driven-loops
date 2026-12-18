@@ -24,7 +24,7 @@
   "status": "complete",
   "executionMode": "auto",
   "executor": {
-    "kind": "cli-cursor",
+    "kind": "removed-cli",
     "model": "cursor-grok-4.5-high-fast",
     "reasoningEffort": null,
     "serviceTier": null,

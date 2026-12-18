@@ -1,7 +1,7 @@
 {
   "iteration": 3,
   "status": "completed",
-  "executor": "cli-devin",
+  "executor": "removed-cli",
   "model": "swe-2-max",
   "resolved_route": "Resolved route: mode=research target_agent=deep-research",
   "artifacts": [

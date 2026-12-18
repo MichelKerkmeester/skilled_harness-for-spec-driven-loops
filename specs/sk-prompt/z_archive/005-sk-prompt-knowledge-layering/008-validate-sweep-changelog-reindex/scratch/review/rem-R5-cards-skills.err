@@ -98,7 +98,7 @@ index 16fc8a6dc7..41cbe6fb0f 100644
 +
 +   Tag the framework in the Bash invocation comment and use the returned `ENHANCED_PROMPT`. Apply the CLEAR 5-question check from the canonical card via the local delegating card.
  9. **Code Standards Loading (surface-aware contract)** — When dispatching for code review or code generation, instruct the dispatched session to: (1) load `sk-code`; (2) let `sk-code` emit a surface tag matching the detected stack from markers and target files; (3) load the selected surface resources and run its verification commands; (4) add `sk-code-review` only for formal findings-first review output. Fallback: if the surface cannot be determined confidently, ask for the runtime surface and verification command set. NEVER hardcode obsolete sibling code skills in dispatch prompts.
- 10. **Single-dispatch discipline (operator-gated, session-scoped)** — Default: launch ONE cli-* dispatch at a time across the cli-* family (cli-codex, cli-devin, cli-opencode, cli-claude-code, cli-gemini). Wait for the dispatched agent's work to return, verify outputs exist, then SIGKILL the dispatcher process + any orphan children (`pkill -9 -f "claude -p"` for this skill, plus `gtimeout` / `positional_scoring_fallback:app` cleanup). Only launch the next dispatch (this skill OR a sibling) after the prior one is dead and RSS has dropped. **Within a deep-flow session** (deep-review / deep-research): the operator authorizes the whole multi-iteration session at start — iterations chain back-to-back with kill-between as the safety mechanism, NOT a per-iteration operator confirmation prompt. **Exception (cross-skill parallel)**: when the operator explicitly authorizes N parallel dispatches, run N concurrently — but still SIGKILL each as its work returns.
+ 10. **Single-dispatch discipline (operator-gated, session-scoped)** — Default: launch ONE cli-* dispatch at a time across the cli-* family (cli-codex, removed-cli, cli-opencode, cli-claude-code, cli-gemini). Wait for the dispatched agent's work to return, verify outputs exist, then SIGKILL the dispatcher process + any orphan children (`pkill -9 -f "claude -p"` for this skill, plus `gtimeout` / `positional_scoring_fallback:app` cleanup). Only launch the next dispatch (this skill OR a sibling) after the prior one is dead and RSS has dropped. **Within a deep-flow session** (deep-review / deep-research): the operator authorizes the whole multi-iteration session at start — iterations chain back-to-back with kill-between as the safety mechanism, NOT a per-iteration operator confirmation prompt. **Exception (cross-skill parallel)**: when the operator explicitly authorizes N parallel dispatches, run N concurrently — but still SIGKILL each as its work returns.
  11. **Set `AI_SESSION_CHILD=1` in the dispatched child's env** when sessions may be launched through the per-session worktree wrapper (`.opencode/bin/worktree-session.sh`). A dispatched `claude -p` run is an orchestrated sub-session, not a new top-level session, so it must SHARE the parent's worktree rather than allocate its own. The wrapper checks `AI_SESSION_CHILD` (plus a `git --git-common-dir` structural backstop) and exec's in place when set. Pattern: `AI_SESSION_CHILD=1 claude -p ...`. Harmless when the wrapper is not in use. See `.opencode/bin/README.md` → "Worktree session isolation".
 diff --git a/.opencode/skills/cli-codex/assets/prompt_quality_card.md b/.opencode/skills/cli-codex/assets/prompt_quality_card.md
 index 63bcf1af24..a2edf0f5eb 100644
@@ -328,8 +328,8 @@ index d92046f842..091137e7db 100644
 @@ -1,15 +1,15 @@
  ---
  name: sk-prompt-models
--description: Sentinel for small-model optimization patterns covering SWE-1.6 + DeepSeek-v4-pro + Kimi-k2.6 + Qwen3.6 + GLM-5.1 + MiniMax across cli-devin and cli-opencode (DeepSeek API + opencode-go + MiniMax Token Plan `minimax-coding-plan` default / MiniMax Direct API `minimax` providers) dispatch paths. Routing anchor only; real patterns live in cli-devin/references/ and cli-opencode/references/.
-+description: Per-model prompt-craft hub for small-model dispatch (SWE-1.6 + DeepSeek-v4-pro + Kimi-k2.6 + Qwen3.6 + GLM-5.1 + MiniMax-M3/M2.7 + MiMo-V2.5-Pro across cli-devin and cli-opencode). OWNS the per-model prompt-craft profiles in references/models/ (framework + scaffold + gotchas, mirroring model-profiles.json); executor MECHANICS (binary flags, invocation wrappers) stay in cli-devin/cli-opencode. Advisor co-surfaces it with those executors.
+-description: Sentinel for small-model optimization patterns covering SWE-1.6 + DeepSeek-v4-pro + Kimi-k2.6 + Qwen3.6 + GLM-5.1 + MiniMax across removed-cli and cli-opencode (DeepSeek API + opencode-go + MiniMax Token Plan `minimax-coding-plan` default / MiniMax Direct API `minimax` providers) dispatch paths. Routing anchor only; real patterns live in removed-cli/references/ and cli-opencode/references/.
++description: Per-model prompt-craft hub for small-model dispatch (SWE-1.6 + DeepSeek-v4-pro + Kimi-k2.6 + Qwen3.6 + GLM-5.1 + MiniMax-M3/M2.7 + MiMo-V2.5-Pro across removed-cli and cli-opencode). OWNS the per-model prompt-craft profiles in references/models/ (framework + scaffold + gotchas, mirroring model-profiles.json); executor MECHANICS (binary flags, invocation wrappers) stay in removed-cli/cli-opencode. Advisor co-surfaces it with those executors.
  allowed-tools: []
 -version: 0.1.0
 +version: 0.5.0.0
@@ -341,18 +341,18 @@ index d92046f842..091137e7db 100644
 -# Small-Model Optimization Sentinel
 +# Small-Model Prompt-Craft Hub
  
--A discovery anchor that surfaces alongside `cli-devin` or `cli-opencode` whenever a small-model task is dispatched, then points operators at the executor-owned patterns.
-+The model-knowledge hub for small-model dispatch: per-model prompt-craft profiles live here in `references/models/` (one profile per active model — framework + scaffold + gotchas). The advisor co-surfaces this skill alongside `cli-devin` or `cli-opencode`; you read the profile here, then apply executor MECHANICS from the relevant `cli-X`.
+-A discovery anchor that surfaces alongside `removed-cli` or `cli-opencode` whenever a small-model task is dispatched, then points operators at the executor-owned patterns.
++The model-knowledge hub for small-model dispatch: per-model prompt-craft profiles live here in `references/models/` (one profile per active model — framework + scaffold + gotchas). The advisor co-surfaces this skill alongside `removed-cli` or `cli-opencode`; you read the profile here, then apply executor MECHANICS from the relevant `cli-X`.
  
  ---
  
-@@ -17,117 +17,96 @@ A discovery anchor that surfaces alongside `cli-devin` or `cli-opencode` wheneve
+@@ -17,117 +17,96 @@ A discovery anchor that surfaces alongside `removed-cli` or `cli-opencode` wheneve
  
  ### Activation Triggers
  
 -**Use when**:
--- Dispatching to SWE-1.6 (Cognition free tier) via `cli-devin`
--- Dispatching to DeepSeek-v4-pro, Kimi-k2.6, or GLM-5.1 (Cognition Pro plan) via `cli-devin`
+-- Dispatching to SWE-1.6 (Cognition free tier) via `removed-cli`
+-- Dispatching to DeepSeek-v4-pro, Kimi-k2.6, or GLM-5.1 (Cognition Pro plan) via `removed-cli`
 -- Dispatching to DeepSeek-v4-pro directly via `cli-opencode` + DeepSeek API provider (`DEEPSEEK_API_KEY`, `--pure` required)
 -- Dispatching to DeepSeek-v4-pro, Kimi-k2.6, Qwen3.6, or GLM-5.1 via `cli-opencode` + opencode-go provider (workspace credit pool)
 -- Dispatching to MiniMax via `cli-opencode` — default MiniMax Token Plan provider `minimax-coding-plan` (`--model minimax-coding-plan/MiniMax-M3-highspeed`, fallback `minimax-coding-plan/MiniMax-M2.7-highspeed`, subscription quota pool `minimax-token-plan`, omit `--agent`); pay-per-token MiniMax Direct API provider `minimax` (`MINIMAX_API_KEY`, `--model minimax/MiniMax-M2.7`, `minimax-api` pool) as the alternative
@@ -360,8 +360,8 @@ index d92046f842..091137e7db 100644
 -- Optional future targets: Claude Haiku (Anthropic separate quota), Gemini Flash (Google separate quota)
 -- Asking "where is the small-model X pattern?" — context budget, output verification, model profiles, structured permissions, quota fallback
 +**Use when** — before dispatching any active small model, to look up its prompt-craft profile:
-+- SWE-1.6 (via `cli-devin`)
-+- DeepSeek-v4-pro, Kimi-k2.6, GLM-5.1 (via `cli-devin` or `cli-opencode`)
++- SWE-1.6 (via `removed-cli`)
++- DeepSeek-v4-pro, Kimi-k2.6, GLM-5.1 (via `removed-cli` or `cli-opencode`)
 +- Qwen3.6 (via `cli-opencode`)
 +- MiniMax-M3 / MiniMax-2.7 (via `cli-opencode`)
 +- MiMo-V2.5-Pro (via `cli-opencode`)
@@ -382,7 +382,7 @@ index d92046f842..091137e7db 100644
 -#### Routing Anchor
 +#### Prompt-Craft Profile Lookup
  
--Surface as a co-recommendation when `cli-devin` or `cli-opencode` is already the primary skill. The advisor reaches this skill through `enhances` edges from both CLI skills, providing one obvious entry point regardless of which executor is in use.
+-Surface as a co-recommendation when `removed-cli` or `cli-opencode` is already the primary skill. The advisor reaches this skill through `enhances` edges from both CLI skills, providing one obvious entry point regardless of which executor is in use.
 +Before dispatching a small model, read `references/models/<id>.md` for that model's prompt framework (primary + fallback), pre-planning density, scaffold shape, and known gotchas. The profile mirrors `model-profiles.json` `recommended_frameworks` (DATA) and cites it; the WEIGHT of this skill lives in those on-demand profiles, not in this entry surface.
  
 -#### Pattern Discovery
@@ -397,7 +397,7 @@ index d92046f842..091137e7db 100644
  - Frontier-model dispatch (Opus, Sonnet, gpt-5.5) — those are out of scope for the 114 arc
 -- Bulk copying of pattern bodies into other skills — the patterns are runtime-specific to their executor
 -- Adding new runtime logic — this sentinel is documentation routing only
-+- Looking up binary flags or invocation wrappers — those MECHANICS live in `cli-devin`/`cli-opencode`, not here
++- Looking up binary flags or invocation wrappers — those MECHANICS live in `removed-cli`/`cli-opencode`, not here
 +- Adding new runtime logic — this skill carries prompt-craft prose + an index, never shell commands or scripts
  
  ---
@@ -412,7 +412,7 @@ index d92046f842..091137e7db 100644
 -Operator prompt mentions small-model name or pattern
 -    |
 -    +-- Advisor matches trigger phrases (lexical lane)
--    +-- cli-devin or cli-opencode already high-confidence
+-    +-- removed-cli or cli-opencode already high-confidence
 -    +-- enhances edge pulls sk-prompt-models into top-3
 -```
 +### Detection & Flow
@@ -429,7 +429,7 @@ index d92046f842..091137e7db 100644
 -    +- Phase 1: Read references/pattern-index.md
 -    +- Phase 2: Navigate to the executor-owned pattern file
 -    +- Phase 3: Apply the pattern from its canonical location
-+    +- Advisor matches trigger phrases (lexical) OR enhances edge from cli-devin/cli-opencode (graph)
++    +- Advisor matches trigger phrases (lexical) OR enhances edge from removed-cli/cli-opencode (graph)
 +    +- Phase 1: Pick the model in references/models/_index.md
 +    +- Phase 2: Read references/models/<id>.md for framework + scaffold + gotchas
 +    +- Phase 3: Apply executor MECHANICS (flags, wrappers) from the cli-X
@@ -449,10 +449,10 @@ index d92046f842..091137e7db 100644
 -This skill intentionally has no `assets/` and no `scripts/`. The patterns themselves live in:
 +This skill carries prompt-craft PROSE (`references/models/`) plus two thin indexes. It intentionally has no `assets/` and no `scripts/`. Executor MECHANICS and runtime code live elsewhere:
  
--- `.opencode/skills/cli-devin/references/` and `assets/`
+-- `.opencode/skills/removed-cli/references/` and `assets/`
 -- `.opencode/skills/cli-opencode/references/` and `assets/`
 -- `.opencode/skills/sk-prompt/assets/` (model-profiles registry)
-+- `.opencode/skills/cli-devin/references/` and `assets/` (flags, wrappers, budgets)
++- `.opencode/skills/removed-cli/references/` and `assets/` (flags, wrappers, budgets)
 +- `.opencode/skills/cli-opencode/references/` and `assets/` (flags, wrappers, permissions)
 +- `.opencode/skills/sk-prompt/assets/` (model-profiles registry — the DATA profiles mirror)
  - `.opencode/skills/system-spec-kit/mcp_server/lib/deep-loop/` (runtime helpers)
@@ -475,7 +475,7 @@ index d92046f842..091137e7db 100644
 -    if matches_trigger(prompt, SMALL_MODEL_TRIGGERS):
 -        # Lexical lane match
 -        return ("sk-prompt-models", advisor.lexical_score(prompt))
--    if "cli-devin" in advisor.top_k(prompt, k=3) or "cli-opencode" in advisor.top_k(prompt, k=3):
+-    if "removed-cli" in advisor.top_k(prompt, k=3) or "cli-opencode" in advisor.top_k(prompt, k=3):
 -        # Graph_causal lane via enhances edge (weight 0.5)
 -        return ("sk-prompt-models", 0.5 * advisor.enhances_weight)
 -    return None
@@ -490,7 +490,7 @@ index d92046f842..091137e7db 100644
 +### Routing Mechanism
  
 -Operators do not invoke a router from inside this skill. They follow `references/pattern-index.md` to the executor-owned file.
-+This skill has no runtime router of its own. The skill-advisor surfaces it via `graph-metadata.json` trigger phrases (lexical lane) and the `enhances` edges from `cli-devin`/`cli-opencode` (graph lane). Operators then read the model's profile in `references/models/<id>.md` and follow `references/pattern-index.md` to the executor-owned MECHANICS.
++This skill has no runtime router of its own. The skill-advisor surfaces it via `graph-metadata.json` trigger phrases (lexical lane) and the `enhances` edges from `removed-cli`/`cli-opencode` (graph lane). Operators then read the model's profile in `references/models/<id>.md` and follow `references/pattern-index.md` to the executor-owned MECHANICS.
  
  ---
  
@@ -501,7 +501,7 @@ index d92046f842..091137e7db 100644
  
 -1. **Discovery** — Operator mentions a small-model name or pattern; the advisor surfaces `sk-prompt-models` alongside the relevant CLI skill.
 -2. **Index lookup** — Operator reads `references/pattern-index.md` to find the pattern's canonical location and ship status.
--3. **Navigate to owner** — Operator opens the linked executor file (e.g. `cli-devin/references/context-budget.md`) for the actual pattern body.
+-3. **Navigate to owner** — Operator opens the linked executor file (e.g. `removed-cli/references/context-budget.md`) for the actual pattern body.
 -4. **Apply pattern** — Pattern is applied within the executor's prompt-pack or recipe, not from this sentinel.
 +1. **Discover** — The advisor surfaces `sk-prompt-models` alongside the relevant CLI skill when an operator names a small model or pattern.
 +2. **Read the profile** — Open `references/models/<id>.md` for that model's prompt-craft: framework (primary + fallback), pre-planning density, scaffold shape, gotchas — mirrored from `model-profiles.json`.
@@ -515,11 +515,11 @@ index d92046f842..091137e7db 100644
  
 -| Executor | Owns (Phases 002-006) |
 -| --- | --- |
--| `cli-devin` | SWE-1.6 + Cognition-Pro models (DeepSeek/Kimi/GLM via Devin) — budget defaults, output verification, confidence-scoring rubric, per-model-budgets.json, quota-fallback reference |
+-| `removed-cli` | SWE-1.6 + Cognition-Pro models (DeepSeek/Kimi/GLM via removed-cli) — budget defaults, output verification, confidence-scoring rubric, per-model-budgets.json, quota-fallback reference |
 -| `cli-opencode` | DeepSeek API direct path + opencode-go pool (DeepSeek/Kimi/Qwen/GLM) — budget propagation mirror, permissions matrix schema, structured permissions reference |
 -| `sk-prompt` | Model-profile registry (`model-profiles.json`) with per-model `executors` array, cross-CLI budget awareness card |
 -| `system-spec-kit` | Runtime helpers (`bayesian-scorer.ts`, `fallback-router.ts`, `permissions-gate.ts`) |
-+This skill OWNS per-model prompt-craft profiles (`references/models/<id>.md`); `cli-devin`/`cli-opencode` own executor MECHANICS (flags, wrappers, budgets, permissions); `sk-prompt` owns the registry DATA + generic framework definitions; `system-spec-kit` owns runtime helpers. See the Skill Boundary Map in §5.
++This skill OWNS per-model prompt-craft profiles (`references/models/<id>.md`); `removed-cli`/`cli-opencode` own executor MECHANICS (flags, wrappers, budgets, permissions); `sk-prompt` owns the registry DATA + generic framework definitions; `system-spec-kit` owns runtime helpers. See the Skill Boundary Map in §5.
  
  ### Adopting a New Provider (Haiku, Gemini Flash, others)
  
@@ -557,14 +557,14 @@ index d92046f842..091137e7db 100644
 -2. **Never duplicate executor patterns** — if a new pattern emerges, ship it in the executor that runs it; only update the index here.
 -3. **Never escalate small→frontier** — the user's rotation is small-only. The quota-fallback engine (Phase 005) is pool-aware, not tier-based.
 -4. **Never silently drop a stale pattern row.** If a downstream phase deletes a pattern, update the index row to "deprecated" with a one-line reason.
-+1. **Never duplicate EXECUTOR MECHANICS here** — binary flags, invocation wrappers, budgets, and permissions stay in `cli-devin`/`cli-opencode`. A profile points at them via `pattern-index.md`; it does not restate them.
++1. **Never duplicate EXECUTOR MECHANICS here** — binary flags, invocation wrappers, budgets, and permissions stay in `removed-cli`/`cli-opencode`. A profile points at them via `pattern-index.md`; it does not restate them.
 +2. **Never copy generic framework definitions here** — TIDD-EC, RCAF, COSTAR, RACE, STAR, etc. are defined once in `sk-prompt`. Profiles link to those definitions and only record the per-model choice + rationale.
 +3. **Never present carried-forward evidence as fresh.** When a profile's frameworks are inherited (e.g. MiniMax-M3 `status: carried` from MiniMax-2.7), label it carried and name the source benchmark — do not imply a fresh M3 run.
 +4. **Never add runtime logic here** — no shell commands, no scripts, no agent-config recipes.
  
  ### ESCALATE IF
  
--1. A pattern needs to live in TWO executors (e.g. budget engine in both cli-devin and cli-opencode). Today this is handled via sentinel-style mirror docs (Phase 006). If a true duplicate logic surface emerges, escalate to refactor into a shared asset.
+-1. A pattern needs to live in TWO executors (e.g. budget engine in both removed-cli and cli-opencode). Today this is handled via sentinel-style mirror docs (Phase 006). If a true duplicate logic surface emerges, escalate to refactor into a shared asset.
 -2. Trigger phrases pull this skill into non-small-model prompts above the 0.5 threshold. Tune weights in `graph-metadata.json` and re-index.
 -3. A new small-model provider arrives that does not fit the existing quota-pool model. Update the registry schema in `sk-prompt/assets/model-profiles.json` first, then propagate.
 +1. A model becomes dispatchable from a NEW executor with conflicting MECHANICS (different flags/wrappers than the existing path). Resolve the mechanics in the owning `cli-X` first; the profile only records prompt-craft, so it must not arbitrate flag conflicts.
@@ -584,14 +584,14 @@ index d92046f842..091137e7db 100644
 -### Related Resources (executor-owned patterns)
 +### Related Resources (executor MECHANICS + DATA)
  
--- [`cli-devin/references/context-budget.md`](../cli-devin/references/context-budget.md) — Canonical budget engine doc (Phase 004)
--- [`cli-devin/references/output-verification.md`](../cli-devin/references/output-verification.md) — Verification pipeline + scoring rubric pointers (Phase 004)
--- [`cli-devin/references/quota-fallback.md`](../cli-devin/references/quota-fallback.md) — Pool-aware fallback decision matrix (Phase 005)
-+- [`cli-devin/references/context-budget.md`](../cli-devin/references/context-budget.md) — Canonical budget engine doc
-+- [`cli-devin/references/output-verification.md`](../cli-devin/references/output-verification.md) — Verification pipeline + scoring rubric pointers
-+- [`cli-devin/references/quota-fallback.md`](../cli-devin/references/quota-fallback.md) — Pool-aware fallback decision matrix
- - [`cli-devin/assets/per-model-budgets.json`](../cli-devin/assets/per-model-budgets.json) — Per-model token budget defaults
- - [`cli-devin/assets/confidence-scoring-rubric.md`](../cli-devin/assets/confidence-scoring-rubric.md) — Verification confidence formula
+-- [`removed-cli/references/context-budget.md`](../removed-cli/references/context-budget.md) — Canonical budget engine doc (Phase 004)
+-- [`removed-cli/references/output-verification.md`](../removed-cli/references/output-verification.md) — Verification pipeline + scoring rubric pointers (Phase 004)
+-- [`removed-cli/references/quota-fallback.md`](../removed-cli/references/quota-fallback.md) — Pool-aware fallback decision matrix (Phase 005)
++- [`removed-cli/references/context-budget.md`](../removed-cli/references/context-budget.md) — Canonical budget engine doc
++- [`removed-cli/references/output-verification.md`](../removed-cli/references/output-verification.md) — Verification pipeline + scoring rubric pointers
++- [`removed-cli/references/quota-fallback.md`](../removed-cli/references/quota-fallback.md) — Pool-aware fallback decision matrix
+ - [`removed-cli/assets/per-model-budgets.json`](../removed-cli/assets/per-model-budgets.json) — Per-model token budget defaults
+ - [`removed-cli/assets/confidence-scoring-rubric.md`](../removed-cli/assets/confidence-scoring-rubric.md) — Verification confidence formula
 -- [`cli-opencode/references/context-budget.md`](../cli-opencode/references/context-budget.md) — cli-opencode budget mirror (Phase 006)
 -- [`cli-opencode/references/permissions-matrix.md`](../cli-opencode/references/permissions-matrix.md) — Structured permissions schema (Phase 003)
 +- [`cli-opencode/references/context-budget.md`](../cli-opencode/references/context-budget.md) — cli-opencode budget mirror
@@ -610,7 +610,7 @@ index d92046f842..091137e7db 100644
 -- Do NOT load executor-owned references through this skill — follow the index link and let the operator's existing skill context handle loading.
 +- Load `references/models/_index.md` on every invocation, then the specific `references/models/<id>.md` for the model being dispatched; these are small and carry the prompt-craft.
 +- Do NOT load executor-owned MECHANICS references through this skill — follow the `pattern-index.md` link and let the operator's existing `cli-X` context handle loading.
- - The `enhances` edges in `graph-metadata.json` co-surface `cli-devin` and `cli-opencode` automatically; their references load through their own routing.
+ - The `enhances` edges in `graph-metadata.json` co-surface `removed-cli` and `cli-opencode` automatically; their references load through their own routing.
  
  ### Skill Boundary Map
  
@@ -618,10 +618,10 @@ index d92046f842..091137e7db 100644
 -sk-prompt-models (this skill)         ← discovery + index only
 +sk-prompt-models (this skill)  ← OWNS per-model prompt-craft profiles + indexes
      |
--    +-- cli-devin                   ← owns SWE-1.6 budget + verification + fallback patterns
+-    +-- removed-cli                   ← owns SWE-1.6 budget + verification + fallback patterns
 -    +-- cli-opencode                ← owns DeepSeek/Kimi/Qwen propagation + permissions
 -    +-- sk-prompt                   ← owns model registry + cross-CLI quality card
-+    +-- cli-devin                   ← owns MECHANICS: SWE-1.6 budget + verification + fallback
++    +-- removed-cli                   ← owns MECHANICS: SWE-1.6 budget + verification + fallback
 +    +-- cli-opencode                ← owns MECHANICS: DeepSeek/Kimi/Qwen/MiniMax/MiMo flags + permissions
 +    +-- sk-prompt                   ← owns model registry (DATA) + generic framework definitions
      +-- system-spec-kit             ← owns runtime helpers (TS code)

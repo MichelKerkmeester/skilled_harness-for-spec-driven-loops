@@ -75,5 +75,5 @@ FINDINGS
   CITES / CHECKS: .skilled/commands/deep/assets/deep-ai-council-confirm.yaml vs deep-ai-council-auto.yaml (grep post_dispatch_validate)
 
 - V16 [P1] (introduced: v4.0.0.x)
-  CLAIM: An executor quota error is recorded as a canonical 'error' iteration that counts toward maxIterations (Devin resource_exhausted consumed an iteration in children 001, 002, 005 and 003 gen 1).
+  CLAIM: An executor quota error is recorded as a canonical 'error' iteration that counts toward maxIterations (removed-cli resource_exhausted consumed an iteration in children 001, 002, 005 and 003 gen 1).
   CITES / CHECKS: specs/system-speckit/runtime-and-release/004-v4-release-line-research/00{1,2,5}-*/research/deep-research-state.jsonl (status error rows); reduce-state.cjs / deep-research-auto.yaml iteration counting

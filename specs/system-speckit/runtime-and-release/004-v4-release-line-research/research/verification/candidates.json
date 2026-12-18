@@ -12,7 +12,7 @@
     "sev": "P1",
     "sources": "003 B1; 001/002/005 executor-switch records",
     "release": "v4.0.2.0",
-    "claim": "cli-deepseek-harness is an admitted executor kind but the single-executor YAML has no if_cli_deepseek_harness branch (six if_cli_* keys, no default) and the shared builder throws 'cli-deepseek-harness requires a lineage directory' when called without a lineageDir.",
+    "claim": "removed-cli is an admitted executor kind but the single-executor YAML has no if_cli_removed-cli branch (six if_cli_* keys, no default) and the shared builder throws 'removed-cli requires a lineage directory' when called without a lineageDir.",
     "cites": ".skilled/commands/deep/assets/deep-research-auto.yaml:1579; .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:3002; executor-config.ts EXECUTOR_KINDS"
   },
   {
@@ -114,9 +114,9 @@
   {
     "id": "V16",
     "sev": "P1",
-    "sources": "003 U1 + lead (Devin quota)",
+    "sources": "003 U1 + lead (removed-cli quota)",
     "release": "v4.0.0.x",
-    "claim": "An executor quota error is recorded as a canonical 'error' iteration that counts toward maxIterations (Devin resource_exhausted consumed an iteration in children 001, 002, 005 and 003 gen 1).",
+    "claim": "An executor quota error is recorded as a canonical 'error' iteration that counts toward maxIterations (removed-cli resource_exhausted consumed an iteration in children 001, 002, 005 and 003 gen 1).",
     "cites": "specs/system-speckit/runtime-and-release/004-v4-release-line-research/00{1,2,5}-*/research/deep-research-state.jsonl (status error rows); reduce-state.cjs / deep-research-auto.yaml iteration counting"
   },
   {
@@ -340,8 +340,8 @@
     "sev": "P1",
     "sources": "004 B3",
     "release": "ask-surface guard release",
-    "claim": "The 'sent back once' promise is per assistant message on OpenCode (marker keyed on messageId) and per turn counter on dsh, not per operator turn as on Pi and Claude.",
-    "cites": ".opencode/plugins/ask-surface-guard.js:102; .pi ask-surface-guard.ts; dsh adapter"
+    "claim": "The 'sent back once' promise is per assistant message on OpenCode (marker keyed on messageId) and per turn counter on removed-cli, not per operator turn as on Pi and Claude.",
+    "cites": ".opencode/plugins/ask-surface-guard.js:102; .pi ask-surface-guard.ts; removed-cli adapter"
   },
   {
     "id": "V47",
@@ -452,7 +452,7 @@
     "sev": "P1",
     "sources": "005 f-iter011-001, 014-002, 015-006",
     "release": "v4.0.0.0 / v4.0.2.0",
-    "claim": "The canonical agent root is ambiguous: check-agent-mirror-sync.cjs treats .opencode/agents (=.skilled/agents) as canonical while sync-runtime-mirrors.cjs sources Cursor/Devin from .claude/agents; .cursor/agents/* link into .claude/agents (copies), and .claude/agents/Explore.md has no canonical source yet the gate never sees mirror-only files.",
+    "claim": "The canonical agent root is ambiguous: check-agent-mirror-sync.cjs treats .opencode/agents (=.skilled/agents) as canonical while sync-runtime-mirrors.cjs sources Cursor/removed-cli from .claude/agents; .cursor/agents/* link into .claude/agents (copies), and .claude/agents/Explore.md has no canonical source yet the gate never sees mirror-only files.",
     "cites": ".skilled/bin/check-agent-mirror-sync.cjs:6; sync-runtime-mirrors.cjs CLAUDE_AGENTS; `ls -l .cursor/agents | head`; `ls .claude/agents .skilled/agents`; .skilled/agents/README.txt:9"
   },
   {
@@ -460,8 +460,8 @@
     "sev": "P1",
     "sources": "005 f-iter003-001",
     "release": "pre-v4.0.0.0",
-    "claim": "Devin injects only the first 16,384 bytes of AGENTS.md (~27.6 KB), cutting inside section 3 and dropping sections 5-10 and the repository-specific block.",
-    "cites": "`wc -c AGENTS.md`; `head -c 16384 AGENTS.md | tail -5`; any Devin config/doc stating the injection cap (grep -rn 16384 .devin .skilled/skills/system-cli-orchestration/cli-devin)"
+    "claim": "removed-cli injects only the first 16,384 bytes of AGENTS.md (~27.6 KB), cutting inside section 3 and dropping sections 5-10 and the repository-specific block.",
+    "cites": "`wc -c AGENTS.md`; `head -c 16384 AGENTS.md | tail -5`; any removed-cli config/doc stating the injection cap (grep -rn 16384 .removed-cli .skilled/skills/system-cli-orchestration/removed-cli)"
   },
   {
     "id": "V62",
@@ -484,7 +484,7 @@
     "sev": "P1",
     "sources": "005 f-iter010-006, 010-007 (+012-005 P2)",
     "release": "v4.0.0.1",
-    "claim": "The runtime-mirrors hook battery is existence-only (66 file_exists rows) and the degraded verdict is a model instruction, not a script; most mirror hosts are copies (.pi, .codex, .dsh), so a stale body passes every existence check.",
+    "claim": "The runtime-mirrors hook battery is existence-only (66 file_exists rows) and the degraded verdict is a model instruction, not a script; most mirror hosts are copies (.pi, .codex, .removed-cli), so a stale body passes every existence check.",
     "cites": ".skilled/commands/doctor/assets/doctor-runtime-mirrors.yaml:59, :148 (count `type:` values); `find .pi -type l | wc -l`; `find .pi -name '*.md' -type f | wc -l`"
   },
   {

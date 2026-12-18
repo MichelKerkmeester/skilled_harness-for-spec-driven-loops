@@ -29,7 +29,7 @@ After each iteration's gateway append, run the workflow's step_reduce_state redu
 node .skilled/skills/system-deep-loop/deep-research/scripts/reduce-state.cjs specs/system-speckit/043-decision-capture --artifact-dir specs/system-speckit/043-decision-capture/research/lineages/luna
 It writes the lineage registry, dashboard, and strategy the merge reads; skipping it leaves the lineage merged with unverified provenance.
 NEVER spawn a nested CLI, agent, or subprocess to run an iteration: no 'codex exec', no
-'opencode run', no 'cursor-agent', no 'devin', no 'pi', no 'claude', no Task/agent dispatch.
+'opencode run', no 'removed-cli', no 'removed-cli', no 'pi', no 'claude', no Task/agent dispatch.
 The workflow YAML's per-iteration executor-dispatch steps are ALREADY SATISFIED by this
 process: treat them as done and run the iteration inline. A nested dispatch is a failure of
 this lineage, not a way to run it.
@@ -48,7 +48,7 @@ Read .skilled/skills/system-deep-loop/deep-research/SKILL.md and execute the res
   executor: cli-codex model=gpt-6-luna
   loop_type: research
   config.stopPolicy: max-iterations
-  research_topic: Close every known gap in the operator decision-capture feature and find changes that make it more maintainable and prevent overengineering. Known gaps: (1) answers reach a decision record only when /speckit:save runs; (2) the pending-answer nudge shows only on Claude and OpenCode, not Devin, Codex or Pi; (3) Codex captures only at save time from its rollout, because a live hook needs hook trust; (4) Cursor is marked unverified and Hermes is absent from the runtime matrix; (5) chat-answer pairing depends on the saving model's judgment; (6) process questions (Gate 3, spec folder, branch) are filtered by keyword; (7) a Claude nudge emitted at session exit is lost; (8) the Codex and Pi sweeps exit 0 silently on an unreadable transcript while the Claude and Devin sweeps report an error. Maintainability: five live adapters and five save-time readers each parse a storage format another tool owns (OpenCode SQLite, Codex rollout, Devin and Pi session files, Claude transcript). For each gap say whether it is worth closing, the smallest change that closes it, and what to delete or merge rather than add. Code: .skilled/hooks/decision-capture/, .opencode/plugins/decision-capture.js, .skilled/skills/system-spec-kit/runtime/lib/continuity/decision-record-writer.ts and decision-table-matcher.ts, runtime/cli/continuity/match-decision-table.ts, .skilled/commands/speckit/save.md. Read-only research: do not edit code.
+  research_topic: Close every known gap in the operator decision-capture feature and find changes that make it more maintainable and prevent overengineering. Known gaps: (1) answers reach a decision record only when /speckit:save runs; (2) the pending-answer nudge shows only on Claude and OpenCode, not removed-cli, Codex or Pi; (3) Codex captures only at save time from its rollout, because a live hook needs hook trust; (4) Cursor is marked unverified and Hermes is absent from the runtime matrix; (5) chat-answer pairing depends on the saving model's judgment; (6) process questions (Gate 3, spec folder, branch) are filtered by keyword; (7) a Claude nudge emitted at session exit is lost; (8) the Codex and Pi sweeps exit 0 silently on an unreadable transcript while the Claude and removed-cli sweeps report an error. Maintainability: five live adapters and five save-time readers each parse a storage format another tool owns (OpenCode SQLite, Codex rollout, removed-cli and Pi session files, Claude transcript). For each gap say whether it is worth closing, the smallest change that closes it, and what to delete or merge rather than add. Code: .skilled/hooks/decision-capture/, .opencode/plugins/decision-capture.js, .skilled/skills/system-spec-kit/runtime/lib/continuity/decision-record-writer.ts and decision-table-matcher.ts, runtime/cli/continuity/match-decision-table.ts, .skilled/commands/speckit/save.md. Read-only research: do not edit code.
   config.maxIterations: 2
   config.convergenceThreshold: 0.05
   config.convergenceMode: default
@@ -1950,7 +1950,7 @@ Do not invoke the same CLI from within itself, and do not assume auth propagates
 
 The seven executor kinds are owned by `runtime/lib/deep-loop/executor-config.ts`.
 The inline research YAML carries branches for `native`, `cli-claude-code`, `cli-opencode` and `cli-codex`.
-`cli-cursor`, `cli-devin` and `cli-pi` are handled by the shared fan-out adapters.
+`removed-cli`, `removed-cli` and `cli-pi` are handled by the shared fan-out adapters.
 Flag compatibility remains in [loop-protocol.md §3](references/protocol/loop-protocol.md).
 
 Executor invariants:

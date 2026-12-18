@@ -16,7 +16,7 @@ EXECUTION MODE (read this first): THIS process is the executor for EVERY iterati
 Perform each iteration yourself in THIS session — read the sources, then write the iteration
 file, its delta, the state record, and the synthesis directly into the lineage directory below.
 NEVER spawn a nested CLI, agent, or subprocess to run an iteration: no 'codex exec', no
-'opencode run', no 'cursor-agent', no 'devin', no 'pi', no 'claude', no Task/agent dispatch.
+'opencode run', no 'removed-cli', no 'removed-cli', no 'pi', no 'claude', no Task/agent dispatch.
 The workflow YAML's per-iteration executor-dispatch steps are ALREADY SATISFIED by this
 process: treat them as done and run the iteration inline. A nested dispatch is a failure of
 this lineage, not a way to run it.
@@ -206,16 +206,16 @@ exec
     },
     {
       "matchClass": "partial",
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/002-deep-loop-executor-support/spec.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/002-deep-loop-executor-support/spec.md",
       "phrases": [
-        "cli devin deep loop executor",
-        "devin fan out adapter"
+        "cli removed-cli deep loop executor",
+        "removed-cli fan out adapter"
       ],
       "score": 0
     },
     {
       "matchClass": "partial",
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research/deep-research-strategy.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research/deep-research-strategy.md",
       "phrases": [
         "deep research strategy"
       ],
@@ -223,7 +223,7 @@ exec
     },
     {
       "matchClass": "partial",
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/002-deep-loop-executor-support/implementation-summary.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/002-deep-loop-executor-support/implementation-summary.md",
       "phrases": [
         "cli cursor deep loop executor summary"
       ],
@@ -231,7 +231,7 @@ exec
     },
     {
       "matchClass": "partial",
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/002-deep-loop-executor-support/spec.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/002-deep-loop-executor-support/spec.md",
       "phrases": [
         "cli cursor deep loop executor",
         "cursor fan out adapter"
@@ -240,7 +240,7 @@ exec
     },
     {
       "matchClass": "partial",
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/013-cursor-spec-gate-prebind/handover.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/013-cursor-spec-gate-prebind/handover.md",
       "phrases": [
         "review autonomous child no op"
       ],
@@ -407,7 +407,7 @@ This skill is invoked EXCLUSIVELY through the `/deep:review` command. The comman
 
 **NEVER:**
 - Write a custom bash/shell dispatcher to parallelize iterations (ad-hoc shell fan-out)
-- Invoke any CLI executor (cli-codex, cli-claude-code, cli-opencode, cli-cursor, cli-devin, cli-pi) directly in a loop to simulate iterations
+- Invoke any CLI executor (cli-codex, cli-claude-code, cli-opencode, removed-cli, removed-cli, cli-pi) directly in a loop to simulate iterations
 - Manually write iteration prompts to `/tmp` and dispatch them via `copilot -p`
 - Dispatch the `@deep-review` LEAF agent via the Task tool for iteration loops (the agent is LEAF, a single iteration, and MUST be driven by the command's workflow)
 - Skip the state machine: `deep-review-state.jsonl`, `deep-review-config.json`, `deltas/`, `prompts/`, `logs/`
@@ -4020,7 +4020,7 @@ A target layout is chosen that avoids the `runtime/scripts/` name collision, eve
 - Enumerate every current reference to `.opencode/skills/system-spec-kit/scripts/` by resolution: `rg` for a first pass, then confirm each hit is a live consumer by following the import, `require`, `spawnSync`, YAML `command:` field, or shell `source`/`.` that resolves the path, not just a text match.
 - Choose the target layout. Two candidates evaluated in this phase: (a) `runtime/cli/` - move the CLI workspace to a name that cannot collide with `runtime/scripts/`'s existing build-tooling content; (b) fold `runtime/scripts/`'s three files (`finalize-dist.mjs`, `run-tests.mjs`, `run-tests-sharded.mjs`) and its `tests/` directory into the incoming `scripts/` tree first, freeing the `runtime/scripts/` name for the nested workspace. Recommend (a): renaming three build-tooling files is a much smaller collision-resolution footprint than merging an entire CLI workspace's directory names into an existing tree.
 - Update `.opencode/skills/system-spec-kit/package.json`'s `workspaces` array (`["shared", "runtime", "scripts"]`) to the new relative path.
-- Update `scripts/lib/dist-freshness.cjs`'s source table, every hook config's script path (`.claude/settings.json`, `.codex/hooks.json`, `.devin/hooks.v1.json`, `.cursor/hooks.json`), every CI workflow referencing `scripts/`, `.opencode/commands/doctor` assets, agent mirrors, and CLAUDE.md's three named paths.
+- Update `scripts/lib/dist-freshness.cjs`'s source table, every hook config's script path (`.claude/settings.json`, `.codex/hooks.json`, `.removed-cli/hooks.v1.json`, `.cursor/hooks.json`), every CI workflow referencing `scripts/`, `.opencode/commands/doctor` assets, agent mirrors, and CLAUDE.md's three named paths.
 - Plan the ten-iteration review pass that packet 053 ran after its own rename, scoped to this move.
 
 ### Out of Scope
@@ -4259,11 +4259,11 @@ Inventory-then-decide: a resolution pass produces a consumer list grouped by cla
 |---------|--------------|--------|---------------|
 | `.opencode/skills/system-spec-kit/package.json` `workspaces` | Declares `["shared", "runtime", "scripts"]` | not changed in this phase; execution phase updates the third entry | `cat .opencode/skills/system-spec-kit/package.json \| python3 -c "import json,sys;print(json.load(sys.stdin)['workspaces'])"` |
 | `runtime/scripts/` (`finalize-dist.mjs`, `run-tests.mjs`, `run-tests-sharded.mjs`, `tests/`) | Runtime's own build-tooling directory, already occupying the name a naive `git mv` would target | not changed in this phase; execution phase resolves via the `runtime/cli/` decision | `find .opencode/skills/system-spec-kit/runtime/scripts -maxdepth 1` |
-| `.claude/settings.json`, `.codex/hooks.json`, `.devin/hooks.v1.json`, `.cursor/hooks.json` | Reference compiled hook paths under `runtime/dist/hooks/**`, not `scripts/**` directly, but any hook wrapper shelling into `scripts/` would break | inventory only in this phase | `rg -n "skills/system-spec-kit/scripts/" .claude .codex .devin .cursor .github` |
+| `.claude/settings.json`, `.codex/hooks.json`, `.removed-cli/hooks.v1.json`, `.cursor/hooks.json` | Reference compiled hook paths under `runtime/dist/hooks/**`, not `scripts/**` directly, but any hook wrapper shelling into `scripts/` would break | inventory only in this phase | `rg -n "skills/system-spec-kit/scripts/" .claude .codex .removed-cli .cursor .github` |
 | CLAUDE.md | Names `scripts/spec/validate.sh`, `scripts/dist/memory/generate-context.js`, `scripts/retrieval/lookup-trigger-index.mjs` directly | inventory only in this phase | `rg -n "scripts/spec/validate.sh\|scripts/dist/memory\|scripts/retrieval/lookup-trigger-index" CLAUDE.md` |
 
 Required inventories:
-- Same-class producers: `rg -n "system-spec-kit/scripts" . --glob '!node_modules' --glob '!dist' -l` grouped by top-level directory (`.opencode/commands`, `.opencode/skills`, `.claude`, `.codex`, `.cursor`, `.devin`, `.pi`, `.github`, repo root) to size each consumer class before the execution phase estimates effort.
+- Same-class producers: `rg -n "system-spec-kit/scripts" . --glob '!node_modules' --glob '!dist' -l` grouped by top-level directory (`.opencode/commands`, `.opencode/skills`, `.claude`, `.codex`, `.cursor`, `.removed-cli`, `.pi`, `.github`, repo root) to size each consumer class before the execution phase estimates effort.
 - Consumers of changed symbols: for every hit, `rg -n "require\(.*scripts|import.*scripts|spawnSync.*scripts|command:.*scripts"` to separate a live consumer from a prose mention.
 - Matrix axes: consumer class (hook / CI / doctor / mirror / README / CLAUDE.md / workspace config) × reference kind (import / exec / config-string / prose) - the inventory table in the execution phase's `spec.md` should have one row per (class, kind) pair with a non-zero count.
 - Algorithm invariant: not applicable - this is a rename, not a parser/resolver change; the only invariant is that every live reference is either moved with the file or updated to the new path in the same atomic commit.
@@ -4402,7 +4402,7 @@ contextType: "general"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [x] T001 Run `rg -n "system-spec-kit/scripts" .` scoped to `.opencode/commands`, `.opencode/skills`, `.claude`, `.codex`, `.cursor`, `.devin`, `.pi`, `.github`, and repo root; save the raw hit list
+- [x] T001 Run `rg -n "system-spec-kit/scripts" .` scoped to `.opencode/commands`, `.opencode/skills`, `.claude`, `.codex`, `.cursor`, `.removed-cli`, `.pi`, `.github`, and repo root; save the raw hit list
 - [x] T002 [P] Read `runtime/scripts/` (`finalize-dist.mjs`, `run-tests.mjs`, `run-tests-sharded.mjs`, `tests/`) to confirm the exact collision surface a naive `git mv scripts runtime/scripts` would hit
 - [x] T003 [P] Read `.opencode/skills/system-spec-kit/package.json`'s `workspaces` array and confirm the current three-member list (`shared`, `runtime`, `scripts`)
 <!-- /ANCHOR:phase-1 -->

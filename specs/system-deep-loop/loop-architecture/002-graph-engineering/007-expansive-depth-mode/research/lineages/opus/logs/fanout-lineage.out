@@ -16,7 +16,7 @@ Row 13 should be built first among the held rows, because it is half built and d
 - No Claude lineage has a JSON log, so how the other two rules would behave on Claude is unmeasured. Switching Claude to stream-json output (recommendation 7) fixes that.
 
 **Not verified:**
-- Whether Pi and Devin have a JSON log mode, and the exact Codex and Cursor JSON flags. I couldn't run those CLIs here.
+- Whether Pi and removed-cli have a JSON log mode, and the exact Codex and Cursor JSON flags. I couldn't run those CLIs here.
 - Whether resume leaves half-written iteration files behind after a killed attempt. I didn't read the resume path.
 
 **Deviations, all recorded in `research.md`:**

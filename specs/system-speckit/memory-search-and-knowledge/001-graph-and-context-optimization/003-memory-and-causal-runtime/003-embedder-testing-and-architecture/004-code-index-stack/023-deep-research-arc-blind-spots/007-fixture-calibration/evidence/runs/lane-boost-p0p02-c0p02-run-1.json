@@ -1076,7 +1076,7 @@
         "skills/mcp-coco-index/mcp_server/tests/test_config.py",
         "skills/system-spec-kit/references/embedder-pluggability.md",
         "skills/mcp-coco-index/mcp_server/cocoindex_code/config.py",
-        "skills/cli-devin/references/quota-fallback.md",
+        "skills/removed-cli/references/quota-fallback.md",
         "skills/system-spec-kit/shared/embeddings/providers/hf-local.ts"
       ]
     },
@@ -1182,7 +1182,7 @@
         "skills/system-spec-kit/shared/embeddings/providers/hf-local.ts",
         "specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/014-041-llama-cpp-metal-investigation/scratch/probe-gpulayers-zero.mjs",
         "skills/system-spec-kit/mcp_server/lib/search/pipeline/stage3-rerank.ts",
-        "skills/cli-devin/references/quota-fallback.md",
+        "skills/removed-cli/references/quota-fallback.md",
         "skills/system-spec-kit/mcp_server/shared/embeddings/providers/hf-local.js"
       ]
     },
@@ -1519,7 +1519,7 @@
       "top5": [
         "skills/system-spec-kit/mcp_server/lib/feedback/rank-metrics.ts",
         "skills/system-spec-kit/scripts/tests/test-extractors-loaders.js",
-        "skills/cli-devin/references/deep-loop-iter-contract.md",
+        "skills/removed-cli/references/deep-loop-iter-contract.md",
         "skills/system-spec-kit/scripts/lib/simulation-factory.ts"
       ]
     },
@@ -1881,7 +1881,7 @@
       "top5": [
         "specs/system-spec-kit/026-graph-and-context-optimization/000-release-cleanup/006-research/003-system-bug-improvement-research/research/gen_prompts.sh",
         "skills/system-spec-kit/scripts/rules/check-normalizer-lint.sh",
-        "specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/scripts/cross-model-confirm.cjs",
+        "specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/scripts/cross-model-confirm.cjs",
         "specs/system-spec-kit/026-graph-and-context-optimization/010-doctor-update-orchestrator/review/archive/2026-05-11T05-55-00Z-rm8-013-deepseek-original/run-loop.sh"
       ]
     },

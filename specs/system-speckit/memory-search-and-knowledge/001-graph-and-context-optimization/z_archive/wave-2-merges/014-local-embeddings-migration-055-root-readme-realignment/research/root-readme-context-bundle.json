@@ -7,8 +7,8 @@
       "section_in_readme": "Overview table (lines 54-60)",
       "claim": "🎯 19 Skills",
       "status": "DRIFTED",
-      "evidence_for_current_truth": "20 skills found in .opencode/skills/ with SKILL.md files. cli-devin skill added in commit df8395f7e2",
-      "drift_description": "The README claims 19 skills, but there are now 20 skills. The cli-devin skill was introduced in commit df8395f7e2 'feat(cli-devin): Introduce Devin CLI orchestrator skill for autonomous coding' and is not reflected in the README count.",
+      "evidence_for_current_truth": "20 skills found in .opencode/skills/ with SKILL.md files. removed-cli skill added in commit df8395f7e2",
+      "drift_description": "The README claims 19 skills, but there are now 20 skills. The removed-cli skill was introduced in commit df8395f7e2 'feat(removed-cli): Introduce removed-cli CLI orchestrator skill for autonomous coding' and is not reflected in the README count.",
       "suggested_rewrite": "🎯 20 Skills"
     },
     {

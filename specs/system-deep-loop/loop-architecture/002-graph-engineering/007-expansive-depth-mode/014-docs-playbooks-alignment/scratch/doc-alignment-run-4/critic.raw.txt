@@ -2736,7 +2736,7 @@ PRE-BOUND SETUP ANSWERS:
   depth_mode: default  # default | expansive (opt-in frontier growth)
   frontier_scope: none  # internal, written by fan-out for an expansive lineage: comma-separated frontier node ids, or none
   stop_policy: convergence  # one of: convergence | max-iterations
-  executor: native  # one of: native | cli-codex | cli-claude-code | cli-opencode | cli-cursor | cli-devin | cli-pi | cli-deepseek-harness | cli-mistral-vibe, the last one fan-out only (`EXECUTOR_KINDS` in `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts`)
+  executor: native  # one of: native | cli-codex | cli-claude-code | cli-opencode | removed-cli | removed-cli | cli-pi | removed-cli | cli-mistral-vibe, the last one fan-out only (`EXECUTOR_KINDS` in `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts`)
   executor_model: ""  # optional, executor-specific (cli-opencode e.g. llmgateway/glm-5.3-flash, minimax-coding-plan/MiniMax-M2.7-highspeed)
   executor_config_dir: ""  # optional, cli-claude-code only; maps to CLAUDE_CONFIG_DIR
   executor_reasoning: ""  # optional
@@ -2812,7 +2812,7 @@ PRE-BOUND SETUP ANSWERS:
   lineage_mode: auto  # one of: auto | resume | restart | completed-continue (set by --extend=N)
   extend: ""  # optional positive integer N from --extend=N: extends a completed run by N iterations
   extend_minutes: ""  # optional positive integer M from --extend-minutes=M: minutes added to the duration budget, default the prior budget
-  executor: native  # native | cli-codex | cli-claude-code | cli-opencode | cli-cursor | cli-devin | cli-pi | cli-deepseek-harness | cli-mistral-vibe, the last one fan-out only (`EXECUTOR_KINDS` in `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts`)
+  executor: native  # native | cli-codex | cli-claude-code | cli-opencode | removed-cli | removed-cli | cli-pi | removed-cli | cli-mistral-vibe, the last one fan-out only (`EXECUTOR_KINDS` in `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts`)
   executor_model: ""  # optional executor-specific model id (cli-opencode e.g. llmgateway/glm-5.3-flash, minimax-coding-plan/MiniMax-M2.7-highspeed)
   executor_config_dir: ""  # optional, cli-claude-code only; maps to CLAUDE_CONFIG_DIR
   executor_reasoning: ""  # optional reasoning effort
@@ -3322,7 +3322,7 @@ step_frontier_seed:
 31:1808:  const maxIterations = lineage.iterations || 12;
 34:1878:  const iters = lineage.iterations || 12;
 35:2611:// Grok 4.5 (2026-08-12) — both versions are live and dispatchable on Cursor.
-36:2786:// Grok 4.5 (2026-08-12) — both versions are live and dispatchable on Devin.
+36:2786:// Grok 4.5 (2026-08-12) — both versions are live and dispatchable on removed-cli.
 37:2794:// The three SWE-2 effort ids joined 2026-09-12. Cognition had already repointed
 [0m$ [0mcd /Users/michelkerkmeester/worktrees/public/455-expansive-depth-integration && rg -n "maxIterations.*default|Default.*iterations|default.*12" .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts | head -20
 .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:935:    churnCumulativeThreshold: z.number().int().nonnegative().default(12),
@@ -4497,7 +4497,7 @@ The optimizer manifest carries an invariant group for the same contract: `antiCo
 [0m$ [0mcd /Users/michelkerkmeester/worktrees/public/455-expansive-depth-integration && rg -rln "fail-closed" .skilled/skills/system-deep-loop --glob '!**/node_modules/**' | head -10
 .skilled/skills/system-deep-loop/benchmark/README.md:Compiled-routing parity runs archive under `benchmark/compiled-routing/<run-label>/`: a durable, ln sibling of the run-labels above. A run never overwrites another, the active serving manifest gates every archive, and the frozen `baseline` label is never repurposed; new parity evidence uses additive `router-compiled-parity-baseline` / `router-compiled-parity-final` siblings. Each archived pair carries repo-relative provenance (no absolute checkout path), and a joined `serving-snapshot.json` records this hub's live compiled-routing state.
 .skilled/skills/system-deep-loop/deep-review/assets/deep-review-config.json:    "stopPolicy": "ln"
-.skilled/skills/system-deep-loop/changelog/v1.4.1.0.md:- **The allowlist enforcement mechanism is unchanged.** Its sort order is unchanged. So is its ln rejection of off-list ids. Cursor's `gemini-3.7-flash-low`/`-medium` tiers remain rejected. So do Devin's `gemini-3-7-flash-minimal`/`-low`/`-medium` tiers.
+.skilled/skills/system-deep-loop/changelog/v1.4.1.0.md:- **The allowlist enforcement mechanism is unchanged.** Its sort order is unchanged. So is its ln rejection of off-list ids. Cursor's `gemini-3.7-flash-low`/`-medium` tiers remain rejected. So do removed-cli's `gemini-3-7-flash-minimal`/`-low`/`-medium` tiers.
 .skilled/skills/system-deep-loop/changelog/v1.4.2.0.md:- **The write-containment backstop is unchanged.** `write-containment.ts` remains the enforced backstop. It has detection, HEAD-revert of in-scope breaches and a ln contract. Prompt hardening improves the odds. It does not replace the net. The evidence that prompt-hardening alone drove DeepSeek to zero breaches is why the heavier `prevent-not-revert` write-jail was ruled out. Executor rosters, allowlists, dispatch env construction, convergence and stop-policy logic are unchanged. Every mode's ledger/reducer/certificate surface is unchanged too. No behavior changes for strong-model executors.
 .skilled/skills/system-deep-loop/changelog/v1.4.4.0.md:- **Existing runtime contracts are unchanged.** The `write-containment.ts` ln contract is unchanged. Executor rosters, allowlists and dispatch env are unchanged. Convergence and stop-policy are unchanged too. Every mode's ledger/reducer surface is also unchanged.
 .skilled/skills/system-deep-loop/deep-review/assets/runtime-capabilities.json:  "stopPolicy": "ln",

@@ -32,7 +32,7 @@
             ".opencode/skills/deep-loop-runtime/scripts/fanout-run.cjs"
           ],
           "verification": "Extend tests/unit/fanout-run.vitest.ts with a timing assertion: two stub binaries that each sleep ~1s with concurrency:2 should complete in ~1s (parallel) not ~2s (serial). Run: cd .opencode/skills/system-spec-kit/mcp_server && npx vitest run ../../deep-loop-runtime/tests/unit/fanout-run.vitest.ts",
-          "risk": "Highest-coupling fix in the cluster: it rewrites the same spawn site A1 and A4 sit on, and changes I/O + timeout handling. The stdin `input` path (fanout-run.cjs:350, used by cli-codex/cli-devin/cli-opencode) and SIGTERM-on-timeout signal must be preserved exactly or A1's timedOut detection breaks. Sequence AFTER A1 (so A1's throw-on-failure logic is in place) and coordinate with A4 since both edit buildLineageCommand-adjacent code. The TSX bootstrap (fanout-run.cjs:52-66) also uses spawnSync — leave it untouched; only the worker's spawnSync changes."
+          "risk": "Highest-coupling fix in the cluster: it rewrites the same spawn site A1 and A4 sit on, and changes I/O + timeout handling. The stdin `input` path (fanout-run.cjs:350, used by cli-codex/removed-cli/cli-opencode) and SIGTERM-on-timeout signal must be preserved exactly or A1's timedOut detection breaks. Sequence AFTER A1 (so A1's throw-on-failure logic is in place) and coordinate with A4 since both edit buildLineageCommand-adjacent code. The TSX bootstrap (fanout-run.cjs:52-66) also uses spawnSync — leave it untouched; only the worker's spawnSync changes."
         },
         {
           "id": "A3",

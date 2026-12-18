@@ -24,7 +24,7 @@
   "releaseReadinessState": "in-progress",
   "executionMode": "auto",
   "executor": {
-    "kind": "cli-devin",
+    "kind": "removed-cli",
     "model": "swe-1-7",
     "reasoningEffort": null,
     "serviceTier": null,

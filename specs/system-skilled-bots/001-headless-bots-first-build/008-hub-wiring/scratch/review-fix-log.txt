@@ -320,30 +320,30 @@ $ node .skilled/skills/sk-doc/sk-create-skill/scripts/ci-hub-vocabulary-source.c
   stage-two-reverse cli-opencode: "ablation suite" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route
   stage-two-reverse cli-claude-code: "anthropic cli" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route
   stage-two-reverse cli-codex: "codex" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route
-  stage-two-reverse cli-cursor: "cursor-agent" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route
-  stage-two-reverse cli-cursor: "composer dispatch" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route
-  stage-two-reverse cli-cursor: "cursor agent dispatch" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route
-  stage-two-reverse cli-cursor: "grok coding dispatch" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route
-  stage-two-reverse cli-devin: "autonomous swe agent" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route
-  stage-two-reverse cli-devin: "devin cloud session" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route
-  stage-two-reverse cli-devin: "devin headless" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route
-  stage-two-reverse cli-devin: "grok 4.5 devin dispatch" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route
-  stage-two-reverse cli-devin: "grok 4.6 devin dispatch" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route
+  stage-two-reverse removed-cli: "removed-cli" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route
+  stage-two-reverse removed-cli: "composer dispatch" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route
+  stage-two-reverse removed-cli: "removed-cli dispatch" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route
+  stage-two-reverse removed-cli: "grok coding dispatch" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route
+  stage-two-reverse removed-cli: "autonomous swe agent" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route
+  stage-two-reverse removed-cli: "removed-cli cloud session" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route
+  stage-two-reverse removed-cli: "removed-cli headless" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route
+  stage-two-reverse removed-cli: "grok 4.5 removed-cli dispatch" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route
+  stage-two-reverse removed-cli: "grok 4.6 removed-cli dispatch" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route
   stage-two-reverse cli-pi: "pi dispatch" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route
   stage-two-reverse cli-pi: "pi headless" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route
   stage-two-reverse cli-pi: "pi thinking" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route
   stage-two-reverse cli-pi: "pi passthrough" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route
   stage-two-reverse cli-pi: "pi multi-provider" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route
-  stage-two-reverse cli-deepseek-harness: "cli-deepseek-harness" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route
-  stage-two-reverse cli-deepseek-harness: "cli deepseek harness" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route
-  stage-two-reverse cli-deepseek-harness: "dsh cli" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route
-  stage-two-reverse cli-deepseek-harness: "deepseek harness cli" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route
-  stage-two-reverse cli-deepseek-harness: "dsh dispatch" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route
-  stage-two-reverse cli-deepseek-harness: "dsh one-task run" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route
-  stage-two-reverse cli-deepseek-harness: "dsh json event stream" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route
-  stage-two-reverse cli-deepseek-harness: "dsh second opinion" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route
-  stage-two-reverse cli-deepseek-harness: "dsh review" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route
-  stage-two-reverse cli-deepseek-harness: "deepseek harness headless" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route
+  stage-two-reverse removed-cli: "removed-cli" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route
+  stage-two-reverse removed-cli: "cli removed-cli" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route
+  stage-two-reverse removed-cli: "removed-cli cli" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route
+  stage-two-reverse removed-cli: "removed-cli cli" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route
+  stage-two-reverse removed-cli: "removed-cli dispatch" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route
+  stage-two-reverse removed-cli: "removed-cli one-task run" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route
+  stage-two-reverse removed-cli: "removed-cli json event stream" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route
+  stage-two-reverse removed-cli: "removed-cli second opinion" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route
+  stage-two-reverse removed-cli: "removed-cli review" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route
+  stage-two-reverse removed-cli: "removed-cli headless" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route
   stage-two-reverse cli-mistral-vibe: "vibe cli" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route
   stage-two-reverse cli-mistral-vibe: "mistral vibe cli" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route
   stage-two-reverse cli-mistral-vibe: "vibe second opinion" is an intent keyword in ROUTER.md that hub-router.json vocabulary does not route

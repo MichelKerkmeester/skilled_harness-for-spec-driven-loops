@@ -10,7 +10,7 @@ $ sync-prompts-vibe.cjs --check
 [vibe-prompt-sync] PASS: 45 prompt stubs are in sync.
 exit=0
 $ jobs in command-tree-parity.yml
-['command-tree-parity', 'dsh-mirror', 'vibe-mirror']
+['command-tree-parity', 'removed-cli-mirror', 'vibe-mirror']
 $ actionlint
 exit=0
 $ mutation: append a line to .vibe/agents/code.toml, then --check

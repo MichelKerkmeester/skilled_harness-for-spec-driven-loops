@@ -6,8 +6,6 @@
   "children_ids": [
     "sk-doc/z_archive/026-skill-readme-refinement/005-mode-child-readme-revisit/001-cli-claude-code",
     "sk-doc/z_archive/026-skill-readme-refinement/005-mode-child-readme-revisit/002-cli-codex",
-    "sk-doc/z_archive/026-skill-readme-refinement/005-mode-child-readme-revisit/003-cli-cursor",
-    "sk-doc/z_archive/026-skill-readme-refinement/005-mode-child-readme-revisit/004-cli-devin",
     "sk-doc/z_archive/026-skill-readme-refinement/005-mode-child-readme-revisit/005-cli-opencode",
     "sk-doc/z_archive/026-skill-readme-refinement/005-mode-child-readme-revisit/006-cli-pi",
     "sk-doc/z_archive/026-skill-readme-refinement/005-mode-child-readme-revisit/007-mcp-aside-devtools",
@@ -75,14 +73,11 @@
       "spec.md",
       ".opencode/skills/system-cli-orchestration/cli-claude-code/README.md",
       ".opencode/skills/system-cli-orchestration/cli-codex/README.md",
-      ".opencode/skills/system-cli-orchestration/cli-cursor/README.md",
-      ".opencode/skills/system-cli-orchestration/cli-devin/README.md",
       ".opencode/skills/system-cli-orchestration/cli-opencode/README.md",
       ".opencode/skills/system-cli-orchestration/cli-pi/README.md",
       ".opencode/skills/mcp-tooling/mcp-click-up/README.md",
       ".opencode/skills/mcp-tooling/mcp-figma/README.md",
       ".opencode/skills/mcp-tooling/mcp-mobbin/README.md",
-      ".opencode/skills/mcp-tooling/mcp-obsidian/README.md",
       ".opencode/skills/mcp-tooling/mcp-refero/README.md",
       ".opencode/skills/sk-code/sk-code-skilled/README.md",
       ".opencode/skills/sk-code/sk-code-quality/README.md",
@@ -91,7 +86,10 @@
       ".opencode/skills/sk-doc/sk-create-agent/README.md",
       ".opencode/skills/sk-doc/sk-create-benchmark/README.md",
       ".opencode/skills/sk-doc/sk-create-changelog/README.md",
-      ".opencode/skills/sk-doc/sk-create-command/README.md"
+      ".opencode/skills/sk-doc/sk-create-command/README.md",
+      ".opencode/skills/sk-doc/sk-create-diff/README.md",
+      ".opencode/skills/sk-doc/sk-create-feature-catalog/README.md",
+      ".opencode/skills/sk-doc/sk-create-manual-testing-playbook/README.md"
     ],
     "entities": [
       {
@@ -145,16 +143,16 @@
     ],
     "causal_summary": "Phase parent: one child phase per mode (child) skill, each revisiting that skill's README against the refined template from phase 001, using mcp-obsidian as the exemplar.",
     "created_at": "2026-08-04T07:12:17.718Z",
-    "last_save_at": "2026-12-11T15:09:02.386Z",
+    "last_save_at": "2026-12-18T10:19:36.287Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md"
     ],
-    "source_fingerprint": "sha256:efbdfeb0c5bf3545cd66d799f74e10442eb064178f74c91987142b8b9099a92a",
+    "source_fingerprint": "sha256:44d13674556d00cf707cd1363f327bf43721f3fe4f995157aadccb25004bc96b",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "dc3391219d6d116293a3b7f929d4eae07d364d0bb7c22fa2b01283d0e9f8866a"
+      "spec.md": "734f4b065763424c755cf299cb2aa81fa7b839d55be1b8f6dcb6737d981dc1a8"
     },
     "last_active_child_id": "sk-doc/026-skill-readme-refinement/005-mode-child-readme-revisit/037-deep-improvement",
     "last_active_at": "2026-08-04T18:47:15.566Z"

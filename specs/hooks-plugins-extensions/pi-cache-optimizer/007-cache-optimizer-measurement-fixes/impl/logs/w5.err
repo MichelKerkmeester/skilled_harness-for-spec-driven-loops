@@ -190,7 +190,7 @@ exec
     },
     {
       "matchClass": "partial",
-      "path": ".opencode/skills/system-cli-orchestration/cli-cursor/assets/prompt-quality-card.md",
+      "path": ".opencode/skills/system-cli-orchestration/removed-cli/assets/prompt-quality-card.md",
       "phrases": [
         "cursor dispatch prompt discipline",
         "cursor prompt framework selection",
@@ -200,7 +200,7 @@ exec
     },
     {
       "matchClass": "partial",
-      "path": ".opencode/skills/system-cli-orchestration/cli-cursor/assets/prompt-templates.md",
+      "path": ".opencode/skills/system-cli-orchestration/removed-cli/assets/prompt-templates.md",
       "phrases": [
         "cursor prompt templates"
       ],
@@ -208,20 +208,20 @@ exec
     },
     {
       "matchClass": "partial",
-      "path": ".opencode/skills/system-cli-orchestration/cli-devin/assets/prompt-quality-card.md",
+      "path": ".opencode/skills/system-cli-orchestration/removed-cli/assets/prompt-quality-card.md",
       "phrases": [
-        "devin dispatch prompt discipline",
-        "devin prompt framework selection",
-        "devin prompt quality card"
+        "removed-cli dispatch prompt discipline",
+        "removed-cli prompt framework selection",
+        "removed-cli prompt quality card"
       ],
       "score": 0
     },
     {
       "matchClass": "partial",
-      "path": ".opencode/skills/system-cli-orchestration/cli-devin/assets/prompt-templates.md",
+      "path": ".opencode/skills/system-cli-orchestration/removed-cli/assets/prompt-templates.md",
       "phrases": [
-        "devin prompt templates",
-        "devin review prompt template"
+        "removed-cli prompt templates",
+        "removed-cli review prompt template"
       ],
       "score": 0
     },
@@ -15693,7 +15693,7 @@ mcp-server/
 │   ├── claude/                 # Claude Code adapters
 │   ├── codex/                  # Codex CLI adapters
 │   ├── cursor/
-│   ├── devin/
+│   ├── removed-cli/
 │   ├── opencode/
 │   └── pi/
 ├── lib/                        # Libraries and utilities

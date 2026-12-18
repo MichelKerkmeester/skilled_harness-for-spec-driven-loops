@@ -37,9 +37,9 @@
   "executionMode": "auto",
   "stopPolicy": "max-iterations",
   "executor": {
-    "kind": "cli-cursor",
+    "kind": "removed-cli",
     "model": "cursor-grok-4.5-high",
-    "raw": "cli-cursor model=cursor-grok-4.5-high"
+    "raw": "removed-cli model=cursor-grok-4.5-high"
   },
   "lineage": {
     "label": "grok-high",

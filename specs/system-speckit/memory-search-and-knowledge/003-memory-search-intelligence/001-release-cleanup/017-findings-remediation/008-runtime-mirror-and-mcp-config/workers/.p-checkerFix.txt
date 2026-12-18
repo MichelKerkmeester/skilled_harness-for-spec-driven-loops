@@ -5,7 +5,7 @@ Use Read/Grep/Edit directly. Start immediately.
 
 FILE YOU OWN: .opencode/skills/system-deep-loop/deep-improvement/scripts/check-agent-mirror-sync.cjs (ONLY)
 
-FINDING devin-04:F3 — this checker FAILS OPEN. At lines ~67-68 it prints
+FINDING removed-cli-04:F3 — this checker FAILS OPEN. At lines ~67-68 it prints
 "agent-mirror-sync: no agent files to check — OK" and calls process.exit(0) when it finds zero agent
 files. A CI gate that reports success having verified nothing will pass a completely broken mirror
 whenever it is invoked without the inputs it expects. Confirm this by running the script with no
@@ -28,7 +28,7 @@ Verify: run the script with no args (must now check the real trees, or clearly s
 nothing), and run it with a single staged-style path argument (must behave as before).
 
 Return EXACTLY:
-FINDING: devin-04:F3
+FINDING: removed-cli-04:F3
 REVERIFIED: <commands + real output>
 STATUS: APPLIED | STALE | BLOCKED
 CHANGE: <what changed>

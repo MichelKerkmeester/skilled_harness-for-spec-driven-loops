@@ -5,8 +5,8 @@ ok 1 - second invocation uses only the seed and name, recorded cwd, and the same
   duration_ms: 660.738208
   type: 'test'
   ...
-# Subtest: devin runtime dispatch does not fall through to claude
-ok 2 - devin runtime dispatch does not fall through to claude
+# Subtest: removed-cli runtime dispatch does not fall through to claude
+ok 2 - removed-cli runtime dispatch does not fall through to claude
   ---
   duration_ms: 255.878125
   type: 'test'
@@ -317,8 +317,8 @@ ok 53 - declined relaunch prints the hermes manual claim command
   duration_ms: 324.269333
   type: 'test'
   ...
-# Subtest: declined relaunch prints the devin manual claim command
-ok 54 - declined relaunch prints the devin manual claim command
+# Subtest: declined relaunch prints the removed-cli manual claim command
+ok 54 - declined relaunch prints the removed-cli manual claim command
   ---
   duration_ms: 364.495125
   type: 'test'
@@ -551,8 +551,8 @@ ok 92 - hermes carries model and seed without resume options
   duration_ms: 7982.030209
   type: 'test'
   ...
-# Subtest: devin carries model and seed without resume options
-ok 93 - devin carries model and seed without resume options
+# Subtest: removed-cli carries model and seed without resume options
+ok 93 - removed-cli carries model and seed without resume options
   ---
   duration_ms: 2553.383416
   type: 'test'
@@ -617,20 +617,20 @@ ok 103 - cursor manual command reruns the runtime with the relaunch seed form
   duration_ms: 559.645583
   type: 'test'
   ...
-# Subtest: devin command-only launch relaunches the bare seed from the recorded cwd
-ok 104 - devin command-only launch relaunches the bare seed from the recorded cwd
+# Subtest: removed-cli command-only launch relaunches the bare seed from the recorded cwd
+ok 104 - removed-cli command-only launch relaunches the bare seed from the recorded cwd
   ---
   duration_ms: 2025.037542
   type: 'test'
   ...
-# Subtest: devin command-only declines print the manual command and never relaunch
-ok 105 - devin command-only declines print the manual command and never relaunch
+# Subtest: removed-cli command-only declines print the manual command and never relaunch
+ok 105 - removed-cli command-only declines print the manual command and never relaunch
   ---
   duration_ms: 1521.751916
   type: 'test'
   ...
-# Subtest: devin manual command reruns the runtime with the relaunch seed form
-ok 106 - devin manual command reruns the runtime with the relaunch seed form
+# Subtest: removed-cli manual command reruns the runtime with the relaunch seed form
+ok 106 - removed-cli manual command reruns the runtime with the relaunch seed form
   ---
   duration_ms: 514.278917
   type: 'test'

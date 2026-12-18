@@ -5,10 +5,10 @@
   "tier": "sub-phase",
   "convergence_threshold": 0.10,
   "early_stop_rule": "3 consecutive iters with zero new P0 or P1 findings",
-  "executor": "cli-devin",
+  "executor": "removed-cli",
   "model": "swe-1.6",
   "permission_mode": "auto",
-  "agent_config": ".opencode/skills/cli-devin/assets/agent-config-deep-review-iter.json",
+  "agent_config": ".opencode/skills/removed-cli/assets/agent-config-deep-review-iter.json",
   "per_iter_timeout_minutes": 15,
   "review_destination": ".opencode/specs/system-spec-kit/026-graph-and-context-optimization/013-embedder-testing-and-architecture/003-skill-advisor-stack/001-pluggable-architecture/review/",
   "scope_files": [

@@ -110,12 +110,12 @@ const findings = [
   },
   {
     id: "f-iter003-009",
-    label: "Rank 3: label a deferring hub as needing a mode (command-attach.ts, render.ts, golden heads) instead of showing a bare skill, targeting the deep-review row where pi and opencode improvise and devin loops without init; medium risk.",
+    label: "Rank 3: label a deferring hub as needing a mode (command-attach.ts, render.ts, golden heads) instead of showing a bare skill, targeting the deep-review row where pi and opencode improvise and removed-cli loops without init; medium risk.",
     sources: ["specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/goal.md", ".skilled/skills/system-skill-advisor/runtime/lib/command-attach.ts"],
   },
   {
     id: "f-iter003-010",
-    label: "Rank 4: add one Gate 2 clause for a brief that names a skill but no command (AGENTS.md, manifest pin, Cursor rule), covering the 11 of 16 plain tune rows with no offer; medium risk because the bullet is operator-approved and only 292 bytes are free.",
+    label: "Rank 4: add one Gate 2 clause for a brief that names a skill but no command (AGENTS.md, manifest pin, removed-cli), covering the 11 of 16 plain tune rows with no offer; medium risk because the bullet is operator-approved and only 292 bytes are free.",
     sources: ["AGENTS.md", "specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/006-gate-2-binding-and-runtime-pointers/implementation-summary.md"],
   },
   {

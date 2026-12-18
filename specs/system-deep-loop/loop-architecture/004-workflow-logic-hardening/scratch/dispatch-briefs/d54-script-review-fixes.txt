@@ -47,13 +47,13 @@ the comment in run-now-sentinel.cjs that says the shell loop had no status to pa
 FIX 6. dispatch-iteration.cjs. Decide `--executor` first, before tsx is registered, before any
 TypeScript module or fanout-run.cjs is loaded and before the other flags are validated:
   - `--executor` absent or not a known kind: print the usage line plus
-    `unknown executor kind '<value>'. Supported kinds: native, cli-codex, cli-claude-code, cli-opencode, cli-cursor, cli-devin, cli-pi, cli-deepseek-harness`
+    `unknown executor kind '<value>'. Supported kinds: native, cli-codex, cli-claude-code, cli-opencode, removed-cli, removed-cli, cli-pi, removed-cli`
     and exit 64. An absent flag prints the same line with an empty value.
-  - `cli-deepseek-harness`: print its refusal line and exit 2, whatever other flags are present.
+  - `removed-cli`: print its refusal line and exit 2, whatever other flags are present.
   - `native`: print its line and exit 64.
   The list of kinds for this early check may be a literal array in the script. Keep the later
   check against EXECUTOR_KINDS from executor-config.ts as it is. Add one test case to
-  tests/unit/dispatch-iteration.vitest.ts: `--executor cli-deepseek-harness --bogus x` exits 2.
+  tests/unit/dispatch-iteration.vitest.ts: `--executor removed-cli --bogus x` exits 2.
 
 FIX 7. dispatch-iteration.cjs, review `cli-claude-code`. Call validateClaudeConfigDir before the
 prompt and persona are read, as the inline body did.

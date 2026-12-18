@@ -29,7 +29,7 @@ After each iteration's gateway append, run the workflow's step_reduce_state redu
 node .skilled/skills/system-deep-loop/runtime/scripts/reduce-state.cjs specs/hooks-plugins-extensions/hook-injection-pipeline/007-env-secret-guard --artifact-dir specs/hooks-plugins-extensions/hook-injection-pipeline/007-env-secret-guard/review/lineages/luna --create-missing-anchors
 It writes the lineage registry, dashboard, and strategy the merge reads; skipping it leaves the lineage merged with unverified provenance.
 NEVER spawn a nested CLI, agent, or subprocess to run an iteration: no 'codex exec', no
-'opencode run', no 'cursor-agent', no 'devin', no 'pi', no 'claude', no Task/agent dispatch.
+'opencode run', no 'removed-cli', no 'removed-cli', no 'pi', no 'claude', no Task/agent dispatch.
 The workflow YAML's per-iteration executor-dispatch steps are ALREADY SATISFIED by this
 process: treat them as done and run the iteration inline. A nested dispatch is a failure of
 this lineage, not a way to run it.
@@ -690,7 +690,7 @@ Review setup bindings (emit before any writes, same as native PRE-BOUND SETUP AN
 review_target: specs/hooks-plugins-extensions/hook-injection-pipeline/007-env-secret-guard
 review_target_type: spec-folder
 review_dimensions: all
-review_focus: The env-secret-guard change: core .skilled/hooks/env-secret-guard/lib/env-secret-guard.cjs, its runtime adapters (Claude, Codex, Cursor, Devin, Pi, DSH, OpenCode plugin), the hook-registry entry, CE-P06/CE-P07 playbook scenarios and the docs that list it. Hunt for dotenv reads or writes the guard misses, false denials, value leaks from the inspection tools, and doc claims the code does not back. Never open a real .env file.
+review_focus: The env-secret-guard change: core .skilled/hooks/env-secret-guard/lib/env-secret-guard.cjs, its runtime adapters (Claude, Codex, Cursor, removed-cli, Pi, removed-cli, OpenCode plugin), the hook-registry entry, CE-P06/CE-P07 playbook scenarios and the docs that list it. Hunt for dotenv reads or writes the guard misses, false denials, value leaks from the inspection tools, and doc claims the code does not back. Never open a real .env file.
 spec_folder: specs/hooks-plugins-extensions/hook-injection-pipeline/007-env-secret-guard
 execution_mode: AUTONOMOUS
 lineage_mode: auto
@@ -1830,8 +1830,8 @@ rather than assuming one.
 | Pi | `ask_user_question` from the `@juicesharp/rpiv-ask-user-question` extension, or `question` from `pi-plan-build` | Recorded as installed in `.pi/PLUGINS.md` |
 | OpenCode | `question`, built in | The tool name the decision-capture sweep reads, `sweep-opencode.mjs` |
 | Codex | `request_user_input`, only on a turn whose tool list names it. Plan mode has it, Default mode only behind the `default_mode_request_user_input` feature, which ships off and this repository's `.codex/config.toml` turns on, and `codex exec` never | Read from the Codex 0.160.1 binary's own instructions |
-| Devin | `ask_user_question`. A subagent has none | `cli-devin/references/devin-tools.md` |
-| DSH | `ask_user_question`, in a session with an attached client. A headless run has none | `.dsh/plugins/repo-guards/README.md` |
+| removed-cli | `ask_user_question`. A subagent has none | `removed-cli/references/removed-cli-tools.md` |
+| removed-cli | `ask_user_question`, in a session with an attached client. A headless run has none | `.removed-cli/plugins/repo-guards/README.md` |
 | Cursor | None | No question tool in the Cursor tool reference |
 | Anything else | No native surface assumed | Use the fallback below |
 
@@ -2139,7 +2139,7 @@ This skill is invoked EXCLUSIVELY through the `/deep:review` command. The comman
 
 **NEVER:**
 - Write a custom bash/shell dispatcher to parallelize iterations (ad-hoc shell fan-out)
-- Invoke any CLI executor (cli-codex, cli-claude-code, cli-opencode, cli-cursor, cli-devin, cli-pi, cli-deepseek-harness) directly in a loop to simulate iterations
+- Invoke any CLI executor (cli-codex, cli-claude-code, cli-opencode, removed-cli, removed-cli, cli-pi, removed-cli) directly in a loop to simulate iterations
 - Manually write iteration prompts to `/tmp` and dispatch them via `copilot -p`
 - Dispatch the `@deep-review` LEAF agent via the Task tool for iteration loops (the agent is LEAF, a single iteration, and MUST be driven by the command's workflow)
 - Skip the state machine: `deep-review-state.jsonl`, `deep-review-config.json`, `deltas/`, `prompts/`, `logs/`
@@ -2830,11 +2830,11 @@ specs/hooks-plugins-extensions/hook-injection-pipeline/007-env-secret-guard/revi
 .skilled/skills/sk-doc/sk-create-goal/assets/goal-exemplars.md
 .skilled/skills/sk-doc/sk-create-goal/assets/goal-top-level-template.md
 .skilled/skills/sk-doc/sk-create-goal/SKILL.md
-.skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/tests/fixtures/question-screens/devin.txt
+.skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/tests/fixtures/question-screens/removed-cli.txt
 .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/tests/fixtures/question-screens/codex-trust.txt
 .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/tests/fixtures/question-screens/codex-quota.txt
 .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/tests/fixtures/question-screens/codex-other.txt
-.skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/tests/fixtures/question-screens/devin-ready.txt
+.skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/tests/fixtures/question-screens/removed-cli-ready.txt
 .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/tests/fixtures/question-screens/codex.txt
 .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/tests/fixtures/question-screens/opencode.txt
 .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/tests/fixtures/question-screens/pi-ready.txt
@@ -2845,10 +2845,10 @@ specs/hooks-plugins-extensions/hook-injection-pipeline/007-env-secret-guard/revi
 .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/tests/fixtures/question-screens/codex-update.txt
 .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/tests/fixtures/question-screens/opencode-ready.txt
 .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/tests/fixtures/question-screens/pi-dialog-multi.txt
-.skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/tests/fixtures/question-screens/devin-other.txt
+.skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/tests/fixtures/question-screens/removed-cli-other.txt
 .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/tests/fixtures/question-screens/pi-single.txt
-.skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/tests/fixtures/question-screens/devin-trust.txt
-.skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/tests/fixtures/question-screens/devin-single.txt
+.skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/tests/fixtures/question-screens/removed-cli-trust.txt
+.skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/tests/fixtures/question-screens/removed-cli-single.txt
 .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/tests/fixtures/question-screens/codex-hooks.txt
 .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/tests/fixtures/question-screens/claude-code-multi-before-submit.txt
 .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/tests/fixtures/question-screens/claude-code-other.txt

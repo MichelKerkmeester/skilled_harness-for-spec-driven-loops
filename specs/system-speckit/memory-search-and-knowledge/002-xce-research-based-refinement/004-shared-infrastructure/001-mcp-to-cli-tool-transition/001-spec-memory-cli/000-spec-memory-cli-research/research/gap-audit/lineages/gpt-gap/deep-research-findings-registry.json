@@ -40,7 +40,7 @@
         "file:.claude/settings.local.json:31",
         "file:.codex/hooks.json:1",
         "file:.codex/settings.json:1",
-        "file:.devin/hooks.v1.json:1",
+        "file:.removed-cli/hooks.v1.json:1",
         "file:.opencode/plugins/README.md:40"
       ],
       "recommendation": "Use a concrete runtime config checklist rather than a generic runtime-permission-config row."

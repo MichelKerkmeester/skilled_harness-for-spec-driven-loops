@@ -10,7 +10,7 @@ b08-hooks-goal-014 | FIXED | String literals use single quotes, including the im
 b08-hooks-goal-015 | FIXED | The long type declarations and calls are wrapped; the former long declaration now spans .skilled/hooks/goal/pi/goal-context.ts:48.
 b08-hooks-goal-016 | FIXED | The test sets an OpenCode label and verifies Pi relabeling at .skilled/hooks/goal/pi/goal-pi.test.mjs:53.
 b08-hooks-goal-N01 | HELD | Omitted workspace still falls back to `process.cwd()` at .skilled/hooks/goal/bin/goal.cjs:74.
-b08-hooks-goal-N02 | FIXED | The Devin role assertion is present at .skilled/hooks/goal/devin/goal-devin.test.mjs:74.
+b08-hooks-goal-N02 | FIXED | The removed-cli role assertion is present at .skilled/hooks/goal/removed-cli/goal-removed-cli.test.mjs:74.
 
 NEW
 None

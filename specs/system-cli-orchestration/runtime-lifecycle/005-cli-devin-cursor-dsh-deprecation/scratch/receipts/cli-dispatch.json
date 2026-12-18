@@ -1,8 +1,0 @@
-{
-  "suite": "cli-dispatch",
-  "exit": 0,
-  "stable": true,
-  "digest": "62377b36ed44b5f7b4c812b06e90b086de5f542b8f562d7eac5bdc444b5b7f6c",
-  "summary": "suite=cli-dispatch passed=65 failed=1 baseline_passed=74 baseline_failed=1 new_failures=0",
-  "finishedAt": "2026-12-14T10:21:46.999Z"
-}

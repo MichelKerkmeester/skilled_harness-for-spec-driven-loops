@@ -379,7 +379,7 @@
    ]
   },
   {
-   "label": "The composite rule flags 85 of 3588 passes (2.4%) in 27 of 678 committed lineages; 0 of 328 research lineages; flagged kinds are 19 cli-opencode, 6 cli-pi, 1 cli-devin, 1 cli-mistral-vibe and no cli-claude-code or native.",
+   "label": "The composite rule flags 85 of 3588 passes (2.4%) in 27 of 678 committed lineages; 0 of 328 research lineages; flagged kinds are 19 cli-opencode, 6 cli-pi, 1 removed-cli, 1 cli-mistral-vibe and no cli-claude-code or native.",
    "sources": [
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/007-expansive-depth-mode/research/lineages/opus/.executor-state/calibrate.cjs"
    ]

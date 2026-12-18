@@ -34,7 +34,7 @@
   ],
   "correctionLedgers": [
     { "iteration": 11, "corrections": 6, "highlights": "ADR-001 lines :65/:72/:73/:85/:87; 'unbound' -> 009:152; two-writer carrier; MK_/OPENCODE_ env drift" },
-    { "iteration": 12, "corrections": 5, "highlights": "README delivery matrix :66-:71; :25 (no core import); plugin :333-339/:353-356; Devin 4 events; duplicated budget policy (:45-48)" },
+    { "iteration": 12, "corrections": 5, "highlights": "README delivery matrix :66-:71; :25 (no core import); plugin :333-339/:353-356; removed-cli 4 events; duplicated budget policy (:45-48)" },
     { "iteration": 13, "corrections": 9, "highlights": "009 enumeration :77->:81; uncited :50/:54; nine template citation verdicts (it-007 precise, it-002 shifted); VOLATILE half :104-106; naming rule :77-78" },
     { "iteration": 14, "corrections": 7, "highlights": "promptBudget :428->:417-418 (dynamic, INFERRED ~3.9k); compact :432->:421-430; 3000-anchor :57->:112; O8-A->O8-B; zero-fingerprint confirmed; packet_pointer found" }
   ],

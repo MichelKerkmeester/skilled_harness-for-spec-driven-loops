@@ -19,7 +19,7 @@
     "RQ-3"
   ],
   "answeredQuestions": [
-    "RQ-2: How do Claude Code, OpenCode, Codex, Cursor, Pi, Devin and Hermes load a skill, and do they load sibling files automatically? What does the Hermes copy step include?",
+    "RQ-2: How do Claude Code, OpenCode, Codex, Cursor, Pi, removed-cli and Hermes load a skill, and do they load sibling files automatically? What does the Hermes copy step include?",
     "RQ-3: Which machine-router facts does an agent need in context at runtime, which facts only scripts need, and what pointer must remain in SKILL.md?"
   ],
   "ruledOut": [
@@ -40,7 +40,7 @@
     ".codex/SYNC.md:14-35",
     ".cursor/SYNC.md:39",
     ".pi/SYNC.md:34",
-    ".devin/SYNC.md:20,34",
+    ".removed-cli/SYNC.md:20,34",
     ".hermes/SYNC.md:16,24,27",
     "AGENTS.md:66-67",
     ".skilled/skills/system-spec-kit/runtime/cli/hermes/sync-skills-hermes.cjs:51-70,89-100,142-160",

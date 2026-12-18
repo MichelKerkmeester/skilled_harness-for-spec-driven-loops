@@ -18,7 +18,7 @@
       "severity": "P1",
       "iteration": 1,
       "location": "runtime/lib/hooks/completion-evidence-sentinel.cjs (evaluateCompletionEvidence; 0x acceptance-criteria)",
-      "statement": "Runtime completion-evidence gate still enforces the retired checklist.md contract (hasChecklist stat -> runCheckCompletion -> verdictFromChecklistResult; else impl-summary stat) while acceptance-criteria closure has zero runtime enforcement. 5 adapters (claude/codex/cursor/devin/pi) + OpenCode plugin consume it; playbook entry documents the checklist gate as the tested contract.",
+      "statement": "Runtime completion-evidence gate still enforces the retired checklist.md contract (hasChecklist stat -> runCheckCompletion -> verdictFromChecklistResult; else impl-summary stat) while acceptance-criteria closure has zero runtime enforcement. 5 adapters (claude/codex/cursor/removed-cli/pi) + OpenCode plugin consume it; playbook entry documents the checklist gate as the tested contract.",
       "cost": "5 adapters + completion-state.cjs + check-completion.sh + 2 test suites maintain a gate for a retired doc; post-011 both-gates contract enforced only by workflow steps, never by the mechanical backstop",
       "protects": "legacy checklist.md packets only",
       "recommendation": "merge"

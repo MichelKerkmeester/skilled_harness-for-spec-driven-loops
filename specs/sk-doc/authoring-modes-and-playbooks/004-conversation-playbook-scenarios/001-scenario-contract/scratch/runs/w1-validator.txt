@@ -24,7 +24,7 @@ Do not touch tests, fixtures or docs. Another worker writes tests.
 Add a "conversation script": a fenced code block whose info string is exactly `json conversation`
 (opening fence ``` followed by `json conversation`). Implement:
 
-1. `CONVERSATION_RUNTIMES = ['claude-code','opencode','codex','pi','devin']`.
+1. `CONVERSATION_RUNTIMES = ['claude-code','opencode','codex','pi','removed-cli']`.
 
 2. `parseConversationScript(text)` returns `{ script, findings, block }`.
    - No such block: `{ script: null, findings: [], block: null }`.
@@ -79,7 +79,7 @@ Add a "conversation script": a fenced code block whose info string is exactly `j
 VERIFY (run these and paste output in your final message):
   node --check .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs
   node -e "const v=require('./.skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs'); console.log(typeof v.parseConversationScript, v.CONVERSATION_RUNTIMES.join(','))"
-    -> must print: function claude-code,opencode,codex,pi,devin
+    -> must print: function claude-code,opencode,codex,pi,removed-cli
   node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/tests/validate-playbook-package.test.cjs
     -> must still exit 0
   A node -e one-liner that calls parseConversationScript on a string holding a block with `{}`

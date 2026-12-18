@@ -337,7 +337,7 @@
         "`.claude/SYNC.md:12-65`",
         "`.codex/SYNC.md:12-70`",
         "`.cursor/SYNC.md:12-75`",
-        "`.devin/SYNC.md:1-115`",
+        "`.removed-cli/SYNC.md:1-115`",
         "`.pi/SYNC.md:1-122`",
         "`.opencode/skills/system-spec-kit/scripts/runtime-mirrors/sync-runtime-mirrors.cjs:1-151`",
         "Read-only mirror and roster checks listed in F3.5"
@@ -345,27 +345,27 @@
     },
     {
       "id": "finding-3-2-f3-2-the-shared-runtime-mirror-generator-does-not-own-a-specs-mirror-its-expecte",
-      "text": "**F3.2 — the shared runtime-mirror generator does not own a specs mirror.** Its expected-link set covers Cursor and Devin agents/commands plus hook mirrors, with relative targets; it has no `.claude/specs`, `.codex/specs`, `.cursor/specs`, `.devin/specs`, or `.pi/specs` generation path. A specs relocation therefore is not automatically propagated by this generator. [SOURCE: .opencode/skills/system-spec-kit/scripts/runtime-mirrors/sync-runtime-mirrors.cjs:27-38] [SOURCE: .opencode/skills/system-spec-kit/scripts/runtime-mirrors/sync-runtime-mirrors.cjs:100-128] [SOURCE: .opencode/skills/system-spec-kit/scripts/runtime-mirrors/sync-runtime-mirrors.cjs:131-151]",
+      "text": "**F3.2 — the shared runtime-mirror generator does not own a specs mirror.** Its expected-link set covers Cursor and removed-cli agents/commands plus hook mirrors, with relative targets; it has no `.claude/specs`, `.codex/specs`, `.cursor/specs`, `.removed-cli/specs`, or `.pi/specs` generation path. A specs relocation therefore is not automatically propagated by this generator. [SOURCE: .opencode/skills/system-spec-kit/scripts/runtime-mirrors/sync-runtime-mirrors.cjs:27-38] [SOURCE: .opencode/skills/system-spec-kit/scripts/runtime-mirrors/sync-runtime-mirrors.cjs:100-128] [SOURCE: .opencode/skills/system-spec-kit/scripts/runtime-mirrors/sync-runtime-mirrors.cjs:131-151]",
       "addedAtIteration": 3,
       "sources": [
         "`.claude/SYNC.md:12-65`",
         "`.codex/SYNC.md:12-70`",
         "`.cursor/SYNC.md:12-75`",
-        "`.devin/SYNC.md:1-115`",
+        "`.removed-cli/SYNC.md:1-115`",
         "`.pi/SYNC.md:1-122`",
         "`.opencode/skills/system-spec-kit/scripts/runtime-mirrors/sync-runtime-mirrors.cjs:1-151`",
         "Read-only mirror and roster checks listed in F3.5"
       ]
     },
     {
-      "id": "finding-3-3-f3-3-cursor-and-devin-mirror-agent-command-discovery-not-specs-cursor-symlinks-a",
-      "text": "**F3.3 — Cursor and Devin mirror agent/command discovery, not specs.** Cursor symlinks agents from `.claude/agents` and commands from `.opencode/commands`; Devin nests symlinks to `.claude/agents` and has no mirrored command surface. Their relative symlink targets remain valid when the repository moves, but neither runtime supplies a second specs root to repoint. [SOURCE: .cursor/SYNC.md:27-39] [SOURCE: .devin/SYNC.md:25-38]",
+      "id": "finding-3-3-f3-3-cursor-and-removed-cli-mirror-agent-command-discovery-not-specs-cursor-symlinks-a",
+      "text": "**F3.3 — Cursor and removed-cli mirror agent/command discovery, not specs.** Cursor symlinks agents from `.claude/agents` and commands from `.opencode/commands`; removed-cli nests symlinks to `.claude/agents` and has no mirrored command surface. Their relative symlink targets remain valid when the repository moves, but neither runtime supplies a second specs root to repoint. [SOURCE: .cursor/SYNC.md:27-39] [SOURCE: .removed-cli/SYNC.md:25-38]",
       "addedAtIteration": 3,
       "sources": [
         "`.claude/SYNC.md:12-65`",
         "`.codex/SYNC.md:12-70`",
         "`.cursor/SYNC.md:12-75`",
-        "`.devin/SYNC.md:1-115`",
+        "`.removed-cli/SYNC.md:1-115`",
         "`.pi/SYNC.md:1-122`",
         "`.opencode/skills/system-spec-kit/scripts/runtime-mirrors/sync-runtime-mirrors.cjs:1-151`",
         "Read-only mirror and roster checks listed in F3.5"
@@ -379,7 +379,7 @@
         "`.claude/SYNC.md:12-65`",
         "`.codex/SYNC.md:12-70`",
         "`.cursor/SYNC.md:12-75`",
-        "`.devin/SYNC.md:1-115`",
+        "`.removed-cli/SYNC.md:1-115`",
         "`.pi/SYNC.md:1-122`",
         "`.opencode/skills/system-spec-kit/scripts/runtime-mirrors/sync-runtime-mirrors.cjs:1-151`",
         "Read-only mirror and roster checks listed in F3.5"
@@ -387,13 +387,13 @@
     },
     {
       "id": "finding-3-5-f3-5-the-current-mirror-baseline-is-not-clean-independently-of-relocation-the-sh",
-      "text": "**F3.5 — the current mirror baseline is not clean, independently of relocation.** The shared mirror check reports a missing Cursor hook; Codex agent check reports a stale `orchestrate.toml`; Pi agent check reports nine stale generated agents. Codex and Pi prompts pass, and the all-runtime roster check reports 13/13 coverage. These existing findings must be separated from any relocation regression. [SOURCE: command: `sync-runtime-mirrors.cjs --check`] [SOURCE: command: `sync-agents.cjs --check`] [SOURCE: command: `sync-prompts.cjs --check`] [SOURCE: command: `sync-agents-pi.cjs --check`] [SOURCE: command: `sync-prompts-pi.cjs --check`] [SOURCE: command: `agent-roster-mirror-check.cjs`]",
+      "text": "**F3.5 — the current mirror baseline is not clean, independently of relocation.** The shared mirror check reports a missing removed-cli; Codex agent check reports a stale `orchestrate.toml`; Pi agent check reports nine stale generated agents. Codex and Pi prompts pass, and the all-runtime roster check reports 13/13 coverage. These existing findings must be separated from any relocation regression. [SOURCE: command: `sync-runtime-mirrors.cjs --check`] [SOURCE: command: `sync-agents.cjs --check`] [SOURCE: command: `sync-prompts.cjs --check`] [SOURCE: command: `sync-agents-pi.cjs --check`] [SOURCE: command: `sync-prompts-pi.cjs --check`] [SOURCE: command: `agent-roster-mirror-check.cjs`]",
       "addedAtIteration": 3,
       "sources": [
         "`.claude/SYNC.md:12-65`",
         "`.codex/SYNC.md:12-70`",
         "`.cursor/SYNC.md:12-75`",
-        "`.devin/SYNC.md:1-115`",
+        "`.removed-cli/SYNC.md:1-115`",
         "`.pi/SYNC.md:1-122`",
         "`.opencode/skills/system-spec-kit/scripts/runtime-mirrors/sync-runtime-mirrors.cjs:1-151`",
         "Read-only mirror and roster checks listed in F3.5"

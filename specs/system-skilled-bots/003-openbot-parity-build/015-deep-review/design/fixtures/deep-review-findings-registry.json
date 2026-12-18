@@ -2,7 +2,7 @@
   "sessionId": "rvw-2026-11-25T21-14-04Z",
   "generation": 1,
   "lineageMode": "new",
-  "mergedFrom": ["codex", "devin", "opencode", "pi", "vibe"],
+  "mergedFrom": ["codex", "removed-cli", "opencode", "pi", "vibe"],
   "mergedVerdict": "PASS",
   "openFindings": [
     {
@@ -60,7 +60,7 @@
       "fixWave": 4,
       "verifyCommand": "cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/needs-you.vitest.ts",
       "deferReason": null,
-      "_lineages": ["devin"]
+      "_lineages": ["removed-cli"]
     },
     {
       "findingId": "F004",

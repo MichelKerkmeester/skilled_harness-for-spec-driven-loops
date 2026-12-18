@@ -1,20 +1,20 @@
 ▶ every hook entry gives up at the stdin deadline when its host never closes stdin
   ✖ hooks/claude/completion-evidence-stop.cjs (0.637667ms)
   ✖ hooks/codex/completion-evidence-stop.cjs (0.134792ms)
-  ✖ hooks/devin/completion-evidence-stop.cjs (0.062ms)
-  ✖ hooks/devin/post-compaction.cjs (0.043375ms)
-  ✖ hooks/devin/permission-request-policy.mjs (0.049541ms)
+  ✖ hooks/removed-cli/completion-evidence-stop.cjs (0.062ms)
+  ✖ hooks/removed-cli/post-compaction.cjs (0.043375ms)
+  ✖ hooks/removed-cli/permission-request-policy.mjs (0.049541ms)
   ✖ hooks/cursor/post-tool-use.mjs (0.038916ms)
   ✖ hooks/cursor/spec-gate-prebind.mjs (0.036709ms)
   ✖ hooks/cursor/completion-evidence-response.mjs (0.038458ms)
   ✖ hooks/claude/spec-gate-enforce.mjs (0.056917ms)
   ✖ hooks/codex/spec-gate-enforce.mjs (0.062834ms)
   ✖ hooks/cursor/spec-gate-enforce.mjs (0.040167ms)
-  ✖ hooks/devin/spec-gate-enforce.mjs (0.046041ms)
+  ✖ hooks/removed-cli/spec-gate-enforce.mjs (0.046041ms)
   ✖ hooks/claude/spec-gate-classify.mjs (0.034084ms)
   ✖ hooks/codex/spec-gate-classify.mjs (0.027541ms)
   ✖ hooks/cursor/spec-gate-classify.mjs (0.025542ms)
-  ✖ hooks/devin/spec-gate-classify.mjs (0.041541ms)
+  ✖ hooks/removed-cli/spec-gate-classify.mjs (0.041541ms)
   ✔ dist/hooks/claude/compact-inject.js (0.075083ms)
   ✖ dist/hooks/claude/compact-inject.js --authored-snapshot-worker (0.050875ms)
   ✔ dist/hooks/claude/session-prime.js (0.024834ms)
@@ -28,13 +28,13 @@
   ✖ dist/hooks/cursor/session-end.js (0.038167ms)
   ✖ dist/hooks/cursor/user-prompt-submit.js (0.051791ms)
   ✖ dist/hooks/cursor/precompact.js (0.031167ms)
-  ✖ dist/hooks/devin/session-start.js (0.037875ms)
-  ✖ dist/hooks/devin/session-stop.js (0.027541ms)
-  ✖ dist/hooks/devin/user-prompt-submit.js (0.027458ms)
+  ✖ dist/hooks/removed-cli/session-start.js (0.037875ms)
+  ✖ dist/hooks/removed-cli/session-stop.js (0.027541ms)
+  ✖ dist/hooks/removed-cli/user-prompt-submit.js (0.027458ms)
 ✖ every hook entry gives up at the stdin deadline when its host never closes stdin (15044.734125ms)
 ✔ the Cursor post-tool-use hook still routes a Write payload to its chained hook (57.315375ms)
 ✔ the directive lifecycle boundary still forwards a valid payload (56.810667ms)
-✔ the Codex, Cursor and Devin session-start adapters still answer a valid payload (133.900209ms)
+✔ the Codex, Cursor and removed-cli session-start adapters still answer a valid payload (133.900209ms)
 ✔ the compiled reader still drops a payload past its byte cap without waiting for the deadline (87.041292ms)
 ℹ tests 37
 ℹ suites 0
@@ -94,7 +94,7 @@ test at .skilled/skills/system-spec-kit/runtime/hooks/lib/hook-stdin-deadline.te
   }
 
 test at .skilled/skills/system-spec-kit/runtime/hooks/lib/hook-stdin-deadline.test.mjs:125:13
-✖ hooks/devin/completion-evidence-stop.cjs (0.062ms)
+✖ hooks/removed-cli/completion-evidence-stop.cjs (0.062ms)
   AssertionError [ERR_ASSERTION]: the hook must exit on its own, not be killed
   
   'SIGKILL' !== null
@@ -117,7 +117,7 @@ test at .skilled/skills/system-spec-kit/runtime/hooks/lib/hook-stdin-deadline.te
   }
 
 test at .skilled/skills/system-spec-kit/runtime/hooks/lib/hook-stdin-deadline.test.mjs:125:13
-✖ hooks/devin/post-compaction.cjs (0.043375ms)
+✖ hooks/removed-cli/post-compaction.cjs (0.043375ms)
   AssertionError [ERR_ASSERTION]: the hook must exit on its own, not be killed
   
   'SIGKILL' !== null
@@ -140,7 +140,7 @@ test at .skilled/skills/system-spec-kit/runtime/hooks/lib/hook-stdin-deadline.te
   }
 
 test at .skilled/skills/system-spec-kit/runtime/hooks/lib/hook-stdin-deadline.test.mjs:125:13
-✖ hooks/devin/permission-request-policy.mjs (0.049541ms)
+✖ hooks/removed-cli/permission-request-policy.mjs (0.049541ms)
   AssertionError [ERR_ASSERTION]: the hook must exit on its own, not be killed
   
   'SIGKILL' !== null
@@ -301,7 +301,7 @@ test at .skilled/skills/system-spec-kit/runtime/hooks/lib/hook-stdin-deadline.te
   }
 
 test at .skilled/skills/system-spec-kit/runtime/hooks/lib/hook-stdin-deadline.test.mjs:125:13
-✖ hooks/devin/spec-gate-enforce.mjs (0.046041ms)
+✖ hooks/removed-cli/spec-gate-enforce.mjs (0.046041ms)
   AssertionError [ERR_ASSERTION]: the hook must exit on its own, not be killed
   
   'SIGKILL' !== null
@@ -393,7 +393,7 @@ test at .skilled/skills/system-spec-kit/runtime/hooks/lib/hook-stdin-deadline.te
   }
 
 test at .skilled/skills/system-spec-kit/runtime/hooks/lib/hook-stdin-deadline.test.mjs:125:13
-✖ hooks/devin/spec-gate-classify.mjs (0.041541ms)
+✖ hooks/removed-cli/spec-gate-classify.mjs (0.041541ms)
   AssertionError [ERR_ASSERTION]: the hook must exit on its own, not be killed
   
   'SIGKILL' !== null
@@ -646,7 +646,7 @@ test at .skilled/skills/system-spec-kit/runtime/hooks/lib/hook-stdin-deadline.te
   }
 
 test at .skilled/skills/system-spec-kit/runtime/hooks/lib/hook-stdin-deadline.test.mjs:125:13
-✖ dist/hooks/devin/session-start.js (0.037875ms)
+✖ dist/hooks/removed-cli/session-start.js (0.037875ms)
   AssertionError [ERR_ASSERTION]: the hook must exit on its own, not be killed
   
   'SIGKILL' !== null
@@ -669,7 +669,7 @@ test at .skilled/skills/system-spec-kit/runtime/hooks/lib/hook-stdin-deadline.te
   }
 
 test at .skilled/skills/system-spec-kit/runtime/hooks/lib/hook-stdin-deadline.test.mjs:125:13
-✖ dist/hooks/devin/session-stop.js (0.027541ms)
+✖ dist/hooks/removed-cli/session-stop.js (0.027541ms)
   AssertionError [ERR_ASSERTION]: the hook must exit on its own, not be killed
   
   'SIGKILL' !== null
@@ -692,7 +692,7 @@ test at .skilled/skills/system-spec-kit/runtime/hooks/lib/hook-stdin-deadline.te
   }
 
 test at .skilled/skills/system-spec-kit/runtime/hooks/lib/hook-stdin-deadline.test.mjs:125:13
-✖ dist/hooks/devin/user-prompt-submit.js (0.027458ms)
+✖ dist/hooks/removed-cli/user-prompt-submit.js (0.027458ms)
   AssertionError [ERR_ASSERTION]: the hook must exit on its own, not be killed
   
   'SIGKILL' !== null

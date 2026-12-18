@@ -92,7 +92,7 @@
   "fanout": {
     "executors": [
       {
-        "kind": "cli-deepseek-harness",
+        "kind": "removed-cli",
         "model": "deepseek-v4.1-flash-1017",
         "reasoningEffort": "max",
         "agentPersona": "deep-research",

@@ -369,7 +369,7 @@
     "severity": "P2",
     "file": ".claude/SYNC.md:32,91-92",
     "claim": "The runtime surfaces contain 13 agents and 34 shared commands.",
-    "reality": "`find` checks return 12 Claude agents and 33 commands. The same stale counts appear in `.codex/SYNC.md`, `.cursor/SYNC.md`, `.devin/SYNC.md` and `.pi/SYNC.md`, while the tree has 12 agents, 33 Codex prompts, 18 Codex hooks and 35 Pi prompts.",
+    "reality": "`find` checks return 12 Claude agents and 33 commands. The same stale counts appear in `.codex/SYNC.md`, `.cursor/SYNC.md`, `.removed-cli/SYNC.md` and `.pi/SYNC.md`, while the tree has 12 agents, 33 Codex prompts, 18 Codex hooks and 35 Pi prompts.",
     "fix": "Refresh the hardcoded counts in all runtime manifests or remove them in favor of authoritative checks.",
     "triage": "confirmed; fixed in phase 012"
   },

@@ -7,8 +7,8 @@
 2324:function buildOpencodeLineageCommand(lineage, prompt, resolvedSandbox, resolvedPermission, options) {
 2325:  if (!isOpencodeBinaryAvailable(options.env || process.env)) {
 2359:    executableVersion: resolveExecutableVersion('opencode', options),
-2537:    executableVersion: resolveExecutableVersion('cursor-agent', options),
-2647:    executableVersion: resolveExecutableVersion('devin', options),
+2537:    executableVersion: resolveExecutableVersion('removed-cli', options),
+2647:    executableVersion: resolveExecutableVersion('removed-cli', options),
 2760:    executableVersion: resolveExecutableVersion('pi', options),
 2909:    executableVersion: resolveExecutableVersion('hermes', options),
 2920:  native: buildNativeLineageCommand,

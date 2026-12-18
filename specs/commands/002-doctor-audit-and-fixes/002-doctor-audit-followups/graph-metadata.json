@@ -33,7 +33,6 @@
     "commands/002-doctor-audit-and-fixes/002-doctor-audit-followups/027-derived-sanitizer-instruction-shape",
     "commands/002-doctor-audit-and-fixes/002-doctor-audit-followups/028-advisor-stress-fixtures",
     "commands/002-doctor-audit-and-fixes/002-doctor-audit-followups/029-main-ci-regenerations",
-    "commands/002-doctor-audit-and-fixes/002-doctor-audit-followups/030-cursor-reconcile-test-exemption",
     "commands/002-doctor-audit-and-fixes/002-doctor-audit-followups/031-changelog-v4003-reality-check",
     "commands/002-doctor-audit-and-fixes/002-doctor-audit-followups/032-orphan-process-check",
     "commands/002-doctor-audit-and-fixes/002-doctor-audit-followups/033-orphan-check-unsupervised-model-server"
@@ -200,16 +199,16 @@
     ],
     "causal_summary": "The doctor command audit (packet 048) inspected every doctor target against the current checkout and applied its verdicts, but it deliberately recorded the defects it found in the subsystems the doctors inspect instead of fixing them",
     "created_at": "2026-10-03T05:27:39Z",
-    "last_save_at": "2026-11-10T06:05:53.357Z",
+    "last_save_at": "2026-12-18T10:19:36.279Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md"
     ],
-    "source_fingerprint": "sha256:ee9208eaab01c0a71272d2742529f1c6a2bbe66026dbfb1903c04f71a84f4fab",
+    "source_fingerprint": "sha256:181d679820c625f6c4c9d07d26375f5ca3a96b91e23302beccf084e329e0f3c2",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "312397a495ba97145d7adfeeca33b3503675e1a402469ef943b9877e44d1ef3e"
+      "spec.md": "9e62d0cc9824ad3a89c32588aa449e42c746f3f8d6f5e18d510afeeb958cdff6"
     },
     "last_active_child_id": "commands/002-doctor-audit-and-fixes/002-doctor-audit-followups/011-changelog-v4003-research",
     "last_active_at": "2026-10-04T08:38:47.405Z"

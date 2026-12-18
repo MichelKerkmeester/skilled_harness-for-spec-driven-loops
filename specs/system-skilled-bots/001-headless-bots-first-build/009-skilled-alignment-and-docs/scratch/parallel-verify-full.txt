@@ -125,10 +125,10 @@
             },
             {
               "name": "14 runtime mirror parity",
-              "command": "node .skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/sync-runtime-mirrors.cjs --check ; node .skilled/skills/system-spec-kit/runtime/cli/vibe/sync-skills-vibe.cjs --check ; node .skilled/skills/system-spec-kit/runtime/cli/dsh/sync-skills-dsh.cjs --check",
+              "command": "node .skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/sync-runtime-mirrors.cjs --check ; node .skilled/skills/system-spec-kit/runtime/cli/vibe/sync-skills-vibe.cjs --check ; node .skilled/skills/system-spec-kit/runtime/cli/removed-cli/sync-skills-removed-cli.cjs --check",
               "exit": "0 / 0 / 0",
               "pass": true,
-              "affirmative_line": "[runtime-mirror-sync] PASS: 271 mirrors across 10 trees are in sync. / [vibe-skill-sync] PASS: 62 skill links are in sync. / [dsh-skill-sync] PASS: 62 skill links are in sync.",
+              "affirmative_line": "[runtime-mirror-sync] PASS: 271 mirrors across 10 trees are in sync. / [vibe-skill-sync] PASS: 62 skill links are in sync. / [removed-cli-skill-sync] PASS: 62 skill links are in sync.",
               "detail": "Command taken from routing-fix-log.txt line 1315."
             },
             {
@@ -1329,7 +1329,7 @@
             },
             {
               "name": "14 runtime mirror parity",
-              "command": "node .skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/sync-runtime-mirrors.cjs --check; node .skilled/skills/system-spec-kit/runtime/cli/vibe/sync-skills-vibe.cjs --check; node .skilled/skills/system-spec-kit/runtime/cli/dsh/sync-skills-dsh.cjs --check",
+              "command": "node .skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/sync-runtime-mirrors.cjs --check; node .skilled/skills/system-spec-kit/runtime/cli/vibe/sync-skills-vibe.cjs --check; node .skilled/skills/system-spec-kit/runtime/cli/removed-cli/sync-skills-removed-cli.cjs --check",
               "exit": "0/0/0",
               "pass": true,
               "affirmative_line": "exit 0 for all three (command taken from routing-fix-log.txt line 1315; that log recorded 'PASS: 271 mirrors across 10 trees are in sync.')",

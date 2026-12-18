@@ -325,17 +325,17 @@ system-cli-orchestration	codex exec	RESOLVED	system-cli-orchestration	0.749212	c
 system-cli-orchestration	delegate to codex	RESOLVED	system-cli-orchestration	0.760446	cli-codex	ROUTE	cli-codex	compiled	0
 system-cli-orchestration	openai cli second opinion	RESOLVED	system-cli-orchestration	0.84147	cli-codex	ROUTE	cli-codex	compiled	0
 system-cli-orchestration	cli-codex	RESOLVED	system-cli-orchestration	0.761012	cli-codex	ROUTE	cli-codex	compiled	0
-system-cli-orchestration	cursor cli	RESOLVED	system-cli-orchestration	0.75268	cli-cursor	ROUTE	cli-cursor	compiled	0
-system-cli-orchestration	cursor agent	RESOLVED	system-cli-orchestration	0.655145	cli-cursor	ROUTE	cli-cursor	compiled	0
-system-cli-orchestration	delegate to cursor	RESOLVED	system-cli-orchestration	0.76089	cli-cursor	ROUTE	cli-cursor	compiled	0
-system-cli-orchestration	composer	RESOLVED	system-cli-orchestration	0.655491	cli-cursor	ROUTE	cli-cursor	compiled	0
-system-cli-orchestration	cli-cursor	RESOLVED	system-cli-orchestration	0.753322	cli-cursor	ROUTE	cli-cursor	compiled	0
-system-cli-orchestration	devin cli	RESOLVED	system-cli-orchestration	0.746285	cli-devin	ROUTE	cli-devin	compiled	0
-system-cli-orchestration	delegate to devin	RESOLVED	system-cli-orchestration	0.756859	cli-devin	ROUTE	cli-devin	compiled	0
-system-cli-orchestration	cognition cli second opinion	RESOLVED	system-cli-orchestration	0.84376	cli-devin	ROUTE	cli-devin	compiled	0
-system-cli-orchestration	devin handoff	RESOLVED	system-cli-orchestration	0.682988	cli-devin	ROUTE	cli-devin	compiled	0
-system-cli-orchestration	cli-devin	RESOLVED	system-cli-orchestration	0.750213	cli-devin	ROUTE	cli-devin	compiled	0
-system-cli-orchestration	swe-1.7 dispatch	RESOLVED	system-cli-orchestration	0.754593	cli-devin	ROUTE	cli-devin	compiled	0
+system-cli-orchestration	removed-cli	RESOLVED	system-cli-orchestration	0.75268	removed-cli	ROUTE	removed-cli	compiled	0
+system-cli-orchestration	removed-cli	RESOLVED	system-cli-orchestration	0.655145	removed-cli	ROUTE	removed-cli	compiled	0
+system-cli-orchestration	delegate to cursor	RESOLVED	system-cli-orchestration	0.76089	removed-cli	ROUTE	removed-cli	compiled	0
+system-cli-orchestration	composer	RESOLVED	system-cli-orchestration	0.655491	removed-cli	ROUTE	removed-cli	compiled	0
+system-cli-orchestration	removed-cli	RESOLVED	system-cli-orchestration	0.753322	removed-cli	ROUTE	removed-cli	compiled	0
+system-cli-orchestration	removed-cli cli	RESOLVED	system-cli-orchestration	0.746285	removed-cli	ROUTE	removed-cli	compiled	0
+system-cli-orchestration	delegate to removed-cli	RESOLVED	system-cli-orchestration	0.756859	removed-cli	ROUTE	removed-cli	compiled	0
+system-cli-orchestration	cognition cli second opinion	RESOLVED	system-cli-orchestration	0.84376	removed-cli	ROUTE	removed-cli	compiled	0
+system-cli-orchestration	removed-cli handoff	RESOLVED	system-cli-orchestration	0.682988	removed-cli	ROUTE	removed-cli	compiled	0
+system-cli-orchestration	removed-cli	RESOLVED	system-cli-orchestration	0.750213	removed-cli	ROUTE	removed-cli	compiled	0
+system-cli-orchestration	swe-1.7 dispatch	RESOLVED	system-cli-orchestration	0.754593	removed-cli	ROUTE	removed-cli	compiled	0
 system-cli-orchestration	pi cli	RESOLVED	system-cli-orchestration	0.658611	cli-pi	ROUTE	cli-pi	compiled	0
 system-cli-orchestration	pi agent	RESOLVED	system-cli-orchestration	0.561018	cli-pi	ROUTE	cli-pi	compiled	0
 system-cli-orchestration	delegate to pi	RESOLVED	system-cli-orchestration	0.648202	cli-pi	ROUTE	cli-pi	compiled	0
@@ -369,18 +369,18 @@ system-cli-orchestration	codex web search	RESOLVED	system-cli-orchestration	0.38
 system-cli-orchestration	codex diff review	WRONG_HUB	sk-code	0.817481	sk-code-review	ROUTE	cli-codex	compiled	0
 system-cli-orchestration	codex sandbox	RESOLVED	system-cli-orchestration	0.23434	cli-codex	ROUTE	cli-codex	compiled	0
 system-cli-orchestration	gpt codex dispatch	RESOLVED	system-cli-orchestration	0.330922	cli-codex	ROUTE	cli-codex	compiled	0
-system-cli-orchestration	cli cursor	RESOLVED	system-cli-orchestration	0.753208	cli-cursor	ROUTE	cli-cursor	compiled	0
-system-cli-orchestration	cursor composer	RESOLVED	system-cli-orchestration	0.748912	cli-cursor	ROUTE	cli-cursor	compiled	0
-system-cli-orchestration	cursor plan mode	RESOLVED	system-cli-orchestration	0.354082	cli-cursor	ROUTE	cli-cursor	compiled	0
-system-cli-orchestration	cursor ask mode	RESOLVED	system-cli-orchestration	0.332228	cli-cursor	ROUTE	cli-cursor	compiled	0
-system-cli-orchestration	cursor worktree	RESOLVED	system-cli-orchestration	0.237836	cli-cursor	ROUTE	cli-cursor	compiled	0
-system-cli-orchestration	cursor cloud worker	RESOLVED	system-cli-orchestration	0.235362	cli-cursor	ROUTE	cli-cursor	compiled	0
-system-cli-orchestration	cli devin	RESOLVED	system-cli-orchestration	0.748107	cli-devin	ROUTE	cli-devin	compiled	0
-system-cli-orchestration	devin-handoff	RESOLVED	system-cli-orchestration	0.315141	cli-devin	ROUTE	cli-devin	compiled	0
-system-cli-orchestration	cognition-cli	RESOLVED	system-cli-orchestration	0.333261	cli-devin	ROUTE	cli-devin	compiled	0
-system-cli-orchestration	delegate-to-devin	RESOLVED	system-cli-orchestration	0.336755	cli-devin	ROUTE	cli-devin	compiled	0
-system-cli-orchestration	devin subagent	RESOLVED	system-cli-orchestration	0.230003	cli-devin	ROUTE	cli-devin	compiled	0
-system-cli-orchestration	devin cloud handoff	RESOLVED	system-cli-orchestration	0.325479	cli-devin	ROUTE	cli-devin	compiled	0
+system-cli-orchestration	cli cursor	RESOLVED	system-cli-orchestration	0.753208	removed-cli	ROUTE	removed-cli	compiled	0
+system-cli-orchestration	cursor composer	RESOLVED	system-cli-orchestration	0.748912	removed-cli	ROUTE	removed-cli	compiled	0
+system-cli-orchestration	cursor plan mode	RESOLVED	system-cli-orchestration	0.354082	removed-cli	ROUTE	removed-cli	compiled	0
+system-cli-orchestration	cursor ask mode	RESOLVED	system-cli-orchestration	0.332228	removed-cli	ROUTE	removed-cli	compiled	0
+system-cli-orchestration	cursor worktree	RESOLVED	system-cli-orchestration	0.237836	removed-cli	ROUTE	removed-cli	compiled	0
+system-cli-orchestration	cursor cloud worker	RESOLVED	system-cli-orchestration	0.235362	removed-cli	ROUTE	removed-cli	compiled	0
+system-cli-orchestration	cli removed-cli	RESOLVED	system-cli-orchestration	0.748107	removed-cli	ROUTE	removed-cli	compiled	0
+system-cli-orchestration	removed-cli-handoff	RESOLVED	system-cli-orchestration	0.315141	removed-cli	ROUTE	removed-cli	compiled	0
+system-cli-orchestration	cognition-cli	RESOLVED	system-cli-orchestration	0.333261	removed-cli	ROUTE	removed-cli	compiled	0
+system-cli-orchestration	delegate-to-removed-cli	RESOLVED	system-cli-orchestration	0.336755	removed-cli	ROUTE	removed-cli	compiled	0
+system-cli-orchestration	removed-cli subagent	RESOLVED	system-cli-orchestration	0.230003	removed-cli	ROUTE	removed-cli	compiled	0
+system-cli-orchestration	removed-cli cloud handoff	RESOLVED	system-cli-orchestration	0.325479	removed-cli	ROUTE	removed-cli	compiled	0
 system-cli-orchestration	pi json event stream	RESOLVED	system-cli-orchestration	0.256601	cli-pi	ROUTE	cli-pi	compiled	0
 system-cli-orchestration	pi rpc integration	RESOLVED	system-cli-orchestration	0.140671	cli-pi	ROUTE	cli-pi	compiled	0
 system-cli-orchestration	pi community package	RESOLVED	system-cli-orchestration	0.139725	cli-pi	ROUTE	cli-pi	compiled	0

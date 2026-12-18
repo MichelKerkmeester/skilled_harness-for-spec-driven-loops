@@ -1,5 +1,5 @@
 {
-  "topic": "Cross-CLI command surfacing after planned phases 005-008: per-runtime (claude, codex, opencode, pi, devin, dsh) evidence of whether a model starts an offered advisor command, what stops it, and which fix raises start rate.",
+  "topic": "Cross-CLI command surfacing after planned phases 005-008: per-runtime (claude, codex, opencode, pi, removed-cli, removed-cli) evidence of whether a model starts an offered advisor command, what stops it, and which fix raises start rate.",
   "maxIterations": 5,
   "minIterations": 3,
   "convergenceThreshold": 0.05,

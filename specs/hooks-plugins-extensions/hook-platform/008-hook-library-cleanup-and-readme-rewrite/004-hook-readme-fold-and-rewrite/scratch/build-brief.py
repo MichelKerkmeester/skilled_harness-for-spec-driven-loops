@@ -46,8 +46,8 @@ INLINE_ROW_LIMIT = 10
 SKIPPED_NAMES = frozenset({"README.md", "node_modules", "tests", "__pycache__"})
 UNRESOLVED_INLINE = re.compile(r"inline '([^']+)': path does not exist")
 RUNTIME_LABELS = {
-    "claude": "Claude", "codex": "Codex", "cursor": "Cursor", "devin": "Devin",
-    "dsh": "DSH", "pi": "Pi", "opencode": "OpenCode", "vibe": "Vibe", "shared": "Shared",
+    "claude": "Claude", "codex": "Codex", "cursor": "Cursor", "removed-cli": "removed-cli",
+    "removed-cli": "removed-cli", "pi": "Pi", "opencode": "OpenCode", "vibe": "Vibe", "shared": "Shared",
 }
 
 

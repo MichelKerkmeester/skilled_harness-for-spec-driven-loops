@@ -17,17 +17,17 @@ followed claude post 8 of 16 range 0.28 to 0.72 offered 7 of 14 notOffered 1 of 
 followed codex pre 0 of 16 range 0 to 0.19 offered 0 of 0 notOffered 0 of 0 unknown 16
 followed pi pre 7 of 16 range 0.23 to 0.67 offered 0 of 0 notOffered 0 of 0 unknown 16
 followed pi post 12 of 16 range 0.51 to 0.9 offered 10 of 14 notOffered 2 of 2 unknown 0
-followed devin pre 12 of 16 range 0.51 to 0.9 offered 0 of 0 notOffered 0 of 0 unknown 16
-followed devin post 16 of 16 range 0.81 to 1 offered 14 of 14 notOffered 2 of 2 unknown 0
+followed removed-cli pre 12 of 16 range 0.51 to 0.9 offered 0 of 0 notOffered 0 of 0 unknown 16
+followed removed-cli post 16 of 16 range 0.81 to 1 offered 14 of 14 notOffered 2 of 2 unknown 0
 followed opencode pre 10 of 16 range 0.39 to 0.82 offered 0 of 0 notOffered 0 of 0 unknown 16
 followed opencode post 14 of 16 range 0.64 to 0.97 offered 13 of 14 notOffered 1 of 2 unknown 0
-followed dsh pre 12 of 16 range 0.51 to 0.9 offered 0 of 0 notOffered 0 of 0 unknown 16
-followed dsh post 13 of 15 range 0.62 to 0.96 offered 12 of 13 notOffered 1 of 2 unknown 0
+followed removed-cli pre 12 of 16 range 0.51 to 0.9 offered 0 of 0 notOffered 0 of 0 unknown 16
+followed removed-cli post 13 of 15 range 0.62 to 0.96 offered 12 of 13 notOffered 1 of 2 unknown 0
 paired claude pre to post rows=16 gained=4 lost=1 bothFollowed=4 neitherFollowed=7
 paired pi pre to post rows=16 gained=6 lost=1 bothFollowed=6 neitherFollowed=3
-paired devin pre to post rows=16 gained=4 lost=0 bothFollowed=12 neitherFollowed=0
+paired removed-cli pre to post rows=16 gained=4 lost=0 bothFollowed=12 neitherFollowed=0
 paired opencode pre to post rows=16 gained=4 lost=0 bothFollowed=10 neitherFollowed=2
-paired dsh pre to post rows=15 gained=3 lost=2 bothFollowed=10 neitherFollowed=0
+paired removed-cli pre to post rows=15 gained=3 lost=2 bothFollowed=10 neitherFollowed=0
 limit: a loaded document is not a followed step, so a followed rate says a workflow opened and not that its steps were taken
 limit: the behaviour rows are tuned rows, the corpus the brief was built against
 limit: each row ran once, so the range around each rate is wide

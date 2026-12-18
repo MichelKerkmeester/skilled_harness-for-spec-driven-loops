@@ -75,7 +75,7 @@
     {
       "id": "question-6-what-hook-system-does-vibe-expose-at-which-events-can-a-hook-block-a-tool-call-c",
       "inboxId": null,
-      "text": "What hook system does Vibe expose, at which events, can a hook block a tool call, can the eight repo guards the DeepSeek Harness plugin carries be expressed there, and what are Vibe's approval and sandbox modes?",
+      "text": "What hook system does Vibe expose, at which events, can a hook block a tool call, can the eight repo guards the removed-cli plugin carries be expressed there, and what are Vibe's approval and sandbox modes?",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -169,7 +169,7 @@
     {
       "id": "question-6-what-hook-system-does-vibe-expose-at-which-events-can-a-hook-block-a-tool-call-c",
       "inboxId": null,
-      "text": "What hook system does Vibe expose, at which events, can a hook block a tool call, can the eight repo guards the DeepSeek Harness plugin carries be expressed there, and what are Vibe's approval and sandbox modes?",
+      "text": "What hook system does Vibe expose, at which events, can a hook block a tool call, can the eight repo guards the removed-cli plugin carries be expressed there, and what are Vibe's approval and sandbox modes?",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -470,7 +470,7 @@
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/core/config/harness_files/_harness_manager.py`",
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/core/agents/models.py`",
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/plugins/builtins/vibe/plugin.json`",
-        "`.dsh/SYNC.md`"
+        "`.removed-cli/SYNC.md`"
       ]
     },
     {
@@ -484,7 +484,7 @@
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/core/config/harness_files/_harness_manager.py`",
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/core/agents/models.py`",
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/plugins/builtins/vibe/plugin.json`",
-        "`.dsh/SYNC.md`"
+        "`.removed-cli/SYNC.md`"
       ]
     },
     {
@@ -498,7 +498,7 @@
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/core/config/harness_files/_harness_manager.py`",
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/core/agents/models.py`",
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/plugins/builtins/vibe/plugin.json`",
-        "`.dsh/SYNC.md`"
+        "`.removed-cli/SYNC.md`"
       ]
     },
     {
@@ -512,7 +512,7 @@
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/core/config/harness_files/_harness_manager.py`",
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/core/agents/models.py`",
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/plugins/builtins/vibe/plugin.json`",
-        "`.dsh/SYNC.md`"
+        "`.removed-cli/SYNC.md`"
       ]
     },
     {
@@ -526,7 +526,7 @@
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/core/config/harness_files/_harness_manager.py`",
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/core/agents/models.py`",
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/plugins/builtins/vibe/plugin.json`",
-        "`.dsh/SYNC.md`"
+        "`.removed-cli/SYNC.md`"
       ]
     },
     {
@@ -540,12 +540,12 @@
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/core/config/harness_files/_harness_manager.py`",
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/core/agents/models.py`",
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/plugins/builtins/vibe/plugin.json`",
-        "`.dsh/SYNC.md`"
+        "`.removed-cli/SYNC.md`"
       ]
     },
     {
-      "id": "finding-3-7-this-repository-already-carries-seven-runtime-mirrors-opencode-pi-dsh-claude-cod",
-      "text": "This repository already carries seven runtime mirrors (`.opencode/`, `.pi/`, `.dsh/`, `.claude/`, `.codex/`, `.cursor/`, `.devin/`), each with a `SYNC.md` that classifies every surface as hand-authored, derived or generated. `.dsh/SYNC.md` §2 is the closest template for a `.vibe/` mirror because DSH, like Vibe, composes from a home directory plus explicit project layers. [SOURCE: .dsh/SYNC.md:1-40]",
+      "id": "finding-3-7-this-repository-already-carries-seven-runtime-mirrors-opencode-pi-removed-cli-claude-cod",
+      "text": "This repository already carries seven runtime mirrors (`.opencode/`, `.pi/`, `.removed-cli/`, `.claude/`, `.codex/`, `.cursor/`, `.removed-cli/`), each with a `SYNC.md` that classifies every surface as hand-authored, derived or generated. `.removed-cli/SYNC.md` §2 is the closest template for a `.vibe/` mirror because removed-cli, like Vibe, composes from a home directory plus explicit project layers. [SOURCE: .removed-cli/SYNC.md:1-40]",
       "addedAtIteration": 3,
       "sources": [
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/core/paths/_local_config_files.py`",
@@ -554,7 +554,7 @@
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/core/config/harness_files/_harness_manager.py`",
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/core/agents/models.py`",
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/plugins/builtins/vibe/plugin.json`",
-        "`.dsh/SYNC.md`"
+        "`.removed-cli/SYNC.md`"
       ]
     },
     {
@@ -712,7 +712,7 @@
     },
     {
       "id": "finding-4-9-skills-vibe-s-skill-metadata-is-the-agent-skills-shape-name-lowercase-hyphen-64-",
-      "text": "**Skills.** Vibe's skill metadata is the Agent Skills shape: `name` (lowercase-hyphen, ≤64), `description` (≤1024), `license`, `compatibility`, `metadata`, `allowed-tools`, `disable-model-invocation`. `.skilled/skills/**/SKILL.md` files already carry that frontmatter. **Parity: equivalent.** Porting is a symlink or copy farm, exactly as `.dsh/skills` and `.opencode/skills` already do. [SOURCE: /Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/core/skills/models.py:33-70]",
+      "text": "**Skills.** Vibe's skill metadata is the Agent Skills shape: `name` (lowercase-hyphen, ≤64), `description` (≤1024), `license`, `compatibility`, `metadata`, `allowed-tools`, `disable-model-invocation`. `.skilled/skills/**/SKILL.md` files already carry that frontmatter. **Parity: equivalent.** Porting is a symlink or copy farm, exactly as `.removed-cli/skills` and `.opencode/skills` already do. [SOURCE: /Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/core/skills/models.py:33-70]",
       "addedAtIteration": 4,
       "sources": [
         "`.opencode/plugins/` (directory listing), `.opencode/hooks/` (directory listing), `.opencode/commands/` (symlink listing), `.opencode/agents/` (directory listing)",
@@ -771,7 +771,7 @@
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/core/tools/builtins/task.py`",
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/acp/commands/controller.py`",
         "`specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/001-deep-research/research/lineages/mistral-deepseek/evidence/vibe-config-schema.json`",
-        "`.dsh/SYNC.md`"
+        "`.removed-cli/SYNC.md`"
       ]
     },
     {
@@ -784,7 +784,7 @@
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/core/tools/builtins/task.py`",
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/acp/commands/controller.py`",
         "`specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/001-deep-research/research/lineages/mistral-deepseek/evidence/vibe-config-schema.json`",
-        "`.dsh/SYNC.md`"
+        "`.removed-cli/SYNC.md`"
       ]
     },
     {
@@ -797,7 +797,7 @@
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/core/tools/builtins/task.py`",
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/acp/commands/controller.py`",
         "`specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/001-deep-research/research/lineages/mistral-deepseek/evidence/vibe-config-schema.json`",
-        "`.dsh/SYNC.md`"
+        "`.removed-cli/SYNC.md`"
       ]
     },
     {
@@ -810,7 +810,7 @@
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/core/tools/builtins/task.py`",
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/acp/commands/controller.py`",
         "`specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/001-deep-research/research/lineages/mistral-deepseek/evidence/vibe-config-schema.json`",
-        "`.dsh/SYNC.md`"
+        "`.removed-cli/SYNC.md`"
       ]
     },
     {
@@ -823,12 +823,12 @@
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/core/tools/builtins/task.py`",
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/acp/commands/controller.py`",
         "`specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/001-deep-research/research/lineages/mistral-deepseek/evidence/vibe-config-schema.json`",
-        "`.dsh/SYNC.md`"
+        "`.removed-cli/SYNC.md`"
       ]
     },
     {
       "id": "finding-5-8-mapping-to-this-repository-is-therefore-skilled-skills-skill-md-a-vibe-skills-na",
-      "text": "Mapping to this repository is therefore: `.skilled/skills/**/SKILL.md` → a `.vibe/skills/<name>` symlink farm (the `.dsh/skills` pattern); `.skilled/commands/*.md` → skills, because there is no command-file format to mirror into; and `.opencode/agents/*.md` → `.vibe/agents/*.toml`, with `agent_type = \"subagent\"` for the personas that are only ever dispatched. [INFERENCE: based on findings 1-7 and the `.dsh/SYNC.md` mirror taxonomy]",
+      "text": "Mapping to this repository is therefore: `.skilled/skills/**/SKILL.md` → a `.vibe/skills/<name>` symlink farm (the `.removed-cli/skills` pattern); `.skilled/commands/*.md` → skills, because there is no command-file format to mirror into; and `.opencode/agents/*.md` → `.vibe/agents/*.toml`, with `agent_type = \"subagent\"` for the personas that are only ever dispatched. [INFERENCE: based on findings 1-7 and the `.removed-cli/SYNC.md` mirror taxonomy]",
       "addedAtIteration": 5,
       "sources": [
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/core/skills/models.py`",
@@ -836,7 +836,7 @@
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/core/tools/builtins/task.py`",
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/acp/commands/controller.py`",
         "`specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/001-deep-research/research/lineages/mistral-deepseek/evidence/vibe-config-schema.json`",
-        "`.dsh/SYNC.md`"
+        "`.removed-cli/SYNC.md`"
       ]
     },
     {
@@ -849,7 +849,7 @@
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/core/tools/builtins/task.py`",
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/acp/commands/controller.py`",
         "`specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/001-deep-research/research/lineages/mistral-deepseek/evidence/vibe-config-schema.json`",
-        "`.dsh/SYNC.md`"
+        "`.removed-cli/SYNC.md`"
       ]
     },
     {
@@ -862,7 +862,7 @@
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/core/tools/builtins/task.py`",
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/acp/commands/controller.py`",
         "`specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/001-deep-research/research/lineages/mistral-deepseek/evidence/vibe-config-schema.json`",
-        "`.dsh/SYNC.md`"
+        "`.removed-cli/SYNC.md`"
       ]
     },
     {
@@ -874,7 +874,7 @@
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/core/hooks/config.py`",
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/app_server/_host_hooks.py`",
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/mistralai_vibe_local_harness/session_api/app_server/session/models/configuration.py`",
-        "`.dsh/plugins/repo-guards/README.md`"
+        "`.removed-cli/plugins/repo-guards/README.md`"
       ]
     },
     {
@@ -886,7 +886,7 @@
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/core/hooks/config.py`",
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/app_server/_host_hooks.py`",
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/mistralai_vibe_local_harness/session_api/app_server/session/models/configuration.py`",
-        "`.dsh/plugins/repo-guards/README.md`"
+        "`.removed-cli/plugins/repo-guards/README.md`"
       ]
     },
     {
@@ -898,7 +898,7 @@
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/core/hooks/config.py`",
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/app_server/_host_hooks.py`",
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/mistralai_vibe_local_harness/session_api/app_server/session/models/configuration.py`",
-        "`.dsh/plugins/repo-guards/README.md`"
+        "`.removed-cli/plugins/repo-guards/README.md`"
       ]
     },
     {
@@ -910,7 +910,7 @@
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/core/hooks/config.py`",
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/app_server/_host_hooks.py`",
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/mistralai_vibe_local_harness/session_api/app_server/session/models/configuration.py`",
-        "`.dsh/plugins/repo-guards/README.md`"
+        "`.removed-cli/plugins/repo-guards/README.md`"
       ]
     },
     {
@@ -922,31 +922,31 @@
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/core/hooks/config.py`",
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/app_server/_host_hooks.py`",
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/mistralai_vibe_local_harness/session_api/app_server/session/models/configuration.py`",
-        "`.dsh/plugins/repo-guards/README.md`"
+        "`.removed-cli/plugins/repo-guards/README.md`"
       ]
     },
     {
       "id": "finding-6-8-the-deny-capable-guards-map-cleanly-because-pre-tool-is-strict-eligible-spec-gat",
-      "text": "The deny-capable guards map cleanly because `pre_tool` is strict-eligible: `spec-gate-enforce`, `env-secret-guard`, `overlay-guard`, `mcp-route-guard`, `dispatch-preflight-lint` and `git-message-gate` all become strict `pre_tool` hooks. The turn-stopping guards — `completion-evidence` and `ask-surface-guard` — have no Vibe event and cannot be expressed. [SOURCE: .dsh/plugins/repo-guards/README.md:1-60]",
+      "text": "The deny-capable guards map cleanly because `pre_tool` is strict-eligible: `spec-gate-enforce`, `env-secret-guard`, `overlay-guard`, `mcp-route-guard`, `dispatch-preflight-lint` and `git-message-gate` all become strict `pre_tool` hooks. The turn-stopping guards — `completion-evidence` and `ask-surface-guard` — have no Vibe event and cannot be expressed. [SOURCE: .removed-cli/plugins/repo-guards/README.md:1-60]",
       "addedAtIteration": 6,
       "sources": [
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/core/hooks/models.py`",
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/core/hooks/config.py`",
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/app_server/_host_hooks.py`",
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/mistralai_vibe_local_harness/session_api/app_server/session/models/configuration.py`",
-        "`.dsh/plugins/repo-guards/README.md`"
+        "`.removed-cli/plugins/repo-guards/README.md`"
       ]
     },
     {
-      "id": "finding-6-7-the-dsh-repo-guards-bundle-carries-25-adapters-over-seven-dsh-event-classes-vibe",
-      "text": "The DSH repo-guards bundle carries 25 adapters over seven DSH event classes. Vibe can host four of those classes: `tools/pre-execute` → `pre_tool`, `tools/post-execute` → `post_tool`, `agent/created` → `session_start`, `agent/disposed` → `session_end`. It has no home for `agent/pre-step`, `agent/turn-stopping` or `session/event` compaction events. [SOURCE: .dsh/plugins/repo-guards/README.md:1-60]",
+      "id": "finding-6-7-the-removed-cli-repo-guards-bundle-carries-25-adapters-over-seven-removed-cli-event-classes-vibe",
+      "text": "The removed-cli repo-guards bundle carries 25 adapters over seven removed-cli event classes. Vibe can host four of those classes: `tools/pre-execute` → `pre_tool`, `tools/post-execute` → `post_tool`, `agent/created` → `session_start`, `agent/disposed` → `session_end`. It has no home for `agent/pre-step`, `agent/turn-stopping` or `session/event` compaction events. [SOURCE: .removed-cli/plugins/repo-guards/README.md:1-60]",
       "addedAtIteration": 6,
       "sources": [
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/core/hooks/models.py`",
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/core/hooks/config.py`",
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/app_server/_host_hooks.py`",
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/mistralai_vibe_local_harness/session_api/app_server/session/models/configuration.py`",
-        "`.dsh/plugins/repo-guards/README.md`"
+        "`.removed-cli/plugins/repo-guards/README.md`"
       ]
     },
     {
@@ -958,7 +958,7 @@
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/core/hooks/config.py`",
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/app_server/_host_hooks.py`",
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/mistralai_vibe_local_harness/session_api/app_server/session/models/configuration.py`",
-        "`.dsh/plugins/repo-guards/README.md`"
+        "`.removed-cli/plugins/repo-guards/README.md`"
       ]
     },
     {
@@ -970,12 +970,12 @@
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/core/hooks/config.py`",
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/app_server/_host_hooks.py`",
         "`/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/mistralai_vibe_local_harness/session_api/app_server/session/models/configuration.py`",
-        "`.dsh/plugins/repo-guards/README.md`"
+        "`.removed-cli/plugins/repo-guards/README.md`"
       ]
     },
     {
       "id": "finding-7-1-executor-kinds-is-a-closed-eight-entry-tuple-native-cli-codex-cli-claude-code-cl",
-      "text": "`EXECUTOR_KINDS` is a closed eight-entry tuple (`native`, `cli-codex`, `cli-claude-code`, `cli-opencode`, `cli-cursor`, `cli-devin`, `cli-pi`, `cli-deepseek-harness`). Adding a kind means three table edits in this file: the tuple, `EXECUTOR_KIND_FLAG_SUPPORT`, and `EXECUTOR_PREVENTIVE_SANDBOX_CAPABILITY`. [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:11-21]",
+      "text": "`EXECUTOR_KINDS` is a closed eight-entry tuple (`native`, `cli-codex`, `cli-claude-code`, `cli-opencode`, `removed-cli`, `removed-cli`, `cli-pi`, `removed-cli`). Adding a kind means three table edits in this file: the tuple, `EXECUTOR_KIND_FLAG_SUPPORT`, and `EXECUTOR_PREVENTIVE_SANDBOX_CAPABILITY`. [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:11-21]",
       "addedAtIteration": 7,
       "sources": [
         "`.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts`",
@@ -1001,7 +1001,7 @@
     },
     {
       "id": "finding-7-3-a-closed-model-roster-is-a-module-level-constant-plus-a-predicate-pi-supported-m",
-      "text": "A closed model roster is a module-level constant plus a predicate (`PI_SUPPORTED_MODELS` / `isPiSupportedModel`, and the same shape for DSH, Cursor and Devin), with a default model and a provider mapping where the CLI needs one. `cli-mistral-vibe` needs `VIBE_SUPPORTED_MODELS`, `VIBE_DEFAULT_MODEL` and `isVibeSupportedModel`. [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:227-278]",
+      "text": "A closed model roster is a module-level constant plus a predicate (`PI_SUPPORTED_MODELS` / `isPiSupportedModel`, and the same shape for removed-cli, Cursor and removed-cli), with a default model and a provider mapping where the CLI needs one. `cli-mistral-vibe` needs `VIBE_SUPPORTED_MODELS`, `VIBE_DEFAULT_MODEL` and `isVibeSupportedModel`. [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:227-278]",
       "addedAtIteration": 7,
       "sources": [
         "`.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts`",
@@ -1027,7 +1027,7 @@
     },
     {
       "id": "finding-7-2-flag-support-is-per-kind-and-enforced-a-field-a-kind-does-not-declare-is-rejecte",
-      "text": "Flag support is per-kind and enforced: a field a kind does not declare is rejected by the unsupported-field scan rather than silently ignored. Vibe's own surface says `cli-mistral-vibe` should declare `model`, `timeoutSeconds` and `liveTools`, and must **not** declare `reasoningEffort` — Vibe has no reasoning-effort CLI flag — which makes it behave like `cli-cursor` and `cli-devin`, where the tier is baked into the model id. [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:111-139]",
+      "text": "Flag support is per-kind and enforced: a field a kind does not declare is rejected by the unsupported-field scan rather than silently ignored. Vibe's own surface says `cli-mistral-vibe` should declare `model`, `timeoutSeconds` and `liveTools`, and must **not** declare `reasoningEffort` — Vibe has no reasoning-effort CLI flag — which makes it behave like `removed-cli` and `removed-cli`, where the tier is baked into the model id. [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:111-139]",
       "addedAtIteration": 7,
       "sources": [
         "`.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts`",
@@ -1079,7 +1079,7 @@
     },
     {
       "id": "finding-7-9-the-inline-research-yaml-carries-explicit-branches-only-for-native-cli-claude-co",
-      "text": "The inline research YAML carries explicit branches only for `native`, `cli-claude-code`, `cli-opencode` and `cli-codex`; `cli-cursor`, `cli-devin`, `cli-pi` and `cli-deepseek-harness` are handled by the shared fan-out adapters. A `cli-mistral-vibe` single-executor run therefore needs either a new inline branch or the documented fan-out-only path. [SOURCE: .skilled/skills/system-deep-loop/deep-research/SKILL.md:92-95]",
+      "text": "The inline research YAML carries explicit branches only for `native`, `cli-claude-code`, `cli-opencode` and `cli-codex`; `removed-cli`, `removed-cli`, `cli-pi` and `removed-cli` are handled by the shared fan-out adapters. A `cli-mistral-vibe` single-executor run therefore needs either a new inline branch or the documented fan-out-only path. [SOURCE: .skilled/skills/system-deep-loop/deep-research/SKILL.md:92-95]",
       "addedAtIteration": 7,
       "sources": [
         "`.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts`",
@@ -1241,7 +1241,7 @@
     },
     {
       "id": "ruled-out-cda24f3420da",
-      "text": "Confirming which of the seven mirrors' generation scripts would be reusable for Vibe. The scripts are per-runtime (`sync-skills-dsh.cjs`, `sync-prompts-dsh.cjs`, and so on), so a Vibe mirror needs its own writers rather than a parameterised one. Out of scope for a research pass.",
+      "text": "Confirming which of the seven mirrors' generation scripts would be reusable for Vibe. The scripts are per-runtime (`sync-skills-removed-cli.cjs`, `sync-prompts-removed-cli.cjs`, and so on), so a Vibe mirror needs its own writers rather than a parameterised one. Out of scope for a research pass.",
       "contentHash": "cda24f3420da",
       "addedAtIteration": 3
     },

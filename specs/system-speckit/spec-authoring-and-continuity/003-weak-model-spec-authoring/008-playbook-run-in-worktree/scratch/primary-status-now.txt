@@ -1,5 +1,5 @@
- D specs/sk-doc/060-create-goal-mode/012-goal-send-and-dedupe/scratch/runtime-verification/devin/01-unit-tests.txt
- D specs/sk-doc/060-create-goal-mode/012-goal-send-and-dedupe/scratch/runtime-verification/devin/02-dv022.txt
+ D specs/sk-doc/060-create-goal-mode/012-goal-send-and-dedupe/scratch/runtime-verification/removed-cli/01-unit-tests.txt
+ D specs/sk-doc/060-create-goal-mode/012-goal-send-and-dedupe/scratch/runtime-verification/removed-cli/02-dv022.txt
 ?? specs/sk-code/013-private-surface-skills/004-private-local-skills/scratch/commit-message-obsidian.txt
 ?? specs/sk-code/013-private-surface-skills/004-private-local-skills/scratch/commit-message-webflow.txt
 ?? specs/sk-code/013-private-surface-skills/004-private-local-skills/scratch/orchestrator-steps.md

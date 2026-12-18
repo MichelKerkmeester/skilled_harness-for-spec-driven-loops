@@ -82,7 +82,7 @@
 {"row": 82, "label": "intended", "pick": ".skilled/skills/system-deep-loop/deep-review/references/convergence/convergence.md"}
 {"row": 83, "label": "cant_tell", "pick": ""}
 {"row": 84, "label": "intended", "pick": ".skilled/skills/system-spec-kit/shared/ipc/socket-server.ts"}
-{"row": 85, "label": "intended", "pick": ".devin/hooks/spec-gate-classify.mjs"}
+{"row": 85, "label": "intended", "pick": ".removed-cli/hooks/spec-gate-classify.mjs"}
 {"row": 86, "label": "intended", "pick": ".skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts"}
 {"row": 87, "label": "cant_tell", "pick": ""}
 {"row": 88, "label": "intended", "pick": ".skilled/skills/system-spec-kit/references/debugging/troubleshooting.md"}

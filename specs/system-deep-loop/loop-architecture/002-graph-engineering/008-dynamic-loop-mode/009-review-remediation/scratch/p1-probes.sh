@@ -29,7 +29,7 @@ node $L next --packet "$D"; echo
 echo "== P1-2 cap wording: runner vs goal lint on 'twenty-one rounds'"
 sed -i '' 's/Cap: 3 rotations/Cap: twenty-one rotations/' "$D/goal.md"
 node $L check --packet "$D"; echo
-echo "== P1-3 dsh and Vibe prompt mirrors"
-ls .dsh/prompts/deep-loop.md .vibe/prompts/deep-loop.md 2>&1
+echo "== P1-3 removed-cli and Vibe prompt mirrors"
+ls .removed-cli/prompts/deep-loop.md .vibe/prompts/deep-loop.md 2>&1
 echo "== P1-4 hub-only prompt"
 node .skilled/bin/compiled-route.cjs --hub system-deep-loop --prompt "use the system-deep-loop skill" 2>&1 | head -c 600; echo

@@ -35,7 +35,7 @@ const RAD = '.skilled/skills/system-skill-advisor/runtime/scripts/routing-accura
 const RL = 'specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/007-per-runtime-behaviour-proof/scratch';
 const logs = process.argv.slice(2).length > 0
   ? process.argv.slice(2)
-  : [`${RL}/runs-pre.jsonl`, `${RL}/runs-pre-dsh-rerun.jsonl`, `${RL}/runs-final.jsonl`];
+  : [`${RL}/runs-pre.jsonl`, `${RL}/runs-pre-removed-cli-rerun.jsonl`, `${RL}/runs-final.jsonl`];
 
 const labels = new Map();
 for (const text of execFileSync('jq', ['-c', 'del(.prompt)', `${RAD}/command-prompts.jsonl`], { encoding: 'utf8' }).split('\n')) {

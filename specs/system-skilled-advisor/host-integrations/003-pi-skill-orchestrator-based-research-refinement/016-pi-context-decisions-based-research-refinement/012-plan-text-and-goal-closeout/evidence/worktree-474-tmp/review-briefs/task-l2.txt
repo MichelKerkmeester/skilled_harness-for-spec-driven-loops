@@ -14,5 +14,5 @@ Read the code at HEAD:
 For intent, read P/004-*/spec.md, P/009-*/spec.md and their implementation-summary.md.
 Look hardest at: a throw that still yields empty output or invalid JSON, a crash inside the
 fallback path itself, a deferred receipt committed although delivery failed, a fallback that
-other runtimes (Vibe, DSH) wrapping this handler would mishandle, and a doc line that misstates
+other runtimes (Vibe, removed-cli) wrapping this handler would mishandle, and a doc line that misstates
 when the variable takes effect.

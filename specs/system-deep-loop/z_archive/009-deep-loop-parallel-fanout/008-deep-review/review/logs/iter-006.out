@@ -110,7 +110,7 @@ const EXECUTOR_BINARY_BY_KIND: Partial<Record<ExecutorKind, string>> = {
   'cli-gemini': 'gemini',
   'cli-claude-code': 'claude',
   'cli-opencode': 'opencode',
-  'cli-devin': 'devin',
+  'removed-cli': 'removed-cli',
 };
 
 const EXECUTOR_SESSION_ENV_BY_KIND: Partial<Record<ExecutorKind, string>> = {
@@ -118,7 +118,7 @@ const EXECUTOR_SESSION_ENV_BY_KIND: Partial<Record<ExecutorKind, string>> = {
   'cli-gemini': 'GEMINI_SESSION_ID',
   'cli-claude-code': 'CLAUDE_CODE_SESSION_ID',
   'cli-opencode': 'OPENCODE_SESSION_ID',
-  'cli-devin': 'DEVIN_SESSION_ID',
+  'removed-cli': 'DEVIN_SESSION_ID',
 };
 
 const EXECUTOR_STATE_ENV_BY_KIND: Partial<Record<ExecutorKind, string[]>> = {
@@ -126,7 +126,7 @@ const EXECUTOR_STATE_ENV_BY_KIND: Partial<Record<ExecutorKind, string[]>> = {
   'cli-gemini': ['SPECKIT_GEMINI_STATE_DIR', 'GEMINI_HOME'],
   'cli-claude-code': ['SPECKIT_CLAUDE_CODE_STATE_DIR', 'CLAUDE_CODE_HOME', 'CLAUDE_HOME'],
   'cli-opencode': ['SPECKIT_OPENCODE_STATE_DIR', 'OPENCODE_HOME'],
-  'cli-devin': ['SPECKIT_DEVIN_STATE_DIR', 'DEVIN_HOME'],
+  'removed-cli': ['SPECKIT_DEVIN_STATE_DIR', 'DEVIN_HOME'],
 };
 
 const EXECUTOR_DEFAULT_HOME_DIR_BY_KIND: Partial<Record<ExecutorKind, string>> = {
@@ -134,7 +134,7 @@ const EXECUTOR_DEFAULT_HOME_DIR_BY_KIND: Partial<Record<ExecutorKind, string>> =
   'cli-gemini': '.gemini',
   'cli-claude-code': '.claude',
   'cli-opencode': '.opencode',
-  'cli-devin': '.devin',
+  'removed-cli': '.removed-cli',
 };
 
 const EXECUTOR_COMMON_ENV_ALLOWLIST = new Set([
@@ -151,7 +151,7 @@ const EXECUTOR_ENV_PREFIXES_BY_KIND: Partial<Record<ExecutorKind, string[]>> = {
   'cli-gemini': ['GEMINI_', 'GOOGLE_'],
   'cli-claude-code': ['CLAUDE_', 'CLAUDE_CODE_', 'ANTHROPIC_'],
   'cli-opencode': ['OPENCODE_'],
-  'cli-devin': ['DEVIN_'],
+  'removed-cli': ['DEVIN_'],
 };
 
 type RunAuditedExecutorCommandInput = {
@@ -820,7 +820,7 @@ exec
     48	  'cli-gemini': 'gemini',
     49	  'cli-claude-code': 'claude',
     50	  'cli-opencode': 'opencode',
-    51	  'cli-devin': 'devin',
+    51	  'removed-cli': 'removed-cli',
     52	};
     53	
     54	const EXECUTOR_SESSION_ENV_BY_KIND: Partial<Record<ExecutorKind, string>> = {
@@ -828,7 +828,7 @@ exec
     56	  'cli-gemini': 'GEMINI_SESSION_ID',
     57	  'cli-claude-code': 'CLAUDE_CODE_SESSION_ID',
     58	  'cli-opencode': 'OPENCODE_SESSION_ID',
-    59	  'cli-devin': 'DEVIN_SESSION_ID',
+    59	  'removed-cli': 'DEVIN_SESSION_ID',
     60	};
     61	
     62	const EXECUTOR_STATE_ENV_BY_KIND: Partial<Record<ExecutorKind, string[]>> = {
@@ -836,7 +836,7 @@ exec
     64	  'cli-gemini': ['SPECKIT_GEMINI_STATE_DIR', 'GEMINI_HOME'],
     65	  'cli-claude-code': ['SPECKIT_CLAUDE_CODE_STATE_DIR', 'CLAUDE_CODE_HOME', 'CLAUDE_HOME'],
     66	  'cli-opencode': ['SPECKIT_OPENCODE_STATE_DIR', 'OPENCODE_HOME'],
-    67	  'cli-devin': ['SPECKIT_DEVIN_STATE_DIR', 'DEVIN_HOME'],
+    67	  'removed-cli': ['SPECKIT_DEVIN_STATE_DIR', 'DEVIN_HOME'],
     68	};
     69	
     70	const EXECUTOR_DEFAULT_HOME_DIR_BY_KIND: Partial<Record<ExecutorKind, string>> = {
@@ -844,7 +844,7 @@ exec
     72	  'cli-gemini': '.gemini',
     73	  'cli-claude-code': '.claude',
     74	  'cli-opencode': '.opencode',
-    75	  'cli-devin': '.devin',
+    75	  'removed-cli': '.removed-cli',
     76	};
     77	
     78	const EXECUTOR_COMMON_ENV_ALLOWLIST = new Set([
@@ -861,7 +861,7 @@ exec
     89	  'cli-gemini': ['GEMINI_', 'GOOGLE_'],
     90	  'cli-claude-code': ['CLAUDE_', 'CLAUDE_CODE_', 'ANTHROPIC_'],
     91	  'cli-opencode': ['OPENCODE_'],
-    92	  'cli-devin': ['DEVIN_'],
+    92	  'removed-cli': ['DEVIN_'],
     93	};
     94	
     95	type RunAuditedExecutorCommandInput = {
@@ -1679,17 +1679,17 @@ exec
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/002-spec-kit-internals/001-resource-map-deep-loop-fix/002-resource-map-template-creation/implementation-summary.md
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/002-spec-kit-internals/001-resource-map-deep-loop-fix/002-resource-map-template-creation/graph-metadata.json
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-4-2026-05-26-reorg/017-phase-reorg-and-renumber/scratch/rg/ref-002-resource-map-deep-loop-fix-all.txt
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-cli-devin-deep-loop-alignment/resource-map.md
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-cli-devin-deep-loop-alignment/spec.md
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-cli-devin-deep-loop-alignment/plan.md
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-cli-devin-deep-loop-alignment/tasks.md
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-cli-devin-deep-loop-alignment/description.json
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-cli-devin-deep-loop-alignment/implementation-summary.md
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-cli-devin-deep-loop-alignment/graph-metadata.json
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-cli-devin-deep-loop-alignment/research/gpt-5.5-phase4-review.md
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-cli-devin-deep-loop-alignment/research/gpt-5.5-review.md
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-cli-devin-deep-loop-alignment/research/edit-evidence-phase3.md
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-cli-devin-deep-loop-alignment/research/edit-evidence-phase2.md
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-removed-cli-deep-loop-alignment/resource-map.md
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-removed-cli-deep-loop-alignment/spec.md
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-removed-cli-deep-loop-alignment/plan.md
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-removed-cli-deep-loop-alignment/tasks.md
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-removed-cli-deep-loop-alignment/description.json
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-removed-cli-deep-loop-alignment/implementation-summary.md
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-removed-cli-deep-loop-alignment/graph-metadata.json
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-removed-cli-deep-loop-alignment/research/gpt-5.5-phase4-review.md
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-removed-cli-deep-loop-alignment/research/gpt-5.5-review.md
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-removed-cli-deep-loop-alignment/research/edit-evidence-phase3.md
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-removed-cli-deep-loop-alignment/research/edit-evidence-phase2.md
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/000-release-and-program-cleanup/001-release-readiness/003-release-readiness-deep-review-audits/007-deep-loop-workflow-integrity-audit/spec.md
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/000-release-and-program-cleanup/001-release-readiness/003-release-readiness-deep-review-audits/007-deep-loop-workflow-integrity-audit/plan.md
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/000-release-and-program-cleanup/001-release-readiness/003-release-readiness-deep-review-audits/007-deep-loop-workflow-integrity-audit/checklist.md

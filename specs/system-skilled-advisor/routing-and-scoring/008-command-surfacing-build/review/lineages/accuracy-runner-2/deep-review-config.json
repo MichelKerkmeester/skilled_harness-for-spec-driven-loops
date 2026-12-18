@@ -41,7 +41,7 @@
     "traceability",
     "maintainability"
   ],
-  "reviewFocus": "Code review of command surfacing, PASS TWO. First read the full instructions in the pass-two instructions file and follow them: for each pass-one finding in the accuracy-runner area, re-read the code and say whether the fix holds; review every file marked yes (changed since pass one) line by line for a defect the fix introduced; then look for new defects. Scope file lists area, path and changed-since-pass-one. Check behaviour on claude, codex, opencode, pi, devin and dsh; safety of offering a mutating command; holdout hygiene, so no tune, fix or report path reads or leaks holdout rows; docs that disagree with code. Never read or print holdout prompt text (split holdout in command-prompts.jsonl, or holdout-prompts.jsonl): counts only. Change no code, write only inside the lineage folder.",
+  "reviewFocus": "Code review of command surfacing, PASS TWO. First read the full instructions in the pass-two instructions file and follow them: for each pass-one finding in the accuracy-runner area, re-read the code and say whether the fix holds; review every file marked yes (changed since pass one) line by line for a defect the fix introduced; then look for new defects. Scope file lists area, path and changed-since-pass-one. Check behaviour on claude, codex, opencode, pi, removed-cli and removed-cli; safety of offering a mutating command; holdout hygiene, so no tune, fix or report path reads or leaks holdout rows; docs that disagree with code. Never read or print holdout prompt text (split holdout in command-prompts.jsonl, or holdout-prompts.jsonl): counts only. Change no code, write only inside the lineage folder.",
   "resource_map_present": false,
   "resource_map": {
     "emit": true

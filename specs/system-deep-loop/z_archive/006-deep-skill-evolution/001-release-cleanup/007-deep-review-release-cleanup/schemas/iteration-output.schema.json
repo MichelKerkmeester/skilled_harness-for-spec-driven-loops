@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://internal/spec/131/000/003/iteration-output.schema.json",
   "title": "Deep-Research Iteration Output",
-  "description": "Shape of one phase-5 iteration output file (research/iterations/iter-NN-cli-devin.json). Drives convergence calculation in step 5a and merge logic in step 5b. Per ADR-001, all 10 iterations run on cli-devin with swe-1.6; executor and model are constrained accordingly.",
+  "description": "Shape of one phase-5 iteration output file (research/iterations/iter-NN-removed-cli.json). Drives convergence calculation in step 5a and merge logic in step 5b. Per ADR-001, all 10 iterations run on removed-cli with swe-1.6; executor and model are constrained accordingly.",
   "type": "object",
   "required": [
     "iteration",
@@ -25,8 +25,8 @@
     },
     "executor": {
       "type": "string",
-      "enum": ["cli-devin"],
-      "description": "CLI binary that ran this iteration. Constrained to cli-devin only per ADR-001."
+      "enum": ["removed-cli"],
+      "description": "CLI binary that ran this iteration. Constrained to removed-cli only per ADR-001."
     },
     "model": {
       "type": "string",
@@ -36,7 +36,7 @@
     "prompt_framework": {
       "type": "string",
       "enum": ["RCAF", "STAR", "BUILD", "free-form"],
-      "description": "Framework used to compose the dispatch prompt (RCAF default for SWE-1.6 per cli-devin/SKILL.md)"
+      "description": "Framework used to compose the dispatch prompt (RCAF default for SWE-1.6 per removed-cli/SKILL.md)"
     },
     "started_at": {
       "type": "string",
@@ -115,7 +115,7 @@
   "examples": [
     {
       "iteration": 1,
-      "executor": "cli-devin",
+      "executor": "removed-cli",
       "model": "swe-1.6",
       "prompt_framework": "RCAF",
       "started_at": "2026-05-27T09:00:00Z",
@@ -148,7 +148,7 @@
     },
     {
       "iteration": 5,
-      "executor": "cli-devin",
+      "executor": "removed-cli",
       "model": "swe-1.6",
       "prompt_framework": "RCAF",
       "started_at": "2026-05-27T11:00:00Z",

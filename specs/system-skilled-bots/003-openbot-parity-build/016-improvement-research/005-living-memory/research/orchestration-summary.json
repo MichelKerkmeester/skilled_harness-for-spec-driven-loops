@@ -10,7 +10,7 @@
       "F-1-003",
       "F-1-005"
     ],
-    "devin": [
+    "removed-cli": [
       "F-1-002",
       "F-1-004",
       "F-1-006"
@@ -46,7 +46,7 @@
       "rerun_command": null
     },
     {
-      "label": "devin",
+      "label": "removed-cli",
       "status": "succeeded",
       "failure_class": null,
       "exit_code": 0,
@@ -57,7 +57,7 @@
     "total": null,
     "by_lineage": {
       "fable": 12.478404,
-      "devin": null
+      "removed-cli": null
     }
   }
 }

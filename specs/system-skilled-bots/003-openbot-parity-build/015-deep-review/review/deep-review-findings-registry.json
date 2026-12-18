@@ -1,7 +1,7 @@
 {
   "mergedFrom": [
     "codex",
-    "devin",
+    "removed-cli",
     "pi",
     "vibe-1",
     "vibe-2"
@@ -12,8 +12,8 @@
       "model": "gpt-6-luna",
       "reasoningEffort": "xhigh"
     },
-    "devin": {
-      "kind": "cli-devin",
+    "removed-cli": {
+      "kind": "removed-cli",
       "model": "deepseek-v4-1-flash-max",
       "reasoningEffort": null
     },
@@ -189,7 +189,7 @@
       "verifyCommand": null,
       "deferReason": "F003 is a P2 advisory. Goal D6 leaves a P2 open in the report and the fix pass fixes P0 and P1 only.",
       "_lineages": [
-        "devin",
+        "removed-cli",
         "pi",
         "vibe-1",
         "vibe-2"
@@ -198,7 +198,7 @@
       "mergedLineageFindings": [
         {
           "lineageId": "R3-P1-001",
-          "lineage": "devin",
+          "lineage": "removed-cli",
           "severity": "P1",
           "title": "The module inventory opening sentence undercounts the folder by eighteen modules",
           "file": ".skilled/skills/system-skilled-bots/runtime/lib/README.md:15",
@@ -275,7 +275,7 @@
       "verifyCommand": null,
       "deferReason": "F004 is a P2 advisory. Goal D6 leaves a P2 open in the report and the fix pass fixes P0 and P1 only.",
       "_lineages": [
-        "devin",
+        "removed-cli",
         "pi",
         "vibe-2"
       ],
@@ -283,7 +283,7 @@
       "mergedLineageFindings": [
         {
           "lineageId": "R3-P1-002",
-          "lineage": "devin",
+          "lineage": "removed-cli",
           "severity": "P1",
           "title": "The FILES table omits two modules while listing a declaration file",
           "file": ".skilled/skills/system-skilled-bots/runtime/lib/README.md:47",
@@ -368,7 +368,7 @@
       "verifyCommand": null,
       "deferReason": null,
       "_lineages": [
-        "devin",
+        "removed-cli",
         "pi",
         "vibe-1",
         "vibe-2"
@@ -419,7 +419,7 @@
         },
         {
           "lineageId": "R3-P2-001",
-          "lineage": "devin",
+          "lineage": "removed-cli",
           "severity": "P2",
           "title": "The delivery row states one channel where the module declares five and queues four",
           "file": ".skilled/skills/system-skilled-bots/runtime/lib/README.md:74",
@@ -458,7 +458,7 @@
       "verifyCommand": null,
       "deferReason": "F006 is a P2 advisory. Goal D6 leaves a P2 open in the report and the fix pass fixes P0 and P1 only.",
       "_lineages": [
-        "devin",
+        "removed-cli",
         "pi",
         "vibe-1",
         "vibe-2"
@@ -481,7 +481,7 @@
         },
         {
           "lineageId": "R6-P1-001",
-          "lineage": "devin",
+          "lineage": "removed-cli",
           "severity": "P1",
           "title": "The design mockups still describe the chat tab as a placeholder the crate no longer draws",
           "file": ".skilled/crates/bots-tui/design/mockups.md:50",
@@ -600,7 +600,7 @@
       "verifyCommand": null,
       "deferReason": "F009 is a P2 advisory. Goal D6 leaves a P2 open in the report and the fix pass fixes P0 and P1 only.",
       "_lineages": [
-        "devin",
+        "removed-cli",
         "pi",
         "vibe-1",
         "vibe-2"
@@ -623,7 +623,7 @@
         },
         {
           "lineageId": "R3-P1-003",
-          "lineage": "devin",
+          "lineage": "removed-cli",
           "severity": "P1",
           "title": "The runner row states a fixed order that is not the code fixed order",
           "file": ".skilled/skills/system-skilled-bots/runtime/lib/README.md:69",
@@ -714,7 +714,7 @@
       "verifyCommand": null,
       "deferReason": "F011 is a P2 advisory. Goal D6 leaves a P2 open in the report and the fix pass fixes P0 and P1 only.",
       "_lineages": [
-        "devin",
+        "removed-cli",
         "pi",
         "vibe-2"
       ],
@@ -736,7 +736,7 @@
         },
         {
           "lineageId": "R4-P2-001",
-          "lineage": "devin",
+          "lineage": "removed-cli",
           "severity": "P2",
           "title": "Two state-root-relative code spans are written as if they were repository paths",
           "file": ".skilled/skills/system-skilled-bots/runtime/lib/README.md:82",
@@ -793,7 +793,7 @@
       "verifyCommand": null,
       "deferReason": null,
       "_lineages": [
-        "devin",
+        "removed-cli",
         "vibe-1",
         "vibe-2"
       ],
@@ -829,7 +829,7 @@
         },
         {
           "lineageId": "R5-P2-001--eabd083e533e",
-          "lineage": "devin",
+          "lineage": "removed-cli",
           "severity": "P2",
           "title": "An apps bot whose checkout config does not parse passes the checker as an info row",
           "file": ".skilled/skills/system-skilled-bots/scripts/bot-check.cjs:265",
@@ -924,14 +924,14 @@
       "verifyCommand": null,
       "deferReason": null,
       "_lineages": [
-        "devin",
+        "removed-cli",
         "vibe-2"
       ],
       "seededDuplicateOf": null,
       "mergedLineageFindings": [
         {
           "lineageId": "R6-P2-001--1dc364af268c",
-          "lineage": "devin",
+          "lineage": "removed-cli",
           "severity": "P2",
           "title": "The hub stage-one vocabulary and run aliases are closed literal lists",
           "file": ".skilled/skills/system-skilled-bots/graph-metadata.json:44",
@@ -989,13 +989,13 @@
       "verifyCommand": null,
       "deferReason": null,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ],
       "seededDuplicateOf": null,
       "mergedLineageFindings": [
         {
           "lineageId": "R6-P1-002",
-          "lineage": "devin",
+          "lineage": "removed-cli",
           "severity": "P1",
           "title": "Three status-style prompts route to nothing",
           "file": "specs/system-skilled-bots/003-openbot-parity-build/014-skilled-and-doc-alignment/evidence/skilled-alignment/report.md:370",
@@ -1170,14 +1170,14 @@
       "verifyCommand": null,
       "deferReason": "F020 is a P2 advisory. Goal D6 leaves a P2 open in the report and the fix pass fixes P0 and P1 only.",
       "_lineages": [
-        "devin",
+        "removed-cli",
         "vibe-2"
       ],
       "seededDuplicateOf": null,
       "mergedLineageFindings": [
         {
           "lineageId": "R6-P1-003",
-          "lineage": "devin",
+          "lineage": "removed-cli",
           "severity": "P1",
           "title": "The shipped trigger index does not carry the playbook files this build added",
           "file": ".skilled/skills/system-spec-kit/runtime/data/trigger-index.json:1",
@@ -1188,7 +1188,7 @@
           "downgradeTrigger": null,
           "narrative": null,
           "iterationFile": null,
-          "withdrawalReason": "devin claim_adjudication run 6, finalSeverity none: withdrawn because the stale trigger index lives in system-spec-kit, outside the review target, and is re-filed as a cross-surface recommendation"
+          "withdrawalReason": "removed-cli claim_adjudication run 6, finalSeverity none: withdrawn because the stale trigger index lives in system-spec-kit, outside the review target, and is re-filed as a cross-surface recommendation"
         },
         {
           "lineageId": "V2-R9-P2-002",
@@ -1228,7 +1228,7 @@
       "verifyCommand": null,
       "deferReason": "F021 is a P2 advisory. Goal D6 leaves a P2 open in the report and the fix pass fixes P0 and P1 only.",
       "_lineages": [
-        "devin",
+        "removed-cli",
         "pi",
         "vibe-1",
         "vibe-2"
@@ -1237,7 +1237,7 @@
       "mergedLineageFindings": [
         {
           "lineageId": "R5-P1-001",
-          "lineage": "devin",
+          "lineage": "removed-cli",
           "severity": "P1",
           "title": "No scenario covers bots schedule install --full-access",
           "file": ".skilled/skills/system-skilled-bots/manual-testing-playbook/manual-testing-playbook.md:400",
@@ -1329,7 +1329,7 @@
       "verifyCommand": null,
       "deferReason": "F022 is a P2 advisory. Goal D6 leaves a P2 open in the report and the fix pass fixes P0 and P1 only.",
       "_lineages": [
-        "devin",
+        "removed-cli",
         "pi",
         "vibe-1"
       ],
@@ -1337,7 +1337,7 @@
       "mergedLineageFindings": [
         {
           "lineageId": "R4-P1-001",
-          "lineage": "devin",
+          "lineage": "removed-cli",
           "severity": "P1",
           "title": "The shipped bots channel unlink verb has no scenario anywhere in the playbook",
           "file": ".skilled/skills/system-skilled-bots/manual-testing-playbook/manual-testing-playbook.md:934",
@@ -1400,7 +1400,7 @@
       "verifyCommand": null,
       "deferReason": "F023 is a P2 test gap. The coordinator allowed it only inside a P1 file group. No P1 fix touched tests/cli-chat.vitest.ts, and the F120 follow-up 1c8304a2133 touched lib/conversation.ts after triage without reopening the gap, so it stays open as an advisory under goal D6.",
       "_lineages": [
-        "devin",
+        "removed-cli",
         "pi",
         "vibe-1"
       ],
@@ -1408,7 +1408,7 @@
       "mergedLineageFindings": [
         {
           "lineageId": "R5-P1-002",
-          "lineage": "devin",
+          "lineage": "removed-cli",
           "severity": "P1",
           "title": "No scenario covers bots chat --conversation <name>",
           "file": ".skilled/skills/system-skilled-bots/manual-testing-playbook/manual-testing-playbook.md:464",
@@ -1580,13 +1580,13 @@
       "verifyCommand": null,
       "deferReason": "F026 is a P2 advisory. Goal D6 leaves a P2 open in the report and the fix pass fixes P0 and P1 only.",
       "_lineages": [
-        "devin"
+        "removed-cli"
       ],
       "seededDuplicateOf": null,
       "mergedLineageFindings": [
         {
           "lineageId": "R2-P1-001",
-          "lineage": "devin",
+          "lineage": "removed-cli",
           "severity": "P1",
           "title": "The terminal roster contract is stated three ways, and the goal statement contradicts the code",
           "file": "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/goal.md:47",
@@ -1715,13 +1715,13 @@
       "verifyCommand": null,
       "deferReason": "F029 is a P2 advisory. Goal D6 leaves a P2 open in the report and the fix pass fixes P0 and P1 only.",
       "_lineages": [
-        "devin"
+        "removed-cli"
       ],
       "seededDuplicateOf": null,
       "mergedLineageFindings": [
         {
           "lineageId": "R1-P2-001--6c50f035dd4d",
-          "lineage": "devin",
+          "lineage": "removed-cli",
           "severity": "P2",
           "title": "A live lock holder older than 60 seconds is treated as stale",
           "file": ".skilled/skills/system-skilled-bots/runtime/lib/channel.ts:478",
@@ -2293,13 +2293,13 @@
       "verifyCommand": null,
       "deferReason": "F044 is a P2 advisory. Goal D6 leaves a P2 open in the report and the fix pass fixes P0 and P1 only.",
       "_lineages": [
-        "devin"
+        "removed-cli"
       ],
       "seededDuplicateOf": null,
       "mergedLineageFindings": [
         {
           "lineageId": "R1-P2-002--86f876544aa8",
-          "lineage": "devin",
+          "lineage": "removed-cli",
           "severity": "P2",
           "title": "The Telegram inline keyboard is unbounded in button count",
           "file": ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:797",
@@ -6689,7 +6689,7 @@
           0
         ],
         "lineages": [
-          "devin"
+          "removed-cli"
         ]
       },
       "frontier:F-1-005": {
@@ -7373,7 +7373,7 @@
       "remainingFrontier": [],
       "currentFocus": ""
     },
-    "devin": {
+    "removed-cli": {
       "started": [],
       "completed": [],
       "failed": [],
@@ -8159,7 +8159,7 @@
         "lineage": "codex"
       },
       {
-        "nodeId": "devin:F-1-004",
+        "nodeId": "removed-cli:F-1-004",
         "parentId": "root",
         "depth": 1,
         "scope": [
@@ -8186,7 +8186,7 @@
         "nextDimension": null,
         "visits": 4,
         "lineageNodeId": "F-1-004",
-        "lineage": "devin"
+        "lineage": "removed-cli"
       },
       {
         "nodeId": "pi:F-1-003",

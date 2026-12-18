@@ -1441,8 +1441,8 @@ git: error: couldn't create cache file '/tmp/xcrun_db-19xR1KIp' (errno=Operation
 .opencode/skills/cli-claude-code/manual_testing_playbook/manual_testing_playbook.md
 .opencode/skills/cli-codex/README.md
 .opencode/skills/cli-codex/manual_testing_playbook/manual_testing_playbook.md
-.opencode/skills/cli-devin/README.md
-.opencode/skills/cli-devin/manual_testing_playbook/manual_testing_playbook.md
+.opencode/skills/removed-cli/README.md
+.opencode/skills/removed-cli/manual_testing_playbook/manual_testing_playbook.md
 .opencode/skills/cli-gemini/README.md
 .opencode/skills/cli-gemini/manual_testing_playbook/manual_testing_playbook.md
 .opencode/skills/cli-opencode/README.md
@@ -1654,7 +1654,7 @@ git: error: couldn't create cache file '/tmp/xcrun_db-19xR1KIp' (errno=Operation
 .opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/003-gemini-user-prompt-submit.md
 .opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/004-codex-hook-and-wrapper.md
 .opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/005-opencode-plugin-bridge.md
-.opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/006-devin-user-prompt-submit.md
+.opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/006-removed-cli-user-prompt-submit.md
 .opencode/skills/system-skill-advisor/manual_testing_playbook/03--compat-and-disable/001-python-shim-stdin.md
 .opencode/skills/system-skill-advisor/manual_testing_playbook/03--compat-and-disable/002-force-local-force-native.md
 .opencode/skills/system-skill-advisor/manual_testing_playbook/03--compat-and-disable/003-global-disable-flag.md
@@ -1868,7 +1868,7 @@ git: error: couldn't create cache file '/tmp/xcrun_db-19xR1KIp' (errno=Operation
 .opencode/skills/system-spec-kit/mcp_server/hooks/claude/README.md
 .opencode/skills/system-spec-kit/mcp_server/hooks/codex/README.md
 .opencode/skills/system-spec-kit/mcp_server/hooks/codex/lib/README.md
-.opencode/skills/system-spec-kit/mcp_server/hooks/devin/README.md
+.opencode/skills/system-spec-kit/mcp_server/hooks/removed-cli/README.md
 .opencode/skills/system-spec-kit/mcp_server/hooks/gemini/README.md
 .opencode/skills/system-spec-kit/mcp_server/lib/MODULE_MAP.md
 .opencode/skills/system-spec-kit/mcp_server/lib/README.md
@@ -2399,7 +2399,7 @@ specs/sk-doc/011-skill-anchor-toc-removal/004-verification-reconciliation/spec.m
 specs/sk-doc/011-skill-anchor-toc-removal/004-verification-reconciliation/spec.md:60:### In Scope
 specs/sk-doc/011-skill-anchor-toc-removal/004-verification-reconciliation/spec.md:61:- Residual greps (TOC headings, standalone anchors) across in-scope files.
 specs/sk-doc/011-skill-anchor-toc-removal/004-verification-reconciliation/spec.md:62:- Content-safety: classify every removed diff line; confirm zero non-TOC/anchor/whitespace removals from the bulk pass.
-specs/sk-doc/011-skill-anchor-toc-removal/004-verification-reconciliation/spec.md:64:- Independent verification dispatch (CLI-Devin/SWE-1.6).
+specs/sk-doc/011-skill-anchor-toc-removal/004-verification-reconciliation/spec.md:64:- Independent verification dispatch (removed-cli/SWE-1.6).
 specs/sk-doc/011-skill-anchor-toc-removal/004-verification-reconciliation/spec.md:67:### Out of Scope
 specs/sk-doc/011-skill-anchor-toc-removal/004-verification-reconciliation/spec.md:68:- Any further content edits beyond fixing defects verification surfaces.
 specs/sk-doc/011-skill-anchor-toc-removal/004-verification-reconciliation/spec.md:75:<!-- /ANCHOR:scope -->
@@ -2408,7 +2408,7 @@ specs/sk-doc/011-skill-anchor-toc-removal/004-verification-reconciliation/spec.m
 specs/sk-doc/011-skill-anchor-toc-removal/004-verification-reconciliation/spec.md:86:| REQ-001 | Zero residue | 0 TOC headings + 0 standalone anchors in scope |
 specs/sk-doc/011-skill-anchor-toc-removal/004-verification-reconciliation/spec.md:87:| REQ-002 | Content safe | 0 unclassified removed lines attributable to the bulk pass |
 specs/sk-doc/011-skill-anchor-toc-removal/004-verification-reconciliation/spec.md:90:### P1 - Required (complete OR user-approved deferral)
-specs/sk-doc/011-skill-anchor-toc-removal/004-verification-reconciliation/spec.md:95:| REQ-005 | Independent check | CLI-Devin/SWE-1.6 verification attempted; result recorded |
+specs/sk-doc/011-skill-anchor-toc-removal/004-verification-reconciliation/spec.md:95:| REQ-005 | Independent check | removed-cli/SWE-1.6 verification attempted; result recorded |
 specs/sk-doc/011-skill-anchor-toc-removal/004-verification-reconciliation/spec.md:96:<!-- /ANCHOR:requirements -->
 specs/sk-doc/011-skill-anchor-toc-removal/004-verification-reconciliation/spec.md:100:<!-- ANCHOR:success-criteria -->
 specs/sk-doc/011-skill-anchor-toc-removal/004-verification-reconciliation/spec.md:105:<!-- /ANCHOR:success-criteria -->
@@ -2534,7 +2534,7 @@ specs/sk-doc/011-skill-anchor-toc-removal/002-toc-removal/spec.md:80:### P0 - Bl
 specs/sk-doc/011-skill-anchor-toc-removal/002-toc-removal/spec.md:84:| REQ-001 | TOC blocks removed | `rg -l -i "table of contents"` in scope → 0 (outside fences) |
 specs/sk-doc/011-skill-anchor-toc-removal/002-toc-removal/spec.md:85:| REQ-002 | No body content lost | `git diff` shows only TOC heading/list + wrapper deletions and blank collapses |
 specs/sk-doc/011-skill-anchor-toc-removal/002-toc-removal/spec.md:88:### P1 - Required (complete OR user-approved deferral)
-specs/sk-doc/011-skill-anchor-toc-removal/002-toc-removal/spec.md:92:| REQ-004 | Independent verification | CLI-Devin/SWE-1.6 sample sweep confirms no collateral edits |
+specs/sk-doc/011-skill-anchor-toc-removal/002-toc-removal/spec.md:92:| REQ-004 | Independent verification | removed-cli/SWE-1.6 sample sweep confirms no collateral edits |
 specs/sk-doc/011-skill-anchor-toc-removal/002-toc-removal/spec.md:93:<!-- /ANCHOR:requirements -->
 specs/sk-doc/011-skill-anchor-toc-removal/002-toc-removal/spec.md:97:<!-- ANCHOR:success-criteria -->
 specs/sk-doc/011-skill-anchor-toc-removal/002-toc-removal/spec.md:100:- **SC-001**: Zero `## TABLE OF CONTENTS` headings remain in scope (outside code fences).
@@ -2722,7 +2722,7 @@ specs/sk-doc/011-skill-anchor-toc-removal/spec.md:20:      fingerprint: "sha256:
 specs/sk-doc/011-skill-anchor-toc-removal/spec.md:23:    completion_pct: 100
 specs/sk-doc/011-skill-anchor-toc-removal/spec.md:26:      - "Anchor scope: remove both TOC blocks AND ANCHOR comment delimiters"
 specs/sk-doc/011-skill-anchor-toc-removal/spec.md:27:      - "File scope: comprehensive — references/, assets/, feature_catalog/, manual_testing_playbook/, and root docs"
-specs/sk-doc/011-skill-anchor-toc-removal/spec.md:28:      - "Execution: deterministic script primary; CLI-Devin/SWE-1.6 for edge cases + verification"
+specs/sk-doc/011-skill-anchor-toc-removal/spec.md:28:      - "Execution: deterministic script primary; removed-cli/SWE-1.6 for edge cases + verification"
 specs/sk-doc/011-skill-anchor-toc-removal/spec.md:34:# Feature Specification: Skill Anchor + TOC Removal
 specs/sk-doc/011-skill-anchor-toc-removal/spec.md:36:<!-- ANCHOR:metadata -->
 specs/sk-doc/011-skill-anchor-toc-removal/spec.md:43:| **Status** | Complete |
@@ -2852,10 +2852,10 @@ specs/sk-doc/011-skill-anchor-toc-removal/004-verification-reconciliation/implem
 specs/sk-doc/011-skill-anchor-toc-removal/004-verification-reconciliation/implementation-summary.md:55:| `validate_document.py` on changed READMEs | Exit 0 |
 specs/sk-doc/011-skill-anchor-toc-removal/004-verification-reconciliation/implementation-summary.md:58:<!-- /ANCHOR:what-built -->
 specs/sk-doc/011-skill-anchor-toc-removal/004-verification-reconciliation/implementation-summary.md:62:<!-- ANCHOR:how-delivered -->
-specs/sk-doc/011-skill-anchor-toc-removal/004-verification-reconciliation/implementation-summary.md:65:Layered verification: residual greps, full-diff per-file classification, validator and test-suite runs, an independent Devin dispatch, then strict packet validation.
+specs/sk-doc/011-skill-anchor-toc-removal/004-verification-reconciliation/implementation-summary.md:65:Layered verification: residual greps, full-diff per-file classification, validator and test-suite runs, an independent removed-cli dispatch, then strict packet validation.
 specs/sk-doc/011-skill-anchor-toc-removal/004-verification-reconciliation/implementation-summary.md:66:<!-- /ANCHOR:how-delivered -->
 specs/sk-doc/011-skill-anchor-toc-removal/004-verification-reconciliation/implementation-summary.md:70:<!-- ANCHOR:decisions -->
-specs/sk-doc/011-skill-anchor-toc-removal/004-verification-reconciliation/implementation-summary.md:76:| Treat the Devin permission block as non-fatal | Deterministic verification fully covers the content-safety claim |
+specs/sk-doc/011-skill-anchor-toc-removal/004-verification-reconciliation/implementation-summary.md:76:| Treat the removed-cli permission block as non-fatal | Deterministic verification fully covers the content-safety claim |
 specs/sk-doc/011-skill-anchor-toc-removal/004-verification-reconciliation/implementation-summary.md:77:<!-- /ANCHOR:decisions -->
 specs/sk-doc/011-skill-anchor-toc-removal/004-verification-reconciliation/implementation-summary.md:81:<!-- ANCHOR:verification -->
 specs/sk-doc/011-skill-anchor-toc-removal/004-verification-reconciliation/implementation-summary.md:82:## Verification
@@ -2863,7 +2863,7 @@ specs/sk-doc/011-skill-anchor-toc-removal/004-verification-reconciliation/implem
 specs/sk-doc/011-skill-anchor-toc-removal/004-verification-reconciliation/implementation-summary.md:87:| Content safety | Pass | 0 unclassified bulk-pass removals |
 specs/sk-doc/011-skill-anchor-toc-removal/004-verification-reconciliation/implementation-summary.md:90:<!-- /ANCHOR:verification -->
 specs/sk-doc/011-skill-anchor-toc-removal/004-verification-reconciliation/implementation-summary.md:94:<!-- ANCHOR:limitations -->
-specs/sk-doc/011-skill-anchor-toc-removal/004-verification-reconciliation/implementation-summary.md:97:1. Independent CLI-Devin verification was inconclusive due to its non-interactive permission model; the deterministic full-coverage check supersedes it.
+specs/sk-doc/011-skill-anchor-toc-removal/004-verification-reconciliation/implementation-summary.md:97:1. Independent removed-cli verification was inconclusive due to its non-interactive permission model; the deterministic full-coverage check supersedes it.
 specs/sk-doc/011-skill-anchor-toc-removal/004-verification-reconciliation/implementation-summary.md:98:<!-- /ANCHOR:limitations -->
 specs/sk-doc/011-skill-anchor-toc-removal/003-anchor-comment-removal/implementation-summary.md:2:title: "Implementation Summary: Bulk Comment-Anchor Removal"
 specs/sk-doc/011-skill-anchor-toc-removal/003-anchor-comment-removal/implementation-summary.md:3:description: "Removed standalone ANCHOR comments from 673 in-scope skill markdown files; preserved spec-kit template anchors and live anchor-system documentation."
@@ -3032,7 +3032,7 @@ exec
  .../manual_testing_playbook.md                     |  27 +--
  .opencode/skills/cli-codex/README.md               |  46 -----
  .../manual_testing_playbook.md                     |  23 ---
- .opencode/skills/cli-devin/README.md               |  41 ----
+ .opencode/skills/removed-cli/README.md               |  41 ----
  .../manual_testing_playbook.md                     |  22 ---
  .opencode/skills/cli-gemini/README.md              |  47 -----
  .../manual_testing_playbook.md                     |  20 --
@@ -3228,7 +3228,7 @@ exec
     25	    answered_questions:
     26	      - "Anchor scope: remove both TOC blocks AND ANCHOR comment delimiters"
     27	      - "File scope: comprehensive — references/, assets/, feature_catalog/, manual_testing_playbook/, and root docs"
-    28	      - "Execution: deterministic script primary; CLI-Devin/SWE-1.6 for edge cases + verification"
+    28	      - "Execution: deterministic script primary; removed-cli/SWE-1.6 for edge cases + verification"
     29	---
     30	
     31	<!-- SPECKIT_TEMPLATE_SOURCE: spec-core | v2.2 -->
@@ -3404,7 +3404,7 @@ exec
     54	| Removed-line classification (full diff) | Every removal from the bulk pass is a TOC heading, TOC link, anchor comment, blank, or rule; 0 unclassified attributable to the mechanical pass |
     55	| `validate_document.py` on changed READMEs | Exit 0 |
     56	| sk-doc validator suite | 11/11 |
-    57	| CLI-Devin/SWE-1.6 sweep | Dispatched (auth OK); `auto` mode blocked non-interactive `git diff`, so the full-coverage deterministic classification is the authoritative content-safety proof |
+    57	| removed-cli/SWE-1.6 sweep | Dispatched (auth OK); `auto` mode blocked non-interactive `git diff`, so the full-coverage deterministic classification is the authoritative content-safety proof |
     58	<!-- /ANCHOR:what-built -->
     59	
     60	---
@@ -3412,7 +3412,7 @@ exec
     62	<!-- ANCHOR:how-delivered -->
     63	## How It Was Delivered
     64	
-    65	Layered verification: residual greps, full-diff per-file classification, validator and test-suite runs, an independent Devin dispatch, then strict packet validation.
+    65	Layered verification: residual greps, full-diff per-file classification, validator and test-suite runs, an independent removed-cli dispatch, then strict packet validation.
     66	<!-- /ANCHOR:how-delivered -->
     67	
     68	---
@@ -3422,8 +3422,8 @@ exec
     72	
     73	| Decision | Rationale |
     74	|----------|-----------|
-    75	| Per-file diff classification over a Devin sample | Full coverage of all changed files is stronger proof than an 8-file LLM sweep |
-    76	| Treat the Devin permission block as non-fatal | Deterministic verification fully covers the content-safety claim |
+    75	| Per-file diff classification over a removed-cli sample | Full coverage of all changed files is stronger proof than an 8-file LLM sweep |
+    76	| Treat the removed-cli permission block as non-fatal | Deterministic verification fully covers the content-safety claim |
     77	<!-- /ANCHOR:decisions -->
     78	
     79	---
@@ -3444,7 +3444,7 @@ exec
     94	<!-- ANCHOR:limitations -->
     95	## Known Limitations
     96	
-    97	1. Independent CLI-Devin verification was inconclusive due to its non-interactive permission model; the deterministic full-coverage check supersedes it.
+    97	1. Independent removed-cli verification was inconclusive due to its non-interactive permission model; the deterministic full-coverage check supersedes it.
     98	<!-- /ANCHOR:limitations -->
 
 exec
@@ -3504,7 +3504,7 @@ exec
     52	
     53	- [x] T003 Classify every removed diff line; 0 unclassified from bulk pass
     54	- [x] T004 validate_document.py + validator suite green
-    55	- [x] T005 Dispatch CLI-Devin/SWE-1.6 sweep (recorded outcome)
+    55	- [x] T005 Dispatch removed-cli/SWE-1.6 sweep (recorded outcome)
     56	<!-- /ANCHOR:phase-2 -->
     57	
     58	---
@@ -3602,7 +3602,7 @@ exec
     61	- Residual greps (TOC headings, standalone anchors) across in-scope files.
     62	- Content-safety: classify every removed diff line; confirm zero non-TOC/anchor/whitespace removals from the bulk pass.
     63	- `validate_document.py` on changed READMEs + the validator test suite.
-    64	- Independent verification dispatch (CLI-Devin/SWE-1.6).
+    64	- Independent verification dispatch (removed-cli/SWE-1.6).
     65	- `validate.sh --strict` on the 117 packet; metadata + status reconciliation.
     66	
     67	### Out of Scope
@@ -3633,7 +3633,7 @@ exec
     92	| ID | Requirement | Acceptance Criteria |
     93	|----|-------------|---------------------|
     94	| REQ-004 | Packet validates | `validate.sh --strict` passes on parent + children |
-    95	| REQ-005 | Independent check | CLI-Devin/SWE-1.6 verification attempted; result recorded |
+    95	| REQ-005 | Independent check | removed-cli/SWE-1.6 verification attempted; result recorded |
     96	<!-- /ANCHOR:requirements -->
     97	
     98	---
@@ -3749,11 +3749,11 @@ exec
 /bin/zsh -lc "git show --unified=0 --no-ext-diff 1e58d845af -- .opencode/commands/create/README.txt .opencode/commands/create/assets/create_feature_catalog_auto.yaml .opencode/commands/create/assets/create_feature_catalog_confirm.yaml .opencode/commands/create/assets/create_folder_readme_auto.yaml .opencode/commands/create/assets/create_folder_readme_confirm.yaml .opencode/commands/create/assets/create_testing_playbook_auto.yaml .opencode/commands/create/assets/create_testing_playbook_confirm.yaml .opencode/skills/sk-doc/assets/template_rules.json .opencode/skills/sk-doc/scripts/tests/test_validator.py 2>/dev/null | rg '"'^'"\\+' | rg -n -i 'api[_-]?key|secret|token|password|passwd|credential|private key|BEGIN .*PRIVATE|/Users/|/home/|chmod|permission|allowlist|denylist|shell|exec|eval|subprocess|os\\.system|child_process|dangerously|innerHTML|curl|http://' || true" in /Users/michelkerkmeester/MEGA/Development/Code_Environment/Public
  succeeded in 1767ms:
 1309:+# TOC heading: H1-H6, optional leading emoji/symbol token, "TABLE OF CONTENTS" | "CONTENTS" | "TOC"
-2523:+| Treat the Devin permission block as non-fatal | Deterministic verification fully covers the content-safety claim |
-2544:+1. Independent CLI-Devin verification was inconclusive due to its non-interactive permission model; the deterministic full-coverage check supersedes it.
-2634:+- [x] CLI-Devin/SWE-1.6 dispatch attempted (auto-mode blocked shell; deterministic check supersedes)
-2788:+| Risk | Devin auto-mode blocks shell in non-interactive run | No Devin verdict | Full-coverage deterministic classification supersedes the sample sweep |
-3045:+      - "Execution: deterministic script primary; CLI-Devin/SWE-1.6 for edge cases + verification"
+2523:+| Treat the removed-cli permission block as non-fatal | Deterministic verification fully covers the content-safety claim |
+2544:+1. Independent removed-cli verification was inconclusive due to its non-interactive permission model; the deterministic full-coverage check supersedes it.
+2634:+- [x] removed-cli/SWE-1.6 dispatch attempted (auto-mode blocked shell; deterministic check supersedes)
+2788:+| Risk | removed-cli auto-mode blocks shell in non-interactive run | No removed-cli verdict | Full-coverage deterministic classification supersedes the sample sweep |
+3045:+      - "Execution: deterministic script primary; removed-cli/SWE-1.6 for edge cases + verification"
 3123:+> This spec uses phased decomposition. Each phase is an independently executable child spec folder. All implementation details live inside the phase children.
 
  succeeded in 1773ms:

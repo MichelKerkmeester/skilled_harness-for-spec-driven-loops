@@ -34,9 +34,9 @@
 .opencode/skills/system-cli-orchestration/cli-claude-code/manual-testing-playbook/agent-routing/handover-agent-context-transfer.md
 .opencode/skills/system-cli-orchestration/cli-codex/SKILL.md
 .opencode/skills/system-cli-orchestration/cli-codex/assets/prompt-templates.md
-.opencode/skills/system-cli-orchestration/cli-cursor/SKILL.md
-.opencode/skills/system-cli-orchestration/cli-devin/SKILL.md
-.opencode/skills/system-cli-orchestration/cli-devin/assets/prompt-templates.md
+.opencode/skills/system-cli-orchestration/removed-cli/SKILL.md
+.opencode/skills/system-cli-orchestration/removed-cli/SKILL.md
+.opencode/skills/system-cli-orchestration/removed-cli/assets/prompt-templates.md
 .opencode/skills/system-cli-orchestration/cli-opencode/SKILL.md
 .opencode/skills/system-cli-orchestration/cli-opencode/manual-testing-playbook/integration-patterns/memory-epilogue-handback.md
 .opencode/skills/sk-doc/sk-create-command/assets/command-contract.json

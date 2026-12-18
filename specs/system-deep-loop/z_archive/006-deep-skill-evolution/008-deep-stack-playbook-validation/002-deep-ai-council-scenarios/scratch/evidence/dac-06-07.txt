@@ -1,5 +1,5 @@
 ORCHESTRATOR SPOT-VERIFICATION — deep-ai-council / 06-07 (DAC-013..018)
-Date 2026-05-27 | Executor cli-devin SWE-1.6 | Raw log scratch/logs/dac-06-07.log
+Date 2026-05-27 | Executor removed-cli SWE-1.6 | Raw log scratch/logs/dac-06-07.log
 Method §6: rg/anchor re-confirmation. Executor reported 6 PASS; orchestrator confirmed all anchors.
 
 DAC-013 PASS  7 writer fns (writeConfig..writeReport) @ scripts/lib/persist-artifacts.cjs:494-589 (count=7 confirmed)

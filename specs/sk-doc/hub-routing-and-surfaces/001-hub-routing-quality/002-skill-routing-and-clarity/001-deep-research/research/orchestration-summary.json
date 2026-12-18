@@ -26,8 +26,8 @@
   },
   "timestamp_anomalies": [
     {
-      "label": "devin",
-      "state_log": "specs/sk-doc/072-skill-routing-and-clarity/001-deep-research/research/lineages/devin/deep-research-state.jsonl",
+      "label": "removed-cli",
+      "state_log": "specs/sk-doc/072-skill-routing-and-clarity/001-deep-research/research/lineages/removed-cli/deep-research-state.jsonl",
       "window": {
         "start_at_iso": "2026-10-28T06:25:30.371Z",
         "end_at_iso": "2026-10-28T06:33:53.963Z",

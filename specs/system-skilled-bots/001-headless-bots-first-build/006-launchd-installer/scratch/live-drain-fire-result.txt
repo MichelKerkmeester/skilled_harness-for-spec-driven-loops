@@ -22,7 +22,7 @@ bots: held disabled (first-install); nothing fires until: bots enable drain
 bots: next fire: UNKNOWN
 bots: check: ok
 exit=0
-drain record executors: [{"kind":"cli-codex","path":"/opt/homebrew/bin/codex"},{"kind":"cli-claude-code","path":"/Users/michelkerkmeester/.local/bin/claude"},{"kind":"cli-opencode","path":"/Users/michelkerkmeester/.local/bin/opencode"},{"kind":"cli-cursor","path":"/Users/michelkerkmeester/.local/bin/cursor-agent"},{"kind":"cli-devin","path":"/Users/michelkerkmeester/.local/bin/devin"},{"kind":"cli-pi","path":"/Users/michelkerkmeester/.local/bin/pi"},{"kind":"cli-deepseek-harness","path":"/Users/michelkerkmeester/.local/bin/dsh"},{"kind":"cli-mistral-vibe","path":"/Users/michelkerkmeester/.local/bin/vibe"}]
+drain record executors: [{"kind":"cli-codex","path":"/opt/homebrew/bin/codex"},{"kind":"cli-claude-code","path":"/Users/michelkerkmeester/.local/bin/claude"},{"kind":"cli-opencode","path":"/Users/michelkerkmeester/.local/bin/opencode"},{"kind":"removed-cli","path":"/Users/michelkerkmeester/.local/bin/removed-cli"},{"kind":"removed-cli","path":"/Users/michelkerkmeester/.local/bin/removed-cli"},{"kind":"cli-pi","path":"/Users/michelkerkmeester/.local/bin/pi"},{"kind":"removed-cli","path":"/Users/michelkerkmeester/.local/bin/removed-cli"},{"kind":"cli-mistral-vibe","path":"/Users/michelkerkmeester/.local/bin/vibe"}]
 label: com.skilled.bots.local_2fbots-drain-probe.drain
 job EnvironmentVariables: {"SKILLED_BOTS_STATE_ROOT":"\/var\/folders\/3c\/zfqcqsts0kn19cgblj82gqhm0000gn\/T\/bots-drain-VrT5Nq\/state","SKILLED_BOTS_IDENTITY":"local\/bots-drain-probe"}
 $ bots enable drain

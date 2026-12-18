@@ -552,8 +552,8 @@ Author: MichelKerkmeester <82775228+MichelKerkmeester@users.noreply.github.com>
 .opencode/skills/cli-claude-code/manual_testing_playbook/manual_testing_playbook.md
 .opencode/skills/cli-codex/README.md
 .opencode/skills/cli-codex/manual_testing_playbook/manual_testing_playbook.md
-.opencode/skills/cli-devin/README.md
-.opencode/skills/cli-devin/manual_testing_playbook/manual_testing_playbook.md
+.opencode/skills/removed-cli/README.md
+.opencode/skills/removed-cli/manual_testing_playbook/manual_testing_playbook.md
 .opencode/skills/cli-gemini/README.md
 .opencode/skills/cli-gemini/manual_testing_playbook/manual_testing_playbook.md
 .opencode/skills/cli-opencode/README.md
@@ -765,7 +765,7 @@ Author: MichelKerkmeester <82775228+MichelKerkmeester@users.noreply.github.com>
 .opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/003-gemini-user-prompt-submit.md
 .opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/004-codex-hook-and-wrapper.md
 .opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/005-opencode-plugin-bridge.md
-.opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/006-devin-user-prompt-submit.md
+.opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/006-removed-cli-user-prompt-submit.md
 .opencode/skills/system-skill-advisor/manual_testing_playbook/03--compat-and-disable/001-python-shim-stdin.md
 .opencode/skills/system-skill-advisor/manual_testing_playbook/03--compat-and-disable/002-force-local-force-native.md
 .opencode/skills/system-skill-advisor/manual_testing_playbook/03--compat-and-disable/003-global-disable-flag.md
@@ -979,7 +979,7 @@ Author: MichelKerkmeester <82775228+MichelKerkmeester@users.noreply.github.com>
 .opencode/skills/system-spec-kit/mcp_server/hooks/claude/README.md
 .opencode/skills/system-spec-kit/mcp_server/hooks/codex/README.md
 .opencode/skills/system-spec-kit/mcp_server/hooks/codex/lib/README.md
-.opencode/skills/system-spec-kit/mcp_server/hooks/devin/README.md
+.opencode/skills/system-spec-kit/mcp_server/hooks/removed-cli/README.md
 .opencode/skills/system-spec-kit/mcp_server/hooks/gemini/README.md
 .opencode/skills/system-spec-kit/mcp_server/lib/MODULE_MAP.md
 .opencode/skills/system-spec-kit/mcp_server/lib/README.md
@@ -1456,8 +1456,8 @@ git: error: couldn't create cache file '/tmp/xcrun_db-Dq1bcJTm' (errno=Operation
 .opencode/skills/cli-claude-code/manual_testing_playbook/manual_testing_playbook.md
 .opencode/skills/cli-codex/README.md
 .opencode/skills/cli-codex/manual_testing_playbook/manual_testing_playbook.md
-.opencode/skills/cli-devin/README.md
-.opencode/skills/cli-devin/manual_testing_playbook/manual_testing_playbook.md
+.opencode/skills/removed-cli/README.md
+.opencode/skills/removed-cli/manual_testing_playbook/manual_testing_playbook.md
 .opencode/skills/cli-gemini/README.md
 .opencode/skills/cli-gemini/manual_testing_playbook/manual_testing_playbook.md
 .opencode/skills/cli-opencode/README.md
@@ -1668,7 +1668,7 @@ git: error: couldn't create cache file '/tmp/xcrun_db-Dq1bcJTm' (errno=Operation
 .opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/003-gemini-user-prompt-submit.md
 .opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/004-codex-hook-and-wrapper.md
 .opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/005-opencode-plugin-bridge.md
-.opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/006-devin-user-prompt-submit.md
+.opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/006-removed-cli-user-prompt-submit.md
 .opencode/skills/system-skill-advisor/manual_testing_playbook/03--compat-and-disable/001-python-shim-stdin.md
 .opencode/skills/system-skill-advisor/manual_testing_playbook/03--compat-and-disable/002-force-local-force-native.md
 .opencode/skills/system-skill-advisor/manual_testing_playbook/03--compat-and-disable/003-global-disable-flag.md
@@ -1882,7 +1882,7 @@ git: error: couldn't create cache file '/tmp/xcrun_db-Dq1bcJTm' (errno=Operation
 .opencode/skills/system-spec-kit/mcp_server/hooks/claude/README.md
 .opencode/skills/system-spec-kit/mcp_server/hooks/codex/README.md
 .opencode/skills/system-spec-kit/mcp_server/hooks/codex/lib/README.md
-.opencode/skills/system-spec-kit/mcp_server/hooks/devin/README.md
+.opencode/skills/system-spec-kit/mcp_server/hooks/removed-cli/README.md
 .opencode/skills/system-spec-kit/mcp_server/hooks/gemini/README.md
 .opencode/skills/system-spec-kit/mcp_server/lib/MODULE_MAP.md
 .opencode/skills/system-spec-kit/mcp_server/lib/README.md
@@ -8289,7 +8289,7 @@ pkill: Cannot get process list
 codex
 The sampled diffs so far show the intended pattern: TOC block removed, section anchors stripped, section separators left intact. One thing I’m separating carefully: several command `.txt` docs still contain anchors, but the touched hunk only removed the TOC block there, so that’s incomplete cleanup rather than this iteration’s “broken by removal” class.
 exec
-/bin/zsh -lc 'git show --format= --unified=1 1e58d845af -- .opencode/skills/cli-codex/README.md .opencode/skills/cli-devin/manual_testing_playbook/manual_testing_playbook.md .opencode/skills/deep-agent-improvement/feature_catalog/feature_catalog.md .opencode/skills/deep-review/scripts/README.md .opencode/skills/mcp-code-mode/scripts/README.md .opencode/skills/sk-code/assets/webflow/scripts/README.md .opencode/skills/system-code-graph/mcp_server/handlers/README.md .opencode/skills/system-skill-advisor/hooks/codex/README.md .opencode/skills/system-spec-kit/scripts/test-fixtures/038-placeholder-in-codeblock/spec.md' in /Users/michelkerkmeester/MEGA/Development/Code_Environment/Public
+/bin/zsh -lc 'git show --format= --unified=1 1e58d845af -- .opencode/skills/cli-codex/README.md .opencode/skills/removed-cli/manual_testing_playbook/manual_testing_playbook.md .opencode/skills/deep-agent-improvement/feature_catalog/feature_catalog.md .opencode/skills/deep-review/scripts/README.md .opencode/skills/mcp-code-mode/scripts/README.md .opencode/skills/sk-code/assets/webflow/scripts/README.md .opencode/skills/system-code-graph/mcp_server/handlers/README.md .opencode/skills/system-skill-advisor/hooks/codex/README.md .opencode/skills/system-spec-kit/scripts/test-fixtures/038-placeholder-in-codeblock/spec.md' in /Users/michelkerkmeester/MEGA/Development/Code_Environment/Public
 exec
 /bin/zsh -lc 'git show --format= --unified=1 1e58d845af -- .opencode/skills/sk-doc/assets/readme/install_guide_template.md .opencode/skills/sk-doc/assets/skill/skill_readme_template.md .opencode/skills/sk-doc/references/install_guide_creation.md .opencode/skills/sk-doc/references/manual_testing_playbook_creation.md .opencode/skills/system-code-graph/INSTALL_GUIDE.md .opencode/skills/system-skill-advisor/INSTALL_GUIDE.md' in /Users/michelkerkmeester/MEGA/Development/Code_Environment/Public
  succeeded in 1501ms:
@@ -8392,10 +8392,10 @@ index 1730d772e5..95f2ba9a67 100644
  
 -<!-- ANCHOR:related-documents -->
  ## 9. RELATED DOCUMENTS
-diff --git a/.opencode/skills/cli-devin/manual_testing_playbook/manual_testing_playbook.md b/.opencode/skills/cli-devin/manual_testing_playbook/manual_testing_playbook.md
+diff --git a/.opencode/skills/removed-cli/manual_testing_playbook/manual_testing_playbook.md b/.opencode/skills/removed-cli/manual_testing_playbook/manual_testing_playbook.md
 index 12c0b99934..0ee7287a68 100644
---- a/.opencode/skills/cli-devin/manual_testing_playbook/manual_testing_playbook.md
-+++ b/.opencode/skills/cli-devin/manual_testing_playbook/manual_testing_playbook.md
+--- a/.opencode/skills/removed-cli/manual_testing_playbook/manual_testing_playbook.md
++++ b/.opencode/skills/removed-cli/manual_testing_playbook/manual_testing_playbook.md
 @@ -31,24 +31,2 @@ Canonical package artifacts:
  
 -## TABLE OF CONTENTS
@@ -8409,7 +8409,7 @@ index 12c0b99934..0ee7287a68 100644
 -- [7. CLI INVOCATION (`DV-001..DV-004`)](#7--cli-invocation-dv-001dv-004)
 -- [8. PERMISSION MODES (`DV-005..DV-007`)](#8--permission-modes-dv-005dv-007)
 -- [9. MODEL PRESETS (`DV-008..DV-010`, `DV-026`, `DV-028..DV-029`)](#9--model-presets-dv-008dv-010-dv-026-dv-028dv-029)
--- [10. DEVIN SURFACES (`DV-011..DV-013`)](#10--devin-surfaces-dv-011dv-013)
+-- [10. removed-cli SURFACES (`DV-011..DV-013`)](#10--removed-cli-surfaces-dv-011dv-013)
 -- [11. SESSION CONTINUITY (`DV-014..DV-016`)](#11--session-continuity-dv-014dv-016)
 -- [12. CLOUD HANDOFF (`DV-017..DV-018`, `DV-027`)](#12--cloud-handoff-dv-017dv-018-dv-027)
 -- [13. SELF-INVOCATION GUARD (`DV-019..DV-020`)](#13--self-invocation-guard-dv-019dv-020)

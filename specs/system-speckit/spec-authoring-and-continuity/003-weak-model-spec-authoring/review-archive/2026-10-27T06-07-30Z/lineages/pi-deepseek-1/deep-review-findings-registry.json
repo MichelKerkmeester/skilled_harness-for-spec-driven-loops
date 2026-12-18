@@ -1609,7 +1609,7 @@
       "dimension": "traceability",
       "targetRefs": [
         ".codex/agents",
-        ".devin/agents"
+        ".removed-cli/agents"
       ],
       "bugClass": "missing_agent",
       "disposition": "not_applicable",

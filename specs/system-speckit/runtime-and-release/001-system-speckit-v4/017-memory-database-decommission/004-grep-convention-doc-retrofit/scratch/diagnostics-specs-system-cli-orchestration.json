@@ -96,7 +96,7 @@
     {
       "category": "anchor-unmatched",
       "line": 25,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-10.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-10.md",
       "rawKey": "next-focus",
       "reason": "closing marker with no open marker for id 'next-focus'",
       "severity": "warn"
@@ -104,7 +104,7 @@
     {
       "category": "anchor-unmatched",
       "line": 77,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-10.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-10.md",
       "rawKey": "carried-forward-open-questions",
       "reason": "closing marker with no open marker for id 'carried-forward-open-questions'",
       "severity": "warn"
@@ -112,7 +112,7 @@
     {
       "category": "anchor-unmatched",
       "line": 79,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-10.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-10.md",
       "rawKey": "next-focus",
       "reason": "open marker with no closing marker for id 'next-focus'",
       "severity": "warn"
@@ -120,7 +120,7 @@
     {
       "category": "anchor-unmatched",
       "line": 21,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-2.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-2.md",
       "rawKey": "next-focus",
       "reason": "closing marker with no open marker for id 'next-focus'",
       "severity": "warn"
@@ -128,7 +128,7 @@
     {
       "category": "anchor-unmatched",
       "line": 29,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-2.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-2.md",
       "rawKey": "next-focus",
       "reason": "closing marker with no open marker for id 'next-focus'",
       "severity": "warn"
@@ -136,7 +136,7 @@
     {
       "category": "anchor-unmatched",
       "line": 43,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-2.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-2.md",
       "rawKey": "carried-forward-open-questions",
       "reason": "closing marker with no open marker for id 'carried-forward-open-questions'",
       "severity": "warn"
@@ -144,7 +144,7 @@
     {
       "category": "anchor-unmatched",
       "line": 45,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-2.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-2.md",
       "rawKey": "next-focus",
       "reason": "open marker with no closing marker for id 'next-focus'",
       "severity": "warn"
@@ -152,7 +152,7 @@
     {
       "category": "anchor-unmatched",
       "line": 25,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-3.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-3.md",
       "rawKey": "next-focus",
       "reason": "closing marker with no open marker for id 'next-focus'",
       "severity": "warn"
@@ -160,7 +160,7 @@
     {
       "category": "anchor-unmatched",
       "line": 43,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-3.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-3.md",
       "rawKey": "carried-forward-open-questions",
       "reason": "closing marker with no open marker for id 'carried-forward-open-questions'",
       "severity": "warn"
@@ -168,7 +168,7 @@
     {
       "category": "anchor-unmatched",
       "line": 45,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-3.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-3.md",
       "rawKey": "next-focus",
       "reason": "open marker with no closing marker for id 'next-focus'",
       "severity": "warn"
@@ -176,7 +176,7 @@
     {
       "category": "anchor-unmatched",
       "line": 25,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-4.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-4.md",
       "rawKey": "next-focus",
       "reason": "closing marker with no open marker for id 'next-focus'",
       "severity": "warn"
@@ -184,7 +184,7 @@
     {
       "category": "anchor-unmatched",
       "line": 48,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-4.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-4.md",
       "rawKey": "carried-forward-open-questions",
       "reason": "closing marker with no open marker for id 'carried-forward-open-questions'",
       "severity": "warn"
@@ -192,7 +192,7 @@
     {
       "category": "anchor-unmatched",
       "line": 50,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-4.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-4.md",
       "rawKey": "next-focus",
       "reason": "open marker with no closing marker for id 'next-focus'",
       "severity": "warn"
@@ -200,7 +200,7 @@
     {
       "category": "anchor-unmatched",
       "line": 25,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-5.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-5.md",
       "rawKey": "next-focus",
       "reason": "closing marker with no open marker for id 'next-focus'",
       "severity": "warn"
@@ -208,7 +208,7 @@
     {
       "category": "anchor-unmatched",
       "line": 48,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-5.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-5.md",
       "rawKey": "carried-forward-open-questions",
       "reason": "closing marker with no open marker for id 'carried-forward-open-questions'",
       "severity": "warn"
@@ -216,7 +216,7 @@
     {
       "category": "anchor-unmatched",
       "line": 50,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-5.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-5.md",
       "rawKey": "next-focus",
       "reason": "open marker with no closing marker for id 'next-focus'",
       "severity": "warn"
@@ -224,7 +224,7 @@
     {
       "category": "anchor-unmatched",
       "line": 25,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-6.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-6.md",
       "rawKey": "next-focus",
       "reason": "closing marker with no open marker for id 'next-focus'",
       "severity": "warn"
@@ -232,7 +232,7 @@
     {
       "category": "anchor-unmatched",
       "line": 57,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-6.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-6.md",
       "rawKey": "carried-forward-open-questions",
       "reason": "closing marker with no open marker for id 'carried-forward-open-questions'",
       "severity": "warn"
@@ -240,7 +240,7 @@
     {
       "category": "anchor-unmatched",
       "line": 59,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-6.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-6.md",
       "rawKey": "next-focus",
       "reason": "open marker with no closing marker for id 'next-focus'",
       "severity": "warn"
@@ -248,7 +248,7 @@
     {
       "category": "anchor-unmatched",
       "line": 25,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-7.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-7.md",
       "rawKey": "next-focus",
       "reason": "closing marker with no open marker for id 'next-focus'",
       "severity": "warn"
@@ -256,7 +256,7 @@
     {
       "category": "anchor-unmatched",
       "line": 61,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-7.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-7.md",
       "rawKey": "carried-forward-open-questions",
       "reason": "closing marker with no open marker for id 'carried-forward-open-questions'",
       "severity": "warn"
@@ -264,7 +264,7 @@
     {
       "category": "anchor-unmatched",
       "line": 63,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-7.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-7.md",
       "rawKey": "next-focus",
       "reason": "open marker with no closing marker for id 'next-focus'",
       "severity": "warn"
@@ -272,7 +272,7 @@
     {
       "category": "anchor-unmatched",
       "line": 25,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-8.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-8.md",
       "rawKey": "next-focus",
       "reason": "closing marker with no open marker for id 'next-focus'",
       "severity": "warn"
@@ -280,7 +280,7 @@
     {
       "category": "anchor-unmatched",
       "line": 65,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-8.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-8.md",
       "rawKey": "carried-forward-open-questions",
       "reason": "closing marker with no open marker for id 'carried-forward-open-questions'",
       "severity": "warn"
@@ -288,7 +288,7 @@
     {
       "category": "anchor-unmatched",
       "line": 67,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-8.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-8.md",
       "rawKey": "next-focus",
       "reason": "open marker with no closing marker for id 'next-focus'",
       "severity": "warn"
@@ -296,7 +296,7 @@
     {
       "category": "anchor-unmatched",
       "line": 25,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-9.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-9.md",
       "rawKey": "next-focus",
       "reason": "closing marker with no open marker for id 'next-focus'",
       "severity": "warn"
@@ -304,7 +304,7 @@
     {
       "category": "anchor-unmatched",
       "line": 65,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-9.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-9.md",
       "rawKey": "carried-forward-open-questions",
       "reason": "closing marker with no open marker for id 'carried-forward-open-questions'",
       "severity": "warn"
@@ -312,7 +312,7 @@
     {
       "category": "anchor-unmatched",
       "line": 67,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-9.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-9.md",
       "rawKey": "next-focus",
       "reason": "open marker with no closing marker for id 'next-focus'",
       "severity": "warn"
@@ -320,7 +320,7 @@
     {
       "category": "generic-trigger",
       "line": 5,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research/research.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research/research.md",
       "rawKey": "research",
       "reason": "single token \"research\" repeats a token of its own packet folder, the shape the frontmatter editor's folder-token fallback produces; reported, never adopted as index input",
       "severity": "warn"
@@ -328,7 +328,7 @@
     {
       "category": "generic-trigger",
       "line": 8,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research/research.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research/research.md",
       "rawKey": "and",
       "reason": "every token is a stop word; reported, never adopted as index input",
       "severity": "warn"
@@ -336,7 +336,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/deep-research-dashboard.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/deep-research-dashboard.md",
       "rawKey": "research_archive",
       "reason": "directory name is not lowercase hyphen-separated: 'research_archive'",
       "severity": "warn"
@@ -344,7 +344,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/deep-research-dashboard.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/deep-research-dashboard.md",
       "rawKey": "20260727T040816Z",
       "reason": "directory name is not lowercase hyphen-separated: '20260727T040816Z'",
       "severity": "warn"
@@ -352,7 +352,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/deep-research-strategy.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/deep-research-strategy.md",
       "rawKey": "research_archive",
       "reason": "directory name is not lowercase hyphen-separated: 'research_archive'",
       "severity": "warn"
@@ -360,7 +360,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/deep-research-strategy.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/deep-research-strategy.md",
       "rawKey": "20260727T040816Z",
       "reason": "directory name is not lowercase hyphen-separated: '20260727T040816Z'",
       "severity": "warn"
@@ -368,7 +368,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/iterations/iteration-001.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/iterations/iteration-001.md",
       "rawKey": "research_archive",
       "reason": "directory name is not lowercase hyphen-separated: 'research_archive'",
       "severity": "warn"
@@ -376,7 +376,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/iterations/iteration-001.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/iterations/iteration-001.md",
       "rawKey": "20260727T040816Z",
       "reason": "directory name is not lowercase hyphen-separated: '20260727T040816Z'",
       "severity": "warn"
@@ -384,7 +384,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/iterations/iteration-002.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/iterations/iteration-002.md",
       "rawKey": "research_archive",
       "reason": "directory name is not lowercase hyphen-separated: 'research_archive'",
       "severity": "warn"
@@ -392,7 +392,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/iterations/iteration-002.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/iterations/iteration-002.md",
       "rawKey": "20260727T040816Z",
       "reason": "directory name is not lowercase hyphen-separated: '20260727T040816Z'",
       "severity": "warn"
@@ -400,7 +400,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/iterations/iteration-003.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/iterations/iteration-003.md",
       "rawKey": "research_archive",
       "reason": "directory name is not lowercase hyphen-separated: 'research_archive'",
       "severity": "warn"
@@ -408,7 +408,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/iterations/iteration-003.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/iterations/iteration-003.md",
       "rawKey": "20260727T040816Z",
       "reason": "directory name is not lowercase hyphen-separated: '20260727T040816Z'",
       "severity": "warn"
@@ -416,7 +416,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/iterations/iteration-004.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/iterations/iteration-004.md",
       "rawKey": "research_archive",
       "reason": "directory name is not lowercase hyphen-separated: 'research_archive'",
       "severity": "warn"
@@ -424,7 +424,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/iterations/iteration-004.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/iterations/iteration-004.md",
       "rawKey": "20260727T040816Z",
       "reason": "directory name is not lowercase hyphen-separated: '20260727T040816Z'",
       "severity": "warn"
@@ -432,7 +432,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/iterations/iteration-005.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/iterations/iteration-005.md",
       "rawKey": "research_archive",
       "reason": "directory name is not lowercase hyphen-separated: 'research_archive'",
       "severity": "warn"
@@ -440,7 +440,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/iterations/iteration-005.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/iterations/iteration-005.md",
       "rawKey": "20260727T040816Z",
       "reason": "directory name is not lowercase hyphen-separated: '20260727T040816Z'",
       "severity": "warn"
@@ -448,7 +448,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/prompts/iteration-1.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/prompts/iteration-1.md",
       "rawKey": "research_archive",
       "reason": "directory name is not lowercase hyphen-separated: 'research_archive'",
       "severity": "warn"
@@ -456,7 +456,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/prompts/iteration-1.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/prompts/iteration-1.md",
       "rawKey": "20260727T040816Z",
       "reason": "directory name is not lowercase hyphen-separated: '20260727T040816Z'",
       "severity": "warn"
@@ -464,7 +464,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/prompts/iteration-2.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/prompts/iteration-2.md",
       "rawKey": "research_archive",
       "reason": "directory name is not lowercase hyphen-separated: 'research_archive'",
       "severity": "warn"
@@ -472,7 +472,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/prompts/iteration-2.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/prompts/iteration-2.md",
       "rawKey": "20260727T040816Z",
       "reason": "directory name is not lowercase hyphen-separated: '20260727T040816Z'",
       "severity": "warn"
@@ -480,7 +480,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/prompts/iteration-3.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/prompts/iteration-3.md",
       "rawKey": "research_archive",
       "reason": "directory name is not lowercase hyphen-separated: 'research_archive'",
       "severity": "warn"
@@ -488,7 +488,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/prompts/iteration-3.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/prompts/iteration-3.md",
       "rawKey": "20260727T040816Z",
       "reason": "directory name is not lowercase hyphen-separated: '20260727T040816Z'",
       "severity": "warn"
@@ -496,7 +496,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/prompts/iteration-4.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/prompts/iteration-4.md",
       "rawKey": "research_archive",
       "reason": "directory name is not lowercase hyphen-separated: 'research_archive'",
       "severity": "warn"
@@ -504,7 +504,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/prompts/iteration-4.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/prompts/iteration-4.md",
       "rawKey": "20260727T040816Z",
       "reason": "directory name is not lowercase hyphen-separated: '20260727T040816Z'",
       "severity": "warn"
@@ -512,7 +512,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/prompts/iteration-5.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/prompts/iteration-5.md",
       "rawKey": "research_archive",
       "reason": "directory name is not lowercase hyphen-separated: 'research_archive'",
       "severity": "warn"
@@ -520,7 +520,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/prompts/iteration-5.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/prompts/iteration-5.md",
       "rawKey": "20260727T040816Z",
       "reason": "directory name is not lowercase hyphen-separated: '20260727T040816Z'",
       "severity": "warn"
@@ -528,7 +528,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/research.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/research.md",
       "rawKey": "research_archive",
       "reason": "directory name is not lowercase hyphen-separated: 'research_archive'",
       "severity": "warn"
@@ -536,7 +536,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/research.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/research.md",
       "rawKey": "20260727T040816Z",
       "reason": "directory name is not lowercase hyphen-separated: '20260727T040816Z'",
       "severity": "warn"
@@ -544,7 +544,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/resource-map.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/resource-map.md",
       "rawKey": "research_archive",
       "reason": "directory name is not lowercase hyphen-separated: 'research_archive'",
       "severity": "warn"
@@ -552,7 +552,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/resource-map.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/resource-map.md",
       "rawKey": "20260727T040816Z",
       "reason": "directory name is not lowercase hyphen-separated: '20260727T040816Z'",
       "severity": "warn"

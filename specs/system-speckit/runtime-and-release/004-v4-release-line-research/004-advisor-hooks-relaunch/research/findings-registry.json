@@ -33,7 +33,7 @@
     {
       "id": "question-3-advisor-prompt-hook-v4-0-0-1-v4-0-0-2-v4-0-2-0-does-every-runtime-adapter-claude",
       "inboxId": null,
-      "text": "Advisor prompt hook (v4.0.0.1, v4.0.0.2, v4.0.2.0): does every runtime adapter (.claude/hooks, .codex/hooks, .cursor/hooks, .devin/hooks, .opencode/plugins, .pi/extensions, .dsh/plugins) deliver the advisor brief from the single source in .skilled/hooks/skill-advisor, within its time limit?",
+      "text": "Advisor prompt hook (v4.0.0.1, v4.0.0.2, v4.0.2.0): does every runtime adapter (.claude/hooks, .codex/hooks, .cursor/hooks, .removed-cli/hooks, .opencode/plugins, .pi/extensions, .removed-cli/plugins) deliver the advisor brief from the single source in .skilled/hooks/skill-advisor, within its time limit?",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -189,7 +189,7 @@
     {
       "id": "question-3-advisor-prompt-hook-v4-0-0-1-v4-0-0-2-v4-0-2-0-does-every-runtime-adapter-claude",
       "inboxId": null,
-      "text": "Advisor prompt hook (v4.0.0.1, v4.0.0.2, v4.0.2.0): does every runtime adapter (.claude/hooks, .codex/hooks, .cursor/hooks, .devin/hooks, .opencode/plugins, .pi/extensions, .dsh/plugins) deliver the advisor brief from the single source in .skilled/hooks/skill-advisor, within its time limit?",
+      "text": "Advisor prompt hook (v4.0.0.1, v4.0.0.2, v4.0.2.0): does every runtime adapter (.claude/hooks, .codex/hooks, .cursor/hooks, .removed-cli/hooks, .opencode/plugins, .pi/extensions, .removed-cli/plugins) deliver the advisor brief from the single source in .skilled/hooks/skill-advisor, within its time limit?",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -301,7 +301,7 @@
       "source": "iteration-markdown"
     },
     {
-      "text": "New: is dsh's `message.source?.kind === 'user'` provenance shape stable in current dsh, or does the adapter silently skip prompts when the shape changes? The test fixture proves only the fixture.",
+      "text": "New: is removed-cli's `message.source?.kind === 'user'` provenance shape stable in current removed-cli, or does the adapter silently skip prompts when the shape changes? The test fixture proves only the fixture.",
       "addedAtIteration": 2,
       "source": "iteration-markdown"
     },
@@ -311,7 +311,7 @@
       "source": "iteration-markdown"
     },
     {
-      "text": "Does OpenCode, Cursor or Devin expose an effort flag at launch at all? That single fact decides",
+      "text": "Does OpenCode, Cursor or removed-cli expose an effort flag at launch at all? That single fact decides",
       "addedAtIteration": 3,
       "source": "iteration-markdown"
     },
@@ -751,7 +751,7 @@
       "source": "iteration-markdown"
     },
     {
-      "text": "**Does the steered dsh message carry `source.kind: 'repo-guards'` into `readTurn`?** If it does, a one-line provenance filter is the whole fix.",
+      "text": "**Does the steered removed-cli message carry `source.kind: 'repo-guards'` into `readTurn`?** If it does, a one-line provenance filter is the whole fix.",
       "addedAtIteration": 17,
       "source": "iteration-markdown"
     },
@@ -771,7 +771,7 @@
       "source": "iteration-markdown"
     },
     {
-      "text": "**Is the dsh steer loop real?** f-iter017-003 needs the two-turn harness described above to move from inferred to measured.",
+      "text": "**Is the removed-cli steer loop real?** f-iter017-003 needs the two-turn harness described above to move from inferred to measured.",
       "addedAtIteration": 17,
       "source": "iteration-markdown"
     },
@@ -796,7 +796,7 @@
       "source": "iteration-markdown"
     },
     {
-      "text": "**Do the Codex and Devin payloads actually drift the way Claude's does?** The Claude drift is evidenced by a file on disk; for the other two it is inferred from identical source shape. A Cursor adapter, by contrast, uses `payload?.workspace_roots?.[0]` (`.skilled/hooks/dispatch/cursor/dispatch-preflight-lint.mjs:70`) and is likely immune — worth one read to confirm which adapters share the class.",
+      "text": "**Do the Codex and removed-cli payloads actually drift the way Claude's does?** The Claude drift is evidenced by a file on disk; for the other two it is inferred from identical source shape. A Cursor adapter, by contrast, uses `payload?.workspace_roots?.[0]` (`.skilled/hooks/dispatch/cursor/dispatch-preflight-lint.mjs:70`) and is likely immune — worth one read to confirm which adapters share the class.",
       "addedAtIteration": 18,
       "source": "iteration-markdown"
     },
@@ -811,7 +811,7 @@
       "source": "iteration-markdown"
     },
     {
-      "text": "**New:** does dsh register its goal plugin through a manifest rather than `.dsh/plugins`? One",
+      "text": "**New:** does removed-cli register its goal plugin through a manifest rather than `.removed-cli/plugins`? One",
       "addedAtIteration": 19,
       "source": "iteration-markdown"
     },
@@ -836,7 +836,7 @@
       "source": "iteration-markdown"
     },
     {
-      "text": "**New — which install routes reproduce `.dsh/patches/guards.patch.yml`?** This decides whether f-iter021-003 is a silent-loss bug or a non-issue for every supported install. `.dsh/README.md` and `.dsh/SYNC.md` are the two documents to read.",
+      "text": "**New — which install routes reproduce `.removed-cli/patches/guards.patch.yml`?** This decides whether f-iter021-003 is a silent-loss bug or a non-issue for every supported install. `.removed-cli/README.md` and `.removed-cli/SYNC.md` are the two documents to read.",
       "addedAtIteration": 21,
       "source": "iteration-markdown"
     },
@@ -936,8 +936,8 @@
       "sources": []
     },
     {
-      "id": "finding-2-4-f-iter002-004-p2-bug-dsh-awaits-the-advisor-with-no-deadline-unlike-pi",
-      "text": "f-iter002-004 — P2, bug: dsh awaits the advisor with no deadline, unlike Pi",
+      "id": "finding-2-4-f-iter002-004-p2-bug-removed-cli-awaits-the-advisor-with-no-deadline-unlike-pi",
+      "text": "f-iter002-004 — P2, bug: removed-cli awaits the advisor with no deadline, unlike Pi",
       "addedAtIteration": 2,
       "sources": []
     },
@@ -984,8 +984,8 @@
       "sources": []
     },
     {
-      "id": "finding-3-15-f-iter003-004-dsh-is-absent-from-the-relaunch-runtime-set-so-system-session-rela",
-      "text": "f-iter003-004 — `dsh` is absent from the relaunch runtime set, so `SYSTEM_SESSION_RELAUNCH_DSH_ENABLED` is a no-op (P2, extension gap)",
+      "id": "finding-3-15-f-iter003-004-removed-cli-is-absent-from-the-relaunch-runtime-set-so-system-session-rela",
+      "text": "f-iter003-004 — `removed-cli` is absent from the relaunch runtime set, so `SYSTEM_SESSION_RELAUNCH_DSH_ENABLED` is a no-op (P2, extension gap)",
       "addedAtIteration": 3,
       "sources": []
     },
@@ -1032,14 +1032,14 @@
       "sources": []
     },
     {
-      "id": "finding-3-4-verify-grep-n-opencode-cursor-devin-skilled-bin-skilled-loop-grep-i-effort-no-ma",
-      "text": "Verify: `grep -n \"opencode\\|cursor\\|devin\" .skilled/bin/skilled-loop | grep -i effort` → no match,",
+      "id": "finding-3-4-verify-grep-n-opencode-cursor-removed-cli-skilled-bin-skilled-loop-grep-i-effort-no-ma",
+      "text": "Verify: `grep -n \"opencode\\|cursor\\|removed-cli\" .skilled/bin/skilled-loop | grep -i effort` → no match,",
       "addedAtIteration": 3,
       "sources": []
     },
     {
       "id": "finding-3-18-verify-node-e-const-f-require-skilled-hooks-shared-hook-flags-cjs-console-log-f-",
-      "text": "Verify: `node -e 'const f=require(\"./.skilled/hooks/shared/hook-flags.cjs\"); console.log(f.RUNTIMES, f.runtimeEnableFlag(\"session-relaunch\",\"dsh\"))'`",
+      "text": "Verify: `node -e 'const f=require(\"./.skilled/hooks/shared/hook-flags.cjs\"); console.log(f.RUNTIMES, f.runtimeEnableFlag(\"session-relaunch\",\"removed-cli\"))'`",
       "addedAtIteration": 3,
       "sources": []
     },
@@ -1104,8 +1104,8 @@
       "sources": []
     },
     {
-      "id": "finding-5-8-dsh-marker-keyed-on-dsh-session-turn-source-skilled-hooks-ask-surface-guard-dsh-",
-      "text": "DSH: marker keyed on `dsh:<session>:<turn>` [SOURCE: .skilled/hooks/ask-surface-guard/dsh/ask-surface-guard.mjs:108] then `agent.steer` [SOURCE: .skilled/hooks/ask-surface-guard/dsh/ask-surface-guard.mjs:111] — one per turn counter, so a repeated menu in the next turn is sent back again.",
+      "id": "finding-5-8-removed-cli-marker-keyed-on-removed-cli-session-turn-source-skilled-hooks-ask-surface-guard-removed-cli-",
+      "text": "removed-cli: marker keyed on `removed-cli:<session>:<turn>` [SOURCE: .skilled/hooks/ask-surface-guard/removed-cli/ask-surface-guard.mjs:108] then `agent.steer` [SOURCE: .skilled/hooks/ask-surface-guard/removed-cli/ask-surface-guard.mjs:111] — one per turn counter, so a repeated menu in the next turn is sent back again.",
       "addedAtIteration": 5,
       "sources": []
     },
@@ -1134,8 +1134,8 @@
       "sources": []
     },
     {
-      "id": "finding-5-5-f-iter005-005-sent-back-once-is-enforced-per-message-on-opencode-per-turn-on-dsh",
-      "text": "f-iter005-005 — \"Sent back once\" is enforced per message on OpenCode, per turn on DSH (P1, bug/parity, v4.0.2.0)",
+      "id": "finding-5-5-f-iter005-005-sent-back-once-is-enforced-per-message-on-opencode-per-turn-on-removed-cli",
+      "text": "f-iter005-005 — \"Sent back once\" is enforced per message on OpenCode, per turn on removed-cli (P1, bug/parity, v4.0.2.0)",
       "addedAtIteration": 5,
       "sources": []
     },
@@ -1200,8 +1200,8 @@
       "sources": []
     },
     {
-      "id": "finding-6-3-ts-codex-agents-cursor-agents-pi-agents-devin-agents-or-hermes-agents-and-stay-w",
-      "text": "`ts/`, `.codex/agents/`, `.cursor/agents/`, `.pi/agents/`, `.devin/agents/` or `.hermes/agents/`, and stay with the workflow phase.`\\n\\n`Hermes is the exception w` [SOURCE: .skilled/commands/doctor/assets/agents-md-manifest.json]",
+      "id": "finding-6-3-ts-codex-agents-removed-clis-pi-agents-removed-cli-agents-or-hermes-agents-and-stay-w",
+      "text": "`ts/`, `.codex/agents/`, `.cursor/agents/`, `.pi/agents/`, `.removed-cli/agents/` or `.hermes/agents/`, and stay with the workflow phase.`\\n\\n`Hermes is the exception w` [SOURCE: .skilled/commands/doctor/assets/agents-md-manifest.json]",
       "addedAtIteration": 6,
       "sources": []
     },
@@ -1740,8 +1740,8 @@
       "sources": []
     },
     {
-      "id": "finding-13-2-f-iter013-002-p2-drift-doctor-git-setup-s-tool-enum-is-dsh-the-release-note-says",
-      "text": "f-iter013-002 — P2, drift: `/doctor:git setup`'s tool enum is `dsh`, the release note says Hermes",
+      "id": "finding-13-2-f-iter013-002-p2-drift-doctor-git-setup-s-tool-enum-is-removed-cli-the-release-note-says",
+      "text": "f-iter013-002 — P2, drift: `/doctor:git setup`'s tool enum is `removed-cli`, the release note says Hermes",
       "addedAtIteration": 13,
       "sources": []
     },
@@ -1848,8 +1848,8 @@
       "sources": []
     },
     {
-      "id": "finding-17-10-dsh-not-pinned-tests-dsh-ask-surface-guard-test-mjs-36-bounds-itself-to-one-turn",
-      "text": "**dsh — not pinned.** `tests/dsh-ask-surface-guard.test.mjs:36` bounds itself to one turn number (see f-iter017-003).",
+      "id": "finding-17-10-removed-cli-not-pinned-tests-removed-cli-ask-surface-guard-test-mjs-36-bounds-itself-to-one-turn",
+      "text": "**removed-cli — not pinned.** `tests/removed-cli-ask-surface-guard.test.mjs:36` bounds itself to one turn number (see f-iter017-003).",
       "addedAtIteration": 17,
       "sources": []
     },
@@ -1884,8 +1884,8 @@
       "sources": []
     },
     {
-      "id": "finding-17-6-f-iter017-003-narrowed-then-confirmed-as-a-bug-dsh-s-turn-key-changes-when-the-g",
-      "text": "f-iter017-003 — NARROWED then CONFIRMED as a bug: dsh's turn key changes when the guard steers (P1, bug)",
+      "id": "finding-17-6-f-iter017-003-narrowed-then-confirmed-as-a-bug-removed-cli-s-turn-key-changes-when-the-g",
+      "text": "f-iter017-003 — NARROWED then CONFIRMED as a bug: removed-cli's turn key changes when the guard steers (P1, bug)",
       "addedAtIteration": 17,
       "sources": []
     },
@@ -1920,14 +1920,14 @@
       "sources": []
     },
     {
-      "id": "finding-18-7-devin-skilled-hooks-dispatch-devin-dispatch-audit-posttooluse-mjs-61-const-proje",
-      "text": "Devin: `.skilled/hooks/dispatch/devin/dispatch-audit-posttooluse.mjs:61` → `const projectDir = typeof workspaceCwd === 'string' && workspaceCwd.trim()` … `:63` → `: (process.env.DEVIN_PROJECT_DIR || process.cwd());`",
+      "id": "finding-18-7-removed-cli-skilled-hooks-dispatch-removed-cli-dispatch-audit-posttooluse-mjs-61-const-proje",
+      "text": "removed-cli: `.skilled/hooks/dispatch/removed-cli/dispatch-audit-posttooluse.mjs:61` → `const projectDir = typeof workspaceCwd === 'string' && workspaceCwd.trim()` … `:63` → `: (process.env.DEVIN_PROJECT_DIR || process.cwd());`",
       "addedAtIteration": 18,
       "sources": []
     },
     {
-      "id": "finding-18-3-dsh-skilled-hooks-dispatch-dsh-dispatch-audit-mjs-51-logpath-join-reporoot-defau",
-      "text": "dsh: `.skilled/hooks/dispatch/dsh/dispatch-audit.mjs:51` → `logPath: join(repoRoot, DEFAULT_LOG_RELATIVE_PATH),`",
+      "id": "finding-18-3-removed-cli-skilled-hooks-dispatch-removed-cli-dispatch-audit-mjs-51-logpath-join-reporoot-defau",
+      "text": "removed-cli: `.skilled/hooks/dispatch/removed-cli/dispatch-audit.mjs:51` → `logPath: join(repoRoot, DEFAULT_LOG_RELATIVE_PATH),`",
       "addedAtIteration": 18,
       "sources": []
     },
@@ -2010,8 +2010,8 @@
       "sources": []
     },
     {
-      "id": "finding-19-5-f-iter019-005-v4-0-2-0-claims-dsh-goal-support-but-dsh-plugins-carries-no-goal-e",
-      "text": "f-iter019-005 — v4.0.2.0 claims dsh goal support, but `.dsh/plugins` carries no goal entry (P2, drift)",
+      "id": "finding-19-5-f-iter019-005-v4-0-2-0-claims-removed-cli-goal-support-but-removed-cli-plugins-carries-no-goal-e",
+      "text": "f-iter019-005 — v4.0.2.0 claims removed-cli goal support, but `.removed-cli/plugins` carries no goal entry (P2, drift)",
       "addedAtIteration": 19,
       "sources": []
     },
@@ -2034,8 +2034,8 @@
       "sources": []
     },
     {
-      "id": "finding-21-3-f-iter021-003-p2-the-dsh-advisor-is-the-one-opt-in-guard-and-its-only-switch-is-",
-      "text": "f-iter021-003 — P2 — the DSH advisor is the one opt-in guard, and its only switch is a patch file",
+      "id": "finding-21-3-f-iter021-003-p2-the-removed-cli-advisor-is-the-one-opt-in-guard-and-its-only-switch-is-",
+      "text": "f-iter021-003 — P2 — the removed-cli advisor is the one opt-in guard, and its only switch is a patch file",
       "addedAtIteration": 21,
       "sources": []
     },

@@ -24,7 +24,7 @@ REPO RULES: evidence-and-proof.md, communication.md, communication-handoff.md, u
 
 **Dimensions completed / remaining:** D1 correctness reviewed (PASS, advisories); D2 security, D3 traceability, D4 maintainability remain. Traceability: `spec_code` partial (code vs the scorer module's own documented contract only).
 
-**Edge cases:** config says `lineageMode: restart` while the newest state event says `resume` — record copies config, discrepancy recorded. A probe with the RRF flag returned identical output, best explained by the warm daemon's own environment, so finding 1 rests on the code, not the probe. `iterations/iteration-001.out` is the crashed cli-devin artifact, untouched.
+**Edge cases:** config says `lineageMode: restart` while the newest state event says `resume` — record copies config, discrepancy recorded. A probe with the RRF flag returned identical output, best explained by the warm daemon's own environment, so finding 1 rests on the code, not the probe. `iterations/iteration-001.out` is the crashed removed-cli artifact, untouched.
 
 **Files written:** `review/iterations/iteration-001.md`, `review/deltas/iter-001.jsonl`, `review/deep-review-strategy.md` (10 sections). State record via the append gateway: exit 0, receipt sequence 8, `projectionRefreshed: true`; the refreshed log holds exactly one `type:"iteration"` record with full route proof and lineage `generation 4`.
 

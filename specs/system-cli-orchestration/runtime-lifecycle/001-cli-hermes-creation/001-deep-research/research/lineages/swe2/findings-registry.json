@@ -1,7 +1,7 @@
 {
   "lineage": "swe2",
   "sessionId": "fanout-swe2-1789402663119-cvvtf8",
-  "executor": { "kind": "cli-devin", "model": "swe-2-max" },
+  "executor": { "kind": "removed-cli", "model": "swe-2-max" },
   "generatedAt": "2026-09-14T17:35:00Z",
   "iterationsCompleted": 5,
   "stopReason": "maxIterationsReached",
@@ -44,7 +44,7 @@
     { "direction": "Repo-shareable Hermes MCP", "reason": "mcp_servers is config.yaml-only; no .mcp.json analog", "iterations": [4] },
     { "direction": "Stock toolsets for leaf dispatches", "reason": "delegation enabled by default", "iterations": [4, 5] },
     { "direction": "Profile-per-lineage as phase-1 posture", "reason": "credential island problem — fresh profile is logged out", "iterations": [3, 5] },
-    { "direction": "OS-sandbox flag for cli-hermes", "reason": "none exists; containment is post-hoc like devin/pi/opencode", "iterations": [3] }
+    { "direction": "OS-sandbox flag for cli-hermes", "reason": "none exists; containment is post-hoc like removed-cli/pi/opencode", "iterations": [3] }
   ],
   "unknowns": [
     { "id": "U1", "item": "Live chat -Q end-to-end behavior (stdout purity, session_id line, exit codes under --yolo)", "blockedOn": "configured provider", "gate": "phase-002 smoke" },

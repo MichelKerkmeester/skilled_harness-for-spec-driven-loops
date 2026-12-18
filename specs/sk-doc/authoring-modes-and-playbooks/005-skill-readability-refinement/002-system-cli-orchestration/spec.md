@@ -155,8 +155,6 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | 1 | 001-hub-and-shared/ | [Phase 1 scope] | Pending |
 | 2 | 002-cli-claude-code/ | [Phase 2 scope] | Pending |
 | 3 | 003-cli-codex/ | [Phase 3 scope] | Pending |
-| 4 | 004-cli-cursor/ | [Phase 4 scope] | Pending |
-| 5 | 005-cli-devin/ | [Phase 5 scope] | Pending |
 | 6 | 006-cli-hermes/ | [Phase 6 scope] | Pending |
 | 7 | 007-cli-opencode/ | [Phase 7 scope] | Pending |
 | 8 | 008-cli-pi/ | [Phase 8 scope] | Pending |
@@ -174,9 +172,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 |------|-----|----------|--------------|
 | 001-hub-and-shared | 002-cli-claude-code | [Criteria TBD] | [Verification TBD] |
 | 002-cli-claude-code | 003-cli-codex | [Criteria TBD] | [Verification TBD] |
-| 003-cli-codex | 004-cli-cursor | [Criteria TBD] | [Verification TBD] |
-| 004-cli-cursor | 005-cli-devin | [Criteria TBD] | [Verification TBD] |
-| 005-cli-devin | 006-cli-hermes | [Criteria TBD] | [Verification TBD] |
+| 003-cli-codex | 006-cli-hermes | [Criteria TBD] | [Verification TBD] |
 | 006-cli-hermes | 007-cli-opencode | [Criteria TBD] | [Verification TBD] |
 | 007-cli-opencode | 008-cli-pi | [Criteria TBD] | [Verification TBD] |
 <!-- /ANCHOR:phase-map -->

@@ -1574,7 +1574,7 @@ workflow:
               enforceWriteContainment,
             } from './.opencode/skills/system-deep-loop/runtime/lib/deep-loop/write-containment.ts';
 
-            // cursor-agent/devin/pi have no single-executor branch of their own, so
+            // removed-cli/removed-cli/pi have no single-executor branch of their own, so
             // without this they silently degrade to native. The command builder is the
             // same one the fan-out lineage path uses, so the enforced model allowlist,
             // headless write-mode flags, and binary preflight stay one source of truth.
@@ -1650,8 +1650,8 @@ workflow:
           timeout_seconds: "{config.executor.timeoutSeconds}"
           wait_for_completion: true
           notes:
-            - "cli-cursor single-executor: dispatches per-iteration through the shared fan-out command builder (buildLineageCommand) so the enforced cli-cursor model allowlist + headless write flags stay one source of truth; runAuditedExecutorCommand emits INTENT + COMPLETION receipts"
-            - "Fails closed when cursor-agent is absent or the model is off the allowlist (buildLineageCommand throws, exit non-zero) — a requested cli-cursor executor never degrades to native"
+            - "removed-cli single-executor: dispatches per-iteration through the shared fan-out command builder (buildLineageCommand) so the enforced removed-cli model allowlist + headless write flags stay one source of truth; runAuditedExecutorCommand emits INTENT + COMPLETION receipts"
+            - "Fails closed when removed-cli is absent or the model is off the allowlist (buildLineageCommand throws, exit non-zero) — a requested removed-cli executor never degrades to native"
         if_cli_devin:
           command: |
             node --import "$(node -p "require.resolve('tsx', { paths: ['.opencode/skills/system-deep-loop/runtime'] })")" --input-type=module <<'EOF'
@@ -1664,7 +1664,7 @@ workflow:
               enforceWriteContainment,
             } from './.opencode/skills/system-deep-loop/runtime/lib/deep-loop/write-containment.ts';
 
-            // cursor-agent/devin/pi have no single-executor branch of their own, so
+            // removed-cli/removed-cli/pi have no single-executor branch of their own, so
             // without this they silently degrade to native. The command builder is the
             // same one the fan-out lineage path uses, so the enforced model allowlist,
             // headless write-mode flags, and binary preflight stay one source of truth.
@@ -1740,8 +1740,8 @@ workflow:
           timeout_seconds: "{config.executor.timeoutSeconds}"
           wait_for_completion: true
           notes:
-            - "cli-devin single-executor: dispatches per-iteration through the shared fan-out command builder (buildLineageCommand) so the enforced cli-devin model allowlist + headless write flags stay one source of truth; runAuditedExecutorCommand emits INTENT + COMPLETION receipts"
-            - "Fails closed when devin is absent or the model is off the allowlist (buildLineageCommand throws, exit non-zero) — a requested cli-devin executor never degrades to native"
+            - "removed-cli single-executor: dispatches per-iteration through the shared fan-out command builder (buildLineageCommand) so the enforced removed-cli model allowlist + headless write flags stay one source of truth; runAuditedExecutorCommand emits INTENT + COMPLETION receipts"
+            - "Fails closed when removed-cli is absent or the model is off the allowlist (buildLineageCommand throws, exit non-zero) — a requested removed-cli executor never degrades to native"
         if_cli_pi:
           command: |
             node --import "$(node -p "require.resolve('tsx', { paths: ['.opencode/skills/system-deep-loop/runtime'] })")" --input-type=module <<'EOF'
@@ -1754,7 +1754,7 @@ workflow:
               enforceWriteContainment,
             } from './.opencode/skills/system-deep-loop/runtime/lib/deep-loop/write-containment.ts';
 
-            // cursor-agent/devin/pi have no single-executor branch of their own, so
+            // removed-cli/removed-cli/pi have no single-executor branch of their own, so
             // without this they silently degrade to native. The command builder is the
             // same one the fan-out lineage path uses, so the enforced model allowlist,
             // headless write-mode flags, and binary preflight stay one source of truth.

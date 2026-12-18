@@ -5,7 +5,7 @@ Model: composer-2.5 (paid). Canary: GOALCANARY-CU-349522064.
 TWO-PART EVIDENCE (both confirmed this run):
 
 1. HOOK FIRES — the sessionStart adapter executed.
-   goal-state turns_used: 0 (before)  ->  1 (after the cursor-agent -p dispatch)
+   goal-state turns_used: 0 (before)  ->  1 (after the removed-cli -p dispatch)
    => .cursor/hooks.json sessionStart -> goal/cursor/goal-inject.mjs called recordTurn({runtime:'cursor'}).
 
 2. INJECTION IS MODEL-INVISIBLE — the sessionStart agent_message never reaches the model.

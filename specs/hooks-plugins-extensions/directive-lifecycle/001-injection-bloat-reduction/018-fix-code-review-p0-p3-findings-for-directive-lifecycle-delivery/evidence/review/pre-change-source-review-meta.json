@@ -1,7 +1,7 @@
 {
   "runId": "dd20bd64",
   "agent": "reviewer",
-  "task": "Fresh read-only source review for the phase 018 pre-change baseline. Inspect the current directive-lifecycle implementation and tests across the canonical TypeScript core/store, Claude shim, OpenCode plugin mirror, registered Claude/Codex/Cursor/Devin lifecycle adapters, scenario 457, and manual benchmark persistence. Confirm findings against code rather than prior prose. Produce a P0/P1/P2 registry with file:line evidence, finding class, affected producers/consumers, and an explicit active-P0 count. At minimum test the hypotheses: stale high-water after growth/shrink, unknown stat/path suppression, missing real host reset coupling, ambiguous/object/conflicting OpenCode identities, symlink/TOCTOU/owner/mode/link-count/type/size/temp-store weaknesses, adapter parity gaps, ephemeral or overclaimed evidence, model provenance, test teardown, and metadata contradictions. Do not modify files.",
+  "task": "Fresh read-only source review for the phase 018 pre-change baseline. Inspect the current directive-lifecycle implementation and tests across the canonical TypeScript core/store, Claude shim, OpenCode plugin mirror, registered Claude/Codex/Cursor/removed-cli lifecycle adapters, scenario 457, and manual benchmark persistence. Confirm findings against code rather than prior prose. Produce a P0/P1/P2 registry with file:line evidence, finding class, affected producers/consumers, and an explicit active-P0 count. At minimum test the hypotheses: stale high-water after growth/shrink, unknown stat/path suppression, missing real host reset coupling, ambiguous/object/conflicting OpenCode identities, symlink/TOCTOU/owner/mode/link-count/type/size/temp-store weaknesses, adapter parity gaps, ephemeral or overclaimed evidence, model provenance, test teardown, and metadata contradictions. Do not modify files.",
   "exitCode": 0,
   "processSignal": "SIGTERM",
   "usage": {
@@ -124,7 +124,7 @@
         {
           "command": "stat discovery and dist user-prompt-submit paths",
           "result": "passed",
-          "summary": "All Claude/Cursor/Codex/Devin discovery paths are symlinks resolving to existing regular dist files."
+          "summary": "All Claude/Cursor/Codex/removed-cli discovery paths are symlinks resolving to existing regular dist files."
         },
         {
           "command": "npx vitest run directive-lifecycle and adapter suites",
@@ -134,7 +134,7 @@
       ],
       "validationOutput": [
         "Active P0 = 0; active P1 = 7; active P2 = 3.",
-        "Discovery symlink inventory passed for Claude, Cursor, Codex, and Devin.",
+        "Discovery symlink inventory passed for Claude, Cursor, Codex, and removed-cli.",
         "Source inspection reproduced the stale high-water and null-stat suppression paths.",
         "No files were modified by this review."
       ],
@@ -151,7 +151,7 @@
         "P1 lifecycle integration: hooks/claude/user-prompt-submit.ts:128-139,306-314 - prompt-supplied lifecycle fields are not coupled to registered host reset adapters.",
         "P1 identity: plugins/mk-skill-advisor.js:407-417,666-690,1179-1184 - ambiguous, object-shaped, and conflicting OpenCode identities are not rejected by active dedup.",
         "P1 security: directive-lifecycle.ts:272-357 - durable store lacks no-follow, containment, ownership, mode, link-count, size, and TOCTOU protections.",
-        "P1 parity: Codex/Cursor/Devin adapters have no reviewed contract matrix and Cursor native delivery remains unconfirmed.",
+        "P1 parity: Codex/Cursor/removed-cli adapters have no reviewed contract matrix and Cursor native delivery remains unconfirmed.",
         "P1 evidence: scenario 457 uses the Claude target and /tmp fragments to support an all-runtime PASS contract.",
         "P1 provenance: benchmark reports are untracked and contain conflicting verdict/model metadata.",
         "P2 cleanup: failed writes or renames can strand temp files and eviction work is unbounded.",

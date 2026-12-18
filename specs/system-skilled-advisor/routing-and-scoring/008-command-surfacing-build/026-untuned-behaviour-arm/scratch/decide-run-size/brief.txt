@@ -14,7 +14,7 @@ The operator asks: "Do we need to run all this? Can't we already be somewhat cer
 WHAT IS RUNNING (07:15, 2026-11-15)
 - Design: 36 blind fresh rows (20 fit, 8 skill-only, 8 decline), arms off and on (advisor switched off or on), two runs per arm, per runtime in the order off 1, on 1, off 2, on 2. Pre-registered Met: pooled one-sided sign test over gained and lost rows p < 0.05, the on arm starts no command on any decline row, and the sealed reach floor holds.
 - Codex was left out by the operator (hook approval did not land). Five runtimes: 144 sessions each, 720 in all, cap 900.
-- Progress: claude 87 lines, now in pass "off 2" (its run 1 is complete for both arms). devin 22 and dsh 21, both still in "off 1" at about 2.6 minutes a session, so about 6 hours each for all four passes. pi 8 and opencode 5, restarted at 07:01 on a faster model after the operator asked for one.
+- Progress: claude 87 lines, now in pass "off 2" (its run 1 is complete for both arms). removed-cli 22 and removed-cli 21, both still in "off 1" at about 2.6 minutes a session, so about 6 hours each for all four passes. pi 8 and opencode 5, restarted at 07:01 on a faster model after the operator asked for one.
 - Nothing has been scored yet. Changing the plan now, logged, keeps the test pre-registered. Changing it after scoring would not.
 
 A CHEAP CHECK THE COORDINATOR RAN (deterministic advisor output over the 36 fresh rows, no model session, not an outcome)

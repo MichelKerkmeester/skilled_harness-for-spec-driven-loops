@@ -1,4 +1,4 @@
-# Routing after the cli-devin edit and the re-mint, 2026-09-27T15:36:08Z
+# Routing after the removed-cli edit and the re-mint, 2026-09-27T15:36:08Z
 
 ## compiled-route-guard.cjs
   system-cli-orchestration  fresh
@@ -11,8 +11,8 @@
 All hubs fresh or excused: serving matches inputs, and the runtime matches its source.
 exit=0
 
-## stage 2: compiled-route.cjs --hub system-cli-orchestration --prompt "use devin swe max to implement the fix in the launcher"
-{"hubId":"system-cli-orchestration","action":"route","selectionKind":"single","targets":[{"backendKind":"cli-dispatch","packetId":"cli-devin","packetKind":"workflow","skillId":"system-cli-orchestration","workflowMode":"cli-devin"}],"effectivePolicyHash":"13d5747d42d014463ab606d70247fd2b5bd4e638f2937bbb4923b60a77e3fa44","generation":5}
+## stage 2: compiled-route.cjs --hub system-cli-orchestration --prompt "use removed-cli swe max to implement the fix in the launcher"
+{"hubId":"system-cli-orchestration","action":"route","selectionKind":"single","targets":[{"backendKind":"cli-dispatch","packetId":"removed-cli","packetKind":"workflow","skillId":"system-cli-orchestration","workflowMode":"removed-cli"}],"effectivePolicyHash":"13d5747d42d014463ab606d70247fd2b5bd4e638f2937bbb4923b60a77e3fa44","generation":5}
 exit=0
 
 ## stage 1: advisor_recommend topK 2, same prompt

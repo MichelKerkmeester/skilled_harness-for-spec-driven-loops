@@ -25,7 +25,7 @@
     "emit": true
   },
   "executor": {
-    "kind": "cli-cursor",
+    "kind": "removed-cli",
     "model": "cursor-grok-4.6-xhigh",
     "reasoningEffort": null,
     "serviceTier": null,

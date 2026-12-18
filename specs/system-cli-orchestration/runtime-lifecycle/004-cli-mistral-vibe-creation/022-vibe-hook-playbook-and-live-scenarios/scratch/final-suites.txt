@@ -76,8 +76,8 @@ $ node .skilled/skills/system-spec-kit/runtime/cli/vibe/sync-prompts-vibe.cjs --
 [vibe-prompt-sync] PASS: 45 prompt stubs are in sync.
 exit=0
 
-$ node .skilled/skills/system-spec-kit/runtime/cli/dsh/sync-agents-dsh.cjs --check
-[dsh-agent-sync] PASS: 11 agent patches are in sync.
+$ node .skilled/skills/system-spec-kit/runtime/cli/removed-cli/sync-agents-removed-cli.cjs --check
+[removed-cli-agent-sync] PASS: 11 agent patches are in sync.
 exit=0
 
 $ node .skilled/bin/compiled-route-sync.cjs --check

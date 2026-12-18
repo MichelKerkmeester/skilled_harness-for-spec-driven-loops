@@ -9,7 +9,7 @@
     {
       "id": "question-1-which-files-own-the-current-active-goal-state-for-each-registered-runtime-pi-cur",
       "inboxId": null,
-      "text": "Which files own the current active-goal state for each registered runtime (Pi, Cursor, OpenCode, Devin, Claude Code, Codex)?",
+      "text": "Which files own the current active-goal state for each registered runtime (Pi, Cursor, OpenCode, removed-cli, Claude Code, Codex)?",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -43,9 +43,9 @@
       "resolved": true
     },
     {
-      "id": "question-4-does-the-current-devin-adapter-still-work-against-the-latest-runtime-if-not-shou",
+      "id": "question-4-does-the-current-removed-cli-adapter-still-work-against-the-latest-runtime-if-not-shou",
       "inboxId": null,
-      "text": "Does the current Devin adapter still work against the latest runtime; if not, should it be restored or removed?",
+      "text": "Does the current removed-cli adapter still work against the latest runtime; if not, should it be restored or removed?",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -72,7 +72,7 @@
     {
       "id": "question-1-which-files-own-the-current-active-goal-state-for-each-registered-runtime-pi-cur",
       "inboxId": null,
-      "text": "Which files own the current active-goal state for each registered runtime (Pi, Cursor, OpenCode, Devin, Claude Code, Codex)?",
+      "text": "Which files own the current active-goal state for each registered runtime (Pi, Cursor, OpenCode, removed-cli, Claude Code, Codex)?",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -103,9 +103,9 @@
       "resolvedAtIteration": 1
     },
     {
-      "id": "question-4-does-the-current-devin-adapter-still-work-against-the-latest-runtime-if-not-shou",
+      "id": "question-4-does-the-current-removed-cli-adapter-still-work-against-the-latest-runtime-if-not-shou",
       "inboxId": null,
-      "text": "Does the current Devin adapter still work against the latest runtime; if not, should it be restored or removed?",
+      "text": "Does the current removed-cli adapter still work against the latest runtime; if not, should it be restored or removed?",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -143,9 +143,9 @@
         "`.opencode/hooks/goal/cursor/goal-cursor.test.mjs` — Cursor adapter tests (164 lines, full read)",
         "`.opencode/hooks/goal/bin/goal.cjs` — Manage CLI (222 lines, full read)",
         "`specs/hooks/003-goal-hooks-cross-runtime/002-capability-probes/capability-matrix.md` — Live capability probe results",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/implementation-summary.md` — Devin adapter build record and known limitations",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/spec.md` — Devin adapter spec with file paths",
-        "Glob searches: `.opencode/hooks/goal/**/*`, `.devin/**/*`, `.cursor/**/*`, `.pi/**/*`, `**/active-goal.json`, `**/hooks.json`"
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/implementation-summary.md` — removed-cli adapter build record and known limitations",
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/spec.md` — removed-cli adapter spec with file paths",
+        "Glob searches: `.opencode/hooks/goal/**/*`, `.removed-cli/**/*`, `.cursor/**/*`, `.pi/**/*`, `**/active-goal.json`, `**/hooks.json`"
       ]
     },
     {
@@ -163,9 +163,9 @@
         "`.opencode/hooks/goal/cursor/goal-cursor.test.mjs` — Cursor adapter tests (164 lines, full read)",
         "`.opencode/hooks/goal/bin/goal.cjs` — Manage CLI (222 lines, full read)",
         "`specs/hooks/003-goal-hooks-cross-runtime/002-capability-probes/capability-matrix.md` — Live capability probe results",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/implementation-summary.md` — Devin adapter build record and known limitations",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/spec.md` — Devin adapter spec with file paths",
-        "Glob searches: `.opencode/hooks/goal/**/*`, `.devin/**/*`, `.cursor/**/*`, `.pi/**/*`, `**/active-goal.json`, `**/hooks.json`"
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/implementation-summary.md` — removed-cli adapter build record and known limitations",
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/spec.md` — removed-cli adapter spec with file paths",
+        "Glob searches: `.opencode/hooks/goal/**/*`, `.removed-cli/**/*`, `.cursor/**/*`, `.pi/**/*`, `**/active-goal.json`, `**/hooks.json`"
       ]
     },
     {
@@ -183,9 +183,9 @@
         "`.opencode/hooks/goal/cursor/goal-cursor.test.mjs` — Cursor adapter tests (164 lines, full read)",
         "`.opencode/hooks/goal/bin/goal.cjs` — Manage CLI (222 lines, full read)",
         "`specs/hooks/003-goal-hooks-cross-runtime/002-capability-probes/capability-matrix.md` — Live capability probe results",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/implementation-summary.md` — Devin adapter build record and known limitations",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/spec.md` — Devin adapter spec with file paths",
-        "Glob searches: `.opencode/hooks/goal/**/*`, `.devin/**/*`, `.cursor/**/*`, `.pi/**/*`, `**/active-goal.json`, `**/hooks.json`"
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/implementation-summary.md` — removed-cli adapter build record and known limitations",
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/spec.md` — removed-cli adapter spec with file paths",
+        "Glob searches: `.opencode/hooks/goal/**/*`, `.removed-cli/**/*`, `.cursor/**/*`, `.pi/**/*`, `**/active-goal.json`, `**/hooks.json`"
       ]
     },
     {
@@ -203,9 +203,9 @@
         "`.opencode/hooks/goal/cursor/goal-cursor.test.mjs` — Cursor adapter tests (164 lines, full read)",
         "`.opencode/hooks/goal/bin/goal.cjs` — Manage CLI (222 lines, full read)",
         "`specs/hooks/003-goal-hooks-cross-runtime/002-capability-probes/capability-matrix.md` — Live capability probe results",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/implementation-summary.md` — Devin adapter build record and known limitations",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/spec.md` — Devin adapter spec with file paths",
-        "Glob searches: `.opencode/hooks/goal/**/*`, `.devin/**/*`, `.cursor/**/*`, `.pi/**/*`, `**/active-goal.json`, `**/hooks.json`"
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/implementation-summary.md` — removed-cli adapter build record and known limitations",
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/spec.md` — removed-cli adapter spec with file paths",
+        "Glob searches: `.opencode/hooks/goal/**/*`, `.removed-cli/**/*`, `.cursor/**/*`, `.pi/**/*`, `**/active-goal.json`, `**/hooks.json`"
       ]
     },
     {
@@ -223,9 +223,9 @@
         "`.opencode/hooks/goal/cursor/goal-cursor.test.mjs` — Cursor adapter tests (164 lines, full read)",
         "`.opencode/hooks/goal/bin/goal.cjs` — Manage CLI (222 lines, full read)",
         "`specs/hooks/003-goal-hooks-cross-runtime/002-capability-probes/capability-matrix.md` — Live capability probe results",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/implementation-summary.md` — Devin adapter build record and known limitations",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/spec.md` — Devin adapter spec with file paths",
-        "Glob searches: `.opencode/hooks/goal/**/*`, `.devin/**/*`, `.cursor/**/*`, `.pi/**/*`, `**/active-goal.json`, `**/hooks.json`"
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/implementation-summary.md` — removed-cli adapter build record and known limitations",
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/spec.md` — removed-cli adapter spec with file paths",
+        "Glob searches: `.opencode/hooks/goal/**/*`, `.removed-cli/**/*`, `.cursor/**/*`, `.pi/**/*`, `**/active-goal.json`, `**/hooks.json`"
       ]
     },
     {
@@ -243,9 +243,9 @@
         "`.opencode/hooks/goal/cursor/goal-cursor.test.mjs` — Cursor adapter tests (164 lines, full read)",
         "`.opencode/hooks/goal/bin/goal.cjs` — Manage CLI (222 lines, full read)",
         "`specs/hooks/003-goal-hooks-cross-runtime/002-capability-probes/capability-matrix.md` — Live capability probe results",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/implementation-summary.md` — Devin adapter build record and known limitations",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/spec.md` — Devin adapter spec with file paths",
-        "Glob searches: `.opencode/hooks/goal/**/*`, `.devin/**/*`, `.cursor/**/*`, `.pi/**/*`, `**/active-goal.json`, `**/hooks.json`"
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/implementation-summary.md` — removed-cli adapter build record and known limitations",
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/spec.md` — removed-cli adapter spec with file paths",
+        "Glob searches: `.opencode/hooks/goal/**/*`, `.removed-cli/**/*`, `.cursor/**/*`, `.pi/**/*`, `**/active-goal.json`, `**/hooks.json`"
       ]
     },
     {
@@ -263,9 +263,9 @@
         "`.opencode/hooks/goal/cursor/goal-cursor.test.mjs` — Cursor adapter tests (164 lines, full read)",
         "`.opencode/hooks/goal/bin/goal.cjs` — Manage CLI (222 lines, full read)",
         "`specs/hooks/003-goal-hooks-cross-runtime/002-capability-probes/capability-matrix.md` — Live capability probe results",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/implementation-summary.md` — Devin adapter build record and known limitations",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/spec.md` — Devin adapter spec with file paths",
-        "Glob searches: `.opencode/hooks/goal/**/*`, `.devin/**/*`, `.cursor/**/*`, `.pi/**/*`, `**/active-goal.json`, `**/hooks.json`"
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/implementation-summary.md` — removed-cli adapter build record and known limitations",
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/spec.md` — removed-cli adapter spec with file paths",
+        "Glob searches: `.opencode/hooks/goal/**/*`, `.removed-cli/**/*`, `.cursor/**/*`, `.pi/**/*`, `**/active-goal.json`, `**/hooks.json`"
       ]
     },
     {
@@ -283,9 +283,9 @@
         "`.opencode/hooks/goal/cursor/goal-cursor.test.mjs` — Cursor adapter tests (164 lines, full read)",
         "`.opencode/hooks/goal/bin/goal.cjs` — Manage CLI (222 lines, full read)",
         "`specs/hooks/003-goal-hooks-cross-runtime/002-capability-probes/capability-matrix.md` — Live capability probe results",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/implementation-summary.md` — Devin adapter build record and known limitations",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/spec.md` — Devin adapter spec with file paths",
-        "Glob searches: `.opencode/hooks/goal/**/*`, `.devin/**/*`, `.cursor/**/*`, `.pi/**/*`, `**/active-goal.json`, `**/hooks.json`"
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/implementation-summary.md` — removed-cli adapter build record and known limitations",
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/spec.md` — removed-cli adapter spec with file paths",
+        "Glob searches: `.opencode/hooks/goal/**/*`, `.removed-cli/**/*`, `.cursor/**/*`, `.pi/**/*`, `**/active-goal.json`, `**/hooks.json`"
       ]
     },
     {
@@ -303,9 +303,9 @@
         "`.opencode/hooks/goal/cursor/goal-cursor.test.mjs` — Cursor adapter tests (164 lines, full read)",
         "`.opencode/hooks/goal/bin/goal.cjs` — Manage CLI (222 lines, full read)",
         "`specs/hooks/003-goal-hooks-cross-runtime/002-capability-probes/capability-matrix.md` — Live capability probe results",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/implementation-summary.md` — Devin adapter build record and known limitations",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/spec.md` — Devin adapter spec with file paths",
-        "Glob searches: `.opencode/hooks/goal/**/*`, `.devin/**/*`, `.cursor/**/*`, `.pi/**/*`, `**/active-goal.json`, `**/hooks.json`"
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/implementation-summary.md` — removed-cli adapter build record and known limitations",
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/spec.md` — removed-cli adapter spec with file paths",
+        "Glob searches: `.opencode/hooks/goal/**/*`, `.removed-cli/**/*`, `.cursor/**/*`, `.pi/**/*`, `**/active-goal.json`, `**/hooks.json`"
       ]
     },
     {
@@ -323,9 +323,9 @@
         "`.opencode/hooks/goal/cursor/goal-cursor.test.mjs` — Cursor adapter tests (164 lines, full read)",
         "`.opencode/hooks/goal/bin/goal.cjs` — Manage CLI (222 lines, full read)",
         "`specs/hooks/003-goal-hooks-cross-runtime/002-capability-probes/capability-matrix.md` — Live capability probe results",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/implementation-summary.md` — Devin adapter build record and known limitations",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/spec.md` — Devin adapter spec with file paths",
-        "Glob searches: `.opencode/hooks/goal/**/*`, `.devin/**/*`, `.cursor/**/*`, `.pi/**/*`, `**/active-goal.json`, `**/hooks.json`"
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/implementation-summary.md` — removed-cli adapter build record and known limitations",
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/spec.md` — removed-cli adapter spec with file paths",
+        "Glob searches: `.opencode/hooks/goal/**/*`, `.removed-cli/**/*`, `.cursor/**/*`, `.pi/**/*`, `**/active-goal.json`, `**/hooks.json`"
       ]
     },
     {
@@ -343,9 +343,9 @@
         "`.opencode/hooks/goal/cursor/goal-cursor.test.mjs` — Cursor adapter tests (164 lines, full read)",
         "`.opencode/hooks/goal/bin/goal.cjs` — Manage CLI (222 lines, full read)",
         "`specs/hooks/003-goal-hooks-cross-runtime/002-capability-probes/capability-matrix.md` — Live capability probe results",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/implementation-summary.md` — Devin adapter build record and known limitations",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/spec.md` — Devin adapter spec with file paths",
-        "Glob searches: `.opencode/hooks/goal/**/*`, `.devin/**/*`, `.cursor/**/*`, `.pi/**/*`, `**/active-goal.json`, `**/hooks.json`"
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/implementation-summary.md` — removed-cli adapter build record and known limitations",
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/spec.md` — removed-cli adapter spec with file paths",
+        "Glob searches: `.opencode/hooks/goal/**/*`, `.removed-cli/**/*`, `.cursor/**/*`, `.pi/**/*`, `**/active-goal.json`, `**/hooks.json`"
       ]
     },
     {
@@ -363,9 +363,9 @@
         "`.opencode/hooks/goal/cursor/goal-cursor.test.mjs` — Cursor adapter tests (164 lines, full read)",
         "`.opencode/hooks/goal/bin/goal.cjs` — Manage CLI (222 lines, full read)",
         "`specs/hooks/003-goal-hooks-cross-runtime/002-capability-probes/capability-matrix.md` — Live capability probe results",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/implementation-summary.md` — Devin adapter build record and known limitations",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/spec.md` — Devin adapter spec with file paths",
-        "Glob searches: `.opencode/hooks/goal/**/*`, `.devin/**/*`, `.cursor/**/*`, `.pi/**/*`, `**/active-goal.json`, `**/hooks.json`"
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/implementation-summary.md` — removed-cli adapter build record and known limitations",
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/spec.md` — removed-cli adapter spec with file paths",
+        "Glob searches: `.opencode/hooks/goal/**/*`, `.removed-cli/**/*`, `.cursor/**/*`, `.pi/**/*`, `**/active-goal.json`, `**/hooks.json`"
       ]
     },
     {
@@ -383,9 +383,9 @@
         "`.opencode/hooks/goal/cursor/goal-cursor.test.mjs` — Cursor adapter tests (164 lines, full read)",
         "`.opencode/hooks/goal/bin/goal.cjs` — Manage CLI (222 lines, full read)",
         "`specs/hooks/003-goal-hooks-cross-runtime/002-capability-probes/capability-matrix.md` — Live capability probe results",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/implementation-summary.md` — Devin adapter build record and known limitations",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/spec.md` — Devin adapter spec with file paths",
-        "Glob searches: `.opencode/hooks/goal/**/*`, `.devin/**/*`, `.cursor/**/*`, `.pi/**/*`, `**/active-goal.json`, `**/hooks.json`"
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/implementation-summary.md` — removed-cli adapter build record and known limitations",
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/spec.md` — removed-cli adapter spec with file paths",
+        "Glob searches: `.opencode/hooks/goal/**/*`, `.removed-cli/**/*`, `.cursor/**/*`, `.pi/**/*`, `**/active-goal.json`, `**/hooks.json`"
       ]
     },
     {
@@ -403,9 +403,9 @@
         "`.opencode/hooks/goal/cursor/goal-cursor.test.mjs` — Cursor adapter tests (164 lines, full read)",
         "`.opencode/hooks/goal/bin/goal.cjs` — Manage CLI (222 lines, full read)",
         "`specs/hooks/003-goal-hooks-cross-runtime/002-capability-probes/capability-matrix.md` — Live capability probe results",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/implementation-summary.md` — Devin adapter build record and known limitations",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/spec.md` — Devin adapter spec with file paths",
-        "Glob searches: `.opencode/hooks/goal/**/*`, `.devin/**/*`, `.cursor/**/*`, `.pi/**/*`, `**/active-goal.json`, `**/hooks.json`"
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/implementation-summary.md` — removed-cli adapter build record and known limitations",
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/spec.md` — removed-cli adapter spec with file paths",
+        "Glob searches: `.opencode/hooks/goal/**/*`, `.removed-cli/**/*`, `.cursor/**/*`, `.pi/**/*`, `**/active-goal.json`, `**/hooks.json`"
       ]
     },
     {
@@ -423,9 +423,9 @@
         "`.opencode/hooks/goal/cursor/goal-cursor.test.mjs` — Cursor adapter tests (164 lines, full read)",
         "`.opencode/hooks/goal/bin/goal.cjs` — Manage CLI (222 lines, full read)",
         "`specs/hooks/003-goal-hooks-cross-runtime/002-capability-probes/capability-matrix.md` — Live capability probe results",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/implementation-summary.md` — Devin adapter build record and known limitations",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/spec.md` — Devin adapter spec with file paths",
-        "Glob searches: `.opencode/hooks/goal/**/*`, `.devin/**/*`, `.cursor/**/*`, `.pi/**/*`, `**/active-goal.json`, `**/hooks.json`"
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/implementation-summary.md` — removed-cli adapter build record and known limitations",
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/spec.md` — removed-cli adapter spec with file paths",
+        "Glob searches: `.opencode/hooks/goal/**/*`, `.removed-cli/**/*`, `.cursor/**/*`, `.pi/**/*`, `**/active-goal.json`, `**/hooks.json`"
       ]
     },
     {
@@ -443,9 +443,9 @@
         "`.opencode/hooks/goal/cursor/goal-cursor.test.mjs` — Cursor adapter tests (164 lines, full read)",
         "`.opencode/hooks/goal/bin/goal.cjs` — Manage CLI (222 lines, full read)",
         "`specs/hooks/003-goal-hooks-cross-runtime/002-capability-probes/capability-matrix.md` — Live capability probe results",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/implementation-summary.md` — Devin adapter build record and known limitations",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/spec.md` — Devin adapter spec with file paths",
-        "Glob searches: `.opencode/hooks/goal/**/*`, `.devin/**/*`, `.cursor/**/*`, `.pi/**/*`, `**/active-goal.json`, `**/hooks.json`"
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/implementation-summary.md` — removed-cli adapter build record and known limitations",
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/spec.md` — removed-cli adapter spec with file paths",
+        "Glob searches: `.opencode/hooks/goal/**/*`, `.removed-cli/**/*`, `.cursor/**/*`, `.pi/**/*`, `**/active-goal.json`, `**/hooks.json`"
       ]
     },
     {
@@ -458,12 +458,12 @@
         "`.opencode/hooks/goal/cursor/goal-inject.mjs` — full read (88 lines), Cursor adapter",
         "`.opencode/hooks/goal/goal-plugin.md` — full read (148 lines), runtime capability matrix and architecture",
         "`.opencode/hooks/goal/README.md` — full read (127 lines), directory tree and boundaries",
-        "`.devin/hooks.v1.json` — full read (178 lines), current registration state",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/spec.md` — full read (204 lines), Devin adapter spec",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/implementation-summary.md` — full read (120 lines), Devin adapter build record",
+        "`.removed-cli/hooks.v1.json` — full read (178 lines), current registration state",
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/spec.md` — full read (204 lines), removed-cli adapter spec",
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/implementation-summary.md` — full read (120 lines), removed-cli adapter build record",
         "`specs/hooks/003-goal-hooks-cross-runtime/002-capability-probes/capability-matrix.md` — full read (30 lines), live-verified capability tiers",
-        "`ls .opencode/hooks/goal/` — directory listing confirming absence of devin/claude/codex subdirectories",
-        "`git log --diff-filter=D -- .opencode/hooks/goal/devin/` — decommission commit trace"
+        "`ls .opencode/hooks/goal/` — directory listing confirming absence of removed-cli/claude/codex subdirectories",
+        "`git log --diff-filter=D -- .opencode/hooks/goal/removed-cli/` — decommission commit trace"
       ]
     },
     {
@@ -476,12 +476,12 @@
         "`.opencode/hooks/goal/cursor/goal-inject.mjs` — full read (88 lines), Cursor adapter",
         "`.opencode/hooks/goal/goal-plugin.md` — full read (148 lines), runtime capability matrix and architecture",
         "`.opencode/hooks/goal/README.md` — full read (127 lines), directory tree and boundaries",
-        "`.devin/hooks.v1.json` — full read (178 lines), current registration state",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/spec.md` — full read (204 lines), Devin adapter spec",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/implementation-summary.md` — full read (120 lines), Devin adapter build record",
+        "`.removed-cli/hooks.v1.json` — full read (178 lines), current registration state",
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/spec.md` — full read (204 lines), removed-cli adapter spec",
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/implementation-summary.md` — full read (120 lines), removed-cli adapter build record",
         "`specs/hooks/003-goal-hooks-cross-runtime/002-capability-probes/capability-matrix.md` — full read (30 lines), live-verified capability tiers",
-        "`ls .opencode/hooks/goal/` — directory listing confirming absence of devin/claude/codex subdirectories",
-        "`git log --diff-filter=D -- .opencode/hooks/goal/devin/` — decommission commit trace"
+        "`ls .opencode/hooks/goal/` — directory listing confirming absence of removed-cli/claude/codex subdirectories",
+        "`git log --diff-filter=D -- .opencode/hooks/goal/removed-cli/` — decommission commit trace"
       ]
     },
     {
@@ -494,12 +494,12 @@
         "`.opencode/hooks/goal/cursor/goal-inject.mjs` — full read (88 lines), Cursor adapter",
         "`.opencode/hooks/goal/goal-plugin.md` — full read (148 lines), runtime capability matrix and architecture",
         "`.opencode/hooks/goal/README.md` — full read (127 lines), directory tree and boundaries",
-        "`.devin/hooks.v1.json` — full read (178 lines), current registration state",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/spec.md` — full read (204 lines), Devin adapter spec",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/implementation-summary.md` — full read (120 lines), Devin adapter build record",
+        "`.removed-cli/hooks.v1.json` — full read (178 lines), current registration state",
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/spec.md` — full read (204 lines), removed-cli adapter spec",
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/implementation-summary.md` — full read (120 lines), removed-cli adapter build record",
         "`specs/hooks/003-goal-hooks-cross-runtime/002-capability-probes/capability-matrix.md` — full read (30 lines), live-verified capability tiers",
-        "`ls .opencode/hooks/goal/` — directory listing confirming absence of devin/claude/codex subdirectories",
-        "`git log --diff-filter=D -- .opencode/hooks/goal/devin/` — decommission commit trace"
+        "`ls .opencode/hooks/goal/` — directory listing confirming absence of removed-cli/claude/codex subdirectories",
+        "`git log --diff-filter=D -- .opencode/hooks/goal/removed-cli/` — decommission commit trace"
       ]
     },
     {
@@ -512,12 +512,12 @@
         "`.opencode/hooks/goal/cursor/goal-inject.mjs` — full read (88 lines), Cursor adapter",
         "`.opencode/hooks/goal/goal-plugin.md` — full read (148 lines), runtime capability matrix and architecture",
         "`.opencode/hooks/goal/README.md` — full read (127 lines), directory tree and boundaries",
-        "`.devin/hooks.v1.json` — full read (178 lines), current registration state",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/spec.md` — full read (204 lines), Devin adapter spec",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/implementation-summary.md` — full read (120 lines), Devin adapter build record",
+        "`.removed-cli/hooks.v1.json` — full read (178 lines), current registration state",
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/spec.md` — full read (204 lines), removed-cli adapter spec",
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/implementation-summary.md` — full read (120 lines), removed-cli adapter build record",
         "`specs/hooks/003-goal-hooks-cross-runtime/002-capability-probes/capability-matrix.md` — full read (30 lines), live-verified capability tiers",
-        "`ls .opencode/hooks/goal/` — directory listing confirming absence of devin/claude/codex subdirectories",
-        "`git log --diff-filter=D -- .opencode/hooks/goal/devin/` — decommission commit trace"
+        "`ls .opencode/hooks/goal/` — directory listing confirming absence of removed-cli/claude/codex subdirectories",
+        "`git log --diff-filter=D -- .opencode/hooks/goal/removed-cli/` — decommission commit trace"
       ]
     },
     {
@@ -530,17 +530,17 @@
         "`.opencode/hooks/goal/cursor/goal-inject.mjs` — full read (88 lines), Cursor adapter",
         "`.opencode/hooks/goal/goal-plugin.md` — full read (148 lines), runtime capability matrix and architecture",
         "`.opencode/hooks/goal/README.md` — full read (127 lines), directory tree and boundaries",
-        "`.devin/hooks.v1.json` — full read (178 lines), current registration state",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/spec.md` — full read (204 lines), Devin adapter spec",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/implementation-summary.md` — full read (120 lines), Devin adapter build record",
+        "`.removed-cli/hooks.v1.json` — full read (178 lines), current registration state",
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/spec.md` — full read (204 lines), removed-cli adapter spec",
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/implementation-summary.md` — full read (120 lines), removed-cli adapter build record",
         "`specs/hooks/003-goal-hooks-cross-runtime/002-capability-probes/capability-matrix.md` — full read (30 lines), live-verified capability tiers",
-        "`ls .opencode/hooks/goal/` — directory listing confirming absence of devin/claude/codex subdirectories",
-        "`git log --diff-filter=D -- .opencode/hooks/goal/devin/` — decommission commit trace"
+        "`ls .opencode/hooks/goal/` — directory listing confirming absence of removed-cli/claude/codex subdirectories",
+        "`git log --diff-filter=D -- .opencode/hooks/goal/removed-cli/` — decommission commit trace"
       ]
     },
     {
-      "id": "finding-2-6-cursor-cursor-agent-cli-receives-workspace-roots-in-stdin-goal-inject-mjs-68-rea",
-      "text": "**Cursor**: `cursor-agent` CLI receives `workspace_roots` in stdin; `goal-inject.mjs:68` reads only `workspace_roots[0]` for `cwd`. No session UUID, instance token, or distinguishable runtime label beyond the static `\"cursor\"` in code. A second Cursor session against the same repo is indistinguishable from the first.",
+      "id": "finding-2-6-cursor-removed-cli-cli-receives-workspace-roots-in-stdin-goal-inject-mjs-68-rea",
+      "text": "**Cursor**: `removed-cli` CLI receives `workspace_roots` in stdin; `goal-inject.mjs:68` reads only `workspace_roots[0]` for `cwd`. No session UUID, instance token, or distinguishable runtime label beyond the static `\"cursor\"` in code. A second Cursor session against the same repo is indistinguishable from the first.",
       "addedAtIteration": 2,
       "sources": [
         "`.opencode/hooks/goal/lib/goal-core.cjs` — full read (694 lines), core collision arc and `resolveStateDir`",
@@ -548,17 +548,17 @@
         "`.opencode/hooks/goal/cursor/goal-inject.mjs` — full read (88 lines), Cursor adapter",
         "`.opencode/hooks/goal/goal-plugin.md` — full read (148 lines), runtime capability matrix and architecture",
         "`.opencode/hooks/goal/README.md` — full read (127 lines), directory tree and boundaries",
-        "`.devin/hooks.v1.json` — full read (178 lines), current registration state",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/spec.md` — full read (204 lines), Devin adapter spec",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/implementation-summary.md` — full read (120 lines), Devin adapter build record",
+        "`.removed-cli/hooks.v1.json` — full read (178 lines), current registration state",
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/spec.md` — full read (204 lines), removed-cli adapter spec",
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/implementation-summary.md` — full read (120 lines), removed-cli adapter build record",
         "`specs/hooks/003-goal-hooks-cross-runtime/002-capability-probes/capability-matrix.md` — full read (30 lines), live-verified capability tiers",
-        "`ls .opencode/hooks/goal/` — directory listing confirming absence of devin/claude/codex subdirectories",
-        "`git log --diff-filter=D -- .opencode/hooks/goal/devin/` — decommission commit trace"
+        "`ls .opencode/hooks/goal/` — directory listing confirming absence of removed-cli/claude/codex subdirectories",
+        "`git log --diff-filter=D -- .opencode/hooks/goal/removed-cli/` — decommission commit trace"
       ]
     },
     {
-      "id": "finding-2-8-devin-stop-payload-carries-session-id-per-implementation-summary-md-116-but-adap",
-      "text": "**Devin**: `Stop` payload carries `session_id` (per `implementation-summary.md:116`), but adapter files are decommissioned.",
+      "id": "finding-2-8-removed-cli-stop-payload-carries-session-id-per-implementation-summary-md-116-but-adap",
+      "text": "**removed-cli**: `Stop` payload carries `session_id` (per `implementation-summary.md:116`), but adapter files are decommissioned.",
       "addedAtIteration": 2,
       "sources": [
         "`.opencode/hooks/goal/lib/goal-core.cjs` — full read (694 lines), core collision arc and `resolveStateDir`",
@@ -566,12 +566,12 @@
         "`.opencode/hooks/goal/cursor/goal-inject.mjs` — full read (88 lines), Cursor adapter",
         "`.opencode/hooks/goal/goal-plugin.md` — full read (148 lines), runtime capability matrix and architecture",
         "`.opencode/hooks/goal/README.md` — full read (127 lines), directory tree and boundaries",
-        "`.devin/hooks.v1.json` — full read (178 lines), current registration state",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/spec.md` — full read (204 lines), Devin adapter spec",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/implementation-summary.md` — full read (120 lines), Devin adapter build record",
+        "`.removed-cli/hooks.v1.json` — full read (178 lines), current registration state",
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/spec.md` — full read (204 lines), removed-cli adapter spec",
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/implementation-summary.md` — full read (120 lines), removed-cli adapter build record",
         "`specs/hooks/003-goal-hooks-cross-runtime/002-capability-probes/capability-matrix.md` — full read (30 lines), live-verified capability tiers",
-        "`ls .opencode/hooks/goal/` — directory listing confirming absence of devin/claude/codex subdirectories",
-        "`git log --diff-filter=D -- .opencode/hooks/goal/devin/` — decommission commit trace"
+        "`ls .opencode/hooks/goal/` — directory listing confirming absence of removed-cli/claude/codex subdirectories",
+        "`git log --diff-filter=D -- .opencode/hooks/goal/removed-cli/` — decommission commit trace"
       ]
     },
     {
@@ -584,12 +584,12 @@
         "`.opencode/hooks/goal/cursor/goal-inject.mjs` — full read (88 lines), Cursor adapter",
         "`.opencode/hooks/goal/goal-plugin.md` — full read (148 lines), runtime capability matrix and architecture",
         "`.opencode/hooks/goal/README.md` — full read (127 lines), directory tree and boundaries",
-        "`.devin/hooks.v1.json` — full read (178 lines), current registration state",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/spec.md` — full read (204 lines), Devin adapter spec",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/implementation-summary.md` — full read (120 lines), Devin adapter build record",
+        "`.removed-cli/hooks.v1.json` — full read (178 lines), current registration state",
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/spec.md` — full read (204 lines), removed-cli adapter spec",
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/implementation-summary.md` — full read (120 lines), removed-cli adapter build record",
         "`specs/hooks/003-goal-hooks-cross-runtime/002-capability-probes/capability-matrix.md` — full read (30 lines), live-verified capability tiers",
-        "`ls .opencode/hooks/goal/` — directory listing confirming absence of devin/claude/codex subdirectories",
-        "`git log --diff-filter=D -- .opencode/hooks/goal/devin/` — decommission commit trace"
+        "`ls .opencode/hooks/goal/` — directory listing confirming absence of removed-cli/claude/codex subdirectories",
+        "`git log --diff-filter=D -- .opencode/hooks/goal/removed-cli/` — decommission commit trace"
       ]
     },
     {
@@ -602,12 +602,12 @@
         "`.opencode/hooks/goal/cursor/goal-inject.mjs` — full read (88 lines), Cursor adapter",
         "`.opencode/hooks/goal/goal-plugin.md` — full read (148 lines), runtime capability matrix and architecture",
         "`.opencode/hooks/goal/README.md` — full read (127 lines), directory tree and boundaries",
-        "`.devin/hooks.v1.json` — full read (178 lines), current registration state",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/spec.md` — full read (204 lines), Devin adapter spec",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/implementation-summary.md` — full read (120 lines), Devin adapter build record",
+        "`.removed-cli/hooks.v1.json` — full read (178 lines), current registration state",
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/spec.md` — full read (204 lines), removed-cli adapter spec",
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/implementation-summary.md` — full read (120 lines), removed-cli adapter build record",
         "`specs/hooks/003-goal-hooks-cross-runtime/002-capability-probes/capability-matrix.md` — full read (30 lines), live-verified capability tiers",
-        "`ls .opencode/hooks/goal/` — directory listing confirming absence of devin/claude/codex subdirectories",
-        "`git log --diff-filter=D -- .opencode/hooks/goal/devin/` — decommission commit trace"
+        "`ls .opencode/hooks/goal/` — directory listing confirming absence of removed-cli/claude/codex subdirectories",
+        "`git log --diff-filter=D -- .opencode/hooks/goal/removed-cli/` — decommission commit trace"
       ]
     },
     {
@@ -620,12 +620,12 @@
         "`.opencode/hooks/goal/cursor/goal-inject.mjs` — full read (88 lines), Cursor adapter",
         "`.opencode/hooks/goal/goal-plugin.md` — full read (148 lines), runtime capability matrix and architecture",
         "`.opencode/hooks/goal/README.md` — full read (127 lines), directory tree and boundaries",
-        "`.devin/hooks.v1.json` — full read (178 lines), current registration state",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/spec.md` — full read (204 lines), Devin adapter spec",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/implementation-summary.md` — full read (120 lines), Devin adapter build record",
+        "`.removed-cli/hooks.v1.json` — full read (178 lines), current registration state",
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/spec.md` — full read (204 lines), removed-cli adapter spec",
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/implementation-summary.md` — full read (120 lines), removed-cli adapter build record",
         "`specs/hooks/003-goal-hooks-cross-runtime/002-capability-probes/capability-matrix.md` — full read (30 lines), live-verified capability tiers",
-        "`ls .opencode/hooks/goal/` — directory listing confirming absence of devin/claude/codex subdirectories",
-        "`git log --diff-filter=D -- .opencode/hooks/goal/devin/` — decommission commit trace"
+        "`ls .opencode/hooks/goal/` — directory listing confirming absence of removed-cli/claude/codex subdirectories",
+        "`git log --diff-filter=D -- .opencode/hooks/goal/removed-cli/` — decommission commit trace"
       ]
     },
     {
@@ -638,17 +638,17 @@
         "`.opencode/hooks/goal/cursor/goal-inject.mjs` — full read (88 lines), Cursor adapter",
         "`.opencode/hooks/goal/goal-plugin.md` — full read (148 lines), runtime capability matrix and architecture",
         "`.opencode/hooks/goal/README.md` — full read (127 lines), directory tree and boundaries",
-        "`.devin/hooks.v1.json` — full read (178 lines), current registration state",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/spec.md` — full read (204 lines), Devin adapter spec",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/implementation-summary.md` — full read (120 lines), Devin adapter build record",
+        "`.removed-cli/hooks.v1.json` — full read (178 lines), current registration state",
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/spec.md` — full read (204 lines), removed-cli adapter spec",
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/implementation-summary.md` — full read (120 lines), removed-cli adapter build record",
         "`specs/hooks/003-goal-hooks-cross-runtime/002-capability-probes/capability-matrix.md` — full read (30 lines), live-verified capability tiers",
-        "`ls .opencode/hooks/goal/` — directory listing confirming absence of devin/claude/codex subdirectories",
-        "`git log --diff-filter=D -- .opencode/hooks/goal/devin/` — decommission commit trace"
+        "`ls .opencode/hooks/goal/` — directory listing confirming absence of removed-cli/claude/codex subdirectories",
+        "`git log --diff-filter=D -- .opencode/hooks/goal/removed-cli/` — decommission commit trace"
       ]
     },
     {
-      "id": "finding-2-3-the-devin-goal-adapter-was-decommissioned-files-removed-registration-reverted",
-      "text": "**The Devin goal adapter was decommissioned — files removed, registration reverted.**",
+      "id": "finding-2-3-the-removed-cli-goal-adapter-was-decommissioned-files-removed-registration-reverted",
+      "text": "**The removed-cli goal adapter was decommissioned — files removed, registration reverted.**",
       "addedAtIteration": 2,
       "sources": [
         "`.opencode/hooks/goal/lib/goal-core.cjs` — full read (694 lines), core collision arc and `resolveStateDir`",
@@ -656,12 +656,12 @@
         "`.opencode/hooks/goal/cursor/goal-inject.mjs` — full read (88 lines), Cursor adapter",
         "`.opencode/hooks/goal/goal-plugin.md` — full read (148 lines), runtime capability matrix and architecture",
         "`.opencode/hooks/goal/README.md` — full read (127 lines), directory tree and boundaries",
-        "`.devin/hooks.v1.json` — full read (178 lines), current registration state",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/spec.md` — full read (204 lines), Devin adapter spec",
-        "`specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/implementation-summary.md` — full read (120 lines), Devin adapter build record",
+        "`.removed-cli/hooks.v1.json` — full read (178 lines), current registration state",
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/spec.md` — full read (204 lines), removed-cli adapter spec",
+        "`specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/implementation-summary.md` — full read (120 lines), removed-cli adapter build record",
         "`specs/hooks/003-goal-hooks-cross-runtime/002-capability-probes/capability-matrix.md` — full read (30 lines), live-verified capability tiers",
-        "`ls .opencode/hooks/goal/` — directory listing confirming absence of devin/claude/codex subdirectories",
-        "`git log --diff-filter=D -- .opencode/hooks/goal/devin/` — decommission commit trace"
+        "`ls .opencode/hooks/goal/` — directory listing confirming absence of removed-cli/claude/codex subdirectories",
+        "`git log --diff-filter=D -- .opencode/hooks/goal/removed-cli/` — decommission commit trace"
       ]
     },
     {
@@ -676,7 +676,7 @@
         "`.opencode/skills/.goal-state/` — directory listing, confirms active mk-goal per-session file and archive structure",
         "`spec.md` — requirements matrix (REQ-001 through REQ-006), success criteria, phase context",
         "Iteration 1 findings (iteration-001.md) — collision reproduction trace, adapter inventory, two-tier architecture",
-        "Iteration 2 findings (iteration-002.md) — resolveStateDir isolation gap, session-identity mapping, Devin decommission confirmation"
+        "Iteration 2 findings (iteration-002.md) — resolveStateDir isolation gap, session-identity mapping, removed-cli decommission confirmation"
       ]
     },
     {
@@ -691,7 +691,7 @@
         "`.opencode/skills/.goal-state/` — directory listing, confirms active mk-goal per-session file and archive structure",
         "`spec.md` — requirements matrix (REQ-001 through REQ-006), success criteria, phase context",
         "Iteration 1 findings (iteration-001.md) — collision reproduction trace, adapter inventory, two-tier architecture",
-        "Iteration 2 findings (iteration-002.md) — resolveStateDir isolation gap, session-identity mapping, Devin decommission confirmation"
+        "Iteration 2 findings (iteration-002.md) — resolveStateDir isolation gap, session-identity mapping, removed-cli decommission confirmation"
       ]
     },
     {
@@ -706,7 +706,7 @@
         "`.opencode/skills/.goal-state/` — directory listing, confirms active mk-goal per-session file and archive structure",
         "`spec.md` — requirements matrix (REQ-001 through REQ-006), success criteria, phase context",
         "Iteration 1 findings (iteration-001.md) — collision reproduction trace, adapter inventory, two-tier architecture",
-        "Iteration 2 findings (iteration-002.md) — resolveStateDir isolation gap, session-identity mapping, Devin decommission confirmation"
+        "Iteration 2 findings (iteration-002.md) — resolveStateDir isolation gap, session-identity mapping, removed-cli decommission confirmation"
       ]
     },
     {
@@ -721,7 +721,7 @@
         "`.opencode/skills/.goal-state/` — directory listing, confirms active mk-goal per-session file and archive structure",
         "`spec.md` — requirements matrix (REQ-001 through REQ-006), success criteria, phase context",
         "Iteration 1 findings (iteration-001.md) — collision reproduction trace, adapter inventory, two-tier architecture",
-        "Iteration 2 findings (iteration-002.md) — resolveStateDir isolation gap, session-identity mapping, Devin decommission confirmation"
+        "Iteration 2 findings (iteration-002.md) — resolveStateDir isolation gap, session-identity mapping, removed-cli decommission confirmation"
       ]
     },
     {
@@ -736,7 +736,7 @@
         "`.opencode/skills/.goal-state/` — directory listing, confirms active mk-goal per-session file and archive structure",
         "`spec.md` — requirements matrix (REQ-001 through REQ-006), success criteria, phase context",
         "Iteration 1 findings (iteration-001.md) — collision reproduction trace, adapter inventory, two-tier architecture",
-        "Iteration 2 findings (iteration-002.md) — resolveStateDir isolation gap, session-identity mapping, Devin decommission confirmation"
+        "Iteration 2 findings (iteration-002.md) — resolveStateDir isolation gap, session-identity mapping, removed-cli decommission confirmation"
       ]
     },
     {
@@ -751,7 +751,7 @@
         "`.opencode/skills/.goal-state/` — directory listing, confirms active mk-goal per-session file and archive structure",
         "`spec.md` — requirements matrix (REQ-001 through REQ-006), success criteria, phase context",
         "Iteration 1 findings (iteration-001.md) — collision reproduction trace, adapter inventory, two-tier architecture",
-        "Iteration 2 findings (iteration-002.md) — resolveStateDir isolation gap, session-identity mapping, Devin decommission confirmation"
+        "Iteration 2 findings (iteration-002.md) — resolveStateDir isolation gap, session-identity mapping, removed-cli decommission confirmation"
       ]
     },
     {
@@ -766,7 +766,7 @@
         "`.opencode/skills/.goal-state/` — directory listing, confirms active mk-goal per-session file and archive structure",
         "`spec.md` — requirements matrix (REQ-001 through REQ-006), success criteria, phase context",
         "Iteration 1 findings (iteration-001.md) — collision reproduction trace, adapter inventory, two-tier architecture",
-        "Iteration 2 findings (iteration-002.md) — resolveStateDir isolation gap, session-identity mapping, Devin decommission confirmation"
+        "Iteration 2 findings (iteration-002.md) — resolveStateDir isolation gap, session-identity mapping, removed-cli decommission confirmation"
       ]
     },
     {
@@ -781,7 +781,7 @@
         "`.opencode/skills/.goal-state/` — directory listing, confirms active mk-goal per-session file and archive structure",
         "`spec.md` — requirements matrix (REQ-001 through REQ-006), success criteria, phase context",
         "Iteration 1 findings (iteration-001.md) — collision reproduction trace, adapter inventory, two-tier architecture",
-        "Iteration 2 findings (iteration-002.md) — resolveStateDir isolation gap, session-identity mapping, Devin decommission confirmation"
+        "Iteration 2 findings (iteration-002.md) — resolveStateDir isolation gap, session-identity mapping, removed-cli decommission confirmation"
       ]
     },
     {
@@ -796,7 +796,7 @@
         "`.opencode/skills/.goal-state/` — directory listing, confirms active mk-goal per-session file and archive structure",
         "`spec.md` — requirements matrix (REQ-001 through REQ-006), success criteria, phase context",
         "Iteration 1 findings (iteration-001.md) — collision reproduction trace, adapter inventory, two-tier architecture",
-        "Iteration 2 findings (iteration-002.md) — resolveStateDir isolation gap, session-identity mapping, Devin decommission confirmation"
+        "Iteration 2 findings (iteration-002.md) — resolveStateDir isolation gap, session-identity mapping, removed-cli decommission confirmation"
       ]
     },
     {
@@ -811,7 +811,7 @@
         "`.opencode/skills/.goal-state/` — directory listing, confirms active mk-goal per-session file and archive structure",
         "`spec.md` — requirements matrix (REQ-001 through REQ-006), success criteria, phase context",
         "Iteration 1 findings (iteration-001.md) — collision reproduction trace, adapter inventory, two-tier architecture",
-        "Iteration 2 findings (iteration-002.md) — resolveStateDir isolation gap, session-identity mapping, Devin decommission confirmation"
+        "Iteration 2 findings (iteration-002.md) — resolveStateDir isolation gap, session-identity mapping, removed-cli decommission confirmation"
       ]
     },
     {
@@ -826,7 +826,7 @@
         "`.opencode/skills/.goal-state/` — directory listing, confirms active mk-goal per-session file and archive structure",
         "`spec.md` — requirements matrix (REQ-001 through REQ-006), success criteria, phase context",
         "Iteration 1 findings (iteration-001.md) — collision reproduction trace, adapter inventory, two-tier architecture",
-        "Iteration 2 findings (iteration-002.md) — resolveStateDir isolation gap, session-identity mapping, Devin decommission confirmation"
+        "Iteration 2 findings (iteration-002.md) — resolveStateDir isolation gap, session-identity mapping, removed-cli decommission confirmation"
       ]
     },
     {
@@ -841,7 +841,7 @@
         "`.opencode/skills/.goal-state/` — directory listing, confirms active mk-goal per-session file and archive structure",
         "`spec.md` — requirements matrix (REQ-001 through REQ-006), success criteria, phase context",
         "Iteration 1 findings (iteration-001.md) — collision reproduction trace, adapter inventory, two-tier architecture",
-        "Iteration 2 findings (iteration-002.md) — resolveStateDir isolation gap, session-identity mapping, Devin decommission confirmation"
+        "Iteration 2 findings (iteration-002.md) — resolveStateDir isolation gap, session-identity mapping, removed-cli decommission confirmation"
       ]
     },
     {
@@ -856,7 +856,7 @@
         "`.opencode/skills/.goal-state/` — directory listing, confirms active mk-goal per-session file and archive structure",
         "`spec.md` — requirements matrix (REQ-001 through REQ-006), success criteria, phase context",
         "Iteration 1 findings (iteration-001.md) — collision reproduction trace, adapter inventory, two-tier architecture",
-        "Iteration 2 findings (iteration-002.md) — resolveStateDir isolation gap, session-identity mapping, Devin decommission confirmation"
+        "Iteration 2 findings (iteration-002.md) — resolveStateDir isolation gap, session-identity mapping, removed-cli decommission confirmation"
       ]
     },
     {
@@ -871,7 +871,7 @@
         "`.opencode/skills/.goal-state/` — directory listing, confirms active mk-goal per-session file and archive structure",
         "`spec.md` — requirements matrix (REQ-001 through REQ-006), success criteria, phase context",
         "Iteration 1 findings (iteration-001.md) — collision reproduction trace, adapter inventory, two-tier architecture",
-        "Iteration 2 findings (iteration-002.md) — resolveStateDir isolation gap, session-identity mapping, Devin decommission confirmation"
+        "Iteration 2 findings (iteration-002.md) — resolveStateDir isolation gap, session-identity mapping, removed-cli decommission confirmation"
       ]
     },
     {
@@ -886,7 +886,7 @@
         "`.opencode/skills/.goal-state/` — directory listing, confirms active mk-goal per-session file and archive structure",
         "`spec.md` — requirements matrix (REQ-001 through REQ-006), success criteria, phase context",
         "Iteration 1 findings (iteration-001.md) — collision reproduction trace, adapter inventory, two-tier architecture",
-        "Iteration 2 findings (iteration-002.md) — resolveStateDir isolation gap, session-identity mapping, Devin decommission confirmation"
+        "Iteration 2 findings (iteration-002.md) — resolveStateDir isolation gap, session-identity mapping, removed-cli decommission confirmation"
       ]
     },
     {
@@ -901,7 +901,7 @@
         "`.opencode/skills/.goal-state/` — directory listing, confirms active mk-goal per-session file and archive structure",
         "`spec.md` — requirements matrix (REQ-001 through REQ-006), success criteria, phase context",
         "Iteration 1 findings (iteration-001.md) — collision reproduction trace, adapter inventory, two-tier architecture",
-        "Iteration 2 findings (iteration-002.md) — resolveStateDir isolation gap, session-identity mapping, Devin decommission confirmation"
+        "Iteration 2 findings (iteration-002.md) — resolveStateDir isolation gap, session-identity mapping, removed-cli decommission confirmation"
       ]
     },
     {
@@ -916,7 +916,7 @@
         "`.opencode/skills/.goal-state/` — directory listing, confirms active mk-goal per-session file and archive structure",
         "`spec.md` — requirements matrix (REQ-001 through REQ-006), success criteria, phase context",
         "Iteration 1 findings (iteration-001.md) — collision reproduction trace, adapter inventory, two-tier architecture",
-        "Iteration 2 findings (iteration-002.md) — resolveStateDir isolation gap, session-identity mapping, Devin decommission confirmation"
+        "Iteration 2 findings (iteration-002.md) — resolveStateDir isolation gap, session-identity mapping, removed-cli decommission confirmation"
       ]
     },
     {
@@ -931,7 +931,7 @@
         "`.opencode/skills/.goal-state/` — directory listing, confirms active mk-goal per-session file and archive structure",
         "`spec.md` — requirements matrix (REQ-001 through REQ-006), success criteria, phase context",
         "Iteration 1 findings (iteration-001.md) — collision reproduction trace, adapter inventory, two-tier architecture",
-        "Iteration 2 findings (iteration-002.md) — resolveStateDir isolation gap, session-identity mapping, Devin decommission confirmation"
+        "Iteration 2 findings (iteration-002.md) — resolveStateDir isolation gap, session-identity mapping, removed-cli decommission confirmation"
       ]
     },
     {
@@ -946,7 +946,7 @@
         "`.opencode/skills/.goal-state/` — directory listing, confirms active mk-goal per-session file and archive structure",
         "`spec.md` — requirements matrix (REQ-001 through REQ-006), success criteria, phase context",
         "Iteration 1 findings (iteration-001.md) — collision reproduction trace, adapter inventory, two-tier architecture",
-        "Iteration 2 findings (iteration-002.md) — resolveStateDir isolation gap, session-identity mapping, Devin decommission confirmation"
+        "Iteration 2 findings (iteration-002.md) — resolveStateDir isolation gap, session-identity mapping, removed-cli decommission confirmation"
       ]
     },
     {
@@ -961,7 +961,7 @@
         "`.opencode/skills/.goal-state/` — directory listing, confirms active mk-goal per-session file and archive structure",
         "`spec.md` — requirements matrix (REQ-001 through REQ-006), success criteria, phase context",
         "Iteration 1 findings (iteration-001.md) — collision reproduction trace, adapter inventory, two-tier architecture",
-        "Iteration 2 findings (iteration-002.md) — resolveStateDir isolation gap, session-identity mapping, Devin decommission confirmation"
+        "Iteration 2 findings (iteration-002.md) — resolveStateDir isolation gap, session-identity mapping, removed-cli decommission confirmation"
       ]
     },
     {
@@ -976,7 +976,7 @@
         "`.opencode/skills/.goal-state/` — directory listing, confirms active mk-goal per-session file and archive structure",
         "`spec.md` — requirements matrix (REQ-001 through REQ-006), success criteria, phase context",
         "Iteration 1 findings (iteration-001.md) — collision reproduction trace, adapter inventory, two-tier architecture",
-        "Iteration 2 findings (iteration-002.md) — resolveStateDir isolation gap, session-identity mapping, Devin decommission confirmation"
+        "Iteration 2 findings (iteration-002.md) — resolveStateDir isolation gap, session-identity mapping, removed-cli decommission confirmation"
       ]
     },
     {
@@ -991,7 +991,7 @@
         "`.opencode/skills/.goal-state/` — directory listing, confirms active mk-goal per-session file and archive structure",
         "`spec.md` — requirements matrix (REQ-001 through REQ-006), success criteria, phase context",
         "Iteration 1 findings (iteration-001.md) — collision reproduction trace, adapter inventory, two-tier architecture",
-        "Iteration 2 findings (iteration-002.md) — resolveStateDir isolation gap, session-identity mapping, Devin decommission confirmation"
+        "Iteration 2 findings (iteration-002.md) — resolveStateDir isolation gap, session-identity mapping, removed-cli decommission confirmation"
       ]
     },
     {
@@ -1006,7 +1006,7 @@
         "`.opencode/skills/.goal-state/` — directory listing, confirms active mk-goal per-session file and archive structure",
         "`spec.md` — requirements matrix (REQ-001 through REQ-006), success criteria, phase context",
         "Iteration 1 findings (iteration-001.md) — collision reproduction trace, adapter inventory, two-tier architecture",
-        "Iteration 2 findings (iteration-002.md) — resolveStateDir isolation gap, session-identity mapping, Devin decommission confirmation"
+        "Iteration 2 findings (iteration-002.md) — resolveStateDir isolation gap, session-identity mapping, removed-cli decommission confirmation"
       ]
     },
     {
@@ -1021,7 +1021,7 @@
         "`.opencode/skills/.goal-state/` — directory listing, confirms active mk-goal per-session file and archive structure",
         "`spec.md` — requirements matrix (REQ-001 through REQ-006), success criteria, phase context",
         "Iteration 1 findings (iteration-001.md) — collision reproduction trace, adapter inventory, two-tier architecture",
-        "Iteration 2 findings (iteration-002.md) — resolveStateDir isolation gap, session-identity mapping, Devin decommission confirmation"
+        "Iteration 2 findings (iteration-002.md) — resolveStateDir isolation gap, session-identity mapping, removed-cli decommission confirmation"
       ]
     }
   ],

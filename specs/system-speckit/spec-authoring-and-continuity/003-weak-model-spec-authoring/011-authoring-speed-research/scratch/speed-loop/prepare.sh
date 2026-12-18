@@ -7,7 +7,7 @@
 #      variant alike, so no sandbox holds earlier runs of this task;
 #   3. node_modules cloned copy-on-write from this worktree;
 #   4. its own system-spec-kit shared, runtime and CLI dist, skill-advisor dist and
-#      sk-vision dist, so the Devin prompt hooks inject the same context in every variant;
+#      sk-vision dist, so the removed-cli prompt hooks inject the same context in every variant;
 #   5. a git repository whose object store borrows this repository's objects read-only
 #      through alternates, holding one parentless commit with a neutral message and
 #      author, so the model sees a clean status and a history that names no variant;
@@ -44,7 +44,7 @@ done
 run "(cd '$T/$S' && node_modules/.bin/tsc --build) > '$D/build.log' 2>&1"
 run "test -f '$T/$S/runtime/dist/lib/validation/orchestrator.js' && test -f '$T/$S/runtime/cli/dist/spec-folder/generate-description.js'" || {
   echo "PREPARE FAILED: system-spec-kit build, see $D/build.log"; exit 3; }
-# The skill-advisor build feeds the Devin UserPromptSubmit hook and skill-advisor.cjs;
+# The skill-advisor build feeds the removed-cli UserPromptSubmit hook and skill-advisor.cjs;
 # the vision build feeds the sk-vision hook. A failure is recorded, not fatal.
 run "(cd '$T/$ADV' && ../../system-spec-kit/node_modules/.bin/tsc -p tsconfig.build.json) > '$D/build-advisor.log' 2>&1; true"
 run "(cd '$T/$VIS' && bun run scripts/build.ts) > '$D/build-vision.log' 2>&1; true"

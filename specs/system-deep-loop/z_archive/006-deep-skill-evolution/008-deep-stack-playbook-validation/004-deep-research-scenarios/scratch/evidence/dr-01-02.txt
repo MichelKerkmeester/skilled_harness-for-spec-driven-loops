@@ -1,5 +1,5 @@
 ORCHESTRATOR SPOT-VERIFICATION — deep-research / 01-02 entry+init (DR-001..006, DR-027)
-Date 2026-05-27 | Executor cli-devin SWE-1.6 | Raw log scratch/logs/dr-01-02.log
+Date 2026-05-27 | Executor removed-cli SWE-1.6 | Raw log scratch/logs/dr-01-02.log
 Method §6: rg/anchor re-confirmation of deep-research command/YAML/protocol. 6 PASS / 1 PARTIAL.
 
 DR-001 PASS  auto command @ README.md:76

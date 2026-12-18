@@ -20,7 +20,7 @@
   "status": "complete",
   "releaseReadinessState": "in-progress",
   "executionMode": "auto",
-  "executor": { "kind": "cli-cursor", "model": "glm-5.2-high", "reasoningEffort": "high", "sandboxMode": "workspace-write", "timeoutSeconds": 3600 },
+  "executor": { "kind": "removed-cli", "model": "glm-5.2-high", "reasoningEffort": "high", "sandboxMode": "workspace-write", "timeoutSeconds": 3600 },
   "reviewTarget": ".opencode/specs/sk-doc/021-benchmark-naming-and-playbook-results",
   "reviewTargetType": "spec-folder",
   "reviewDimensions": ["correctness", "security", "traceability", "maintainability"],

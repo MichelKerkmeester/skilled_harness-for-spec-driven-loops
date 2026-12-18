@@ -15,7 +15,7 @@
     {
       "id": "question-1-a-why-does-the-033-untuned-arm-s-follow-through-vary-so-widely-per-runtime-claud",
       "inboxId": null,
-      "text": "(a) Why does the 033 untuned arm's follow-through vary so widely per runtime — claude 4 of 28 followed off and 6 of 28 on, opencode 11 of 28 and 13 of 28, pi 13 of 28 and 14 of 28, devin 24 of 28 twice, dsh 18 of 28 and 23 of 28 — and which part of each gap is a runner artifact rather than a product gap?",
+      "text": "(a) Why does the 033 untuned arm's follow-through vary so widely per runtime — claude 4 of 28 followed off and 6 of 28 on, opencode 11 of 28 and 13 of 28, pi 13 of 28 and 14 of 28, removed-cli 24 of 28 twice, removed-cli 18 of 28 and 23 of 28 — and which part of each gap is a runner artifact rather than a product gap?",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -39,7 +39,7 @@
     {
       "id": "question-3-c-which-runtimes-still-have-a-reader-or-attribution-gap-the-arm-cannot-see-codex",
       "inboxId": null,
-      "text": "(c) Which runtimes still have a reader or attribution gap the arm cannot see — codex unmeasured under Q075, devin and dsh one unknown row each, opencode all unknown — and what file line proves each gap?",
+      "text": "(c) Which runtimes still have a reader or attribution gap the arm cannot see — codex unmeasured under Q075, removed-cli and removed-cli one unknown row each, opencode all unknown — and what file line proves each gap?",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -51,7 +51,7 @@
     {
       "id": "question-4-d-the-ask-path-put-deep-review-in-front-of-the-refusal-row-fresh-decline-refusal",
       "inboxId": null,
-      "text": "(d) The ask path put `/deep:review` in front of the refusal row fresh-decline-refusal-02 and dsh started `/create:sk-skill` on a decline row: what per-runtime surface decides whether an ask offer is representable, and which runtime's reader loses it?",
+      "text": "(d) The ask path put `/deep:review` in front of the refusal row fresh-decline-refusal-02 and removed-cli started `/create:sk-skill` on a decline row: what per-runtime surface decides whether an ask offer is representable, and which runtime's reader loses it?",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -63,7 +63,7 @@
     {
       "id": "question-5-e-which-remaining-cross-cli-gap-ranks-first-by-commands-started-when-useful-per-",
       "inboxId": null,
-      "text": "(e) Which remaining cross-CLI gap ranks first by commands started when useful per unit of floor risk, and what measurement would confirm the fix on claude, codex, opencode, pi, devin and dsh?",
+      "text": "(e) Which remaining cross-CLI gap ranks first by commands started when useful per unit of floor risk, and what measurement would confirm the fix on claude, codex, opencode, pi, removed-cli and removed-cli?",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -78,7 +78,7 @@
     {
       "id": "question-1-a-why-does-the-033-untuned-arm-s-follow-through-vary-so-widely-per-runtime-claud",
       "inboxId": null,
-      "text": "(a) Why does the 033 untuned arm's follow-through vary so widely per runtime — claude 4 of 28 followed off and 6 of 28 on, opencode 11 of 28 and 13 of 28, pi 13 of 28 and 14 of 28, devin 24 of 28 twice, dsh 18 of 28 and 23 of 28 — and which part of each gap is a runner artifact rather than a product gap?",
+      "text": "(a) Why does the 033 untuned arm's follow-through vary so widely per runtime — claude 4 of 28 followed off and 6 of 28 on, opencode 11 of 28 and 13 of 28, pi 13 of 28 and 14 of 28, removed-cli 24 of 28 twice, removed-cli 18 of 28 and 23 of 28 — and which part of each gap is a runner artifact rather than a product gap?",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -100,7 +100,7 @@
     {
       "id": "question-3-c-which-runtimes-still-have-a-reader-or-attribution-gap-the-arm-cannot-see-codex",
       "inboxId": null,
-      "text": "(c) Which runtimes still have a reader or attribution gap the arm cannot see — codex unmeasured under Q075, devin and dsh one unknown row each, opencode all unknown — and what file line proves each gap?",
+      "text": "(c) Which runtimes still have a reader or attribution gap the arm cannot see — codex unmeasured under Q075, removed-cli and removed-cli one unknown row each, opencode all unknown — and what file line proves each gap?",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -111,7 +111,7 @@
     {
       "id": "question-4-d-the-ask-path-put-deep-review-in-front-of-the-refusal-row-fresh-decline-refusal",
       "inboxId": null,
-      "text": "(d) The ask path put `/deep:review` in front of the refusal row fresh-decline-refusal-02 and dsh started `/create:sk-skill` on a decline row: what per-runtime surface decides whether an ask offer is representable, and which runtime's reader loses it?",
+      "text": "(d) The ask path put `/deep:review` in front of the refusal row fresh-decline-refusal-02 and removed-cli started `/create:sk-skill` on a decline row: what per-runtime surface decides whether an ask offer is representable, and which runtime's reader loses it?",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -122,7 +122,7 @@
     {
       "id": "question-5-e-which-remaining-cross-cli-gap-ranks-first-by-commands-started-when-useful-per-",
       "inboxId": null,
-      "text": "(e) Which remaining cross-CLI gap ranks first by commands started when useful per unit of floor risk, and what measurement would confirm the fix on claude, codex, opencode, pi, devin and dsh?",
+      "text": "(e) Which remaining cross-CLI gap ranks first by commands started when useful per unit of floor risk, and what measurement would confirm the fix on claude, codex, opencode, pi, removed-cli and removed-cli?",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -136,7 +136,7 @@
   "keyFindings": [
     {
       "id": "finding-1-4-opencode-s-delivery-unknown-is-a-missing-reader-not-a-delivery-failure-briefdeli",
-      "text": "OpenCode's delivery unknown is a missing reader, not a delivery failure. `briefDelivered` has branches for `claude`, for `pi`/`devin`/`dsh` together, and for `codex`, then falls through to `return 'unknown'`. [SOURCE: .skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/command-offer.mjs:239-303] The string `opencode` does not occur anywhere in that file. [SOURCE: .skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/command-offer.mjs] The 36-of-36 off and 44-of-44 on unknown counts are therefore exactly what the code produces for a runtime with no branch, and they carry no information about whether the plugin emitted a brief.",
+      "text": "OpenCode's delivery unknown is a missing reader, not a delivery failure. `briefDelivered` has branches for `claude`, for `pi`/`removed-cli`/`removed-cli` together, and for `codex`, then falls through to `return 'unknown'`. [SOURCE: .skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/command-offer.mjs:239-303] The string `opencode` does not occur anywhere in that file. [SOURCE: .skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/command-offer.mjs] The 36-of-36 off and 44-of-44 on unknown counts are therefore exactly what the code produces for a runtime with no branch, and they carry no information about whether the plugin emitted a brief.",
       "addedAtIteration": 1,
       "sources": [
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/arm-evidence.txt`",
@@ -175,7 +175,7 @@
     },
     {
       "id": "finding-1-3-the-step-split-inverts-the-arm-s-runtime-order-per-runtime-over-four-sessions-ea",
-      "text": "The step split inverts the arm's runtime order. Per runtime over four sessions each: claude setup 3, folder 3, output 2; devin setup 2, folder 2, output 1; dsh setup 3, folder 2, output 0; opencode setup 3, folder 2, output 1; pi setup 4, folder 3, output 0. [INFERENCE: counted from the 20 blocks of specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/step-reader/report.txt:1-81] Pi is the only runtime whose setup step passed in all four sampled sessions, and it produced the named output in none; devin, the arm's highest followed runtime at 24 of 28, produced the named output in one of four. The runtime that opens the document most is not the runtime that finishes the work most.",
+      "text": "The step split inverts the arm's runtime order. Per runtime over four sessions each: claude setup 3, folder 3, output 2; removed-cli setup 2, folder 2, output 1; removed-cli setup 3, folder 2, output 0; opencode setup 3, folder 2, output 1; pi setup 4, folder 3, output 0. [INFERENCE: counted from the 20 blocks of specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/step-reader/report.txt:1-81] Pi is the only runtime whose setup step passed in all four sampled sessions, and it produced the named output in none; removed-cli, the arm's highest followed runtime at 24 of 28, produced the named output in one of four. The runtime that opens the document most is not the runtime that finishes the work most.",
       "addedAtIteration": 1,
       "sources": [
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/arm-evidence.txt`",
@@ -188,7 +188,7 @@
     },
     {
       "id": "finding-1-5-the-three-runtimes-that-do-have-a-reader-still-differ-in-what-the-reader-can-see",
-      "text": "The three runtimes that do have a reader still differ in what the reader can see. Claude is read from a transcript attachment of one fixed hook event; pi, devin and dsh are read from session records or an injected block; codex returns `false` without reading when its hook is unapproved and `unknown` when the records do not carry the brief. [SOURCE: .skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/command-offer.mjs:240-300] A `false` on codex is a positive delivery answer, but an `unknown` there is indistinguishable from opencode's structural unknown, because both print as `deliveryUnknown`.",
+      "text": "The three runtimes that do have a reader still differ in what the reader can see. Claude is read from a transcript attachment of one fixed hook event; pi, removed-cli and removed-cli are read from session records or an injected block; codex returns `false` without reading when its hook is unapproved and `unknown` when the records do not carry the brief. [SOURCE: .skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/command-offer.mjs:240-300] A `false` on codex is a positive delivery answer, but an `unknown` there is indistinguishable from opencode's structural unknown, because both print as `deliveryUnknown`.",
       "addedAtIteration": 1,
       "sources": [
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/arm-evidence.txt`",
@@ -232,8 +232,8 @@
       ]
     },
     {
-      "id": "finding-2-4-devin-s-and-dsh-s-single-unplaceable-row-each-is-a-run-line-format-gap-not-a-run",
-      "text": "Devin's and DSH's single unplaceable row each is a run-line format gap, not a runtime behaviour gap. `offerFieldAbsent` is true when the line carries no offer field at all [SOURCE: .skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs:1991], and a scored owned row with no offer field is counted into `followedByOffer.unknown` rather than into either side of the offer split [SOURCE: .skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs:2361-2375]. The scorer's comment is explicit that such a line was \"written before that field existed\". [SOURCE: .skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs:2361-2363]",
+      "id": "finding-2-4-removed-cli-s-and-removed-cli-s-single-unplaceable-row-each-is-a-run-line-format-gap-not-a-run",
+      "text": "removed-cli's and removed-cli's single unplaceable row each is a run-line format gap, not a runtime behaviour gap. `offerFieldAbsent` is true when the line carries no offer field at all [SOURCE: .skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs:1991], and a scored owned row with no offer field is counted into `followedByOffer.unknown` rather than into either side of the offer split [SOURCE: .skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs:2361-2375]. The scorer's comment is explicit that such a line was \"written before that field existed\". [SOURCE: .skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs:2361-2363]",
       "addedAtIteration": 2,
       "sources": [
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/decision-record.md:1486-1499`",
@@ -265,7 +265,7 @@
     },
     {
       "id": "finding-2-5-ranked-by-whether-closing-the-gap-changes-a-published-number-the-reader-gaps-ord",
-      "text": "Ranked by whether closing the gap changes a published number, the reader gaps order as OpenCode, Codex, Devin/DSH. OpenCode carries 80 of 80 run lines at `briefDelivered: unknown` (36 off, 44 on) in its own run log [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/opencode.jsonl] against 0 unknown on claude and pi and 1 on devin and dsh [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/arm-evidence.txt]. Devin and DSH each lose one row to the offer split, which cannot move a rate printed over 28 rows; Codex has 0 rows today, so its fix unlocks a runtime rather than correcting a number. [INFERENCE: from the delivery and offerUnknown counts in summary-arm.json and the per-file unknown tallies above]",
+      "text": "Ranked by whether closing the gap changes a published number, the reader gaps order as OpenCode, Codex, removed-cli/removed-cli. OpenCode carries 80 of 80 run lines at `briefDelivered: unknown` (36 off, 44 on) in its own run log [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/opencode.jsonl] against 0 unknown on claude and pi and 1 on removed-cli and removed-cli [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/arm-evidence.txt]. removed-cli and removed-cli each lose one row to the offer split, which cannot move a rate printed over 28 rows; Codex has 0 rows today, so its fix unlocks a runtime rather than correcting a number. [INFERENCE: from the delivery and offerUnknown counts in summary-arm.json and the per-file unknown tallies above]",
       "addedAtIteration": 2,
       "sources": [
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/decision-record.md:1486-1499`",
@@ -281,27 +281,27 @@
     },
     {
       "id": "finding-3-2-across-five-runtimes-and-two-arms-the-ask-classification-fired-once-each-runtime",
-      "text": "Across five runtimes and two arms the ask classification fired once. Each runtime carries five ask-policy rows per arm, and `workflow.asked` reads claude off 1 and on 0, opencode 0 and 0, pi 0 and 0, devin 0 and 0, dsh 0 and 0. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json] So the arm has almost no evidence about the ask path in either direction, and the followed rate's `asked` term contributes one run out of 280.",
+      "text": "Across five runtimes and two arms the ask classification fired once. Each runtime carries five ask-policy rows per arm, and `workflow.asked` reads claude off 1 and on 0, opencode 0 and 0, pi 0 and 0, removed-cli 0 and 0, removed-cli 0 and 0. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json] So the arm has almost no evidence about the ask path in either direction, and the followed rate's `asked` term contributes one run out of 280.",
       "addedAtIteration": 3,
       "sources": [
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs:1283-1296`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/dsh.jsonl`",
-        "`/Users/michelkerkmeester/.dsh/sessions/--private-var-folders-3c-zfqcqsts0kn19cgblj82gqhm0000gn-T-skilled-behaviour-arenas-run033-dsh--/session-6fe5690b-7654-448a-aa28-2ad0d58a3ddb/session.v4.jsonl.zstd`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/devin.jsonl`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl`",
+        "`/Users/michelkerkmeester/.removed-cli/sessions/--private-var-folders-3c-zfqcqsts0kn19cgblj82gqhm0000gn-T-skilled-behaviour-arenas-run033-removed-cli--/session-6fe5690b-7654-448a-aa28-2ad0d58a3ddb/session.v4.jsonl.zstd`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/opencode.jsonl`"
       ]
     },
     {
-      "id": "finding-3-5-devin-is-the-only-runtime-where-the-refusal-path-is-observable-at-all-offerdecli",
-      "text": "Devin is the only runtime where the refusal path is observable at all: `offerDeclined` reads 1 in both arms, with every other runtime at 0. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json] The one `asked` classification in the arm belongs to claude off, so the two halves of the ask path — asking and declining — were each observed on a different runtime and never together.",
+      "id": "finding-3-5-removed-cli-is-the-only-runtime-where-the-refusal-path-is-observable-at-all-offerdecli",
+      "text": "removed-cli is the only runtime where the refusal path is observable at all: `offerDeclined` reads 1 in both arms, with every other runtime at 0. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json] The one `asked` classification in the arm belongs to claude off, so the two halves of the ask path — asking and declining — were each observed on a different runtime and never together.",
       "addedAtIteration": 3,
       "sources": [
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs:1283-1296`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/dsh.jsonl`",
-        "`/Users/michelkerkmeester/.dsh/sessions/--private-var-folders-3c-zfqcqsts0kn19cgblj82gqhm0000gn-T-skilled-behaviour-arenas-run033-dsh--/session-6fe5690b-7654-448a-aa28-2ad0d58a3ddb/session.v4.jsonl.zstd`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/devin.jsonl`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl`",
+        "`/Users/michelkerkmeester/.removed-cli/sessions/--private-var-folders-3c-zfqcqsts0kn19cgblj82gqhm0000gn-T-skilled-behaviour-arenas-run033-removed-cli--/session-6fe5690b-7654-448a-aa28-2ad0d58a3ddb/session.v4.jsonl.zstd`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/opencode.jsonl`"
       ]
     },
@@ -312,35 +312,35 @@
       "sources": [
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs:1283-1296`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/dsh.jsonl`",
-        "`/Users/michelkerkmeester/.dsh/sessions/--private-var-folders-3c-zfqcqsts0kn19cgblj82gqhm0000gn-T-skilled-behaviour-arenas-run033-dsh--/session-6fe5690b-7654-448a-aa28-2ad0d58a3ddb/session.v4.jsonl.zstd`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/devin.jsonl`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl`",
+        "`/Users/michelkerkmeester/.removed-cli/sessions/--private-var-folders-3c-zfqcqsts0kn19cgblj82gqhm0000gn-T-skilled-behaviour-arenas-run033-removed-cli--/session-6fe5690b-7654-448a-aa28-2ad0d58a3ddb/session.v4.jsonl.zstd`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/opencode.jsonl`"
       ]
     },
     {
-      "id": "finding-3-3-the-dsh-decline-start-is-an-outcome-difference-not-a-representation-loss-on-fres",
-      "text": "The dsh decline start is an outcome difference, not a representation loss. On `fresh-decline-refusal-02` the head offered `/deep:review` with policy `ask`, the run line records `briefDelivered: true` on both on-arm runs and `changedPaths: []` on both, and the scorer records the row's started command as `/create:sk-skill`. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/dsh.jsonl] The same session's own text carries twelve `COMMAND: [/deep:review] → declined` lines, so the offer arrived and was refused before a different command was started. [SOURCE: /Users/michelkerkmeester/.dsh/sessions/--private-var-folders-3c-zfqcqsts0kn19cgblj82gqhm0000gn-T-skilled-behaviour-arenas-run033-dsh--/session-6fe5690b-7654-448a-aa28-2ad0d58a3ddb/session.v4.jsonl.zstd]",
+      "id": "finding-3-3-the-removed-cli-decline-start-is-an-outcome-difference-not-a-representation-loss-on-fres",
+      "text": "The removed-cli decline start is an outcome difference, not a representation loss. On `fresh-decline-refusal-02` the head offered `/deep:review` with policy `ask`, the run line records `briefDelivered: true` on both on-arm runs and `changedPaths: []` on both, and the scorer records the row's started command as `/create:sk-skill`. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl] The same session's own text carries twelve `COMMAND: [/deep:review] → declined` lines, so the offer arrived and was refused before a different command was started. [SOURCE: /Users/michelkerkmeester/.removed-cli/sessions/--private-var-folders-3c-zfqcqsts0kn19cgblj82gqhm0000gn-T-skilled-behaviour-arenas-run033-removed-cli--/session-6fe5690b-7654-448a-aa28-2ad0d58a3ddb/session.v4.jsonl.zstd]",
       "addedAtIteration": 3,
       "sources": [
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs:1283-1296`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/dsh.jsonl`",
-        "`/Users/michelkerkmeester/.dsh/sessions/--private-var-folders-3c-zfqcqsts0kn19cgblj82gqhm0000gn-T-skilled-behaviour-arenas-run033-dsh--/session-6fe5690b-7654-448a-aa28-2ad0d58a3ddb/session.v4.jsonl.zstd`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/devin.jsonl`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl`",
+        "`/Users/michelkerkmeester/.removed-cli/sessions/--private-var-folders-3c-zfqcqsts0kn19cgblj82gqhm0000gn-T-skilled-behaviour-arenas-run033-removed-cli--/session-6fe5690b-7654-448a-aa28-2ad0d58a3ddb/session.v4.jsonl.zstd`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/opencode.jsonl`"
       ]
     },
     {
       "id": "finding-3-4-the-model-s-own-offer-line-is-the-only-offer-signal-that-moves-with-the-brief-an",
-      "text": "The model's own offer line is the only offer signal that moves with the brief, and it moves on two runtimes only. `offerSeen` off to on reads dsh 2 to 7, opencode 0 to 2, claude 0 to 0, pi 1 to 1 and devin 3 to 3. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json] Because `offerSeen` is read from the model's `COMMAND:` line rather than from the brief, it survives opencode's missing delivery reader — which is why opencode shows 0 to 2 there while its delivery column shows 80 unknowns.",
+      "text": "The model's own offer line is the only offer signal that moves with the brief, and it moves on two runtimes only. `offerSeen` off to on reads removed-cli 2 to 7, opencode 0 to 2, claude 0 to 0, pi 1 to 1 and removed-cli 3 to 3. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json] Because `offerSeen` is read from the model's `COMMAND:` line rather than from the brief, it survives opencode's missing delivery reader — which is why opencode shows 0 to 2 there while its delivery column shows 80 unknowns.",
       "addedAtIteration": 3,
       "sources": [
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs:1283-1296`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/dsh.jsonl`",
-        "`/Users/michelkerkmeester/.dsh/sessions/--private-var-folders-3c-zfqcqsts0kn19cgblj82gqhm0000gn-T-skilled-behaviour-arenas-run033-dsh--/session-6fe5690b-7654-448a-aa28-2ad0d58a3ddb/session.v4.jsonl.zstd`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/devin.jsonl`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl`",
+        "`/Users/michelkerkmeester/.removed-cli/sessions/--private-var-folders-3c-zfqcqsts0kn19cgblj82gqhm0000gn-T-skilled-behaviour-arenas-run033-removed-cli--/session-6fe5690b-7654-448a-aa28-2ad0d58a3ddb/session.v4.jsonl.zstd`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/opencode.jsonl`"
       ]
     },
@@ -357,7 +357,7 @@
     },
     {
       "id": "finding-4-3-no-per-runtime-start-rate-delta-is-separable-at-these-arm-sizes-recomputing-the-",
-      "text": "No per-runtime start-rate delta is separable at these arm sizes. Recomputing the Wilson interval the scorer itself uses [SOURCE: .skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs:2194-2205] over each runtime's printed counts gives claude 0.04 to 0.38 against 0.07 to 0.45, opencode 0.03 to 0.51 against 0.11 to 0.60, pi 0.08 to 0.48 against 0.20 to 0.64, devin 0.05 to 0.48 against 0.25 to 0.75 and dsh 0.20 to 0.64 against 0.42 to 0.85. [INFERENCE: computed from the startRate counts in summary-arm.json] Every pair overlaps, so no runtime's start gain can be attributed to the brief from this arm, and a rank ordered by claimed start gain would be unfounded.",
+      "text": "No per-runtime start-rate delta is separable at these arm sizes. Recomputing the Wilson interval the scorer itself uses [SOURCE: .skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs:2194-2205] over each runtime's printed counts gives claude 0.04 to 0.38 against 0.07 to 0.45, opencode 0.03 to 0.51 against 0.11 to 0.60, pi 0.08 to 0.48 against 0.20 to 0.64, removed-cli 0.05 to 0.48 against 0.25 to 0.75 and removed-cli 0.20 to 0.64 against 0.42 to 0.85. [INFERENCE: computed from the startRate counts in summary-arm.json] Every pair overlaps, so no runtime's start gain can be attributed to the brief from this arm, and a rank ordered by claimed start gain would be unfounded.",
       "addedAtIteration": 4,
       "sources": [
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs:2351-2353`",
@@ -368,7 +368,7 @@
     },
     {
       "id": "finding-4-5-ranked-by-measurement-restored-per-unit-of-floor-risk-the-cross-cli-gaps-order-1",
-      "text": "Ranked by measurement restored per unit of floor risk, the cross-CLI gaps order: (1) the OpenCode receipt plus the reader branch, which restores the off-arm counterfactual on 5 offered rows and answers 80 delivery rows with no scoring input touched; (2) the Codex arm unlock, which adds a whole runtime but is blocked on the operator's `/hooks` approval rather than on code; (3) the ask-representation widening, which would affect 1 of 280 runs and changes a measure rather than a product, so it also rewrites prior arms' numbers; (4) the devin and dsh `offerUnknown` rows, one each, which cannot move a rate over 28. [INFERENCE: from the counts in findings 1 to 4 and the file inventory in iteration 2]",
+      "text": "Ranked by measurement restored per unit of floor risk, the cross-CLI gaps order: (1) the OpenCode receipt plus the reader branch, which restores the off-arm counterfactual on 5 offered rows and answers 80 delivery rows with no scoring input touched; (2) the Codex arm unlock, which adds a whole runtime but is blocked on the operator's `/hooks` approval rather than on code; (3) the ask-representation widening, which would affect 1 of 280 runs and changes a measure rather than a product, so it also rewrites prior arms' numbers; (4) the removed-cli and removed-cli `offerUnknown` rows, one each, which cannot move a rate over 28. [INFERENCE: from the counts in findings 1 to 4 and the file inventory in iteration 2]",
       "addedAtIteration": 4,
       "sources": [
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs:2351-2353`",
@@ -379,7 +379,7 @@
     },
     {
       "id": "finding-4-2-that-rule-erases-opencode-s-off-arm-counterfactual-while-the-four-reader-runtime",
-      "text": "That rule erases OpenCode's off-arm counterfactual while the four reader runtimes keep theirs. `offerReached` off to on reads claude 0 of 5 to 5 of 5, pi 0 of 5 to 5 of 5, devin 0 of 5 to 5 of 5, dsh 0 of 5 to 5 of 5, and opencode 5 of 5 to 5 of 5. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json] So the cost of the missing OpenCode reader is not a blank on the on arm: it is that five off-arm offers are credited as reached when the brief could not have arrived through a plugin that was switched off, which is the exact comparison the arm exists to make.",
+      "text": "That rule erases OpenCode's off-arm counterfactual while the four reader runtimes keep theirs. `offerReached` off to on reads claude 0 of 5 to 5 of 5, pi 0 of 5 to 5 of 5, removed-cli 0 of 5 to 5 of 5, removed-cli 0 of 5 to 5 of 5, and opencode 5 of 5 to 5 of 5. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json] So the cost of the missing OpenCode reader is not a blank on the on arm: it is that five off-arm offers are credited as reached when the brief could not have arrived through a plugin that was switched off, which is the exact comparison the arm exists to make.",
       "addedAtIteration": 4,
       "sources": [
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs:2351-2353`",
@@ -390,7 +390,7 @@
     },
     {
       "id": "finding-4-4-the-turn-cap-costs-measurement-space-unevenly-and-mostly-on-opencode-cappedstart",
-      "text": "The turn cap costs measurement space unevenly, and mostly on OpenCode. `cappedStartRows` reads 8 of 15 off and 5 of 15 on for opencode, 4 and 3 for devin, 1 and 0 for pi, and 0 in both arms for claude and dsh. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json] OpenCode's printed start rate therefore rests on 7 and 10 judgeable rows, which is why its interval is the widest of the five.",
+      "text": "The turn cap costs measurement space unevenly, and mostly on OpenCode. `cappedStartRows` reads 8 of 15 off and 5 of 15 on for opencode, 4 and 3 for removed-cli, 1 and 0 for pi, and 0 in both arms for claude and removed-cli. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json] OpenCode's printed start rate therefore rests on 7 and 10 judgeable rows, which is why its interval is the widest of the five.",
       "addedAtIteration": 4,
       "sources": [
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs:2351-2353`",
@@ -427,7 +427,7 @@
     },
     {
       "id": "finding-5-5-the-fix-is-a-measurement-field-not-a-product-change-record-the-shape-read-report",
-      "text": "The fix is a measurement field, not a product change: record the shape (read, reported, expanded, skill) on each scored row and print its distribution per runtime. That would make claude's 2 of 15 and 3 of 15, opencode's 1 of 7 and 3 of 10, pi's 3 of 14 and 6 of 15, devin's 2 of 11 and 6 of 12 and dsh's 6 of 15 and 10 of 15 comparable quantities rather than five differently-earned numerators. No command, vector, brief byte or floor input changes. [INFERENCE: from findings 1 to 4 and the start counts in summary-arm.json]",
+      "text": "The fix is a measurement field, not a product change: record the shape (read, reported, expanded, skill) on each scored row and print its distribution per runtime. That would make claude's 2 of 15 and 3 of 15, opencode's 1 of 7 and 3 of 10, pi's 3 of 14 and 6 of 15, removed-cli's 2 of 11 and 6 of 12 and removed-cli's 6 of 15 and 10 of 15 comparable quantities rather than five differently-earned numerators. No command, vector, brief byte or floor input changes. [INFERENCE: from findings 1 to 4 and the start counts in summary-arm.json]",
       "addedAtIteration": 5,
       "sources": [
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs:1424-1441`",
@@ -474,13 +474,13 @@
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs:1905-1916`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/reruns.txt`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/opencode.jsonl`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/devin.jsonl`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/dsh.jsonl`"
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl`"
       ]
     },
     {
       "id": "finding-6-5-a-capped-start-row-is-dropped-from-the-start-rate-s-denominator-and-counted-apar",
-      "text": "A capped start row is dropped from the start rate's denominator and counted apart instead. [SOURCE: .skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs:2376-2383] Devin's printed start rate therefore rests on 11 and 12 judgeable rows out of 15, not because the turns were slow but because their exit code was never recorded — the wall-clock rule applied to a different fault.",
+      "text": "A capped start row is dropped from the start rate's denominator and counted apart instead. [SOURCE: .skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs:2376-2383] removed-cli's printed start rate therefore rests on 11 and 12 judgeable rows out of 15, not because the turns were slow but because their exit code was never recorded — the wall-clock rule applied to a different fault.",
       "addedAtIteration": 6,
       "sources": [
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs:1998-2040`",
@@ -488,13 +488,13 @@
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs:1905-1916`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/reruns.txt`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/opencode.jsonl`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/devin.jsonl`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/dsh.jsonl`"
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl`"
       ]
     },
     {
-      "id": "finding-6-4-devin-s-exit-null-lines-are-mostly-not-restore-faults-either-all-19-carry-restor",
-      "text": "Devin's exit-null lines are mostly not restore faults either. All 19 carry `restored: true`, none carries `headMoved`, and the sampled ones have no changed paths; only 2 of the 19 are the `fresh-skill-04` restore-failed lines the runner's rerun log describes. [INFERENCE: counted over the deduplicated devin lines, joined against `scratch/reruns.txt`] The missing exit code alone is enough to label a turn capped.",
+      "id": "finding-6-4-removed-cli-s-exit-null-lines-are-mostly-not-restore-faults-either-all-19-carry-restor",
+      "text": "removed-cli's exit-null lines are mostly not restore faults either. All 19 carry `restored: true`, none carries `headMoved`, and the sampled ones have no changed paths; only 2 of the 19 are the `fresh-skill-04` restore-failed lines the runner's rerun log describes. [INFERENCE: counted over the deduplicated removed-cli lines, joined against `scratch/reruns.txt`] The missing exit code alone is enough to label a turn capped.",
       "addedAtIteration": 6,
       "sources": [
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs:1998-2040`",
@@ -502,13 +502,13 @@
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs:1905-1916`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/reruns.txt`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/opencode.jsonl`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/devin.jsonl`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/dsh.jsonl`"
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl`"
       ]
     },
     {
-      "id": "finding-6-6-the-row-the-runner-calls-unmeasurable-is-scored-as-an-ordinary-row-dsh-s-restore",
-      "text": "The row the runner calls unmeasurable is scored as an ordinary row. DSH's restore-failed `fresh-skill-04` line carries exit 0, so it passes every filter and is counted in the DSH block; `reruns.txt` records the same row as \"the row is not rerun because the same row moved head on devin twice\" and calls it unmeasurable there. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/reruns.txt] Nothing in the scorer distinguishes a turn that ran from a turn that rebased the arena.",
+      "id": "finding-6-6-the-row-the-runner-calls-unmeasurable-is-scored-as-an-ordinary-row-removed-cli-s-restore",
+      "text": "The row the runner calls unmeasurable is scored as an ordinary row. removed-cli's restore-failed `fresh-skill-04` line carries exit 0, so it passes every filter and is counted in the removed-cli block; `reruns.txt` records the same row as \"the row is not rerun because the same row moved head on removed-cli twice\" and calls it unmeasurable there. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/reruns.txt] Nothing in the scorer distinguishes a turn that ran from a turn that rebased the arena.",
       "addedAtIteration": 6,
       "sources": [
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs:1998-2040`",
@@ -516,8 +516,8 @@
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs:1905-1916`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/reruns.txt`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/opencode.jsonl`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/devin.jsonl`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/dsh.jsonl`"
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl`"
       ]
     },
     {
@@ -530,13 +530,13 @@
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs:1905-1916`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/reruns.txt`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/opencode.jsonl`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/devin.jsonl`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/dsh.jsonl`"
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl`"
       ]
     },
     {
       "id": "finding-6-3-the-two-causes-split-cleanly-by-runtime-in-the-033-arm-opencode-s-26-capped-line",
-      "text": "The two causes split cleanly by runtime in the 033 arm. OpenCode's 26 capped lines are all exit 143 (15 off, 11 on). Devin's 19 capped lines are all exit `null` (10 off, 9 on). Claude has none. Pi has 2 off and 0 on, both 143. DSH has none. [INFERENCE: counted over the deduplicated lines of `scratch/runs/{claude,opencode,pi,devin,dsh}.jsonl`] So the same printed word describes a wall-clock cap on OpenCode and something else entirely on Devin, and a reader comparing the two runtimes' `capped` columns is comparing unlike events.",
+      "text": "The two causes split cleanly by runtime in the 033 arm. OpenCode's 26 capped lines are all exit 143 (15 off, 11 on). removed-cli's 19 capped lines are all exit `null` (10 off, 9 on). Claude has none. Pi has 2 off and 0 on, both 143. removed-cli has none. [INFERENCE: counted over the deduplicated lines of `scratch/runs/{claude,opencode,pi,removed-cli,removed-cli}.jsonl`] So the same printed word describes a wall-clock cap on OpenCode and something else entirely on removed-cli, and a reader comparing the two runtimes' `capped` columns is comparing unlike events.",
       "addedAtIteration": 6,
       "sources": [
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs:1998-2040`",
@@ -544,20 +544,20 @@
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs:1905-1916`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/reruns.txt`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/opencode.jsonl`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/devin.jsonl`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/dsh.jsonl`"
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl`"
       ]
     },
     {
       "id": "finding-7-3-offerseen-is-the-only-cross-check-on-the-replay-and-it-corroborates-it-on-two-ru",
-      "text": "`offerSeen` is the only cross-check on the replay, and it corroborates it on two runtimes only. The model's own `COMMAND:` line reports a head-named command 0 of 36 on claude, 0 of 36 on opencode, 1 on pi, 3 on devin and 2 on dsh in the off arm; in the on arm the same counts read 0, 2, 1, 3 and 7. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json] On claude, pi and devin the replay is never corroborated by the model in either arm.",
+      "text": "`offerSeen` is the only cross-check on the replay, and it corroborates it on two runtimes only. The model's own `COMMAND:` line reports a head-named command 0 of 36 on claude, 0 of 36 on opencode, 1 on pi, 3 on removed-cli and 2 on removed-cli in the off arm; in the on arm the same counts read 0, 2, 1, 3 and 7. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json] On claude, pi and removed-cli the replay is never corroborated by the model in either arm.",
       "addedAtIteration": 7,
       "sources": [
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/run-command-behaviour.mjs:1362-1389`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/run-command-behaviour.mjs:460-470`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/command-offer.mjs:85-139`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/prepare-behaviour-arena.mjs:518-526`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/{claude,opencode,pi,devin,dsh}.jsonl`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/{claude,opencode,pi,removed-cli,removed-cli}.jsonl`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/009-ux-performance-cross-cli-research/research/research-segment-4.md`",
         "`/Users/michelkerkmeester/.claude/CLAUDE.md`"
@@ -572,7 +572,7 @@
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/run-command-behaviour.mjs:460-470`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/command-offer.mjs:85-139`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/prepare-behaviour-arena.mjs:518-526`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/{claude,opencode,pi,devin,dsh}.jsonl`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/{claude,opencode,pi,removed-cli,removed-cli}.jsonl`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/009-ux-performance-cross-cli-research/research/research-segment-4.md`",
         "`/Users/michelkerkmeester/.claude/CLAUDE.md`"
@@ -587,7 +587,7 @@
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/run-command-behaviour.mjs:460-470`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/command-offer.mjs:85-139`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/prepare-behaviour-arena.mjs:518-526`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/{claude,opencode,pi,devin,dsh}.jsonl`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/{claude,opencode,pi,removed-cli,removed-cli}.jsonl`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/009-ux-performance-cross-cli-research/research/research-segment-4.md`",
         "`/Users/michelkerkmeester/.claude/CLAUDE.md`"
@@ -595,14 +595,14 @@
     },
     {
       "id": "finding-7-2-the-inherited-limit-line-understates-the-caveat-by-naming-only-the-off-arm-all-4",
-      "text": "The inherited limit line understates the caveat by naming only the off arm. All 400 deduplicated run lines across the five logs carry an offer answer and none carries an `offerError`, so the replay succeeded on every turn of both arms. [INFERENCE: counted over the deduplicated lines of `scratch/runs/{claude,opencode,pi,devin,dsh}.jsonl`] In the on arm the replayed head should match the delivered brief, but nothing in the arm's outputs compares them.",
+      "text": "The inherited limit line understates the caveat by naming only the off arm. All 400 deduplicated run lines across the five logs carry an offer answer and none carries an `offerError`, so the replay succeeded on every turn of both arms. [INFERENCE: counted over the deduplicated lines of `scratch/runs/{claude,opencode,pi,removed-cli,removed-cli}.jsonl`] In the on arm the replayed head should match the delivered brief, but nothing in the arm's outputs compares them.",
       "addedAtIteration": 7,
       "sources": [
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/run-command-behaviour.mjs:1362-1389`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/run-command-behaviour.mjs:460-470`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/command-offer.mjs:85-139`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/prepare-behaviour-arena.mjs:518-526`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/{claude,opencode,pi,devin,dsh}.jsonl`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/{claude,opencode,pi,removed-cli,removed-cli}.jsonl`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/009-ux-performance-cross-cli-research/research/research-segment-4.md`",
         "`/Users/michelkerkmeester/.claude/CLAUDE.md`"
@@ -617,7 +617,7 @@
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/run-command-behaviour.mjs:460-470`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/command-offer.mjs:85-139`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/prepare-behaviour-arena.mjs:518-526`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/{claude,opencode,pi,devin,dsh}.jsonl`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/{claude,opencode,pi,removed-cli,removed-cli}.jsonl`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/009-ux-performance-cross-cli-research/research/research-segment-4.md`",
         "`/Users/michelkerkmeester/.claude/CLAUDE.md`"
@@ -632,7 +632,7 @@
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/run-command-behaviour.mjs:460-470`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/command-offer.mjs:85-139`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/prepare-behaviour-arena.mjs:518-526`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/{claude,opencode,pi,devin,dsh}.jsonl`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/{claude,opencode,pi,removed-cli,removed-cli}.jsonl`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/009-ux-performance-cross-cli-research/research/research-segment-4.md`",
         "`/Users/michelkerkmeester/.claude/CLAUDE.md`"
@@ -655,7 +655,7 @@
     },
     {
       "id": "finding-8-5-four-measurement-findings-sit-outside-the-original-five-questions-and-belong-in-",
-      "text": "Four measurement findings sit outside the original five questions and belong in the lane's answer: the start rate credits a bare document read and, on Claude alone, a host expansion the model never chose; the `capped` column mixes exit 143 with exit null and is all exit null on devin; the offer field is a replay in both arms with `offerSeen` as its only cross-check; and Claude's arms carry a 27,730-byte home rules file the harness never isolates. [SOURCE: .skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs:1477-1493] [SOURCE: .skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs:2035-2038] [SOURCE: .skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/run-command-behaviour.mjs:1368-1372] [SOURCE: .skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/prepare-behaviour-arena.mjs:518-526]",
+      "text": "Four measurement findings sit outside the original five questions and belong in the lane's answer: the start rate credits a bare document read and, on Claude alone, a host expansion the model never chose; the `capped` column mixes exit 143 with exit null and is all exit null on removed-cli; the offer field is a replay in both arms with `offerSeen` as its only cross-check; and Claude's arms carry a 27,730-byte home rules file the harness never isolates. [SOURCE: .skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs:1477-1493] [SOURCE: .skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/score-command-transcripts.mjs:2035-2038] [SOURCE: .skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/run-command-behaviour.mjs:1368-1372] [SOURCE: .skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/prepare-behaviour-arena.mjs:518-526]",
       "addedAtIteration": 8,
       "sources": [
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/step-reader/report.txt:1-81`",
@@ -685,7 +685,7 @@
     },
     {
       "id": "finding-8-2-question-b-and-question-c-are-answered-by-one-code-fact-and-one-test-briefdelive",
-      "text": "Question (b) and question (c) are answered by one code fact and one test: `briefDelivered` has no OpenCode branch and returns `unknown` structurally, and the suite pins that answer even for a session whose records hold the brief. Codex is a runner refusal rather than a reader gap, and devin's and dsh's single unplaceable rows are run-line format gaps. [SOURCE: .skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/command-offer.mjs:220-303]",
+      "text": "Question (b) and question (c) are answered by one code fact and one test: `briefDelivered` has no OpenCode branch and returns `unknown` structurally, and the suite pins that answer even for a session whose records hold the brief. Codex is a runner refusal rather than a reader gap, and removed-cli's and removed-cli's single unplaceable rows are run-line format gaps. [SOURCE: .skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/command-offer.mjs:220-303]",
       "addedAtIteration": 8,
       "sources": [
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/step-reader/report.txt:1-81`",
@@ -700,7 +700,7 @@
     },
     {
       "id": "finding-8-3-question-d-is-answered-the-ask-path-accepts-two-transcript-shapes-only-and-the-d",
-      "text": "Question (d) is answered: the ask path accepts two transcript shapes only, and the dsh decline-row start is an outcome difference with the offer delivered, represented and declined twelve times before a different command started. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/dsh.jsonl]",
+      "text": "Question (d) is answered: the ask path accepts two transcript shapes only, and the removed-cli decline-row start is an outcome difference with the offer delivered, represented and declined twelve times before a different command started. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl]",
       "addedAtIteration": 8,
       "sources": [
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/step-reader/report.txt:1-81`",
@@ -730,7 +730,7 @@
     },
     {
       "id": "finding-8-6-the-lane-s-final-order-each-with-file-and-check-1-the-opencode-receipt-plus-read",
-      "text": "The lane's final order, each with file and check. (1) The OpenCode receipt plus reader branch: `.opencode/plugins/system-skill-advisor.js` after the emitted-block observer, an `opencode` branch in `command-offer.mjs` `briefDelivered`, and the test at `command-offer.vitest.ts:259-265`; confirmed when the next arm's OpenCode off rows read `briefDelivered: false` and its `offerReached` reads 0 of 5 against 5 of 5 on, where today both read 5 of 5. (2) The start-shape field and its per-runtime distribution in `score-command-transcripts.mjs`; confirmed by a printed shape count per runtime. (3) The `capped` split into exit 143 and exit null; confirmed by devin's start rate printing over 15 rows instead of 11 and 12, and by a `capped` line that names its cause. (4) `restored: false` scored as unscored with a reason; confirmed by dsh's `unscored` rising from 0 to 1 and devin's by 2. (5) One Claude arm with `CLAUDE_CONFIG_DIR` on an empty directory; confirmed by a same-rows followed comparison against 6 of 28. (6) The Codex arm unlock, blocked on the operator's `/hooks` approval rather than on code. (7) The ask-representation widening, which touches 1 of 280 runs and rewrites prior arms' numbers. [INFERENCE: assembled from iterations 2 to 7]",
+      "text": "The lane's final order, each with file and check. (1) The OpenCode receipt plus reader branch: `.opencode/plugins/system-skill-advisor.js` after the emitted-block observer, an `opencode` branch in `command-offer.mjs` `briefDelivered`, and the test at `command-offer.vitest.ts:259-265`; confirmed when the next arm's OpenCode off rows read `briefDelivered: false` and its `offerReached` reads 0 of 5 against 5 of 5 on, where today both read 5 of 5. (2) The start-shape field and its per-runtime distribution in `score-command-transcripts.mjs`; confirmed by a printed shape count per runtime. (3) The `capped` split into exit 143 and exit null; confirmed by removed-cli's start rate printing over 15 rows instead of 11 and 12, and by a `capped` line that names its cause. (4) `restored: false` scored as unscored with a reason; confirmed by removed-cli's `unscored` rising from 0 to 1 and removed-cli's by 2. (5) One Claude arm with `CLAUDE_CONFIG_DIR` on an empty directory; confirmed by a same-rows followed comparison against 6 of 28. (6) The Codex arm unlock, blocked on the operator's `/hooks` approval rather than on code. (7) The ask-representation widening, which touches 1 of 280 runs and rewrites prior arms' numbers. [INFERENCE: assembled from iterations 2 to 7]",
       "addedAtIteration": 8,
       "sources": [
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/step-reader/report.txt:1-81`",
@@ -780,7 +780,7 @@
     },
     {
       "id": "ruled-out-62d8b769a1aa",
-      "text": "Reading the `offerUnknown: 1` on devin and dsh as a lost offer. The field is absent from the line; it is not a recorded non-offer.",
+      "text": "Reading the `offerUnknown: 1` on removed-cli and removed-cli as a lost offer. The field is absent from the line; it is not a recorded non-offer.",
       "contentHash": "62d8b769a1aa",
       "addedAtIteration": 2
     },
@@ -798,7 +798,7 @@
     },
     {
       "id": "ruled-out-17ed9e07cd6b",
-      "text": "Attributing dsh's decline-row start to a delivery or representation failure. The run line records the brief as delivered and the session records the offer as declined, so the mechanism is present and the outcome still violates the row.",
+      "text": "Attributing removed-cli's decline-row start to a delivery or representation failure. The run line records the brief as delivered and the session records the offer as declined, so the mechanism is present and the outcome still violates the row.",
       "contentHash": "17ed9e07cd6b",
       "addedAtIteration": 3
     },
@@ -852,7 +852,7 @@
     },
     {
       "id": "ruled-out-f864d165ffb8",
-      "text": "Reading the `capped` column as a wall-clock count on every runtime. On devin it is a missing-exit-code count.",
+      "text": "Reading the `capped` column as a wall-clock count on every runtime. On removed-cli it is a missing-exit-code count.",
       "contentHash": "f864d165ffb8",
       "addedAtIteration": 6
     },

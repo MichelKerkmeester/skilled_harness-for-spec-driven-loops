@@ -7,7 +7,6 @@
     "sk-doc/z_archive/016-create-diff-mode/014-skill-readme-standardization/001-readme-template-and-standard",
     "sk-doc/z_archive/016-create-diff-mode/014-skill-readme-standardization/002-cli-claude-code-readme",
     "sk-doc/z_archive/016-create-diff-mode/014-skill-readme-standardization/003-cli-codex-readme",
-    "sk-doc/z_archive/016-create-diff-mode/014-skill-readme-standardization/004-cli-devin-readme",
     "sk-doc/z_archive/016-create-diff-mode/014-skill-readme-standardization/005-cli-opencode-readme",
     "sk-doc/z_archive/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme",
     "sk-doc/z_archive/016-create-diff-mode/014-skill-readme-standardization/013-mcp-click-up-readme",
@@ -99,16 +98,16 @@
     ],
     "causal_summary": "The repo root `README.md` and the recent `system-spec-kit` changelogs read in one warm, human-centered narrative voice: a problem-first opener, an \"At a Glance\" table near the top, outcome-named section headers, sparse tables, honest trade-off notes, and a verification closer",
     "created_at": "2026-06-07T08:58:31Z",
-    "last_save_at": "2026-10-07T18:12:32.725Z",
+    "last_save_at": "2026-12-18T10:19:36.265Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md"
     ],
-    "source_fingerprint": "sha256:de6856dc6d3a8366bac64514ece16b89be9e339a28b7d9a7f7566447749db7df",
+    "source_fingerprint": "sha256:14eb915942197f603777d502ca3b73122d67c85d2f791be18cbce4cd1f1fd9d9",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "42703d3ae7fb0423d7a6687748fdb6f2be87204b3d36a9309e5fa56d01a6d14c"
+      "spec.md": "9966dc5c3450704fd72ecdd2e171a98e4e735577f7bf46eaba52eb74a28b0424"
     },
     "last_active_child_id": "sk-doc/016-create-diff-mode/014-skill-readme-standardization/024-skills-index-readme",
     "last_active_at": "2026-06-07T17:38:46.456Z"

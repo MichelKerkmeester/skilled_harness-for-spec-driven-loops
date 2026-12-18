@@ -49,7 +49,7 @@
         "?? specs/system-skill-advisor/030-pi-skill-orchestrator-based-research-refinement/008-cross-cli-manual-testing/evidence/runtime/cursor-registered-adapter/claude.json",
         "?? specs/system-skill-advisor/030-pi-skill-orchestrator-based-research-refinement/008-cross-cli-manual-testing/evidence/runtime/cursor-registered-adapter/codex.json",
         "?? specs/system-skill-advisor/030-pi-skill-orchestrator-based-research-refinement/008-cross-cli-manual-testing/evidence/runtime/cursor-registered-adapter/cursor.json",
-        "?? specs/system-skill-advisor/030-pi-skill-orchestrator-based-research-refinement/008-cross-cli-manual-testing/evidence/runtime/cursor-registered-adapter/devin.json",
+        "?? specs/system-skill-advisor/030-pi-skill-orchestrator-based-research-refinement/008-cross-cli-manual-testing/evidence/runtime/cursor-registered-adapter/removed-cli.json",
         "?? specs/system-skill-advisor/030-pi-skill-orchestrator-based-research-refinement/008-cross-cli-manual-testing/evidence/runtime/cursor-registered-adapter/payload-fixtures.json"
       ],
       "auth_fail": false,
@@ -82,7 +82,7 @@
         "?? specs/system-skill-advisor/030-pi-skill-orchestrator-based-research-refinement/008-cross-cli-manual-testing/evidence/runtime/opencode-registered-adapter/claude.json",
         "?? specs/system-skill-advisor/030-pi-skill-orchestrator-based-research-refinement/008-cross-cli-manual-testing/evidence/runtime/opencode-registered-adapter/codex.json",
         "?? specs/system-skill-advisor/030-pi-skill-orchestrator-based-research-refinement/008-cross-cli-manual-testing/evidence/runtime/opencode-registered-adapter/cursor.json",
-        "?? specs/system-skill-advisor/030-pi-skill-orchestrator-based-research-refinement/008-cross-cli-manual-testing/evidence/runtime/opencode-registered-adapter/devin.json",
+        "?? specs/system-skill-advisor/030-pi-skill-orchestrator-based-research-refinement/008-cross-cli-manual-testing/evidence/runtime/opencode-registered-adapter/removed-cli.json",
         "?? specs/system-skill-advisor/030-pi-skill-orchestrator-based-research-refinement/008-cross-cli-manual-testing/evidence/runtime/opencode-registered-adapter/payload-fixtures.json"
       ],
       "auth_fail": false,

@@ -36,7 +36,7 @@ Confidence: plausible. The code path is confirmed. That Claude's transcript does
 Checked with no finding:
 - **Cross-session isolation:** the receipt is keyed by session id and `parseReceipt` checks the session id. A session identity that is not confirmed neither reads nor writes a receipt.
 - **Store safety:** the folder owner and mode checks, symlink refusal, the 4 KiB size cap, atomic `wx` write plus rename, and eviction.
-- **DSH boundary:** `advanceBoundary` rotates only with a non-empty session id. The compaction rotation runs detached but finishes inside a blocking spawn before the next turn.
+- **removed-cli boundary:** `advanceBoundary` rotates only with a non-empty session id. The compaction rotation runs detached but finishes inside a blocking spawn before the next turn.
 - **The `confidenceFloored` field:** it is optional, accepts only `true`, is set only from the scorer's own flag, and no second strict schema mirrors it.
 - **Bench labels:** H, Hsame, H_after and collateral each count what their comment says.
 - **Known Limitations:** verdicts 1 to 7 of 011 stand as recorded.
@@ -46,7 +46,7 @@ I applied the review rules myself. I did not load the sk-code `SKILL.md` or its 
 FILES READ:
 - `.skilled/skills/system-skill-advisor/hooks/lib/route-receipt.ts`
 - `.skilled/skills/system-skill-advisor/hooks/claude/user-prompt-submit.ts` (diff, and lines 480-640)
-- `.skilled/skills/system-skill-advisor/hooks/dsh/prompt-advisor.mjs` (diff)
+- `.skilled/skills/system-skill-advisor/hooks/removed-cli/prompt-advisor.mjs` (diff)
 - `.skilled/skills/system-skill-advisor/runtime/lib/prompt-policy.ts`, `runtime/lib/skill-advisor-brief.ts`, `runtime/schemas/advisor-tool-schemas.ts`, `runtime/handlers/advisor-recommend.ts`, `runtime/lib/subprocess.ts`, `hooks/lib/skill-advisor-cli-fallback.ts` (diffs)
 - `.skilled/skills/system-skill-advisor/hooks/lib/directive-lifecycle.ts`, `hooks/lib/directive-lifecycle-file-store.ts`
 - `.skilled/skills/system-skill-advisor/hooks/claude/directive-lifecycle-boundary.ts`

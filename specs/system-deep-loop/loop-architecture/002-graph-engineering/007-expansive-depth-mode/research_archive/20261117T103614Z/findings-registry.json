@@ -2240,8 +2240,8 @@
       ]
     },
     {
-      "id": "finding-5-50-surface-hook-adapters-these-are-hooks-claude-dsh-pi-and-vibe-plus-skippedadvisor",
-      "text": "**`surface: hook adapters`.** These are `hooks/claude`, `dsh`, `pi` and `vibe`, plus `skippedAdvisorResultFor` and the fallback directive. Child questions cover per-runtime parity. [SOURCE: .skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md:55]",
+      "id": "finding-5-50-surface-hook-adapters-these-are-hooks-claude-removed-cli-pi-and-vibe-plus-skippedadvisor",
+      "text": "**`surface: hook adapters`.** These are `hooks/claude`, `removed-cli`, `pi` and `vibe`, plus `skippedAdvisorResultFor` and the fallback directive. Child questions cover per-runtime parity. [SOURCE: .skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md:55]",
       "addedAtIteration": 5,
       "sources": [
         ".skilled/skills/system-deep-loop/runtime/lib/coverage-graph/coverage-graph-signals.ts:653-690",

@@ -1,7 +1,7 @@
                                                                                                                                                                                                         
    Status: read-only, nothing written, nothing edited, working tree clean apart from the untracked runtime directories."                                                                                
                                                                                                                                                                                                         
-   Wait — "working tree clean apart from untracked runtime dirs" — git status showed ?? .claude/ .codex/ .conversation-scratch .dc.mjs .devin/ .pi/ .skilled/ AGENTS.md CLAUDE.md untracked. So the     
+   Wait — "working tree clean apart from untracked runtime dirs" — git status showed ?? .claude/ .codex/ .conversation-scratch .dc.mjs .removed-cli/ .pi/ .skilled/ AGENTS.md CLAUDE.md untracked. So the     
    specs folder is tracked and clean. Accurate.                                                                                                                                                         
                                                                                                                                                                                                         
    Also: is .opencode untracked? git status --short | head showed first 10ish. It was piped to head so might be truncated. Let me not claim precisely. I'll say "no files written or edited this turn"  

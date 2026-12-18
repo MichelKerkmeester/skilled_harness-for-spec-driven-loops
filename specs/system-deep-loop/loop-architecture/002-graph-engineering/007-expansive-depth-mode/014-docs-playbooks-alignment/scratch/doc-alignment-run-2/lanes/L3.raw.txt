@@ -869,7 +869,7 @@ worktrees/455-expansive-depth-integration
 0ed468b7659 feat(deep): wire the expansive review frontier into the review workflow
  .claude/agents/deep-review.md                      |  4 +
  .codex/agents/deep-review.toml                     |  4 +
- .dsh/agents/deep-review.patch.yml                  |  4 +
+ .removed-cli/agents/deep-review.patch.yml                  |  4 +
  .pi/agents/deep-review.md                          |  4 +
  .skilled/agents/deep-review.md                     |  4 +
  .../assets/compiled/deep-review.contract.markdown  | 14 ++--
@@ -922,7 +922,7 @@ f4975f8a409 feat(system-deep-loop): steer review focus and render the frontier b
 
  .claude/agents/deep-review.md                      |   5 +-
  .codex/agents/deep-review.toml                     |   5 +-
- .dsh/agents/deep-review.patch.yml                  |   5 +-
+ .removed-cli/agents/deep-review.patch.yml                  |   5 +-
  .pi/agents/deep-review.md                          |   5 +-
  .skilled/agents/deep-review.md                     |   5 +-
  .../assets/compiled/deep-review.contract.markdown  |  19 ++--
@@ -963,7 +963,7 @@ index d6f75b58de9..a171799aef9 100644
    convergence_mode: default  # default | off | sliding-window | divergent
 +  depth_mode: default  # default | expansive (opt-in frontier growth)
    stop_policy: convergence  # one of: convergence | max-iterations
-   executor: native  # one of: native | cli-codex | cli-claude-code | cli-opencode | cli-cursor | cli-devin | cli-pi | cli-deepseek-harness | cli-mistral-vibe, the last one fan-out only (`EXECUTOR_KINDS` in `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts`)
+   executor: native  # one of: native | cli-codex | cli-claude-code | cli-opencode | removed-cli | removed-cli | cli-pi | removed-cli | cli-mistral-vibe, the last one fan-out only (`EXECUTOR_KINDS` in `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts`)
    executor_model: ""  # optional, executor-specific (cli-opencode e.g. llmgateway/glm-5.3-flash, minimax-coding-plan/MiniMax-M2.7-highspeed)
 @@ -77,6 +78,7 @@ Rules:
  | `maxIterations` | Y | flag `--max-iterations`, marker `maxIterations`, or default | `7` | N |
@@ -1867,7 +1867,7 @@ PRE-BOUND SETUP ANSWERS:
   lineage_mode: auto  # one of: auto | resume | restart | completed-continue (set by --extend=N)
   extend: ""  # optional positive integer N from --extend=N: extends a completed run by N iterations
   extend_minutes: ""  # optional positive integer M from --extend-minutes=M: minutes added to the duration budget, default the prior budget
-  executor: native  # native | cli-codex | cli-claude-code | cli-opencode | cli-cursor | cli-devin | cli-pi | cli-deepseek-harness | cli-mistral-vibe, the last one fan-out only (`EXECUTOR_KINDS` in `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts`)
+  executor: native  # native | cli-codex | cli-claude-code | cli-opencode | removed-cli | removed-cli | cli-pi | removed-cli | cli-mistral-vibe, the last one fan-out only (`EXECUTOR_KINDS` in `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts`)
   executor_model: ""  # optional executor-specific model id (cli-opencode e.g. llmgateway/glm-5.3-flash, minimax-coding-plan/MiniMax-M2.7-highspeed)
   executor_config_dir: ""  # optional, cli-claude-code only; maps to CLAUDE_CONFIG_DIR
   executor_reasoning: ""  # optional reasoning effort
@@ -3141,7 +3141,7 @@ index f83c3402dbc..ac3ae741f47 100644
 +  lineage_mode: auto  # one of: auto | resume | restart | completed-continue (set by --extend=N)
 +  extend: ""  # optional positive integer N from --extend=N: extends a completed run by N iterations
 +  extend_minutes: ""  # optional positive integer M from --extend-minutes=M: minutes added to the duration budget, default the prior budget
-   executor: native  # native | cli-codex | cli-claude-code | cli-opencode | cli-cursor | cli-devin | cli-pi | cli-deepseek-harness | cli-mistral-vibe, the last one fan-out only (`EXECUTOR_KINDS` in `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts`)
+   executor: native  # native | cli-codex | cli-claude-code | cli-opencode | removed-cli | removed-cli | cli-pi | removed-cli | cli-mistral-vibe, the last one fan-out only (`EXECUTOR_KINDS` in `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts`)
    executor_model: ""  # optional executor-specific model id (cli-opencode e.g. llmgateway/glm-5.3-flash, minimax-coding-plan/MiniMax-M2.7-highspeed)
    executor_config_dir: ""  # optional, cli-claude-code only; maps to CLAUDE_CONFIG_DIR
 @@ -68,6 +70,8 @@ Rules: see `auto-mode-contract.md` §2 (unspecified fields fall back to default;
@@ -3159,7 +3159,7 @@ index f83c3402dbc..ac3ae741f47 100644
     |-- --lineage-mode=auto|resume|restart -> lineage_mode = value
 +   |-- --extend=N -> extend = N, lineage_mode = completed-continue (positive integer only; a completed run only; refused with fan-out)
 +   |-- --extend-minutes=M -> extend_minutes = M (positive integer only; valid only with --extend)
-    |-- --executor=<type> -> config.executor.kind (`native` | `cli-codex` | `cli-claude-code` | `cli-opencode` | `cli-cursor` | `cli-devin` | `cli-pi` | `cli-deepseek-harness` | `cli-mistral-vibe`, `cli-deepseek-harness` as a single lineage or a fan-out and `cli-mistral-vibe` only as a fan-out lineage. `EXECUTOR_KINDS` in `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts` is authoritative)
+    |-- --executor=<type> -> config.executor.kind (`native` | `cli-codex` | `cli-claude-code` | `cli-opencode` | `removed-cli` | `removed-cli` | `cli-pi` | `removed-cli` | `cli-mistral-vibe`, `removed-cli` as a single lineage or a fan-out and `cli-mistral-vibe` only as a fan-out lineage. `EXECUTOR_KINDS` in `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts` is authoritative)
     |-- --model=<id> -> config.executor.model (for example `gpt-5.4`)
     |-- --config-dir=<path> -> config.executor.configDir (cli-claude-code only; must resolve under ~/.claude* or a repository .claude* folder; fan-out sets CLAUDE_CONFIG_DIR)
 diff --git a/.skilled/commands/deep/assets/deep-review-presentation.txt b/.skilled/commands/deep/assets/deep-review-presentation.txt
@@ -3192,7 +3192,7 @@ index ef0fcf096f7..a1116bb0b67 100644
     |-- --lineage-mode=auto|resume|restart -> lineage_mode = value
 +   |-- --extend=N -> extend = N, lineage_mode = completed-continue (positive integer only; a completed run only; refused with fan-out)
 +   |-- --extend-minutes=M -> extend_minutes = M (positive integer only; valid only with --extend)
-    |-- --executor=<type> -> config.executor.kind (`native` | `cli-codex` | `cli-claude-code` | `cli-opencode` | `cli-cursor` | `cli-devin` | `cli-pi` | `cli-deepseek-harness` | `cli-mistral-vibe`. Every kind runs in `:auto` and `:confirm`, `cli-deepseek-harness` as a single lineage or a fan-out and `cli-mistral-vibe` only as a fan-out lineage. `EXECUTOR_KINDS` in `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts` is authoritative)
+    |-- --executor=<type> -> config.executor.kind (`native` | `cli-codex` | `cli-claude-code` | `cli-opencode` | `removed-cli` | `removed-cli` | `cli-pi` | `removed-cli` | `cli-mistral-vibe`. Every kind runs in `:auto` and `:confirm`, `removed-cli` as a single lineage or a fan-out and `cli-mistral-vibe` only as a fan-out lineage. `EXECUTOR_KINDS` in `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts` is authoritative)
     |-- --model=<id> -> config.executor.model (for example `gpt-5.4`)
     |-- --config-dir=<path> -> config.executor.configDir (cli-claude-code only; must resolve under ~/.claude* or a repository .claude* folder; fan-out sets CLAUDE_CONFIG_DIR)
 @@ -222,7 +228,8 @@ EXECUTE THIS SINGLE CONSOLIDATED PROMPT:
@@ -3615,7 +3615,7 @@ and findings belong here.
 76:- [x] T006 Add the flag row and write the keys in `step_create_config` (`.skilled/commands/deep/review.md`, `Y`). Verify: `rg -n 'depth-mode' .skilled/commands/deep/review.md` prints one flag row and `rg -n 'depthMode' Y` shows the config write. review.md flag row at the --convergence-mode row; step_create_config writes antiConvergence.depthMode and the expansiveDepth keys.
 77:- [x] T007 Bind `depth_mode` on every surface `convergence_mode` is bound on: the presentation setup default, input table row, resolution rule and bound-values list (`.skilled/commands/deep/assets/deep-review-presentation.txt`, today `:42`, `:75`, `:228`, `:244`); `user_inputs`, `step_preflight_contract`, the `step_read_state` extract and a `--depth-mode` argument on the `convergence.cjs` call (`Y`, today `:54-58`, `:356`, `:889`, `:989`). Verify: `$R tests/unit/stop-decision-yaml-contract.vitest.ts` exits 0 with a review binding case. Presentation default, table row, resolution line, mapping line, bound value and phase output; user_inputs, preflight, step_read_state extract and convergence.cjs --depth-mode; stop-decision-yaml-contract 27 passed with the review binding block.
 78:- [x] T008 Add the golden review test for absent key and `--depth-mode=default` (`$U/`, new golden review case). Verify: the case exits 0 against the T003 baseline for all six artifacts. review-depth-mode-golden.vitest: 14 passed (both variants x seven artifacts).
-79:- [x] T009 Add the review `frontier_proposal` row to the leaf contract and sync the five runtime mirrors (`.skilled/agents/deep-review.md`, `.claude/agents/deep-review.md`, `.codex/agents/deep-review.toml`, `.pi/agents/deep-review.md`, `.vibe/agents/deep-review.toml`, `.dsh/agents/deep-review.patch.yml`). Verify: `rg -n 'frontier_proposal'` prints the row in all six files, the row states leaves never write coverage surfaces or the node store, and `/doctor:runtime-mirrors` reports no drift. Pi dispatch: the review frontier_proposal paragraph under Step 10 in .skilled/agents/deep-review.md; codex, pi, vibe and dsh generators plus the hand-kept .claude twin; rg finds frontier_proposal in all six; check-agent-mirror-sync: 11 agents, all comparable mirrors in sync. The paragraph changes the CLI lineage prompt bytes, so the golden strips exactly that paragraph (ADR-005, AC-001 waived pending ratification); deep-review-deltas-contract gains a proposal-row case; golden review + deltas contract 17 passed.
+79:- [x] T009 Add the review `frontier_proposal` row to the leaf contract and sync the five runtime mirrors (`.skilled/agents/deep-review.md`, `.claude/agents/deep-review.md`, `.codex/agents/deep-review.toml`, `.pi/agents/deep-review.md`, `.vibe/agents/deep-review.toml`, `.removed-cli/agents/deep-review.patch.yml`). Verify: `rg -n 'frontier_proposal'` prints the row in all six files, the row states leaves never write coverage surfaces or the node store, and `/doctor:runtime-mirrors` reports no drift. Pi dispatch: the review frontier_proposal paragraph under Step 10 in .skilled/agents/deep-review.md; codex, pi, vibe and removed-cli generators plus the hand-kept .claude twin; rg finds frontier_proposal in all six; check-agent-mirror-sync: 11 agents, all comparable mirrors in sync. The paragraph changes the CLI lineage prompt bytes, so the golden strips exactly that paragraph (ADR-005, AC-001 waived pending ratification); deep-review-deltas-contract gains a proposal-row case; golden review + deltas contract 17 passed.
 80:- [x] T010 Add one `{frontier_block}` token to the review template, placed so an empty value adds no byte, and add `frontier_block` (empty unless expansive) to `render_prompt_pack.variables` beside `review_focus_block` and to every other caller that renders the template (`$D/deep-review/assets/prompt-pack-iteration.md.tmpl`, `Y`, the callers from `rg -l 'prompt-pack-iteration.md.tmpl' $D/runtime/tests`). Verify: `$R tests/unit/prompt-pack.vitest.ts tests/unit/deep-review-marker-scan.vitest.ts tests/fanout-review-focus.vitest.ts tests/unit/deep-review-deltas-contract.vitest.ts` exits 0 with a proposal row case, and the golden case still passes. Pi dispatch: {saturated_directions}{frontier_block} in the review template, frontier_block in render_prompt_pack.variables plus a bind_before_render rule calling frontier-admit.cjs block --target review --node-id; prompt-pack, deep-review-marker-scan, fanout-review-focus and golden review: 47 passed.
 81:- [x] T011 Add a review target mode to the phase-010 admission helper that writes `review/frontier-nodes.jsonl` rows instead of inbox rows, with `seed`, `admit` and `close` entry points (`$D/runtime/scripts/frontier-admit.cjs`, per ADR-003). Verify: a review admit suite exits 0 with one prune case per check and a store-row case, and `$R tests/unit/frontier-admit.vitest.ts` still passes. Pi dispatch: --target review on seed/admit/block (close unchanged), review config caps, no inbox row, scope-inside-target relevance, seed pruneReason rows, block by --node-id; frontier-admit-review.vitest + frontier-admit.vitest 42 passed (one prune case per check, store-row case, no inbox file, CLI case).
 82:- [x] T012 Add the review `step_frontier_seed`: before `step_fanout_spawn` on the fan-out path and in `phase_init` after `step_create_config` otherwise, calling `frontier-admit.cjs seed --target review`; the target-1 pruning of merges and index rebuilds happens here (`Y`). Verify: a review seed case writes admitted depth-1 rows, and `stop-decision-yaml-contract` finds the step in both places (a wording check). Pi dispatch: step_frontier_seed --target review at the workflow root before step_fanout_spawn and in phase_init after step_create_config (skipped inside a lineage), with merge-no-own-diff and generated-artifact prune reasons; yaml-contract cases check both key orders.

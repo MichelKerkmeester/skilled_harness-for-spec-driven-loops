@@ -8,7 +8,7 @@
   "executionMode": "auto",
   "config": {
     "executor": {
-      "type": "cli-devin",
+      "type": "removed-cli",
       "model": "swe-1.6",
       "timeoutSeconds": 900
     },

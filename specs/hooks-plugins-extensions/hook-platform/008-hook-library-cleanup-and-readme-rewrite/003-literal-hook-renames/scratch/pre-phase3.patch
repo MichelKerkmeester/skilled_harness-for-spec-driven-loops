@@ -222,12 +222,12 @@ index bb889f101ab..06b700c289b 100644
  
 @@ -25,7 +25,7 @@ trigger_phrases:
  
- A further AI-runtime concern, [`goal/`](./goal/README.md), is a cross-runtime sibling of the OpenCode `opencode-goal` plugin. It binds a session to a spec packet whose `goal.md` is the directive, renders that file's durable slice with the frontmatter stripped, on every turn where that runtime injects at all (OpenCode, Pi, Devin and DSH per turn, Cursor at session start), and keeps only the pointer, liveness and telemetry per session. Pi, Cursor, Devin and DSH reach it through native session identity. OpenCode keeps using `opencode-goal` directly, which imports the same slice module.
+ A further AI-runtime concern, [`goal/`](./goal/README.md), is a cross-runtime sibling of the OpenCode `opencode-goal` plugin. It binds a session to a spec packet whose `goal.md` is the directive, renders that file's durable slice with the frontmatter stripped, on every turn where that runtime injects at all (OpenCode, Pi, removed-cli and removed-cli per turn, Cursor at session start), and keeps only the pointer, liveness and telemetry per session. Pi, Cursor, removed-cli and removed-cli reach it through native session identity. OpenCode keeps using `opencode-goal` directly, which imports the same slice module.
  
 -A sixth folder, [`git/`](./git/README.md), holds the git commit-hooks installer (the pre-commit gate): an unrelated concept from the AI-runtime concerns above, nested here only because both are "hooks" in the everyday sense and the operator wanted one unified tree rather than two similarly-named sibling directories (`hooks/` and `runtime-hooks/`). **`git/pre-commit` is standalone and opt-in**: it is installed only by its own `install-hooks.sh`, and the repository's primary hook, `.skilled/scripts/git-hooks/pre-commit`, carries its own inline comment-hygiene gate and never calls this folder's hook. See [`git/README.md`](./git/README.md) for that installer's own contract, and [`injection-contract.md`](./injection-contract.md) for what each AI-runtime hook here actually injects and its visibility to the human operator.
 +See [`injection-contract.md`](./injection-contract.md) for what each AI-runtime hook here actually injects and its visibility to the human operator.
  
- A session-handover concern, documented in [session-handover/](./session-handover/README.md), adds context nudges and runtime-specific arming for Claude, Pi, OpenCode and Codex sessions started through skilled-loop. Cursor, Devin and DSH join the same loop on the `/speckit:handoff` command trigger only. Inside skilled-loop the nudge asks for a hop, and outside it only for a note the session keeps through compaction. The sourced `.skilled/bin/skilled-loop-shell.sh` shim starts every plain interactive runtime launch under a trusted wrapper, a symlinked `.skilled` included. Trusted means inside the sourced checkout, a linked worktree registered to it or a checkout in `SKILLED_LOOP_TRUSTED_CHECKOUTS`. Each hop adds a line to a gitignored hop history, and `SESSION_HANDOVER_NOTIFY_HOPS` adds an opt-in macOS notice per hand-over. The concern ships on for Claude Code and off elsewhere: set `SYSTEM_SESSION_HANDOVER_ENABLED=1` to turn it on for every runtime, or `SYSTEM_SESSION_HANDOVER_<RUNTIME>_ENABLED` to turn it on (`1`) or off (`0`) for one.
+ A session-handover concern, documented in [session-handover/](./session-handover/README.md), adds context nudges and runtime-specific arming for Claude, Pi, OpenCode and Codex sessions started through skilled-loop. Cursor, removed-cli and removed-cli join the same loop on the `/speckit:handoff` command trigger only. Inside skilled-loop the nudge asks for a hop, and outside it only for a note the session keeps through compaction. The sourced `.skilled/bin/skilled-loop-shell.sh` shim starts every plain interactive runtime launch under a trusted wrapper, a symlinked `.skilled` included. Trusted means inside the sourced checkout, a linked worktree registered to it or a checkout in `SKILLED_LOOP_TRUSTED_CHECKOUTS`. Each hop adds a line to a gitignored hop history, and `SESSION_HANDOVER_NOTIFY_HOPS` adds an opt-in macOS notice per hand-over. The concern ships on for Claude Code and off elsewhere: set `SYSTEM_SESSION_HANDOVER_ENABLED=1` to turn it on for every runtime, or `SYSTEM_SESSION_HANDOVER_<RUNTIME>_ENABLED` to turn it on (`1`) or off (`0`) for one.
  
 @@ -113,10 +113,6 @@ Hooks that did **not** move keep their code inside their owning skill because th
  
@@ -239,13 +239,13 @@ index bb889f101ab..06b700c289b 100644
 -|   `-- pre-commit                   # standalone, opt-in; the primary hook has its own gate
  +-- shared/
  |   +-- hook-adapter-shared.cjs      # stdin collection + fail-open JSON parse, used by the CommonJS and ESM adapters below
- |   +-- session-readers/             # read-only per-runtime session readers (Claude, Codex, Pi, OpenCode, Devin and DSH ready, Cursor gated)
+ |   +-- session-readers/             # read-only per-runtime session readers (Claude, Codex, Pi, OpenCode, removed-cli and removed-cli ready, Cursor gated)
 @@ -216,7 +212,7 @@ hooks/
      `-- opencode/ opencode-goal.js (browsability symlink -> .opencode/plugins/)
  ```
  
--**Skill-owned concerns are indexed here too**: the tree above shows only the concerns whose *real code* lives in this hub. Every skill-owned concern is additionally present as per-runtime symlinks under `<concern>/<runtime>/` (real code stays in the owning skill, as "Full index + kill-switches" above describes): `skill-advisor/`, `spec-gate/`, `session-lifecycle/`, `completion/`, `directive-lifecycle/`, `git-preflight/`, `git-message-gate/`, `dist-freshness/`, `codex-watchdog/`, and `permission-policy/`. The same pattern covers the bin-backed concerns: `git-live-follow/` and `git-primary-reconcile/` hold one symlink per runtime into `.skilled/bin/` and are indexed in the additional-hooks table below. DSH's skill-owned adapters follow it too: `skill-advisor/dsh/`, `spec-gate/dsh/`, `session-lifecycle/dsh/`, `completion/dsh/`, `git-preflight/dsh/` and `git-message-gate/dsh/` hold index links to the real files in `system-skill-advisor/hooks/dsh/`, `system-spec-kit/runtime/hooks/dsh/` and `sk-git/scripts/hooks/dsh/`.
-+**Skill-owned concerns are indexed here too**: the tree above shows only the concerns whose *real code* lives in this hub. Every skill-owned concern is additionally present as per-runtime symlinks under `<concern>/<runtime>/` (real code stays in the owning skill, as "Full index + kill-switches" above describes): `skill-advisor/`, `spec-gate/`, `session-lifecycle/`, `completion/`, `directive-lifecycle/`, `git-preflight/`, `git-message-gate/`, `dist-freshness/`, and `permission-policy/`. The same pattern covers the bin-backed concerns: `git-live-follow/` and `git-primary-reconcile/` hold one symlink per runtime into `.skilled/bin/` and are indexed in the additional-hooks table below. `codex-global-hooks-check/` holds three links into `.skilled/bin/` and one into `.opencode/plugins/`. DSH's skill-owned adapters follow it too: `skill-advisor/dsh/`, `spec-gate/dsh/`, `session-lifecycle/dsh/`, `completion/dsh/`, `git-preflight/dsh/` and `git-message-gate/dsh/` hold index links to the real files in `system-skill-advisor/hooks/dsh/`, `system-spec-kit/runtime/hooks/dsh/` and `sk-git/scripts/hooks/dsh/`.
+-**Skill-owned concerns are indexed here too**: the tree above shows only the concerns whose *real code* lives in this hub. Every skill-owned concern is additionally present as per-runtime symlinks under `<concern>/<runtime>/` (real code stays in the owning skill, as "Full index + kill-switches" above describes): `skill-advisor/`, `spec-gate/`, `session-lifecycle/`, `completion/`, `directive-lifecycle/`, `git-preflight/`, `git-message-gate/`, `dist-freshness/`, `codex-watchdog/`, and `permission-policy/`. The same pattern covers the bin-backed concerns: `git-live-follow/` and `git-primary-reconcile/` hold one symlink per runtime into `.skilled/bin/` and are indexed in the additional-hooks table below. removed-cli's skill-owned adapters follow it too: `skill-advisor/removed-cli/`, `spec-gate/removed-cli/`, `session-lifecycle/removed-cli/`, `completion/removed-cli/`, `git-preflight/removed-cli/` and `git-message-gate/removed-cli/` hold index links to the real files in `system-skill-advisor/hooks/removed-cli/`, `system-spec-kit/runtime/hooks/removed-cli/` and `sk-git/scripts/hooks/removed-cli/`.
++**Skill-owned concerns are indexed here too**: the tree above shows only the concerns whose *real code* lives in this hub. Every skill-owned concern is additionally present as per-runtime symlinks under `<concern>/<runtime>/` (real code stays in the owning skill, as "Full index + kill-switches" above describes): `skill-advisor/`, `spec-gate/`, `session-lifecycle/`, `completion/`, `directive-lifecycle/`, `git-preflight/`, `git-message-gate/`, `dist-freshness/`, and `permission-policy/`. The same pattern covers the bin-backed concerns: `git-live-follow/` and `git-primary-reconcile/` hold one symlink per runtime into `.skilled/bin/` and are indexed in the additional-hooks table below. `codex-global-hooks-check/` holds three links into `.skilled/bin/` and one into `.opencode/plugins/`. removed-cli's skill-owned adapters follow it too: `skill-advisor/removed-cli/`, `spec-gate/removed-cli/`, `session-lifecycle/removed-cli/`, `completion/removed-cli/`, `git-preflight/removed-cli/` and `git-message-gate/removed-cli/` hold index links to the real files in `system-skill-advisor/hooks/removed-cli/`, `system-spec-kit/runtime/hooks/removed-cli/` and `sk-git/scripts/hooks/removed-cli/`.
  
  
 @@ -298,7 +294,7 @@ Expected result: `ok`, no module-resolution error (repeat for `sk-code-post-edit
@@ -262,14 +262,14 @@ index bb889f101ab..06b700c289b 100644
  - [`injection-contract.md`](./injection-contract.md): what every hook (including the ones that stayed in their skill) actually injects.
 -- [`git/README.md`](./git/README.md): the git commit-hooks installer nested in this tree.
  - [`../scripts/git-hooks/README.md`](../scripts/git-hooks/README.md): the primary git-hooks installer, whose `pre-commit` carries its own comment-hygiene gate.
- - [`../../.claude/hooks/README.md`](../../.claude/hooks/README.md), [`../../.cursor/hooks/README.md`](../../.cursor/hooks/README.md), [`../../.devin/hooks/README.md`](../../.devin/hooks/README.md), [`../../.codex/hooks/README.md`](../../.codex/hooks/README.md): per-runtime discovery mirrors pointing back into this tree.
+ - [`../../.claude/hooks/README.md`](../../.claude/hooks/README.md), [`../../.cursor/hooks/README.md`](../../.cursor/hooks/README.md), [`../../.removed-cli/hooks/README.md`](../../.removed-cli/hooks/README.md), [`../../.codex/hooks/README.md`](../../.codex/hooks/README.md): per-runtime discovery mirrors pointing back into this tree.
  - [`../../.opencode/plugins/README.md`](../../.opencode/plugins/README.md): the OpenCode plugins that import these cores directly.
 @@ -363,6 +358,5 @@ The `session-lifecycle/` and `skill-advisor/` subfolders of Claude, Codex, Curso
  
  <!-- readme-check
  allow-ref mcp-code-mode/runtime/ | a former location these hooks moved out of
 -allow-ref runtime-hooks/ | the sibling directory name the operator rejected in favour of one tree
- allow-ref hooks/dsh/ | a folder name inside each owning skill, not a path from here; the same sentence names the full paths
+ allow-ref hooks/removed-cli/ | a folder name inside each owning skill, not a path from here; the same sentence names the full paths
  -->
 diff --git a/.skilled/hooks/codex-global-hooks-check/README.md b/.skilled/hooks/codex-global-hooks-check/README.md
 new file mode 100644
@@ -302,7 +302,7 @@ index 00000000000..61f4167c079
 +
 +Codex loads the repository's `.codex/hooks.json` itself for a trusted checkout. A copy of those entries in the user-global file makes each hook run twice per event. An entry whose adapter was renamed runs a file that no longer exists. The check reports both kinds and writes nothing.
 +
-+Six runtimes run the check when a session starts. Claude, Cursor, Devin and OpenCode each have a folder here that holds one link to the real file. Pi and DSH run the check from their session-start adapters in `system-spec-kit`. Neither Codex nor Vibe runs it.
++Six runtimes run the check when a session starts. Claude, Cursor, removed-cli and OpenCode each have a folder here that holds one link to the real file. Pi and removed-cli run the check from their session-start adapters in `system-spec-kit`. Neither Codex nor Vibe runs it.
 +
 +The folder answers to two concern keys. `hook-install` gates the installer. `codex-watchdog` gates the OpenCode plugin.
 +
@@ -340,16 +340,16 @@ index 00000000000..61f4167c079
 +|---|---|---|---|---|
 +| Claude | `SessionStart` | `claude/install-codex-hooks.mjs` | `.skilled/bin/install-codex-hooks.mjs` | On a failed check, one context line. |
 +| Cursor | `sessionStart` | `cursor/install-codex-hooks.mjs` | `.skilled/bin/install-codex-hooks.mjs` | On a failed check, `permission: "allow"` with one `agent_message`. |
-+| Devin | `SessionStart` | `devin/install-codex-hooks.mjs` | `.skilled/bin/install-codex-hooks.mjs` | On a failed check, one echoed line. |
++| removed-cli | `SessionStart` | `removed-cli/install-codex-hooks.mjs` | `.skilled/bin/install-codex-hooks.mjs` | On a failed check, one echoed line. |
 +| OpenCode | `session.created` | `opencode/codex-hooks-watchdog.js` | `.opencode/plugins/codex-hooks-watchdog.js` | On a failed check, one line in a log file. |
 +| Pi | `session_start` | None | `.skilled/skills/system-spec-kit/runtime/hooks/pi/session-start-advisories.ts` | The check's output as a warning, on a pass too. |
-+| DSH | `agent/created` | None | `.skilled/skills/system-spec-kit/runtime/hooks/dsh/session-start-advisories.mjs` | The check's output as an injected notice, on a pass too. |
++| removed-cli | `agent/created` | None | `.skilled/skills/system-spec-kit/runtime/hooks/removed-cli/session-start-advisories.mjs` | The check's output as an injected notice, on a pass too. |
 +| Codex | None | None | None | Nothing. Codex owns the target file and does not check itself. |
 +| Vibe | None | None | None | Nothing. No registration runs the check. |
 +
 +Session start continues on every runtime. A failed check never blocks a turn.
 +
-+Claude, Cursor and Devin register the check in `hook-registry.json` under the id `install-codex-hooks`. Claude and Devin give it 5 seconds and Cursor gives it 10. On failure each one shows this line:
++Claude, Cursor and removed-cli register the check in `hook-registry.json` under the id `install-codex-hooks`. Claude and removed-cli give it 5 seconds and Cursor gives it 10. On failure each one shows this line:
 +
 +```text
 +[codex-hooks] drift detected - run: node .skilled/bin/install-codex-hooks.mjs --check
@@ -359,7 +359,7 @@ index 00000000000..61f4167c079
 +
 +The OpenCode plugin runs the check once per session with a 5-second timeout. It remembers 1000 session ids and drops the oldest when the set is full. On a failed check it appends one line to `.skilled/logs/codex-hooks-watchdog.log`. It empties that log once the file passes 256 KB. The plugin never writes to stdout or stderr, because OpenCode paints plugin output onto the prompt line. Every error inside the plugin ends as a no-op.
 +
-+Pi runs the check on a `session_start` event with the reason `startup` or `new`. DSH runs it when an agent is created at startup. A fan-out leaf skips it. Both adapters also stop when the `session-lifecycle` concern is off. Both pass on whatever the check prints. A clean run prints an `OK` line, so Pi and DSH show that line too.
++Pi runs the check on a `session_start` event with the reason `startup` or `new`. removed-cli runs it when an agent is created at startup. A fan-out leaf skips it. Both adapters also stop when the `session-lifecycle` concern is off. Both pass on whatever the check prints. A clean run prints an `OK` line, so Pi and removed-cli show that line too.
 +
 +---
 +
@@ -370,7 +370,7 @@ index 00000000000..61f4167c079
 ++-- README.md
 ++-- claude/    install-codex-hooks.mjs -> ../../../bin/install-codex-hooks.mjs
 ++-- cursor/    install-codex-hooks.mjs -> ../../../bin/install-codex-hooks.mjs
-++-- devin/     install-codex-hooks.mjs -> ../../../bin/install-codex-hooks.mjs
+++-- removed-cli/     install-codex-hooks.mjs -> ../../../bin/install-codex-hooks.mjs
 +`-- opencode/  codex-hooks-watchdog.js -> ../../../../.opencode/plugins/codex-hooks-watchdog.js
 +```
 +
@@ -387,7 +387,7 @@ index 00000000000..61f4167c079
 +| `.codex/hooks.json` | The project hook file Codex loads. The installer reads it to learn which entries the repository owns. |
 +| `~/.codex/hooks.json` | The user-global file the check reads and reconcile cleans. It lives outside the repository. |
 +| `.skilled/hooks/shared/hook-flags.cjs` | The switch resolver. The installer and the plugin both call `isHookEnabled`. |
-+| `.skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/hook-registry.json` | Holds the `install-codex-hooks` entry for Claude, Cursor and Devin. |
++| `.skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/hook-registry.json` | Holds the `install-codex-hooks` entry for Claude, Cursor and removed-cli. |
 +
 +---
 +
@@ -397,7 +397,7 @@ index 00000000000..61f4167c079
 +
 +| Switch | Concern key | Effect |
 +|---|---|---|
-+| `SYSTEM_HOOK_INSTALL_DISABLED=1` | `hook-install` | The installer exits 0 at once in every mode. Pi and DSH skip the check. |
++| `SYSTEM_HOOK_INSTALL_DISABLED=1` | `hook-install` | The installer exits 0 at once in every mode. Pi and removed-cli skip the check. |
 +| `CODEX_HOOKS_WATCHDOG_DISABLED=1` | `codex-watchdog` | The OpenCode plugin skips the check. |
 +| `SYSTEM_HOOKS_DISABLED=1` | Every concern | Turns off both, along with every other repository hook. |
 +
@@ -454,7 +454,7 @@ index 00000000000..61f4167c079
 +
 +- [`../README.md`](../README.md): the hooks tree, with the switch index and the coverage matrix.
 +- [`../shared/README.md`](../shared/README.md): the switch resolver both concern keys go through.
-+- [`../session-lifecycle/README.md`](../session-lifecycle/README.md): the session-start adapters that run the check on Pi and DSH.
++- [`../session-lifecycle/README.md`](../session-lifecycle/README.md): the session-start adapters that run the check on Pi and removed-cli.
 +- [`../../bin/install-codex-hooks.mjs`](../../bin/install-codex-hooks.mjs): the installer.
 +- [`../../../.opencode/plugins/codex-hooks-watchdog.js`](../../../.opencode/plugins/codex-hooks-watchdog.js): the OpenCode plugin.
 +- [`../../../.codex/README.md`](../../../.codex/README.md): how Codex loads the project hook file.
@@ -526,40 +526,40 @@ diff --git a/.skilled/hooks/hook-install/cursor/install-codex-hooks.mjs b/.skill
 similarity index 100%
 rename from .skilled/hooks/hook-install/cursor/install-codex-hooks.mjs
 rename to .skilled/hooks/codex-global-hooks-check/cursor/install-codex-hooks.mjs
-diff --git a/.skilled/hooks/hook-install/devin/README.md b/.skilled/hooks/codex-global-hooks-check/devin/README.md
+diff --git a/.skilled/hooks/hook-install/removed-cli/README.md b/.skilled/hooks/codex-global-hooks-check/removed-cli/README.md
 similarity index 75%
-rename from .skilled/hooks/hook-install/devin/README.md
-rename to .skilled/hooks/codex-global-hooks-check/devin/README.md
+rename from .skilled/hooks/hook-install/removed-cli/README.md
+rename to .skilled/hooks/codex-global-hooks-check/removed-cli/README.md
 index 7099a5f297b..d088f0e0449 100644
---- a/.skilled/hooks/hook-install/devin/README.md
-+++ b/.skilled/hooks/codex-global-hooks-check/devin/README.md
+--- a/.skilled/hooks/hook-install/removed-cli/README.md
++++ b/.skilled/hooks/codex-global-hooks-check/removed-cli/README.md
 @@ -1,5 +1,5 @@
  ---
--title: "Hook Install (Devin): Codex Hook Drift Check"
-+title: "Codex Global Hooks Check (Devin): Codex Hook Drift Check"
- description: "Devin's link into install-codex-hooks.mjs, run in --check mode at session start to report repo copies left in Codex's user-global hook file."
+-title: "Hook Install (removed-cli): Codex Hook Drift Check"
++title: "Codex Global Hooks Check (removed-cli): Codex Hook Drift Check"
+ description: "removed-cli's link into install-codex-hooks.mjs, run in --check mode at session start to report repo copies left in Codex's user-global hook file."
  trigger_phrases:
-   - "devin codex hook drift"
+   - "removed-cli codex hook drift"
 @@ -8,13 +8,13 @@ trigger_phrases:
  version: 1.0.0.0
  ---
  
--# Hook Install (Devin): Codex Hook Drift Check
-+# Codex Global Hooks Check (Devin): Codex Hook Drift Check
+-# Hook Install (removed-cli): Codex Hook Drift Check
++# Codex Global Hooks Check (removed-cli): Codex Hook Drift Check
  
  ---
  
  ## 1. OVERVIEW
  
--`hook-install/devin/` holds the Devin entry for the Codex hook installer. Devin runs `node .skilled/bin/install-codex-hooks.mjs --check` once per session from its `SessionStart` entry in `.devin/hooks.v1.json`. The folder carries no code of its own. `install-codex-hooks.mjs` is a relative symlink to `../../../bin/install-codex-hooks.mjs`, so the real installer stays in `.skilled/bin/` and this folder only mirrors it for browsing.
-+`.skilled/hooks/codex-global-hooks-check/devin/` holds the Devin entry for the Codex hook installer. Devin runs `node .skilled/bin/install-codex-hooks.mjs --check` once per session from its `SessionStart` entry in `.devin/hooks.v1.json`. The folder carries no code of its own. `install-codex-hooks.mjs` is a relative symlink to `../../../bin/install-codex-hooks.mjs`, so the real installer stays in `.skilled/bin/` and this folder only mirrors it for browsing.
+-`hook-install/removed-cli/` holds the removed-cli entry for the Codex hook installer. removed-cli runs `node .skilled/bin/install-codex-hooks.mjs --check` once per session from its `SessionStart` entry in `.removed-cli/hooks.v1.json`. The folder carries no code of its own. `install-codex-hooks.mjs` is a relative symlink to `../../../bin/install-codex-hooks.mjs`, so the real installer stays in `.skilled/bin/` and this folder only mirrors it for browsing.
++`.skilled/hooks/codex-global-hooks-check/removed-cli/` holds the removed-cli entry for the Codex hook installer. removed-cli runs `node .skilled/bin/install-codex-hooks.mjs --check` once per session from its `SessionStart` entry in `.removed-cli/hooks.v1.json`. The folder carries no code of its own. `install-codex-hooks.mjs` is a relative symlink to `../../../bin/install-codex-hooks.mjs`, so the real installer stays in `.skilled/bin/` and this folder only mirrors it for browsing.
  
  Codex loads the repository's `.codex/hooks.json` itself for a trusted checkout. A copy of those entries in `~/.codex/hooks.json` makes every hook run twice, and an entry whose adapter was renamed runs a file that no longer exists. `--check` compares the two files without writing, exits 0 when they are in sync and exits 1 with a drift report when a repo-owned entry or a repo orphan remains.
  
-diff --git a/.skilled/hooks/hook-install/devin/install-codex-hooks.mjs b/.skilled/hooks/codex-global-hooks-check/devin/install-codex-hooks.mjs
+diff --git a/.skilled/hooks/hook-install/removed-cli/install-codex-hooks.mjs b/.skilled/hooks/codex-global-hooks-check/removed-cli/install-codex-hooks.mjs
 similarity index 100%
-rename from .skilled/hooks/hook-install/devin/install-codex-hooks.mjs
-rename to .skilled/hooks/codex-global-hooks-check/devin/install-codex-hooks.mjs
+rename from .skilled/hooks/hook-install/removed-cli/install-codex-hooks.mjs
+rename to .skilled/hooks/codex-global-hooks-check/removed-cli/install-codex-hooks.mjs
 diff --git a/.skilled/hooks/codex-watchdog/opencode/README.md b/.skilled/hooks/codex-global-hooks-check/opencode/README.md
 similarity index 73%
 rename from .skilled/hooks/codex-watchdog/opencode/README.md
@@ -654,7 +654,7 @@ index 446be554056..00000000000
 -| **OpenCode** | `.opencode/plugins/codex-hooks-watchdog.js` (mirrored at `opencode/`) | Plugin `event` on `session.created` | Bounded workspace log only. Never stdout/stderr, never model context, never a thrown error. |
 -| **Claude** | — | — | Not applicable. Claude hooks are repo-local and cannot drift. |
 -| **Codex** | — | — | Not applicable. Codex is the *observed* runtime, not the observing one. |
--| **Devin** | — | — | Not applicable. |
+-| **removed-cli** | — | — | Not applicable. |
 -| **Cursor** | — | — | Not applicable. |
 -| **Pi** | — | — | Not applicable. |
 -
@@ -749,20 +749,20 @@ index 12cba6edfbe..e7055e3d121 100644
 +++ b/.skilled/hooks/coverage-rationale.md
 @@ -62,9 +62,9 @@ OpenCode's `system-dist-freshness-guard` plugin owns the rebuild-on-stale projec
  **Pi runs the startup-guard portion but wires no discrete cleanup/teardown adapter.**
- The shared `session-cleanup.sh` (startup + teardown) is a discrete hook on the four editors plus an OpenCode plugin. Pi covers only the startup half inside `session-start-advisories.ts`. DSH matches Pi: `session-start-advisories.mjs` runs the startup guards and `session-stop-context.mjs` runs `session-stop.js` when an interactive agent closes, with no discrete cleanup adapter.
+ The shared `session-cleanup.sh` (startup + teardown) is a discrete hook on the four editors plus an OpenCode plugin. Pi covers only the startup half inside `session-start-advisories.ts`. removed-cli matches Pi: `session-start-advisories.mjs` runs the startup guards and `session-stop-context.mjs` runs `session-stop.js` when an interactive agent closes, with no discrete cleanup adapter.
  
 -### `codex-watchdog`: folder only on **opencode**
 -**Only a long-lived OpenCode plugin can poll whether Codex's hooks stayed installed.**
--Codex can't audit its own not-yet-installed hooks, and no other runtime has a stake in Codex's install state. `codex-hooks-watchdog` watches `hooks.json` from OpenCode's process. DSH runs `install-codex-hooks.mjs --check` once at session start, inside `session-start-advisories.mjs`, and no DSH process stays alive to poll.
-+### `codex-global-hooks-check`: folder on **opencode, claude, cursor and devin**
-+**Each runtime with a discrete session-start entry gets a link. Pi and DSH bundle the check into one adapter.**
-+The folder holds `opencode/`, `claude/`, `cursor/` and `devin/`. Claude, Cursor and Devin run `install-codex-hooks.mjs --check` as a registered session-start hook. OpenCode runs the same check from the `codex-hooks-watchdog` plugin on `session.created`. Pi and DSH run it once at session start, inside `session-start-advisories.ts` and `session-start-advisories.mjs`. Codex owns the checked file and does not check itself.
+-Codex can't audit its own not-yet-installed hooks, and no other runtime has a stake in Codex's install state. `codex-hooks-watchdog` watches `hooks.json` from OpenCode's process. removed-cli runs `install-codex-hooks.mjs --check` once at session start, inside `session-start-advisories.mjs`, and no removed-cli process stays alive to poll.
++### `codex-global-hooks-check`: folder on **opencode, claude, cursor and removed-cli**
++**Each runtime with a discrete session-start entry gets a link. Pi and removed-cli bundle the check into one adapter.**
++The folder holds `opencode/`, `claude/`, `cursor/` and `removed-cli/`. Claude, Cursor and removed-cli run `install-codex-hooks.mjs --check` as a registered session-start hook. OpenCode runs the same check from the `codex-hooks-watchdog` plugin on `session.created`. Pi and removed-cli run it once at session start, inside `session-start-advisories.ts` and `session-start-advisories.mjs`. Codex owns the checked file and does not check itself.
  
  ### `directive-lifecycle`: folder only on **claude**
  **Everyone de-dups the directives in the prompt path. Only Claude needs a separate adapter because its host lifecycle events carry the de-dup's durable state.**
-@@ -112,10 +112,6 @@ Claude, Codex, Cursor and Devin each hold a relative symlink per script and wire
- **DSH gets the `/speckit:handoff` prompt but no automatic hop, because `skilled-loop` launches no DSH session.**
- The wrapper's runtime list in `.skilled/bin/skilled-loop` names Claude, Pi, OpenCode, Codex, Devin and Cursor, and the per-runtime enable switch list in `shared/hook-flags.cjs` has no DSH entry, so no relaunch could be armed. The handoff command reaches DSH as `.dsh/prompts/speckit-handoff.md`. A fan-out leaf is one-shot, and the outer deep-loop runner owns its restarts.
+@@ -112,10 +112,6 @@ Claude, Codex, Cursor and removed-cli each hold a relative symlink per script and wire
+ **removed-cli gets the `/speckit:handoff` prompt but no automatic hop, because `skilled-loop` launches no removed-cli session.**
+ The wrapper's runtime list in `.skilled/bin/skilled-loop` names Claude, Pi, OpenCode, Codex, removed-cli and Cursor, and the per-runtime enable switch list in `shared/hook-flags.cjs` has no removed-cli entry, so no relaunch could be armed. The handoff command reaches removed-cli as `.removed-cli/prompts/speckit-handoff.md`. A fan-out leaf is one-shot, and the outer deep-loop runner owns its restarts.
  
 -### `git` (commit hooks): **no runtime subfolders**
 -**They fire from git itself, independent of any AI runtime.**
@@ -1232,7 +1232,7 @@ index 29de5fe2cfb..00000000000
 @@ -1,157 +0,0 @@
 ----
 -title: "Hook Install: Codex Hook Installer"
--description: "Keeps Codex's user-global hook file free of copies of the repository's hooks, which Codex already loads from the project. Deployed from Claude, Cursor, and Devin. Codex is the cleanup target, not an installer host."
+-description: "Keeps Codex's user-global hook file free of copies of the repository's hooks, which Codex already loads from the project. Deployed from Claude, Cursor, and removed-cli. Codex is the cleanup target, not an installer host."
 -trigger_phrases:
 -  - "codex hook installer"
 -  - "install codex hooks"
@@ -1251,7 +1251,7 @@ index 29de5fe2cfb..00000000000
 -
 -It is repository tooling rather than a runtime event hook. It is explicitly invoked as a cleanup step, not run on every turn, and is indexed here so the hub shows every hook-related executable in one place. The same installer backs a non-mutating `--check` mode that the [`codex-watchdog`](../codex-watchdog/README.md) plugin calls on each OpenCode session start to surface drift.
 -
--One real installer backs the wired runtimes. Claude, Cursor, and Devin carry relative symlinks into `.skilled/bin/`; Codex itself carries no copy: it is the cleanup target, not an installer host.
+-One real installer backs the wired runtimes. Claude, Cursor, and removed-cli carry relative symlinks into `.skilled/bin/`; Codex itself carries no copy: it is the cleanup target, not an installer host.
 -
 ----
 -
@@ -1289,7 +1289,7 @@ index 29de5fe2cfb..00000000000
 -|---|---|---|---|
 -| **Claude** | `claude/install-codex-hooks.mjs` (symlink → `.skilled/bin/install-codex-hooks.mjs`) | Explicitly invoked reconcile step | Removes repo copies from, or verifies, `~/.codex/hooks.json`; JSON report on stdout, drift on stderr |
 -| **Cursor** | `cursor/install-codex-hooks.mjs` (symlink) | Explicitly invoked reconcile step | Same |
--| **Devin** | `devin/install-codex-hooks.mjs` (symlink) | Explicitly invoked reconcile step | Same |
+-| **removed-cli** | `removed-cli/install-codex-hooks.mjs` (symlink) | Explicitly invoked reconcile step | Same |
 -| **Codex** | — | — | Not applicable. Codex reads the project's `.codex/hooks.json` and is the cleanup *target* (`~/.codex/hooks.json`), not an installer host; it carries no copy of the installer. |
 -| **OpenCode** | — | — | Not applicable. OpenCode observes Codex hook health through the `codex-watchdog` plugin, which calls this installer's `--check` mode. |
 -| **Pi** | — | — | Not applicable. |
@@ -1305,7 +1305,7 @@ index 29de5fe2cfb..00000000000
 -+-- README.md
 -+-- claude/   install-codex-hooks.mjs (symlink -> .skilled/bin/install-codex-hooks.mjs)
 -+-- cursor/   install-codex-hooks.mjs (symlink)
--`-- devin/    install-codex-hooks.mjs (symlink)
+-`-- removed-cli/    install-codex-hooks.mjs (symlink)
 -```
 -
 ----
@@ -1393,11 +1393,11 @@ index e34301198f0..35b0dc0a09e 100644
 +++ b/.skilled/hooks/shared/README.md
 @@ -42,7 +42,6 @@ This concern has no per-runtime adapters: it is consumed by every other concern'
  |---|---|---|---|
- | CommonJS | `hook-flags.cjs` | Claude, Codex, Devin, Cursor (via `.mjs`), OpenCode plugins (via `createRequire`) | `require()`; calls `applyEnvAliases()` at load. |
+ | CommonJS | `hook-flags.cjs` | Claude, Codex, removed-cli, Cursor (via `.mjs`), OpenCode plugins (via `createRequire`) | `require()`; calls `applyEnvAliases()` at load. |
  | ESM | `hook-flags.mjs` | Cursor, Pi (via `.ts`), ESM adapters | `createRequire` facade over `.cjs`, zero drift. |
 -| TypeScript | `hook-flags.ts` | Pi, Claude `.ts` adapters | Typed `createRequire` facade over `.cjs`. |
  | POSIX sh | `hook-flags.sh` | Shell entrypoints (dist-freshness, git hooks, `validate.sh`) | `source` + `hook_enabled <concern>` or `hook_flag_on <name>`. Default-shape flags only. |
- | CommonJS | `hook-adapter-shared.cjs` | `mcp-route-guard/{claude,codex,devin}`, `task-dispatch/{claude,devin}`, `post-edit-quality/{claude,codex,devin}` | `require()`; `readStdin()` + `parseJsonFailOpen()`. |
+ | CommonJS | `hook-adapter-shared.cjs` | `mcp-route-guard/{claude,codex,removed-cli}`, `task-dispatch/{claude,removed-cli}`, `post-edit-quality/{claude,codex,removed-cli}` | `require()`; `readStdin()` + `parseJsonFailOpen()`. |
 @@ -57,7 +56,6 @@ The resolver family currently gates 25 concerns: `skill-advisor`, `spec-gate`, `
  shared/
  +-- hook-flags.cjs              # canonical kill-switch resolver (isHookEnabled, isFlagOn, concernFlag, isTruthy, LEGACY_ALIASES)
@@ -1713,7 +1713,7 @@ index a2ac517541a..2525360af4b 100644
 --- a/.skilled/skills/sk-code/sk-code-quality/SKILL.md
 +++ b/.skilled/skills/sk-code/sk-code-quality/SKILL.md
 @@ -141,7 +141,7 @@ The write-time warning still applies every core rule, and it never blocks.
- The write-time warning is one adapter of the shared router in `.skilled/hooks/post-edit-quality/`, which runs after every edit through one adapter per runtime (Claude Code, Codex, Devin, Cursor, Pi and OpenCode) and reports findings before the model's next turn.
+ The write-time warning is one adapter of the shared router in `.skilled/hooks/post-edit-quality/`, which runs after every edit through one adapter per runtime (Claude Code, Codex, removed-cli, Cursor, Pi and OpenCode) and reports findings before the model's next turn.
  The pre-commit block can be bypassed for one commit with `SPECKIT_SKIP_COMMENT_HYGIENE=1 git commit`, and the CI block re-checks every PR to main, which `--no-verify` cannot skip.
  The live `.skilled/scripts/git-hooks/pre-commit` also runs the agent-mirror-sync gate and other repository gates, independent of comment hygiene, documented in `.skilled/scripts/git-hooks/README.md`.
 -The older `.skilled/hooks/git/pre-commit` and `scripts/hooks/claude-posttooluse.sh` are compatibility helpers kept for direct tests. Neither is an installed hook.
@@ -1790,7 +1790,7 @@ index 9b15312fbfb..2e56eb3242b 100644
 +      "auto_fixable_count": 0,
 +      "blocking_errors": [],
 +      "document_type": "readme",
-+      "file": ".skilled/hooks/codex-global-hooks-check/devin/README.md",
++      "file": ".skilled/hooks/codex-global-hooks-check/removed-cli/README.md",
 +      "return_code": 0,
 +      "total_issues": 0,
 +      "valid": true,
@@ -1872,7 +1872,7 @@ index 9b15312fbfb..2e56eb3242b 100644
 -      "auto_fixable_count": 0,
 -      "blocking_errors": [],
 -      "document_type": "readme",
--      "file": ".skilled/hooks/hook-install/devin/README.md",
+-      "file": ".skilled/hooks/hook-install/removed-cli/README.md",
 +      "file": ".skilled/hooks/goal/vibe/README.md",
        "return_code": 0,
        "total_issues": 0,
@@ -1917,7 +1917,7 @@ index 9b15312fbfb..2e56eb3242b 100644
        "auto_fixable_count": 0,
        "blocking_errors": [],
        "document_type": "readme",
--      "file": ".skilled/hooks/session-lifecycle/devin/README.md",
+-      "file": ".skilled/hooks/session-lifecycle/removed-cli/README.md",
 +      "file": ".skilled/hooks/session-handover/lib/README.md",
        "return_code": 0,
        "total_issues": 0,
@@ -1926,7 +1926,7 @@ index 9b15312fbfb..2e56eb3242b 100644
        "auto_fixable_count": 0,
        "blocking_errors": [],
        "document_type": "readme",
--      "file": ".skilled/hooks/session-lifecycle/dsh/README.md",
+-      "file": ".skilled/hooks/session-lifecycle/removed-cli/README.md",
 +      "file": ".skilled/hooks/session-handover/opencode/README.md",
        "return_code": 0,
        "total_issues": 0,
@@ -2000,7 +2000,7 @@ index 9b15312fbfb..2e56eb3242b 100644
        "blocking_errors": [],
        "document_type": "readme",
 -      "file": ".skilled/hooks/session-handover/lib/README.md",
-+      "file": ".skilled/hooks/session-lifecycle/devin/README.md",
++      "file": ".skilled/hooks/session-lifecycle/removed-cli/README.md",
        "return_code": 0,
        "total_issues": 0,
        "valid": true,
@@ -2009,7 +2009,7 @@ index 9b15312fbfb..2e56eb3242b 100644
        "blocking_errors": [],
        "document_type": "readme",
 -      "file": ".skilled/hooks/session-handover/opencode/README.md",
-+      "file": ".skilled/hooks/session-lifecycle/dsh/README.md",
++      "file": ".skilled/hooks/session-lifecycle/removed-cli/README.md",
        "return_code": 0,
        "total_issues": 0,
        "valid": true,
@@ -2159,13 +2159,13 @@ index 39baf6b497b..748f2975c11 100644
 +    ".skilled/hooks/codex-global-hooks-check",
 +    ".skilled/hooks/codex-global-hooks-check/claude",
 +    ".skilled/hooks/codex-global-hooks-check/cursor",
-+    ".skilled/hooks/codex-global-hooks-check/devin",
++    ".skilled/hooks/codex-global-hooks-check/removed-cli",
 +    ".skilled/hooks/codex-global-hooks-check/opencode",
      ".skilled/hooks/completion",
      ".skilled/hooks/completion/claude",
      ".skilled/hooks/completion/codex",
 @@ -85,7 +88,6 @@
-     ".skilled/hooks/dist-freshness/devin",
+     ".skilled/hooks/dist-freshness/removed-cli",
      ".skilled/hooks/dist-freshness/opencode",
      ".skilled/hooks/env-secret-guard",
 -    ".skilled/hooks/git",
@@ -2179,13 +2179,13 @@ index 39baf6b497b..748f2975c11 100644
 -    ".skilled/hooks/hook-install",
 -    ".skilled/hooks/hook-install/claude",
 -    ".skilled/hooks/hook-install/cursor",
--    ".skilled/hooks/hook-install/devin",
+-    ".skilled/hooks/hook-install/removed-cli",
      ".skilled/hooks/mcp-route-guard",
      ".skilled/hooks/mcp-route-guard/claude",
      ".skilled/hooks/mcp-route-guard/codex",
 @@ -174,6 +172,14 @@
      ".skilled/hooks/session-cleanup/cursor",
-     ".skilled/hooks/session-cleanup/devin",
+     ".skilled/hooks/session-cleanup/removed-cli",
      ".skilled/hooks/session-cleanup/opencode",
 +    ".skilled/hooks/session-handover",
 +    ".skilled/hooks/session-handover/bin",
@@ -2211,7 +2211,7 @@ index 39baf6b497b..748f2975c11 100644
 -    ".skilled/hooks/session-handover/pi",
 -    ".skilled/hooks/session-handover/tests",
      ".skilled/hooks/shared",
-     ".skilled/hooks/shared/dsh",
+     ".skilled/hooks/shared/removed-cli",
      ".skilled/hooks/shared/session-readers",
 diff --git a/.skilled/skills/system-spec-kit/manual-testing-playbook/ux-hooks/comment-hygiene-opencode-plugin.md b/.skilled/skills/system-spec-kit/manual-testing-playbook/ux-hooks/comment-hygiene-opencode-plugin.md
 index c6ae5e885ca..02c5b3bfb9e 100644
@@ -2283,7 +2283,7 @@ index 1b0c92d7c96..75f5dddfc7e 100644
 +    ".skilled/hooks/codex-global-hooks-check/README.md",
 +    ".skilled/hooks/codex-global-hooks-check/claude/README.md",
 +    ".skilled/hooks/codex-global-hooks-check/cursor/README.md",
-+    ".skilled/hooks/codex-global-hooks-check/devin/README.md",
++    ".skilled/hooks/codex-global-hooks-check/removed-cli/README.md",
 +    ".skilled/hooks/codex-global-hooks-check/opencode/README.md",
      ".skilled/hooks/completion/README.md",
      ".skilled/hooks/completion/claude/README.md",
@@ -2291,7 +2291,7 @@ index 1b0c92d7c96..75f5dddfc7e 100644
 @@ -175,7 +178,6 @@
      ".skilled/hooks/git-worktree-guard/codex/README.md",
      ".skilled/hooks/git-worktree-guard/cursor/README.md",
-     ".skilled/hooks/git-worktree-guard/devin/README.md",
+     ".skilled/hooks/git-worktree-guard/removed-cli/README.md",
 -    ".skilled/hooks/git/README.md",
      ".skilled/hooks/goal/README.md",
      ".skilled/hooks/goal/bin/README.md",
@@ -2303,7 +2303,7 @@ index 1b0c92d7c96..75f5dddfc7e 100644
 -    ".skilled/hooks/hook-install/README.md",
 -    ".skilled/hooks/hook-install/claude/README.md",
 -    ".skilled/hooks/hook-install/cursor/README.md",
--    ".skilled/hooks/hook-install/devin/README.md",
+-    ".skilled/hooks/hook-install/removed-cli/README.md",
      ".skilled/hooks/injection-contract.md",
      ".skilled/hooks/mcp-route-guard/README.md",
      ".skilled/hooks/mcp-route-guard/claude/README.md",
@@ -2363,7 +2363,7 @@ index 1b0c92d7c96..75f5dddfc7e 100644
 +      "reason": "symlink not followed"
 +    },
 +    {
-+      "path": ".skilled/hooks/codex-global-hooks-check/devin/install-codex-hooks.mjs",
++      "path": ".skilled/hooks/codex-global-hooks-check/removed-cli/install-codex-hooks.mjs",
 +      "reason": "symlink not followed"
 +    },
 +    {
@@ -2384,7 +2384,7 @@ index 1b0c92d7c96..75f5dddfc7e 100644
 -      "reason": "symlink not followed"
 -    },
 -    {
--      "path": ".skilled/hooks/hook-install/devin/install-codex-hooks.mjs",
+-      "path": ".skilled/hooks/hook-install/removed-cli/install-codex-hooks.mjs",
 -      "reason": "symlink not followed"
 -    },
      {
@@ -2465,7 +2465,7 @@ index bc0f850eefd..b20f5710205 100644
 +      "reason": "symlink not followed"
 +    },
 +    {
-+      "path": ".skilled/hooks/codex-global-hooks-check/devin/install-codex-hooks.mjs",
++      "path": ".skilled/hooks/codex-global-hooks-check/removed-cli/install-codex-hooks.mjs",
 +      "reason": "symlink not followed"
 +    },
 +    {
@@ -2486,7 +2486,7 @@ index bc0f850eefd..b20f5710205 100644
 -      "reason": "symlink not followed"
 -    },
 -    {
--      "path": ".skilled/hooks/hook-install/devin/install-codex-hooks.mjs",
+-      "path": ".skilled/hooks/hook-install/removed-cli/install-codex-hooks.mjs",
 -      "reason": "symlink not followed"
 -    },
      {
@@ -2788,7 +2788,7 @@ index ecbe540a433..40ee443756c 100644
 +    ".skilled/hooks/codex-global-hooks-check/README.md",
 +    ".skilled/hooks/codex-global-hooks-check/claude/README.md",
 +    ".skilled/hooks/codex-global-hooks-check/cursor/README.md",
-+    ".skilled/hooks/codex-global-hooks-check/devin/README.md",
++    ".skilled/hooks/codex-global-hooks-check/removed-cli/README.md",
 +    ".skilled/hooks/codex-global-hooks-check/opencode/README.md",
      ".skilled/hooks/completion/README.md",
      ".skilled/hooks/completion/claude/README.md",
@@ -2796,7 +2796,7 @@ index ecbe540a433..40ee443756c 100644
 @@ -155,7 +158,6 @@
      ".skilled/hooks/git-worktree-guard/codex/README.md",
      ".skilled/hooks/git-worktree-guard/cursor/README.md",
-     ".skilled/hooks/git-worktree-guard/devin/README.md",
+     ".skilled/hooks/git-worktree-guard/removed-cli/README.md",
 -    ".skilled/hooks/git/README.md",
      ".skilled/hooks/goal/README.md",
      ".skilled/hooks/goal/bin/README.md",
@@ -2808,7 +2808,7 @@ index ecbe540a433..40ee443756c 100644
 -    ".skilled/hooks/hook-install/README.md",
 -    ".skilled/hooks/hook-install/claude/README.md",
 -    ".skilled/hooks/hook-install/cursor/README.md",
--    ".skilled/hooks/hook-install/devin/README.md",
+-    ".skilled/hooks/hook-install/removed-cli/README.md",
      ".skilled/hooks/injection-contract.md",
      ".skilled/hooks/mcp-route-guard/README.md",
      ".skilled/hooks/mcp-route-guard/claude/README.md",
@@ -3870,7 +3870,7 @@ index ecbe540a433..40ee443756c 100644
 -      12226
 +      12251
      ],
-     "003 dsh mistral route operator decisions": [
+     "003 removed-cli mistral route operator decisions": [
 -      4951
 +      4949
      ],
@@ -8608,7 +8608,7 @@ index ecbe540a433..40ee443756c 100644
 -      5602
 +      5600
      ],
-     "018 dsh single executor loop operator decisions": [
+     "018 removed-cli single executor loop operator decisions": [
 -      4882
 +      4880
      ],
@@ -8914,7 +8914,7 @@ index ecbe540a433..40ee443756c 100644
 -      12977
 +      13002
      ],
-     "019 dsh single executor hardening operator decisions": [
+     "019 removed-cli single executor hardening operator decisions": [
 -      4888
 +      4886
      ],
@@ -12706,11 +12706,11 @@ index ecbe540a433..40ee443756c 100644
 -      13194
 +      13219
      ],
-     "041 cli devin executor": [
+     "041 cli removed-cli executor": [
 -      10809
 +      10834
      ],
-     "041 cli devin tasks": [
+     "041 cli removed-cli tasks": [
 -      10810
 +      10835
      ],
@@ -13380,11 +13380,11 @@ index ecbe540a433..40ee443756c 100644
 -      14627
 +      14652
      ],
-     "20 iteration cli devin readme sweep": [
+     "20 iteration cli removed-cli readme sweep": [
 -      14771
 +      14796
      ],
-     "20 iteration cli devin sweep": [
+     "20 iteration cli removed-cli sweep": [
 -      13251
 +      13276
      ],
@@ -14580,7 +14580,7 @@ index ecbe540a433..40ee443756c 100644
 -      1078
 +      1076
      ],
-     "add devin executor kind": [
+     "add removed-cli executor kind": [
 -      10807,
 -      10809
 +      10832,
@@ -18355,7 +18355,7 @@ index ecbe540a433..40ee443756c 100644
 -      3452
 +      3450
      ],
-     "agents md truncation devin": [
+     "agents md truncation removed-cli": [
 -      3553
 +      3551
      ],
@@ -18507,7 +18507,7 @@ index ecbe540a433..40ee443756c 100644
 -      15512
 +      15537
      ],
-     "ai session child claude gemini devin": [
+     "ai session child claude gemini removed-cli": [
 -      14311,
 -      15206
 +      14336,
@@ -21491,7 +21491,7 @@ index ecbe540a433..40ee443756c 100644
 -      3212
 +      3210
      ],
-     "ask surface guard devin advisory": [
+     "ask surface guard removed-cli advisory": [
 -      3216
 +      3214
      ],
@@ -32034,7 +32034,7 @@ index ecbe540a433..40ee443756c 100644
 -      17445
 +      17470
      ],
-     "claude cursor hook drift markers": [
+     "claude removed-cli drift markers": [
 -      17444
 +      17469
      ],
@@ -32098,7 +32098,7 @@ index ecbe540a433..40ee443756c 100644
 -      229
 +      227
      ],
-     "claude gemini codex devin hook adapter results": [
+     "claude gemini codex removed-cli hook adapter results": [
 -      14664
 +      14689
      ],
@@ -33951,11 +33951,11 @@ index ecbe540a433..40ee443756c 100644
 -      5613
 +      5611
      ],
-     "cli cursor hook adapters": [
+     "cli removed-cli adapters": [
 -      633
 +      631
      ],
-     "cli cursor hooks": [
+     "cli removed-cli": [
 -      635
 +      633
      ],
@@ -34155,85 +34155,85 @@ index ecbe540a433..40ee443756c 100644
 -      3888
 +      3886
      ],
-     "cli deepseek harness": [
+     "cli removed-cli": [
 -      634,
 -      4924
 +      632,
 +      4922
      ],
-     "cli deepseek harness 1 0 0 0": [
+     "cli removed-cli 1 0 0 0": [
 -      476
 +      474
      ],
-     "cli deepseek harness 1 0 1 0": [
+     "cli removed-cli 1 0 1 0": [
 -      477
 +      475
      ],
-     "cli deepseek harness 1 0 2 0": [
+     "cli removed-cli 1 0 2 0": [
 -      478
 +      476
      ],
-     "cli deepseek harness commit follow up": [
+     "cli removed-cli commit follow up": [
 -      4923
 +      4921
      ],
-     "cli deepseek harness creation phase parent spec": [
+     "cli removed-cli creation phase parent spec": [
 -      4924
 +      4922
      ],
-     "cli deepseek harness executor kind": [
+     "cli removed-cli executor kind": [
 -      480
 +      478
      ],
-     "cli deepseek harness hard rules": [
+     "cli removed-cli hard rules": [
 -      4795
 +      4793
      ],
-     "cli deepseek harness research": [
+     "cli removed-cli research": [
 -      4781
 +      4779
      ],
-     "cli deepseek harness router": [
+     "cli removed-cli router": [
 -      473
 +      471
      ],
-     "cli deepseek harness routing": [
+     "cli removed-cli routing": [
 -      473
 +      471
      ],
-     "cli deepseek harness skill packet": [
+     "cli removed-cli skill packet": [
 -      4795
 +      4793
      ],
-     "cli deepseek harness skill packet acceptance criteria": [
+     "cli removed-cli skill packet acceptance criteria": [
 -      4791
 +      4789
      ],
-     "cli deepseek harness skill packet goal": [
+     "cli removed-cli skill packet goal": [
 -      4792
 +      4790
      ],
-     "cli deepseek harness skill packet implementation summary": [
+     "cli removed-cli skill packet implementation summary": [
 -      4793
 +      4791
      ],
-     "cli deepseek harness skill packet plan": [
+     "cli removed-cli skill packet plan": [
 -      4794
 +      4792
      ],
-     "cli deepseek harness skill packet tasks": [
+     "cli removed-cli skill packet tasks": [
 -      4796
 +      4794
      ],
-     "cli deepseek harness v1 0 0 0": [
+     "cli removed-cli v1 0 0 0": [
 -      476
 +      474
      ],
-     "cli deepseek harness v1 0 1 0": [
+     "cli removed-cli v1 0 1 0": [
 -      477
 +      475
      ],
-     "cli deepseek harness v1 0 2 0": [
+     "cli removed-cli v1 0 2 0": [
 -      478
 +      476
      ],
@@ -34241,311 +34241,311 @@ index ecbe540a433..40ee443756c 100644
 -      4780
 +      4778
      ],
-     "cli devin": [
+     "cli removed-cli": [
 -      9021,
 -      14632
 +      9046,
 +      14657
      ],
-     "cli devin 1 0 0 0": [
+     "cli removed-cli 1 0 0 0": [
 -      491
 +      489
      ],
-     "cli devin 1 1 0 0": [
+     "cli removed-cli 1 1 0 0": [
 -      492
 +      490
      ],
-     "cli devin 1 2 0 0": [
+     "cli removed-cli 1 2 0 0": [
 -      493
 +      491
      ],
-     "cli devin 1 3 0 0": [
+     "cli removed-cli 1 3 0 0": [
 -      494
 +      492
      ],
-     "cli devin 1 4 0 0": [
+     "cli removed-cli 1 4 0 0": [
 -      495
 +      493
      ],
-     "cli devin 1 4 1 0": [
+     "cli removed-cli 1 4 1 0": [
 -      496
 +      494
      ],
-     "cli devin 1 4 10 0": [
+     "cli removed-cli 1 4 10 0": [
 -      497
 +      495
      ],
-     "cli devin 1 4 11 0": [
+     "cli removed-cli 1 4 11 0": [
 -      498
 +      496
      ],
-     "cli devin 1 4 12 0": [
+     "cli removed-cli 1 4 12 0": [
 -      499
 +      497
      ],
-     "cli devin 1 4 13 0": [
+     "cli removed-cli 1 4 13 0": [
 -      500
 +      498
      ],
-     "cli devin 1 4 2 0": [
+     "cli removed-cli 1 4 2 0": [
 -      501
 +      499
      ],
-     "cli devin 1 4 3 0": [
+     "cli removed-cli 1 4 3 0": [
 -      502
 +      500
      ],
-     "cli devin 1 4 4 0": [
+     "cli removed-cli 1 4 4 0": [
 -      503
 +      501
      ],
-     "cli devin 1 4 5 0": [
+     "cli removed-cli 1 4 5 0": [
 -      504
 +      502
      ],
-     "cli devin 1 4 6 0": [
+     "cli removed-cli 1 4 6 0": [
 -      505
 +      503
      ],
-     "cli devin 1 4 7 0": [
+     "cli removed-cli 1 4 7 0": [
 -      506
 +      504
      ],
-     "cli devin 1 4 8 0": [
+     "cli removed-cli 1 4 8 0": [
 -      507
 +      505
      ],
-     "cli devin 1 4 9 0": [
+     "cli removed-cli 1 4 9 0": [
 -      508
 +      506
      ],
-     "cli devin 17 skill audit": [
+     "cli removed-cli 17 skill audit": [
 -      14652
 +      14677
      ],
-     "cli devin benchmark index": [
+     "cli removed-cli benchmark index": [
 -      490
 +      488
      ],
-     "cli devin benchmark reports": [
+     "cli removed-cli benchmark reports": [
 -      490
 +      488
      ],
-     "cli devin cli codex cli pi fanout wiring": [
+     "cli removed-cli cli codex cli pi fanout wiring": [
 -      10844
 +      10869
      ],
-     "cli devin cli opencode readme pipeline": [
+     "cli removed-cli cli opencode readme pipeline": [
 -      15067
 +      15092
      ],
-     "cli devin conversation plan": [
+     "cli removed-cli conversation plan": [
 -      8973
 +      8998
      ],
-     "cli devin conversation scenarios": [
+     "cli removed-cli conversation scenarios": [
 -      8974
 +      8999
      ],
-     "cli devin conversation tasks": [
+     "cli removed-cli conversation tasks": [
 -      8975
 +      9000
      ],
-     "cli devin cursor dispatch rules": [
+     "cli removed-cli cursor dispatch rules": [
 -      18052
 +      18077
      ],
-     "cli devin cursor dispatch rules plan": [
+     "cli removed-cli cursor dispatch rules plan": [
 -      18053
 +      18078
      ],
-     "cli devin cursor dispatch rules tasks": [
+     "cli removed-cli cursor dispatch rules tasks": [
 -      18055
 +      18080
      ],
-     "cli devin cursor fanout rule scope": [
+     "cli removed-cli cursor fanout rule scope": [
 -      18054
 +      18079
      ],
-     "cli devin cursor fanout scope evidence": [
+     "cli removed-cli cursor fanout scope evidence": [
 -      18052
 +      18077
      ],
-     "cli devin cursor fanout scope plan": [
+     "cli removed-cli cursor fanout scope plan": [
 -      18053
 +      18078
      ],
-     "cli devin cursor fanout scope tasks": [
+     "cli removed-cli cursor fanout scope tasks": [
 -      18055
 +      18080
      ],
-     "cli devin deep loop alignment": [
+     "cli removed-cli deep loop alignment": [
 -      13256,
 -      14772
 +      13281,
 +      14797
      ],
-     "cli devin dispatch rules": [
+     "cli removed-cli dispatch rules": [
 -      18054
 +      18079
      ],
-     "cli devin executor repair": [
+     "cli removed-cli executor repair": [
 -      10877
 +      10902
      ],
-     "cli devin executor repair implementation summary": [
+     "cli removed-cli executor repair implementation summary": [
 -      10875
 +      10900
      ],
-     "cli devin executor repair plan": [
+     "cli removed-cli executor repair plan": [
 -      10876
 +      10901
      ],
-     "cli devin executor repair tasks": [
+     "cli removed-cli executor repair tasks": [
 -      10878
 +      10903
      ],
-     "cli devin executor tasks": [
+     "cli removed-cli executor tasks": [
 -      10810
 +      10835
      ],
-     "cli devin executor wiring": [
+     "cli removed-cli executor wiring": [
 -      10807,
 -      10809
 +      10832,
 +      10834
      ],
-     "cli devin glm": [
+     "cli removed-cli glm": [
 -      5613
 +      5611
      ],
-     "cli devin implementation summary": [
+     "cli removed-cli implementation summary": [
 -      9019
 +      9044
      ],
-     "cli devin model list drift": [
+     "cli removed-cli model list drift": [
 -      10877
 +      10902
      ],
-     "cli devin plan": [
+     "cli removed-cli plan": [
 -      9020
 +      9045
      ],
-     "cli devin playbook smart precondition": [
+     "cli removed-cli playbook smart precondition": [
 -      17324
 +      17349
      ],
-     "cli devin prose clarity": [
+     "cli removed-cli prose clarity": [
 -      497
 +      495
      ],
-     "cli devin readme template": [
+     "cli removed-cli readme template": [
 -      493
 +      491
      ],
-     "cli devin router": [
+     "cli removed-cli router": [
 -      487
 +      485
      ],
-     "cli devin routing": [
+     "cli removed-cli routing": [
 -      487
 +      485
      ],
-     "cli devin rule rewording plan": [
+     "cli removed-cli rule rewording plan": [
 -      11849
 +      11874
      ],
-     "cli devin swe 1 6 audit": [
+     "cli removed-cli swe 1 6 audit": [
 -      14627
 +      14652
      ],
-     "cli devin swe 1 6 coco review": [
+     "cli removed-cli swe 1 6 coco review": [
 -      15025
 +      15050
      ],
-     "cli devin swe 1 6 review run": [
+     "cli removed-cli swe 1 6 review run": [
 -      13546,
 -      14846
 +      13571,
 +      14871
      ],
-     "cli devin tasks": [
+     "cli removed-cli tasks": [
 -      9022
 +      9047
      ],
-     "cli devin v1 0 0 0": [
+     "cli removed-cli v1 0 0 0": [
 -      491
 +      489
      ],
-     "cli devin v1 1 0 0": [
+     "cli removed-cli v1 1 0 0": [
 -      492
 +      490
      ],
-     "cli devin v1 2 0 0": [
+     "cli removed-cli v1 2 0 0": [
 -      493
 +      491
      ],
-     "cli devin v1 3 0 0": [
+     "cli removed-cli v1 3 0 0": [
 -      494
 +      492
      ],
-     "cli devin v1 4 0 0": [
+     "cli removed-cli v1 4 0 0": [
 -      495
 +      493
      ],
-     "cli devin v1 4 1 0": [
+     "cli removed-cli v1 4 1 0": [
 -      496
 +      494
      ],
-     "cli devin v1 4 10 0": [
+     "cli removed-cli v1 4 10 0": [
 -      497
 +      495
      ],
-     "cli devin v1 4 11 0": [
+     "cli removed-cli v1 4 11 0": [
 -      498
 +      496
      ],
-     "cli devin v1 4 12 0": [
+     "cli removed-cli v1 4 12 0": [
 -      499
 +      497
      ],
-     "cli devin v1 4 13 0": [
+     "cli removed-cli v1 4 13 0": [
 -      500
 +      498
      ],
-     "cli devin v1 4 2 0": [
+     "cli removed-cli v1 4 2 0": [
 -      501
 +      499
      ],
-     "cli devin v1 4 3 0": [
+     "cli removed-cli v1 4 3 0": [
 -      502
 +      500
      ],
-     "cli devin v1 4 4 0": [
+     "cli removed-cli v1 4 4 0": [
 -      503
 +      501
      ],
-     "cli devin v1 4 5 0": [
+     "cli removed-cli v1 4 5 0": [
 -      504
 +      502
      ],
-     "cli devin v1 4 6 0": [
+     "cli removed-cli v1 4 6 0": [
 -      505
 +      503
      ],
-     "cli devin v1 4 7 0": [
+     "cli removed-cli v1 4 7 0": [
 -      506
 +      504
      ],
-     "cli devin v1 4 8 0": [
+     "cli removed-cli v1 4 8 0": [
 -      507
 +      505
      ],
-     "cli devin v1 4 9 0": [
+     "cli removed-cli v1 4 9 0": [
 -      508
 +      506
      ],
-     "cli devin wiring plan": [
+     "cli removed-cli wiring plan": [
 -      10808
 +      10833
      ],
@@ -34639,7 +34639,7 @@ index ecbe540a433..40ee443756c 100644
 -      11364
 +      11389
      ],
-     "cli executor fanout parity devin cursor exec hardening changelog": [
+     "cli executor fanout parity removed-cli cursor exec hardening changelog": [
 -      11362
 +      11387
      ],
@@ -39208,7 +39208,7 @@ index ecbe540a433..40ee443756c 100644
 -      15031
 +      15056
      ],
-     "code graph devin static scenarios changelog": [
+     "code graph removed-cli static scenarios changelog": [
 -      15096
 +      15121
      ],
@@ -41132,7 +41132,7 @@ index ecbe540a433..40ee443756c 100644
 -      439
 +      437
      ],
-     "codex cursor devin hook wiring": [
+     "codex cursor removed-cli hook wiring": [
 -      5596
 +      5594
      ],
@@ -41144,11 +41144,11 @@ index ecbe540a433..40ee443756c 100644
 -      424
 +      422
      ],
-     "codex devin adapter crash": [
+     "codex removed-cli adapter crash": [
 -      17411
 +      17436
      ],
-     "codex devin hook fallback chains": [
+     "codex removed-cli hook fallback chains": [
 -      17409
 +      17434
      ],
@@ -45402,7 +45402,7 @@ index ecbe540a433..40ee443756c 100644
 -      2225
 +      2223
      ],
-     "compromise confirmed devin jwt": [
+     "compromise confirmed removed-cli jwt": [
 -      14417
 +      14442
      ],
@@ -49621,7 +49621,7 @@ index ecbe540a433..40ee443756c 100644
 -      532
 +      530
      ],
-     "credential free dsh contract": [
+     "credential free removed-cli contract": [
 -      4789
 +      4787
      ],
@@ -50593,21 +50593,21 @@ index ecbe540a433..40ee443756c 100644
 -      77
 +      80
      ],
-     "cursor agent": [
+     "removed-cli": [
 -      318,
 -      441
 +      316,
 +      439
      ],
-     "cursor agent command reference": [
+     "removed-cli command reference": [
 -      466
 +      464
      ],
-     "cursor agent delegation": [
+     "removed-cli delegation": [
 -      465
 +      463
      ],
-     "cursor agent templates": [
+     "removed-cli templates": [
 -      444
 +      442
      ],
@@ -50639,29 +50639,29 @@ index ecbe540a433..40ee443756c 100644
 -      443
 +      441
      ],
-     "cursor cli": [
+     "removed-cli": [
 -      318,
 -      441
 +      316,
 +      439
      ],
-     "cursor cli config": [
+     "removed-cli config": [
 -      466
 +      464
      ],
-     "cursor cli config json": [
+     "removed-cli config json": [
 -      471
 +      469
      ],
-     "cursor cli flags": [
+     "removed-cli flags": [
 -      466
 +      464
      ],
-     "cursor cli hooks and spec gate integration": [
+     "removed-cli hooks and spec gate integration": [
 -      633
 +      631
      ],
-     "cursor cli spec gate integration": [
+     "removed-cli spec gate integration": [
 -      635
 +      633
      ],
@@ -50781,27 +50781,27 @@ index ecbe540a433..40ee443756c 100644
 -      2617
 +      2615
      ],
-     "cursor hook contract": [
+     "removed-cli contract": [
 -      468
 +      466
      ],
-     "cursor hook events": [
+     "removed-cli events": [
 -      468
 +      466
      ],
-     "cursor hook stderr report": [
+     "removed-cli stderr report": [
 -      17475
 +      17500
      ],
-     "cursor hooks": [
+     "removed-cli": [
 -      468
 +      466
      ],
-     "cursor hooks json": [
+     "removed-cli json": [
 -      468
 +      466
      ],
-     "cursor hooks json shared configuration": [
+     "removed-cli json shared configuration": [
 -      633
 +      631
      ],
@@ -55012,7 +55012,7 @@ index ecbe540a433..40ee443756c 100644
 +      10825,
 +      10826
      ],
-     "deep loop executor cli devin": [
+     "deep loop executor cli removed-cli": [
 -      14772
 +      14797
      ],
@@ -56747,7 +56747,7 @@ index ecbe540a433..40ee443756c 100644
 -      10326
 +      10351
      ],
-     "deep research executor cli devin": [
+     "deep research executor cli removed-cli": [
 -      13256
 +      13281
      ],
@@ -56759,7 +56759,7 @@ index ecbe540a433..40ee443756c 100644
 -      5189
 +      5187
      ],
-     "deep research fan out cli devin": [
+     "deep research fan out cli removed-cli": [
 -      4682
 +      4680
      ],
@@ -59012,106 +59012,106 @@ index ecbe540a433..40ee443756c 100644
 -      5870
 +      5895
      ],
-     "deepseek harness": [
+     "removed-cli": [
 -      472,
 -      634
 +      470,
 +      632
      ],
-     "deepseek harness cli": [
+     "removed-cli cli": [
 -      472
 +      470
      ],
-     "deepseek harness closeout": [
+     "removed-cli closeout": [
 -      4862
 +      4860
      ],
-     "deepseek harness council seat": [
+     "removed-cli council seat": [
 -      4846
 +      4844
      ],
-     "deepseek harness deep research": [
+     "removed-cli deep research": [
 -      4783
 +      4781
      ],
-     "deepseek harness dispatch mode": [
+     "removed-cli dispatch mode": [
 -      634,
 -      635
 +      632,
 +      633
      ],
-     "deepseek harness fan out": [
+     "removed-cli fan out": [
 -      2423,
 -      2628
 +      2421,
 +      2626
      ],
-     "deepseek harness integration": [
+     "removed-cli integration": [
 -      4924
 +      4922
      ],
-     "deepseek harness joins": [
+     "removed-cli joins": [
        61
      ],
-     "deepseek harness live contract": [
+     "removed-cli live contract": [
 -      484
 +      482
      ],
-     "deepseek harness mirrors": [
+     "removed-cli mirrors": [
 -      3077,
 -      3292
 +      3075,
 +      3290
      ],
-     "deepseek harness mistral deepseek": [
+     "removed-cli mistral deepseek": [
 -      4955
 +      4953
      ],
-     "deepseek harness mode": [
+     "removed-cli mode": [
 -      348
 +      346
      ],
-     "deepseek harness mode packet": [
+     "removed-cli mode packet": [
 -      476
 +      474
      ],
-     "deepseek harness persona": [
+     "removed-cli persona": [
 -      2381
 +      2379
      ],
-     "deepseek harness persona probe": [
+     "removed-cli persona probe": [
 -      3712
 +      3710
      ],
-     "deepseek harness persona probe implementation summary": [
+     "removed-cli persona probe implementation summary": [
 -      3710
 +      3708
      ],
-     "deepseek harness persona probe plan": [
+     "removed-cli persona probe plan": [
 -      3711
 +      3709
      ],
-     "deepseek harness persona probe tasks": [
+     "removed-cli persona probe tasks": [
 -      3713
 +      3711
      ],
-     "deepseek harness providers": [
+     "removed-cli providers": [
 -      483
 +      481
      ],
-     "deepseek harness release handover": [
+     "removed-cli release handover": [
 -      4923
 +      4921
      ],
-     "deepseek harness research angles": [
+     "removed-cli research angles": [
 -      4780
 +      4778
      ],
-     "deepseek harness research synthesis": [
+     "removed-cli research synthesis": [
 -      4781
 +      4779
      ],
-     "deepseek harness resource map": [
+     "removed-cli resource map": [
 -      4782
 +      4780
      ],
@@ -59193,7 +59193,7 @@ index ecbe540a433..40ee443756c 100644
 -      598
 +      596
      ],
-     "deepseek via devin enabled": [
+     "deepseek via removed-cli enabled": [
 -      10840
 +      10865
      ],
@@ -59553,11 +59553,11 @@ index ecbe540a433..40ee443756c 100644
 -      441
 +      439
      ],
-     "delegate to devin": [
+     "delegate to removed-cli": [
 -      318
 +      316
      ],
-     "delegate to dsh": [
+     "delegate to removed-cli": [
 -      318,
 -      472,
 -      634
@@ -61153,659 +61153,659 @@ index ecbe540a433..40ee443756c 100644
 -      830
 +      828
      ],
-     "devin": [
+     "removed-cli": [
 -      486
 +      484
      ],
-     "devin adapter plan": [
+     "removed-cli adapter plan": [
 -      10808
 +      10833
      ],
-     "devin advisor adapter": [
+     "removed-cli advisor adapter": [
 -      224
 +      222
      ],
-     "devin agent md profile": [
+     "removed-cli agent md profile": [
 -      509
 +      507
      ],
-     "devin agents md truncation": [
+     "removed-cli agents md truncation": [
 -      3560
 +      3558
      ],
-     "devin agents md truncation plan": [
+     "removed-cli agents md truncation plan": [
 -      3559
 +      3557
      ],
-     "devin allowlist parity plan": [
+     "removed-cli allowlist parity plan": [
 -      10837
 +      10862
      ],
-     "devin allowlist parity shipped": [
+     "removed-cli allowlist parity shipped": [
 -      10836
 +      10861
      ],
-     "devin allowlist parity tasks": [
+     "removed-cli allowlist parity tasks": [
 -      10839
 +      10864
      ],
-     "devin allowlist prune": [
+     "removed-cli allowlist prune": [
 -      10842
 +      10867
      ],
-     "devin approval adapter": [
+     "removed-cli approval adapter": [
 -      183
 +      181
      ],
-     "devin approval per task": [
+     "removed-cli approval per task": [
 -      11848
 +      11873
      ],
-     "devin ask user question capture": [
+     "removed-cli ask user question capture": [
 -      86
 +      89
      ],
-     "devin background execution": [
+     "removed-cli background execution": [
 -      513
 +      511
      ],
-     "devin browser workflow": [
+     "removed-cli browser workflow": [
 -      511
 +      509
      ],
-     "devin built in tools": [
+     "removed-cli built in tools": [
 -      512
 +      510
      ],
-     "devin clear check": [
+     "removed-cli clear check": [
 -      488
 +      486
      ],
-     "devin cli": [
+     "removed-cli cli": [
 -      318,
 -      486
 +      316,
 +      484
      ],
-     "devin cli flags": [
+     "removed-cli cli flags": [
 -      510
 +      508
      ],
-     "devin cloud handoff": [
+     "removed-cli cloud handoff": [
 -      511
 +      509
      ],
-     "devin cloud handoff integration": [
+     "removed-cli cloud handoff integration": [
 -      513
 +      511
      ],
-     "devin cloud handoff template": [
+     "removed-cli cloud handoff template": [
 -      489
 +      487
      ],
-     "devin cloud session": [
+     "removed-cli cloud session": [
 -      511
 +      509
      ],
-     "devin code generation template": [
+     "removed-cli code generation template": [
 -      489
 +      487
      ],
-     "devin code mode routing": [
+     "removed-cli code mode routing": [
 -      166
 +      164
      ],
-     "devin codex hook drift": [
+     "removed-cli codex hook drift": [
 -      160
 +      75
      ],
-     "devin commands gap": [
+     "removed-cli commands gap": [
 -      4751
 +      4749
      ],
-     "devin comment hygiene": [
+     "removed-cli comment hygiene": [
 -      188
 +      186
      ],
-     "devin compact recovery": [
+     "removed-cli compact recovery": [
 -      12727,
 -      14546
 +      12752,
 +      14571
      ],
-     "devin completion claim check": [
+     "removed-cli completion claim check": [
 -      78
 +      81
      ],
-     "devin completion evidence": [
+     "removed-cli completion evidence": [
 -      78
 +      81
      ],
-     "devin config json": [
+     "removed-cli config json": [
 -      510
 +      508
      ],
-     "devin conversation scenario phase": [
+     "removed-cli conversation scenario phase": [
 -      8972
 +      8997
      ],
-     "devin cross validation": [
+     "removed-cli cross validation": [
 -      513
 +      511
      ],
-     "devin curated four family scope": [
+     "removed-cli curated four family scope": [
 -      10842
 +      10867
      ],
-     "devin curated scope enforced": [
+     "removed-cli curated scope enforced": [
 -      10840
 +      10865
      ],
-     "devin curated scope enforcement": [
+     "removed-cli curated scope enforcement": [
 -      10841
 +      10866
      ],
-     "devin cursor exec hardening": [
+     "removed-cli cursor exec hardening": [
 -      10821
 +      10846
      ],
-     "devin cursor exec hardening done": [
+     "removed-cli cursor exec hardening done": [
 -      10819
 +      10844
      ],
-     "devin cursor exec hardening plan": [
+     "removed-cli cursor exec hardening plan": [
 -      10820
 +      10845
      ],
-     "devin cursor exec hardening tasks": [
+     "removed-cli cursor exec hardening tasks": [
 -      10822
 +      10847
      ],
-     "devin cursor pi dispatch regex": [
+     "removed-cli cursor pi dispatch regex": [
 -      5771
 +      5769
      ],
-     "devin custom agent": [
+     "removed-cli custom agent": [
 -      509
 +      507
      ],
-     "devin dangerous mode approval": [
+     "removed-cli dangerous mode approval": [
 -      11850
 +      11875
      ],
-     "devin decision capture": [
+     "removed-cli decision capture": [
 -      86
 +      89
      ],
-     "devin deep loop executor": [
+     "removed-cli deep loop executor": [
 -      10809
 +      10834
      ],
-     "devin deep loop executor summary": [
+     "removed-cli deep loop executor summary": [
 -      10807
 +      10832
      ],
-     "devin deep loop guard": [
+     "removed-cli deep loop guard": [
 -      240
 +      238
      ],
-     "devin deepseek missing runtime": [
+     "removed-cli deepseek missing runtime": [
 -      10842
 +      10867
      ],
-     "devin default model swe runtime": [
+     "removed-cli default model swe runtime": [
 -      10838
 +      10863
      ],
-     "devin default swe runtime": [
+     "removed-cli default swe runtime": [
 -      10836
 +      10861
      ],
-     "devin default swe runtime plan": [
+     "removed-cli default swe runtime plan": [
 -      10837
 +      10862
      ],
-     "devin delegation patterns": [
+     "removed-cli delegation patterns": [
 -      491
 +      489
      ],
-     "devin dispatch audit": [
+     "removed-cli dispatch audit": [
 -      98
 +      101
      ],
-     "devin dispatch preflight": [
+     "removed-cli dispatch preflight": [
 -      98
 +      101
      ],
-     "devin dispatch prompt discipline": [
+     "removed-cli dispatch prompt discipline": [
 -      488
 +      486
      ],
-     "devin dist freshness": [
+     "removed-cli dist freshness": [
 -      108
 +      111
      ],
-     "devin dist staleness check": [
+     "removed-cli dist staleness check": [
 -      108
 +      111
      ],
-     "devin exec dispatch lint": [
+     "removed-cli exec dispatch lint": [
 -      98
 +      101
      ],
-     "devin executor implementation": [
+     "removed-cli executor implementation": [
 -      10808
 +      10833
      ],
-     "devin executor task list": [
+     "removed-cli executor task list": [
 -      10810
 +      10835
      ],
-     "devin fanout allowlist parity": [
+     "removed-cli fanout allowlist parity": [
 -      10838
 +      10863
      ],
-     "devin fanout lineage": [
+     "removed-cli fanout lineage": [
 -      10807,
 -      10809
 +      10832,
 +      10834
      ],
-     "devin fetch tool": [
+     "removed-cli fetch tool": [
 -      512
 +      510
      ],
-     "devin gate 3 classifier": [
+     "removed-cli gate 3 classifier": [
 -      232
 +      230
      ],
-     "devin gemini 3 7 flash high": [
+     "removed-cli gemini 3 7 flash high": [
 -      496
 +      494
      ],
-     "devin generate review fix cycle": [
+     "removed-cli generate review fix cycle": [
 -      513
 +      511
      ],
-     "devin git hooks check": [
+     "removed-cli git hooks check": [
 -      115
 +      118
      ],
-     "devin glm swe grok deepseek dispatch": [
+     "removed-cli glm swe grok deepseek dispatch": [
 -      514
 +      512
      ],
-     "devin goal adapter implementation": [
+     "removed-cli goal adapter implementation": [
 -      5758
 +      5756
      ],
-     "devin goal hook adapters": [
+     "removed-cli goal hook adapters": [
 -      5759
 +      5757
      ],
-     "devin goal hook conversation results": [
+     "removed-cli goal hook conversation results": [
 -      8972
 +      8997
      ],
-     "devin goal hooks": [
+     "removed-cli goal hooks": [
 -      5759
 +      5757
      ],
-     "devin goal hooks plan": [
+     "removed-cli goal hooks plan": [
 -      5758
 +      5756
      ],
-     "devin goal hooks summary": [
+     "removed-cli goal hooks summary": [
 -      5757
 +      5755
      ],
-     "devin goal hooks tasks": [
+     "removed-cli goal hooks tasks": [
 -      5760
 +      5758
      ],
-     "devin goal injection": [
+     "removed-cli goal injection": [
 -      149
 +      151
      ],
-     "devin goal remnant removal": [
+     "removed-cli goal remnant removal": [
 -      5809
 +      5807
      ],
-     "devin goal remnant removal handover": [
+     "removed-cli goal remnant removal handover": [
 -      5807
 +      5805
      ],
-     "devin goal remnant removal status": [
+     "removed-cli goal remnant removal status": [
 -      5808
 +      5806
      ],
-     "devin goal residue tasks": [
+     "removed-cli goal residue tasks": [
 -      5811
 +      5809
      ],
-     "devin grok 4 6": [
+     "removed-cli grok 4 6": [
 -      494
 +      492
      ],
-     "devin handoff command": [
+     "removed-cli handoff command": [
 -      511,
 -      512
 +      509,
 +      510
      ],
-     "devin hooks migration": [
+     "removed-cli hooks migration": [
 -      14637
 +      14662
      ],
-     "devin hop waived": [
+     "removed-cli hop waived": [
 -      6307
 +      6332
      ],
        66
      ],
-     "devin live follow": [
+     "removed-cli live follow": [
 -      120
 +      123
      ],
-     "devin long running task": [
+     "removed-cli long running task": [
 -      511
 +      509
      ],
-     "devin max tier models": [
+     "removed-cli max tier models": [
 -      495
 +      493
      ],
-     "devin mcp integration": [
+     "removed-cli mcp integration": [
 -      512
 +      510
      ],
-     "devin mcp route guard": [
+     "removed-cli mcp route guard": [
 -      166
 +      164
      ],
-     "devin model alias reference": [
+     "removed-cli model alias reference": [
 -      514
 +      512
      ],
-     "devin model catalog": [
+     "removed-cli model catalog": [
 -      492
 +      490
      ],
-     "devin model list reconciliation": [
+     "removed-cli model list reconciliation": [
 -      10876
 +      10901
      ],
-     "devin model list reconciliation shipped": [
+     "removed-cli model list reconciliation shipped": [
 -      10875
 +      10900
      ],
-     "devin model list reconciliation task": [
+     "removed-cli model list reconciliation task": [
 -      10878
 +      10903
      ],
-     "devin model selection": [
+     "removed-cli model selection": [
 -      510
 +      508
      ],
-     "devin operator answer queue": [
+     "removed-cli operator answer queue": [
 -      86
 +      89
      ],
-     "devin orchestration patterns": [
+     "removed-cli orchestration patterns": [
 -      513
 +      511
      ],
-     "devin overlay guard": [
+     "removed-cli overlay guard": [
 -      176
 +      174
      ],
-     "devin p command reference": [
+     "removed-cli p command reference": [
 -      510
 +      508
      ],
-     "devin p templates": [
+     "removed-cli p templates": [
 -      489
 +      487
      ],
-     "devin permission approval": [
+     "removed-cli permission approval": [
 -      504
 +      502
      ],
-     "devin permission hook": [
+     "removed-cli permission hook": [
 -      182
 +      180
      ],
-     "devin permission mode effort lever": [
+     "removed-cli permission mode effort lever": [
 -      514
 +      512
      ],
-     "devin permission model": [
+     "removed-cli permission model": [
 -      512
 +      510
      ],
-     "devin permission modes": [
+     "removed-cli permission modes": [
 -      510
 +      508
      ],
-     "devin permission request": [
+     "removed-cli permission request": [
 -      183
 +      181
      ],
-     "devin post compaction": [
+     "removed-cli post compaction": [
 -      212
 +      210
      ],
-     "devin post edit quality": [
+     "removed-cli post edit quality": [
 -      188
 +      186
      ],
-     "devin posttooluse injection check": [
+     "removed-cli posttooluse injection check": [
        66
      ],
-     "devin posttooluse quality": [
+     "removed-cli posttooluse quality": [
 -      188
 +      186
      ],
-     "devin pre write guard": [
+     "removed-cli pre write guard": [
 -      176
 +      174
      ],
-     "devin pretooluse advisory": [
+     "removed-cli pretooluse advisory": [
 -      166
 +      164
      ],
-     "devin primary reconcile": [
+     "removed-cli primary reconcile": [
 -      137
 +      140
      ],
-     "devin prompt framework selection": [
+     "removed-cli prompt framework selection": [
 -      488
 +      486
      ],
-     "devin prompt quality card": [
+     "removed-cli prompt quality card": [
 -      488
 +      486
      ],
-     "devin prompt templates": [
+     "removed-cli prompt templates": [
 -      489
 +      487
      ],
-     "devin prose menu advisory test": [
+     "removed-cli prose menu advisory test": [
 -      3216
 +      3214
      ],
-     "devin providers and models": [
+     "removed-cli providers and models": [
 -      514
 +      512
      ],
-     "devin prune plan": [
+     "removed-cli prune plan": [
 -      10841
 +      10866
      ],
-     "devin prune shipped": [
+     "removed-cli prune shipped": [
 -      10840
 +      10865
      ],
-     "devin prune tasks": [
+     "removed-cli prune tasks": [
 -      10843
 +      10868
      ],
-     "devin read only auto no sandbox": [
+     "removed-cli read only auto no sandbox": [
 -      10819
 +      10844
      ],
-     "devin review prompt template": [
+     "removed-cli review prompt template": [
 -      489
 +      487
      ],
-     "devin roster gpt 6 luna": [
+     "removed-cli roster gpt 6 luna": [
 -      3433
 +      3431
      ],
-     "devin run subagent": [
+     "removed-cli run subagent": [
 -      509,
 -      512
 +      507,
 +      510
      ],
-     "devin run subagent guard": [
+     "removed-cli run subagent guard": [
 -      240
 +      238
      ],
-     "devin sandbox ignores permission mode": [
+     "removed-cli sandbox ignores permission mode": [
 -      10821
 +      10846
      ],
-     "devin self invocation guard": [
+     "removed-cli self invocation guard": [
 -      491
 +      489
      ],
-     "devin session cleanup": [
+     "removed-cli session cleanup": [
 -      198
 +      196
      ],
-     "devin session end teardown": [
+     "removed-cli session end teardown": [
 -      198
 +      196
      ],
-     "devin session handover": [
+     "removed-cli session handover": [
 -      3143,
 -      3238
 +      3141,
 +      3236
      ],
-     "devin session lifecycle": [
+     "removed-cli session lifecycle": [
 -      212
 +      210
      ],
-     "devin session resume continue": [
+     "removed-cli session resume continue": [
 -      510
 +      508
      ],
-     "devin session start hook": [
+     "removed-cli session start hook": [
 -      212
 +      210
      ],
-     "devin sessionstart guard": [
+     "removed-cli sessionstart guard": [
 -      115
 +      118
      ],
-     "devin sessionstart hook fix": [
+     "removed-cli sessionstart hook fix": [
 -      15098
 +      15123
      ],
-     "devin spec gate enforce": [
+     "removed-cli spec gate enforce": [
 -      232
 +      230
      ],
-     "devin stale build warning": [
+     "removed-cli stale build warning": [
 -      108
 +      111
      ],
-     "devin static scenarios": [
+     "removed-cli static scenarios": [
 -      15096
 +      15121
      ],
-     "devin stop hook blocking probe": [
+     "removed-cli stop hook blocking probe": [
 -      5755
 +      5753
      ],
-     "devin stop hook goal verify": [
+     "removed-cli stop hook goal verify": [
 -      5759
 +      5757
      ],
-     "devin stop hook probe": [
+     "removed-cli stop hook probe": [
 -      5754
 +      5752
      ],
-     "devin stop sentinel": [
+     "removed-cli stop sentinel": [
 -      78
 +      81
      ],
-     "devin subagent delegation": [
+     "removed-cli subagent delegation": [
 -      509
 +      507
      ],
-     "devin subagent explore": [
+     "removed-cli subagent explore": [
 -      509
 +      507
      ],
-     "devin subagent fan out": [
+     "removed-cli subagent fan out": [
 -      513
 +      511
      ],
-     "devin subagent general": [
+     "removed-cli subagent general": [
 -      509
 +      507
      ],
-     "devin subagent template": [
+     "removed-cli subagent template": [
 -      489
 +      487
      ],
-     "devin supported models runtime": [
+     "removed-cli supported models runtime": [
 -      10838
 +      10863
      ],
-     "devin swe default model": [
+     "removed-cli swe default model": [
 -      514
 +      512
      ],
-     "devin task dispatch guard": [
+     "removed-cli task dispatch guard": [
 -      240
 +      238
      ],
-     "devin tool surface": [
+     "removed-cli tool surface": [
 -      512
 +      510
      ],
-     "devin transcript sweep": [
+     "removed-cli transcript sweep": [
 -      3227
 +      3225
      ],
-     "devin user prompt submit": [
+     "removed-cli user prompt submit": [
 -      224
 +      222
      ],
-     "devin userpromptsubmit goal inject": [
+     "removed-cli userpromptsubmit goal inject": [
 -      5759
 +      5757
      ],
-     "devin vm offload": [
+     "removed-cli vm offload": [
 -      511
 +      509
      ],
-     "devin webfetch screen": [
+     "removed-cli webfetch screen": [
        66
      ],
-     "devin workspace trust gate": [
+     "removed-cli workspace trust gate": [
 -      10877
 +      10902
      ],
-     "devin worktree guard": [
+     "removed-cli worktree guard": [
 -      144
 +      147
      ],
-     "devin write tool spec gate": [
+     "removed-cli write tool spec gate": [
 -      18083
 +      18108
      ],
@@ -62888,7 +62888,7 @@ index ecbe540a433..40ee443756c 100644
 -      5625
 +      5623
      ],
-     "dispatch test stub dsh path": [
+     "dispatch test stub removed-cli path": [
 -      4875
 +      4873
      ],
@@ -66866,273 +66866,273 @@ index ecbe540a433..40ee443756c 100644
 -      16317
 +      16342
      ],
-     "dsh adapter fail open tests": [
+     "removed-cli adapter fail open tests": [
        71
      ],
-     "dsh adapter layout": [
+     "removed-cli adapter layout": [
 -      4868
 +      4866
      ],
-     "dsh adapter parity tests": [
+     "removed-cli adapter parity tests": [
 -      236,
 -      245
 +      234,
 +      243
      ],
-     "dsh advisor adapter": [
+     "removed-cli advisor adapter": [
 -      225
 +      223
      ],
-     "dsh advisor routing": [
+     "removed-cli advisor routing": [
 -      4843
 +      4841
      ],
-     "dsh answer queue tests": [
+     "removed-cli answer queue tests": [
 -      90
 +      93
      ],
-     "dsh answer reminder": [
+     "removed-cli answer reminder": [
 -      87
 +      90
      ],
-     "dsh ask user question capture": [
+     "removed-cli ask user question capture": [
 -      87
 +      90
      ],
-     "dsh bash dispatch lint": [
+     "removed-cli bash dispatch lint": [
 -      99
 +      102
      ],
-     "dsh cli reference": [
+     "removed-cli cli reference": [
 -      479
 +      477
      ],
-     "dsh code mode": [
+     "removed-cli code mode": [
 -      482
 +      480
      ],
-     "dsh code mode allowlist": [
+     "removed-cli code mode allowlist": [
 -      167
 +      165
      ],
-     "dsh compaction context": [
+     "removed-cli compaction context": [
 -      213
 +      211
      ],
-     "dsh completion claim check": [
+     "removed-cli completion claim check": [
 -      79
 +      82
      ],
-     "dsh completion evidence": [
+     "removed-cli completion evidence": [
 -      79,
 -      3320
 +      82,
 +      3318
      ],
-     "dsh completion fail open tests": [
+     "removed-cli completion fail open tests": [
 -      82
 +      85
      ],
-     "dsh completion tests": [
+     "removed-cli completion tests": [
 -      82
 +      85
      ],
-     "dsh constraints versus other runtimes": [
+     "removed-cli constraints versus other runtimes": [
 -      4780
 +      4778
      ],
-     "dsh context guards and goal bridge": [
+     "removed-cli context guards and goal bridge": [
 -      4831
 +      4829
      ],
-     "dsh context guards and goal bridge acceptance criteria": [
+     "removed-cli context guards and goal bridge acceptance criteria": [
 -      4827
 +      4825
      ],
-     "dsh context guards and goal bridge goal": [
+     "removed-cli context guards and goal bridge goal": [
 -      4828
 +      4826
      ],
-     "dsh context guards and goal bridge implementation summary": [
+     "removed-cli context guards and goal bridge implementation summary": [
 -      4829
 +      4827
      ],
-     "dsh context guards and goal bridge plan": [
+     "removed-cli context guards and goal bridge plan": [
 -      4830
 +      4828
      ],
-     "dsh context guards and goal bridge tasks": [
+     "removed-cli context guards and goal bridge tasks": [
 -      4832
 +      4830
      ],
-     "dsh cordis plugin": [
+     "removed-cli cordis plugin": [
 -      481
 +      479
      ],
-     "dsh council seat decision": [
+     "removed-cli council seat decision": [
 -      4846,
 -      4850
 +      4844,
 +      4848
      ],
-     "dsh decision capture": [
+     "removed-cli decision capture": [
 -      87
 +      90
      ],
-     "dsh decision capture tests": [
+     "removed-cli decision capture tests": [
 -      90
 +      93
      ],
-     "dsh deep loop guard": [
+     "removed-cli deep loop guard": [
 -      241
 +      239
      ],
-     "dsh deep loop lineage": [
+     "removed-cli deep loop lineage": [
 -      480
 +      478
      ],
-     "dsh deep research executor": [
+     "removed-cli deep research executor": [
 -      4850
 +      4848
      ],
-     "dsh deep review executor": [
+     "removed-cli deep review executor": [
 -      4850
 +      4848
      ],
-     "dsh direct writer gateway": [
+     "removed-cli direct writer gateway": [
 -      4897
 +      4895
      ],
-     "dsh direct writer gateway goal": [
+     "removed-cli direct writer gateway goal": [
 -      4894
 +      4892
      ],
-     "dsh direct writer gateway implementation summary": [
+     "removed-cli direct writer gateway implementation summary": [
 -      4895
 +      4893
      ],
-     "dsh direct writer gateway plan": [
+     "removed-cli direct writer gateway plan": [
 -      4896
 +      4894
      ],
-     "dsh direct writer gateway tasks": [
+     "removed-cli direct writer gateway tasks": [
 -      4898
 +      4896
      ],
-     "dsh dispatch audit": [
+     "removed-cli dispatch audit": [
 -      99
 +      102
      ],
-     "dsh dispatch preflight": [
+     "removed-cli dispatch preflight": [
 -      99
 +      102
      ],
-     "dsh dispatch prompt discipline": [
+     "removed-cli dispatch prompt discipline": [
 -      474
 +      472
      ],
-     "dsh dispatch template": [
+     "removed-cli dispatch template": [
 -      475
 +      473
      ],
-     "dsh dispatch tests": [
+     "removed-cli dispatch tests": [
 -      103
 +      106
      ],
-     "dsh dispatchenv allowlist": [
+     "removed-cli dispatchenv allowlist": [
 -      4892
 +      4890
      ],
-     "dsh docs alignment": [
+     "removed-cli docs alignment": [
 -      4916
 +      4914
      ],
-     "dsh docs alignment implementation summary": [
+     "removed-cli docs alignment implementation summary": [
 -      4914
 +      4912
      ],
-     "dsh docs alignment plan": [
+     "removed-cli docs alignment plan": [
 -      4915
 +      4913
      ],
-     "dsh docs alignment tasks": [
+     "removed-cli docs alignment tasks": [
 -      4917
 +      4915
      ],
-     "dsh dump config evidence": [
+     "removed-cli dump config evidence": [
 -      4789
 +      4787
      ],
-     "dsh env allowlist": [
+     "removed-cli env allowlist": [
 -      480
 +      478
      ],
-     "dsh exit code contract": [
+     "removed-cli exit code contract": [
 -      479
 +      477
      ],
-     "dsh fan out executor": [
+     "removed-cli fan out executor": [
 -      480
 +      478
      ],
-     "dsh fetch injection check": [
+     "removed-cli fetch injection check": [
        67
      ],
-     "dsh folder": [
+     "removed-cli folder": [
 -      4924
 +      4922
      ],
-     "dsh gate 3 classifier": [
+     "removed-cli gate 3 classifier": [
 -      233
 +      231
      ],
-     "dsh git message gate": [
+     "removed-cli git message gate": [
 -      123,
 -      2339
 +      126,
 +      2337
      ],
-     "dsh git message gate tests": [
+     "removed-cli git message gate tests": [
 -      127
 +      130
      ],
-     "dsh git preflight": [
+     "removed-cli git preflight": [
 -      2339
 +      2337
      ],
-     "dsh git preflight advisory": [
+     "removed-cli git preflight advisory": [
 -      128
 +      131
      ],
-     "dsh git preflight tests": [
+     "removed-cli git preflight tests": [
 -      132
 +      135
      ],
-     "dsh goal context": [
+     "removed-cli goal context": [
 -      150
 +      152
      ],
-     "dsh goal context adapter": [
+     "removed-cli goal context adapter": [
 -      4831
 +      4829
      ],
-     "dsh goal tests": [
+     "removed-cli goal tests": [
 -      155
 +      157
      ],
-     "dsh goal tool": [
+     "removed-cli goal tool": [
 -      150
 +      152
      ],
-     "dsh guards": [
+     "removed-cli guards": [
 -      481
 +      479
      ],
-     "dsh guards patch": [
+     "removed-cli guards patch": [
 -      4825
 +      4823
      ],
-     "dsh headless": [
+     "removed-cli headless": [
 -      318,
 -      472,
 -      634
@@ -67140,64 +67140,64 @@ index ecbe540a433..40ee443756c 100644
 +      470,
 +      632
      ],
-     "dsh headless dispatch": [
+     "removed-cli headless dispatch": [
 -      348
 +      346
      ],
-     "dsh headless dispatch inspection": [
+     "removed-cli headless dispatch inspection": [
 -      630
 +      628
      ],
-     "dsh headless executor": [
+     "removed-cli headless executor": [
 -      4924
 +      4922
      ],
-     "dsh headless flags": [
+     "removed-cli headless flags": [
 -      479
 +      477
      ],
-     "dsh home isolation": [
+     "removed-cli home isolation": [
 -      485
 +      483
      ],
-     "dsh hook bridge": [
+     "removed-cli hook bridge": [
 -      481
 +      479
      ],
-     "dsh hook parity": [
+     "removed-cli hook parity": [
        61,
 -      4868
 +      4866
      ],
-     "dsh hook parity acceptance criteria": [
+     "removed-cli hook parity acceptance criteria": [
 -      4864
 +      4862
      ],
-     "dsh hook parity decision record": [
+     "removed-cli hook parity decision record": [
 -      4865
 +      4863
      ],
-     "dsh hook parity implementation summary": [
+     "removed-cli hook parity implementation summary": [
 -      4866
 +      4864
      ],
-     "dsh hook parity plan": [
+     "removed-cli hook parity plan": [
 -      4867
 +      4865
      ],
-     "dsh hook parity tasks": [
+     "removed-cli hook parity tasks": [
 -      4869
 +      4867
      ],
-     "dsh hook parity timeline": [
+     "removed-cli hook parity timeline": [
 -      4870
 +      4868
      ],
-     "dsh hooks": [
+     "removed-cli hooks": [
 -      481
 +      479
      ],
-     "dsh implementation template": [
+     "removed-cli implementation template": [
 -      475
 +      473
      ],
@@ -67205,554 +67205,554 @@ index ecbe540a433..40ee443756c 100644
 @@ -66362,773 +66434,769 @@
        71
      ],
-     "dsh json event stream": [
+     "removed-cli json event stream": [
 -      479
 +      477
      ],
-     "dsh known context": [
+     "removed-cli known context": [
 -      4782
 +      4780
      ],
-     "dsh launcher patch flag": [
+     "removed-cli launcher patch flag": [
 -      479
 +      477
      ],
-     "dsh lineage command": [
+     "removed-cli lineage command": [
 -      480
 +      478
      ],
-     "dsh lineage executor check": [
+     "removed-cli lineage executor check": [
 -      4912
 +      4910
      ],
-     "dsh lineage executor check goal": [
+     "removed-cli lineage executor check goal": [
 -      4909
 +      4907
      ],
-     "dsh lineage executor check implementation summary": [
+     "removed-cli lineage executor check implementation summary": [
 -      4910
 +      4908
      ],
-     "dsh lineage executor check plan": [
+     "removed-cli lineage executor check plan": [
 -      4911
 +      4909
      ],
-     "dsh lineage executor check tasks": [
+     "removed-cli lineage executor check tasks": [
 -      4913
 +      4911
      ],
-     "dsh lineage leaf": [
+     "removed-cli lineage leaf": [
 -      218
 +      216
      ],
-     "dsh lineage leaf marker": [
+     "removed-cli lineage leaf marker": [
 -      4868
 +      4866
      ],
-     "dsh lineage patch": [
+     "removed-cli lineage patch": [
 -      4801
 +      4799
      ],
-     "dsh live contract pin": [
+     "removed-cli live contract pin": [
 -      4856
 +      4854
      ],
-     "dsh live contract pin acceptance criteria": [
+     "removed-cli live contract pin acceptance criteria": [
 -      4852
 +      4850
      ],
-     "dsh live contract pin goal": [
+     "removed-cli live contract pin goal": [
 -      4853
 +      4851
      ],
-     "dsh live contract pin implementation summary": [
+     "removed-cli live contract pin implementation summary": [
 -      4854
 +      4852
      ],
-     "dsh live contract pin plan": [
+     "removed-cli live contract pin plan": [
 -      4855
 +      4853
      ],
-     "dsh live contract pin tasks": [
+     "removed-cli live contract pin tasks": [
 -      4857
 +      4855
      ],
-     "dsh live follow": [
+     "removed-cli live follow": [
 -      121
 +      124
      ],
-     "dsh llm gateway route": [
+     "removed-cli llm gateway route": [
 -      483
 +      481
      ],
-     "dsh loader test": [
+     "removed-cli loader test": [
 -      220
 +      218
      ],
-     "dsh manual testing playbook": [
+     "removed-cli manual testing playbook": [
 -      4862
 +      4860
      ],
-     "dsh mcp": [
+     "removed-cli mcp": [
 -      482
 +      480
      ],
-     "dsh mcp client row": [
+     "removed-cli mcp client row": [
 -      482
 +      480
      ],
-     "dsh mcp code mode": [
+     "removed-cli mcp code mode": [
 -      4837
 +      4835
      ],
-     "dsh mcp code mode acceptance criteria": [
+     "removed-cli mcp code mode acceptance criteria": [
 -      4833
 +      4831
      ],
-     "dsh mcp code mode goal": [
+     "removed-cli mcp code mode goal": [
 -      4834
 +      4832
      ],
-     "dsh mcp code mode implementation summary": [
+     "removed-cli mcp code mode implementation summary": [
 -      4835
 +      4833
      ],
-     "dsh mcp code mode plan": [
+     "removed-cli mcp code mode plan": [
 -      4836
 +      4834
      ],
-     "dsh mcp code mode tasks": [
+     "removed-cli mcp code mode tasks": [
 -      4838
 +      4836
      ],
-     "dsh mcp patch": [
+     "removed-cli mcp patch": [
 -      482,
 -      4837
 +      480,
 +      4835
      ],
-     "dsh mcp route guard": [
+     "removed-cli mcp route guard": [
 -      167,
 -      4837
 +      165,
 +      4835
      ],
-     "dsh mcp route guard tests": [
+     "removed-cli mcp route guard tests": [
 -      171
 +      169
      ],
-     "dsh mirror generators": [
+     "removed-cli mirror generators": [
 -      3292,
 -      4807
 +      3290,
 +      4805
      ],
-     "dsh mirror generators acceptance criteria": [
+     "removed-cli mirror generators acceptance criteria": [
 -      4803
 +      4801
      ],
-     "dsh mirror generators goal": [
+     "removed-cli mirror generators goal": [
 -      4804
 +      4802
      ],
-     "dsh mirror generators implementation summary": [
+     "removed-cli mirror generators implementation summary": [
 -      4805
 +      4803
      ],
-     "dsh mirror generators plan": [
+     "removed-cli mirror generators plan": [
 -      4806
 +      4804
      ],
-     "dsh mirror generators tasks": [
+     "removed-cli mirror generators tasks": [
 -      4808
 +      4806
      ],
-     "dsh mistral route": [
+     "removed-cli mistral route": [
 -      477,
 -      4955
 +      475,
 +      4953
      ],
-     "dsh mistral route goal": [
+     "removed-cli mistral route goal": [
 -      4952
 +      4950
      ],
-     "dsh mistral route implementation summary": [
+     "removed-cli mistral route implementation summary": [
 -      4953
 +      4951
      ],
-     "dsh mistral route plan": [
+     "removed-cli mistral route plan": [
 -      4954
 +      4952
      ],
-     "dsh mistral route retired": [
+     "removed-cli mistral route retired": [
 -      478
 +      476
      ],
-     "dsh mistral route tasks": [
+     "removed-cli mistral route tasks": [
 -      4956
 +      4954
      ],
-     "dsh model roster": [
+     "removed-cli model roster": [
 -      483
 +      481
      ],
-     "dsh offline contract pin": [
+     "removed-cli offline contract pin": [
 -      4789
 +      4787
      ],
-     "dsh offline contract pin acceptance criteria": [
+     "removed-cli offline contract pin acceptance criteria": [
 -      4785
 +      4783
      ],
-     "dsh offline contract pin goal": [
+     "removed-cli offline contract pin goal": [
 -      4786
 +      4784
      ],
-     "dsh offline contract pin implementation summary": [
+     "removed-cli offline contract pin implementation summary": [
 -      4787
 +      4785
      ],
-     "dsh offline contract pin plan": [
+     "removed-cli offline contract pin plan": [
 -      4788
 +      4786
      ],
-     "dsh offline contract pin tasks": [
+     "removed-cli offline contract pin tasks": [
 -      4790
 +      4788
      ],
-     "dsh opencode go route": [
+     "removed-cli opencode go route": [
 -      483
 +      481
      ],
-     "dsh overlay guard": [
+     "removed-cli overlay guard": [
 -      177
 +      175
      ],
-     "dsh overlay guard tests": [
+     "removed-cli overlay guard tests": [
 -      181
 +      179
      ],
-     "dsh package loader": [
+     "removed-cli package loader": [
 -      218
 +      216
      ],
-     "dsh packet goal bridge": [
+     "removed-cli packet goal bridge": [
 -      4831
 +      4829
      ],
-     "dsh patches folder": [
+     "removed-cli patches folder": [
 -      485
 +      483
      ],
-     "dsh plugin test helpers": [
+     "removed-cli plugin test helpers": [
 -      220
 +      218
      ],
-     "dsh post edit quality": [
+     "removed-cli post edit quality": [
 -      189
 +      187
      ],
-     "dsh post execute checks": [
+     "removed-cli post execute checks": [
 -      189
 +      187
      ],
-     "dsh pre execute deny": [
+     "removed-cli pre execute deny": [
 -      177
 +      175
      ],
-     "dsh primary reconcile": [
+     "removed-cli primary reconcile": [
 -      138
 +      141
      ],
-     "dsh prompt advisor": [
+     "removed-cli prompt advisor": [
 -      225,
 -      2845
 +      223,
 +      2843
      ],
-     "dsh prompt framework selection": [
+     "removed-cli prompt framework selection": [
 -      474
 +      472
      ],
-     "dsh prompt local stub untracked": [
+     "removed-cli prompt local stub untracked": [
 -      4875
 +      4873
      ],
-     "dsh prompt quality card": [
+     "removed-cli prompt quality card": [
 -      474
 +      472
      ],
-     "dsh prompt templates": [
+     "removed-cli prompt templates": [
 -      475
 +      473
      ],
-     "dsh quality context": [
+     "removed-cli quality context": [
 -      189
 +      187
      ],
-     "dsh rc3 repin": [
+     "removed-cli rc3 repin": [
 -      4879
 +      4877
      ],
-     "dsh rc3 repin implementation summary": [
+     "removed-cli rc3 repin implementation summary": [
 -      4877
 +      4875
      ],
-     "dsh rc3 repin plan": [
+     "removed-cli rc3 repin plan": [
 -      4878
 +      4876
      ],
-     "dsh rc3 repin tasks": [
+     "removed-cli rc3 repin tasks": [
 -      4880
 +      4878
      ],
-     "dsh release probe": [
+     "removed-cli release probe": [
 -      484
 +      482
      ],
-     "dsh release v4 0 2 0": [
+     "removed-cli release v4 0 2 0": [
 -      4923
 +      4921
      ],
-     "dsh remaining direct writers": [
+     "removed-cli remaining direct writers": [
 -      4902
 +      4900
      ],
-     "dsh remaining direct writers goal": [
+     "removed-cli remaining direct writers goal": [
 -      4899
 +      4897
      ],
-     "dsh remaining direct writers implementation summary": [
+     "removed-cli remaining direct writers implementation summary": [
 -      4900
 +      4898
      ],
-     "dsh remaining direct writers plan": [
+     "removed-cli remaining direct writers plan": [
 -      4901
 +      4899
      ],
-     "dsh remaining direct writers tasks": [
+     "removed-cli remaining direct writers tasks": [
 -      4903
 +      4901
      ],
-     "dsh repo guards plugin": [
+     "removed-cli repo guards plugin": [
 -      481,
 -      4825
 +      479,
 +      4823
      ],
-     "dsh repo guards safety wave": [
+     "removed-cli repo guards safety wave": [
 -      4825
 +      4823
      ],
-     "dsh repo guards safety wave acceptance criteria": [
+     "removed-cli repo guards safety wave acceptance criteria": [
 -      4821
 +      4819
      ],
-     "dsh repo guards safety wave goal": [
+     "removed-cli repo guards safety wave goal": [
 -      4822
 +      4820
      ],
-     "dsh repo guards safety wave implementation summary": [
+     "removed-cli repo guards safety wave implementation summary": [
 -      4823
 +      4821
      ],
-     "dsh repo guards safety wave plan": [
+     "removed-cli repo guards safety wave plan": [
 -      4824
 +      4822
      ],
-     "dsh repo guards safety wave tasks": [
+     "removed-cli repo guards safety wave tasks": [
 -      4826
 +      4824
      ],
-     "dsh research lineages": [
+     "removed-cli research lineages": [
 -      4783
 +      4781
      ],
-     "dsh review template": [
+     "removed-cli review template": [
 -      475
 +      473
      ],
-     "dsh route patch": [
+     "removed-cli route patch": [
 -      483,
 -      4801
 +      481,
 +      4799
      ],
-     "dsh route re pin": [
+     "removed-cli route re pin": [
 -      484
 +      482
      ],
-     "dsh route verification": [
+     "removed-cli route verification": [
 -      4856
 +      4854
      ],
-     "dsh run surface advisory": [
+     "removed-cli run surface advisory": [
 -      2274
 +      2272
      ],
-     "dsh runtime folder": [
+     "removed-cli runtime folder": [
 -      485
 +      483
      ],
-     "dsh runtime folder and patches": [
+     "removed-cli runtime folder and patches": [
 -      4801
 +      4799
      ],
-     "dsh runtime folder and patches acceptance criteria": [
+     "removed-cli runtime folder and patches acceptance criteria": [
 -      4797
 +      4795
      ],
-     "dsh runtime folder and patches goal": [
+     "removed-cli runtime folder and patches goal": [
 -      4798
 +      4796
      ],
-     "dsh runtime folder and patches implementation summary": [
+     "removed-cli runtime folder and patches implementation summary": [
 -      4799
 +      4797
      ],
-     "dsh runtime folder and patches plan": [
+     "removed-cli runtime folder and patches plan": [
 -      4800
 +      4798
      ],
-     "dsh runtime folder and patches tasks": [
+     "removed-cli runtime folder and patches tasks": [
 -      4802
 +      4800
      ],
-     "dsh runtime integration findings": [
+     "removed-cli runtime integration findings": [
 -      4781
 +      4779
      ],
-     "dsh session lifecycle": [
+     "removed-cli session lifecycle": [
 -      213,
 -      3320
 +      211,
 +      3318
      ],
-     "dsh session lifecycle tests": [
+     "removed-cli session lifecycle tests": [
 -      215
 +      213
      ],
-     "dsh session prime": [
+     "removed-cli session prime": [
 -      213
 +      211
      ],
-     "dsh shared helpers": [
+     "removed-cli shared helpers": [
 -      218
 +      216
      ],
-     "dsh shared tests": [
+     "removed-cli shared tests": [
 -      220
 +      218
      ],
-     "dsh single executor deep review": [
+     "removed-cli single executor deep review": [
 -      4885
 +      4883
      ],
-     "dsh single executor hardening": [
+     "removed-cli single executor hardening": [
 -      4892
 +      4890
      ],
-     "dsh single executor hardening acceptance criteria": [
+     "removed-cli single executor hardening acceptance criteria": [
 -      4887
 +      4885
      ],
-     "dsh single executor hardening goal": [
+     "removed-cli single executor hardening goal": [
 -      4889
 +      4887
      ],
-     "dsh single executor hardening implementation summary": [
+     "removed-cli single executor hardening implementation summary": [
 -      4890
 +      4888
      ],
-     "dsh single executor hardening plan": [
+     "removed-cli single executor hardening plan": [
 -      4891
 +      4889
      ],
-     "dsh single executor hardening tasks": [
+     "removed-cli single executor hardening tasks": [
 -      4893
 +      4891
      ],
-     "dsh single executor loop": [
+     "removed-cli single executor loop": [
 -      4885
 +      4883
      ],
-     "dsh single executor loop acceptance criteria": [
+     "removed-cli single executor loop acceptance criteria": [
 -      4881
 +      4879
      ],
-     "dsh single executor loop implementation summary": [
+     "removed-cli single executor loop implementation summary": [
 -      4883
 +      4881
      ],
-     "dsh single executor loop plan": [
+     "removed-cli single executor loop plan": [
 -      4884
 +      4882
      ],
-     "dsh single executor loop tasks": [
+     "removed-cli single executor loop tasks": [
 -      4886
 +      4884
      ],
-     "dsh skill advisor hook": [
+     "removed-cli skill advisor hook": [
 -      2845
 +      2843
      ],
-     "dsh skill packet references": [
+     "removed-cli skill packet references": [
 -      4795
 +      4793
      ],
-     "dsh skills symlink farm": [
+     "removed-cli skills symlink farm": [
 -      485
 +      483
      ],
-     "dsh spec gate": [
+     "removed-cli spec gate": [
 -      3320
 +      3318
      ],
-     "dsh spec gate enforce": [
+     "removed-cli spec gate enforce": [
 -      233
 +      231
      ],
-     "dsh subagent hand off": [
+     "removed-cli subagent hand off": [
 -      241
 +      239
      ],
-     "dsh sync manifest": [
+     "removed-cli sync manifest": [
 -      485
 +      483
      ],
-     "dsh task dispatch guard": [
+     "removed-cli task dispatch guard": [
 -      241
 +      239
      ],
-     "dsh tools post execute": [
+     "removed-cli tools post execute": [
        67
      ],
-     "dsh tools pre execute": [
+     "removed-cli tools pre execute": [
 -      167
 +      165
      ],
-     "dsh turn stopping sentinel": [
+     "removed-cli turn stopping sentinel": [
 -      79
 +      82
      ],
-     "dsh verify iteration executor": [
+     "removed-cli verify iteration executor": [
 -      4907
 +      4905
      ],
-     "dsh verify iteration executor goal": [
+     "removed-cli verify iteration executor goal": [
 -      4904
 +      4902
      ],
-     "dsh verify iteration executor implementation summary": [
+     "removed-cli verify iteration executor implementation summary": [
 -      4905
 +      4903
      ],
-     "dsh verify iteration executor plan": [
+     "removed-cli verify iteration executor plan": [
 -      4906
 +      4904
      ],
-     "dsh verify iteration executor tasks": [
+     "removed-cli verify iteration executor tasks": [
 -      4908
 +      4906
      ],
@@ -72874,7 +72874,7 @@ index ecbe540a433..40ee443756c 100644
 -      11378
 +      11403
      ],
-     "executor and cli hardening cli devin executor repair changelog": [
+     "executor and cli hardening cli removed-cli executor repair changelog": [
 -      11381
 +      11406
      ],
@@ -72930,15 +72930,15 @@ index ecbe540a433..40ee443756c 100644
 -      2647
 +      2645
      ],
-     "executor config devin allowlist": [
+     "executor config removed-cli allowlist": [
 -      10838
 +      10863
      ],
-     "executor config devin tasks": [
+     "executor config removed-cli tasks": [
 -      10839
 +      10864
      ],
-     "executor config devin update plan": [
+     "executor config removed-cli update plan": [
 -      10837
 +      10862
      ],
@@ -72986,7 +72986,7 @@ index ecbe540a433..40ee443756c 100644
 -      14726
 +      14751
      ],
-     "executor kind routing cli cursor cli devin cli pi": [
+     "executor kind routing cli removed-cli cli pi": [
 -      11186
 +      11211
      ],
@@ -72994,7 +72994,7 @@ index ecbe540a433..40ee443756c 100644
 -      11185
 +      11210
      ],
-     "executor kind routing summary cli cursor devin pi": [
+     "executor kind routing summary cli cursor removed-cli pi": [
 -      11184
 +      11209
      ],
@@ -73062,15 +73062,15 @@ index ecbe540a433..40ee443756c 100644
 -      11368
 +      11393
      ],
-     "executor wiring and parity cli devin executor wiring changelog": [
+     "executor wiring and parity cli removed-cli executor wiring changelog": [
 -      11367
 +      11392
      ],
-     "executor wiring and parity devin allowlist prune and deepseek changelog": [
+     "executor wiring and parity removed-cli allowlist prune and deepseek changelog": [
 -      11370
 +      11395
      ],
-     "executor wiring and parity devin fanout allowlist parity changelog": [
+     "executor wiring and parity removed-cli fanout allowlist parity changelog": [
 -      11369
 +      11394
      ],
@@ -74171,7 +74171,7 @@ index ecbe540a433..40ee443756c 100644
 -      15102
 +      15127
      ],
-     "f 025 1 devin hook registration broken": [
+     "f 025 1 removed-cli hook registration broken": [
 -      15096
 +      15121
      ],
@@ -75469,7 +75469,7 @@ index ecbe540a433..40ee443756c 100644
 -      10220
 +      10245
      ],
-     "fanout read only containment devin cursor": [
+     "fanout read only containment removed-cli cursor": [
 -      10821
 +      10846
      ],
@@ -75535,7 +75535,7 @@ index ecbe540a433..40ee443756c 100644
 +      17486,
 +      17491
      ],
-     "fanout run devin adapter": [
+     "fanout run removed-cli adapter": [
 -      10876
 +      10901
      ],
@@ -82859,7 +82859,7 @@ index ecbe540a433..40ee443756c 100644
 -      1945
 +      1943
      ],
-     "glm 5 2 cli devin dispatch": [
+     "glm 5 2 cli removed-cli dispatch": [
 -      5916
 +      5941
      ],
@@ -84611,7 +84611,7 @@ index ecbe540a433..40ee443756c 100644
 -      8753
 +      8778
      ],
-     "goal devin merge rule": [
+     "goal removed-cli merge rule": [
 -      17803
 +      17828
      ],
@@ -84863,7 +84863,7 @@ index ecbe540a433..40ee443756c 100644
 -      5752
 +      5750
      ],
-     "goal hook devin cursor pi": [
+     "goal hook removed-cli cursor pi": [
 -      5781
 +      5779
      ],
@@ -85315,7 +85315,7 @@ index ecbe540a433..40ee443756c 100644
 -      154
 +      156
      ],
-     "goal pi goal opencode goal cursor goal devin": [
+     "goal pi goal opencode goal cursor goal removed-cli": [
 -      17780,
 -      17781
 +      17805,
@@ -86336,7 +86336,7 @@ index ecbe540a433..40ee443756c 100644
 -      4342
 +      4340
      ],
-     "gpt 6 luna devin roster": [
+     "gpt 6 luna removed-cli roster": [
 -      3434
 +      3432
      ],
@@ -87257,11 +87257,11 @@ index ecbe540a433..40ee443756c 100644
 +      11859,
 +      11864
      ],
-     "grok via devin fan out rejected": [
+     "grok via removed-cli fan out rejected": [
 -      10838
 +      10863
      ],
-     "grok via devin fanout enabled": [
+     "grok via removed-cli fanout enabled": [
 -      10836
 +      10861
      ],
@@ -91720,7 +91720,7 @@ index ecbe540a433..40ee443756c 100644
 -      2316
 +      2314
      ],
-     "if cli deepseek harness single lineage edits": [
+     "if cli removed-cli single lineage edits": [
 -      4884
 +      4882
      ],
@@ -95228,7 +95228,7 @@ index ecbe540a433..40ee443756c 100644
 -      2504
 +      2502
      ],
-     "keyed dsh pin": [
+     "keyed removed-cli pin": [
 -      4856
 +      4854
      ],
@@ -104943,7 +104943,7 @@ index ecbe540a433..40ee443756c 100644
 -      14832
 +      14857
      ],
-     "memory and causal runtime cli devin deep loop alignment changelog": [
+     "memory and causal runtime cli removed-cli deep loop alignment changelog": [
 -      14772
 +      14797
      ],
@@ -110120,15 +110120,15 @@ index ecbe540a433..40ee443756c 100644
 -      11311
 +      11336
      ],
-     "model benchmark cursor devin pi dispatch": [
+     "model benchmark cursor removed-cli pi dispatch": [
 -      10825
 +      10850
      ],
-     "model benchmark cursor devin pi plan": [
+     "model benchmark cursor removed-cli pi plan": [
 -      10824
 +      10849
      ],
-     "model benchmark cursor devin pi tasks": [
+     "model benchmark cursor removed-cli pi tasks": [
 -      10826
 +      10851
      ],
@@ -115599,27 +115599,27 @@ index ecbe540a433..40ee443756c 100644
 -      580
 +      578
      ],
-     "opencode devin live capture": [
+     "opencode removed-cli live capture": [
 -      5479
 +      5477
      ],
-     "opencode devin live capture acceptance criteria": [
+     "opencode removed-cli live capture acceptance criteria": [
 -      5475
 +      5473
      ],
-     "opencode devin live capture goal": [
+     "opencode removed-cli live capture goal": [
 -      5476
 +      5474
      ],
-     "opencode devin live capture implementation summary": [
+     "opencode removed-cli live capture implementation summary": [
 -      5477
 +      5475
      ],
-     "opencode devin live capture plan": [
+     "opencode removed-cli live capture plan": [
 -      5478
 +      5476
      ],
-     "opencode devin live capture tasks": [
+     "opencode removed-cli live capture tasks": [
 -      5480
 +      5478
      ],
@@ -118479,11 +118479,11 @@ index ecbe540a433..40ee443756c 100644
 -      173
 +      171
      ],
-     "overlay owned file devin": [
+     "overlay owned file removed-cli": [
 -      176
 +      174
      ],
-     "overlay owned file dsh": [
+     "overlay owned file removed-cli": [
 -      177
 +      175
      ],
@@ -123311,7 +123311,7 @@ index ecbe540a433..40ee443756c 100644
 -      4421
 +      4419
      ],
-     "phase 10 dsh mcp code mode": [
+     "phase 10 removed-cli mcp code mode": [
 -      4837
 +      4835
      ],
@@ -123699,7 +123699,7 @@ index ecbe540a433..40ee443756c 100644
 -      18835
 +      18860
      ],
-     "phase 13 dsh live contract pin": [
+     "phase 13 removed-cli live contract pin": [
 -      4856
 +      4854
      ],
@@ -123859,7 +123859,7 @@ index ecbe540a433..40ee443756c 100644
 -      17917
 +      17942
      ],
-     "phase 15 dsh hook parity": [
+     "phase 15 removed-cli hook parity": [
 -      4868
 +      4866
      ],
@@ -124003,7 +124003,7 @@ index ecbe540a433..40ee443756c 100644
 -      9787
 +      9812
      ],
-     "phase 17 cli devin": [
+     "phase 17 cli removed-cli": [
 -      8974
 +      8999
      ],
@@ -124011,7 +124011,7 @@ index ecbe540a433..40ee443756c 100644
 -      17928
 +      17953
      ],
-     "phase 17 dsh rc3 repin": [
+     "phase 17 removed-cli rc3 repin": [
 -      4879
 +      4877
      ],
@@ -124087,7 +124087,7 @@ index ecbe540a433..40ee443756c 100644
 -      7627
 +      7652
      ],
-     "phase 18 dsh single executor loop": [
+     "phase 18 removed-cli single executor loop": [
 -      4885
 +      4883
      ],
@@ -124143,7 +124143,7 @@ index ecbe540a433..40ee443756c 100644
 -      17938
 +      17963
      ],
-     "phase 19 dsh single executor hardening": [
+     "phase 19 removed-cli single executor hardening": [
 -      4892
 +      4890
      ],
@@ -124263,7 +124263,7 @@ index ecbe540a433..40ee443756c 100644
 -      9251
 +      9276
      ],
-     "phase 2 deepseek harness persona probe": [
+     "phase 2 removed-cli persona probe": [
 -      3712
 +      3710
      ],
@@ -124279,7 +124279,7 @@ index ecbe540a433..40ee443756c 100644
 -      7794
 +      7819
      ],
-     "phase 2 dsh offline contract pin": [
+     "phase 2 removed-cli offline contract pin": [
 -      4789
 +      4787
      ],
@@ -124519,7 +124519,7 @@ index ecbe540a433..40ee443756c 100644
 -      18964
 +      18989
      ],
-     "phase 20 dsh direct writer gateway": [
+     "phase 20 removed-cli direct writer gateway": [
 -      4897
 +      4895
      ],
@@ -124585,7 +124585,7 @@ index ecbe540a433..40ee443756c 100644
 -      17948
 +      17973
      ],
-     "phase 21 dsh remaining direct writers": [
+     "phase 21 removed-cli remaining direct writers": [
 -      4902
 +      4900
      ],
@@ -124655,7 +124655,7 @@ index ecbe540a433..40ee443756c 100644
 -      7072
 +      7097
      ],
-     "phase 22 dsh verify iteration executor": [
+     "phase 22 removed-cli verify iteration executor": [
 -      4907
 +      4905
      ],
@@ -124691,7 +124691,7 @@ index ecbe540a433..40ee443756c 100644
 -      18490
 +      18515
      ],
-     "phase 23 dsh lineage executor check": [
+     "phase 23 removed-cli lineage executor check": [
 -      4912
 +      4910
      ],
@@ -124707,7 +124707,7 @@ index ecbe540a433..40ee443756c 100644
 -      6282
 +      6307
      ],
-     "phase 24 dsh docs alignment": [
+     "phase 24 removed-cli docs alignment": [
 -      4916
 +      4914
      ],
@@ -124847,7 +124847,7 @@ index ecbe540a433..40ee443756c 100644
 -      9011
 +      9036
      ],
-     "phase 3 cli deepseek harness skill packet": [
+     "phase 3 cli removed-cli skill packet": [
 -      4795
 +      4793
      ],
@@ -124907,7 +124907,7 @@ index ecbe540a433..40ee443756c 100644
 -      7356
 +      7381
      ],
-     "phase 3 dsh mistral route": [
+     "phase 3 removed-cli mistral route": [
 -      4955
 +      4953
      ],
@@ -125313,7 +125313,7 @@ index ecbe540a433..40ee443756c 100644
 -      8011
 +      8036
      ],
-     "phase 4 dsh runtime folder and patches": [
+     "phase 4 removed-cli runtime folder and patches": [
 -      4801
 +      4799
      ],
@@ -125368,7 +125368,7 @@ index ecbe540a433..40ee443756c 100644
 -      6143
 +      6168
      ],
-     "phase 4 opencode devin live capture": [
+     "phase 4 opencode removed-cli live capture": [
 -      5479
 +      5477
      ],
@@ -125560,7 +125560,7 @@ index ecbe540a433..40ee443756c 100644
 -      7366
 +      7391
      ],
-     "phase 5 cli devin": [
+     "phase 5 cli removed-cli": [
 -      9021
 +      9046
      ],
@@ -125608,7 +125608,7 @@ index ecbe540a433..40ee443756c 100644
 -      18133
 +      18158
      ],
-     "phase 5 dsh mirror generators": [
+     "phase 5 removed-cli mirror generators": [
 -      4807
 +      4805
      ],
@@ -126412,7 +126412,7 @@ index ecbe540a433..40ee443756c 100644
 -      4407
 +      4405
      ],
-     "phase 8 dsh repo guards safety wave": [
+     "phase 8 removed-cli repo guards safety wave": [
 -      4825
 +      4823
      ],
@@ -126592,7 +126592,7 @@ index ecbe540a433..40ee443756c 100644
 -      6618
 +      6643
      ],
-     "phase 9 dsh context guards and goal bridge": [
+     "phase 9 removed-cli context guards and goal bridge": [
 -      4831
 +      4829
      ],
@@ -128012,7 +128012,7 @@ index ecbe540a433..40ee443756c 100644
 -      587
 +      585
      ],
-     "pi devin cursor support": [
+     "pi removed-cli cursor support": [
 -      3438
 +      3436
      ],
@@ -133130,7 +133130,7 @@ index ecbe540a433..40ee443756c 100644
 -      11104
 +      11129
      ],
-     "promote cli deepseek harness": [
+     "promote cli removed-cli": [
 -      4856
 +      4854
      ],
@@ -136428,7 +136428,7 @@ index ecbe540a433..40ee443756c 100644
 -      9356
 +      9381
      ],
-     "readme checks dsh folder": [
+     "readme checks removed-cli folder": [
 -      2128
 +      2126
      ],
@@ -138961,7 +138961,7 @@ index ecbe540a433..40ee443756c 100644
 -      17442
 +      17467
      ],
-     "register cli deepseek harness": [
+     "register cli removed-cli": [
 -      4843
 +      4841
      ],
@@ -141702,7 +141702,7 @@ index ecbe540a433..40ee443756c 100644
 -      990
 +      988
      ],
-     "remove devin goal remnants": [
+     "remove removed-cli goal remnants": [
 -      5810
 +      5808
      ],
@@ -142508,7 +142508,7 @@ index ecbe540a433..40ee443756c 100644
 -      12105
 +      12130
      ],
-     "repin dsh to rc 3": [
+     "repin removed-cli to rc 3": [
 -      4879
 +      4877
      ],
@@ -145556,7 +145556,7 @@ index ecbe540a433..40ee443756c 100644
 -      11016
 +      11041
      ],
-     "resume continue devin live run": [
+     "resume continue removed-cli live run": [
 -      8972
 +      8997
      ],
@@ -154580,7 +154580,7 @@ index ecbe540a433..40ee443756c 100644
 -      11778
 +      11803
      ],
-     "second model pass deepseek devin": [
+     "second model pass deepseek removed-cli": [
 -      7960,
 -      7968
 +      7985,
@@ -158474,7 +158474,7 @@ index ecbe540a433..40ee443756c 100644
 -      2348
 +      2346
      ],
-     "single lineage cli deepseek harness": [
+     "single lineage cli removed-cli": [
 -      4885
 +      4883
      ],
@@ -168056,7 +168056,7 @@ index ecbe540a433..40ee443756c 100644
 -      15535
 +      15560
      ],
-     "skill advisor cursor hook": [
+     "skill advisor removed-cli": [
 -      223
 +      221
      ],
@@ -168096,7 +168096,7 @@ index ecbe540a433..40ee443756c 100644
 -      2949
 +      2947
      ],
-     "skill advisor devin hook": [
+     "skill advisor removed-cli hook": [
 -      224
 +      222
      ],
@@ -168132,7 +168132,7 @@ index ecbe540a433..40ee443756c 100644
 -      14629
 +      14654
      ],
-     "skill advisor dsh hook": [
+     "skill advisor removed-cli hook": [
 -      225
 +      223
      ],
@@ -172709,7 +172709,7 @@ index ecbe540a433..40ee443756c 100644
 -      17624
 +      17649
      ],
-     "spec gate cursor hook": [
+     "spec gate removed-cli": [
 -      231
 +      229
      ],
@@ -172717,15 +172717,15 @@ index ecbe540a433..40ee443756c 100644
 -      3324
 +      3322
      ],
-     "spec gate devin hook": [
+     "spec gate removed-cli hook": [
 -      232
 +      230
      ],
-     "spec gate dsh hook": [
+     "spec gate removed-cli hook": [
 -      233
 +      231
      ],
-     "spec gate dsh tests": [
+     "spec gate removed-cli tests": [
 -      236
 +      234
      ],
@@ -173203,7 +173203,7 @@ index ecbe540a433..40ee443756c 100644
 -      14626
 +      14651
      ],
-     "spec kit internals devin advisor hook integration changelog": [
+     "spec kit internals removed-cli advisor hook integration changelog": [
 -      14632
 +      14657
      ],
@@ -176078,7 +176078,7 @@ index ecbe540a433..40ee443756c 100644
 -      17961
 +      17986
      ],
-     "stale dsh home sweep": [
+     "stale removed-cli home sweep": [
 -      4892
 +      4890
      ],
@@ -179241,7 +179241,7 @@ index ecbe540a433..40ee443756c 100644
 -      9826
 +      9851
      ],
-     "swe 1 6 iter contract cli devin": [
+     "swe 1 6 iter contract cli removed-cli": [
 -      14772
 +      14797
      ],
@@ -183028,7 +183028,7 @@ index ecbe540a433..40ee443756c 100644
 -      936
 +      934
      ],
-     "task dispatch dsh tests": [
+     "task dispatch removed-cli tests": [
 -      245
 +      243
      ],
@@ -188297,7 +188297,7 @@ index ecbe540a433..40ee443756c 100644
 -      13984
 +      14009
      ],
-     "two lineage devin research": [
+     "two lineage removed-cli research": [
 -      3545
 +      3543
      ],
@@ -194651,7 +194651,7 @@ index ecbe540a433..40ee443756c 100644
 -      470
 +      468
      ],
-     "which model for devin dispatch": [
+     "which model for removed-cli dispatch": [
 -      514
 +      512
      ],

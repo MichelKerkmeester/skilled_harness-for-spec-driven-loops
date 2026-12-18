@@ -10,7 +10,6 @@
     "system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/004-deep-alignment-integrity",
     "system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/005-trustworthy-state-records",
     "system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/006-residual-finding-closeouts",
-    "system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/007-cli-devin-executor-repair",
     "system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/008-cli-pi-devpass-glm-route",
     "system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/009-cli-pi-devpass-deepseek-route",
     "system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/010-fanout-write-containment-hardening"
@@ -90,16 +89,16 @@
     ],
     "causal_summary": "CLI adapter stress and playbooks, executor wiring and parity, cli-pi DevPass route alignment for GLM-5.3-Flash and DeepSeek V4 Flash, fan-out write-containment hardening for shared checkouts, deep-alignment integrity, trustworthy state records, residual finding closeouts, and cli-devin executor repair.",
     "created_at": "2026-09-20T08:33:46.953Z",
-    "last_save_at": "2026-11-14T14:04:20.681Z",
+    "last_save_at": "2026-12-18T10:19:36.416Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md"
     ],
-    "source_fingerprint": "sha256:305006be43ed2c0f0b532027bdb2ebffe7e7debf339e0678e42a147a709b1fde",
+    "source_fingerprint": "sha256:e772eb35909c7cf221c018131bac9a699af82d27b5b966a7ea5f9f3d45aacbdd",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "3449b88c775770bcb8e13f706f72717281c7839f42d25bcdebad7e10157ecf44"
+      "spec.md": "a2422130afc46d43ea11181b6456c9d90155623eac70ab153716ec103ac43cd0"
     },
     "last_active_child_id": "system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/010-fanout-write-containment-hardening",
     "last_active_at": null

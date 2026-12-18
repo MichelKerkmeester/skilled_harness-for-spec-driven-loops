@@ -19,4 +19,4 @@ isHookEnabled('task-dispatch') / isEnabled('task-dispatch') in .vibe/plugins/rep
 .env.example:302, ENV-REFERENCE.md:83 "task-dispatch warnings and denials" | prose describing the switch | unchanged
 .pi/README.md:43, cli-codex hook-contract.md:132, system-spec-kit runtime/hooks/cursor/README.md:57, feature-catalog.md:76 "task-dispatch guard" | prose | unchanged
 system-deep-loop behavior-benchmark scenarios and framework.md "task-dispatch evidence", "task-dispatch line" | prose about a benchmark signal, not this hook | unchanged
-Three `dispatch/spawn` comment lines in post-edit-quality/{claude,codex,devin}/post-edit-quality.cjs | prose in a comment | unchanged
+Three `dispatch/spawn` comment lines in post-edit-quality/{claude,codex,removed-cli}/post-edit-quality.cjs | prose in a comment | unchanged

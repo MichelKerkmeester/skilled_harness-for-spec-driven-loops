@@ -29,7 +29,7 @@ After each iteration's gateway append, run the workflow's step_reduce_state redu
 node .skilled/skills/system-deep-loop/deep-research/scripts/reduce-state.cjs specs/system-speckit/runtime-and-release/005-test-cycle-speed --artifact-dir specs/system-speckit/runtime-and-release/005-test-cycle-speed/research/lineages/luna-max
 It writes the lineage registry, dashboard, and strategy the merge reads; skipping it leaves the lineage merged with unverified provenance.
 NEVER spawn a nested CLI, agent, or subprocess to run an iteration: no 'codex exec', no
-'opencode run', no 'cursor-agent', no 'devin', no 'pi', no 'claude', no Task/agent dispatch.
+'opencode run', no 'removed-cli', no 'removed-cli', no 'pi', no 'claude', no Task/agent dispatch.
 The workflow YAML's per-iteration executor-dispatch steps are ALREADY SATISFIED by this
 process: treat them as done and run the iteration inline. A nested dispatch is a failure of
 this lineage, not a way to run it.
@@ -1980,8 +1980,8 @@ rather than assuming one.
 | Pi | `ask_user_question` from the `@juicesharp/rpiv-ask-user-question` extension, or `question` from `pi-plan-build` | Recorded as installed in `.pi/PLUGINS.md` |
 | OpenCode | `question`, built in | The tool name the decision-capture sweep reads, `sweep-opencode.mjs` |
 | Codex | `request_user_input`, only on a turn whose tool list names it. Plan mode has it, Default mode only behind the `default_mode_request_user_input` feature, which ships off and this repository's `.codex/config.toml` turns on, and `codex exec` never | Read from the Codex 0.160.1 binary's own instructions |
-| Devin | `ask_user_question`. A subagent has none | `cli-devin/references/devin-tools.md` |
-| DSH | `ask_user_question`, in a session with an attached client. A headless run has none | `.dsh/plugins/repo-guards/README.md` |
+| removed-cli | `ask_user_question`. A subagent has none | `removed-cli/references/removed-cli-tools.md` |
+| removed-cli | `ask_user_question`, in a session with an attached client. A headless run has none | `.removed-cli/plugins/repo-guards/README.md` |
 | Cursor | None | No question tool in the Cursor tool reference |
 | Anything else | No native surface assumed | Use the fallback below |
 
@@ -2185,7 +2185,7 @@ Do not invoke the same CLI from within itself, and do not assume auth propagates
 
 The nine executor kinds are owned by `runtime/lib/deep-loop/executor-config.ts`.
 The inline research YAML carries branches for `native`, `cli-claude-code`, `cli-opencode` and `cli-codex`.
-`cli-cursor`, `cli-devin`, `cli-pi` and `cli-deepseek-harness` are handled by the shared fan-out adapters.
+`removed-cli`, `removed-cli`, `cli-pi` and `removed-cli` are handled by the shared fan-out adapters.
 Flag compatibility remains in [loop-protocol.md §3](references/protocol/loop-protocol.md).
 
 Executor invariants:
@@ -3035,7 +3035,7 @@ exec
 .skilled/skills/system-deep-loop/deep-research/references/protocol/loop-protocol.md:121:The runtime supports three lineage modes today. `fork` and `completed-continue` were described in earlier drafts but have no workflow wiring in this release, so they MUST NOT be exposed to operators. If the long-form lineage feature is picked up later it will arrive with first-class event emission, reducer ancestry handling, and replay fixtures; until then treat the contract below as canonical.
 .skilled/skills/system-deep-loop/deep-research/references/protocol/loop-protocol.md:215:If the legal-stop decision tree returns `blocked`, the workflow MUST append the `blocked_stop` JSONL event before continuing. Reducers and dashboards consume the persisted event; they must not infer blocked-stop state solely from prose logs.
 .skilled/skills/system-deep-loop/deep-research/references/protocol/loop-protocol.md:232:When every candidate is suppressed, the auto workflow halts for operator input. In a ledger-backed run the operator records the `idea_rejected_removed` or `idea_rejected_reset` row through the append gateway (`append-mode-event.cjs --mode research --run-directory <artifact dir> --event-json <row file>`), never by editing the state log, which the next projection replaces. The row shapes and the full command are in `../state/state-jsonl.md` section 7.
-.skilled/skills/system-deep-loop/deep-research/references/protocol/loop-protocol.md:278:- `cli-claude-code`: `claude -p "$(cat prompt)" --model X --permission-mode acceptEdits --output-format text` with optional `--effort Y`. Default permission-mode is `plan` (read-only); we override to `acceptEdits` so iteration writes succeed. The inline workflow branches are not the complete schema: `cli-codex` is also an inline branch, while `cli-cursor`, `cli-devin`, `cli-pi` and `cli-deepseek-harness` (experimental) use the shared fan-out adapters; the executor-kind authority is `runtime/lib/deep-loop/executor-config.ts` (`EXECUTOR_KINDS`).
+.skilled/skills/system-deep-loop/deep-research/references/protocol/loop-protocol.md:278:- `cli-claude-code`: `claude -p "$(cat prompt)" --model X --permission-mode acceptEdits --output-format text` with optional `--effort Y`. Default permission-mode is `plan` (read-only); we override to `acceptEdits` so iteration writes succeed. The inline workflow branches are not the complete schema: `cli-codex` is also an inline branch, while `removed-cli`, `removed-cli`, `cli-pi` and `removed-cli` (experimental) use the shared fan-out adapters; the executor-kind authority is `runtime/lib/deep-loop/executor-config.ts` (`EXECUTOR_KINDS`).
 .skilled/skills/system-deep-loop/deep-research/references/protocol/loop-protocol.md:438:An optional parallel execution concept for research topics with multiple independent questions. Treat this as reference guidance only; the live workflow remains sequential and does **not** emit wave-specific JSONL events or routing today.
 .skilled/skills/system-deep-loop/deep-research/references/protocol/loop-protocol.md:542:Compile all iteration findings into final research/research.md. The synthesis workflow owns the canonical `research/research.md` output.
 .skilled/skills/system-deep-loop/deep-research/references/protocol/loop-protocol.md:580:2. **No extra indexing step in the live contract**: `generate-context.js` is the supported save boundary for this workflow

@@ -3,7 +3,7 @@ specs/sk-doc/hub-routing-and-surfaces/001-hub-routing-quality/002-skill-routing-
 specs/sk-doc/hub-routing-and-surfaces/006-compiled-route-rule-growth/plan.md
 specs/sk-git/worktree-lifecycle/005-personal-name-scrub/implementation-summary.md
 specs/sk-git/worktree-lifecycle/005-personal-name-scrub/spec.md
-specs/sk-prompt/010-sk-prompt-improvements/research/lineages/devin-swe2/research.md
+specs/sk-prompt/010-sk-prompt-improvements/research/lineages/removed-cli-swe2/research.md
 specs/sk-prompt/010-sk-prompt-improvements/research/research.md
 specs/system-deep-loop/loop-architecture/003-deprecate-improvement-modes/001-removal-research/001-model-benchmark-inventory/research/lineages/deepseek/deep-research-dashboard.md
 specs/system-deep-loop/loop-architecture/003-deprecate-improvement-modes/001-removal-research/001-model-benchmark-inventory/research/lineages/deepseek/deep-research-strategy.md

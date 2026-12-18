@@ -2,6 +2,6 @@ HEAD=538b8b19cb docs(system-speckit): reconcile phase 006 records with what it c
 drift-guard-present
 card-guard-present
 card-present
-devin
-Logged in (via Devin).
+removed-cli
+Logged in (via removed-cli).
 

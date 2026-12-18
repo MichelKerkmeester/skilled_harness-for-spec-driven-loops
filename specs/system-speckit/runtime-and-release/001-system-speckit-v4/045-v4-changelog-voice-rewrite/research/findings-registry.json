@@ -523,7 +523,7 @@
     },
     {
       "id": "finding-2-4-one-of-the-two-numbers-is-wrong-the-body-s-seven-matches-the-named-roster-cli-op",
-      "text": "One of the two numbers is wrong. The body's seven matches the named roster (`cli-opencode`, `cli-codex`, `cli-devin`, `cli-cursor`, `cli-pi`, `cli-claude-code`, `cli-hermes`) and the Upgrade Notes. This is a P1 consistency defect and a stale-count symptom of the same class as F-001/F-008.",
+      "text": "One of the two numbers is wrong. The body's seven matches the named roster (`cli-opencode`, `cli-codex`, `removed-cli`, `removed-cli`, `cli-pi`, `cli-claude-code`, `cli-hermes`) and the Upgrade Notes. This is a P1 consistency defect and a stale-count symptom of the same class as F-001/F-008.",
       "addedAtIteration": 2,
       "sources": []
     },
@@ -894,8 +894,8 @@
       "sources": []
     },
     {
-      "id": "finding-7-3-six-families-twice-inside-l274-alone-devin-carries-six-families-cursor-carries-2",
-      "text": "`six families` → twice inside L274 alone (\"Devin carries six families\" / \"Cursor carries 21 ids across six families\"). The §C edit must include the `Cursor carries` prefix.",
+      "id": "finding-7-3-six-families-twice-inside-l274-alone-removed-cli-carries-six-families-cursor-carries-2",
+      "text": "`six families` → twice inside L274 alone (\"removed-cli carries six families\" / \"Cursor carries 21 ids across six families\"). The §C edit must include the `Cursor carries` prefix.",
       "addedAtIteration": 7,
       "sources": []
     },

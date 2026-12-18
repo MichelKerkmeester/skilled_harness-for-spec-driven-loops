@@ -29,7 +29,7 @@ After each iteration's gateway append, run the workflow's step_reduce_state redu
 node .skilled/skills/system-deep-loop/runtime/scripts/reduce-state.cjs specs/hooks/023-session-relaunch-loop --artifact-dir specs/hooks/023-session-relaunch-loop/review/lineages/luna --create-missing-anchors
 It writes the lineage registry, dashboard, and strategy the merge reads; skipping it leaves the lineage merged with unverified provenance.
 NEVER spawn a nested CLI, agent, or subprocess to run an iteration: no 'codex exec', no
-'opencode run', no 'cursor-agent', no 'devin', no 'pi', no 'claude', no Task/agent dispatch.
+'opencode run', no 'removed-cli', no 'removed-cli', no 'pi', no 'claude', no Task/agent dispatch.
 The workflow YAML's per-iteration executor-dispatch steps are ALREADY SATISFIED by this
 process: treat them as done and run the iteration inline. A nested dispatch is a failure of
 this lineage, not a way to run it.
@@ -1129,7 +1129,7 @@ This skill is invoked EXCLUSIVELY through the `/deep:review` command. The comman
 
 **NEVER:**
 - Write a custom bash/shell dispatcher to parallelize iterations (ad-hoc shell fan-out)
-- Invoke any CLI executor (cli-codex, cli-claude-code, cli-opencode, cli-cursor, cli-devin, cli-pi, cli-hermes) directly in a loop to simulate iterations
+- Invoke any CLI executor (cli-codex, cli-claude-code, cli-opencode, removed-cli, removed-cli, cli-pi, cli-hermes) directly in a loop to simulate iterations
 - Manually write iteration prompts to `/tmp` and dispatch them via `copilot -p`
 - Dispatch the `@deep-review` LEAF agent via the Task tool for iteration loops (the agent is LEAF, a single iteration, and MUST be driven by the command's workflow)
 - Skip the state machine: `deep-review-state.jsonl`, `deep-review-config.json`, `deltas/`, `prompts/`, `logs/`
@@ -3679,7 +3679,7 @@ These rulings come from the lead and bind every iteration.
 
 ## Focus
 
-The review question is: does the automatic in-session handover fire every time it should on the five automatic runtimes (Claude Code, Pi, OpenCode, Codex and Hermes)? That covers a session started through the shell shim `.skilled/bin/skilled-loop-shell.sh` or through `.skilled/bin/skilled-loop`, including a repository whose `.skilled` is a symlink to this checkout. Cursor and Devin are command-only by design; review only their `/speckit:handoff` path.
+The review question is: does the automatic in-session handover fire every time it should on the five automatic runtimes (Claude Code, Pi, OpenCode, Codex and Hermes)? That covers a session started through the shell shim `.skilled/bin/skilled-loop-shell.sh` or through `.skilled/bin/skilled-loop`, including a repository whose `.skilled` is a symlink to this checkout. Cursor and removed-cli are command-only by design; review only their `/speckit:handoff` path.
 
 Trace each runtime's whole chain and look for any condition that silently stops a hop:
 
@@ -3730,7 +3730,7 @@ hook: PostToolUse Completed
 hook: PostToolUse Completed
 hook: PostToolUse Completed
 codex
-The lineage already contains the lead’s steering file and invocation metadata. Its scope spans all ten handover chain steps, including the `skilled-loop` shell and CLI paths, runtime hooks, and command-only Cursor/Devin handoff. I’ll spread the ten passes across those areas and keep the reviewed sources read-only.
+The lineage already contains the lead’s steering file and invocation metadata. Its scope spans all ten handover chain steps, including the `skilled-loop` shell and CLI paths, runtime hooks, and command-only Cursor/removed-cli handoff. I’ll spread the ten passes across those areas and keep the reviewed sources read-only.
 hook: PreToolUse
 hook: PreToolUse
 hook: PreToolUse

@@ -88,7 +88,7 @@
         "gateClass": "advisory",
         "applicable": true,
         "counts": {"pass": 1, "partial": 0, "fail": 0, "skipped": 0},
-        "evidence": [".claude/commands/create/sk-skill.md", ".cursor/commands/create-sk-skill.md", ".codex/prompts/create-sk-skill.md", ".pi/prompts/create-sk-skill.md", ".dsh/prompts/create-sk-skill.md"],
+        "evidence": [".claude/commands/create/sk-skill.md", ".cursor/commands/create-sk-skill.md", ".codex/prompts/create-sk-skill.md", ".pi/prompts/create-sk-skill.md", ".removed-cli/prompts/create-sk-skill.md"],
         "findingRefs": [],
         "summary": "The create command is consistent on every command-carrying runtime; the changed presentation is runtime-neutral."
       },

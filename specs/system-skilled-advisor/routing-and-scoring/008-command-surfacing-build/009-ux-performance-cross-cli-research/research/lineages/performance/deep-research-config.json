@@ -1,5 +1,5 @@
 {
-  "topic": "Performance and cost of command surfacing after the planned phases 005 to 008: where Claude hook wall time goes, what the brief and a started command cost in tokens, which cold-start path can exceed a runtime hook budget, and which caching or precompute change pays for itself across claude, codex, opencode, pi, devin and dsh.",
+  "topic": "Performance and cost of command surfacing after the planned phases 005 to 008: where Claude hook wall time goes, what the brief and a started command cost in tokens, which cold-start path can exceed a runtime hook budget, and which caching or precompute change pays for itself across claude, codex, opencode, pi, removed-cli and removed-cli.",
   "maxIterations": 5,
   "minIterations": 3,
   "convergenceThreshold": 0.05,

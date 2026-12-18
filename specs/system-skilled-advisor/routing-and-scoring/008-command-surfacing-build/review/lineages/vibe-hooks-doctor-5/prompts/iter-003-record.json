@@ -106,7 +106,7 @@
     "agent_cross_runtime": {
       "level": "overlay",
       "status": "partial",
-      "notes": "Five hook-file runtimes are checked; Pi, DSH and OpenCode are documented plugin or extension deliveries."
+      "notes": "Five hook-file runtimes are checked; Pi, removed-cli and OpenCode are documented plugin or extension deliveries."
     },
     "feature_catalog_code": {
       "level": "overlay",

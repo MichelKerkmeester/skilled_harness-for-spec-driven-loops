@@ -5,7 +5,7 @@
       ".skilled/skills/sk-code/sk-code-quality/scripts/lib/README.md"
     ],
     "kind": "edit",
-    "instruction": "In .skilled/skills/sk-code/sk-code-quality/scripts/lib/README.md, replace the exact text <<<OLD\n`lib/` holds the one module that both hook adapters in `../hooks/` call. It centralizes the path-dispatch table so the Claude PostToolUse hook and the Codex PostToolUse hook cannot drift on which checker runs for a given edited file.\nOLD>>> with <<<NEW\n`lib/` is a pointer only. The shared post-edit dispatch module moved to `.skilled/hooks/post-edit-quality/lib/post-edit-router.cjs`, where the Claude, Codex and Devin adapters call it. It centralizes the path-dispatch table so those adapters cannot drift on which checker runs for a given edited file.\nNEW>>>",
+    "instruction": "In .skilled/skills/sk-code/sk-code-quality/scripts/lib/README.md, replace the exact text <<<OLD\n`lib/` holds the one module that both hook adapters in `../hooks/` call. It centralizes the path-dispatch table so the Claude PostToolUse hook and the Codex PostToolUse hook cannot drift on which checker runs for a given edited file.\nOLD>>> with <<<NEW\n`lib/` is a pointer only. The shared post-edit dispatch module moved to `.skilled/hooks/post-edit-quality/lib/post-edit-router.cjs`, where the Claude, Codex and removed-cli adapters call it. It centralizes the path-dispatch table so those adapters cannot drift on which checker runs for a given edited file.\nNEW>>>",
     "check": "rg -c 'is a pointer only' .skilled/skills/sk-code/sk-code-quality/scripts/lib/README.md",
     "expect": "1"
   },

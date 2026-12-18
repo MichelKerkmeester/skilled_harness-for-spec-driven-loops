@@ -20,7 +20,6 @@ _memory:
     key_files:
       - "002-mistral-provider-roster/evidence/probes.md"
       - "001-deep-research/research-angles.md"
-      - "003-dsh-mistral-route/scratch/draft-route-mistral-deepseek.patch.yml"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "mistral-support-2026-11-14"
@@ -118,7 +117,6 @@ Summary for audit only. Each child's plan.md holds the detail.
 |-------|--------|-------|--------|
 | 1 | 001-deep-research/ | Vibe as a runtime mode, parity with cli-opencode's extensions, hooks and plugins, ranked phase plan | Complete |
 | 2 | 002-mistral-provider-roster/ | Mistral DeepSeek and GLM routes on the cli-opencode and cli-pi rosters | Complete |
-| 3 | 003-dsh-mistral-route/ | Third DeepSeek Harness route through Mistral | Complete: route retired 2026-11-15 |
 | 4 | 004-vibe-contract-pin/ | One keyed print-mode dispatch with an isolated `VIBE_HOME` pins the export, payload, exit, stdin and process-name contract | Complete |
 | 5 | 005-cli-mistral-vibe-skill-packet/ | The `cli-mistral-vibe` mode packet: `SKILL.md`, `ROUTER.md`, `hard-rules.json`, references and prompt card | Complete |
 | 6 | 006-vibe-runtime-folder-and-mirrors/ | The `.vibe/` runtime folder with a closed `allowed_models` roster, generated agent, skill and prompt mirrors and `SYNC.md` | Complete |
@@ -157,8 +155,7 @@ Phases 004 to 012 follow `001-deep-research/research/phase-plan.md`. Phases 013 
 | From | To | Criteria | Verification |
 |------|-----|----------|--------------|
 | 001-deep-research | 002-mistral-provider-roster | Independent: the roster phase needs no research output | Phase 002 validates on its own |
-| 002-mistral-provider-roster | 003-dsh-mistral-route | Mistral answers the DeepSeek id with the operator's key | `002-mistral-provider-roster/evidence/probes.md` records `OK` |
-| 003-dsh-mistral-route | 004-vibe-contract-pin | Independent of the dsh route; needs `MISTRAL_API_KEY` exported | `env | grep -c MISTRAL_API_KEY` prints 1 |
+| 002-mistral-provider-roster | 004-vibe-contract-pin | Mistral answers the DeepSeek id with the operator's key | `002-mistral-provider-roster/evidence/probes.md` records `OK` |
 | 004-vibe-contract-pin | 005-cli-mistral-vibe-skill-packet | `evidence/` holds the export, both payloads and the exit code, and research open questions 1, 3, 4 and 7 are answered | `ls 004-vibe-contract-pin/evidence/` lists the export and both payloads |
 | 005-cli-mistral-vibe-skill-packet | 006-vibe-runtime-folder-and-mirrors | `hard-rules.json` parses, every rule names its check, and `validate_document.py` reports 0 issues | `node -e` JSON parse and `validate_document.py` output |
 | 006-vibe-runtime-folder-and-mirrors | 007-dispatch-recognition-and-hard-rules | The config validates against the schema `vibe config schema` prints, a keyed load under `--trust` with `VIBE_STRICT_CONFIG=1` exits 0, and each generator `--check` exits 0 | Schema check, strict load and generator `--check` exit codes |

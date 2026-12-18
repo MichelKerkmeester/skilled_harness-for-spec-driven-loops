@@ -1,7 +1,0 @@
-tool_call: list_agents
-tool_call: bash
-final reason: completed
-
-2. lead
-
-3. `ls -a` output: `.` `..` `.dsh` `.git` `.skilled` `.vibe` `README.md`

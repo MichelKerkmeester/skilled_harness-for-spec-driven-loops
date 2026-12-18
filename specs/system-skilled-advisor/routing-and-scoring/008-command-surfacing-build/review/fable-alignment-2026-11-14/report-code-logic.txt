@@ -13,10 +13,10 @@ FINDINGS
      | claude | 5 | 1 | 0 | 10 | 6 of 6 |
      | pi | 5 | 0 | 1 | 10 | 5 of 6 |
      | opencode | 5 | 2 | 3 | 6 | 7 of 10 |
-     | devin | 14 | 1 | 0 | 1 | 15 of 15 |
-     | dsh | 11 | 1 | 2 | 1 | 12 of 14 |
+     | removed-cli | 14 | 1 | 0 | 1 | 15 of 15 |
+     | removed-cli | 11 | 1 | 2 | 1 | 12 of 14 |
 
-   - DERIVED: Claude and devin both read 100%, yet Claude loaded a workflow on 6 of 16 owned rows and devin on 15 of 16.
+   - DERIVED: Claude and removed-cli both read 100%, yet Claude loaded a workflow on 6 of 16 owned rows and removed-cli on 15 of 16.
    - INFERRED: some `none` runs acted through shell. Counting `none` runs that hold a shell event would confirm it.
 
 2. **P1 — `.opencode/plugins/system-skill-advisor.js:846-856` against `SA/hooks/lib/skill-advisor-cli-fallback.ts:238-241`, with `SA/runtime/handlers/advisor-recommend.ts:453-456,478`.** OpenCode asks without `compiledRouteTopOnly`, so the handler's dedupe strips the command from the hub head whenever a lower row carries it, and the renderer never shows that lower row.

@@ -289,7 +289,7 @@
 
 
 
- $ printf '%s\n' '--- session/runtime env ---'; env | sort | grep -E '^(PI_|SKILLED_LOOP|CLAUDE_CODE_SESSION_ID|OPENCODE|CODEX|CURSOR|HERMES|DEVIN)' || true; printf '%s\n' '--- relevant state status
+ $ printf '%s\n' '--- session/runtime env ---'; env | sort | grep -E '^(PI_|SKILLED_LOOP|CLAUDE_CODE_SESSION_ID|OPENCODE|CODEX|CURSOR|HERMES|removed-cli)' || true; printf '%s\n' '--- relevant state status
  ---'; git status --short -- .skilled/skills/.state/session-relaunch/handoffs .skilled/hooks/session-relaunch/README.md (timeout 120000s)
 
  ... (13 earlier lines, ctrl+o to expand)

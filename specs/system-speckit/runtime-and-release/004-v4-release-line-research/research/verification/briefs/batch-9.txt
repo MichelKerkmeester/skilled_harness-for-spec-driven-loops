@@ -49,8 +49,8 @@ CORRECTED CLAIM: <only for CHANGED, else "-">
 FINDINGS
 
 - V61 [P1] (introduced: pre-v4.0.0.0)
-  CLAIM: Devin injects only the first 16,384 bytes of AGENTS.md (~27.6 KB), cutting inside section 3 and dropping sections 5-10 and the repository-specific block.
-  CITES / CHECKS: `wc -c AGENTS.md`; `head -c 16384 AGENTS.md | tail -5`; any Devin config/doc stating the injection cap (grep -rn 16384 .devin .skilled/skills/system-cli-orchestration/cli-devin)
+  CLAIM: removed-cli injects only the first 16,384 bytes of AGENTS.md (~27.6 KB), cutting inside section 3 and dropping sections 5-10 and the repository-specific block.
+  CITES / CHECKS: `wc -c AGENTS.md`; `head -c 16384 AGENTS.md | tail -5`; any removed-cli config/doc stating the injection cap (grep -rn 16384 .removed-cli .skilled/skills/system-cli-orchestration/removed-cli)
 
 - V62 [P1] (introduced: v4.0.1.0)
   CLAIM: parent-skill-check prints 'INFO: Advisory findings: FAIL. Hard failures always FAIL.' in the first lines of a run that ends 'OK ... all hard invariants passed' and exits 0.
@@ -61,7 +61,7 @@ FINDINGS
   CITES / CHECKS: .skilled/commands/doctor/scripts/route-validate.sh:17; `node .skilled/commands/doctor/scripts/release-update.cjs check --offline; echo $?` (check only)
 
 - V64 [P1] (introduced: v4.0.0.1)
-  CLAIM: The runtime-mirrors hook battery is existence-only (66 file_exists rows) and the degraded verdict is a model instruction, not a script; most mirror hosts are copies (.pi, .codex, .dsh), so a stale body passes every existence check.
+  CLAIM: The runtime-mirrors hook battery is existence-only (66 file_exists rows) and the degraded verdict is a model instruction, not a script; most mirror hosts are copies (.pi, .codex, .removed-cli), so a stale body passes every existence check.
   CITES / CHECKS: .skilled/commands/doctor/assets/doctor-runtime-mirrors.yaml:59, :148 (count `type:` values); `find .pi -type l | wc -l`; `find .pi -name '*.md' -type f | wc -l`
 
 - V65 [P2] (introduced: v4.0.0.0)

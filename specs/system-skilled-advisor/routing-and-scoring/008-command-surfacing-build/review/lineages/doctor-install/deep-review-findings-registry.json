@@ -159,7 +159,7 @@
     {
       "findingId": "DR2-P2-001",
       "severity": "P2",
-      "title": "The install guide offers six runtimes while calling the accepted set seven, and never names dsh",
+      "title": "The install guide offers six runtimes while calling the accepted set seven, and never names removed-cli",
       "file": ".skilled/commands/doctor/assets/doctor-install-presentation.txt",
       "line": 78,
       "description": "",
@@ -717,7 +717,7 @@
         ".skilled/commands/doctor/scripts/hook-wiring-check.cjs:39",
         ".opencode/hooks/skill-advisor"
       ],
-      "reason": "no advisor hook entry exists for opencode, pi or dsh here"
+      "reason": "no advisor hook entry exists for opencode, pi or removed-cli here"
     },
     {
       "iteration": 2,
@@ -744,7 +744,7 @@
       ],
       "bugClass": "runtime_coverage",
       "disposition": "ruled_out",
-      "rationale": "dsh is accepted by the setup and git batteries; the gap is confined to the install guide and already recorded",
+      "rationale": "removed-cli is accepted by the setup and git batteries; the gap is confined to the install guide and already recorded",
       "evidenceRefs": [
         "INSTALL-SKILLED.md:57",
         ".skilled/commands/doctor/scripts/git-setup-check.cjs:64"
@@ -800,7 +800,7 @@
         ".skilled/commands/doctor/scripts/hook-wiring-check.cjs:39",
         ".opencode/hooks/skill-advisor"
       ],
-      "proof": "no advisor hook entry exists for opencode, pi or dsh here"
+      "proof": "no advisor hook entry exists for opencode, pi or removed-cli here"
     },
     {
       "iteration": 2,
@@ -827,7 +827,7 @@
       ],
       "bugClass": "runtime_coverage",
       "disposition": "ruled_out",
-      "rationale": "dsh is accepted by the setup and git batteries; the gap is confined to the install guide and already recorded",
+      "rationale": "removed-cli is accepted by the setup and git batteries; the gap is confined to the install guide and already recorded",
       "evidenceRefs": [
         "INSTALL-SKILLED.md:57",
         ".skilled/commands/doctor/scripts/git-setup-check.cjs:64"

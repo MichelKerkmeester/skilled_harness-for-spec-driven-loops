@@ -22,7 +22,7 @@ that breaks. This phase produces the working map someone executing the move woul
 Build three maps.
 
 **Map A — symlinks, one section per runtime.** Sections: `.claude`, `.codex`, `.cursor`,
-`.devin`, `.hermes`, `.pi`, internal links inside `.opencode`, root-level links
+`.removed-cli`, `.hermes`, `.pi`, internal links inside `.opencode`, root-level links
 (`CLAUDE.md`, `.mcp.json`), and `specs/`. For every link give: the link path, its current raw
 target, whether it resolves into `.opencode`, what it must point at once the real files live
 under `.skilled/`, whether it is hand-made or produced by a generator (name the generator and

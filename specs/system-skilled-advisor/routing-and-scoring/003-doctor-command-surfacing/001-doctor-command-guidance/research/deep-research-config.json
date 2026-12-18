@@ -104,7 +104,7 @@
         "count": 1
       },
       {
-        "kind": "cli-devin",
+        "kind": "removed-cli",
         "model": "swe-2-max",
         "iterations": 10,
         "label": "swe-2-max",

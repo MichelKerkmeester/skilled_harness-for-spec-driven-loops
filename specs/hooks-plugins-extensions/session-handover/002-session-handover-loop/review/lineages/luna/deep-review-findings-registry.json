@@ -1566,14 +1566,14 @@
       "id": "SL-032",
       "dimension": "traceability",
       "targetRefs": [
-        ".devin/SYNC.md",
+        ".removed-cli/SYNC.md",
         ".skilled/hooks/session-relaunch/README.md"
       ],
       "bugClass": "devin_direct_file_entrypoint",
       "disposition": "ruled_out",
-      "rationale": "The sync manifest confirms no command surface and the session-relaunch README explicitly instructs Devin to read and follow the canonical file.",
+      "rationale": "The sync manifest confirms no command surface and the session-relaunch README explicitly instructs removed-cli to read and follow the canonical file.",
       "evidenceRefs": [
-        ".devin/SYNC.md:20",
+        ".removed-cli/SYNC.md:20",
         ".skilled/hooks/session-relaunch/README.md:31,45"
       ],
       "reason": "The direct-file fallback is documented, though the shared matrix's slash-command shorthand is misleading."
@@ -1955,14 +1955,14 @@
       "id": "SL-032",
       "dimension": "traceability",
       "targetRefs": [
-        ".devin/SYNC.md",
+        ".removed-cli/SYNC.md",
         ".skilled/hooks/session-relaunch/README.md"
       ],
       "bugClass": "devin_direct_file_entrypoint",
       "disposition": "ruled_out",
-      "rationale": "The sync manifest confirms no command surface and the session-relaunch README explicitly instructs Devin to read and follow the canonical file.",
+      "rationale": "The sync manifest confirms no command surface and the session-relaunch README explicitly instructs removed-cli to read and follow the canonical file.",
       "evidenceRefs": [
-        ".devin/SYNC.md:20",
+        ".removed-cli/SYNC.md:20",
         ".skilled/hooks/session-relaunch/README.md:31,45"
       ],
       "proof": "The direct-file fallback is documented, though the shared matrix's slash-command shorthand is misleading."

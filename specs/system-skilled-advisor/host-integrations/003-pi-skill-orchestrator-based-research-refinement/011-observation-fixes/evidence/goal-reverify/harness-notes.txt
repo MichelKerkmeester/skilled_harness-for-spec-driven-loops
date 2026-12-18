@@ -24,8 +24,8 @@ Harness
   keeps raw output in the session scratch folder.
 - pool.sh ran queue.txt with two workers, the limit the operator set in phase 8. A worker never
   started a CLI that was already running, and scenario 457 ran one at a time.
-- Models: MiMo v2.6 Pro high through cli-pi and cli-opencode, SWE-2 high through cli-devin, Grok 4.7
-  high through cli-cursor and GPT-6 Luna high fast through cli-codex, as in phases 8 and 9.
+- Models: MiMo v2.6 Pro high through cli-pi and cli-opencode, SWE-2 high through removed-cli, Grok 4.7
+  high through removed-cli and GPT-6 Luna high fast through cli-codex, as in phases 8 and 9.
 - A probe of each CLI with the prompt "thanks" reached its model before the matrix began.
 
 Brief changes during the run
@@ -37,7 +37,7 @@ Brief changes during the run
 
 Observations
 - Near 13:19Z two advisor hook calls answered "Advisor: outage (fail_open)", one on the orchestrating
-  Claude session and one on the Devin CP-004 prompt, while the load average was near 10. The live
+  Claude session and one on the removed-cli CP-004 prompt, while the load average was near 10. The live
   daemon answered a status call in 1.6 seconds at 13:19:51Z, so the 2.2-second hook budget ran out
   under load. Fail-open is the designed result.
 - The live generation file changed from generation 528 to 532 during the matrix. The live daemon wrote

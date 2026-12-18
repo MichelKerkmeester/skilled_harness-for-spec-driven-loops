@@ -18,9 +18,9 @@ fs.mkdirSync(emptyCwd);
 
 const FILES = [
   'dispatch/claude/dispatch-preflight-lint.mjs', 'dispatch/codex/dispatch-preflight-lint.mjs',
-  'dispatch/cursor/dispatch-preflight-lint.mjs', 'dispatch/devin/dispatch-preflight-lint.mjs',
+  'dispatch/cursor/dispatch-preflight-lint.mjs', 'dispatch/removed-cli/dispatch-preflight-lint.mjs',
   'dispatch/claude/dispatch-audit-posttooluse.mjs', 'dispatch/codex/dispatch-audit-posttooluse.mjs',
-  'dispatch/devin/dispatch-audit-posttooluse.mjs', 'goal/cursor/goal-inject.mjs', 'goal/devin/goal-inject.mjs',
+  'dispatch/removed-cli/dispatch-audit-posttooluse.mjs', 'goal/cursor/goal-inject.mjs', 'goal/removed-cli/goal-inject.mjs',
   'mcp-route-guard/cursor/mcp-route-guard.mjs', 'task-dispatch/cursor/task-dispatch-guard.mjs',
   'task-dispatch/claude/fable-subagent-guard.mjs',
 ];

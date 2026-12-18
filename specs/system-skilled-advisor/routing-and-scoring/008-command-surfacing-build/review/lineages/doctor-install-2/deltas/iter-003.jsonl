@@ -2,7 +2,7 @@
 {"type":"finding","id":"DR2-P2-005","severity":"P2","file":".skilled/commands/doctor/scripts/hook-wiring-check.cjs:133","title":"The narrowed hook matcher reports a valid env node or bash -lc wrapper as hook-missing","iteration":3}
 {"type":"classification","detail":"correctness and security review of the hook checks and the two workflow output contracts; four pass-one fixes hold, one wrapper false negative recorded","iteration":3}
 {"type":"traceability_check","protocol":"spec_code","level":"core","status":"partial","iteration":3,"notes":"hook and workflow fix rows read; packet spec deferred to iteration 4"}
-{"type":"traceability_check","protocol":"agent_cross_runtime","level":"overlay","status":"pass","iteration":3,"notes":"claude, codex, cursor and devin wired in this checkout; opencode, pi and dsh have no advisor hook entry"}
+{"type":"traceability_check","protocol":"agent_cross_runtime","level":"overlay","status":"pass","iteration":3,"notes":"claude, codex, cursor and removed-cli wired in this checkout; opencode, pi and removed-cli have no advisor hook entry"}
 {"type":"ruled_out","direction":"a description-only marker counts as wired","reason":"collectCommands reads command strings only; the description test reports hook-missing","iteration":3}
 {"type":"ruled_out","direction":"an absent Codex entry has no repair","reason":"the absent branch prints the copy-and-approve repair and the setup text routes to it","iteration":3}
 {"type":"ruled_out","direction":"the symlink output block omits the hook exits","reason":"WARN, FAIL and the worse-status rule are present","iteration":3}

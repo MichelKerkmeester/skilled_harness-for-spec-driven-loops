@@ -130,7 +130,7 @@
     {
       "findingId": "R3-P2-002",
       "severity": "P2",
-      "title": "The runtime coverage sentence omits dsh while the canonical runtime set and the hook readers include it",
+      "title": "The runtime coverage sentence omits removed-cli while the canonical runtime set and the hook readers include it",
       "file": ".skilled/skills/system-skill-advisor/ARCHITECTURE.md",
       "line": 142,
       "description": "",

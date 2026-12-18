@@ -1,5 +1,5 @@
 ORCHESTRATOR SPOT-VERIFICATION — deep-review / 05-06 pause-resume + synthesis (DRV-021..029)
-Date 2026-05-27 | Executor cli-devin SWE-1.6 | Raw log scratch/logs/drv-05-06.log
+Date 2026-05-27 | Executor removed-cli SWE-1.6 | Raw log scratch/logs/drv-05-06.log
 Method §6: rg/anchor re-confirmation. 8 PASS / 1 PARTIAL.
 
 DRV-021 PASS  pause_sentinel .deep-review-pause @ auto.yaml:97 + step_check_pause_sentinel halt:true

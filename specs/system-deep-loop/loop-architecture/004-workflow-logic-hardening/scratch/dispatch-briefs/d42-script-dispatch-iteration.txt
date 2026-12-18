@@ -11,13 +11,13 @@ SECTION of the spec named above: "## 5. `dispatch-iteration.cjs`" (lines 321 to 
 TWO CHANGES TO THE SPEC, both for `cli-opencode`. The confirm workflows guard opencode writes
 and the auto workflows do not, and the one script must keep the stricter behavior:
   1. Research `cli-opencode`: run the containment tail of section 5.B around the dispatch, the
-     same way cli-cursor does: snapshotOutOfScopeDirtyPaths before runAuditedExecutorCommand,
+     same way removed-cli does: snapshotOutOfScopeDirtyPaths before runAuditedExecutorCommand,
      enforceWriteContainment after it, the two stderr advisories, then exit with the dispatch status.
   2. Review `cli-opencode`: keep every preflight guard and the recovery baseline of section
      5.E.1, and also run the same containment tail around the dispatch (snapshot directly before
      runAuditedExecutorCommand, enforce directly after it), with artifactDir set to the resolved
      artifact directory of step 4 in 5.E.1. Then drain as 5.E.1 says.
-  For both, --artifact-dir is required, as for cli-cursor.
+  For both, --artifact-dir is required, as for removed-cli.
 
 ALLOWED WRITE PATHS:
 - .skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs   (new)
@@ -25,9 +25,9 @@ ALLOWED WRITE PATHS:
 
 TEST FILE: four cases, spawning the script with node from the repository root.
   1. `--executor unknown`: exit status 64 and stderr names all eight supported kinds.
-  2. `--executor cli-deepseek-harness`: exit status 2 and stderr holds "runs only as a fan-out lineage".
+  2. `--executor removed-cli`: exit status 2 and stderr holds "runs only as a fan-out lineage".
   3. `--executor native`: exit status 64.
-  4. `--executor cli-cursor --loop-type research` with no other flag: exit status 64.
+  4. `--executor removed-cli --loop-type research` with no other flag: exit status 64.
 
 CHECKS, run from .skilled/skills/system-deep-loop/runtime:
   node --check scripts/dispatch-iteration.cjs

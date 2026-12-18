@@ -73,8 +73,8 @@ The coordinator reran these claims and confirmed them (advisor CLI, 2026-11-14):
   at least 2 of those 9 ran only the Gate 1 lookup that AGENTS.md requires, so they did no task work.
   The coordinator is fixing that count in phase 019 by leaving the gate steps out. Phase 019 has since added
   `loadRate` (every owned scored run in the denominator) and `noneActed`. Final-arm load rates: claude 6 of 16,
-  devin 15 of 16, dsh 12 of 15, pi 5 of 16, opencode 7 of 16. Before arm: claude 4 of 16, codex 0 of 16,
-  pi 3 of 16, devin 12 of 16, opencode 9 of 16, dsh 10 of 16. These are on the 16 tuned command rows only,
+  removed-cli 15 of 16, removed-cli 12 of 15, pi 5 of 16, opencode 7 of 16. Before arm: claude 4 of 16, codex 0 of 16,
+  pi 3 of 16, removed-cli 12 of 16, opencode 9 of 16, removed-cli 10 of 16. These are on the 16 tuned command rows only,
   one run each.
 - One code-lens finding (a redirected compiled-route.cjs call never counting) is already fixed in phase 019.
 Treat every other finding as a hypothesis: reproduce it with a probe before you plan a fix, and drop or
@@ -85,7 +85,7 @@ OPERATOR DECISIONS STILL IN FORCE (read P/goal.md section 4 and P/decision-recor
 - 2026-11-13: "No more behaviour arms" (later relaxed only for one Codex-only arm, which waits on Codex hook approval).
 - Research rank 12 declined: the degraded brief stays typed-only (Q026 stands).
 - The Gate 2 clause for a skill-only brief was declined.
-- Write discipline on Devin and OpenCode is tracked for a separate packet.
+- Write discipline on removed-cli and OpenCode is tracked for a separate packet.
 - AGENTS.md is the shared framework document. Its wording changes are the operator's to approve.
 - Holdout prompt text is never read, and every number comes from a committed script.
 A planned item that would reverse or bypass one of these is not a build task. Put it in the plan as

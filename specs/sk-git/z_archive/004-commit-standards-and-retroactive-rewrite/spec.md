@@ -23,7 +23,6 @@ _memory:
       - "001-prerequisites-and-baseline/spec.md"
       - "002-commit-standards-definition/spec.md"
       - "003-sk-git-skill-update/spec.md"
-      - "004-cli-devin-rewrite-prompts/spec.md"
       - "005-retroactive-rewrite-execution/spec.md"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
@@ -137,7 +136,6 @@ Aggregate scope only. Per-phase detail lives in child plans.
 | 1 | `001-prerequisites-and-baseline/` | Install `git-filter-repo`, pin tool versions, snapshot pre-rewrite baseline (branch + bundle + text log) | L1 | Pending |
 | 2 | `002-commit-standards-definition/` | Sequential Thinking MCP locks the 7 commit-standard decisions; hand-validates on 20 random commits | L1 (decision-record.md added as L3 addendum) | **Complete** — 7 ADRs Accepted, 20/20 sample deterministic |
 | 3 | `003-sk-git-skill-update/` | Apply locked standards to `sk-git` SKILL.md / templates / references / GIT-007 across 4 runtime mirrors | L1 (upgrade to L2 on activation) | **Unblocked** — next phase |
-| 4 | `004-cli-devin-rewrite-prompts/` | Author deep-skill-style state machinery + dispatch prompts + pinned agent-config for SWE-1.6 commit-rewrite loop | L1 (upgrade to L3 on activation) | Pending |
 | 5 | `005-retroactive-rewrite-execution/` | Run 56-iter loop, synthesize mapping, apply via `git filter-repo`, verify against baseline | L1 (upgrade to L3 on activation) | Pending |
 
 ### Phase Transition Rules
@@ -154,8 +152,7 @@ Aggregate scope only. Per-phase detail lives in child plans.
 |------|-----|----------|--------------|
 | 001-prerequisites-and-baseline | 002-commit-standards-definition | `git-filter-repo` installed; `evidence/pre-rewrite.bundle` exists and verifies; `evidence/baseline-log.txt` captured; `evidence/tooling-pins.json` populated | `git bundle verify evidence/pre-rewrite.bundle`; `git filter-repo --version`; `wc -l evidence/baseline-log.txt` == 2,795 |
 | 002-commit-standards-definition | 003-sk-git-skill-update | `commit-standards.md`, `derivation-heuristics.md`, `hand-sample-validation.md` exist; 20/20 random commits show deterministic rewrite; `decision-record.md` ADRs cover packet-ID policy, trailer merge rule, imperative-mood enforcement, unrecoverable-diff body policy | Manual review of `hand-sample-validation.md`; ADR completeness check; `validate.sh --strict` passes |
-| 003-sk-git-skill-update | 004-cli-devin-rewrite-prompts | All 4 runtime mirrors byte-identical for sk-git core files; GIT-007 manual test scenario passes against new trailer policy; `checklist.md` mirror-parity items all `[x]` | `diff` between 4 mirrors; manual GIT-007 run; `validate.sh --strict` |
-| 004-cli-devin-rewrite-prompts | 005-retroactive-rewrite-execution | `agent-config-commit-rewrite-iter.json` schema-validates against cli-devin's recipe pattern; template iter prompt passes sk-prompt CLEAR 5-check; dry-run on 5 hand-authored mappings via filter-repo callback succeeds on throwaway clone | sk-prompt CLEAR run on template; filter-repo dry-run; `validate.sh --strict` |
+| 003-sk-git-skill-update | 005-retroactive-rewrite-execution | All 4 runtime mirrors byte-identical for sk-git core files; GIT-007 manual test scenario passes against new trailer policy; `checklist.md` mirror-parity items all `[x]` | `diff` between 4 mirrors; manual GIT-007 run; `validate.sh --strict` |
 | 005-retroactive-rewrite-execution | (Packet close) | All 2,795 HEAD commits rewritten; pre-rewrite baseline recoverable; new log shows no packet-ID leakage; 5% adversarial sample (≈140 commits) hand-checks clean; 24 merge commits preserved | `git log --pretty=format:'%s' \| head -50` inspection; `git rev-list --count HEAD` == 2,795; `git bundle verify evidence/pre-rewrite.bundle` |
 
 <!-- /ANCHOR:phase-map -->

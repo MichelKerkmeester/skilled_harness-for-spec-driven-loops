@@ -471,7 +471,7 @@
     {
       "findingId": "F011",
       "severity": "P2",
-      "title": "deep-alignment + styles/scripts + mcp-server hooks (cursor/devin) + migrations READMEs use/teach `.opencode/specs/` packet pointers, `deep-alignment/assets/conformance-benchmark/README.md:34,66`, `styles/scripts/README.md:112`, `mcp-server/hooks/cursor/README.md:71`, `mcp-server/hooks/devin/README.md:62,63`, `mcp-server/database/migrations/README.md:139`.",
+      "title": "deep-alignment + styles/scripts + mcp-server hooks (cursor/removed-cli) + migrations READMEs use/teach `.opencode/specs/` packet pointers, `deep-alignment/assets/conformance-benchmark/README.md:34,66`, `styles/scripts/README.md:112`, `mcp-server/hooks/cursor/README.md:71`, `mcp-server/hooks/removed-cli/README.md:62,63`, `mcp-server/database/migrations/README.md:139`.",
       "file": null,
       "line": null,
       "description": "",

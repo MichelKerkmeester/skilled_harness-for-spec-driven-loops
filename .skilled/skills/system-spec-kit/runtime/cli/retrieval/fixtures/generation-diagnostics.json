@@ -1,11 +1,11 @@
 {
   "counts": {
     "duplicate-phrase": 51,
-    "missing-frontmatter": 7492,
-    "ok": 22347,
-    "valid-empty-list": 1583
+    "missing-frontmatter": 7390,
+    "ok": 22038,
+    "valid-empty-list": 1574
   },
-  "documentsScanned": 31473,
+  "documentsScanned": 31053,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "641b46d3091c55ea998e7dc3561f7b0176c58be8ee089d139cabbce0c4e897c8",
+  "manifestHash": "8ece58dbfcfd204377b0e72b6d8d134be29dc6f1a33e518ccd5591744d507a7c",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -26,7 +26,7 @@
       "generic-workflow-word": 71,
       "numeric-only": 38,
       "prose-sentence": 15,
-      "single-token": 346,
+      "single-token": 345,
       "stop-word-only": 9,
       "template-default": 22
     },
@@ -35,9 +35,9 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 48659,
+      "ok": 48152,
       "prose-sentence": 24,
-      "single-token": 152,
+      "single-token": 151,
       "stop-word-only": 1,
       "template-default": 19
     }
@@ -33424,276 +33424,6 @@
     {
       "category": "missing-frontmatter",
       "line": 1,
-      "path": ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-adapter/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-adapter/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-adapter/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-adapter/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-adapter/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-native-host-final/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-native-host-final/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-native-host-final/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-native-host-final/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-native-host-final/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-native-host-verified/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-native-host-verified/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-native-host-verified/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-native-host-verified/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-native-host-verified/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-native-host/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-native-host/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-native-host/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-native-host/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-native-host/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-registered-path-final/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-registered-path-final/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-registered-path-final/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-registered-path-final/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-registered-path-final/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-registered-path-verified/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-registered-path-verified/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-registered-path-verified/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-registered-path-verified/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--cursor-registered-path-verified/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-adapter/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-adapter/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-adapter/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-adapter/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-adapter/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-registered-path-final/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-registered-path-final/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-registered-path-final/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-registered-path-final/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-registered-path-final/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-registered-path-verified/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-registered-path-verified/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-registered-path-verified/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-registered-path-verified/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--devin-registered-path-verified/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
       "path": ".skilled/skills/system-spec-kit/benchmark/reports/2026-08-11--manual-testing-playbook--directive-unit-final/README.md",
       "reason": "no opening frontmatter delimiter"
     },
@@ -39566,72 +39296,6 @@
     },
     {
       "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/013-dsh-live-contract-pin/evidence/confinement.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/013-dsh-live-contract-pin/evidence/fanout-lineage.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/013-dsh-live-contract-pin/evidence/latency-and-tokens.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/013-dsh-live-contract-pin/evidence/reasoning-max.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/014-playbook-docs-and-closeout/evidence/playbook-run/summary.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/019-dsh-single-executor-hardening/review/deep-review-dashboard.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/019-dsh-single-executor-hardening/review/deep-review-strategy.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/019-dsh-single-executor-hardening/review/iterations/iteration-001.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/019-dsh-single-executor-hardening/review/prompts/iteration-1.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/019-dsh-single-executor-hardening/review/resource-map.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/019-dsh-single-executor-hardening/review/review-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
       "line": 2,
       "path": "specs/system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/001-runtime-code-and-tests/acceptance-criteria.md",
       "reason": "no trigger_phrases key in frontmatter"
@@ -40485,13 +40149,6 @@
       "line": 1,
       "path": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/006-runtime-docs-and-integrity-hardening/013-deep-loop-alignment-review/001-angle-driven-review/review/fanout-attribution.md",
       "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "valid-empty-list",
-      "line": 3,
-      "path": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/002-cli-devin-executor-wiring/handover.md",
-      "rawKey": "trigger_phrases",
-      "reason": "declared empty trigger list"
     },
     {
       "category": "missing-frontmatter",
@@ -41770,66 +41427,6 @@
     {
       "category": "missing-frontmatter",
       "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/008-cross-cli-manual-testing/evidence/reports/devin-433.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/008-cross-cli-manual-testing/evidence/reports/devin-457.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/008-cross-cli-manual-testing/evidence/reports/devin-CL-001.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/008-cross-cli-manual-testing/evidence/reports/devin-CL-005.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/008-cross-cli-manual-testing/evidence/reports/devin-CL-006.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/008-cross-cli-manual-testing/evidence/reports/devin-CP-003.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/008-cross-cli-manual-testing/evidence/reports/devin-CP-004.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/008-cross-cli-manual-testing/evidence/reports/devin-NC-001.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/008-cross-cli-manual-testing/evidence/reports/devin-NC-004.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/008-cross-cli-manual-testing/evidence/reports/devin-probe.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
       "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/008-cross-cli-manual-testing/evidence/reports/opencode-433.md",
       "reason": "no opening frontmatter delimiter"
     },
@@ -42047,60 +41644,6 @@
       "category": "missing-frontmatter",
       "line": 1,
       "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/009-test-findings-remediation/evidence/reports/cursor-NC-004.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/009-test-findings-remediation/evidence/reports/devin-433.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/009-test-findings-remediation/evidence/reports/devin-457.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/009-test-findings-remediation/evidence/reports/devin-CL-001.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/009-test-findings-remediation/evidence/reports/devin-CL-005.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/009-test-findings-remediation/evidence/reports/devin-CL-006.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/009-test-findings-remediation/evidence/reports/devin-CP-003.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/009-test-findings-remediation/evidence/reports/devin-CP-004.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/009-test-findings-remediation/evidence/reports/devin-NC-001.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/009-test-findings-remediation/evidence/reports/devin-NC-004.md",
       "reason": "no opening frontmatter delimiter"
     },
     {
@@ -42352,60 +41895,6 @@
     {
       "category": "missing-frontmatter",
       "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/011-observation-fixes/evidence/goal-reverify/reports/devin-433.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/011-observation-fixes/evidence/goal-reverify/reports/devin-457.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/011-observation-fixes/evidence/goal-reverify/reports/devin-CL-001.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/011-observation-fixes/evidence/goal-reverify/reports/devin-CL-005.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/011-observation-fixes/evidence/goal-reverify/reports/devin-CL-006.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/011-observation-fixes/evidence/goal-reverify/reports/devin-CP-003.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/011-observation-fixes/evidence/goal-reverify/reports/devin-CP-004.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/011-observation-fixes/evidence/goal-reverify/reports/devin-NC-001.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/011-observation-fixes/evidence/goal-reverify/reports/devin-NC-004.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
       "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/011-observation-fixes/evidence/goal-reverify/reports/opencode-433.md",
       "reason": "no opening frontmatter delimiter"
     },
@@ -42550,18 +42039,6 @@
     {
       "category": "missing-frontmatter",
       "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/012-reverify-follow-ups/evidence/teardown-reruns/reports/devin-CP-003.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/012-reverify-follow-ups/evidence/teardown-reruns/reports/devin-CP-004.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
       "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/012-reverify-follow-ups/evidence/teardown-reruns/reports/opencode-CP-003.md",
       "reason": "no opening frontmatter delimiter"
     },
@@ -42598,12 +42075,6 @@
     {
       "category": "missing-frontmatter",
       "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/012-reverify-follow-ups/evidence/teardown-reruns/round-1/reports/devin-CP-003.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
       "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/012-reverify-follow-ups/evidence/teardown-reruns/round-1/reports/opencode-CP-003.md",
       "reason": "no opening frontmatter delimiter"
     },
@@ -42628,18 +42099,6 @@
     {
       "category": "missing-frontmatter",
       "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/012-reverify-follow-ups/evidence/teardown-reruns/round-2a/reports/devin-CP-003.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/012-reverify-follow-ups/evidence/teardown-reruns/round-2a/reports/devin-CP-004.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
       "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/012-reverify-follow-ups/evidence/teardown-reruns/round-2a/reports/opencode-CP-003.md",
       "reason": "no opening frontmatter delimiter"
     },
@@ -42659,12 +42118,6 @@
       "category": "missing-frontmatter",
       "line": 1,
       "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/012-reverify-follow-ups/evidence/teardown-reruns/round-2a/reports/pi-CP-004.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/013-review-follow-ups/evidence/reruns/quiet-reruns/reports/devin-433.md",
       "reason": "no opening frontmatter delimiter"
     },
     {
@@ -42707,24 +42160,6 @@
       "category": "missing-frontmatter",
       "line": 1,
       "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/013-review-follow-ups/evidence/reruns/reports/cursor-CP-004.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/013-review-follow-ups/evidence/reruns/reports/devin-433.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/013-review-follow-ups/evidence/reruns/reports/devin-CP-003.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/013-review-follow-ups/evidence/reruns/reports/devin-CP-004.md",
       "reason": "no opening frontmatter delimiter"
     },
     {
@@ -42869,60 +42304,6 @@
       "category": "missing-frontmatter",
       "line": 1,
       "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/014-changelog-alignment/evidence/goal-reverify/reports/cursor-NC-004.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/014-changelog-alignment/evidence/goal-reverify/reports/devin-433.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/014-changelog-alignment/evidence/goal-reverify/reports/devin-457.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/014-changelog-alignment/evidence/goal-reverify/reports/devin-CL-001.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/014-changelog-alignment/evidence/goal-reverify/reports/devin-CL-005.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/014-changelog-alignment/evidence/goal-reverify/reports/devin-CL-006.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/014-changelog-alignment/evidence/goal-reverify/reports/devin-CP-003.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/014-changelog-alignment/evidence/goal-reverify/reports/devin-CP-004.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/014-changelog-alignment/evidence/goal-reverify/reports/devin-NC-001.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/014-changelog-alignment/evidence/goal-reverify/reports/devin-NC-004.md",
       "reason": "no opening frontmatter delimiter"
     },
     {
@@ -53175,22 +52556,8 @@
     },
     {
       "category": "valid-empty-list",
-      "line": 3,
-      "path": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/001-release-cleanup/017-findings-remediation/001-findings-triage-and-verification/worklists/devin.md",
-      "rawKey": "trigger_phrases",
-      "reason": "declared empty trigger list"
-    },
-    {
-      "category": "valid-empty-list",
       "line": 2,
       "path": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/001-release-cleanup/017-findings-remediation/001-findings-triage-and-verification/worklists/dispositions-composer.md",
-      "rawKey": "trigger_phrases",
-      "reason": "declared empty trigger list"
-    },
-    {
-      "category": "valid-empty-list",
-      "line": 2,
-      "path": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/001-release-cleanup/017-findings-remediation/001-findings-triage-and-verification/worklists/dispositions-devin.md",
       "rawKey": "trigger_phrases",
       "reason": "declared empty trigger list"
     },
@@ -53225,27 +52592,6 @@
     {
       "category": "valid-empty-list",
       "line": 2,
-      "path": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/001-release-cleanup/017-findings-remediation/002-repo-hygiene-and-residue/workers/devin-02-F5.md",
-      "rawKey": "trigger_phrases",
-      "reason": "declared empty trigger list"
-    },
-    {
-      "category": "valid-empty-list",
-      "line": 2,
-      "path": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/001-release-cleanup/017-findings-remediation/002-repo-hygiene-and-residue/workers/devin-04-F13.md",
-      "rawKey": "trigger_phrases",
-      "reason": "declared empty trigger list"
-    },
-    {
-      "category": "valid-empty-list",
-      "line": 2,
-      "path": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/001-release-cleanup/017-findings-remediation/002-repo-hygiene-and-residue/workers/devin-04-F8.md",
-      "rawKey": "trigger_phrases",
-      "reason": "declared empty trigger list"
-    },
-    {
-      "category": "valid-empty-list",
-      "line": 2,
       "path": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/001-release-cleanup/017-findings-remediation/002-repo-hygiene-and-residue/workers/fanout-SOL-10.md",
       "rawKey": "trigger_phrases",
       "reason": "declared empty trigger list"
@@ -53261,13 +52607,6 @@
       "category": "valid-empty-list",
       "line": 3,
       "path": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/001-release-cleanup/017-findings-remediation/003-dead-code-removal/refutations.md",
-      "rawKey": "trigger_phrases",
-      "reason": "declared empty trigger list"
-    },
-    {
-      "category": "valid-empty-list",
-      "line": 2,
-      "path": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/001-release-cleanup/017-findings-remediation/003-dead-code-removal/workers/devin-04-F14.md",
       "rawKey": "trigger_phrases",
       "reason": "declared empty trigger list"
     },
@@ -53296,20 +52635,6 @@
       "category": "valid-empty-list",
       "line": 3,
       "path": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/001-release-cleanup/017-findings-remediation/005-misplacement-and-layout/refutations.md",
-      "rawKey": "trigger_phrases",
-      "reason": "declared empty trigger list"
-    },
-    {
-      "category": "valid-empty-list",
-      "line": 2,
-      "path": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/001-release-cleanup/017-findings-remediation/005-misplacement-and-layout/workers/devin-01-F13.md",
-      "rawKey": "trigger_phrases",
-      "reason": "declared empty trigger list"
-    },
-    {
-      "category": "valid-empty-list",
-      "line": 2,
-      "path": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/001-release-cleanup/017-findings-remediation/005-misplacement-and-layout/workers/devin-04-F7.md",
       "rawKey": "trigger_phrases",
       "reason": "declared empty trigger list"
     },
@@ -57372,10 +56697,6 @@
       "reason": "excluded directory"
     },
     {
-      "path": "specs/agents/007-agent-alignment-follow-ups/002-deepseek-harness-persona-probe/scratch",
-      "reason": "excluded directory"
-    },
-    {
       "path": "specs/agents/007-agent-alignment-follow-ups/003-orchestrate-task-package-agent-names/scratch",
       "reason": "excluded directory"
     },
@@ -57792,10 +57113,6 @@
       "reason": "excluded directory"
     },
     {
-      "path": "specs/commands/002-doctor-audit-and-fixes/002-doctor-audit-followups/030-cursor-reconcile-test-exemption/scratch",
-      "reason": "excluded directory"
-    },
-    {
       "path": "specs/commands/002-doctor-audit-and-fixes/002-doctor-audit-followups/031-changelog-v4003-reality-check/scratch",
       "reason": "excluded directory"
     },
@@ -57908,10 +57225,6 @@
       "reason": "excluded directory"
     },
     {
-      "path": "specs/commands/007-alignment-lane-runner/002-devin-lane/scratch",
-      "reason": "excluded directory"
-    },
-    {
       "path": "specs/commands/007-alignment-lane-runner/scratch",
       "reason": "excluded directory"
     },
@@ -57964,10 +57277,6 @@
       "reason": "excluded directory"
     },
     {
-      "path": "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/004-opencode-devin-live-capture/scratch",
-      "reason": "excluded directory"
-    },
-    {
       "path": "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/005-chat-question-detection/scratch",
       "reason": "excluded directory"
     },
@@ -58004,14 +57313,6 @@
       "reason": "excluded directory"
     },
     {
-      "path": "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/014-devin-vibe-lock-probe/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/015-devin-database-reader/scratch",
-      "reason": "excluded directory"
-    },
-    {
       "path": "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/016-stop-hook-auto-record/scratch",
       "reason": "excluded directory"
     },
@@ -58021,10 +57322,6 @@
     },
     {
       "path": "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/018-auto-record-bound-packet/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/research/lineages",
       "reason": "excluded directory"
     },
     {
@@ -58209,10 +57506,6 @@
     },
     {
       "path": "specs/hooks-plugins-extensions/goal/003-goal-isolation/005-verification-and-validation/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/hooks-plugins-extensions/goal/003-goal-isolation/006-opencode-goal-optimization-and-devin-removal/scratch",
       "reason": "excluded directory"
     },
     {
@@ -58669,10 +57962,6 @@
     },
     {
       "path": "specs/hooks-plugins-extensions/session-handover/001-history-lookup-handover-integration/012-opencode-model-carry/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/hooks-plugins-extensions/session-handover/001-history-lookup-handover-integration/013-devin-compaction-fallback-budget/scratch",
       "reason": "excluded directory"
     },
     {
@@ -61392,10 +60681,6 @@
       "reason": "excluded directory"
     },
     {
-      "path": "specs/sk-doc/authoring-modes-and-playbooks/004-conversation-playbook-scenarios/004-conversation-adoption-build/017-cli-devin/scratch",
-      "reason": "excluded directory"
-    },
-    {
       "path": "specs/sk-doc/authoring-modes-and-playbooks/004-conversation-playbook-scenarios/004-conversation-adoption-build/018-runner-gaps/scratch",
       "reason": "excluded directory"
     },
@@ -61441,14 +60726,6 @@
     },
     {
       "path": "specs/sk-doc/authoring-modes-and-playbooks/005-skill-readability-refinement/002-system-cli-orchestration/003-cli-codex/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-doc/authoring-modes-and-playbooks/005-skill-readability-refinement/002-system-cli-orchestration/004-cli-cursor/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-doc/authoring-modes-and-playbooks/005-skill-readability-refinement/002-system-cli-orchestration/005-cli-devin/scratch",
       "reason": "excluded directory"
     },
     {
@@ -62740,10 +62017,6 @@
       "reason": "excluded directory"
     },
     {
-      "path": "specs/system-cli-orchestration/model-rosters/011-devin-swe-2-1-only-roster/scratch",
-      "reason": "excluded directory"
-    },
-    {
       "path": "specs/system-cli-orchestration/model-rosters/012-gpt-6-3-astra-6-2-sol-roster/scratch",
       "reason": "excluded directory"
     },
@@ -63356,174 +62629,6 @@
       "reason": "excluded directory"
     },
     {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/001-deep-research/research/deep-research-audit-ledger",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/001-deep-research/research/deep-research-ledger",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/001-deep-research/research/lineages",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/001-deep-research/research/locks-and-fencing-v1",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/001-deep-research/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/002-dsh-offline-contract-pin/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/003-cli-deepseek-harness-skill-packet/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/004-dsh-runtime-folder-and-patches/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/005-dsh-mirror-generators/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/006-deep-loop-executor-kind/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/007-dispatch-recognition-and-stress-adapter/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/008-dsh-repo-guards-safety-wave/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/009-dsh-context-guards-and-goal-bridge/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/010-dsh-mcp-code-mode/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/011-hub-registration-and-routing/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/012-deep-loop-modes-and-commands/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/013-dsh-live-contract-pin/research/fanout-live",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/013-dsh-live-contract-pin/research/fanout-live-2",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/013-dsh-live-contract-pin/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/014-playbook-docs-and-closeout/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/015-dsh-hook-parity/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/016-ci-red-check-repairs/research/deep-research-audit-ledger",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/016-ci-red-check-repairs/research/deep-research-ledger",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/016-ci-red-check-repairs/research/deltas",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/016-ci-red-check-repairs/research/dispatch-receipts",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/016-ci-red-check-repairs/research/iterations",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/016-ci-red-check-repairs/research/locks-and-fencing-v1",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/016-ci-red-check-repairs/research/prompts",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/016-ci-red-check-repairs/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/017-dsh-rc3-repin/research/fanout-rc3",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/017-dsh-rc3-repin/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/018-dsh-single-executor-loop/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/019-dsh-single-executor-hardening/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/020-dsh-direct-writer-gateway/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/021-dsh-remaining-direct-writers/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/022-dsh-verify-iteration-executor/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/023-dsh-lineage-executor-check/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/024-dsh-docs-alignment/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/025-alignment-open-findings/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/026-alignment-remaining-findings/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/027-ci-red-checks-after-council-retirement/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/028-ci-red-checks-after-vibe-and-loop-counters/scratch",
-      "reason": "excluded directory"
-    },
-    {
       "path": "specs/system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/001-runtime-code-and-tests/scratch",
       "reason": "excluded directory"
     },
@@ -63565,10 +62670,6 @@
     },
     {
       "path": "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/002-mistral-provider-roster/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/003-dsh-mistral-route/scratch",
       "reason": "excluded directory"
     },
     {
@@ -63677,26 +62778,6 @@
     },
     {
       "path": "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/001-executor-runtime-code/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/002-runtime-hosting-support/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/003-packets-folders-and-docs/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/004-regeneration-changelog-and-sweep/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/scratch",
       "reason": "excluded directory"
     },
     {
@@ -63844,18 +62925,6 @@
       "reason": "excluded directory"
     },
     {
-      "path": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/002-cli-devin-executor-wiring/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/004-devin-fanout-allowlist-parity/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/005-devin-allowlist-prune-and-deepseek/scratch",
-      "reason": "excluded directory"
-    },
-    {
       "path": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/003-write-containment-hardening/002-fanout-containment-sibling/scratch",
       "reason": "excluded directory"
     },
@@ -63921,10 +62990,6 @@
     },
     {
       "path": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/010-fanout-write-containment-hardening/013-review-lane-advisory-and-strict-config/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/010-fanout-write-containment-hardening/014-alignment-review/review/lineages",
       "reason": "excluded directory"
     },
     {
@@ -66976,10 +66041,6 @@
       "reason": "excluded directory"
     },
     {
-      "path": "specs/system-skilled-doctor/004-symlink-vibe-and-dsh-runtimes/scratch",
-      "reason": "excluded directory"
-    },
-    {
       "path": "specs/system-skilled-doctor/005-barter-upstream-fixes/scratch",
       "reason": "excluded directory"
     },
@@ -67868,10 +66929,6 @@
       "reason": "excluded directory"
     },
     {
-      "path": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-cli-devin-deep-loop-alignment/scratch",
-      "reason": "excluded directory"
-    },
-    {
       "path": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/002-spec-memory-stack/005-context-server-memory-reduction-research/research/iterations",
       "reason": "excluded directory"
     },
@@ -67993,10 +67050,6 @@
     },
     {
       "path": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/review/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch",
       "reason": "excluded directory"
     },
     {
@@ -68833,10 +67886,6 @@
     },
     {
       "path": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/001-release-cleanup/016-dead-code-and-architecture-audit/research/lineages",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/001-release-cleanup/016-dead-code-and-architecture-audit/research/manual-devin",
       "reason": "excluded directory"
     },
     {
@@ -70029,10 +69078,6 @@
     },
     {
       "path": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/063-cli-codex-dispatch-rules/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/064-cli-devin-cursor-dispatch-rules/scratch",
       "reason": "excluded directory"
     },
     {
@@ -71369,10 +70414,6 @@
     },
     {
       "path": "specs/system-speckit/spec-folder-tooling/005-subtrack-proposal-and-archive-reach/013-skill-docs-and-housekeeping/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-speckit/spec-folder-tooling/005-subtrack-proposal-and-archive-reach/review/lineages",
       "reason": "excluded directory"
     },
     {

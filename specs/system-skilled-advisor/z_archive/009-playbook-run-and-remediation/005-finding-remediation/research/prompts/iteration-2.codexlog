@@ -517,8 +517,8 @@ exec
  M .opencode/specs/skilled-agent-orchestration/103-spec-kit-auto-mode-noninteractive-contract/002-auto-mode-contract-generalization-to-all-commands/graph-metadata.json
  M .opencode/specs/skilled-agent-orchestration/103-spec-kit-auto-mode-noninteractive-contract/003-skill-advisor-render-103-alignment/graph-metadata.json
  M .opencode/specs/skilled-agent-orchestration/103-spec-kit-auto-mode-noninteractive-contract/graph-metadata.json
- M .opencode/specs/skilled-agent-orchestration/104-cli-devin-creation/graph-metadata.json
- M .opencode/specs/skilled-agent-orchestration/105-cli-devin-effectiveness-improvements/graph-metadata.json
+ M .opencode/specs/skilled-agent-orchestration/104-removed-cli-creation/graph-metadata.json
+ M .opencode/specs/skilled-agent-orchestration/105-removed-cli-effectiveness-improvements/graph-metadata.json
  M .opencode/specs/skilled-agent-orchestration/106-opencode-auto-review-teachings-research/graph-metadata.json
  M .opencode/specs/skilled-agent-orchestration/108-auto-review-quick-wins-verdict-markers-logging/001-h1-final-line-contract/graph-metadata.json
  M .opencode/specs/skilled-agent-orchestration/108-auto-review-quick-wins-verdict-markers-logging/002-h2-loop-prevention-markers/graph-metadata.json
@@ -535,17 +535,17 @@ exec
  M .opencode/specs/skilled-agent-orchestration/112-commit-standards-and-retroactive-rewrite/001-prerequisites-and-baseline/graph-metadata.json
  M .opencode/specs/skilled-agent-orchestration/112-commit-standards-and-retroactive-rewrite/002-commit-standards-definition/graph-metadata.json
  M .opencode/specs/skilled-agent-orchestration/112-commit-standards-and-retroactive-rewrite/003-sk-git-skill-update/graph-metadata.json
- M .opencode/specs/skilled-agent-orchestration/112-commit-standards-and-retroactive-rewrite/004-cli-devin-rewrite-prompts/graph-metadata.json
+ M .opencode/specs/skilled-agent-orchestration/112-commit-standards-and-retroactive-rewrite/004-removed-cli-rewrite-prompts/graph-metadata.json
  M .opencode/specs/skilled-agent-orchestration/112-commit-standards-and-retroactive-rewrite/005-retroactive-rewrite-execution/graph-metadata.json
  M .opencode/specs/skilled-agent-orchestration/112-commit-standards-and-retroactive-rewrite/graph-metadata.json
- M .opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/001-council-design/graph-metadata.json
- M .opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/002-eval-rig/graph-metadata.json
- M .opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/003-eval-loop/graph-metadata.json
- M .opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/004-skill-uplift/graph-metadata.json
- M .opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/005-extraction-rerun/graph-metadata.json
- M .opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/006-cross-cli-rcaf-propagation/graph-metadata.json
- M .opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/graph-metadata.json
- M .opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/graph-metadata.json
+ M .opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/001-council-design/graph-metadata.json
+ M .opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/002-eval-rig/graph-metadata.json
+ M .opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/003-eval-loop/graph-metadata.json
+ M .opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/004-skill-uplift/graph-metadata.json
+ M .opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/005-extraction-rerun/graph-metadata.json
+ M .opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/006-cross-cli-rcaf-propagation/graph-metadata.json
+ M .opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/graph-metadata.json
+ M .opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/graph-metadata.json
  M .opencode/specs/skilled-agent-orchestration/114-small-ai-model-optimization/001-smallcode-deep-research/graph-metadata.json
  M .opencode/specs/skilled-agent-orchestration/114-small-ai-model-optimization/002-sentinel-skill-foundation/graph-metadata.json
  M .opencode/specs/skilled-agent-orchestration/114-small-ai-model-optimization/003-structured-permissions-matrix/graph-metadata.json
@@ -1041,7 +1041,7 @@ exec
  M .opencode/specs/system-spec-kit/026-graph-and-context-optimization/002-spec-kit-internals/002-skill-advisor/004-skill-advisor-production-hardening/001-deferred-remediation-telemetry-run/graph-metadata.json
  M .opencode/specs/system-spec-kit/026-graph-and-context-optimization/002-spec-kit-internals/002-skill-advisor/004-skill-advisor-production-hardening/002-advisor-plugin-hardening/graph-metadata.json
  M .opencode/specs/system-spec-kit/026-graph-and-context-optimization/002-spec-kit-internals/002-skill-advisor/004-skill-advisor-production-hardening/003-advisor-standards-alignment/graph-metadata.json
- M .opencode/specs/system-spec-kit/026-graph-and-context-optimization/002-spec-kit-internals/002-skill-advisor/004-skill-advisor-production-hardening/004-devin-advisor-hook-integration/graph-metadata.json
+ M .opencode/specs/system-spec-kit/026-graph-and-context-optimization/002-spec-kit-internals/002-skill-advisor/004-skill-advisor-production-hardening/004-removed-cli-advisor-hook-integration/graph-metadata.json
  M .opencode/specs/system-spec-kit/026-graph-and-context-optimization/002-spec-kit-internals/002-skill-advisor/004-skill-advisor-production-hardening/graph-metadata.json
  M .opencode/specs/system-spec-kit/026-graph-and-context-optimization/002-spec-kit-internals/002-skill-advisor/005-skill-advisor-documentation/001-documentation-code-alignment/graph-metadata.json
  M .opencode/specs/system-spec-kit/026-graph-and-context-optimization/002-spec-kit-internals/002-skill-advisor/005-skill-advisor-documentation/002-code-folder-readme-coverage/graph-metadata.json
@@ -1142,7 +1142,7 @@ exec
  M .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/052-mk-spec-memory-rename/graph-metadata.json
  M .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/053-mk-spec-memory-rename-remediation/graph-metadata.json
  M .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/054-root-readme-deep-research/graph-metadata.json
- M .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-cli-devin-deep-loop-alignment/graph-metadata.json
+ M .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-removed-cli-deep-loop-alignment/graph-metadata.json
  M .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/graph-metadata.json
  M .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/002-spec-memory-stack/001-adapter-interface/graph-metadata.json
  M .opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/002-spec-memory-stack/002-ollama-backend-and-multi-dim-schema/graph-metadata.json
@@ -1409,7 +1409,7 @@ exec
  M .opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-merges/014-local-embeddings-migration-054-code-folder-readmes/graph-metadata.json
  M .opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-merges/014-local-embeddings-migration-055-root-readme-realignment/graph-metadata.json
  M .opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-merges/014-local-embeddings-migration-058-skill-md-realignment/graph-metadata.json
- M .opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-cli-devin-code-graph-hook/graph-metadata.json
+ M .opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/007-036-removed-cli-code-graph-hook/graph-metadata.json
  M .opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-shallow-medium/014-041-llama-cpp-metal-investigation/graph-metadata.json
  M .opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-3-deep-archives/007-022-orphan-code-graph-db-cleanup/graph-metadata.json
  M .opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-3-deep-archives/007-023-tsconfig-references-restructure/graph-metadata.json

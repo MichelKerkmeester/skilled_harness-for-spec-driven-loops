@@ -47,20 +47,20 @@ const PERMISSION_DENY = JSON.stringify({
 const HOOKS = [
   { file: 'hooks/claude/completion-evidence-stop.cjs', code: 0, stdout: '' },
   { file: 'hooks/codex/completion-evidence-stop.cjs', code: 0, stdout: '' },
-  { file: 'hooks/devin/completion-evidence-stop.cjs', code: 0, stdout: '' },
-  { file: 'hooks/devin/post-compaction.cjs', code: 0, stdout: '' },
-  { file: 'hooks/devin/permission-request-policy.mjs', code: 0, stdout: PERMISSION_DENY },
+  { file: 'hooks/removed-cli/completion-evidence-stop.cjs', code: 0, stdout: '' },
+  { file: 'hooks/removed-cli/post-compaction.cjs', code: 0, stdout: '' },
+  { file: 'hooks/removed-cli/permission-request-policy.mjs', code: 0, stdout: PERMISSION_DENY },
   { file: 'hooks/cursor/post-tool-use.mjs', code: 0, stdout: ALLOW },
   { file: 'hooks/cursor/spec-gate-prebind.mjs', code: 0, stdout: ALLOW },
   { file: 'hooks/cursor/completion-evidence-response.mjs', code: 0, stdout: '' },
   { file: 'hooks/claude/spec-gate-enforce.mjs', code: 0, stdout: '' },
   { file: 'hooks/codex/spec-gate-enforce.mjs', code: 0, stdout: '' },
   { file: 'hooks/cursor/spec-gate-enforce.mjs', code: 0, stdout: ALLOW },
-  { file: 'hooks/devin/spec-gate-enforce.mjs', code: 0, stdout: '' },
+  { file: 'hooks/removed-cli/spec-gate-enforce.mjs', code: 0, stdout: '' },
   { file: 'hooks/claude/spec-gate-classify.mjs', code: 0, stdout: '' },
   { file: 'hooks/codex/spec-gate-classify.mjs', code: 0, stdout: '' },
   { file: 'hooks/cursor/spec-gate-classify.mjs', code: 0, stdout: ALLOW },
-  { file: 'hooks/devin/spec-gate-classify.mjs', code: 0, stdout: '' },
+  { file: 'hooks/removed-cli/spec-gate-classify.mjs', code: 0, stdout: '' },
   { file: 'dist/hooks/claude/compact-inject.js', code: 0, stdout: '', floor: CLAUDE_BUDGET_FLOOR_MS },
   { file: 'dist/hooks/claude/compact-inject.js', args: ['--authored-snapshot-worker'], code: 0, stdout: '' },
   { file: 'dist/hooks/claude/session-prime.js', code: 0, stdout: '', floor: CLAUDE_BUDGET_FLOOR_MS },
@@ -74,9 +74,9 @@ const HOOKS = [
   { file: 'dist/hooks/cursor/session-end.js', code: 0, stdout: '' },
   { file: 'dist/hooks/cursor/user-prompt-submit.js', code: 0, stdout: ALLOW },
   { file: 'dist/hooks/cursor/precompact.js', code: 0, stdout: ALLOW },
-  { file: 'dist/hooks/devin/session-start.js', code: 0, stdout: '' },
-  { file: 'dist/hooks/devin/session-stop.js', code: 0, stdout: '' },
-  { file: 'dist/hooks/devin/user-prompt-submit.js', code: 0, stdout: '' },
+  { file: 'dist/hooks/removed-cli/session-start.js', code: 0, stdout: '' },
+  { file: 'dist/hooks/removed-cli/session-stop.js', code: 0, stdout: '' },
+  { file: 'dist/hooks/removed-cli/user-prompt-submit.js', code: 0, stdout: '' },
 ];
 
 // No kill-switch may leak in: a disabled hook exits at once without reading
@@ -176,20 +176,20 @@ test('the directive lifecycle boundary still forwards a valid payload', async (t
   });
 });
 
-test('the Codex, Cursor and Devin session-start adapters still answer a valid payload', async () => {
+test('the Codex, Cursor and removed-cli session-start adapters still answer a valid payload', async () => {
   const sessionId = `stdin-deadline-${process.pid}`;
-  const [codex, cursor, devin] = await Promise.all([
+  const [codex, cursor, removed-cli] = await Promise.all([
     runHook('dist/hooks/codex/session-start.js', {
       input: JSON.stringify({ hook_event_name: 'SessionStart', session_id: `${sessionId}-codex`, cwd: REPO_ROOT, source: 'startup' }),
     }),
     runHook('dist/hooks/cursor/session-start.js', {
       input: JSON.stringify({ hook_event_name: 'sessionStart', session_id: `${sessionId}-cursor`, workspace_roots: [REPO_ROOT] }),
     }),
-    runHook('dist/hooks/devin/session-start.js', {
-      input: JSON.stringify({ hook_event_name: 'SessionStart', session_id: `${sessionId}-devin`, cwd: REPO_ROOT, source: 'startup' }),
+    runHook('dist/hooks/removed-cli/session-start.js', {
+      input: JSON.stringify({ hook_event_name: 'SessionStart', session_id: `${sessionId}-removed-cli`, cwd: REPO_ROOT, source: 'startup' }),
     }),
   ]);
-  for (const result of [codex, devin]) {
+  for (const result of [codex, removed-cli]) {
     assert.equal(result.code, 0, result.stderr);
     assert.equal(JSON.parse(result.stdout).hookSpecificOutput.hookEventName, 'SessionStart');
   }

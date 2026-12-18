@@ -20,21 +20,21 @@
   "fanout": {
     "executors": [
       {
-        "kind": "cli-devin",
+        "kind": "removed-cli",
         "model": "deepseek-v4-flash-max",
-        "label": "devin-a",
+        "label": "removed-cli-a",
         "iterations": 5
       },
       {
-        "kind": "cli-devin",
+        "kind": "removed-cli",
         "model": "deepseek-v4-flash-max",
-        "label": "devin-b",
+        "label": "removed-cli-b",
         "iterations": 5
       },
       {
-        "kind": "cli-devin",
+        "kind": "removed-cli",
         "model": "deepseek-v4-flash-max",
-        "label": "devin-c",
+        "label": "removed-cli-c",
         "iterations": 5
       }
     ],

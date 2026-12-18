@@ -8,7 +8,7 @@
 .cursor/agents/deep-improvement.md
 .cursor/commands/deep-agent-improvement.md
 .cursor/commands/deep-model-benchmark.md
-.devin/agents/deep-improvement/AGENT.md
+.removed-cli/agents/deep-improvement/AGENT.md
 .hermes/prompts/deep-agent-improvement.md
 .hermes/prompts/deep-model-benchmark.md
 .hermes/skills/agent-deep-improvement/SKILL.md

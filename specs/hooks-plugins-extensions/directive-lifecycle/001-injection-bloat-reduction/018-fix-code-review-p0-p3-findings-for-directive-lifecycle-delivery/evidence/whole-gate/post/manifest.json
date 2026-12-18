@@ -89,7 +89,7 @@
     {
       "id": "discovery-symlinks",
       "cwd": ".",
-      "command": "for p in .claude/hooks/user-prompt-submit.js .codex/hooks/user-prompt-submit.js .cursor/hooks/user-prompt-submit.js .devin/hooks/user-prompt-submit.js; do test -L \"$p\" && printf '%s -> %s\\n' \"$p\" \"$(readlink \"$p\")\"; done",
+      "command": "for p in .claude/hooks/user-prompt-submit.js .codex/hooks/user-prompt-submit.js .cursor/hooks/user-prompt-submit.js .removed-cli/hooks/user-prompt-submit.js; do test -L \"$p\" && printf '%s -> %s\\n' \"$p\" \"$(readlink \"$p\")\"; done",
       "timeoutMs": 120000,
       "expectedPostExitCode": 0
     },

@@ -4,8 +4,7 @@
   "spec_folder": "commands/007-alignment-lane-runner",
   "parent_id": null,
   "children_ids": [
-    "commands/007-alignment-lane-runner/001-alignment-lane-result-parser",
-    "commands/007-alignment-lane-runner/002-devin-lane"
+    "commands/007-alignment-lane-runner/001-alignment-lane-result-parser"
   ],
   "manual": {
     "depends_on": [],
@@ -103,18 +102,18 @@
     ],
     "causal_summary": "The two private alignment commands, `/local-skilled-alignment` and `/local-doc-alignment`, send their review lanes and critic through one runner, `.skilled/commands/assets/local-skilled-alignment/run-lanes.cjs`",
     "created_at": "2026-11-23T18:09:13Z",
-    "last_save_at": "2026-11-23T18:56:33.468Z",
+    "last_save_at": "2026-12-18T10:19:36.271Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md"
     ],
-    "source_fingerprint": "sha256:7b6bb33949e297e71434975e2d47c731e0662b9baf387cc6a596b28d9754c6e2",
+    "source_fingerprint": "sha256:db352412b83119ce7dd6a0f9a906a1644e39c5c2a8137d3b74e36a6c0820661f",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "adcde89444dd084b519e5888e1d532bda75abf69c39f372162596df008f6c933"
+      "spec.md": "71444120469361cf7dcff9f8bdf92fcdb3093e0850f113d46fad17d021e62e75"
     },
-    "last_active_child_id": "commands/007-alignment-lane-runner/002-devin-lane",
+    "last_active_child_id": null,
     "last_active_at": "2026-11-23T18:56:04.219Z"
   }
 }

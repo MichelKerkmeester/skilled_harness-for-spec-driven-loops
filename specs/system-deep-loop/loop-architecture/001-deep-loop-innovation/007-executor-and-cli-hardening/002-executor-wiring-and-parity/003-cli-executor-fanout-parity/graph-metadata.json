@@ -6,7 +6,6 @@
   "children_ids": [
     "system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/001-executor-matrix-audit",
     "system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/002-cli-pi-fanout-wiring",
-    "system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/003-devin-cursor-exec-hardening",
     "system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/004-per-mode-executor-parity",
     "system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/005-combo-test-matrix",
     "system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/006-docs-and-closeout"
@@ -89,16 +88,16 @@
     ],
     "causal_summary": "The deep-loop fan-out declares seven executor kinds in `EXECUTORKINDS`, but they are not uniformly reachable end-to-end",
     "created_at": "2026-07-29T08:25:06.055Z",
-    "last_save_at": "2026-11-10T05:40:48.291Z",
+    "last_save_at": "2026-12-18T10:19:36.262Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md"
     ],
-    "source_fingerprint": "sha256:affd76d1630f57c2fd69c8fee2bd24675e2ec8595c62ee838a69bad247a1631b",
+    "source_fingerprint": "sha256:c8fbf74b908b82eac169d8e31d258d01a3f15cf99908df47a4a496ef5f1b95f3",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "5a436d742338700bb67cea5ee2bf6df064c6c05b64183a29624b1ee513d3f02a"
+      "spec.md": "065d5366925fb963f1c329ff2170eeb9600f00f0d4c1aa926cbf63b4f86032ca"
     },
     "last_active_child_id": "system-deep-loop/loop-architecture/001-deep-loop-innovation/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/006-docs-and-closeout",
     "last_active_at": "2026-07-30T20:20:57.597Z"

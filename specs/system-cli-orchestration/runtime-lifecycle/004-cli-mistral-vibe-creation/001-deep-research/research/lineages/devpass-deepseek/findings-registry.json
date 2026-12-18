@@ -913,7 +913,7 @@
         "~/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/mistralai_vibe_local_harness/vibe/_protected_paths.py",
         "~/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/mistralai_vibe_local_harness/vibe/_sandbox.py",
         "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/001-deep-research/research/evidence/vibe-help.txt",
-        ".dsh/plugins/repo-guards/README.md"
+        ".removed-cli/plugins/repo-guards/README.md"
       ]
     },
     {
@@ -931,7 +931,7 @@
         "~/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/mistralai_vibe_local_harness/vibe/_protected_paths.py",
         "~/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/mistralai_vibe_local_harness/vibe/_sandbox.py",
         "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/001-deep-research/research/evidence/vibe-help.txt",
-        ".dsh/plugins/repo-guards/README.md"
+        ".removed-cli/plugins/repo-guards/README.md"
       ]
     },
     {
@@ -949,7 +949,7 @@
         "~/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/mistralai_vibe_local_harness/vibe/_protected_paths.py",
         "~/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/mistralai_vibe_local_harness/vibe/_sandbox.py",
         "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/001-deep-research/research/evidence/vibe-help.txt",
-        ".dsh/plugins/repo-guards/README.md"
+        ".removed-cli/plugins/repo-guards/README.md"
       ]
     },
     {
@@ -967,7 +967,7 @@
         "~/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/mistralai_vibe_local_harness/vibe/_protected_paths.py",
         "~/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/mistralai_vibe_local_harness/vibe/_sandbox.py",
         "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/001-deep-research/research/evidence/vibe-help.txt",
-        ".dsh/plugins/repo-guards/README.md"
+        ".removed-cli/plugins/repo-guards/README.md"
       ]
     },
     {
@@ -985,7 +985,7 @@
         "~/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/mistralai_vibe_local_harness/vibe/_protected_paths.py",
         "~/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/mistralai_vibe_local_harness/vibe/_sandbox.py",
         "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/001-deep-research/research/evidence/vibe-help.txt",
-        ".dsh/plugins/repo-guards/README.md"
+        ".removed-cli/plugins/repo-guards/README.md"
       ]
     },
     {
@@ -1003,12 +1003,12 @@
         "~/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/mistralai_vibe_local_harness/vibe/_protected_paths.py",
         "~/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/mistralai_vibe_local_harness/vibe/_sandbox.py",
         "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/001-deep-research/research/evidence/vibe-help.txt",
-        ".dsh/plugins/repo-guards/README.md"
+        ".removed-cli/plugins/repo-guards/README.md"
       ]
     },
     {
       "id": "finding-6-9-the-eight-enforcement-guards-are-expressible-with-one-payload-caveat-each-spec-g",
-      "text": "The eight enforcement guards are expressible, with one payload caveat each: spec gate, dispatch preflight, git message gate, MCP route guard, overlay guard, env secret guard and task dispatch guard all run before a named tool, so `pre_tool` + `strict` is the direct analogue; post-edit quality runs after a named tool, so `post_tool` + `strict`. What does not carry over is the OpenCode payload shape (`tool.execute.before/after` arguments) and each guard's state directory, which must move under `.vibe/` or the packet. [SOURCE: ~/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/core/hooks/models.py:19-41] [SOURCE: .dsh/plugins/repo-guards/README.md:80-93]",
+      "text": "The eight enforcement guards are expressible, with one payload caveat each: spec gate, dispatch preflight, git message gate, MCP route guard, overlay guard, env secret guard and task dispatch guard all run before a named tool, so `pre_tool` + `strict` is the direct analogue; post-edit quality runs after a named tool, so `post_tool` + `strict`. What does not carry over is the OpenCode payload shape (`tool.execute.before/after` arguments) and each guard's state directory, which must move under `.vibe/` or the packet. [SOURCE: ~/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/core/hooks/models.py:19-41] [SOURCE: .removed-cli/plugins/repo-guards/README.md:80-93]",
       "addedAtIteration": 6,
       "sources": [
         "~/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/core/hooks/models.py",
@@ -1021,12 +1021,12 @@
         "~/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/mistralai_vibe_local_harness/vibe/_protected_paths.py",
         "~/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/mistralai_vibe_local_harness/vibe/_sandbox.py",
         "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/001-deep-research/research/evidence/vibe-help.txt",
-        ".dsh/plugins/repo-guards/README.md"
+        ".removed-cli/plugins/repo-guards/README.md"
       ]
     },
     {
       "id": "finding-6-10-the-turn-stopping-guards-are-the-real-gap-completion-evidence-and-ask-surface-gu",
-      "text": "The turn-stopping guards are the real gap: `completion-evidence` and `ask-surface-guard` run on DSH's `agent/turn-stopping`, and Vibe's nearest event is `post_agent`, which cannot be strict. They can report but cannot block a turn, and the goal/session context adapters (`agent/created`, `session/event` compaction, `agent/disposed`) have no Vibe event at all. [SOURCE: ~/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/core/hooks/models.py:19-41] [SOURCE: .dsh/plugins/repo-guards/README.md:84-100]",
+      "text": "The turn-stopping guards are the real gap: `completion-evidence` and `ask-surface-guard` run on removed-cli's `agent/turn-stopping`, and Vibe's nearest event is `post_agent`, which cannot be strict. They can report but cannot block a turn, and the goal/session context adapters (`agent/created`, `session/event` compaction, `agent/disposed`) have no Vibe event at all. [SOURCE: ~/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/core/hooks/models.py:19-41] [SOURCE: .removed-cli/plugins/repo-guards/README.md:84-100]",
       "addedAtIteration": 6,
       "sources": [
         "~/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/vibe/core/hooks/models.py",
@@ -1039,7 +1039,7 @@
         "~/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/mistralai_vibe_local_harness/vibe/_protected_paths.py",
         "~/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/mistralai_vibe_local_harness/vibe/_sandbox.py",
         "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/001-deep-research/research/evidence/vibe-help.txt",
-        ".dsh/plugins/repo-guards/README.md"
+        ".removed-cli/plugins/repo-guards/README.md"
       ]
     },
     {
@@ -1057,7 +1057,7 @@
         "~/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/mistralai_vibe_local_harness/vibe/_protected_paths.py",
         "~/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/mistralai_vibe_local_harness/vibe/_sandbox.py",
         "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/001-deep-research/research/evidence/vibe-help.txt",
-        ".dsh/plugins/repo-guards/README.md"
+        ".removed-cli/plugins/repo-guards/README.md"
       ]
     },
     {
@@ -1075,7 +1075,7 @@
         "~/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/mistralai_vibe_local_harness/vibe/_protected_paths.py",
         "~/.local/share/uv/tools/mistral-vibe/lib/python3.12/site-packages/mistralai_vibe_local_harness/vibe/_sandbox.py",
         "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/001-deep-research/research/evidence/vibe-help.txt",
-        ".dsh/plugins/repo-guards/README.md"
+        ".removed-cli/plugins/repo-guards/README.md"
       ]
     },
     {
@@ -1110,7 +1110,7 @@
     },
     {
       "id": "finding-7-7-dispatch-audit-recognition-has-three-tables-to-extend-executor-sandbox-is-os-bou",
-      "text": "Dispatch-audit recognition has three tables to extend: `EXECUTOR_SANDBOX_IS_OS_BOUNDARY` (`false` for Vibe, because there is no sandbox flag), `EXECUTOR_WEB_SEARCH_POLICY` (`inherit` only, because Vibe exposes no web-search switch), and the session-env map. The session-env entry should be omitted rather than guessed — cli-devin sets that precedent — until a Vibe session-id variable is observed. [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:140-220]",
+      "text": "Dispatch-audit recognition has three tables to extend: `EXECUTOR_SANDBOX_IS_OS_BOUNDARY` (`false` for Vibe, because there is no sandbox flag), `EXECUTOR_WEB_SEARCH_POLICY` (`inherit` only, because Vibe exposes no web-search switch), and the session-env map. The session-env entry should be omitted rather than guessed — removed-cli sets that precedent — until a Vibe session-id variable is observed. [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:140-220]",
       "addedAtIteration": 7,
       "sources": [
         ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts",
@@ -1463,7 +1463,7 @@
     },
     {
       "id": "ruled-out-700cd69536c1",
-      "text": "Guessing a `VIBE_SESSION_ID` env var for the session-env map: unobserved, and cli-devin deliberately omits its equivalent rather than inventing one.",
+      "text": "Guessing a `VIBE_SESSION_ID` env var for the session-env map: unobserved, and removed-cli deliberately omits its equivalent rather than inventing one.",
       "contentHash": "700cd69536c1",
       "addedAtIteration": 7
     },

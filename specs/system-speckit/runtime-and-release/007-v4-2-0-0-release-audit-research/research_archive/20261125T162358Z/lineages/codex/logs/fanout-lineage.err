@@ -29,7 +29,7 @@ After each iteration's gateway append, run the workflow's step_reduce_state redu
 node .skilled/skills/system-deep-loop/deep-research/scripts/reduce-state.cjs specs/system-speckit/runtime-and-release/007-v4-2-0-0-release-audit-research --artifact-dir specs/system-speckit/runtime-and-release/007-v4-2-0-0-release-audit-research/research/lineages/codex
 It writes the lineage registry, dashboard, and strategy the merge reads; skipping it leaves the lineage merged with unverified provenance.
 NEVER spawn a nested CLI, agent, or subprocess to run an iteration: no 'codex exec', no
-'opencode run', no 'cursor-agent', no 'devin', no 'pi', no 'claude', no Task/agent dispatch.
+'opencode run', no 'removed-cli', no 'removed-cli', no 'pi', no 'claude', no Task/agent dispatch.
 The workflow YAML's per-iteration executor-dispatch steps are ALREADY SATISFIED by this
 process: treat them as done and run the iteration inline. A nested dispatch is a failure of
 this lineage, not a way to run it.
@@ -1107,7 +1107,7 @@ Do not invoke the same CLI from within itself, and do not assume auth propagates
 
 The executor kinds are the `EXECUTOR_KINDS` array in `runtime/lib/deep-loop/executor-config.ts`.
 The research YAML carries an inline branch for every kind. `native` dispatches the `@deep-research` agent.
-`cli-codex`, `cli-claude-code`, `cli-opencode`, `cli-cursor`, `cli-devin`, `cli-pi` and `cli-deepseek-harness` each run one iteration through `runtime/scripts/dispatch-iteration.cjs`, and `cli-deepseek-harness` also passes `--spec-folder`.
+`cli-codex`, `cli-claude-code`, `cli-opencode`, `removed-cli`, `removed-cli`, `cli-pi` and `removed-cli` each run one iteration through `runtime/scripts/dispatch-iteration.cjs`, and `removed-cli` also passes `--spec-folder`.
 `cli-mistral-vibe` runs only as a fan-out lineage, so its inline branch fails closed.
 Flag compatibility remains in [loop-protocol.md §3](references/protocol/loop-protocol.md).
 
@@ -1647,7 +1647,7 @@ in the prompt body binds the same values without an interactive prompt.
 
 `--dry-run` is a first-class flag in both execution modes, not a third execution mode. It still performs real setup resolution, artifact-root resolution, focus selection, prompt rendering, and convergence reads when those steps can run without side effects.
 
-With fan-out executors, `--dry-run` first runs `fanout-run.cjs --preview`. For each lineage it prints the command a real run would start: the argv with every prompt replaced by its digest, plus cwd, session id, iterations, frontier scope, the Claude config dir when set, and the model, reasoning effort and sandbox mode. Its `permissionMode` is the value the command passes after `--permission-mode` (a Claude mode, Devin's `auto` or `dangerous`, dsh's `read-only` or `workspace-write`), or null for a kind that passes none, `sandboxEnforcement` is `preventive`, `compensating` or `none`, and `effortApplied` is `flag`, `baked` or `none`. Runner warnings are printed too. Nothing is written to the packet. The run then halts at the first side-effect step as before. The preview JSON carries `dry_run_halt`, the runner's halt event for `step_fanout_spawn` (boundary `child-spawn`): when the halt lands there the workflow prints that line, and a halt at an earlier boundary step prints the workflow's own. Its `topic_digest` is the SHA-256 of the research topic with whitespace collapsed and trimmed, the form the prompts embed.
+With fan-out executors, `--dry-run` first runs `fanout-run.cjs --preview`. For each lineage it prints the command a real run would start: the argv with every prompt replaced by its digest, plus cwd, session id, iterations, frontier scope, the Claude config dir when set, and the model, reasoning effort and sandbox mode. Its `permissionMode` is the value the command passes after `--permission-mode` (a Claude mode, removed-cli's `auto` or `dangerous`, removed-cli's `read-only` or `workspace-write`), or null for a kind that passes none, `sandboxEnforcement` is `preventive`, `compensating` or `none`, and `effortApplied` is `flag`, `baked` or `none`. Runner warnings are printed too. Nothing is written to the packet. The run then halts at the first side-effect step as before. The preview JSON carries `dry_run_halt`, the runner's halt event for `step_fanout_spawn` (boundary `child-spawn`): when the halt lands there the workflow prints that line, and a halt at an earlier boundary step prints the workflow's own. Its `topic_digest` is the SHA-256 of the research topic with whitespace collapsed and trimmed, the form the prompts embed.
 
 Under `--restart`, session ids come from the packet about to be archived. With `--depth-mode=expansive`, frontier scopes are empty and iterations show the unseeded default because seeding happens after the preview. A `cli-mistral-vibe` lineage shows no command. A matrix the real run would refuse prints that refusal instead. Single-executor runs and runs without `--dry-run` are unchanged.
 
@@ -3798,19 +3798,19 @@ workflow:
             context_source: "rendered_prompt_pack"
           timeout_seconds: "{config.executor.timeoutSeconds}"
           wait_for_completion: true
-        if_cli_deepseek_harness:
+        if_cli_removed-cli:
           command: |
-            node .skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs --executor cli-deepseek-harness {cli_dispatch_args} --spec-folder "{spec_folder}"
+            node .skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs --executor removed-cli {cli_dispatch_args} --spec-folder "{spec_folder}"
           working_directory: "{repo_root}"
           timeout_seconds: "{config.executor.timeoutSeconds}"
           wait_for_completion: true
           notes:
-            - "cli-deepseek-harness single-executor: builds through the shared fan-out command builder (buildLineageCommand), so the pinned harness release, the model allowlist and the route, lineage and guards patches stay one source of truth. runAuditedExecutorCommand emits INTENT + COMPLETION receipts"
+            - "removed-cli single-executor: builds through the shared fan-out command builder (buildLineageCommand), so the pinned harness release, the model allowlist and the route, lineage and guards patches stay one source of truth. runAuditedExecutorCommand emits INTENT + COMPLETION receipts"
             - "The harness starts in the artifact directory, never the repository root, with a fresh DSH_HOME outside the checkout. DSH_HOME, DSH_SPEC_FOLDER, SYSTEM_SPEC_GATE_DISABLED and AI_SESSION_CHILD reach the child through dispatchEnv, and the home is removed in a finally block. The event stream is judged and counted, not echoed"
             - "The prompt opens with a REPOSITORY ROOT line, because the prompt pack's paths and gateway call are repo-relative while the harness starts in the artifact directory"
             - "The child timeout is 30 s under the step timeout (at least half of it), so the finally block removes the home before any outer kill"
             - "validateDshCompletion judges a clean exit, so a plugin that did not activate or a missing final event records a crash dispatch_failure"
-            - "Fails closed when the harness binary is absent, off its pinned release or the model is off the allowlist (buildLineageCommand throws, exit non-zero). A requested cli-deepseek-harness executor never degrades to native"
+            - "Fails closed when the harness binary is absent, off its pinned release or the model is off the allowlist (buildLineageCommand throws, exit non-zero). A requested removed-cli executor never degrades to native"
             - "The command text never names the harness binary as a bare word, because the ancestry recursion guard reads the parent shell's command line"
         if_cli_mistral_vibe:
           command: |
@@ -3837,22 +3837,22 @@ workflow:
             - "Builds through buildLineageCommand: --output-format stream-json --verbose, kept off the terminal; the session cost is written to {artifact_dir}/iterations/iteration-{NNN}.cost.json (providerCostUsd, null when the stream reports none); an unset model resolves to the builder's CLAUDE_DEFAULT_MODEL"
         if_cli_cursor:
           command: |
-            node .skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs --executor cli-cursor {cli_dispatch_args}
+            node .skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs --executor removed-cli {cli_dispatch_args}
           working_directory: "{repo_root}"
           timeout_seconds: "{config.executor.timeoutSeconds}"
           wait_for_completion: true
           notes:
-            - "cli-cursor single-executor: dispatches per-iteration through the shared fan-out command builder (buildLineageCommand) so the enforced cli-cursor model allowlist + headless write flags stay one source of truth; runAuditedExecutorCommand emits INTENT + COMPLETION receipts"
-            - "Fails closed when cursor-agent is absent or the model is off the allowlist (buildLineageCommand throws, exit non-zero) — a requested cli-cursor executor never degrades to native"
+            - "removed-cli single-executor: dispatches per-iteration through the shared fan-out command builder (buildLineageCommand) so the enforced removed-cli model allowlist + headless write flags stay one source of truth; runAuditedExecutorCommand emits INTENT + COMPLETION receipts"
+            - "Fails closed when removed-cli is absent or the model is off the allowlist (buildLineageCommand throws, exit non-zero) — a requested removed-cli executor never degrades to native"
         if_cli_devin:
           command: |
-            node .skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs --executor cli-devin {cli_dispatch_args}
+            node .skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs --executor removed-cli {cli_dispatch_args}
           working_directory: "{repo_root}"
           timeout_seconds: "{config.executor.timeoutSeconds}"
           wait_for_completion: true
           notes:
-            - "cli-devin single-executor: dispatches per-iteration through the shared fan-out command builder (buildLineageCommand) so the enforced cli-devin model allowlist + headless write flags stay one source of truth; runAuditedExecutorCommand emits INTENT + COMPLETION receipts"
-            - "Fails closed when devin is absent or the model is off the allowlist (buildLineageCommand throws, exit non-zero) — a requested cli-devin executor never degrades to native"
+            - "removed-cli single-executor: dispatches per-iteration through the shared fan-out command builder (buildLineageCommand) so the enforced removed-cli model allowlist + headless write flags stay one source of truth; runAuditedExecutorCommand emits INTENT + COMPLETION receipts"
+            - "Fails closed when removed-cli is absent or the model is off the allowlist (buildLineageCommand throws, exit non-zero) — a requested removed-cli executor never degrades to native"
         if_cli_pi:
           command: |
             node .skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs --executor cli-pi {cli_dispatch_args}

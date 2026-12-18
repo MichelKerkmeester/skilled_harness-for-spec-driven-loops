@@ -17,7 +17,7 @@ trigger: {kind: manual}
 #   until: the report is filed
 #   until_check: test -f reports/nightly.md
 # Executor block. Pick a cli-* kind: native is refused, since its child inherits your full environment.
-# Only cli-codex, cli-cursor and cli-deepseek-harness can write. The others need sandbox: read-only.
+# Only cli-codex, removed-cli and removed-cli can write. The others need sandbox: read-only.
 # Keys past kind (model and the like) go to the executor as written.
 runtime: {kind: cli-codex}
 # Limits. Defaults: maxIterations 10, maxDurationMinutes 120, timeoutSeconds 900.

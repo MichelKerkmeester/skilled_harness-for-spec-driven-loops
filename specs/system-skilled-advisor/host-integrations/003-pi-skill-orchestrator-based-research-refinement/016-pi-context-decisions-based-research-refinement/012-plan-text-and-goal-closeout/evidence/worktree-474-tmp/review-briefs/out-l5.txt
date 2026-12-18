@@ -30,13 +30,13 @@ FINDINGS: 2
   - It has one caller, `main()`.
   - `process.stdout` fits the optional stream type.
   - The deferred receipt commits only when the write reports no error, and the test fails if the change is reverted.
-- **DSH clock log:** `advanceDirectiveLifecycleBoundary` returns false only when the write fails (`FileDirectiveLifecycleStore.advance`), so a false return for a named session is a real failure. The named-session test fails if the change is reverted. The two other new tests ("keeps the receipt when a floored turn routes to the same skill" and "a session with no id logs no unmoved clock") pass either way, which is expected because they check that nothing is removed or logged by mistake.
+- **removed-cli clock log:** `advanceDirectiveLifecycleBoundary` returns false only when the write fails (`FileDirectiveLifecycleStore.advance`), so a false return for a named session is a real failure. The named-session test fails if the change is reverted. The two other new tests ("keeps the receipt when a floored turn routes to the same skill" and "a session with no id logs no unmoved clock") pass either way, which is expected because they check that nothing is removed or logged by mistake.
 
 Not checked: I did not run the test suites or `tsc`, because the brief forbids running tests and builds. I did not run `quality-gate.cjs --explain`; I reviewed against sk-code-review's baseline rules only.
 
 FILES READ:
 - .skilled/skills/system-skill-advisor/hooks/claude/user-prompt-submit.ts
-- .skilled/skills/system-skill-advisor/hooks/dsh/prompt-advisor.mjs
+- .skilled/skills/system-skill-advisor/hooks/removed-cli/prompt-advisor.mjs
 - .skilled/skills/system-skill-advisor/hooks/lib/route-receipt.ts
 - .skilled/skills/system-skill-advisor/hooks/lib/skill-advisor-cli-fallback.ts (diff)
 - .skilled/skills/system-skill-advisor/hooks/lib/directive-lifecycle.ts
@@ -49,7 +49,7 @@ FILES READ:
 - .skilled/skills/system-skill-advisor/runtime/scripts/skill_advisor.py
 - .skilled/skills/system-skill-advisor/runtime/dist/hooks/lib/skill-advisor-cli-fallback.js (imports)
 - .skilled/hooks/shared/hook-flags.cjs
-- all test diffs under .skilled/skills/system-skill-advisor/runtime/tests and hooks/tests/dsh-prompt-advisor.test.mjs
+- all test diffs under .skilled/skills/system-skill-advisor/runtime/tests and hooks/tests/removed-cli-prompt-advisor.test.mjs
 - the Known Limitations sections of phases 002, 004, 007, 009 and 011 implementation-summary.md
 - .skilled/skills/sk-code/sk-code-review/SKILL.md
 

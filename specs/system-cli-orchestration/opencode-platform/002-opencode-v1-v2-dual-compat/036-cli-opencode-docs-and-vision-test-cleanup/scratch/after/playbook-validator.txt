@@ -13,13 +13,13 @@ PASS package=system-cli-orchestration/cli-codex tier=FAIL_CLOSED scenarios=42 ca
   WARN PROMPT_UNSYNCED manual-testing-playbook.md:235 cli-invocation/codex-exec-review.md:29 scenario contract prompt differs from the root summary prompt
   WARN PROMPT_UNSYNCED manual-testing-playbook.md:715 codex-cloud/codex-cloud-dispatch.md:29 scenario contract prompt differs from the root summary prompt
   WARN PROMPT_UNSYNCED manual-testing-playbook.md:295 sandbox-modes/workspace-write-sandbox.md:29 scenario contract prompt differs from the root summary prompt
-PASS package=system-cli-orchestration/cli-cursor tier=FAIL_CLOSED scenarios=40 categories=13 operator=40 routing_gold_excluded=0 violations=0 warnings=5
+PASS package=system-cli-orchestration/removed-cli tier=FAIL_CLOSED scenarios=40 categories=13 operator=40 routing_gold_excluded=0 violations=0 warnings=5
   WARN BACKTICK_PATH_UNRESOLVED manual-testing-playbook.md:361 backticked path resolves from no scenario, playbook, skill, hub or repository base: .cursor/worktrees.json
   WARN HAND_TYPED_CENSUS manual-testing-playbook.md root contains a hand-typed census (40 scenarios, 13 categories); derived census is 40 scenarios across 13 categories
   WARN PROMPT_UNSYNCED agents-skills-rules/command-roster-invocation.md:80 agents-skills-rules/command-roster-invocation.md:25 scenario contract prompt differs from the execution table's Exact Prompt
   WARN PROMPT_UNSYNCED mcp-integration/mcp-list-list-tools.md:50 mcp-integration/mcp-list-list-tools.md:29 scenario contract prompt differs from the execution table's Exact Prompt
   WARN BACKTICK_PATH_UNRESOLVED worktree-isolation/worktree-dry-run-inspection.md:15 backticked path resolves from no scenario, playbook, skill, hub or repository base: .cursor/worktrees.json
-PASS package=system-cli-orchestration/cli-devin tier=FAIL_CLOSED scenarios=36 categories=12 operator=36 routing_gold_excluded=0 violations=0 warnings=2
+PASS package=system-cli-orchestration/removed-cli tier=FAIL_CLOSED scenarios=36 categories=12 operator=36 routing_gold_excluded=0 violations=0 warnings=2
   WARN HAND_TYPED_CENSUS manual-testing-playbook.md root contains a hand-typed census (36 scenarios, 12 categories); derived census is 36 scenarios across 12 categories
   WARN PROMPT_UNSYNCED hooks/confirmed-events-smoke-matrix.md:55 hooks/confirmed-events-smoke-matrix.md:25 scenario contract prompt differs from the execution table's Exact Prompt
 PASS package=system-cli-orchestration/cli-hermes tier=FAIL_CLOSED scenarios=45 categories=11 operator=45 routing_gold_excluded=0 violations=0 warnings=1
@@ -122,7 +122,7 @@ PASS package=sk-prompt tier=FAIL_CLOSED scenarios=28 categories=7 operator=28 ro
   WARN HAND_TYPED_CENSUS manual-testing-playbook.md root contains a hand-typed census (28 scenarios); derived census is 28 scenarios across 7 categories
 PASS package=sk-vision tier=FAIL_CLOSED scenarios=25 categories=6 operator=25 routing_gold_excluded=0 violations=0 warnings=6
   WARN PROMPT_UNSYNCED guaranteed-vision/classifier-and-env.md:38 guaranteed-vision/classifier-and-env.md:29 scenario contract prompt differs from the execution table's Exact Prompt
-  WARN PROMPT_UNSYNCED manual-testing-playbook.md:456 host-adapters/devin-hook.md:29 scenario contract prompt differs from the root summary prompt
+  WARN PROMPT_UNSYNCED manual-testing-playbook.md:456 host-adapters/removed-cli-hook.md:29 scenario contract prompt differs from the root summary prompt
   WARN PROMPT_UNSYNCED manual-testing-playbook.md:424 host-adapters/opencode-plugin.md:29 scenario contract prompt differs from the root summary prompt
   WARN PROMPT_UNSYNCED manual-testing-playbook.md:440 host-adapters/pi-extension.md:29 scenario contract prompt differs from the root summary prompt
   WARN PROMPT_UNSYNCED host-adapters/vision-blind-model.md:38 host-adapters/vision-blind-model.md:29 scenario contract prompt differs from the execution table's Exact Prompt

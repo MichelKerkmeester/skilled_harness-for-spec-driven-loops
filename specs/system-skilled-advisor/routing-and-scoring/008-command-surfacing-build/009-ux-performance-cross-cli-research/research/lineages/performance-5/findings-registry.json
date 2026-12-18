@@ -142,7 +142,7 @@
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/arm-evidence.txt`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/arenas.txt`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/{claude,opencode,pi,devin,dsh}.jsonl`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/{claude,opencode,pi,removed-cli,removed-cli}.jsonl`",
         "`$TMPDIR/speckit-skill-advisor-metrics/*.jsonl` (694 files, 17,775 duration rows)",
         "`~/.local/share/opencode/{opencode.db,opencode-v1.db,opencode-v2.db,opencode-rerun.db,opencode-shots.db}` (read-only)",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/run-command-behaviour.mjs:78-81, 965, 1063-1095`",
@@ -155,13 +155,13 @@
     },
     {
       "id": "finding-1-3-no-measured-hook-path-exceeded-the-claude-2-500-ms-budget-but-the-worst-row-used",
-      "text": "**No measured hook path exceeded the Claude 2,500 ms budget, but the worst row used 88.7 percent of it.** The maximum 2,218 ms leaves 282 ms of headroom against the Claude hook budget; three rows sit above 2,000 ms. The Codex adapter's 2,800 ms budget and Devin/Cursor's 10 s budgets are farther away. [SOURCE: $TMPDIR/speckit-skill-advisor-metrics/*.jsonl] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/claude/user-prompt-submit.ts:21]",
+      "text": "**No measured hook path exceeded the Claude 2,500 ms budget, but the worst row used 88.7 percent of it.** The maximum 2,218 ms leaves 282 ms of headroom against the Claude hook budget; three rows sit above 2,000 ms. The Codex adapter's 2,800 ms budget and removed-cli/Cursor's 10 s budgets are farther away. [SOURCE: $TMPDIR/speckit-skill-advisor-metrics/*.jsonl] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/claude/user-prompt-submit.ts:21]",
       "addedAtIteration": 1,
       "sources": [
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/arm-evidence.txt`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/arenas.txt`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/{claude,opencode,pi,devin,dsh}.jsonl`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/{claude,opencode,pi,removed-cli,removed-cli}.jsonl`",
         "`$TMPDIR/speckit-skill-advisor-metrics/*.jsonl` (694 files, 17,775 duration rows)",
         "`~/.local/share/opencode/{opencode.db,opencode-v1.db,opencode-v2.db,opencode-rerun.db,opencode-shots.db}` (read-only)",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/run-command-behaviour.mjs:78-81, 965, 1063-1095`",
@@ -180,7 +180,7 @@
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/arm-evidence.txt`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/arenas.txt`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/{claude,opencode,pi,devin,dsh}.jsonl`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/{claude,opencode,pi,removed-cli,removed-cli}.jsonl`",
         "`$TMPDIR/speckit-skill-advisor-metrics/*.jsonl` (694 files, 17,775 duration rows)",
         "`~/.local/share/opencode/{opencode.db,opencode-v1.db,opencode-v2.db,opencode-rerun.db,opencode-shots.db}` (read-only)",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/run-command-behaviour.mjs:78-81, 965, 1063-1095`",
@@ -199,7 +199,7 @@
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/arm-evidence.txt`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/arenas.txt`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/{claude,opencode,pi,devin,dsh}.jsonl`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/{claude,opencode,pi,removed-cli,removed-cli}.jsonl`",
         "`$TMPDIR/speckit-skill-advisor-metrics/*.jsonl` (694 files, 17,775 duration rows)",
         "`~/.local/share/opencode/{opencode.db,opencode-v1.db,opencode-v2.db,opencode-rerun.db,opencode-shots.db}` (read-only)",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/run-command-behaviour.mjs:78-81, 965, 1063-1095`",
@@ -218,7 +218,7 @@
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/arm-evidence.txt`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/arenas.txt`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/{claude,opencode,pi,devin,dsh}.jsonl`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/{claude,opencode,pi,removed-cli,removed-cli}.jsonl`",
         "`$TMPDIR/speckit-skill-advisor-metrics/*.jsonl` (694 files, 17,775 duration rows)",
         "`~/.local/share/opencode/{opencode.db,opencode-v1.db,opencode-v2.db,opencode-rerun.db,opencode-shots.db}` (read-only)",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/run-command-behaviour.mjs:78-81, 965, 1063-1095`",
@@ -237,7 +237,7 @@
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/arm-evidence.txt`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/arenas.txt`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/{claude,opencode,pi,devin,dsh}.jsonl`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/{claude,opencode,pi,removed-cli,removed-cli}.jsonl`",
         "`$TMPDIR/speckit-skill-advisor-metrics/*.jsonl` (694 files, 17,775 duration rows)",
         "`~/.local/share/opencode/{opencode.db,opencode-v1.db,opencode-v2.db,opencode-rerun.db,opencode-shots.db}` (read-only)",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/run-command-behaviour.mjs:78-81, 965, 1063-1095`",
@@ -256,7 +256,7 @@
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/arm-evidence.txt`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/arenas.txt`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/{claude,opencode,pi,devin,dsh}.jsonl`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/{claude,opencode,pi,removed-cli,removed-cli}.jsonl`",
         "`$TMPDIR/speckit-skill-advisor-metrics/*.jsonl` (694 files, 17,775 duration rows)",
         "`~/.local/share/opencode/{opencode.db,opencode-v1.db,opencode-v2.db,opencode-rerun.db,opencode-shots.db}` (read-only)",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/run-command-behaviour.mjs:78-81, 965, 1063-1095`",
@@ -275,7 +275,7 @@
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/arm-evidence.txt`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/arenas.txt`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/{claude,opencode,pi,devin,dsh}.jsonl`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/{claude,opencode,pi,removed-cli,removed-cli}.jsonl`",
         "`$TMPDIR/speckit-skill-advisor-metrics/*.jsonl` (694 files, 17,775 duration rows)",
         "`~/.local/share/opencode/{opencode.db,opencode-v1.db,opencode-v2.db,opencode-rerun.db,opencode-shots.db}` (read-only)",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/run-command-behaviour.mjs:78-81, 965, 1063-1095`",
@@ -294,7 +294,7 @@
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/arm-evidence.txt`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/arenas.txt`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/{claude,opencode,pi,devin,dsh}.jsonl`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/{claude,opencode,pi,removed-cli,removed-cli}.jsonl`",
         "`$TMPDIR/speckit-skill-advisor-metrics/*.jsonl` (694 files, 17,775 duration rows)",
         "`~/.local/share/opencode/{opencode.db,opencode-v1.db,opencode-v2.db,opencode-rerun.db,opencode-shots.db}` (read-only)",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/run-command-behaviour.mjs:78-81, 965, 1063-1095`",
@@ -307,13 +307,13 @@
     },
     {
       "id": "finding-1-8-the-committed-arm-s-capped-turn-count-is-47-not-the-41-in-the-dispatch-brief-sum",
-      "text": "**The committed arm's capped-turn count is 47, not the 41 in the dispatch brief.** `summary-arm.json` counts opencode 26 (15 off, 11 on), devin 19 (10 off, 9 on), pi 2 (off), claude 0 and dsh 0 across 400 runs. The raw exit census agrees except for one row: 28 runs exited 143 (opencode 26, pi 2) and 20 exited null (devin), of which one null is the documented `fresh-skill-04` rebase row rather than a cap. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json] [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/opencode.jsonl]",
+      "text": "**The committed arm's capped-turn count is 47, not the 41 in the dispatch brief.** `summary-arm.json` counts opencode 26 (15 off, 11 on), removed-cli 19 (10 off, 9 on), pi 2 (off), claude 0 and removed-cli 0 across 400 runs. The raw exit census agrees except for one row: 28 runs exited 143 (opencode 26, pi 2) and 20 exited null (removed-cli), of which one null is the documented `fresh-skill-04` rebase row rather than a cap. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json] [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/opencode.jsonl]",
       "addedAtIteration": 1,
       "sources": [
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/arm-evidence.txt`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/arenas.txt`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/{claude,opencode,pi,devin,dsh}.jsonl`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/{claude,opencode,pi,removed-cli,removed-cli}.jsonl`",
         "`$TMPDIR/speckit-skill-advisor-metrics/*.jsonl` (694 files, 17,775 duration rows)",
         "`~/.local/share/opencode/{opencode.db,opencode-v1.db,opencode-v2.db,opencode-rerun.db,opencode-shots.db}` (read-only)",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/run-command-behaviour.mjs:78-81, 965, 1063-1095`",
@@ -332,7 +332,7 @@
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/arm-evidence.txt`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/arenas.txt`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/{claude,opencode,pi,devin,dsh}.jsonl`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/{claude,opencode,pi,removed-cli,removed-cli}.jsonl`",
         "`$TMPDIR/speckit-skill-advisor-metrics/*.jsonl` (694 files, 17,775 duration rows)",
         "`~/.local/share/opencode/{opencode.db,opencode-v1.db,opencode-v2.db,opencode-rerun.db,opencode-shots.db}` (read-only)",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/run-command-behaviour.mjs:78-81, 965, 1063-1095`",
@@ -350,7 +350,7 @@
       "sources": [
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/step-reader/sessions/*.json` (20 sessions)",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/step-reader/pick.txt`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/{claude,opencode,pi,devin,dsh}.jsonl`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/{claude,opencode,pi,removed-cli,removed-cli}.jsonl`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/run-command-behaviour.mjs:78-81, 846-884, 965, 1063-1095`",
         "`$TMPDIR/speckit-skill-advisor-metrics/*.jsonl`"
@@ -358,12 +358,12 @@
     },
     {
       "id": "finding-2-5-a-runtime-keyed-cap-is-the-wrong-lever-a-behaviour-keyed-cap-is-the-targeted-one",
-      "text": "**A runtime-keyed cap is the wrong lever; a behaviour-keyed cap is the targeted one.** Claude and DSH capped 0 of 80 fresh runs each, so a runtime key would give them nothing. OpenCode and Devin carried all 48 caps. What would remove them is giving a turn the 900 s cap once it opens a workflow, not because of which runtime carried it. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/claude.jsonl] [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/dsh.jsonl]",
+      "text": "**A runtime-keyed cap is the wrong lever; a behaviour-keyed cap is the targeted one.** Claude and removed-cli capped 0 of 80 fresh runs each, so a runtime key would give them nothing. OpenCode and removed-cli carried all 48 caps. What would remove them is giving a turn the 900 s cap once it opens a workflow, not because of which runtime carried it. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/claude.jsonl] [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl]",
       "addedAtIteration": 2,
       "sources": [
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/step-reader/sessions/*.json` (20 sessions)",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/step-reader/pick.txt`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/{claude,opencode,pi,devin,dsh}.jsonl`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/{claude,opencode,pi,removed-cli,removed-cli}.jsonl`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/run-command-behaviour.mjs:78-81, 846-884, 965, 1063-1095`",
         "`$TMPDIR/speckit-skill-advisor-metrics/*.jsonl`"
@@ -371,12 +371,12 @@
     },
     {
       "id": "finding-2-1-every-capped-turn-sits-in-the-300-s-group-not-one-900-s-row-was-cut-all-48-raw-c",
-      "text": "**Every capped turn sits in the 300 s group; not one 900 s row was cut.** All 48 raw cap exits are `fresh-*` rows: opencode 26, devin 20 (19 counted plus the restore-failed `fresh-skill-04` null), pi 2, claude 0, dsh 0. The six `g2-*` rows, which get 900 s, were never capped. The 47-count in the committed summary and the 48 raw exits differ only by that restore-failed row. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/opencode.jsonl] [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/devin.jsonl] [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json]",
+      "text": "**Every capped turn sits in the 300 s group; not one 900 s row was cut.** All 48 raw cap exits are `fresh-*` rows: opencode 26, removed-cli 20 (19 counted plus the restore-failed `fresh-skill-04` null), pi 2, claude 0, removed-cli 0. The six `g2-*` rows, which get 900 s, were never capped. The 47-count in the committed summary and the 48 raw exits differ only by that restore-failed row. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/opencode.jsonl] [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/removed-cli.jsonl] [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json]",
       "addedAtIteration": 2,
       "sources": [
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/step-reader/sessions/*.json` (20 sessions)",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/step-reader/pick.txt`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/{claude,opencode,pi,devin,dsh}.jsonl`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/{claude,opencode,pi,removed-cli,removed-cli}.jsonl`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/run-command-behaviour.mjs:78-81, 846-884, 965, 1063-1095`",
         "`$TMPDIR/speckit-skill-advisor-metrics/*.jsonl`"
@@ -389,7 +389,7 @@
       "sources": [
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/step-reader/sessions/*.json` (20 sessions)",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/step-reader/pick.txt`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/{claude,opencode,pi,devin,dsh}.jsonl`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/{claude,opencode,pi,removed-cli,removed-cli}.jsonl`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/run-command-behaviour.mjs:78-81, 846-884, 965, 1063-1095`",
         "`$TMPDIR/speckit-skill-advisor-metrics/*.jsonl`"
@@ -397,12 +397,12 @@
     },
     {
       "id": "finding-2-3-successful-turns-stack-against-the-300-s-boundary-so-the-cap-slices-a-live-tail-",
-      "text": "**Successful turns stack against the 300 s boundary, so the cap slices a live tail rather than a hang.** The 20 sampled sessions run 15, 24, 25, 41, 44, 61, 63, 72, 79, 90, 104, 167, 291, 293, 293, 298 s (DSH 64, 240, 262, 298 s). Four sampled successes finish within 10 s of the cap, on three runtimes. A cap that were 2.5x a typical turn would not have four of twenty completions inside its last 10 seconds. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/step-reader/sessions/] [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/step-reader/pick.txt]",
+      "text": "**Successful turns stack against the 300 s boundary, so the cap slices a live tail rather than a hang.** The 20 sampled sessions run 15, 24, 25, 41, 44, 61, 63, 72, 79, 90, 104, 167, 291, 293, 293, 298 s (removed-cli 64, 240, 262, 298 s). Four sampled successes finish within 10 s of the cap, on three runtimes. A cap that were 2.5x a typical turn would not have four of twenty completions inside its last 10 seconds. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/step-reader/sessions/] [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/step-reader/pick.txt]",
       "addedAtIteration": 2,
       "sources": [
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/step-reader/sessions/*.json` (20 sessions)",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/step-reader/pick.txt`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/{claude,opencode,pi,devin,dsh}.jsonl`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/{claude,opencode,pi,removed-cli,removed-cli}.jsonl`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/run-command-behaviour.mjs:78-81, 846-884, 965, 1063-1095`",
         "`$TMPDIR/speckit-skill-advisor-metrics/*.jsonl`"
@@ -415,7 +415,7 @@
       "sources": [
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/step-reader/sessions/*.json` (20 sessions)",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/step-reader/pick.txt`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/{claude,opencode,pi,devin,dsh}.jsonl`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/{claude,opencode,pi,removed-cli,removed-cli}.jsonl`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/run-command-behaviour.mjs:78-81, 846-884, 965, 1063-1095`",
         "`$TMPDIR/speckit-skill-advisor-metrics/*.jsonl`"
@@ -423,12 +423,12 @@
     },
     {
       "id": "finding-2-7-the-cap-s-cost-is-measurable-in-lost-judgeable-rows-not-in-wall-time-saved-26-of",
-      "text": "**The cap's cost is measurable in lost judgeable rows, not in wall time saved.** 26 of 80 OpenCode fresh runs (32.5 percent) and 20 of 81 Devin fresh runs (24.7 percent) ended capped, against 0 of 80 on Claude and DSH. Those are the rows the summary already excludes from \"judgeable offers\", so the cap decides how much of the arm can be scored at all. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json]",
+      "text": "**The cap's cost is measurable in lost judgeable rows, not in wall time saved.** 26 of 80 OpenCode fresh runs (32.5 percent) and 20 of 81 removed-cli fresh runs (24.7 percent) ended capped, against 0 of 80 on Claude and removed-cli. Those are the rows the summary already excludes from \"judgeable offers\", so the cap decides how much of the arm can be scored at all. [SOURCE: specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json]",
       "addedAtIteration": 2,
       "sources": [
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/step-reader/sessions/*.json` (20 sessions)",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/step-reader/pick.txt`",
-        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/{claude,opencode,pi,devin,dsh}.jsonl`",
+        "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/runs/{claude,opencode,pi,removed-cli,removed-cli}.jsonl`",
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/033-untuned-arm-arena-run/scratch/summary-arm.json`",
         "`.skilled/skills/system-skill-advisor/runtime/scripts/routing-accuracy/run-command-behaviour.mjs:78-81, 846-884, 965, 1063-1095`",
         "`$TMPDIR/speckit-skill-advisor-metrics/*.jsonl`"
@@ -469,7 +469,7 @@
     },
     {
       "id": "finding-3-6-coverage-is-claude-dominated-so-a-built-state-p95-is-effectively-claude-s-p95-re",
-      "text": "**Coverage is Claude-dominated, so a \"built-state p95\" is effectively Claude's p95.** Real rows by runtime: claude 1,794 (75.5 percent), pi 272, dsh 131, devin 117, vibe 49, codex 12, cursor 0. The per-runtime p95s differ (claude 292, dsh 243, devin 230, pi 179, vibe 742), and only Claude and Vibe have enough rows to read a tail. [SOURCE: $TMPDIR/speckit-skill-advisor-metrics/*.jsonl]",
+      "text": "**Coverage is Claude-dominated, so a \"built-state p95\" is effectively Claude's p95.** Real rows by runtime: claude 1,794 (75.5 percent), pi 272, removed-cli 131, removed-cli 117, vibe 49, codex 12, cursor 0. The per-runtime p95s differ (claude 292, removed-cli 243, removed-cli 230, pi 179, vibe 742), and only Claude and Vibe have enough rows to read a tail. [SOURCE: $TMPDIR/speckit-skill-advisor-metrics/*.jsonl]",
       "addedAtIteration": 3,
       "sources": [
         "`$TMPDIR/speckit-skill-advisor-metrics/*.jsonl` (458 duration-bearing files; 77 sweep files and 381 real files)",
@@ -546,8 +546,8 @@
       ]
     },
     {
-      "id": "finding-4-3-per-runtime-live-p95-is-308-ms-on-claude-279-on-dsh-264-on-pi-237-on-devin-and-7",
-      "text": "**Per-runtime live p95 is 308 ms on Claude, 279 on DSH, 264 on Pi, 237 on Devin and 742 on Vibe.** Codex has six live rows at p95 161 ms, too few to read. Vibe is the only runtime whose p95 exceeds Claude's, and it is also the one with the smallest live sample (49 rows). [SOURCE: $TMPDIR/speckit-skill-advisor-metrics/*.jsonl]",
+      "id": "finding-4-3-per-runtime-live-p95-is-308-ms-on-claude-279-on-removed-cli-264-on-pi-237-on-removed-cli-and-7",
+      "text": "**Per-runtime live p95 is 308 ms on Claude, 279 on removed-cli, 264 on Pi, 237 on removed-cli and 742 on Vibe.** Codex has six live rows at p95 161 ms, too few to read. Vibe is the only runtime whose p95 exceeds Claude's, and it is also the one with the smallest live sample (49 rows). [SOURCE: $TMPDIR/speckit-skill-advisor-metrics/*.jsonl]",
       "addedAtIteration": 4,
       "sources": [
         "`specs/system-skill-advisor/routing-and-scoring/008-command-surfacing-build/003-plain-chat-command-reach/scratch/hook-latency-{before,after,top-only}.json`",
@@ -761,8 +761,8 @@
       ]
     },
     {
-      "id": "finding-8-1-the-hook-ledger-per-runtime-uncached-claude-p50-172-p95-618-ms-n-529-devin-160-2",
-      "text": "**The hook ledger, per runtime, uncached:** Claude p50 172, p95 618 ms (n 529); Devin 160/237 (n 44); DSH 165/243 (n 49); Pi 161/264 (n 48); Vibe 140/742 (n 41); Codex four rows at 0 ms, unusable. Cached: Claude 30/151 (n 926), Pi 140/327 (n 20), DSH 139/323 (n 20), Vibe 142/220 (n 8), Devin 200/230 (n 4). [SOURCE: $TMPDIR/speckit-skill-advisor-metrics/*.jsonl]",
+      "id": "finding-8-1-the-hook-ledger-per-runtime-uncached-claude-p50-172-p95-618-ms-n-529-removed-cli-160-2",
+      "text": "**The hook ledger, per runtime, uncached:** Claude p50 172, p95 618 ms (n 529); removed-cli 160/237 (n 44); removed-cli 165/243 (n 49); Pi 161/264 (n 48); Vibe 140/742 (n 41); Codex four rows at 0 ms, unusable. Cached: Claude 30/151 (n 926), Pi 140/327 (n 20), removed-cli 139/323 (n 20), Vibe 142/220 (n 8), removed-cli 200/230 (n 4). [SOURCE: $TMPDIR/speckit-skill-advisor-metrics/*.jsonl]",
       "addedAtIteration": 8,
       "sources": [
         "`$TMPDIR/speckit-skill-advisor-metrics/*.jsonl`",
@@ -786,7 +786,7 @@
     },
     {
       "id": "finding-8-2-the-three-in-process-runtimes-share-one-profile-and-claude-is-the-outlier-at-the",
-      "text": "**The three in-process runtimes share one profile and Claude is the outlier at the tail.** Pi, DSH and Devin land at uncached p50 160-165 ms and p95 237-264 ms; Claude's uncached p95 is 618 ms, 2.3-2.6x theirs. The difference tracks the process chain: three Node starts on Claude against an in-process plugin elsewhere. [SOURCE: $TMPDIR/speckit-skill-advisor-metrics/*.jsonl] [INFERENCE: based on the runtime split and the Claude-only three-command hook configuration]",
+      "text": "**The three in-process runtimes share one profile and Claude is the outlier at the tail.** Pi, removed-cli and removed-cli land at uncached p50 160-165 ms and p95 237-264 ms; Claude's uncached p95 is 618 ms, 2.3-2.6x theirs. The difference tracks the process chain: three Node starts on Claude against an in-process plugin elsewhere. [SOURCE: $TMPDIR/speckit-skill-advisor-metrics/*.jsonl] [INFERENCE: based on the runtime split and the Claude-only three-command hook configuration]",
       "addedAtIteration": 8,
       "sources": [
         "`$TMPDIR/speckit-skill-advisor-metrics/*.jsonl`",
@@ -974,7 +974,7 @@
     },
     {
       "id": "ruled-out-417c15180a25",
-      "text": "Per-runtime cached medians on Devin and Codex: four and two rows respectively, too few to read.",
+      "text": "Per-runtime cached medians on removed-cli and Codex: four and two rows respectively, too few to read.",
       "contentHash": "417c15180a25",
       "addedAtIteration": 8
     },

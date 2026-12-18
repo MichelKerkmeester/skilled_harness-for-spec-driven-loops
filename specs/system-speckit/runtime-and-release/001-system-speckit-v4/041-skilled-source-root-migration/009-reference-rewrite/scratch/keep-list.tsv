@@ -10,9 +10,9 @@
 .gitignore	^# The global ~/\.gitignore_global ignores /\.opencode/ for symlinked repos\.$
 .gitignore	^# But THIS repo is the SOURCE of \.opencode/ content
 .gitignore	^!\.opencode/$
-# Devin finds skills through its provider roster, which has no .skilled entry.
-.devin/SYNC.md	discovers the repo's `\.opencode/skills/` packets on its own
-.devin/SYNC.md	Devin also discovers the 12 `\.opencode/skills/` packets on its own
+# removed-cli finds skills through its provider roster, which has no .skilled entry.
+.removed-cli/SYNC.md	discovers the repo's `\.opencode/skills/` packets on its own
+.removed-cli/SYNC.md	removed-cli also discovers the 12 `\.opencode/skills/` packets on its own
 # The Hermes code_mode launcher argument resolves in consumer projects that expose only .opencode.
 .hermes/SYNC.md	--args \.opencode/bin/mcp-code-mode-launcher\.cjs
 # The agent mirror library the gate readiness decision owns resolves the canonical agent through `.opencode/agents`, so its test fixtures build that path.

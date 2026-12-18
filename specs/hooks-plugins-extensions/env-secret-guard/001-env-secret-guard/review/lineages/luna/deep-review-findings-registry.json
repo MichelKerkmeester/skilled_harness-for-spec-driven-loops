@@ -101,7 +101,7 @@
     {
       "findingId": "R3-P2-001",
       "severity": "P2",
-      "title": "The central DSH coverage table omits grep although the registered guard handles it",
+      "title": "The central removed-cli coverage table omits grep although the registered guard handles it",
       "file": ".skilled/hooks/env-secret-guard/README.md",
       "line": 77,
       "description": "",
@@ -221,7 +221,7 @@
     {
       "findingId": "R3-P2-001",
       "severity": "P2",
-      "title": "The central DSH coverage table omits grep although the registered guard handles it",
+      "title": "The central removed-cli coverage table omits grep although the registered guard handles it",
       "file": ".skilled/hooks/env-secret-guard/README.md",
       "line": 77,
       "description": "",
@@ -340,7 +340,7 @@
     {
       "findingId": "R3-P2-001",
       "severity": "P2",
-      "title": "The central DSH coverage table omits grep although the registered guard handles it",
+      "title": "The central removed-cli coverage table omits grep although the registered guard handles it",
       "file": ".skilled/hooks/env-secret-guard/README.md",
       "line": 77,
       "description": "",

@@ -34,12 +34,12 @@ WRITE:
    - Same five sections as the save-writer file. Section 3 has a stage table with one row per
      stage `| S0 |` to `| S11 |` (exactly 12 rows starting with `| S<n> |`), then a
      `### Conversation Script` heading with ONE ```json conversation block.
-   - Block: "runtimes": ["claude-code","opencode","codex","pi","devin"]. "setup" builds the
+   - Block: "runtimes": ["claude-code","opencode","codex","pi","removed-cli"]. "setup" builds the
      scratch project in the current folder as plan.md's Scratch project bullet says (git init,
      .claude/settings.json and hook links, AGENTS.md and CLAUDE.md copied, demo packet via the
      spec-kit create script, .opencode folder, real .skilled/skills/.state dir, symlinks for
      .skilled/hooks, .skilled/bin, .skilled/skills/system-spec-kit into $CONVERSATION_REPO_ROOT,
-     and copies of each runtime's project config .claude .opencode .codex .pi .devin; for Codex
+     and copies of each runtime's project config .claude .opencode .codex .pi .removed-cli; for Codex
      write default_mode_request_user_input = true only into the scratch .codex/config.toml).
    - Turns, ids exactly: S0 (check-only, no send: baselines; git status --short --ignored on
      the repo's specs and .skilled/skills/.state saved to $CONVERSATION_TURN_DIR), S1 to S7,

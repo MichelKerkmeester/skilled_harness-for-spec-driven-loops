@@ -1,7 +1,7 @@
 D01 validator   exit=0 OK  command references resolve across 85 asset file(s) [create, deep, design, doctor, prompt, speckit].
 D01 self-test   [self-test] real tree resolves clean: PASS (0 unresolved)
-X01 command-tree-parity   vibe-checks=3 vibe-filters=2 dsh-filters=2
-X01 spec-kit-check   vibe-checks=3 vibe-filters=0 dsh-filters=0
+X01 command-tree-parity   vibe-checks=3 vibe-filters=2 removed-cli-filters=2
+X01 spec-kit-check   vibe-checks=3 vibe-filters=0 removed-cli-filters=0
 D03 docs        only-mentions=0
 D03 cli         ["the /create:sk-skill command is slow","sk-doc","/create:sk-skill","start"]
 D03 cli         ["what does /create:sk-skill do","sk-doc",null,null]

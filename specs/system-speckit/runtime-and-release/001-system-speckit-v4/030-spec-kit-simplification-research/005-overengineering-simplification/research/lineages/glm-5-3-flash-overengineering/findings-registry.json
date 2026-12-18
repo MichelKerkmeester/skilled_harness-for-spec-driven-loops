@@ -111,7 +111,7 @@
     {
       "id": "F12-five-schemas-one-contract",
       "severity": "P2",
-      "location": "runtime/hooks/{claude,codex,cursor,devin,pi}/",
+      "location": "runtime/hooks/{claude,codex,cursor,removed-cli,pi}/",
       "statement": "5 registration schemas and 5 verification narratives for one behavioral contract; 4x duplicated dispatch glue",
       "cost": "every settings edit must preserve fallback wrapping or the degradation signal goes dark",
       "recommendation": "keep (flag for run-9 usage census)",
@@ -424,7 +424,7 @@
     },
     {
       "id": "OQ3",
-      "q": "Do the cursor/codex/devin hook registrations exist in this checkout and are they exercised? (outside evidenceBoundary)",
+      "q": "Do the cursor/codex/removed-cli hook registrations exist in this checkout and are they exercised? (outside evidenceBoundary)",
       "fix": "the F12 usage census"
     },
     {

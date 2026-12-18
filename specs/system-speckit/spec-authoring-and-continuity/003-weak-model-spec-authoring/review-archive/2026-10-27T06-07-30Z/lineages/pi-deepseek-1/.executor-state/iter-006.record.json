@@ -96,7 +96,7 @@
     ],
     "selectionReason": "The parent criterion is decided by these three scripts, not by the report prose.",
     "discoveryMethods": ["direct_read", "scripted_check"],
-    "omittedHighRiskTargets": ["devin session database (read-only audit inputs, no finding)", "benchmark packet copies under /private/tmp (outside the repository)"],
+    "omittedHighRiskTargets": ["removed-cli session database (read-only audit inputs, no finding)", "benchmark packet copies under /private/tmp (outside the repository)"],
     "graphStatus": "unavailable",
     "semanticSearchStatus": "partial",
     "evidenceRefs": ["run-fresh2.sh:82", "justified-anchors.sh:26"]

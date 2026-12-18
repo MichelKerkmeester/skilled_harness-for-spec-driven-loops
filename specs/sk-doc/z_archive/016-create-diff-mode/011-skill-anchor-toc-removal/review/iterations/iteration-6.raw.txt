@@ -517,8 +517,8 @@ git: error: couldn't create cache file '/tmp/xcrun_db-hpQJpIil' (errno=Operation
 .opencode/skills/cli-claude-code/manual_testing_playbook/manual_testing_playbook.md
 .opencode/skills/cli-codex/README.md
 .opencode/skills/cli-codex/manual_testing_playbook/manual_testing_playbook.md
-.opencode/skills/cli-devin/README.md
-.opencode/skills/cli-devin/manual_testing_playbook/manual_testing_playbook.md
+.opencode/skills/removed-cli/README.md
+.opencode/skills/removed-cli/manual_testing_playbook/manual_testing_playbook.md
 .opencode/skills/cli-gemini/README.md
 .opencode/skills/cli-gemini/manual_testing_playbook/manual_testing_playbook.md
 .opencode/skills/cli-opencode/README.md
@@ -728,7 +728,7 @@ git: error: couldn't create cache file '/tmp/xcrun_db-hpQJpIil' (errno=Operation
 .opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/003-gemini-user-prompt-submit.md
 .opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/004-codex-hook-and-wrapper.md
 .opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/005-opencode-plugin-bridge.md
-.opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/006-devin-user-prompt-submit.md
+.opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/006-removed-cli-user-prompt-submit.md
 .opencode/skills/system-skill-advisor/manual_testing_playbook/03--compat-and-disable/001-python-shim-stdin.md
 .opencode/skills/system-skill-advisor/manual_testing_playbook/03--compat-and-disable/002-force-local-force-native.md
 .opencode/skills/system-skill-advisor/manual_testing_playbook/03--compat-and-disable/003-global-disable-flag.md
@@ -942,7 +942,7 @@ git: error: couldn't create cache file '/tmp/xcrun_db-hpQJpIil' (errno=Operation
 .opencode/skills/system-spec-kit/mcp_server/hooks/claude/README.md
 .opencode/skills/system-spec-kit/mcp_server/hooks/codex/README.md
 .opencode/skills/system-spec-kit/mcp_server/hooks/codex/lib/README.md
-.opencode/skills/system-spec-kit/mcp_server/hooks/devin/README.md
+.opencode/skills/system-spec-kit/mcp_server/hooks/removed-cli/README.md
 .opencode/skills/system-spec-kit/mcp_server/hooks/gemini/README.md
 .opencode/skills/system-spec-kit/mcp_server/lib/MODULE_MAP.md
 .opencode/skills/system-spec-kit/mcp_server/lib/README.md
@@ -1493,7 +1493,7 @@ md files 877
 .opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/003-gemini-user-prompt-submit.md
 .opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/004-codex-hook-and-wrapper.md
 .opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/005-opencode-plugin-bridge.md
-.opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/006-devin-user-prompt-submit.md
+.opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/006-removed-cli-user-prompt-submit.md
 .opencode/skills/system-skill-advisor/manual_testing_playbook/03--compat-and-disable/001-python-shim-stdin.md
 .opencode/skills/system-skill-advisor/manual_testing_playbook/03--compat-and-disable/002-force-local-force-native.md
 .opencode/skills/system-skill-advisor/manual_testing_playbook/03--compat-and-disable/003-global-disable-flag.md
@@ -1599,7 +1599,7 @@ md files 877
 .opencode/skills/README.md
 .opencode/skills/cli-claude-code/README.md
 .opencode/skills/cli-codex/README.md
-.opencode/skills/cli-devin/README.md
+.opencode/skills/removed-cli/README.md
 .opencode/skills/cli-gemini/README.md
 .opencode/skills/cli-opencode/README.md
 .opencode/skills/deep-agent-improvement/README.md

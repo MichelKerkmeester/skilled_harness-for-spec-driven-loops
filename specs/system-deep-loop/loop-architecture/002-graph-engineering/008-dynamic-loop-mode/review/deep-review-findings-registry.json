@@ -74,8 +74,8 @@
     {
       "findingId": "R5-P1-001",
       "severity": "P1",
-      "title": "/deep:loop has no prompt stub in the dsh and Vibe runtime mirrors; both mirror drift checks fail",
-      "file": ".dsh/SYNC.md",
+      "title": "/deep:loop has no prompt stub in the removed-cli and Vibe runtime mirrors; both mirror drift checks fail",
+      "file": ".removed-cli/SYNC.md",
       "line": 38,
       "description": "",
       "findingClass": null,
@@ -882,10 +882,10 @@
     {
       "findingId": "R10-P1-003",
       "severity": "P1",
-      "title": "R5-P1-001 recheck: dsh and Vibe still have no deep-loop prompt stub and both drift checks still exit 1",
-      "file": ".dsh/SYNC.md",
+      "title": "R5-P1-001 recheck: removed-cli and Vibe still have no deep-loop prompt stub and both drift checks still exit 1",
+      "file": ".removed-cli/SYNC.md",
       "line": 38,
-      "description": "`.dsh/prompts/` and `.vibe/prompts/` hold `deep-research.md` and `deep-review.md` but no `deep-loop.md`. `sync-prompts-dsh.cjs --check` prints `MISSING .dsh/prompts/deep-loop.md`, exit 1; `sync-prompts-vibe.cjs --check` prints `MISSING .vibe/prompts/deep-loop.md`, exit 1. `.dsh/SYNC.md:63` still says to run the generator when a command file is added.",
+      "description": "`.removed-cli/prompts/` and `.vibe/prompts/` hold `deep-research.md` and `deep-review.md` but no `deep-loop.md`. `sync-prompts-removed-cli.cjs --check` prints `MISSING .removed-cli/prompts/deep-loop.md`, exit 1; `sync-prompts-vibe.cjs --check` prints `MISSING .vibe/prompts/deep-loop.md`, exit 1. `.removed-cli/SYNC.md:63` still says to run the generator when a command file is added.",
       "dimension": "correctness",
       "firstSeen": 10,
       "lastSeen": 10,
@@ -1559,14 +1559,14 @@
       "id": "SL-703",
       "dimension": "traceability",
       "targetRefs": [
-        ".dsh/prompts",
+        ".removed-cli/prompts",
         ".vibe/prompts"
       ],
       "bugClass": "mirror_drift",
       "disposition": "ruled_out",
       "rationale": "reconfirms R5-P1-001",
       "evidenceRefs": [
-        ".dsh/SYNC.md:38"
+        ".removed-cli/SYNC.md:38"
       ],
       "reason": "already recorded as R5-P1-001, reconfirmed at P1"
     },
@@ -1828,14 +1828,14 @@
       "id": "SL-703",
       "dimension": "traceability",
       "targetRefs": [
-        ".dsh/prompts",
+        ".removed-cli/prompts",
         ".vibe/prompts"
       ],
       "bugClass": "mirror_drift",
       "disposition": "ruled_out",
       "rationale": "reconfirms R5-P1-001",
       "evidenceRefs": [
-        ".dsh/SYNC.md:38"
+        ".removed-cli/SYNC.md:38"
       ],
       "proof": "already recorded as R5-P1-001, reconfirmed at P1"
     },
@@ -1979,13 +1979,13 @@
       {
         "applicable": true,
         "evidence": [
-          ".dsh/SYNC.md:38",
-          ".dsh/SYNC.md:63"
+          ".removed-cli/SYNC.md:38",
+          ".removed-cli/SYNC.md:63"
         ],
         "gateClass": "advisory",
         "protocolId": "agent_cross_runtime",
         "status": "fail",
-        "summary": "dsh and Vibe prompt --check exit 1, deep-loop.md missing (R5-P1-001)"
+        "summary": "removed-cli and Vibe prompt --check exit 1, deep-loop.md missing (R5-P1-001)"
       },
       {
         "applicable": true,

@@ -24375,7 +24375,7 @@
       "path": ".opencode/skills/system-deep-loop/runtime/tests/unit/combo-matrix.vitest.ts"
     },
     {
-      "name": "fails closed for an out-of-roster cursor, devin, or pi model",
+      "name": "fails closed for an out-of-roster cursor, removed-cli, or pi model",
       "path": ".opencode/skills/system-deep-loop/runtime/tests/unit/combo-matrix.vitest.ts"
     },
     {
@@ -28871,11 +28871,11 @@
       "path": ".opencode/skills/system-deep-loop/runtime/tests/unit/executor-config.vitest.ts"
     },
     {
-      "name": "accepts cli-cursor as a fan-out lineage",
+      "name": "accepts removed-cli as a fan-out lineage",
       "path": ".opencode/skills/system-deep-loop/runtime/tests/unit/executor-config.vitest.ts"
     },
     {
-      "name": "accepts cli-cursor with its supported execution flags",
+      "name": "accepts removed-cli with its supported execution flags",
       "path": ".opencode/skills/system-deep-loop/runtime/tests/unit/executor-config.vitest.ts"
     },
     {
@@ -28967,7 +28967,7 @@
       "path": ".opencode/skills/system-deep-loop/runtime/tests/unit/executor-config.vitest.ts"
     },
     {
-      "name": "defines seven executor kinds including cli-devin and cli-pi",
+      "name": "defines seven executor kinds including removed-cli and cli-pi",
       "path": ".opencode/skills/system-deep-loop/runtime/tests/unit/executor-config.vitest.ts"
     },
     {
@@ -29095,7 +29095,7 @@
       "path": ".opencode/skills/system-deep-loop/runtime/tests/unit/executor-config.vitest.ts"
     },
     {
-      "name": "rejects configDir for cli-cursor",
+      "name": "rejects configDir for removed-cli",
       "path": ".opencode/skills/system-deep-loop/runtime/tests/unit/executor-config.vitest.ts"
     },
     {
@@ -29135,7 +29135,7 @@
       "path": ".opencode/skills/system-deep-loop/runtime/tests/unit/executor-config.vitest.ts"
     },
     {
-      "name": "rejects reasoningEffort for cli-cursor (no --reasoning-effort flag, no model[effort=...] bracket)",
+      "name": "rejects reasoningEffort for removed-cli (no --reasoning-effort flag, no model[effort=...] bracket)",
       "path": ".opencode/skills/system-deep-loop/runtime/tests/unit/executor-config.vitest.ts"
     },
     {
@@ -29655,11 +29655,11 @@
       "path": ".opencode/skills/system-deep-loop/runtime/tests/unit/fanout-run.vitest.ts"
     },
     {
-      "name": "builds the non-interactive cursor-agent command for workspace-write (force + sandbox enabled)",
+      "name": "builds the non-interactive removed-cli command for workspace-write (force + sandbox enabled)",
       "path": ".opencode/skills/system-deep-loop/runtime/tests/unit/fanout-run.vitest.ts"
     },
     {
-      "name": "builds the non-interactive devin command for workspace-write (dangerous with sandbox)",
+      "name": "builds the non-interactive removed-cli command for workspace-write (dangerous with sandbox)",
       "path": ".opencode/skills/system-deep-loop/runtime/tests/unit/fanout-run.vitest.ts"
     },
     {
@@ -29759,11 +29759,11 @@
       "path": ".opencode/skills/system-deep-loop/runtime/tests/unit/fanout-run.vitest.ts"
     },
     {
-      "name": "fails closed before command construction when cursor-agent is absent, ignoring the always-0 -p exit code",
+      "name": "fails closed before command construction when removed-cli is absent, ignoring the always-0 -p exit code",
       "path": ".opencode/skills/system-deep-loop/runtime/tests/unit/fanout-run.vitest.ts"
     },
     {
-      "name": "fails closed before command construction when devin is absent",
+      "name": "fails closed before command construction when removed-cli is absent",
       "path": ".opencode/skills/system-deep-loop/runtime/tests/unit/fanout-run.vitest.ts"
     },
     {
@@ -29795,11 +29795,11 @@
       "path": ".opencode/skills/system-deep-loop/runtime/tests/unit/fanout-run.vitest.ts"
     },
     {
-      "name": "fanout-run.cjs — cli-cursor adapter",
+      "name": "fanout-run.cjs — removed-cli adapter",
       "path": ".opencode/skills/system-deep-loop/runtime/tests/unit/fanout-run.vitest.ts"
     },
     {
-      "name": "fanout-run.cjs — cli-devin adapter",
+      "name": "fanout-run.cjs — removed-cli adapter",
       "path": ".opencode/skills/system-deep-loop/runtime/tests/unit/fanout-run.vitest.ts"
     },
     {
@@ -29935,11 +29935,11 @@
       "path": ".opencode/skills/system-deep-loop/runtime/tests/unit/fanout-run.vitest.ts"
     },
     {
-      "name": "keeps the Devin CJS allowlist aligned with the TS source",
+      "name": "keeps the removed-cli CJS allowlist aligned with the TS source",
       "path": ".opencode/skills/system-deep-loop/runtime/tests/unit/fanout-run.vitest.ts"
     },
     {
-      "name": "keeps the Devin CJS default aligned with the TS source",
+      "name": "keeps the removed-cli CJS default aligned with the TS source",
       "path": ".opencode/skills/system-deep-loop/runtime/tests/unit/fanout-run.vitest.ts"
     },
     {
@@ -29983,7 +29983,7 @@
       "path": ".opencode/skills/system-deep-loop/runtime/tests/unit/fanout-run.vitest.ts"
     },
     {
-      "name": "never forwards reasoningEffort or serviceTier, since Devin bakes both into the model uid",
+      "name": "never forwards reasoningEffort or serviceTier, since removed-cli bakes both into the model uid",
       "path": ".opencode/skills/system-deep-loop/runtime/tests/unit/fanout-run.vitest.ts"
     },
     {

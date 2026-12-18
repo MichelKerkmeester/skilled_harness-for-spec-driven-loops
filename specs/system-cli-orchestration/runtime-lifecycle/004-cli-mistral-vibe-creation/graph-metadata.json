@@ -6,7 +6,6 @@
   "children_ids": [
     "system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/001-deep-research",
     "system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/002-mistral-provider-roster",
-    "system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/003-dsh-mistral-route",
     "system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/004-vibe-contract-pin",
     "system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/005-cli-mistral-vibe-skill-packet",
     "system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/006-vibe-runtime-folder-and-mirrors",
@@ -66,7 +65,6 @@
       "decision-record.md",
       "002-mistral-provider-roster/evidence/probes.md",
       "001-deep-research/research-angles.md",
-      "003-dsh-mistral-route/scratch/draft-route-mistral-deepseek.patch.yml",
       "001-deep-research/research/phase-plan.md",
       "review-archive/2026-11-16T05-57-42Z/review-report.md",
       "review/review-report.md"
@@ -94,12 +92,6 @@
         "name": "research-angles.md",
         "kind": "doc",
         "path": "001-deep-research/research-angles.md",
-        "source": "derived"
-      },
-      {
-        "name": "draft-route-mistral-deepseek.patch.yml",
-        "kind": "config",
-        "path": "003-dsh-mistral-route/scratch/draft-route-mistral-deepseek.patch.yml",
         "source": "derived"
       },
       {
@@ -183,17 +175,17 @@
     ],
     "causal_summary": "The operator subscribed to Mistral, whose plan serves DeepSeek V4.1 Flash 1017 and GLM-5.3-Flash beside Mistral's own models and its Vibe coding agent",
     "created_at": "2026-11-14T12:01:21Z",
-    "last_save_at": "2026-12-11T15:09:08.802Z",
+    "last_save_at": "2026-12-18T10:19:36.579Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:5eaedf348cb8fae7f757eaaf09b9e209e1dd18d20f3d3b2746005da01f36227a",
+    "source_fingerprint": "sha256:1f17b4025259890cb3431116a1fdefabb69f3d6fc14ca6c0bfaf833cec3def1c",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "ac16d810baf7abc06111eb567d8997f4785478e616edeeb6b9ebd58cdda9f7c9",
+      "spec.md": "351678d30dd8afbc42d7201c7c06eff38d805918867fb93b5f1ee3ae20b1437d",
       "decision-record.md": "812be6837e247d592fbb737c26a58283a9911e1f804094ee824d2d37f2b3a1dc"
     },
     "last_active_child_id": "system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/026-vibe-single-executor-loop",

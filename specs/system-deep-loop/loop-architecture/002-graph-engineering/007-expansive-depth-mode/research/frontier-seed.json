@@ -6,7 +6,7 @@
   },
   {
     "question": "Cross-CLI execution contract: where do permission and sandbox, effort, output format, session resume, failure classes, log shape and prompt channel still differ across LINEAGE_COMMAND_ADAPTERS, executor-config.ts and dispatch-iteration.cjs, and what single adapter contract and conformance test (agent and command mirrors included) would remove the differences?",
-    "scope": "fanout-run.cjs LINEAGE_COMMAND_ADAPTERS, runtime/lib/deep-loop/executor-config.ts, runtime/scripts/dispatch-iteration.cjs, .claude .codex .pi .dsh .vibe .opencode mirrors against .skilled",
+    "scope": "fanout-run.cjs LINEAGE_COMMAND_ADAPTERS, runtime/lib/deep-loop/executor-config.ts, runtime/scripts/dispatch-iteration.cjs, .claude .codex .pi .removed-cli .vibe .opencode mirrors against .skilled",
     "evidence": ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts"
   },
   {

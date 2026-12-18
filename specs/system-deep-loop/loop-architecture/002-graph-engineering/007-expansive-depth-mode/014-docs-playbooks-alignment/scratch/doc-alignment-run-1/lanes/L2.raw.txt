@@ -838,7 +838,7 @@ index d6f75b58de9..a171799aef9 100644
    convergence_mode: default  # default | off | sliding-window | divergent
 +  depth_mode: default  # default | expansive (opt-in frontier growth)
    stop_policy: convergence  # one of: convergence | max-iterations
-   executor: native  # one of: native | cli-codex | cli-claude-code | cli-opencode | cli-cursor | cli-devin | cli-pi | cli-deepseek-harness | cli-mistral-vibe, the last one fan-out only (`EXECUTOR_KINDS` in `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts`)
+   executor: native  # one of: native | cli-codex | cli-claude-code | cli-opencode | removed-cli | removed-cli | cli-pi | removed-cli | cli-mistral-vibe, the last one fan-out only (`EXECUTOR_KINDS` in `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts`)
    executor_model: ""  # optional, executor-specific (cli-opencode e.g. llmgateway/glm-5.3-flash, minimax-coding-plan/MiniMax-M2.7-highspeed)
 @@ -77,6 +78,7 @@ Rules:
  | `maxIterations` | Y | flag `--max-iterations`, marker `maxIterations`, or default | `7` | N |
@@ -937,7 +937,7 @@ index ef0fcf096f7..a1116bb0b67 100644
     |-- --lineage-mode=auto|resume|restart -> lineage_mode = value
 +   |-- --extend=N -> extend = N, lineage_mode = completed-continue (positive integer only; a completed run only; refused with fan-out)
 +   |-- --extend-minutes=M -> extend_minutes = M (positive integer only; valid only with --extend)
-    |-- --executor=<type> -> config.executor.kind (`native` | `cli-codex` | `cli-claude-code` | `cli-opencode` | `cli-cursor` | `cli-devin` | `cli-pi` | `cli-deepseek-harness` | `cli-mistral-vibe`. Every kind runs in `:auto` and `:confirm`, `cli-deepseek-harness` as a single lineage or a fan-out and `cli-mistral-vibe` only as a fan-out lineage. `EXECUTOR_KINDS` in `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts` is authoritative)
+    |-- --executor=<type> -> config.executor.kind (`native` | `cli-codex` | `cli-claude-code` | `cli-opencode` | `removed-cli` | `removed-cli` | `cli-pi` | `removed-cli` | `cli-mistral-vibe`. Every kind runs in `:auto` and `:confirm`, `removed-cli` as a single lineage or a fan-out and `cli-mistral-vibe` only as a fan-out lineage. `EXECUTOR_KINDS` in `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts` is authoritative)
     |-- --model=<id> -> config.executor.model (for example `gpt-5.4`)
     |-- --config-dir=<path> -> config.executor.configDir (cli-claude-code only; must resolve under ~/.claude* or a repository .claude* folder; fan-out sets CLAUDE_CONFIG_DIR)
 @@ -222,7 +228,8 @@ EXECUTE THIS SINGLE CONSOLIDATED PROMPT:

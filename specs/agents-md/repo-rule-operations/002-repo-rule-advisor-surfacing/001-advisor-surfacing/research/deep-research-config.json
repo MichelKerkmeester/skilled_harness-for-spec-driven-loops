@@ -16,14 +16,14 @@
     "fanout": {
       "executors": [
         {
-          "kind": "cli-devin",
+          "kind": "removed-cli",
           "model": "swe-2-max",
           "label": "swe-2-max",
           "iterations": 4,
           "timeoutSeconds": 1800
         },
         {
-          "kind": "cli-devin",
+          "kind": "removed-cli",
           "model": "deepseek-v4-1-flash-max",
           "label": "deepseek-v4-1-flash-max",
           "iterations": 4,

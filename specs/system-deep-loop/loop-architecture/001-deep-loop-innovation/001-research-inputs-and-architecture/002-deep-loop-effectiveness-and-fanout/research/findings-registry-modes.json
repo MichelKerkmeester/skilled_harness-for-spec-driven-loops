@@ -2629,7 +2629,7 @@
     },
     {
       "insight": "Impact, confidence, actionability, evidence type, and reachability are orthogonal. Encoding all of them in P0/P1/P2 makes low-confidence catastrophic hypotheses indistinguishable from reproduced blockers.",
-      "evidence": "https://docs.devin.ai/work-with-devin/devin-review ; https://semgrep.dev/docs/semgrep-secrets/view-triage",
+      "evidence": "https://docs.removed-cli.ai/work-with-removed-cli/removed-cli-review ; https://semgrep.dev/docs/semgrep-secrets/view-triage",
       "maps_to": [
         "deep-review",
         "runtime/state-jsonl-checkpointing"
@@ -5143,7 +5143,7 @@
       "uniqueness": "Externalized, reversible adjudication history can compound across runs without contaminating fresh discovery contexts.",
       "effort": "M",
       "impact": "high",
-      "evidence": "https://docs.devin.ai/work-with-devin/devin-review ; https://semgrep.dev/blog/2025/making-zero-false-positive-sast-a-reality-with-ai-powered-memory/",
+      "evidence": "https://docs.removed-cli.ai/work-with-removed-cli/removed-cli-review ; https://semgrep.dev/blog/2025/making-zero-false-positive-sast-a-reality-with-ai-powered-memory/",
       "iter": 6,
       "mode": "deep-review",
       "angle": "A1-sota"

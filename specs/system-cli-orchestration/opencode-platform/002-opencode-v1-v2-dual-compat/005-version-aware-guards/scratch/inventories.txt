@@ -31,8 +31,8 @@
 .skilled/hooks/dispatch/lib/dispatch-rule-checks.mjs:37:// Five packets declared the stdin rule while the check only recognised `opencode run`,
 .skilled/hooks/dispatch/lib/dispatch-rule-checks.mjs:131:    // A pipe feeding the CLI (`... | opencode run`) also closes inherited stdin.
 .skilled/skills/system-cli-orchestration/cli-opencode/benchmark/reports/2026-08-08--manual-testing-playbook--cli-invocation/skill-benchmark-report.json:48:      "reason": "opencode run -f re-run: pr
-.skilled/hooks/dispatch/devin/dispatch-audit-posttooluse.mjs:10:// an `opencode run` / `claude -p` / `codex exec -p` dispatch shape, and appends
-.skilled/hooks/dispatch/devin/dispatch-preflight-lint.mjs:10:// `opencode run` / `claude -p` / `codex exec -p` command BEFORE it spawns on the
+.skilled/hooks/dispatch/removed-cli/dispatch-audit-posttooluse.mjs:10:// an `opencode run` / `claude -p` / `codex exec -p` dispatch shape, and appends
+.skilled/hooks/dispatch/removed-cli/dispatch-preflight-lint.mjs:10:// `opencode run` / `claude -p` / `codex exec -p` command BEFORE it spawns on the
 .skilled/skills/system-cli-orchestration/cli-opencode/benchmark/reports/2026-08-08--manual-testing-playbook--cli-invocation/results.csv:2:CO-004,cli-opencode,,cli-invocation,manual,,opencode-go/deep
 .skilled/hooks/dispatch/claude/dispatch-audit-posttooluse.mjs:10:// Bash tool call, recognizes an `opencode run` / `claude -p` dispatch shape, and appends one
 .skilled/hooks/dispatch/codex/dispatch-audit-posttooluse.mjs:9:// `opencode run` / `claude -p` / `codex exec -p` dispatch shape, and appends one
@@ -59,8 +59,8 @@
 .skilled/hooks/dispatch/codex/codex-shell-tool.test.mjs
 .skilled/hooks/dispatch/codex/dispatch-audit-posttooluse.mjs
 .skilled/hooks/dispatch/codex/dispatch-preflight-lint.mjs
-.skilled/hooks/dispatch/devin/dispatch-audit-posttooluse.mjs
-.skilled/hooks/dispatch/devin/dispatch-preflight-lint.mjs
+.skilled/hooks/dispatch/removed-cli/dispatch-audit-posttooluse.mjs
+.skilled/hooks/dispatch/removed-cli/dispatch-preflight-lint.mjs
 .skilled/hooks/dispatch/lib/dispatch-audit.mjs
 .skilled/hooks/dispatch/lib/dispatch-audit.test.mjs
 .skilled/hooks/dispatch/lib/dispatch-rule-checks.mjs

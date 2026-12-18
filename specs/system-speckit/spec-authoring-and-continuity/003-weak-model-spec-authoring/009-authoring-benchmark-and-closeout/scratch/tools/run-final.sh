@@ -1,6 +1,6 @@
 #!/bin/bash
 # usage: run-final.sh <N> dispatch|measure
-# dispatch: one cli-devin swe-2-max run of the frozen Level 3 brief, with session audit.
+# dispatch: one removed-cli swe-2-max run of the frozen Level 3 brief, with session audit.
 # measure : the five metrics for run N, copy of the packet outside the worktree, then removal of the track.
 source /private/tmp/claude-501/-Users-michelkerkmeester-MEGA-Development-Code-Environment-Public/fcd93cd7-b3f2-45e6-b976-87fabe792df3/scratchpad/env009.sh
 cd "$WORKTREE" || exit 1
@@ -8,7 +8,7 @@ N=$1; MODE=$2
 B="$SC/baseline"
 P=specs/zz-bench-authoring/001-recommend-level-quiet-flag
 OUTPKT="$SCR/bench-packets/swe-2-max-final-l3"
-DB=$HOME/.local/share/devin/cli/sessions.db
+DB=$HOME/.local/share/removed-cli/cli/sessions.db
 GREP=/usr/bin/grep
 
 if [ "$MODE" = dispatch ]; then
@@ -26,7 +26,7 @@ if [ "$MODE" = dispatch ]; then
   cp "$BL/brief-1.txt" "$SC/briefs/T005-$N.txt"
   cmp "$BL/brief-1.txt" "$SC/briefs/T005-$N.txt" || { echo "BRIEF_COPY_DIFFERS"; exit 4; }
   date +%s > "$SC/runs/T005-$N.t0"
-  AI_SESSION_CHILD=1 SYSTEM_SPEC_GATE_ENFORCE=0 perl -e 'alarm shift; exec @ARGV' 2700 devin -p --model swe-2-max --permission-mode dangerous -- "$(cat "$SC/briefs/T005-$N.txt")" </dev/null > "$SC/runs/T005-$N.txt" 2> "$SC/runs/T005-$N.err"
+  AI_SESSION_CHILD=1 SYSTEM_SPEC_GATE_ENFORCE=0 perl -e 'alarm shift; exec @ARGV' 2700 removed-cli -p --model swe-2-max --permission-mode dangerous -- "$(cat "$SC/briefs/T005-$N.txt")" </dev/null > "$SC/runs/T005-$N.txt" 2> "$SC/runs/T005-$N.err"
   RC=$?
   date +%s > "$SC/runs/T005-$N.t1"
   echo "$RC" > "$SC/runs/T005-$N.rc"

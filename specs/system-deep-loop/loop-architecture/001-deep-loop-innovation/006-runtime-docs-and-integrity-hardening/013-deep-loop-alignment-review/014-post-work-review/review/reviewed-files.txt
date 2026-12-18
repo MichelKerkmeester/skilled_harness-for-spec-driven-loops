@@ -26,10 +26,10 @@
 .opencode/skills/system-cli-orchestration/SKILL.md
 .opencode/skills/system-cli-orchestration/benchmark/README.md
 .opencode/skills/system-cli-orchestration/cli-claude-code/benchmark/README.md
-.opencode/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/hooks/confirmed-fires-smoke-test.md
-.opencode/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/hooks/confirmed-non-delivery-documentation.md
-.opencode/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/hooks/task-dispatch-guard-live-fire.md
-.opencode/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/manual-testing-playbook.md
+.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/hooks/confirmed-fires-smoke-test.md
+.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/hooks/confirmed-non-delivery-documentation.md
+.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/hooks/task-dispatch-guard-live-fire.md
+.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/manual-testing-playbook.md
 .opencode/skills/system-cli-orchestration/feature-catalog/compiled-routing-and-legacy-fallback/compiled-routing-and-legacy-fallback.md
 .opencode/skills/system-cli-orchestration/hub-router.json
 .opencode/skills/system-cli-orchestration/manual-testing-playbook/compiled-routing/ordered-bundle-cli-transport-compiled-routing.md
@@ -100,7 +100,7 @@
 .opencode/skills/system-deep-loop/deep-improvement/test-fixtures/060-stress-test/.claude/agents/cp-improve-target.md
 .opencode/skills/system-deep-loop/deep-improvement/test-fixtures/060-stress-test/.codex/agents/cp-improve-target.toml
 .opencode/skills/system-deep-loop/deep-improvement/test-fixtures/060-stress-test/.cursor/agents/cp-improve-target.md
-.opencode/skills/system-deep-loop/deep-improvement/test-fixtures/060-stress-test/.devin/agents/cp-improve-target/AGENT.md
+.opencode/skills/system-deep-loop/deep-improvement/test-fixtures/060-stress-test/.removed-cli/agents/cp-improve-target/AGENT.md
 .opencode/skills/system-deep-loop/deep-improvement/test-fixtures/060-stress-test/.opencode/agents/cp-improve-target.md
 .opencode/skills/system-deep-loop/deep-improvement/test-fixtures/060-stress-test/.pi/agents/cp-improve-target.md
 .opencode/skills/system-deep-loop/deep-improvement/test-fixtures/060-stress-test/README.md

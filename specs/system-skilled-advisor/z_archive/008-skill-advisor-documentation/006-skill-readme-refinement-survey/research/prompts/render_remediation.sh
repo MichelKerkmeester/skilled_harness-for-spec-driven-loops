@@ -7,7 +7,7 @@ PACKET=$REPO/.opencode/specs/system-spec-kit/026-graph-and-context-optimization/
 AUDIT=$PACKET/research/audit-report.json
 PROMPT_FILE=$PACKET/research/prompts/remediation-$SKILL.md
 RECIPE_TMP=$PACKET/research/prompts/agent-config-remediation-$SKILL.json
-RECIPE_SRC=$REPO/.opencode/skills/cli-devin/assets/agent-config-deep-research-iter.json
+RECIPE_SRC=$REPO/.opencode/skills/removed-cli/assets/agent-config-deep-research-iter.json
 TARGET_README=$REPO/.opencode/skills/$SKILL/README.md
 
 # Extract per-skill findings from audit

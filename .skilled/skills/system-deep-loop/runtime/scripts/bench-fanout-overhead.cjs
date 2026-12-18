@@ -168,7 +168,6 @@ const VERSION = ${JSON.stringify(STUB_OPENCODE_VERSION)};
 const STATE_ENV_KEYS = [
   'SPECKIT_OPENCODE_STATE_DIR',
   'SPECKIT_CLAUDE_CODE_STATE_DIR',
-  'SPECKIT_DEEPSEEK_HARNESS_STATE_DIR',
 ];
 
 if (process.argv[2] === '--version') {

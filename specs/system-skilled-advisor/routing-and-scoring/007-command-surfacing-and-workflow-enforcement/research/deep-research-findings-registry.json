@@ -223,7 +223,7 @@
     {
       "id": "question-5-can-a-model-start-a-slash-command-by-itself-on-claude-code-opencode-codex-pi-cur",
       "inboxId": null,
-      "text": "Can a model start a slash command by itself on Claude Code, OpenCode, Codex, Pi, Cursor, Devin and DSH, and what fallback exists where it cannot?",
+      "text": "Can a model start a slash command by itself on Claude Code, OpenCode, Codex, Pi, Cursor, removed-cli and removed-cli, and what fallback exists where it cannot?",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -237,7 +237,7 @@
     {
       "id": "question-5-can-a-model-start-a-slash-command-itself-on-claude-code-opencode-codex-pi-cursor",
       "inboxId": null,
-      "text": "Can a model start a slash command itself on Claude Code, OpenCode, Codex, Pi, Cursor, Devin and DSH, and what is the fallback where it cannot?",
+      "text": "Can a model start a slash command itself on Claude Code, OpenCode, Codex, Pi, Cursor, removed-cli and removed-cli, and what is the fallback where it cannot?",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -1096,7 +1096,7 @@
     },
     {
       "id": "finding-10-7-dormant-delivery-turns-a-rule-into-a-dead-letter-cursor-documents-its-dynamic-ad",
-      "text": "**Dormant delivery turns a rule into a dead letter.** Cursor documents its dynamic adapter as dormant under the tested build and routes from a static rule (iteration 9), so any instruction conditioned on \"when the brief names a command\" silently does nothing on Cursor and Devin. The rule needs an explicit no-brief branch that asks the advisor directly.",
+      "text": "**Dormant delivery turns a rule into a dead letter.** Cursor documents its dynamic adapter as dormant under the tested build and routes from a static rule (iteration 9), so any instruction conditioned on \"when the brief names a command\" silently does nothing on Cursor and removed-cli. The rule needs an explicit no-brief branch that asks the advisor directly.",
       "addedAtIteration": 10,
       "sources": [
         ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs",
@@ -2177,13 +2177,13 @@
       ]
     },
     {
-      "id": "finding-5-1-every-runtime-except-devin-mirrors-the-command-tree-into-a-slash-surface-but-in-",
-      "text": "Every runtime except Devin mirrors the command tree into a slash surface, but in different shapes: `.claude/commands` holds 45 markdown files in group directories; `.opencode/commands` symlinks whole groups to `.skilled/commands/*`; `.cursor/commands` holds 46 flat files; `.codex/prompts` 45; `.pi/prompts` 46; `.dsh/prompts` 45 [SOURCE: .opencode/commands/create:1]. Devin has no `commands` or `prompts` directory at all — only `agents`, `hooks`, `skills`, `repo-rules` [SOURCE: .devin/SYNC.md:1].",
+      "id": "finding-5-1-every-runtime-except-removed-cli-mirrors-the-command-tree-into-a-slash-surface-but-in-",
+      "text": "Every runtime except removed-cli mirrors the command tree into a slash surface, but in different shapes: `.claude/commands` holds 45 markdown files in group directories; `.opencode/commands` symlinks whole groups to `.skilled/commands/*`; `.cursor/commands` holds 46 flat files; `.codex/prompts` 45; `.pi/prompts` 46; `.removed-cli/prompts` 45 [SOURCE: .opencode/commands/create:1]. removed-cli has no `commands` or `prompts` directory at all — only `agents`, `hooks`, `skills`, `repo-rules` [SOURCE: .removed-cli/SYNC.md:1].",
       "addedAtIteration": 5,
       "sources": [
-        ".claude/commands, .opencode/commands, .cursor/commands, .codex/prompts, .pi/prompts, .dsh/prompts, .devin/",
+        ".claude/commands, .opencode/commands, .cursor/commands, .codex/prompts, .pi/prompts, .removed-cli/prompts, .removed-cli/",
         ".skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md",
-        ".skilled/hooks/skill-advisor/dsh/README.md",
+        ".skilled/hooks/skill-advisor/removed-cli/README.md",
         ".skilled/skills/system-skill-advisor/runtime/lib/render.ts",
         "AGENTS.md",
         ".skilled/commands/doctor/skill-advisor.md"
@@ -2193,11 +2193,11 @@
       ]
     },
     {
-      "id": "finding-5-1-every-runtime-except-devin-mirrors-the-command-tree-into-a-user-facing-slash-sur",
-      "text": "Every runtime except Devin mirrors the command tree into a user-facing slash surface, in different shapes: `.claude/commands` holds 45 markdown files in group directories, `.opencode/commands` symlinks the source group directories, `.cursor/commands` holds 46 flat files, `.codex/prompts` 45, `.pi/prompts` 46, and `.dsh/prompts` 45. `.devin` contains agents, hooks, skills and repo-rules but no commands or prompts directory. [SOURCE: .claude/commands:1] [SOURCE: .opencode/commands:1] [SOURCE: .devin/SYNC.md:1]",
+      "id": "finding-5-1-every-runtime-except-removed-cli-mirrors-the-command-tree-into-a-user-facing-slash-sur",
+      "text": "Every runtime except removed-cli mirrors the command tree into a user-facing slash surface, in different shapes: `.claude/commands` holds 45 markdown files in group directories, `.opencode/commands` symlinks the source group directories, `.cursor/commands` holds 46 flat files, `.codex/prompts` 45, `.pi/prompts` 46, and `.removed-cli/prompts` 45. `.removed-cli` contains agents, hooks, skills and repo-rules but no commands or prompts directory. [SOURCE: .claude/commands:1] [SOURCE: .opencode/commands:1] [SOURCE: .removed-cli/SYNC.md:1]",
       "addedAtIteration": 5,
       "sources": [
-        "`.claude/commands`, `.opencode/commands`, `.cursor/commands`, `.codex/prompts`, `.pi/prompts`, `.dsh/prompts`, `.devin`",
+        "`.claude/commands`, `.opencode/commands`, `.cursor/commands`, `.codex/prompts`, `.pi/prompts`, `.removed-cli/prompts`, `.removed-cli`",
         "`.skilled/commands/README.txt:19`",
         "`AGENTS.md:63-69,90`",
         "`.skilled/skills/system-skill-advisor/runtime/lib/render.ts:590`",
@@ -2216,12 +2216,12 @@
       "sources": [
         ".skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md:21-60",
         ".skilled/skills/system-skill-advisor/hooks/skill-advisor-hook-validation.md:126-147",
-        ".skilled/skills/system-skill-advisor/hooks/dsh/prompt-advisor.mjs:17-30, 115-180",
-        ".skilled/skills/system-skill-advisor/hooks/tests/dsh-prompt-advisor.test.mjs:80-121",
+        ".skilled/skills/system-skill-advisor/hooks/removed-cli/prompt-advisor.mjs:17-30, 115-180",
+        ".skilled/skills/system-skill-advisor/hooks/tests/removed-cli-prompt-advisor.test.mjs:80-121",
         ".skilled/skills/system-skill-advisor/runtime/lib/advisor-runtime-values.ts:10-19",
         ".skilled/skills/system-spec-kit/runtime/tests/hook-adapter-path-parity.vitest.ts:5-14",
-        ".dsh/SYNC.md:29-49",
-        ".dsh/README.md:43-48",
+        ".removed-cli/SYNC.md:29-49",
+        ".removed-cli/README.md:43-48",
         "AGENTS.md:63-70",
         "specs/system-skill-advisor/routing-and-scoring/007-command-surfacing-and-workflow-enforcement/research/lineages/codex-luna/deep-research-strategy.md:234-235"
       ],
@@ -2230,13 +2230,13 @@
       ]
     },
     {
-      "id": "finding-5-2-devin-is-therefore-the-single-runtime-where-a-command-cannot-be-typed-even-by-th",
-      "text": "Devin is therefore the single runtime where a command cannot be typed even by the user; the only ways a Devin session reaches a command workflow are the advisor brief and a model following the command doc.",
+      "id": "finding-5-2-removed-cli-is-therefore-the-single-runtime-where-a-command-cannot-be-typed-even-by-th",
+      "text": "removed-cli is therefore the single runtime where a command cannot be typed even by the user; the only ways a removed-cli session reaches a command workflow are the advisor brief and a model following the command doc.",
       "addedAtIteration": 5,
       "sources": [
-        ".claude/commands, .opencode/commands, .cursor/commands, .codex/prompts, .pi/prompts, .dsh/prompts, .devin/",
+        ".claude/commands, .opencode/commands, .cursor/commands, .codex/prompts, .pi/prompts, .removed-cli/prompts, .removed-cli/",
         ".skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md",
-        ".skilled/hooks/skill-advisor/dsh/README.md",
+        ".skilled/hooks/skill-advisor/removed-cli/README.md",
         ".skilled/skills/system-skill-advisor/runtime/lib/render.ts",
         "AGENTS.md",
         ".skilled/commands/doctor/skill-advisor.md"
@@ -2246,18 +2246,18 @@
       ]
     },
     {
-      "id": "finding-5-2-dsh-has-an-adapter-not-listed-in-that-table-it-runs-at-agent-pre-step-extracts-o",
-      "text": "DSH has an adapter not listed in that table. It runs at agent/pre-step, extracts only the operator-typed prompt, calls the shared handler with runtime dsh, and adds the returned brief as a notice; docs say it is interactive-only and off in a fan-out leaf. This proves a plain-chat DSH path exists, but the main per-runtime list is incomplete. [SOURCE: .skilled/skills/system-skill-advisor/hooks/dsh/prompt-advisor.mjs:115-180] [SOURCE: .skilled/skills/system-skill-advisor/hooks/tests/dsh-prompt-advisor.test.mjs:80-121] [SOURCE: .dsh/SYNC.md:47-49] [SOURCE: .skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md:51-60]",
+      "id": "finding-5-2-removed-cli-has-an-adapter-not-listed-in-that-table-it-runs-at-agent-pre-step-extracts-o",
+      "text": "removed-cli has an adapter not listed in that table. It runs at agent/pre-step, extracts only the operator-typed prompt, calls the shared handler with runtime removed-cli, and adds the returned brief as a notice; docs say it is interactive-only and off in a fan-out leaf. This proves a plain-chat removed-cli path exists, but the main per-runtime list is incomplete. [SOURCE: .skilled/skills/system-skill-advisor/hooks/removed-cli/prompt-advisor.mjs:115-180] [SOURCE: .skilled/skills/system-skill-advisor/hooks/tests/removed-cli-prompt-advisor.test.mjs:80-121] [SOURCE: .removed-cli/SYNC.md:47-49] [SOURCE: .skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md:51-60]",
       "addedAtIteration": 5,
       "sources": [
         ".skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md:21-60",
         ".skilled/skills/system-skill-advisor/hooks/skill-advisor-hook-validation.md:126-147",
-        ".skilled/skills/system-skill-advisor/hooks/dsh/prompt-advisor.mjs:17-30, 115-180",
-        ".skilled/skills/system-skill-advisor/hooks/tests/dsh-prompt-advisor.test.mjs:80-121",
+        ".skilled/skills/system-skill-advisor/hooks/removed-cli/prompt-advisor.mjs:17-30, 115-180",
+        ".skilled/skills/system-skill-advisor/hooks/tests/removed-cli-prompt-advisor.test.mjs:80-121",
         ".skilled/skills/system-skill-advisor/runtime/lib/advisor-runtime-values.ts:10-19",
         ".skilled/skills/system-spec-kit/runtime/tests/hook-adapter-path-parity.vitest.ts:5-14",
-        ".dsh/SYNC.md:29-49",
-        ".dsh/README.md:43-48",
+        ".removed-cli/SYNC.md:29-49",
+        ".removed-cli/README.md:43-48",
         "AGENTS.md:63-70",
         "specs/system-skill-advisor/routing-and-scoring/007-command-surfacing-and-workflow-enforcement/research/lineages/codex-luna/deep-research-strategy.md:234-235"
       ],
@@ -2270,7 +2270,7 @@
       "text": "The command tree defines commands as user-invoked: \"Commands are invoked as slash commands ... Each command is a markdown file with YAML frontmatter that defines its description, argument hints, and allowed tools.\" The definition names no model-callable surface. [SOURCE: .skilled/commands/README.txt:19]",
       "addedAtIteration": 5,
       "sources": [
-        "`.claude/commands`, `.opencode/commands`, `.cursor/commands`, `.codex/prompts`, `.pi/prompts`, `.dsh/prompts`, `.devin`",
+        "`.claude/commands`, `.opencode/commands`, `.cursor/commands`, `.codex/prompts`, `.pi/prompts`, `.removed-cli/prompts`, `.removed-cli`",
         "`.skilled/commands/README.txt:19`",
         "`AGENTS.md:63-69,90`",
         "`.skilled/skills/system-skill-advisor/runtime/lib/render.ts:590`",
@@ -2283,18 +2283,18 @@
       ]
     },
     {
-      "id": "finding-5-3-dsh-generates-prompt-stubs-that-a-dispatcher-composes-into-task-text-and-its-doc",
-      "text": "DSH generates prompt stubs that a dispatcher composes into task text, and its documentation says it has no command loader. A DSH model therefore needs a skill or prompt-stub route; emitting /command text alone cannot invoke the workflow through a native command loader. Prompt stubs do exist and can be composed, so this is an adapter constraint rather than a total routing dead end. [SOURCE: .dsh/SYNC.md:31-33] [SOURCE: .dsh/SYNC.md:49] [SOURCE: .dsh/README.md:43-48]",
+      "id": "finding-5-3-removed-cli-generates-prompt-stubs-that-a-dispatcher-composes-into-task-text-and-its-doc",
+      "text": "removed-cli generates prompt stubs that a dispatcher composes into task text, and its documentation says it has no command loader. A removed-cli model therefore needs a skill or prompt-stub route; emitting /command text alone cannot invoke the workflow through a native command loader. Prompt stubs do exist and can be composed, so this is an adapter constraint rather than a total routing dead end. [SOURCE: .removed-cli/SYNC.md:31-33] [SOURCE: .removed-cli/SYNC.md:49] [SOURCE: .removed-cli/README.md:43-48]",
       "addedAtIteration": 5,
       "sources": [
         ".skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md:21-60",
         ".skilled/skills/system-skill-advisor/hooks/skill-advisor-hook-validation.md:126-147",
-        ".skilled/skills/system-skill-advisor/hooks/dsh/prompt-advisor.mjs:17-30, 115-180",
-        ".skilled/skills/system-skill-advisor/hooks/tests/dsh-prompt-advisor.test.mjs:80-121",
+        ".skilled/skills/system-skill-advisor/hooks/removed-cli/prompt-advisor.mjs:17-30, 115-180",
+        ".skilled/skills/system-skill-advisor/hooks/tests/removed-cli-prompt-advisor.test.mjs:80-121",
         ".skilled/skills/system-skill-advisor/runtime/lib/advisor-runtime-values.ts:10-19",
         ".skilled/skills/system-spec-kit/runtime/tests/hook-adapter-path-parity.vitest.ts:5-14",
-        ".dsh/SYNC.md:29-49",
-        ".dsh/README.md:43-48",
+        ".removed-cli/SYNC.md:29-49",
+        ".removed-cli/README.md:43-48",
         "AGENTS.md:63-70",
         "specs/system-skill-advisor/routing-and-scoring/007-command-surfacing-and-workflow-enforcement/research/lineages/codex-luna/deep-research-strategy.md:234-235"
       ],
@@ -2303,13 +2303,13 @@
       ]
     },
     {
-      "id": "finding-5-3-the-advisor-brief-reaches-seven-runtimes-in-the-tree-claude-codex-cursor-devin-d",
-      "text": "The advisor brief reaches seven runtimes in the tree — `claude`, `codex`, `cursor`, `devin`, `dsh`, `opencode`, `pi` — but the hook reference's per-runtime table lists six and omits DSH entirely, even though `.skilled/hooks/skill-advisor/dsh/prompt-advisor.mjs` exists and its README documents an `agent/pre-step` adapter registered through `.dsh/plugins/repo-guards` [SOURCE: .skilled/hooks/skill-advisor/dsh/README.md:19]. This is documentation drift, not a missing capability: the adapter is present and fails open.",
+      "id": "finding-5-3-the-advisor-brief-reaches-seven-runtimes-in-the-tree-claude-codex-cursor-removed-cli-d",
+      "text": "The advisor brief reaches seven runtimes in the tree — `claude`, `codex`, `cursor`, `removed-cli`, `removed-cli`, `opencode`, `pi` — but the hook reference's per-runtime table lists six and omits removed-cli entirely, even though `.skilled/hooks/skill-advisor/removed-cli/prompt-advisor.mjs` exists and its README documents an `agent/pre-step` adapter registered through `.removed-cli/plugins/repo-guards` [SOURCE: .skilled/hooks/skill-advisor/removed-cli/README.md:19]. This is documentation drift, not a missing capability: the adapter is present and fails open.",
       "addedAtIteration": 5,
       "sources": [
-        ".claude/commands, .opencode/commands, .cursor/commands, .codex/prompts, .pi/prompts, .dsh/prompts, .devin/",
+        ".claude/commands, .opencode/commands, .cursor/commands, .codex/prompts, .pi/prompts, .removed-cli/prompts, .removed-cli/",
         ".skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md",
-        ".skilled/hooks/skill-advisor/dsh/README.md",
+        ".skilled/hooks/skill-advisor/removed-cli/README.md",
         ".skilled/skills/system-skill-advisor/runtime/lib/render.ts",
         "AGENTS.md",
         ".skilled/commands/doctor/skill-advisor.md"
@@ -2323,7 +2323,7 @@
       "text": "The model-facing routing rule in `AGENTS.md` Gate 2 tells the model to use the hook brief or run `node .skilled/bin/skill-advisor.cjs advisor_recommend ...` and to emit `SKILL ROUTING: ...`; it never tells the model to type a slash command. Gate 4 names the `command-spec-kit` bridge as a tiebreak, again not as an invocation. [SOURCE: AGENTS.md:63] [SOURCE: AGENTS.md:90]",
       "addedAtIteration": 5,
       "sources": [
-        "`.claude/commands`, `.opencode/commands`, `.cursor/commands`, `.codex/prompts`, `.pi/prompts`, `.dsh/prompts`, `.devin`",
+        "`.claude/commands`, `.opencode/commands`, `.cursor/commands`, `.codex/prompts`, `.pi/prompts`, `.removed-cli/prompts`, `.removed-cli`",
         "`.skilled/commands/README.txt:19`",
         "`AGENTS.md:63-69,90`",
         "`.skilled/skills/system-skill-advisor/runtime/lib/render.ts:590`",
@@ -2336,13 +2336,13 @@
       ]
     },
     {
-      "id": "finding-5-4-delivery-channels-are-not-interchangeable-claude-codex-cursor-devin-emit-hookspe",
-      "text": "Delivery channels are not interchangeable: Claude/Codex/Cursor/Devin emit `hookSpecificOutput.additionalContext` JSON, OpenCode appends to `output.system` through `experimental.chat.system.transform`, Pi sends a model-visible message, and DSH adds a notice on the operator step [SOURCE: .skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md:53]. One shared renderer (`renderAdvisorBrief`) feeds all of them, so brief wording is a single change point even though transports differ.",
+      "id": "finding-5-4-delivery-channels-are-not-interchangeable-claude-codex-cursor-removed-cli-emit-hookspe",
+      "text": "Delivery channels are not interchangeable: Claude/Codex/Cursor/removed-cli emit `hookSpecificOutput.additionalContext` JSON, OpenCode appends to `output.system` through `experimental.chat.system.transform`, Pi sends a model-visible message, and removed-cli adds a notice on the operator step [SOURCE: .skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md:53]. One shared renderer (`renderAdvisorBrief`) feeds all of them, so brief wording is a single change point even though transports differ.",
       "addedAtIteration": 5,
       "sources": [
-        ".claude/commands, .opencode/commands, .cursor/commands, .codex/prompts, .pi/prompts, .dsh/prompts, .devin/",
+        ".claude/commands, .opencode/commands, .cursor/commands, .codex/prompts, .pi/prompts, .removed-cli/prompts, .removed-cli/",
         ".skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md",
-        ".skilled/hooks/skill-advisor/dsh/README.md",
+        ".skilled/hooks/skill-advisor/removed-cli/README.md",
         ".skilled/skills/system-skill-advisor/runtime/lib/render.ts",
         "AGENTS.md",
         ".skilled/commands/doctor/skill-advisor.md"
@@ -2353,17 +2353,17 @@
     },
     {
       "id": "finding-5-4-runtime-support-evidence-conflicts-the-advisor-enum-contains-eight-labels-includ",
-      "text": "Runtime support evidence conflicts. The advisor enum contains eight labels including copilot and dsh; the hook registration test explicitly excludes Copilot because its wiring was removed and lists six active registrations; the main table lists the same six but validation still prescribes a Copilot smoke. Build an active adapter inventory from registrations, keep runtime labels separate from installed hooks, and remove or repair stale validation claims. [SOURCE: .skilled/skills/system-skill-advisor/runtime/lib/advisor-runtime-values.ts:10-19] [SOURCE: .skilled/skills/system-spec-kit/runtime/tests/hook-adapter-path-parity.vitest.ts:5-14] [SOURCE: .skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md:51-60] [SOURCE: .skilled/skills/system-skill-advisor/hooks/skill-advisor-hook-validation.md:126-147]",
+      "text": "Runtime support evidence conflicts. The advisor enum contains eight labels including copilot and removed-cli; the hook registration test explicitly excludes Copilot because its wiring was removed and lists six active registrations; the main table lists the same six but validation still prescribes a Copilot smoke. Build an active adapter inventory from registrations, keep runtime labels separate from installed hooks, and remove or repair stale validation claims. [SOURCE: .skilled/skills/system-skill-advisor/runtime/lib/advisor-runtime-values.ts:10-19] [SOURCE: .skilled/skills/system-spec-kit/runtime/tests/hook-adapter-path-parity.vitest.ts:5-14] [SOURCE: .skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md:51-60] [SOURCE: .skilled/skills/system-skill-advisor/hooks/skill-advisor-hook-validation.md:126-147]",
       "addedAtIteration": 5,
       "sources": [
         ".skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md:21-60",
         ".skilled/skills/system-skill-advisor/hooks/skill-advisor-hook-validation.md:126-147",
-        ".skilled/skills/system-skill-advisor/hooks/dsh/prompt-advisor.mjs:17-30, 115-180",
-        ".skilled/skills/system-skill-advisor/hooks/tests/dsh-prompt-advisor.test.mjs:80-121",
+        ".skilled/skills/system-skill-advisor/hooks/removed-cli/prompt-advisor.mjs:17-30, 115-180",
+        ".skilled/skills/system-skill-advisor/hooks/tests/removed-cli-prompt-advisor.test.mjs:80-121",
         ".skilled/skills/system-skill-advisor/runtime/lib/advisor-runtime-values.ts:10-19",
         ".skilled/skills/system-spec-kit/runtime/tests/hook-adapter-path-parity.vitest.ts:5-14",
-        ".dsh/SYNC.md:29-49",
-        ".dsh/README.md:43-48",
+        ".removed-cli/SYNC.md:29-49",
+        ".removed-cli/README.md:43-48",
         "AGENTS.md:63-70",
         "specs/system-skill-advisor/routing-and-scoring/007-command-surfacing-and-workflow-enforcement/research/lineages/codex-luna/deep-research-strategy.md:234-235"
       ],
@@ -2376,7 +2376,7 @@
       "text": "The one model-executable precedent in the advisor is the outage fallback, which prints `route by hand: node .skilled/bin/skill-advisor.cjs advisor_recommend --json '{\"prompt\":\"<request>\"}' --format json` for the model to run. The precedent covers a shell entry point, not a slash command. [SOURCE: .skilled/skills/system-skill-advisor/runtime/lib/render.ts:590]",
       "addedAtIteration": 5,
       "sources": [
-        "`.claude/commands`, `.opencode/commands`, `.cursor/commands`, `.codex/prompts`, `.pi/prompts`, `.dsh/prompts`, `.devin`",
+        "`.claude/commands`, `.opencode/commands`, `.cursor/commands`, `.codex/prompts`, `.pi/prompts`, `.removed-cli/prompts`, `.removed-cli`",
         "`.skilled/commands/README.txt:19`",
         "`AGENTS.md:63-69,90`",
         "`.skilled/skills/system-skill-advisor/runtime/lib/render.ts:590`",
@@ -2393,7 +2393,7 @@
       "text": "A command file is a thin router of plain repository markdown: for example `.skilled/commands/doctor/skill-advisor.md` resolves a target from `_routes.yaml` and loads a target workflow YAML. A model that can read files and run tools can therefore execute the workflow without the runtime expanding a slash. [SOURCE: .skilled/commands/doctor/skill-advisor.md:12]",
       "addedAtIteration": 5,
       "sources": [
-        "`.claude/commands`, `.opencode/commands`, `.cursor/commands`, `.codex/prompts`, `.pi/prompts`, `.dsh/prompts`, `.devin`",
+        "`.claude/commands`, `.opencode/commands`, `.cursor/commands`, `.codex/prompts`, `.pi/prompts`, `.removed-cli/prompts`, `.removed-cli`",
         "`.skilled/commands/README.txt:19`",
         "`AGENTS.md:63-69,90`",
         "`.skilled/skills/system-skill-advisor/runtime/lib/render.ts:590`",
@@ -2410,9 +2410,9 @@
       "text": "No model-facing rule anywhere instructs the model to type a slash command. `AGENTS.md` Gate 2 tells the model to use the hook brief and to run `node .skilled/bin/skill-advisor.cjs advisor_recommend …`, and its output line is `SKILL ROUTING: …` [SOURCE: AGENTS.md:69]. The deep-research skill states it \"is invoked exclusively through `/deep:research:auto` or `/deep:research:confirm`\" — a statement about user entry, not model entry [SOURCE: .skilled/skills/system-skill-advisor/runtime/lib/render.ts:1].",
       "addedAtIteration": 5,
       "sources": [
-        ".claude/commands, .opencode/commands, .cursor/commands, .codex/prompts, .pi/prompts, .dsh/prompts, .devin/",
+        ".claude/commands, .opencode/commands, .cursor/commands, .codex/prompts, .pi/prompts, .removed-cli/prompts, .removed-cli/",
         ".skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md",
-        ".skilled/hooks/skill-advisor/dsh/README.md",
+        ".skilled/hooks/skill-advisor/removed-cli/README.md",
         ".skilled/skills/system-skill-advisor/runtime/lib/render.ts",
         "AGENTS.md",
         ".skilled/commands/doctor/skill-advisor.md"
@@ -2428,12 +2428,12 @@
       "sources": [
         ".skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md:21-60",
         ".skilled/skills/system-skill-advisor/hooks/skill-advisor-hook-validation.md:126-147",
-        ".skilled/skills/system-skill-advisor/hooks/dsh/prompt-advisor.mjs:17-30, 115-180",
-        ".skilled/skills/system-skill-advisor/hooks/tests/dsh-prompt-advisor.test.mjs:80-121",
+        ".skilled/skills/system-skill-advisor/hooks/removed-cli/prompt-advisor.mjs:17-30, 115-180",
+        ".skilled/skills/system-skill-advisor/hooks/tests/removed-cli-prompt-advisor.test.mjs:80-121",
         ".skilled/skills/system-skill-advisor/runtime/lib/advisor-runtime-values.ts:10-19",
         ".skilled/skills/system-spec-kit/runtime/tests/hook-adapter-path-parity.vitest.ts:5-14",
-        ".dsh/SYNC.md:29-49",
-        ".dsh/README.md:43-48",
+        ".removed-cli/SYNC.md:29-49",
+        ".removed-cli/README.md:43-48",
         "AGENTS.md:63-70",
         "specs/system-skill-advisor/routing-and-scoring/007-command-surfacing-and-workflow-enforcement/research/lineages/codex-luna/deep-research-strategy.md:234-235"
       ],
@@ -2446,9 +2446,9 @@
       "text": "The repository already has a precedent for the model executing an *entry point it was told about*: the advisor's outage fallback prints the literal `node .skilled/bin/skill-advisor.cjs advisor_recommend --json '{\"prompt\":\"<request>\"}' --format json` line, expecting the model to run it [SOURCE: .skilled/skills/system-skill-advisor/runtime/lib/render.ts:590]. The precedent covers shell entry points, not slash commands.",
       "addedAtIteration": 5,
       "sources": [
-        ".claude/commands, .opencode/commands, .cursor/commands, .codex/prompts, .pi/prompts, .dsh/prompts, .devin/",
+        ".claude/commands, .opencode/commands, .cursor/commands, .codex/prompts, .pi/prompts, .removed-cli/prompts, .removed-cli/",
         ".skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md",
-        ".skilled/hooks/skill-advisor/dsh/README.md",
+        ".skilled/hooks/skill-advisor/removed-cli/README.md",
         ".skilled/skills/system-skill-advisor/runtime/lib/render.ts",
         "AGENTS.md",
         ".skilled/commands/doctor/skill-advisor.md"
@@ -2459,10 +2459,10 @@
     },
     {
       "id": "finding-5-6-two-fallbacks-cover-every-runtime-a-name-the-command-and-ask-the-user-to-type-it",
-      "text": "Two fallbacks cover every runtime: (a) name the command and ask the user to type it, which requires a user-facing slash surface; (b) load the command document and follow its workflow, which works on all seven runtimes including Devin because it needs only file reads and the model's ordinary tools. [INFERENCE: from findings 1-5]",
+      "text": "Two fallbacks cover every runtime: (a) name the command and ask the user to type it, which requires a user-facing slash surface; (b) load the command document and follow its workflow, which works on all seven runtimes including removed-cli because it needs only file reads and the model's ordinary tools. [INFERENCE: from findings 1-5]",
       "addedAtIteration": 5,
       "sources": [
-        "`.claude/commands`, `.opencode/commands`, `.cursor/commands`, `.codex/prompts`, `.pi/prompts`, `.dsh/prompts`, `.devin`",
+        "`.claude/commands`, `.opencode/commands`, `.cursor/commands`, `.codex/prompts`, `.pi/prompts`, `.removed-cli/prompts`, `.removed-cli`",
         "`.skilled/commands/README.txt:19`",
         "`AGENTS.md:63-69,90`",
         "`.skilled/skills/system-skill-advisor/runtime/lib/render.ts:590`",
@@ -2476,10 +2476,10 @@
     },
     {
       "id": "finding-5-7-the-delivery-channel-is-not-the-constraint-the-advisor-already-delivers-a-brief-",
-      "text": "The delivery channel is not the constraint: the advisor already delivers a brief on Claude, Codex, Cursor, Devin, DSH, OpenCode and Pi through one shared renderer, while the command mirrors exist on six of those seven runtimes. The missing piece is a model-callable command entry, not a context channel. [SOURCE: .skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md:53]",
+      "text": "The delivery channel is not the constraint: the advisor already delivers a brief on Claude, Codex, Cursor, removed-cli, removed-cli, OpenCode and Pi through one shared renderer, while the command mirrors exist on six of those seven runtimes. The missing piece is a model-callable command entry, not a context channel. [SOURCE: .skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md:53]",
       "addedAtIteration": 5,
       "sources": [
-        "`.claude/commands`, `.opencode/commands`, `.cursor/commands`, `.codex/prompts`, `.pi/prompts`, `.dsh/prompts`, `.devin`",
+        "`.claude/commands`, `.opencode/commands`, `.cursor/commands`, `.codex/prompts`, `.pi/prompts`, `.removed-cli/prompts`, `.removed-cli`",
         "`.skilled/commands/README.txt:19`",
         "`AGENTS.md:63-69,90`",
         "`.skilled/skills/system-skill-advisor/runtime/lib/render.ts:590`",
@@ -2496,9 +2496,9 @@
       "text": "The only `AGENTS.md` text that names a command bridge resolves a tie in the bridge's favour — \"When the advisor's `command-spec-kit` bridge, keyed to `/speckit:plan`, `/speckit:resume`, `/deep:research` and `/deep:review`, matches alongside `cli-*` for iteration phrases, `command-spec-kit` wins\" [SOURCE: AGENTS.md:90]. So the model-facing rules know bridge ids and slash keys, never a command-to-workflow instruction.",
       "addedAtIteration": 5,
       "sources": [
-        ".claude/commands, .opencode/commands, .cursor/commands, .codex/prompts, .pi/prompts, .dsh/prompts, .devin/",
+        ".claude/commands, .opencode/commands, .cursor/commands, .codex/prompts, .pi/prompts, .removed-cli/prompts, .removed-cli/",
         ".skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md",
-        ".skilled/hooks/skill-advisor/dsh/README.md",
+        ".skilled/hooks/skill-advisor/removed-cli/README.md",
         ".skilled/skills/system-skill-advisor/runtime/lib/render.ts",
         "AGENTS.md",
         ".skilled/commands/doctor/skill-advisor.md"
@@ -2509,12 +2509,12 @@
     },
     {
       "id": "finding-5-8-because-a-command-file-is-plain-repository-markdown-and-every-workflow-it-routes",
-      "text": "Because a command file is plain repository markdown and every workflow it routes to is also a repository file, a model can execute a command's workflow without the runtime expanding a slash — the command doc is the entry, the YAML/SKILL it names is the workflow. That path exists on all seven runtimes, including Devin, and is the only one that does [INFERENCE: from the mirror counts above plus the command files' router shape, e.g. .skilled/commands/doctor/skill-advisor.md:1].",
+      "text": "Because a command file is plain repository markdown and every workflow it routes to is also a repository file, a model can execute a command's workflow without the runtime expanding a slash — the command doc is the entry, the YAML/SKILL it names is the workflow. That path exists on all seven runtimes, including removed-cli, and is the only one that does [INFERENCE: from the mirror counts above plus the command files' router shape, e.g. .skilled/commands/doctor/skill-advisor.md:1].",
       "addedAtIteration": 5,
       "sources": [
-        ".claude/commands, .opencode/commands, .cursor/commands, .codex/prompts, .pi/prompts, .dsh/prompts, .devin/",
+        ".claude/commands, .opencode/commands, .cursor/commands, .codex/prompts, .pi/prompts, .removed-cli/prompts, .removed-cli/",
         ".skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md",
-        ".skilled/hooks/skill-advisor/dsh/README.md",
+        ".skilled/hooks/skill-advisor/removed-cli/README.md",
         ".skilled/skills/system-skill-advisor/runtime/lib/render.ts",
         "AGENTS.md",
         ".skilled/commands/doctor/skill-advisor.md"
@@ -3688,8 +3688,8 @@
         ".cursor/README.md",
         ".codex/README.md",
         ".pi/README.md",
-        ".devin/README.md",
-        ".dsh/README.md"
+        ".removed-cli/README.md",
+        ".removed-cli/README.md"
       ],
       "_lineages": [
         "pi-deepseek"
@@ -3753,7 +3753,7 @@
       ]
     },
     {
-      "id": "finding-9-2-the-only-always-applied-routing-rule-in-the-tree-is-cursor-rules-skill-routing-m",
+      "id": "finding-9-2-the-only-always-applied-routing-rule-in-the-tree-is-removed-cli-skill-routing-m",
       "text": "The only always-applied routing rule in the tree is `.cursor/rules/skill-routing.md`, and it is static prose: eight skill pointers, one per skill family, loaded on every Cursor session via `alwaysApply: true` [SOURCE: .cursor/rules/skill-routing.md:1]. It names zero commands.",
       "addedAtIteration": 9,
       "sources": [
@@ -3761,8 +3761,8 @@
         ".cursor/README.md",
         ".codex/README.md",
         ".pi/README.md",
-        ".devin/README.md",
-        ".dsh/README.md"
+        ".removed-cli/README.md",
+        ".removed-cli/README.md"
       ],
       "_lineages": [
         "pi-deepseek"
@@ -3798,8 +3798,8 @@
         ".cursor/README.md",
         ".codex/README.md",
         ".pi/README.md",
-        ".devin/README.md",
-        ".dsh/README.md"
+        ".removed-cli/README.md",
+        ".removed-cli/README.md"
       ],
       "_lineages": [
         "pi-deepseek"
@@ -3836,16 +3836,16 @@
       ]
     },
     {
-      "id": "finding-9-4-devin-inherits-the-same-rule-rather-than-carrying-its-own-its-readme-lists-the-r",
-      "text": "Devin inherits the same rule rather than carrying its own: its README lists \"the routing rule Devin inherits from Cursor\" under Instructions and \"No rules folder here\" under Rules [SOURCE: .devin/README.md:39]. Two of seven runtimes therefore share one hand-maintained static routing document, and neither has command pointers in it.",
+      "id": "finding-9-4-removed-cli-inherits-the-same-rule-rather-than-carrying-its-own-its-readme-lists-the-r",
+      "text": "removed-cli inherits the same rule rather than carrying its own: its README lists \"the routing rule removed-cli inherits from Cursor\" under Instructions and \"No rules folder here\" under Rules [SOURCE: .removed-cli/README.md:39]. Two of seven runtimes therefore share one hand-maintained static routing document, and neither has command pointers in it.",
       "addedAtIteration": 9,
       "sources": [
         ".cursor/rules/skill-routing.md",
         ".cursor/README.md",
         ".codex/README.md",
         ".pi/README.md",
-        ".devin/README.md",
-        ".dsh/README.md"
+        ".removed-cli/README.md",
+        ".removed-cli/README.md"
       ],
       "_lineages": [
         "pi-deepseek"
@@ -3889,7 +3889,7 @@
     },
     {
       "id": "finding-9-5-prior-art-and-local-adapters-support-one-runtime-neutral-route-contract-with-hos",
-      "text": "Prior art and local adapters support one runtime-neutral route contract with host-specific invocation: explicit slash input resolves exactly, plain-language descriptions resolve the same packaged workflow, then the workflow’s action policy decides run or ask. Copilot’s commands are context-bound, the local adapters use different delivery channels, and DSH has no command loader, so no source supports assuming every runtime can invoke the same slash API. [SOURCE: https://docs.github.com/en/copilot/reference/github-copilot-app-reference/slash-commands?plain=1] [SOURCE: https://developers.openai.com/plugins/concepts/skills] [SOURCE: .skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md:47-60] [SOURCE: specs/system-skill-advisor/routing-and-scoring/007-command-surfacing-and-workflow-enforcement/research/lineages/codex-luna/iterations/iteration-005.md:8-16] [SOURCE: specs/system-skill-advisor/routing-and-scoring/007-command-surfacing-and-workflow-enforcement/research/lineages/codex-luna/deep-research-strategy.md:123-132]",
+      "text": "Prior art and local adapters support one runtime-neutral route contract with host-specific invocation: explicit slash input resolves exactly, plain-language descriptions resolve the same packaged workflow, then the workflow’s action policy decides run or ask. Copilot’s commands are context-bound, the local adapters use different delivery channels, and removed-cli has no command loader, so no source supports assuming every runtime can invoke the same slash API. [SOURCE: https://docs.github.com/en/copilot/reference/github-copilot-app-reference/slash-commands?plain=1] [SOURCE: https://developers.openai.com/plugins/concepts/skills] [SOURCE: .skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md:47-60] [SOURCE: specs/system-skill-advisor/routing-and-scoring/007-command-surfacing-and-workflow-enforcement/research/lineages/codex-luna/iterations/iteration-005.md:8-16] [SOURCE: specs/system-skill-advisor/routing-and-scoring/007-command-surfacing-and-workflow-enforcement/research/lineages/codex-luna/deep-research-strategy.md:123-132]",
       "addedAtIteration": 9,
       "sources": [
         "https://docs.github.com/en/copilot/reference/github-copilot-app-reference/slash-commands?plain=1",
@@ -3917,8 +3917,8 @@
         ".cursor/README.md",
         ".codex/README.md",
         ".pi/README.md",
-        ".devin/README.md",
-        ".dsh/README.md"
+        ".removed-cli/README.md",
+        ".removed-cli/README.md"
       ],
       "_lineages": [
         "pi-deepseek"
@@ -3948,8 +3948,8 @@
         ".cursor/README.md",
         ".codex/README.md",
         ".pi/README.md",
-        ".devin/README.md",
-        ".dsh/README.md"
+        ".removed-cli/README.md",
+        ".removed-cli/README.md"
       ],
       "_lineages": [
         "pi-deepseek"
@@ -3957,15 +3957,15 @@
     },
     {
       "id": "finding-9-7-design-implication-and-the-reason-this-iteration-matters-the-binding-layer-canno",
-      "text": "Design implication, and the reason this iteration matters: the binding layer cannot assume a brief arrives. On Cursor and Devin the reliable surfaces are the static rule and `AGENTS.md`; the advisor CLI is callable from the model's own shell on every runtime. So the one-line rule from iteration 6 should be phrased to work when the brief is absent — \"if no brief arrived, ask the advisor before hand-rolling\" — and the command pointer should be generated into the static rule rather than hand-copied into it.",
+      "text": "Design implication, and the reason this iteration matters: the binding layer cannot assume a brief arrives. On Cursor and removed-cli the reliable surfaces are the static rule and `AGENTS.md`; the advisor CLI is callable from the model's own shell on every runtime. So the one-line rule from iteration 6 should be phrased to work when the brief is absent — \"if no brief arrived, ask the advisor before hand-rolling\" — and the command pointer should be generated into the static rule rather than hand-copied into it.",
       "addedAtIteration": 9,
       "sources": [
         ".cursor/rules/skill-routing.md",
         ".cursor/README.md",
         ".codex/README.md",
         ".pi/README.md",
-        ".devin/README.md",
-        ".dsh/README.md"
+        ".removed-cli/README.md",
+        ".removed-cli/README.md"
       ],
       "_lineages": [
         "pi-deepseek"
@@ -4003,7 +4003,7 @@
     },
     {
       "id": "finding-9-9-contradicting-evidence-host-frontmatter-is-platform-specific-claude-code-reads-c",
-      "text": "Contradicting evidence: host frontmatter is platform-specific. Claude Code reads `.claude` skill frontmatter; OpenCode, Pi, Cursor, Devin and DSH do not read Claude's frontmatter. A repo-level policy therefore must live in the repository's command metadata and be rendered by the advisor, not rely on host frontmatter alone. [SOURCE: https://code.claude.com/docs/en/skills]",
+      "text": "Contradicting evidence: host frontmatter is platform-specific. Claude Code reads `.claude` skill frontmatter; OpenCode, Pi, Cursor, removed-cli and removed-cli do not read Claude's frontmatter. A repo-level policy therefore must live in the repository's command metadata and be rendered by the advisor, not rely on host frontmatter alone. [SOURCE: https://code.claude.com/docs/en/skills]",
       "addedAtIteration": 9,
       "sources": [
         "https://code.claude.com/docs/en/skills",
@@ -4479,7 +4479,7 @@
     },
     {
       "id": "ruled-out-29c064a0c049",
-      "text": "Treating Devin as a delivery exception: it receives the brief and can load and follow a command doc; it simply has no slash surface for the user.",
+      "text": "Treating removed-cli as a delivery exception: it receives the brief and can load and follow a command doc; it simply has no slash surface for the user.",
       "contentHash": "29c064a0c049",
       "addedAtIteration": 5,
       "_lineages": [
@@ -4506,7 +4506,7 @@
     },
     {
       "id": "ruled-out-88eeb8e33278",
-      "text": "\"Runtime parity is a per-runtime brief problem\": one renderer feeds all transports, so divergence lives in command mirroring and DSH's missing documentation row, not in the brief.",
+      "text": "\"Runtime parity is a per-runtime brief problem\": one renderer feeds all transports, so divergence lives in command mirroring and removed-cli's missing documentation row, not in the brief.",
       "contentHash": "88eeb8e33278",
       "addedAtIteration": 5,
       "_lineages": [
@@ -4524,7 +4524,7 @@
     },
     {
       "id": "ruled-out-b1cda5730759",
-      "text": "Assuming every runtime has an API to invoke slash commands from model context; DSH has no command loader and dispatches prompt stubs as task text.",
+      "text": "Assuming every runtime has an API to invoke slash commands from model context; removed-cli has no command loader and dispatches prompt stubs as task text.",
       "contentHash": "b1cda5730759",
       "addedAtIteration": 5,
       "_lineages": [
@@ -4866,7 +4866,7 @@
     },
     {
       "id": "ruled-out-8a724bd0c069",
-      "text": "Assuming every runtime can invoke slash commands from model context; the reducer marks this direction BLOCKED because DSH uses prompt stubs and has no command loader. [SOURCE: specs/system-skill-advisor/routing-and-scoring/007-command-surfacing-and-workflow-enforcement/research/lineages/codex-luna/deep-research-strategy.md:129-132]",
+      "text": "Assuming every runtime can invoke slash commands from model context; the reducer marks this direction BLOCKED because removed-cli uses prompt stubs and has no command loader. [SOURCE: specs/system-skill-advisor/routing-and-scoring/007-command-surfacing-and-workflow-enforcement/research/lineages/codex-luna/deep-research-strategy.md:129-132]",
       "contentHash": "8a724bd0c069",
       "addedAtIteration": 9,
       "_lineages": [
@@ -4875,7 +4875,7 @@
     },
     {
       "id": "ruled-out-c7825d82504e",
-      "text": "Searching for a non-Cursor static routing rule: none exists; Codex, Pi and DSH receive `AGENTS.md` directly and have no rules folder.",
+      "text": "Searching for a non-Cursor static routing rule: none exists; Codex, Pi and removed-cli receive `AGENTS.md` directly and have no rules folder.",
       "contentHash": "c7825d82504e",
       "addedAtIteration": 9,
       "_lineages": [

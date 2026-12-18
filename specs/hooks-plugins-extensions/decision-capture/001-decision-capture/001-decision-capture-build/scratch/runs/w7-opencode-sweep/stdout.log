@@ -1,9 +1,9 @@
 [0m
 > build · deepseek-v4.1-flash-1017
 I'll start by reading the reference files and fixture, then write the two files.
-[0m→ [0mRead .skilled/hooks/decision-capture/bin/sweep-devin.mjs 
+[0m→ [0mRead .skilled/hooks/decision-capture/bin/sweep-removed-cli.mjs 
 [0m→ [0mRead .skilled/hooks/decision-capture/bin/fixtures/opencode-question-parts.json 
-[0m→ [0mRead .skilled/hooks/decision-capture/bin/sweep-devin.test.mjs 
+[0m→ [0mRead .skilled/hooks/decision-capture/bin/sweep-removed-cli.test.mjs 
 > build · deepseek-v4.1-flash-1017
 Now let me read the capture core library and check the existing directory structure.
 [0m→ [0mRead .skilled/hooks/decision-capture/lib/capture-core.mjs 
@@ -16,8 +16,8 @@ total 96
 drwxr-xr-x@ 7 michelkerkmeester  staff    224 Nov  1 13:43 .
 drwxr-xr-x@ 5 michelkerkmeester  staff    160 Nov  1 12:37 ..
 drwxr-xr-x@ 4 michelkerkmeester  staff    128 Nov  1 13:41 fixtures
--rw-r--r--@ 1 michelkerkmeester  staff  11785 Nov  1 13:44 sweep-devin.mjs
--rw-r--r--@ 1 michelkerkmeester  staff   7103 Nov  1 13:45 sweep-devin.test.mjs
+-rw-r--r--@ 1 michelkerkmeester  staff  11785 Nov  1 13:44 sweep-removed-cli.mjs
+-rw-r--r--@ 1 michelkerkmeester  staff   7103 Nov  1 13:45 sweep-removed-cli.test.mjs
 -rw-r--r--@ 1 michelkerkmeester  staff  14772 Nov  1 12:38 sweep-transcript.mjs
 -rw-r--r--@ 1 michelkerkmeester  staff  10833 Nov  1 12:37 sweep-transcript.test.mjs
 
@@ -25,7 +25,7 @@ drwxr-xr-x@ 4 michelkerkmeester  staff    128 Nov  1 13:41 fixtures
 total 32
 drwxr-xr-x@ 4 michelkerkmeester  staff   128 Nov  1 13:41 .
 drwxr-xr-x@ 7 michelkerkmeester  staff   224 Nov  1 13:43 ..
--rw-r--r--@ 1 michelkerkmeester  staff  6447 Nov  1 13:41 devin-transcript.json
+-rw-r--r--@ 1 michelkerkmeester  staff  6447 Nov  1 13:41 removed-cli-transcript.json
 -rw-r--r--@ 1 michelkerkmeester  staff  7165 Nov  1 13:41 opencode-question-parts.json
 
 .skilled/hooks/decision-capture/lib:
@@ -56,7 +56,7 @@ lib
 > build · deepseek-v4.1-flash-1017
 [0m$ [0mnode -e "
 const fs=require('fs');
-const text=fs.readFileSync('.skilled/hooks/decision-capture/bin/sweep-devin.mjs','utf8').split('\n');
+const text=fs.readFileSync('.skilled/hooks/decision-capture/bin/sweep-removed-cli.mjs','utf8').split('\n');
 for (let i=1;i<6;i++) console.log(i+1, JSON.stringify(text[i]).length, text[i].length);
 const inner = text[2].length - '// ║ '.length - ' ║'.length;
 console.log('inner', inner);

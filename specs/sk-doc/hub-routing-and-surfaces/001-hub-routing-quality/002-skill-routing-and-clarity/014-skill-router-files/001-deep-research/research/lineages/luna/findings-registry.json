@@ -25,9 +25,9 @@
       "resolved": true
     },
     {
-      "id": "question-2-rq-2-how-do-claude-code-opencode-codex-cursor-pi-devin-and-hermes-load-a-skill-a",
+      "id": "question-2-rq-2-how-do-claude-code-opencode-codex-cursor-pi-removed-cli-and-hermes-load-a-skill-a",
       "inboxId": null,
-      "text": "RQ-2: How do Claude Code, OpenCode, Codex, Cursor, Pi, Devin and Hermes load a skill, and do they load sibling files automatically? What does the Hermes copy step include?",
+      "text": "RQ-2: How do Claude Code, OpenCode, Codex, Cursor, Pi, removed-cli and Hermes load a skill, and do they load sibling files automatically? What does the Hermes copy step include?",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -87,9 +87,9 @@
       "resolvedAtIteration": 3
     },
     {
-      "id": "question-2-rq-2-how-do-claude-code-opencode-codex-cursor-pi-devin-and-hermes-load-a-skill-a",
+      "id": "question-2-rq-2-how-do-claude-code-opencode-codex-cursor-pi-removed-cli-and-hermes-load-a-skill-a",
       "inboxId": null,
-      "text": "RQ-2: How do Claude Code, OpenCode, Codex, Cursor, Pi, Devin and Hermes load a skill, and do they load sibling files automatically? What does the Hermes copy step include?",
+      "text": "RQ-2: How do Claude Code, OpenCode, Codex, Cursor, Pi, removed-cli and Hermes load a skill, and do they load sibling files automatically? What does the Hermes copy step include?",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -301,8 +301,8 @@
       "sources": []
     },
     {
-      "id": "finding-2-1-workspace-delivery-differs-by-runtime-claude-opencode-pi-and-devin-expose-the-ca",
-      "text": "Workspace delivery differs by runtime: Claude, OpenCode, Pi, and Devin expose the canonical skills tree through directory symlinks; Hermes builds standalone SKILL.md copies; Codex has no .codex/skills tree; Cursor has no .cursor/skills tree but current Cursor docs also discover .claude/skills, which this checkout links to .skilled/skills. The local Cursor manifest records only its own skills location, so refresh that description alongside the migration. [SOURCE: .claude/SYNC.md:14,27] [SOURCE: .opencode/SYNC.md:14,26] [SOURCE: .codex/SYNC.md:14-35] [SOURCE: .cursor/SYNC.md:39] [SOURCE: .pi/SYNC.md:34] [SOURCE: .devin/SYNC.md:20,34] [SOURCE: .hermes/SYNC.md:16,24,27] [SOURCE: https://cursor.com/docs/skills]",
+      "id": "finding-2-1-workspace-delivery-differs-by-runtime-claude-opencode-pi-and-removed-cli-expose-the-ca",
+      "text": "Workspace delivery differs by runtime: Claude, OpenCode, Pi, and removed-cli expose the canonical skills tree through directory symlinks; Hermes builds standalone SKILL.md copies; Codex has no .codex/skills tree; Cursor has no .cursor/skills tree but current Cursor docs also discover .claude/skills, which this checkout links to .skilled/skills. The local Cursor manifest records only its own skills location, so refresh that description alongside the migration. [SOURCE: .claude/SYNC.md:14,27] [SOURCE: .opencode/SYNC.md:14,26] [SOURCE: .codex/SYNC.md:14-35] [SOURCE: .cursor/SYNC.md:39] [SOURCE: .pi/SYNC.md:34] [SOURCE: .removed-cli/SYNC.md:20,34] [SOURCE: .hermes/SYNC.md:16,24,27] [SOURCE: https://cursor.com/docs/skills]",
       "addedAtIteration": 2,
       "sources": []
     },
@@ -326,7 +326,7 @@
     },
     {
       "id": "finding-3-2-seven-runtime-surfaces-discover-or-copy-skill-md-through-distinct-paths-and-none",
-      "text": "Seven runtime surfaces discover or copy SKILL.md through distinct paths, and none automatically adds an arbitrary sibling ROUTER.md to model context; a short pointer in SKILL.md must direct an on-demand read. [SOURCE: .claude/SYNC.md:14,27; .opencode/SYNC.md:14,26; .codex/SYNC.md:35; .cursor/SYNC.md:39; .pi/SYNC.md:34; .devin/SYNC.md:20,34; .hermes/SYNC.md:16,24,27; https://code.claude.com/docs/en/skills; https://opencode.ai/v2/docs/skills; https://cursor.com/docs/skills; https://pi.dev/docs/latest/skills; https://developers.openai.com/blog/skills-agents-sdk/]",
+      "text": "Seven runtime surfaces discover or copy SKILL.md through distinct paths, and none automatically adds an arbitrary sibling ROUTER.md to model context; a short pointer in SKILL.md must direct an on-demand read. [SOURCE: .claude/SYNC.md:14,27; .opencode/SYNC.md:14,26; .codex/SYNC.md:35; .cursor/SYNC.md:39; .pi/SYNC.md:34; .removed-cli/SYNC.md:20,34; .hermes/SYNC.md:16,24,27; https://code.claude.com/docs/en/skills; https://opencode.ai/v2/docs/skills; https://cursor.com/docs/skills; https://pi.dev/docs/latest/skills; https://developers.openai.com/blog/skills-agents-sdk/]",
       "addedAtIteration": 3,
       "sources": []
     },

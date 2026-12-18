@@ -15,7 +15,7 @@
 .skilled/skills/system-spec-kit/references/config/hook-system.md	99	272	b71c043b5880e8d0	rewrite	goal plugin file path; the real file is .skilled/plugins
 .skilled/skills/system-spec-kit/references/config/hook-system.md	99	481	b71c043b5880e8d0	rewrite	Pi goal context path; the real file is .skilled/hooks
 .skilled/skills/system-spec-kit/references/config/hook-system.md	99	596	b71c043b5880e8d0	rewrite	Cursor goal injector path; the real file is .skilled/hooks
-.skilled/skills/system-spec-kit/references/config/hook-system.md	99	750	b71c043b5880e8d0	rewrite	Devin goal injector path; the real file is .skilled/hooks
+.skilled/skills/system-spec-kit/references/config/hook-system.md	99	750	b71c043b5880e8d0	rewrite	removed-cli goal injector path; the real file is .skilled/hooks
 .skilled/skills/system-spec-kit/references/config/hook-system.md	99	965	b71c043b5880e8d0	rewrite	goal state-layout doc; the real file is .skilled/hooks
 .skilled/skills/system-spec-kit/references/debugging/troubleshooting.md	94	34	ee48bc18afc91a07	rewrite	search scope over the tree; now specs .skilled
 .skilled/skills/system-spec-kit/references/debugging/troubleshooting.md	172	20	c1134d1802ce964f	rewrite	search scope; the recipe must search the real tree

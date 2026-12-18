@@ -27,7 +27,7 @@
     {
       "id": "question-2-q2-integration-where-do-the-system-deep-loop-hub-and-mode-registry-skill-advisor",
       "inboxId": null,
-      "text": "Q2 Integration: where do the system-deep-loop hub and mode registry, skill advisor routing, the sk-create-goal Loop row lint, the system-spec-kit packet docs and the runtime mirrors (Claude, Codex, OpenCode, Pi, Devin, DSH, Vibe) disagree with the loop mode or with each other?",
+      "text": "Q2 Integration: where do the system-deep-loop hub and mode registry, skill advisor routing, the sk-create-goal Loop row lint, the system-spec-kit packet docs and the runtime mirrors (Claude, Codex, OpenCode, Pi, removed-cli, removed-cli, Vibe) disagree with the loop mode or with each other?",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -89,7 +89,7 @@
     {
       "id": "question-2-q2-integration-where-do-the-system-deep-loop-hub-and-mode-registry-skill-advisor",
       "inboxId": null,
-      "text": "Q2 Integration: where do the system-deep-loop hub and mode registry, skill advisor routing, the sk-create-goal Loop row lint, the system-spec-kit packet docs and the runtime mirrors (Claude, Codex, OpenCode, Pi, Devin, DSH, Vibe) disagree with the loop mode or with each other?",
+      "text": "Q2 Integration: where do the system-deep-loop hub and mode registry, skill advisor routing, the sk-create-goal Loop row lint, the system-spec-kit packet docs and the runtime mirrors (Claude, Codex, OpenCode, Pi, removed-cli, removed-cli, Vibe) disagree with the loop mode or with each other?",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -327,7 +327,7 @@
         ".skilled/skills/system-skilled-advisor/runtime/scripts/routing-accuracy/command-prompts.jsonl:114-116",
         ".skilled/skills/sk-doc/sk-create-goal/scripts/lint-goal-criteria.cjs:21-24,62-72,246-317",
         ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:94-122; loop-patterns.cjs:64-71,138",
-        "Runtime trees .claude, .codex, .opencode, .pi, .devin, .dsh, .vibe; both deep-loop guard plugins",
+        "Runtime trees .claude, .codex, .opencode, .pi, .removed-cli, .removed-cli, .vibe; both deep-loop guard plugins",
         ".skilled/skills/system-spec-kit/references/structure/folder-structure.md:306-312"
       ]
     },
@@ -342,7 +342,7 @@
         ".skilled/skills/system-skilled-advisor/runtime/scripts/routing-accuracy/command-prompts.jsonl:114-116",
         ".skilled/skills/sk-doc/sk-create-goal/scripts/lint-goal-criteria.cjs:21-24,62-72,246-317",
         ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:94-122; loop-patterns.cjs:64-71,138",
-        "Runtime trees .claude, .codex, .opencode, .pi, .devin, .dsh, .vibe; both deep-loop guard plugins",
+        "Runtime trees .claude, .codex, .opencode, .pi, .removed-cli, .removed-cli, .vibe; both deep-loop guard plugins",
         ".skilled/skills/system-spec-kit/references/structure/folder-structure.md:306-312"
       ]
     },
@@ -357,7 +357,7 @@
         ".skilled/skills/system-skilled-advisor/runtime/scripts/routing-accuracy/command-prompts.jsonl:114-116",
         ".skilled/skills/sk-doc/sk-create-goal/scripts/lint-goal-criteria.cjs:21-24,62-72,246-317",
         ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:94-122; loop-patterns.cjs:64-71,138",
-        "Runtime trees .claude, .codex, .opencode, .pi, .devin, .dsh, .vibe; both deep-loop guard plugins",
+        "Runtime trees .claude, .codex, .opencode, .pi, .removed-cli, .removed-cli, .vibe; both deep-loop guard plugins",
         ".skilled/skills/system-spec-kit/references/structure/folder-structure.md:306-312"
       ]
     },
@@ -372,7 +372,7 @@
         ".skilled/skills/system-skilled-advisor/runtime/scripts/routing-accuracy/command-prompts.jsonl:114-116",
         ".skilled/skills/sk-doc/sk-create-goal/scripts/lint-goal-criteria.cjs:21-24,62-72,246-317",
         ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:94-122; loop-patterns.cjs:64-71,138",
-        "Runtime trees .claude, .codex, .opencode, .pi, .devin, .dsh, .vibe; both deep-loop guard plugins",
+        "Runtime trees .claude, .codex, .opencode, .pi, .removed-cli, .removed-cli, .vibe; both deep-loop guard plugins",
         ".skilled/skills/system-spec-kit/references/structure/folder-structure.md:306-312"
       ]
     },
@@ -387,7 +387,7 @@
         ".skilled/skills/system-skilled-advisor/runtime/scripts/routing-accuracy/command-prompts.jsonl:114-116",
         ".skilled/skills/sk-doc/sk-create-goal/scripts/lint-goal-criteria.cjs:21-24,62-72,246-317",
         ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:94-122; loop-patterns.cjs:64-71,138",
-        "Runtime trees .claude, .codex, .opencode, .pi, .devin, .dsh, .vibe; both deep-loop guard plugins",
+        "Runtime trees .claude, .codex, .opencode, .pi, .removed-cli, .removed-cli, .vibe; both deep-loop guard plugins",
         ".skilled/skills/system-spec-kit/references/structure/folder-structure.md:306-312"
       ]
     },
@@ -402,7 +402,7 @@
         ".skilled/skills/system-skilled-advisor/runtime/scripts/routing-accuracy/command-prompts.jsonl:114-116",
         ".skilled/skills/sk-doc/sk-create-goal/scripts/lint-goal-criteria.cjs:21-24,62-72,246-317",
         ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:94-122; loop-patterns.cjs:64-71,138",
-        "Runtime trees .claude, .codex, .opencode, .pi, .devin, .dsh, .vibe; both deep-loop guard plugins",
+        "Runtime trees .claude, .codex, .opencode, .pi, .removed-cli, .removed-cli, .vibe; both deep-loop guard plugins",
         ".skilled/skills/system-spec-kit/references/structure/folder-structure.md:306-312"
       ]
     },
@@ -417,7 +417,7 @@
         ".skilled/skills/system-skilled-advisor/runtime/scripts/routing-accuracy/command-prompts.jsonl:114-116",
         ".skilled/skills/sk-doc/sk-create-goal/scripts/lint-goal-criteria.cjs:21-24,62-72,246-317",
         ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:94-122; loop-patterns.cjs:64-71,138",
-        "Runtime trees .claude, .codex, .opencode, .pi, .devin, .dsh, .vibe; both deep-loop guard plugins",
+        "Runtime trees .claude, .codex, .opencode, .pi, .removed-cli, .removed-cli, .vibe; both deep-loop guard plugins",
         ".skilled/skills/system-spec-kit/references/structure/folder-structure.md:306-312"
       ]
     },
@@ -432,7 +432,7 @@
         ".skilled/skills/system-skilled-advisor/runtime/scripts/routing-accuracy/command-prompts.jsonl:114-116",
         ".skilled/skills/sk-doc/sk-create-goal/scripts/lint-goal-criteria.cjs:21-24,62-72,246-317",
         ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:94-122; loop-patterns.cjs:64-71,138",
-        "Runtime trees .claude, .codex, .opencode, .pi, .devin, .dsh, .vibe; both deep-loop guard plugins",
+        "Runtime trees .claude, .codex, .opencode, .pi, .removed-cli, .removed-cli, .vibe; both deep-loop guard plugins",
         ".skilled/skills/system-spec-kit/references/structure/folder-structure.md:306-312"
       ]
     },
@@ -447,7 +447,7 @@
         ".skilled/skills/system-skilled-advisor/runtime/scripts/routing-accuracy/command-prompts.jsonl:114-116",
         ".skilled/skills/sk-doc/sk-create-goal/scripts/lint-goal-criteria.cjs:21-24,62-72,246-317",
         ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:94-122; loop-patterns.cjs:64-71,138",
-        "Runtime trees .claude, .codex, .opencode, .pi, .devin, .dsh, .vibe; both deep-loop guard plugins",
+        "Runtime trees .claude, .codex, .opencode, .pi, .removed-cli, .removed-cli, .vibe; both deep-loop guard plugins",
         ".skilled/skills/system-spec-kit/references/structure/folder-structure.md:306-312"
       ]
     },
@@ -462,7 +462,7 @@
         ".skilled/skills/system-skilled-advisor/runtime/scripts/routing-accuracy/command-prompts.jsonl:114-116",
         ".skilled/skills/sk-doc/sk-create-goal/scripts/lint-goal-criteria.cjs:21-24,62-72,246-317",
         ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:94-122; loop-patterns.cjs:64-71,138",
-        "Runtime trees .claude, .codex, .opencode, .pi, .devin, .dsh, .vibe; both deep-loop guard plugins",
+        "Runtime trees .claude, .codex, .opencode, .pi, .removed-cli, .removed-cli, .vibe; both deep-loop guard plugins",
         ".skilled/skills/system-spec-kit/references/structure/folder-structure.md:306-312"
       ]
     },
@@ -477,7 +477,7 @@
         ".skilled/skills/system-skilled-advisor/runtime/scripts/routing-accuracy/command-prompts.jsonl:114-116",
         ".skilled/skills/sk-doc/sk-create-goal/scripts/lint-goal-criteria.cjs:21-24,62-72,246-317",
         ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:94-122; loop-patterns.cjs:64-71,138",
-        "Runtime trees .claude, .codex, .opencode, .pi, .devin, .dsh, .vibe; both deep-loop guard plugins",
+        "Runtime trees .claude, .codex, .opencode, .pi, .removed-cli, .removed-cli, .vibe; both deep-loop guard plugins",
         ".skilled/skills/system-spec-kit/references/structure/folder-structure.md:306-312"
       ]
     },
@@ -492,7 +492,7 @@
         ".skilled/skills/system-skilled-advisor/runtime/scripts/routing-accuracy/command-prompts.jsonl:114-116",
         ".skilled/skills/sk-doc/sk-create-goal/scripts/lint-goal-criteria.cjs:21-24,62-72,246-317",
         ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:94-122; loop-patterns.cjs:64-71,138",
-        "Runtime trees .claude, .codex, .opencode, .pi, .devin, .dsh, .vibe; both deep-loop guard plugins",
+        "Runtime trees .claude, .codex, .opencode, .pi, .removed-cli, .removed-cli, .vibe; both deep-loop guard plugins",
         ".skilled/skills/system-spec-kit/references/structure/folder-structure.md:306-312"
       ]
     },
@@ -507,7 +507,7 @@
         ".skilled/skills/system-skilled-advisor/runtime/scripts/routing-accuracy/command-prompts.jsonl:114-116",
         ".skilled/skills/sk-doc/sk-create-goal/scripts/lint-goal-criteria.cjs:21-24,62-72,246-317",
         ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:94-122; loop-patterns.cjs:64-71,138",
-        "Runtime trees .claude, .codex, .opencode, .pi, .devin, .dsh, .vibe; both deep-loop guard plugins",
+        "Runtime trees .claude, .codex, .opencode, .pi, .removed-cli, .removed-cli, .vibe; both deep-loop guard plugins",
         ".skilled/skills/system-spec-kit/references/structure/folder-structure.md:306-312"
       ]
     },
@@ -522,7 +522,7 @@
         ".skilled/skills/system-skilled-advisor/runtime/scripts/routing-accuracy/command-prompts.jsonl:114-116",
         ".skilled/skills/sk-doc/sk-create-goal/scripts/lint-goal-criteria.cjs:21-24,62-72,246-317",
         ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:94-122; loop-patterns.cjs:64-71,138",
-        "Runtime trees .claude, .codex, .opencode, .pi, .devin, .dsh, .vibe; both deep-loop guard plugins",
+        "Runtime trees .claude, .codex, .opencode, .pi, .removed-cli, .removed-cli, .vibe; both deep-loop guard plugins",
         ".skilled/skills/system-spec-kit/references/structure/folder-structure.md:306-312"
       ]
     },
@@ -875,7 +875,7 @@
     },
     {
       "id": "ruled-out-5a5fd9c12ae4",
-      "text": "Mirror drift for `/deep:loop`. All seven runtimes reach the canonical command. Claude symlinks the file [SOURCE: .claude/commands/deep/loop.md:1], OpenCode symlinks the whole `deep` directory, Codex, Pi, DSH and Vibe carry generated pointer prompts [SOURCE: .codex/prompts/deep-loop.md:1] [SOURCE: .pi/prompts/deep-loop.md:1] [SOURCE: .dsh/prompts/deep-loop.md:1] [SOURCE: .vibe/prompts/deep-loop.md:1], and Devin has no command tree and reaches skills through its `skills` symlink, the same as research and review. Loop has no agent, so no agent mirror is missing.",
+      "text": "Mirror drift for `/deep:loop`. All seven runtimes reach the canonical command. Claude symlinks the file [SOURCE: .claude/commands/deep/loop.md:1], OpenCode symlinks the whole `deep` directory, Codex, Pi, removed-cli and Vibe carry generated pointer prompts [SOURCE: .codex/prompts/deep-loop.md:1] [SOURCE: .pi/prompts/deep-loop.md:1] [SOURCE: .removed-cli/prompts/deep-loop.md:1] [SOURCE: .vibe/prompts/deep-loop.md:1], and removed-cli has no command tree and reaches skills through its `skills` symlink, the same as research and review. Loop has no agent, so no agent mirror is missing.",
       "contentHash": "5a5fd9c12ae4",
       "addedAtIteration": 2
     },

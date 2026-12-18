@@ -287,16 +287,16 @@ system-cli-orchestration	codex exec
 system-cli-orchestration	delegate to codex
 system-cli-orchestration	openai cli second opinion
 system-cli-orchestration	cli-codex
-system-cli-orchestration	cursor cli
-system-cli-orchestration	cursor agent
+system-cli-orchestration	removed-cli
+system-cli-orchestration	removed-cli
 system-cli-orchestration	delegate to cursor
 system-cli-orchestration	composer
-system-cli-orchestration	cli-cursor
-system-cli-orchestration	devin cli
-system-cli-orchestration	delegate to devin
+system-cli-orchestration	removed-cli
+system-cli-orchestration	removed-cli cli
+system-cli-orchestration	delegate to removed-cli
 system-cli-orchestration	cognition cli second opinion
-system-cli-orchestration	devin handoff
-system-cli-orchestration	cli-devin
+system-cli-orchestration	removed-cli handoff
+system-cli-orchestration	removed-cli
 system-cli-orchestration	pi cli
 system-cli-orchestration	pi agent
 system-cli-orchestration	delegate to pi
@@ -336,12 +336,12 @@ system-cli-orchestration	cursor plan mode
 system-cli-orchestration	cursor ask mode
 system-cli-orchestration	cursor worktree
 system-cli-orchestration	cursor cloud worker
-system-cli-orchestration	cli devin
-system-cli-orchestration	devin-handoff
+system-cli-orchestration	cli removed-cli
+system-cli-orchestration	removed-cli-handoff
 system-cli-orchestration	cognition-cli
-system-cli-orchestration	delegate-to-devin
-system-cli-orchestration	devin subagent
-system-cli-orchestration	devin cloud handoff
+system-cli-orchestration	delegate-to-removed-cli
+system-cli-orchestration	removed-cli subagent
+system-cli-orchestration	removed-cli cloud handoff
 system-cli-orchestration	swe-1.7 dispatch
 system-cli-orchestration	pi json event stream
 system-cli-orchestration	pi rpc integration

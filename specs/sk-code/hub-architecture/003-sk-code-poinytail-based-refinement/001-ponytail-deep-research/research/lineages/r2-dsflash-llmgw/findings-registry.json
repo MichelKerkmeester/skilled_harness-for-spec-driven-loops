@@ -316,7 +316,7 @@
     },
     {
       "id": "f-iter003-004",
-      "label": "Ponytail's adapter-thinness rule is substantively implemented: Cursor agents are symlinks resolving to the Claude canonical, Devin and Codex trees are generated, and the runtime-mirrors policy documents which dialect each host parses. ALREADY-ADOPTED, no action.",
+      "label": "Ponytail's adapter-thinness rule is substantively implemented: Cursor agents are symlinks resolving to the Claude canonical, removed-cli and Codex trees are generated, and the runtime-mirrors policy documents which dialect each host parses. ALREADY-ADOPTED, no action.",
       "severity": "P2",
       "iteration": 3,
       "sources": [

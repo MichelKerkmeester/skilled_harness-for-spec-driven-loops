@@ -38,7 +38,7 @@ const config = {
   releaseReadinessState: 'in-progress',
   executionMode: 'auto',
   executor: {
-    kind: 'cli-cursor',
+    kind: 'removed-cli',
     model: 'composer-2.5',
     reasoningEffort: null,
     serviceTier: null,
@@ -158,7 +158,7 @@ resource-map.md not present; skipping coverage gate.
 - Max iterations: 10
 - Stop policy: max-iterations (convergence telemetry only)
 - Session: ${sessionId}
-- Executor: cli-cursor (composer-2.5)
+- Executor: removed-cli (composer-2.5)
 `;
 
 const iterations = [
@@ -761,7 +761,7 @@ execSync(
 
 const reviewReport = `# Deep Review Report: sk- Prefix Mode Packet Rename (030-mode-sk-prefix-rename)
 
-Lineage: \`composer-2-5-r2\` | Session: \`${sessionId}\` | Executor: cli-cursor (composer-2.5)
+Lineage: \`composer-2-5-r2\` | Session: \`${sessionId}\` | Executor: removed-cli (composer-2.5)
 Target: \`${specFolder}\` (spec-folder, phase parent)
 
 ---

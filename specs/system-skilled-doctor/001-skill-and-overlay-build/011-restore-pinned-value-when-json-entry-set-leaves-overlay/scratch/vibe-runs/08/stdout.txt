@@ -93,8 +93,8 @@ test at .skilled/commands/doctor/scripts/tests/overlay-engine-sync.test.cjs:887:
  .../implementation-summary.md                      |  44 +++++++--
  .../tasks.md                                       |  32 +++----
  .../implementation-summary.md                      |  53 +++++++++--
- .../004-symlink-vibe-and-dsh-runtimes/spec.md      |   4 +-
- .../004-symlink-vibe-and-dsh-runtimes/tasks.md     |  27 ++++--
+ .../004-symlink-vibe-and-removed-cli-runtimes/spec.md      |   4 +-
+ .../004-symlink-vibe-and-removed-cli-runtimes/tasks.md     |  27 ++++--
  38 files changed, 834 insertions(+), 150 deletions(-)
 ```
 

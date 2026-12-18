@@ -1,7 +1,7 @@
 {
   "mergedFrom": [
     "codex-luna",
-    "devin-swe2"
+    "removed-cli-swe2"
   ],
   "lineageExecutors": {
     "codex-luna": {
@@ -9,8 +9,8 @@
       "model": "gpt-6-luna",
       "reasoningEffort": "max"
     },
-    "devin-swe2": {
-      "kind": "cli-devin",
+    "removed-cli-swe2": {
+      "kind": "removed-cli",
       "model": "swe-2-max",
       "reasoningEffort": null
     }
@@ -28,7 +28,7 @@
       "addedAtIteration": 0,
       "resolvedAtIteration": 3,
       "_lineages": [
-        "devin-swe2"
+        "removed-cli-swe2"
       ]
     },
     {
@@ -56,7 +56,7 @@
       "addedAtIteration": 0,
       "resolvedAtIteration": 3,
       "_lineages": [
-        "devin-swe2"
+        "removed-cli-swe2"
       ]
     },
     {
@@ -84,7 +84,7 @@
       "addedAtIteration": 0,
       "resolvedAtIteration": 3,
       "_lineages": [
-        "devin-swe2"
+        "removed-cli-swe2"
       ]
     },
     {
@@ -112,7 +112,7 @@
       "addedAtIteration": 0,
       "resolvedAtIteration": 3,
       "_lineages": [
-        "devin-swe2"
+        "removed-cli-swe2"
       ]
     },
     {
@@ -140,7 +140,7 @@
       "addedAtIteration": 0,
       "resolvedAtIteration": 3,
       "_lineages": [
-        "devin-swe2"
+        "removed-cli-swe2"
       ]
     }
   ],
@@ -163,7 +163,7 @@
         "grep counts: DEPTH/depth-framework across skill, agent, command, playbook (25/29 playbook files)"
       ],
       "_lineages": [
-        "devin-swe2"
+        "removed-cli-swe2"
       ]
     },
     {
@@ -290,7 +290,7 @@
         "grep counts: DEPTH/depth-framework across skill, agent, command, playbook (25/29 playbook files)"
       ],
       "_lineages": [
-        "devin-swe2"
+        "removed-cli-swe2"
       ]
     },
     {
@@ -576,7 +576,7 @@
         "grep counts: DEPTH/depth-framework across skill, agent, command, playbook (25/29 playbook files)"
       ],
       "_lineages": [
-        "devin-swe2"
+        "removed-cli-swe2"
       ]
     },
     {
@@ -650,7 +650,7 @@
         "grep counts: DEPTH/depth-framework across skill, agent, command, playbook (25/29 playbook files)"
       ],
       "_lineages": [
-        "devin-swe2"
+        "removed-cli-swe2"
       ]
     },
     {
@@ -671,7 +671,7 @@
         "grep counts: DEPTH/depth-framework across skill, agent, command, playbook (25/29 playbook files)"
       ],
       "_lineages": [
-        "devin-swe2"
+        "removed-cli-swe2"
       ]
     },
     {
@@ -798,7 +798,7 @@
         "grep counts: DEPTH/depth-framework across skill, agent, command, playbook (25/29 playbook files)"
       ],
       "_lineages": [
-        "devin-swe2"
+        "removed-cli-swe2"
       ]
     },
     {
@@ -819,7 +819,7 @@
         "grep counts: DEPTH/depth-framework across skill, agent, command, playbook (25/29 playbook files)"
       ],
       "_lineages": [
-        "devin-swe2"
+        "removed-cli-swe2"
       ]
     },
     {
@@ -893,7 +893,7 @@
         "grep counts: DEPTH/depth-framework across skill, agent, command, playbook (25/29 playbook files)"
       ],
       "_lineages": [
-        "devin-swe2"
+        "removed-cli-swe2"
       ]
     },
     {
@@ -967,7 +967,7 @@
         "grep counts: DEPTH/depth-framework across skill, agent, command, playbook (25/29 playbook files)"
       ],
       "_lineages": [
-        "devin-swe2"
+        "removed-cli-swe2"
       ]
     },
     {
@@ -1041,7 +1041,7 @@
         "grep counts: DEPTH/depth-framework across skill, agent, command, playbook (25/29 playbook files)"
       ],
       "_lineages": [
-        "devin-swe2"
+        "removed-cli-swe2"
       ]
     },
     {
@@ -1113,7 +1113,7 @@
         ".skilled/agents/prompt-improver.md:85-89,220-338"
       ],
       "_lineages": [
-        "devin-swe2"
+        "removed-cli-swe2"
       ]
     },
     {
@@ -1132,7 +1132,7 @@
         ".skilled/agents/prompt-improver.md:85-89,220-338"
       ],
       "_lineages": [
-        "devin-swe2"
+        "removed-cli-swe2"
       ]
     },
     {
@@ -1151,7 +1151,7 @@
         ".skilled/agents/prompt-improver.md:85-89,220-338"
       ],
       "_lineages": [
-        "devin-swe2"
+        "removed-cli-swe2"
       ]
     },
     {
@@ -1170,7 +1170,7 @@
         ".skilled/agents/prompt-improver.md:85-89,220-338"
       ],
       "_lineages": [
-        "devin-swe2"
+        "removed-cli-swe2"
       ]
     },
     {
@@ -1189,7 +1189,7 @@
         ".skilled/agents/prompt-improver.md:85-89,220-338"
       ],
       "_lineages": [
-        "devin-swe2"
+        "removed-cli-swe2"
       ]
     },
     {
@@ -1208,7 +1208,7 @@
         ".skilled/agents/prompt-improver.md:85-89,220-338"
       ],
       "_lineages": [
-        "devin-swe2"
+        "removed-cli-swe2"
       ]
     },
     {
@@ -1227,7 +1227,7 @@
         ".skilled/agents/prompt-improver.md:85-89,220-338"
       ],
       "_lineages": [
-        "devin-swe2"
+        "removed-cli-swe2"
       ]
     },
     {
@@ -1246,7 +1246,7 @@
         ".skilled/agents/prompt-improver.md:85-89,220-338"
       ],
       "_lineages": [
-        "devin-swe2"
+        "removed-cli-swe2"
       ]
     },
     {
@@ -1265,7 +1265,7 @@
         ".skilled/agents/prompt-improver.md:85-89,220-338"
       ],
       "_lineages": [
-        "devin-swe2"
+        "removed-cli-swe2"
       ]
     },
     {
@@ -1284,7 +1284,7 @@
         ".skilled/agents/prompt-improver.md:85-89,220-338"
       ],
       "_lineages": [
-        "devin-swe2"
+        "removed-cli-swe2"
       ]
     },
     {
@@ -1302,7 +1302,7 @@
         "specs/sk-prompt/010-sk-prompt-improvements/scratch/prompt-improver-survey.md (CONFIRMED vs delegate markings)"
       ],
       "_lineages": [
-        "devin-swe2"
+        "removed-cli-swe2"
       ]
     },
     {
@@ -1320,7 +1320,7 @@
         "specs/sk-prompt/010-sk-prompt-improvements/scratch/prompt-improver-survey.md (CONFIRMED vs delegate markings)"
       ],
       "_lineages": [
-        "devin-swe2"
+        "removed-cli-swe2"
       ]
     },
     {
@@ -1338,7 +1338,7 @@
         "specs/sk-prompt/010-sk-prompt-improvements/scratch/prompt-improver-survey.md (CONFIRMED vs delegate markings)"
       ],
       "_lineages": [
-        "devin-swe2"
+        "removed-cli-swe2"
       ]
     },
     {
@@ -1356,7 +1356,7 @@
         "specs/sk-prompt/010-sk-prompt-improvements/scratch/prompt-improver-survey.md (CONFIRMED vs delegate markings)"
       ],
       "_lineages": [
-        "devin-swe2"
+        "removed-cli-swe2"
       ]
     },
     {
@@ -1374,7 +1374,7 @@
         "specs/sk-prompt/010-sk-prompt-improvements/scratch/prompt-improver-survey.md (CONFIRMED vs delegate markings)"
       ],
       "_lineages": [
-        "devin-swe2"
+        "removed-cli-swe2"
       ]
     },
     {
@@ -1392,7 +1392,7 @@
         "specs/sk-prompt/010-sk-prompt-improvements/scratch/prompt-improver-survey.md (CONFIRMED vs delegate markings)"
       ],
       "_lineages": [
-        "devin-swe2"
+        "removed-cli-swe2"
       ]
     },
     {
@@ -1410,7 +1410,7 @@
         "specs/sk-prompt/010-sk-prompt-improvements/scratch/prompt-improver-survey.md (CONFIRMED vs delegate markings)"
       ],
       "_lineages": [
-        "devin-swe2"
+        "removed-cli-swe2"
       ]
     },
     {
@@ -1428,7 +1428,7 @@
         "specs/sk-prompt/010-sk-prompt-improvements/scratch/prompt-improver-survey.md (CONFIRMED vs delegate markings)"
       ],
       "_lineages": [
-        "devin-swe2"
+        "removed-cli-swe2"
       ]
     },
     {
@@ -1446,7 +1446,7 @@
         "specs/sk-prompt/010-sk-prompt-improvements/scratch/prompt-improver-survey.md (CONFIRMED vs delegate markings)"
       ],
       "_lineages": [
-        "devin-swe2"
+        "removed-cli-swe2"
       ]
     },
     {
@@ -1464,7 +1464,7 @@
         "specs/sk-prompt/010-sk-prompt-improvements/scratch/prompt-improver-survey.md (CONFIRMED vs delegate markings)"
       ],
       "_lineages": [
-        "devin-swe2"
+        "removed-cli-swe2"
       ]
     }
   ],
@@ -1475,7 +1475,7 @@
       "contentHash": "80e77d23ac4d",
       "addedAtIteration": 1,
       "_lineages": [
-        "devin-swe2"
+        "removed-cli-swe2"
       ]
     },
     {
@@ -1502,7 +1502,7 @@
       "contentHash": "becb9068c7c4",
       "addedAtIteration": 1,
       "_lineages": [
-        "devin-swe2"
+        "removed-cli-swe2"
       ]
     },
     {
@@ -1511,7 +1511,7 @@
       "contentHash": "e7dc7641d8fd",
       "addedAtIteration": 1,
       "_lineages": [
-        "devin-swe2"
+        "removed-cli-swe2"
       ]
     },
     {
@@ -1520,7 +1520,7 @@
       "contentHash": "8e74d4ab7fad",
       "addedAtIteration": 2,
       "_lineages": [
-        "devin-swe2"
+        "removed-cli-swe2"
       ]
     },
     {
@@ -1529,7 +1529,7 @@
       "contentHash": "9f70ffae02fa",
       "addedAtIteration": 2,
       "_lineages": [
-        "devin-swe2"
+        "removed-cli-swe2"
       ]
     },
     {
@@ -1538,7 +1538,7 @@
       "contentHash": "ffccda96192a",
       "addedAtIteration": 2,
       "_lineages": [
-        "devin-swe2"
+        "removed-cli-swe2"
       ]
     },
     {
@@ -1547,7 +1547,7 @@
       "contentHash": "56a18540f54a",
       "addedAtIteration": 3,
       "_lineages": [
-        "devin-swe2"
+        "removed-cli-swe2"
       ]
     },
     {
@@ -1556,7 +1556,7 @@
       "contentHash": "a9065844b587",
       "addedAtIteration": 3,
       "_lineages": [
-        "devin-swe2"
+        "removed-cli-swe2"
       ]
     },
     {
@@ -1565,7 +1565,7 @@
       "contentHash": "b461940d9a13",
       "addedAtIteration": 3,
       "_lineages": [
-        "devin-swe2"
+        "removed-cli-swe2"
       ]
     },
     {
@@ -1574,7 +1574,7 @@
       "contentHash": "d6420f42b928",
       "addedAtIteration": 3,
       "_lineages": [
-        "devin-swe2"
+        "removed-cli-swe2"
       ]
     },
     {
@@ -1583,7 +1583,7 @@
       "contentHash": "df37d0a39796",
       "addedAtIteration": 3,
       "_lineages": [
-        "devin-swe2"
+        "removed-cli-swe2"
       ]
     }
   ],

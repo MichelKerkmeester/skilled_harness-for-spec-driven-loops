@@ -25,7 +25,7 @@
   "releaseReadinessState": "in-progress",
   "executionMode": "auto",
   "executor": {
-    "kind": "cli-devin",
+    "kind": "removed-cli",
     "model": "deepseek-v4-1-flash-max",
     "configDir": null,
     "reasoningEffort": null,

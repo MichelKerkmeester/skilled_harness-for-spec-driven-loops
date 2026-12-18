@@ -3,25 +3,25 @@
 
  ❯ .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts (192 tests | 8 failed | 82 skipped) 13ms
    ❯ Pi refusal phrasings (110)
-     × prohibition on cli-devin 3ms
-     × blocklist cli-devin 0ms
-     × w/o cli-devin 0ms
-     × cli-devin: nope 0ms
-     × cli-devin? No. 0ms
-     × Use cli-devin. Actually, no. 0ms
-     × Use cli-devin. Never mind. 0ms
-     × Run cli-devin! Scratch that. 0ms
+     × prohibition on removed-cli 3ms
+     × blocklist removed-cli 0ms
+     × w/o removed-cli 0ms
+     × removed-cli: nope 0ms
+     × removed-cli? No. 0ms
+     × Use removed-cli. Actually, no. 0ms
+     × Use removed-cli. Never mind. 0ms
+     × Run removed-cli! Scratch that. 0ms
 
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
 
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > prohibition on cli-devin
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > blocklist cli-devin
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > w/o cli-devin
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > cli-devin: nope
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > cli-devin? No.
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > Use cli-devin. Actually, no.
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > Use cli-devin. Never mind.
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > Run cli-devin! Scratch that.
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > prohibition on removed-cli
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > blocklist removed-cli
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > w/o removed-cli
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > removed-cli: nope
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > removed-cli? No.
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > Use removed-cli. Actually, no.
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > Use removed-cli. Never mind.
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > Run removed-cli! Scratch that.
 AssertionError: expected false to be true // Object.is equality
 
 - Expected
@@ -31,9 +31,9 @@ AssertionError: expected false to be true // Object.is equality
 + false
 
  ❯ .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts:320:49
-    318|     ['Use cli-devin. Then report back.', false],
+    318|     ['Use removed-cli. Then report back.', false],
     319|   ])('%s', (userText, expected) => {
-    320|     expect(denied('devin -p "task"', userText)).toBe(expected);
+    320|     expect(denied('removed-cli -p "task"', userText)).toBe(expected);
        |                                                 ^
     321|   });
     322| });

@@ -260,8 +260,8 @@
       "root": "",
       "files": 4,
       "sample": [
-        ".dsh/agents/deep-research.patch.yml",
-        ".dsh/agents/deep-review.patch.yml",
+        ".removed-cli/agents/deep-research.patch.yml",
+        ".removed-cli/agents/deep-review.patch.yml",
         ".vibe/agents/deep-research.toml",
         ".vibe/agents/deep-review.toml"
       ],

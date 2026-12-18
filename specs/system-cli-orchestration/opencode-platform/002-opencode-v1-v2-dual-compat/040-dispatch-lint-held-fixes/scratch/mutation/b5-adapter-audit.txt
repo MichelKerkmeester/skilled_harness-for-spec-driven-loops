@@ -1,8 +1,8 @@
 
  RUN  v5.0.3 /Users/michelkerkmeester/MEGA/Development/Code_Environment/Public/.worktrees/182-dispatch-lint-held-fixes
 
- ❯ .skilled/hooks/dispatch/devin/devin-dispatch-audit.test.mjs (2 tests | 1 failed) 72ms
-   ❯ Devin dispatch audit (2)
+ ❯ .skilled/hooks/dispatch/removed-cli/removed-cli-dispatch-audit.test.mjs (2 tests | 1 failed) 72ms
+   ❯ removed-cli dispatch audit (2)
      × ignores a dispatch that is only heredoc data 35ms
  ❯ .skilled/hooks/dispatch/codex/codex-shell-tool.test.mjs (6 tests | 1 failed) 675ms
    ❯ Codex dispatch audit (3)
@@ -29,7 +29,7 @@ AssertionError: expected true to be false // Object.is equality
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
 
- FAIL  .skilled/hooks/dispatch/devin/devin-dispatch-audit.test.mjs > Devin dispatch audit > ignores a dispatch that is only heredoc data
+ FAIL  .skilled/hooks/dispatch/removed-cli/removed-cli-dispatch-audit.test.mjs > removed-cli dispatch audit > ignores a dispatch that is only heredoc data
 AssertionError: expected true to be false // Object.is equality
 
 - Expected
@@ -38,7 +38,7 @@ AssertionError: expected true to be false // Object.is equality
 - false
 + true
 
- ❯ .skilled/hooks/dispatch/devin/devin-dispatch-audit.test.mjs:78:90
+ ❯ .skilled/hooks/dispatch/removed-cli/removed-cli-dispatch-audit.test.mjs:78:90
      76|       });
      77|       expect(result.status).toBe(0);
      78|       expect(existsSync(join(projectDir, '.skilled', 'logs', 'cli-disp…
@@ -54,4 +54,4 @@ AssertionError: expected true to be false // Object.is equality
    Start at  07:15:32
    Duration  774ms (tests 96%, transform 2%, import 1%, worker 1%)
 
-b5-adapter-audit: exit 1 against the base sources (.skilled/hooks/dispatch/codex/dispatch-audit-posttooluse.mjs .skilled/hooks/dispatch/devin/dispatch-audit-posttooluse.mjs)
+b5-adapter-audit: exit 1 against the base sources (.skilled/hooks/dispatch/codex/dispatch-audit-posttooluse.mjs .skilled/hooks/dispatch/removed-cli/dispatch-audit-posttooluse.mjs)

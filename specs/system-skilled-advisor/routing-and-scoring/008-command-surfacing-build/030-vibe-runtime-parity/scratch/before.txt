@@ -57,21 +57,21 @@ exit=0
 [pi-prompt-sync] PASS: 45 prompts are in sync.
 exit=0
 
-## MIRROR dsh/sync-skills-dsh.cjs
-[dsh-skill-sync] EXCLUDED .skilled/skills/system-spec-kit/runtime/tests/embedders/fixtures: excluded directory name: fixtures
-[dsh-skill-sync] EXCLUDED .skilled/skills/system-spec-kit/runtime/tests/fixtures: excluded directory name: fixtures
-[dsh-skill-sync] EXCLUDED .skilled/skills/system-spec-kit/runtime/tests/validation/fixtures: excluded directory name: fixtures
-[dsh-skill-sync] EXCLUDED .skilled/skills/system-spec-kit/shared/dist: excluded directory name: dist
-[dsh-skill-sync] EXCLUDED .skilled/skills/system-spec-kit/templates/scratch: excluded directory name: scratch
-[dsh-skill-sync] PASS: 55 skill links are in sync.
+## MIRROR removed-cli/sync-skills-removed-cli.cjs
+[removed-cli-skill-sync] EXCLUDED .skilled/skills/system-spec-kit/runtime/tests/embedders/fixtures: excluded directory name: fixtures
+[removed-cli-skill-sync] EXCLUDED .skilled/skills/system-spec-kit/runtime/tests/fixtures: excluded directory name: fixtures
+[removed-cli-skill-sync] EXCLUDED .skilled/skills/system-spec-kit/runtime/tests/validation/fixtures: excluded directory name: fixtures
+[removed-cli-skill-sync] EXCLUDED .skilled/skills/system-spec-kit/shared/dist: excluded directory name: dist
+[removed-cli-skill-sync] EXCLUDED .skilled/skills/system-spec-kit/templates/scratch: excluded directory name: scratch
+[removed-cli-skill-sync] PASS: 55 skill links are in sync.
 exit=0
 
-## MIRROR dsh/sync-prompts-dsh.cjs
-[dsh-prompt-sync] PASS: 45 prompt stubs are in sync.
+## MIRROR removed-cli/sync-prompts-removed-cli.cjs
+[removed-cli-prompt-sync] PASS: 45 prompt stubs are in sync.
 exit=0
 
-## MIRROR dsh/sync-agents-dsh.cjs
-[dsh-agent-sync] PASS: 11 agent patches are in sync.
+## MIRROR removed-cli/sync-agents-removed-cli.cjs
+[removed-cli-agent-sync] PASS: 11 agent patches are in sync.
 exit=0
 
 ## MIRROR vibe/sync-prompts-vibe.cjs
@@ -113,7 +113,7 @@ exit=0
 ok claude
 ok codex
 ok cursor
-ok devin
+ok removed-cli
 exit=0
 
 ## AMC

@@ -14,7 +14,7 @@ set -uo pipefail
 set -u
 cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)" || exit 1
 
-RUNTIME_DIRS=(.opencode/agents .claude/agents .cursor/agents .pi/agents .codex/agents .devin/agents)
+RUNTIME_DIRS=(.opencode/agents .claude/agents .cursor/agents .pi/agents .codex/agents .removed-cli/agents)
 AGENTS=(deep-research deep-review deep-alignment ai-council)
 # Prompt-pack templates are also scanned: a bypass can hide in the rendered
 # prompt surface just as easily as in the agent definition.

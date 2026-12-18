@@ -5,7 +5,7 @@ The remaining files confirm the issue is structural, not isolated: all profiles 
 One additional consistency issue is in the SWE profile: it claims to mirror `recommended_frameworks` but adds a tertiary framework and avoid rules that the JSON cannot represent. I’m using that as direct data/prose mismatch evidence.
 [P1] `.opencode/skills/sk-prompt-models/SKILL.md:150` conflicts with `.opencode/skills/sk-prompt-models/references/models/mimo-v2.5-pro.md:127`: the hub forbids executor mechanics, but profiles own dispatch flags/wrappers; fix by replacing profile §5 mechanics with cli-X links only.
 
-[P1] `.opencode/skills/cli-devin/assets/prompt_quality_card.md:19` still owns framework selection and contradicts hub profiles at lines 26-28; fix by removing the `Canonical framework` column or making it defer to `sk-prompt-models`.
+[P1] `.opencode/skills/removed-cli/assets/prompt_quality_card.md:19` still owns framework selection and contradicts hub profiles at lines 26-28; fix by removing the `Canonical framework` column or making it defer to `sk-prompt-models`.
 
 [P1] `.opencode/skills/sk-prompt-models/references/models/swe-1.6.md:42` diverges from `.opencode/skills/sk-prompt/assets/model-profiles.json:35`: profile adds `BUILD` tertiary and avoid rules absent from `recommended_frameworks`; fix by extending registry data or deleting those profile claims.
 

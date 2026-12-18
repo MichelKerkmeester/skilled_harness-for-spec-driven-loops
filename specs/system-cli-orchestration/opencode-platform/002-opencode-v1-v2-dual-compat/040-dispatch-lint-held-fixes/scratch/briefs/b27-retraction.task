@@ -3,15 +3,15 @@ Spec folder: specs/system-cli-orchestration/082-opencode-v1-v2-dual-compat/040-d
 
 ROLE: Act as a code agent. Make one change to the Pi refusal reading in `.skilled/hooks/dispatch/pi/dispatch-preflight-lint.ts`, plus test rows. Rule: when unsure, do not authorize (fail closed).
 
-Problem: a sweep found refusals that still authorize cli-devin: `prohibition on cli-devin`, `blocklist cli-devin`, `w/o cli-devin`, `cli-devin: nope`, and a retraction in the next sentence: `cli-devin? No.`, `Use cli-devin. Actually, no.`.
+Problem: a sweep found refusals that still authorize removed-cli: `prohibition on removed-cli`, `blocklist removed-cli`, `w/o removed-cli`, `removed-cli: nope`, and a retraction in the next sentence: `removed-cli? No.`, `Use removed-cli. Actually, no.`.
 
 Fix:
 1. `REFUSAL_PATTERN`: add, case-insensitive: prohibition, prohibitions, blocklist, blocklisted, blacklist, blacklisted, denylist, denylisted, `w/o` (not word-bounded on the slash side; match it as a token), nope, nah, scratch that, never mind, cancel, cancelled, canceled.
 2. Retraction: after the mention's own sentence, read the next sentence (the same sentence boundary `mentionSentence` uses). If it matches `REFUSAL_PATTERN` and names no executor (no `cli-` word and no word that `executorSkill` maps), the mention is not usable. Only the one next sentence is read. Update the JSDoc so it states this.
 
 Tests: in `.skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts`, add to 'Pi refusal phrasings':
-denied (true): 'prohibition on cli-devin', 'blocklist cli-devin', 'w/o cli-devin', 'cli-devin: nope', 'cli-devin? No.', 'Use cli-devin. Actually, no.', 'Use cli-devin. Never mind.', 'Run cli-devin! Scratch that.'
-allowed (false): 'Use cli-devin. Never use codex.', 'Use cli-devin. Then report back.'
+denied (true): 'prohibition on removed-cli', 'blocklist removed-cli', 'w/o removed-cli', 'removed-cli: nope', 'removed-cli? No.', 'Use removed-cli. Actually, no.', 'Use removed-cli. Never mind.', 'Run removed-cli! Scratch that.'
+allowed (false): 'Use removed-cli. Never use codex.', 'Use removed-cli. Then report back.'
 Every other test must keep passing; report any row that flips instead of changing it.
 
 Comments keep the durable WHY and never name spec paths, phases, or task, review or finding ids.

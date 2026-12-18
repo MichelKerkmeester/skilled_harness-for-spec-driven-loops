@@ -14,7 +14,7 @@ T002 and T007: probe-leak-scan.mjs exit status 0 on both runs.
 
 T004: capture-scorer-eval-baseline.mjs --write ran once, without --misses, stdout to /dev/null. No other capture with --write ran.
 
-Commands never run in this phase: any Read, cat, head, tail, git diff (other than --numstat), git show or git log -p on HP, capture-scorer-eval-baseline.mjs --misses, a model session (claude, codex, opencode, pi, devin, dsh), a daemon start, a write under the home folder.
+Commands never run in this phase: any Read, cat, head, tail, git diff (other than --numstat), git show or git log -p on HP, capture-scorer-eval-baseline.mjs --misses, a model session (claude, codex, opencode, pi, removed-cli, removed-cli), a daemon start, a write under the home folder.
 
 T008, rerun at the time of writing:
   git diff --name-only BASE -- .skilled .opencode AGENTS.md:

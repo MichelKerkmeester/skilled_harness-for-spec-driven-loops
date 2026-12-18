@@ -5,12 +5,12 @@
   ],
   "lineageExecutors": {
     "deepseek-v4-1-flash-max": {
-      "kind": "cli-devin",
+      "kind": "removed-cli",
       "model": "deepseek-v4-1-flash-max",
       "reasoningEffort": null
     },
     "swe-2-max": {
-      "kind": "cli-devin",
+      "kind": "removed-cli",
       "model": "swe-2-max",
       "reasoningEffort": null
     }
@@ -301,8 +301,8 @@
     },
     {
       "id": "iteration-3-finding-6",
-      "title": "**Portability: weakest of the three.** Each runtime needs its own adapter + registration; visibility varies by runtime — OpenCode's mcp-route-guard is `[LOG]`-only \"genuinely invisible to the OpenCode model\" [SOURCE: injection-contract.md:172]; Claude/Devin PostToolUse stdout \"likely never reach[es] the assistant's context\" [SOURCE: injection-contract.md:201]; Cursor's `beforeSubmitPrompt` never delivers at all [SOURCE: injection-contract.md:100]. An advisory can silently become invisible per runtime — the trap the contract doc exists to name.",
-      "text": "**Portability: weakest of the three.** Each runtime needs its own adapter + registration; visibility varies by runtime — OpenCode's mcp-route-guard is `[LOG]`-only \"genuinely invisible to the OpenCode model\" [SOURCE: injection-contract.md:172]; Claude/Devin PostToolUse stdout \"likely never reach[es] the assistant's context\" [SOURCE: injection-contract.md:201]; Cursor's `beforeSubmitPrompt` never delivers at all [SOURCE: injection-contract.md:100]. An advisory can silently become invisible per runtime — the trap the contract doc exists to name.",
+      "title": "**Portability: weakest of the three.** Each runtime needs its own adapter + registration; visibility varies by runtime — OpenCode's mcp-route-guard is `[LOG]`-only \"genuinely invisible to the OpenCode model\" [SOURCE: injection-contract.md:172]; Claude/removed-cli PostToolUse stdout \"likely never reach[es] the assistant's context\" [SOURCE: injection-contract.md:201]; Cursor's `beforeSubmitPrompt` never delivers at all [SOURCE: injection-contract.md:100]. An advisory can silently become invisible per runtime — the trap the contract doc exists to name.",
+      "text": "**Portability: weakest of the three.** Each runtime needs its own adapter + registration; visibility varies by runtime — OpenCode's mcp-route-guard is `[LOG]`-only \"genuinely invisible to the OpenCode model\" [SOURCE: injection-contract.md:172]; Claude/removed-cli PostToolUse stdout \"likely never reach[es] the assistant's context\" [SOURCE: injection-contract.md:201]; Cursor's `beforeSubmitPrompt` never delivers at all [SOURCE: injection-contract.md:100]. An advisory can silently become invisible per runtime — the trap the contract doc exists to name.",
       "addedAtIteration": 3,
       "_iteration_source": "lineages/swe-2-max/iterations/iteration-003.md",
       "_reconstructed_from_state": true,
@@ -466,8 +466,8 @@
     },
     {
       "id": "iteration-1-finding-7",
-      "title": "**The injection channel inventory is mapped, and it contains a portability trap.** The advisor brief is `[SYS]` model-context-only on Claude/Cursor/Devin/Codex/OpenCode and `[MSG]` visible on Pi [SOURCE: injection-contract.md:50-68]. Tool-time hooks exist and are the candidate (c) precedent: dispatch-preflight-lint `[BLOCK]`/`[SYS]` [SOURCE: injection-contract.md:155-164], mcp-route-guard `[SYS]` except OpenCode where it is `[LOG]`-only — \"genuinely invisible to the OpenCode model\" [SOURCE: injection-contract.md:166-172]. Post-edit-quality on Claude Code and Devin writes plain stdout that \"likely never reach[es] the assistant's context at all in normal use\" — confirmed for Claude, unverified for Devin [SOURCE: injection-contract.md:201].",
-      "text": "**The injection channel inventory is mapped, and it contains a portability trap.** The advisor brief is `[SYS]` model-context-only on Claude/Cursor/Devin/Codex/OpenCode and `[MSG]` visible on Pi [SOURCE: injection-contract.md:50-68]. Tool-time hooks exist and are the candidate (c) precedent: dispatch-preflight-lint `[BLOCK]`/`[SYS]` [SOURCE: injection-contract.md:155-164], mcp-route-guard `[SYS]` except OpenCode where it is `[LOG]`-only — \"genuinely invisible to the OpenCode model\" [SOURCE: injection-contract.md:166-172]. Post-edit-quality on Claude Code and Devin writes plain stdout that \"likely never reach[es] the assistant's context at all in normal use\" — confirmed for Claude, unverified for Devin [SOURCE: injection-contract.md:201].",
+      "title": "**The injection channel inventory is mapped, and it contains a portability trap.** The advisor brief is `[SYS]` model-context-only on Claude/Cursor/removed-cli/Codex/OpenCode and `[MSG]` visible on Pi [SOURCE: injection-contract.md:50-68]. Tool-time hooks exist and are the candidate (c) precedent: dispatch-preflight-lint `[BLOCK]`/`[SYS]` [SOURCE: injection-contract.md:155-164], mcp-route-guard `[SYS]` except OpenCode where it is `[LOG]`-only — \"genuinely invisible to the OpenCode model\" [SOURCE: injection-contract.md:166-172]. Post-edit-quality on Claude Code and removed-cli writes plain stdout that \"likely never reach[es] the assistant's context at all in normal use\" — confirmed for Claude, unverified for removed-cli [SOURCE: injection-contract.md:201].",
+      "text": "**The injection channel inventory is mapped, and it contains a portability trap.** The advisor brief is `[SYS]` model-context-only on Claude/Cursor/removed-cli/Codex/OpenCode and `[MSG]` visible on Pi [SOURCE: injection-contract.md:50-68]. Tool-time hooks exist and are the candidate (c) precedent: dispatch-preflight-lint `[BLOCK]`/`[SYS]` [SOURCE: injection-contract.md:155-164], mcp-route-guard `[SYS]` except OpenCode where it is `[LOG]`-only — \"genuinely invisible to the OpenCode model\" [SOURCE: injection-contract.md:166-172]. Post-edit-quality on Claude Code and removed-cli writes plain stdout that \"likely never reach[es] the assistant's context at all in normal use\" — confirmed for Claude, unverified for removed-cli [SOURCE: injection-contract.md:201].",
       "addedAtIteration": 1,
       "_iteration_source": "lineages/swe-2-max/iterations/iteration-001.md",
       "_reconstructed_from_state": true,

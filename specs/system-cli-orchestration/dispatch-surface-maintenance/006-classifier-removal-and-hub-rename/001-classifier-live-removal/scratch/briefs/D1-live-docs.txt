@@ -4,10 +4,10 @@ FILES (only these):
 - .claude/agents/orchestrate.md
 - .claude/hooks/README.md
 - .codex/agents/orchestrate.toml
-- .devin/hooks/README.md
-- .dsh/agents/orchestrate.patch.yml
-- .dsh/plugins/repo-guards/README.md
-- .dsh/plugins/repo-guards/adapters/README.md
+- .removed-cli/hooks/README.md
+- .removed-cli/agents/orchestrate.patch.yml
+- .removed-cli/plugins/repo-guards/README.md
+- .removed-cli/plugins/repo-guards/adapters/README.md
 - .opencode/plugins/ARCHITECTURE.md
 - .opencode/plugins/README.md
 - .opencode/plugins/tests/README.md

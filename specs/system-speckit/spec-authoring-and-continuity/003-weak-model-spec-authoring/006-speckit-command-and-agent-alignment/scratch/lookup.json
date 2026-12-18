@@ -155,7 +155,7 @@
     },
     {
       "matchClass": "partial",
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/assets/prompt-quality-card.md",
+      "path": ".skilled/skills/system-cli-orchestration/removed-cli/assets/prompt-quality-card.md",
       "phrases": [
         "cursor prompt quality card"
       ],
@@ -163,9 +163,9 @@
     },
     {
       "matchClass": "partial",
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/assets/prompt-quality-card.md",
+      "path": ".skilled/skills/system-cli-orchestration/removed-cli/assets/prompt-quality-card.md",
       "phrases": [
-        "devin prompt quality card"
+        "removed-cli prompt quality card"
       ],
       "score": 0
     }

@@ -53,7 +53,7 @@ FINDINGS
   CITES / CHECKS: .skilled/commands/deep/assets/deep-research-auto.yaml:1619; deep-review-auto.yaml:1547; both *-confirm.yaml; fanout-run.cjs:2391 resolves the binary. Check: `opencode --version`; `cd $(mktemp -d) && opencode run --pure 'say PONG' </dev/null` (only if cheap, else `opencode run --help`)
 
 - V02 [P1] (introduced: v4.0.2.0)
-  CLAIM: cli-deepseek-harness is an admitted executor kind but the single-executor YAML has no if_cli_deepseek_harness branch (six if_cli_* keys, no default) and the shared builder throws 'cli-deepseek-harness requires a lineage directory' when called without a lineageDir.
+  CLAIM: removed-cli is an admitted executor kind but the single-executor YAML has no if_cli_removed-cli branch (six if_cli_* keys, no default) and the shared builder throws 'removed-cli requires a lineage directory' when called without a lineageDir.
   CITES / CHECKS: .skilled/commands/deep/assets/deep-research-auto.yaml:1579; .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:3002; executor-config.ts EXECUTOR_KINDS
 
 - V03 [P1] (introduced: v4.0.0.3)

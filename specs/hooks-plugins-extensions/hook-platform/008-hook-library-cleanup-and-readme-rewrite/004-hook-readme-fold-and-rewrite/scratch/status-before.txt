@@ -31,16 +31,16 @@ D  .codex/hooks/stop-arm.mjs
  M .cursor/hooks.json
  M .cursor/hooks/dispatch-preflight-lint.mjs
  M .cursor/hooks/task-dispatch-guard.mjs
- M .devin/hooks.v1.json
- M .devin/hooks/README.md
-D  .devin/hooks/ask-capture-posttooluse.mjs
-A  .devin/hooks/decision-capture-posttooluse.mjs
- M .devin/hooks/dispatch-audit-posttooluse.mjs
- M .devin/hooks/dispatch-preflight-lint.mjs
- M .devin/hooks/task-dispatch-guard.cjs
- M .dsh/plugins/repo-guards/adapters/dispatch-audit.mjs
- M .dsh/plugins/repo-guards/adapters/dispatch-preflight-lint.mjs
- M .dsh/plugins/repo-guards/adapters/task-dispatch-guard.mjs
+ M .removed-cli/hooks.v1.json
+ M .removed-cli/hooks/README.md
+D  .removed-cli/hooks/ask-capture-posttooluse.mjs
+A  .removed-cli/hooks/decision-capture-posttooluse.mjs
+ M .removed-cli/hooks/dispatch-audit-posttooluse.mjs
+ M .removed-cli/hooks/dispatch-preflight-lint.mjs
+ M .removed-cli/hooks/task-dispatch-guard.cjs
+ M .removed-cli/plugins/repo-guards/adapters/dispatch-audit.mjs
+ M .removed-cli/plugins/repo-guards/adapters/dispatch-preflight-lint.mjs
+ M .removed-cli/plugins/repo-guards/adapters/task-dispatch-guard.mjs
  M .github/scripts/check-gate-inputs.sh
  M .github/scripts/tests/broken-move-drill.sh
  M .github/scripts/tests/check-gate-inputs.test.sh
@@ -73,13 +73,13 @@ R  .skilled/hooks/dispatch/codex/dispatch-preflight-lint.mjs -> .skilled/hooks/c
 RM .skilled/hooks/dispatch/cursor/README.md -> .skilled/hooks/cli-dispatch/cursor/README.md
 RM .skilled/hooks/dispatch/cursor/dispatch-preflight-lint.mjs -> .skilled/hooks/cli-dispatch/cursor/dispatch-preflight-lint.mjs
 R  .skilled/hooks/dispatch/cursor/post-tool-use.mjs -> .skilled/hooks/cli-dispatch/cursor/post-tool-use.mjs
-RM .skilled/hooks/dispatch/devin/README.md -> .skilled/hooks/cli-dispatch/devin/README.md
-R  .skilled/hooks/dispatch/devin/devin-dispatch-audit.test.mjs -> .skilled/hooks/cli-dispatch/devin/devin-dispatch-audit.test.mjs
-R  .skilled/hooks/dispatch/devin/dispatch-audit-posttooluse.mjs -> .skilled/hooks/cli-dispatch/devin/dispatch-audit-posttooluse.mjs
-R  .skilled/hooks/dispatch/devin/dispatch-preflight-lint.mjs -> .skilled/hooks/cli-dispatch/devin/dispatch-preflight-lint.mjs
-RM .skilled/hooks/dispatch/dsh/README.md -> .skilled/hooks/cli-dispatch/dsh/README.md
-R  .skilled/hooks/dispatch/dsh/dispatch-audit.mjs -> .skilled/hooks/cli-dispatch/dsh/dispatch-audit.mjs
-R  .skilled/hooks/dispatch/dsh/dispatch-preflight-lint.mjs -> .skilled/hooks/cli-dispatch/dsh/dispatch-preflight-lint.mjs
+RM .skilled/hooks/dispatch/removed-cli/README.md -> .skilled/hooks/cli-dispatch/removed-cli/README.md
+R  .skilled/hooks/dispatch/removed-cli/removed-cli-dispatch-audit.test.mjs -> .skilled/hooks/cli-dispatch/removed-cli/removed-cli-dispatch-audit.test.mjs
+R  .skilled/hooks/dispatch/removed-cli/dispatch-audit-posttooluse.mjs -> .skilled/hooks/cli-dispatch/removed-cli/dispatch-audit-posttooluse.mjs
+R  .skilled/hooks/dispatch/removed-cli/dispatch-preflight-lint.mjs -> .skilled/hooks/cli-dispatch/removed-cli/dispatch-preflight-lint.mjs
+RM .skilled/hooks/dispatch/removed-cli/README.md -> .skilled/hooks/cli-dispatch/removed-cli/README.md
+R  .skilled/hooks/dispatch/removed-cli/dispatch-audit.mjs -> .skilled/hooks/cli-dispatch/removed-cli/dispatch-audit.mjs
+R  .skilled/hooks/dispatch/removed-cli/dispatch-preflight-lint.mjs -> .skilled/hooks/cli-dispatch/removed-cli/dispatch-preflight-lint.mjs
 RM .skilled/hooks/dispatch/lib/README.md -> .skilled/hooks/cli-dispatch/lib/README.md
 R  .skilled/hooks/dispatch/lib/dispatch-audit.mjs -> .skilled/hooks/cli-dispatch/lib/dispatch-audit.mjs
 RM .skilled/hooks/dispatch/lib/dispatch-audit.test.mjs -> .skilled/hooks/cli-dispatch/lib/dispatch-audit.test.mjs
@@ -95,14 +95,14 @@ R  .skilled/hooks/dispatch/pi/dispatch-audit.ts -> .skilled/hooks/cli-dispatch/p
 R  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts -> .skilled/hooks/cli-dispatch/pi/dispatch-preflight-lint.test.ts
 RM .skilled/hooks/dispatch/pi/dispatch-preflight-lint.ts -> .skilled/hooks/cli-dispatch/pi/dispatch-preflight-lint.ts
 RM .skilled/hooks/dispatch/tests/README.md -> .skilled/hooks/cli-dispatch/tests/README.md
-R  .skilled/hooks/dispatch/tests/dsh-dispatch.test.mjs -> .skilled/hooks/cli-dispatch/tests/dsh-dispatch.test.mjs
+R  .skilled/hooks/dispatch/tests/removed-cli-dispatch.test.mjs -> .skilled/hooks/cli-dispatch/tests/removed-cli-dispatch.test.mjs
 RM .skilled/hooks/hook-install/README.md -> .skilled/hooks/codex-global-hooks-check/README.md
 RM .skilled/hooks/hook-install/claude/README.md -> .skilled/hooks/codex-global-hooks-check/claude/README.md
 R  .skilled/hooks/hook-install/claude/install-codex-hooks.mjs -> .skilled/hooks/codex-global-hooks-check/claude/install-codex-hooks.mjs
 RM .skilled/hooks/hook-install/cursor/README.md -> .skilled/hooks/codex-global-hooks-check/cursor/README.md
 R  .skilled/hooks/hook-install/cursor/install-codex-hooks.mjs -> .skilled/hooks/codex-global-hooks-check/cursor/install-codex-hooks.mjs
-RM .skilled/hooks/hook-install/devin/README.md -> .skilled/hooks/codex-global-hooks-check/devin/README.md
-R  .skilled/hooks/hook-install/devin/install-codex-hooks.mjs -> .skilled/hooks/codex-global-hooks-check/devin/install-codex-hooks.mjs
+RM .skilled/hooks/hook-install/removed-cli/README.md -> .skilled/hooks/codex-global-hooks-check/removed-cli/README.md
+R  .skilled/hooks/hook-install/removed-cli/install-codex-hooks.mjs -> .skilled/hooks/codex-global-hooks-check/removed-cli/install-codex-hooks.mjs
 RM .skilled/hooks/codex-watchdog/opencode/README.md -> .skilled/hooks/codex-global-hooks-check/opencode/README.md
 R  .skilled/hooks/codex-watchdog/opencode/codex-hooks-watchdog.js -> .skilled/hooks/codex-global-hooks-check/opencode/codex-hooks-watchdog.js
 D  .skilled/hooks/codex-watchdog/README.md
@@ -113,25 +113,25 @@ RM .skilled/hooks/completion/codex/README.md -> .skilled/hooks/completion-eviden
 R  .skilled/hooks/completion/codex/completion-evidence-stop.cjs -> .skilled/hooks/completion-evidence/codex/completion-evidence-stop.cjs
 RM .skilled/hooks/completion/cursor/README.md -> .skilled/hooks/completion-evidence/cursor/README.md
 R  .skilled/hooks/completion/cursor/completion-evidence-response.mjs -> .skilled/hooks/completion-evidence/cursor/completion-evidence-response.mjs
-RM .skilled/hooks/completion/devin/README.md -> .skilled/hooks/completion-evidence/devin/README.md
-R  .skilled/hooks/completion/devin/completion-evidence-stop.cjs -> .skilled/hooks/completion-evidence/devin/completion-evidence-stop.cjs
-RM .skilled/hooks/completion/dsh/README.md -> .skilled/hooks/completion-evidence/dsh/README.md
-R  .skilled/hooks/completion/dsh/completion-evidence.mjs -> .skilled/hooks/completion-evidence/dsh/completion-evidence.mjs
+RM .skilled/hooks/completion/removed-cli/README.md -> .skilled/hooks/completion-evidence/removed-cli/README.md
+R  .skilled/hooks/completion/removed-cli/completion-evidence-stop.cjs -> .skilled/hooks/completion-evidence/removed-cli/completion-evidence-stop.cjs
+RM .skilled/hooks/completion/removed-cli/README.md -> .skilled/hooks/completion-evidence/removed-cli/README.md
+R  .skilled/hooks/completion/removed-cli/completion-evidence.mjs -> .skilled/hooks/completion-evidence/removed-cli/completion-evidence.mjs
 RM .skilled/hooks/completion/opencode/README.md -> .skilled/hooks/completion-evidence/opencode/README.md
 R  .skilled/hooks/completion/opencode/system-completion-sentinel.js -> .skilled/hooks/completion-evidence/opencode/system-completion-sentinel.js
 R  .skilled/hooks/completion/opencode/system-speckit-completion.js -> .skilled/hooks/completion-evidence/opencode/system-speckit-completion.js
 RM .skilled/hooks/completion/pi/README.md -> .skilled/hooks/completion-evidence/pi/README.md
 R  .skilled/hooks/completion/pi/completion-evidence.ts -> .skilled/hooks/completion-evidence/pi/completion-evidence.ts
 RM .skilled/hooks/completion/tests/README.md -> .skilled/hooks/completion-evidence/tests/README.md
-R  .skilled/hooks/completion/tests/dsh-completion-evidence.test.mjs -> .skilled/hooks/completion-evidence/tests/dsh-completion-evidence.test.mjs
+R  .skilled/hooks/completion/tests/removed-cli-completion-evidence.test.mjs -> .skilled/hooks/completion-evidence/tests/removed-cli-completion-evidence.test.mjs
 R  .skilled/hooks/completion/vibe/completion-evidence-post-agent.cjs -> .skilled/hooks/completion-evidence/vibe/completion-evidence-post-agent.cjs
  M .skilled/hooks/coverage-rationale.md
  M .skilled/hooks/decision-capture/claude/README.md
 R  .skilled/hooks/decision-capture/claude/ask-capture-posttooluse.mjs -> .skilled/hooks/decision-capture/claude/decision-capture-posttooluse.mjs
 RM .skilled/hooks/decision-capture/claude/ask-capture-posttooluse.test.mjs -> .skilled/hooks/decision-capture/claude/decision-capture-posttooluse.test.mjs
- M .skilled/hooks/decision-capture/devin/README.md
-R  .skilled/hooks/decision-capture/devin/ask-capture-posttooluse.mjs -> .skilled/hooks/decision-capture/devin/decision-capture-posttooluse.mjs
-RM .skilled/hooks/decision-capture/devin/ask-capture-posttooluse.test.mjs -> .skilled/hooks/decision-capture/devin/decision-capture-posttooluse.test.mjs
+ M .skilled/hooks/decision-capture/removed-cli/README.md
+R  .skilled/hooks/decision-capture/removed-cli/ask-capture-posttooluse.mjs -> .skilled/hooks/decision-capture/removed-cli/decision-capture-posttooluse.mjs
+RM .skilled/hooks/decision-capture/removed-cli/ask-capture-posttooluse.test.mjs -> .skilled/hooks/decision-capture/removed-cli/decision-capture-posttooluse.test.mjs
  M .skilled/hooks/decision-capture/lib/capture-core.test.mjs
  M .skilled/hooks/decision-capture/vibe/README.md
 R  .skilled/hooks/decision-capture/vibe/ask-capture-post-tool.mjs -> .skilled/hooks/decision-capture/vibe/decision-capture-post-tool.mjs
@@ -143,7 +143,7 @@ D  .skilled/hooks/git/pre-commit
  M .skilled/hooks/hook-flags.env.example
  M .skilled/hooks/injection-contract.md
  M .skilled/hooks/permission-policy/README.md
- M .skilled/hooks/permission-policy/devin/README.md
+ M .skilled/hooks/permission-policy/removed-cli/README.md
  M .skilled/hooks/post-edit-quality/README.md
  M .skilled/hooks/post-edit-quality/claude/README.md
 RM .skilled/hooks/post-edit-quality/claude/claude-posttooluse.cjs -> .skilled/hooks/post-edit-quality/claude/post-edit-quality.cjs
@@ -174,10 +174,10 @@ R  .skilled/hooks/task-dispatch/claude/fable-subagent-guard.mjs -> .skilled/hook
 RM .skilled/hooks/task-dispatch/claude/task-dispatch-guard.cjs -> .skilled/hooks/subagent-dispatch-guard/claude/task-dispatch-guard.cjs
 RM .skilled/hooks/task-dispatch/cursor/README.md -> .skilled/hooks/subagent-dispatch-guard/cursor/README.md
 RM .skilled/hooks/task-dispatch/cursor/task-dispatch-guard.mjs -> .skilled/hooks/subagent-dispatch-guard/cursor/task-dispatch-guard.mjs
-RM .skilled/hooks/task-dispatch/devin/README.md -> .skilled/hooks/subagent-dispatch-guard/devin/README.md
-RM .skilled/hooks/task-dispatch/devin/task-dispatch-guard.cjs -> .skilled/hooks/subagent-dispatch-guard/devin/task-dispatch-guard.cjs
-RM .skilled/hooks/task-dispatch/dsh/README.md -> .skilled/hooks/subagent-dispatch-guard/dsh/README.md
-RM .skilled/hooks/task-dispatch/dsh/task-dispatch-guard.mjs -> .skilled/hooks/subagent-dispatch-guard/dsh/task-dispatch-guard.mjs
+RM .skilled/hooks/task-dispatch/removed-cli/README.md -> .skilled/hooks/subagent-dispatch-guard/removed-cli/README.md
+RM .skilled/hooks/task-dispatch/removed-cli/task-dispatch-guard.cjs -> .skilled/hooks/subagent-dispatch-guard/removed-cli/task-dispatch-guard.cjs
+RM .skilled/hooks/task-dispatch/removed-cli/README.md -> .skilled/hooks/subagent-dispatch-guard/removed-cli/README.md
+RM .skilled/hooks/task-dispatch/removed-cli/task-dispatch-guard.mjs -> .skilled/hooks/subagent-dispatch-guard/removed-cli/task-dispatch-guard.mjs
 RM .skilled/hooks/task-dispatch/lib/README.md -> .skilled/hooks/subagent-dispatch-guard/lib/README.md
 R  .skilled/hooks/task-dispatch/lib/dispatch-guard.cjs -> .skilled/hooks/subagent-dispatch-guard/lib/subagent-dispatch-guard.cjs
 R  .skilled/hooks/task-dispatch/opencode/README.md -> .skilled/hooks/subagent-dispatch-guard/opencode/README.md
@@ -185,7 +185,7 @@ R  .skilled/hooks/task-dispatch/opencode/system-deep-loop-guard.js -> .skilled/h
 RM .skilled/hooks/task-dispatch/pi/README.md -> .skilled/hooks/subagent-dispatch-guard/pi/README.md
 RM .skilled/hooks/task-dispatch/pi/task-dispatch-guard.ts -> .skilled/hooks/subagent-dispatch-guard/pi/task-dispatch-guard.ts
 RM .skilled/hooks/task-dispatch/tests/README.md -> .skilled/hooks/subagent-dispatch-guard/tests/README.md
-RM .skilled/hooks/task-dispatch/tests/dsh-task-dispatch-guard.test.mjs -> .skilled/hooks/subagent-dispatch-guard/tests/dsh-task-dispatch-guard.test.mjs
+RM .skilled/hooks/task-dispatch/tests/removed-cli-task-dispatch-guard.test.mjs -> .skilled/hooks/subagent-dispatch-guard/tests/removed-cli-task-dispatch-guard.test.mjs
  M .skilled/logs/README.md
  M .skilled/scripts/git-hooks/lib/README.md
  M .skilled/scripts/git-hooks/tests/README.md
@@ -193,13 +193,13 @@ RM .skilled/hooks/task-dispatch/tests/dsh-task-dispatch-guard.test.mjs -> .skill
  M .skilled/scripts/git-hooks/tests/source-root-selection.test.sh
  M .skilled/skills/.state/loop-guard/README.md
  M .skilled/skills/system-cli-orchestration/cli-codex/references/hook-contract.md
- M .skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/hooks/task-dispatch-guard-live-fire.md
- M .skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/manual-testing-playbook.md
- M .skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/cli-invocation/repo-root-dispatch-refusal.md
- M .skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/guards/dispatch-rule-check-suite.md
- M .skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/manual-testing-playbook.md
- M .skilled/skills/system-cli-orchestration/cli-deepseek-harness/references/providers-and-models.md
- M .skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/hooks/pretooluse-still-fires-under-bypass.md
+ M .skilled/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/hooks/task-dispatch-guard-live-fire.md
+ M .skilled/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/manual-testing-playbook.md
+ M .skilled/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/cli-invocation/repo-root-dispatch-refusal.md
+ M .skilled/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/guards/dispatch-rule-check-suite.md
+ M .skilled/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/manual-testing-playbook.md
+ M .skilled/skills/system-cli-orchestration/removed-cli/references/providers-and-models.md
+ M .skilled/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/hooks/pretooluse-still-fires-under-bypass.md
  M .skilled/skills/system-cli-orchestration/cli-mistral-vibe/manual-testing-playbook/hard-rules/dispatch-rule-check-suite.md
  M .skilled/skills/system-cli-orchestration/cli-mistral-vibe/manual-testing-playbook/hard-rules/hard-rule-sidecar-integrity.md
  M .skilled/skills/system-cli-orchestration/cli-mistral-vibe/manual-testing-playbook/hook-scenarios/decision-capture-ask-conversation.md
@@ -213,8 +213,8 @@ RM .skilled/hooks/task-dispatch/tests/dsh-task-dispatch-guard.test.mjs -> .skill
  M .skilled/skills/system-cli-orchestration/cli-opencode/scripts/tests/opencode-setup-classify.test.cjs
  M .skilled/skills/system-cli-orchestration/cli-pi/manual-testing-playbook/git-preflight-advisory/git-preflight-advisory.md
  M .skilled/skills/system-cli-orchestration/feature-catalog/cli-dispatch-authorization/cli-dispatch-authorization.md
- M .skilled/skills/system-cli-orchestration/feature-catalog/cursor-hooks-and-spec-gate/cursor-hooks-and-spec-gate.md
- M .skilled/skills/system-cli-orchestration/feature-catalog/deepseek-harness-dispatch-mode/deepseek-harness-dispatch-mode.md
+ M .skilled/skills/system-cli-orchestration/feature-catalog/removed-cli-and-spec-gate/removed-cli-and-spec-gate.md
+ M .skilled/skills/system-cli-orchestration/feature-catalog/removed-cli-dispatch-mode/removed-cli-dispatch-mode.md
  M .skilled/skills/system-cli-orchestration/feature-catalog/feature-catalog.md
  M .skilled/skills/system-cli-orchestration/feature-catalog/mistral-vibe-dispatch-mode/mistral-vibe-dispatch-mode.md
  M .skilled/skills/system-cli-orchestration/feature-catalog/opencode-dual-version-dispatch/opencode-dual-version-dispatch.md
@@ -235,7 +235,7 @@ RM .skilled/hooks/task-dispatch/tests/dsh-task-dispatch-guard.test.mjs -> .skill
  M .skilled/skills/sk-doc/shared/scripts/cite-drift-redirects.json
  M .skilled/skills/sk-doc/shared/scripts/relocation-ledger.json
  M .skilled/skills/sk-git/scripts/hooks/README.md
- M .skilled/skills/sk-git/scripts/hooks/dsh/git-preflight-advisory.mjs
+ M .skilled/skills/sk-git/scripts/hooks/removed-cli/git-preflight-advisory.mjs
  M .skilled/skills/sk-git/scripts/hooks/git-preflight-advisory.mjs
  M .skilled/skills/sk-git/scripts/hooks/pi/git-preflight-advisory.ts
  M .skilled/skills/sk-git/scripts/lib/advisory-noise-audit.mjs
@@ -262,9 +262,9 @@ RM .skilled/hooks/task-dispatch/tests/dsh-task-dispatch-guard.test.mjs -> .skill
  M .skilled/skills/system-spec-kit/runtime/hooks/claude/shared.ts
  M .skilled/skills/system-spec-kit/runtime/hooks/cursor/README.md
  M .skilled/skills/system-spec-kit/runtime/hooks/cursor/post-tool-use.mjs
- M .skilled/skills/system-spec-kit/runtime/hooks/devin/README.md
- M .skilled/skills/system-spec-kit/runtime/hooks/devin/permission-request-policy.mjs
- M .skilled/skills/system-spec-kit/runtime/hooks/dsh/README.md
+ M .skilled/skills/system-spec-kit/runtime/hooks/removed-cli/README.md
+ M .skilled/skills/system-spec-kit/runtime/hooks/removed-cli/permission-request-policy.mjs
+ M .skilled/skills/system-spec-kit/runtime/hooks/removed-cli/README.md
  M .skilled/skills/system-spec-kit/runtime/hooks/lib/hook-stdin-deadline.test.mjs
  M .skilled/skills/system-spec-kit/runtime/tests/completion-evidence-sentinel.vitest.ts
  M .vibe/hooks.toml

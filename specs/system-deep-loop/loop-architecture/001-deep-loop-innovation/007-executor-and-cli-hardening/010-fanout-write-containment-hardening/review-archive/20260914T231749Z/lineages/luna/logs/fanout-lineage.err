@@ -16,7 +16,7 @@ EXECUTION MODE (read this first): THIS process is the executor for EVERY iterati
 Perform each iteration yourself in THIS session — read the sources, then write the iteration
 file, its delta, the state record, and the synthesis directly into the lineage directory below.
 NEVER spawn a nested CLI, agent, or subprocess to run an iteration: no 'codex exec', no
-'opencode run', no 'cursor-agent', no 'devin', no 'pi', no 'claude', no Task/agent dispatch.
+'opencode run', no 'removed-cli', no 'removed-cli', no 'pi', no 'claude', no Task/agent dispatch.
 The workflow YAML's per-iteration executor-dispatch steps are ALREADY SATISFIED by this
 process: treat them as done and run the iteration inline. A nested dispatch is a failure of
 this lineage, not a way to run it.
@@ -340,7 +340,7 @@ exec
     },
     {
       "matchClass": "partial",
-      "path": ".opencode/skills/system-cli-orchestration/cli-cursor/references/integration-patterns.md",
+      "path": ".opencode/skills/system-cli-orchestration/removed-cli/references/integration-patterns.md",
       "phrases": [
         "cursor generate review fix cycle"
       ],
@@ -348,7 +348,7 @@ exec
     },
     {
       "matchClass": "partial",
-      "path": ".opencode/skills/system-cli-orchestration/cli-cursor/references/shared-editor-config.md",
+      "path": ".opencode/skills/system-cli-orchestration/removed-cli/references/shared-editor-config.md",
       "phrases": [
         "cursor shared config"
       ],
@@ -356,33 +356,33 @@ exec
     },
     {
       "matchClass": "partial",
-      "path": ".opencode/skills/system-cli-orchestration/cli-devin/assets/prompt-templates.md",
+      "path": ".opencode/skills/system-cli-orchestration/removed-cli/assets/prompt-templates.md",
       "phrases": [
-        "devin review prompt template"
+        "removed-cli review prompt template"
       ],
       "score": 0
     },
     {
       "matchClass": "partial",
-      "path": ".opencode/skills/system-cli-orchestration/cli-devin/references/cloud-handoff.md",
+      "path": ".opencode/skills/system-cli-orchestration/removed-cli/references/cloud-handoff.md",
       "phrases": [
-        "devin browser workflow"
+        "removed-cli browser workflow"
       ],
       "score": 0
     },
     {
       "matchClass": "partial",
-      "path": ".opencode/skills/system-cli-orchestration/cli-devin/references/integration-patterns.md",
+      "path": ".opencode/skills/system-cli-orchestration/removed-cli/references/integration-patterns.md",
       "phrases": [
-        "devin generate review fix cycle"
+        "removed-cli generate review fix cycle"
       ],
       "score": 0
     },
     {
       "matchClass": "partial",
-      "path": ".opencode/skills/system-cli-orchestration/cli-devin/references/providers-and-models.md",
+      "path": ".opencode/skills/system-cli-orchestration/removed-cli/references/providers-and-models.md",
       "phrases": [
-        "devin glm swe grok deepseek dispatch"
+        "removed-cli glm swe grok deepseek dispatch"
       ],
       "score": 0
     }
@@ -464,7 +464,7 @@ This skill is invoked EXCLUSIVELY through the `/deep:review` command. The comman
 
 **NEVER:**
 - Write a custom bash/shell dispatcher to parallelize iterations (ad-hoc shell fan-out)
-- Invoke any CLI executor (cli-codex, cli-claude-code, cli-opencode, cli-cursor, cli-devin, cli-pi) directly in a loop to simulate iterations
+- Invoke any CLI executor (cli-codex, cli-claude-code, cli-opencode, removed-cli, removed-cli, cli-pi) directly in a loop to simulate iterations
 - Manually write iteration prompts to `/tmp` and dispatch them via `copilot -p`
 - Dispatch the `@deep-review` LEAF agent via the Task tool for iteration loops (the agent is LEAF, a single iteration, and MUST be driven by the command's workflow)
 - Skip the state machine: `deep-review-state.jsonl`, `deep-review-config.json`, `deltas/`, `prompts/`, `logs/`

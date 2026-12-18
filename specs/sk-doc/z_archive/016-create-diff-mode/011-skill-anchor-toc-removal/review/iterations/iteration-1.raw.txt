@@ -933,7 +933,7 @@ index a468bffa54..fce9c820c8 100644
  ```text
 @@ -205,11 +177,8 @@ system-skill-advisor/
  | [references/scoring/advisor_scorer.md](./references/scoring/advisor_scorer.md) | Lane attribution model and fusion rules. |
- | [references/hooks/skill_advisor_hook.md](./references/hooks/skill_advisor_hook.md) | Runtime hook contract for Claude, Codex, Gemini, Devin, OpenCode. |
+ | [references/hooks/skill_advisor_hook.md](./references/hooks/skill_advisor_hook.md) | Runtime hook contract for Claude, Codex, Gemini, removed-cli, OpenCode. |
  
 -<!-- /ANCHOR:structure -->
 -
@@ -969,7 +969,7 @@ index a468bffa54..fce9c820c8 100644
  | What You See | Cause | Fix |
 @@ -296,11 +259,8 @@ Expected output: candidates.detected[] with proposed inbound enhances edges, con
  | Recommendations omit a newly-added skill | The advisor reads metadata at every call, but the daemon may not have observed the new file yet. | Call `advisor_rebuild` or wait for the watcher to fire. |
- | Devin hook does not disable with `SPECKIT_SKILL_ADVISOR_HOOK_DISABLED=1` | Devin hook checks `MK_SKILL_ADVISOR_HOOK_DISABLED` first. | Set `MK_SKILL_ADVISOR_HOOK_DISABLED=1` for Devin or set both variables. |
+ | removed-cli hook does not disable with `SPECKIT_SKILL_ADVISOR_HOOK_DISABLED=1` | removed-cli hook checks `MK_SKILL_ADVISOR_HOOK_DISABLED` first. | Set `MK_SKILL_ADVISOR_HOOK_DISABLED=1` for removed-cli or set both variables. |
  
 -<!-- /ANCHOR:troubleshooting -->
 -
@@ -981,7 +981,7 @@ index a468bffa54..fce9c820c8 100644
  **Q: Why is the advisor a separate MCP server instead of part of `mk-spec-memory`?**
 @@ -323,11 +283,8 @@ A: Memory, spec folders, continuity stay in `system-spec-kit`. The advisor depen
  
- A: See [references/hooks/skill_advisor_hook.md](./references/hooks/skill_advisor_hook.md) for the advisor hook contract across Claude, Codex, Gemini, Devin plus the OpenCode plugin.
+ A: See [references/hooks/skill_advisor_hook.md](./references/hooks/skill_advisor_hook.md) for the advisor hook contract across Claude, Codex, Gemini, removed-cli plus the OpenCode plugin.
  
 -<!-- /ANCHOR:faq -->
 -
@@ -1020,8 +1020,8 @@ git: error: couldn't create cache file '/tmp/xcrun_db-HYYJDv8k' (errno=Operation
 .opencode/skills/cli-claude-code/manual_testing_playbook/manual_testing_playbook.md
 .opencode/skills/cli-codex/README.md
 .opencode/skills/cli-codex/manual_testing_playbook/manual_testing_playbook.md
-.opencode/skills/cli-devin/README.md
-.opencode/skills/cli-devin/manual_testing_playbook/manual_testing_playbook.md
+.opencode/skills/removed-cli/README.md
+.opencode/skills/removed-cli/manual_testing_playbook/manual_testing_playbook.md
 .opencode/skills/cli-gemini/README.md
 .opencode/skills/cli-gemini/manual_testing_playbook/manual_testing_playbook.md
 .opencode/skills/cli-opencode/README.md
@@ -1233,7 +1233,7 @@ git: error: couldn't create cache file '/tmp/xcrun_db-HYYJDv8k' (errno=Operation
 .opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/003-gemini-user-prompt-submit.md
 .opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/004-codex-hook-and-wrapper.md
 .opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/005-opencode-plugin-bridge.md
-.opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/006-devin-user-prompt-submit.md
+.opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/006-removed-cli-user-prompt-submit.md
 .opencode/skills/system-skill-advisor/manual_testing_playbook/03--compat-and-disable/001-python-shim-stdin.md
 .opencode/skills/system-skill-advisor/manual_testing_playbook/03--compat-and-disable/002-force-local-force-native.md
 .opencode/skills/system-skill-advisor/manual_testing_playbook/03--compat-and-disable/003-global-disable-flag.md
@@ -1447,7 +1447,7 @@ git: error: couldn't create cache file '/tmp/xcrun_db-HYYJDv8k' (errno=Operation
 .opencode/skills/system-spec-kit/mcp_server/hooks/claude/README.md
 .opencode/skills/system-spec-kit/mcp_server/hooks/codex/README.md
 .opencode/skills/system-spec-kit/mcp_server/hooks/codex/lib/README.md
-.opencode/skills/system-spec-kit/mcp_server/hooks/devin/README.md
+.opencode/skills/system-spec-kit/mcp_server/hooks/removed-cli/README.md
 .opencode/skills/system-spec-kit/mcp_server/hooks/gemini/README.md
 .opencode/skills/system-spec-kit/mcp_server/lib/MODULE_MAP.md
 .opencode/skills/system-spec-kit/mcp_server/lib/README.md
@@ -1941,7 +1941,7 @@ Date:   Tue May 26 11:55:15 2026 +0200
  .../manual_testing_playbook.md                     |  27 +--
  .opencode/skills/cli-codex/README.md               |  46 -----
  .../manual_testing_playbook.md                     |  23 ---
- .opencode/skills/cli-devin/README.md               |  41 ----
+ .opencode/skills/removed-cli/README.md               |  41 ----
  .../manual_testing_playbook.md                     |  22 ---
  .opencode/skills/cli-gemini/README.md              |  47 -----
  .../manual_testing_playbook.md                     |  20 --
@@ -2401,8 +2401,8 @@ git: error: couldn't create cache file '/tmp/xcrun_db-v7hGywJr' (errno=Operation
 .opencode/skills/cli-claude-code/manual_testing_playbook/manual_testing_playbook.md
 .opencode/skills/cli-codex/README.md
 .opencode/skills/cli-codex/manual_testing_playbook/manual_testing_playbook.md
-.opencode/skills/cli-devin/README.md
-.opencode/skills/cli-devin/manual_testing_playbook/manual_testing_playbook.md
+.opencode/skills/removed-cli/README.md
+.opencode/skills/removed-cli/manual_testing_playbook/manual_testing_playbook.md
 .opencode/skills/cli-gemini/README.md
 .opencode/skills/cli-gemini/manual_testing_playbook/manual_testing_playbook.md
 .opencode/skills/cli-opencode/README.md
@@ -3171,8 +3171,8 @@ git: error: couldn't create cache file '/tmp/xcrun_db-0WDzHYmB' (errno=Operation
 .opencode/skills/cli-claude-code/manual_testing_playbook/manual_testing_playbook.md @@ -29,21 +28,0 @@ Canonical package artifacts: -## TABLE OF CONTENTS
 .opencode/skills/cli-codex/README.md @@ -18,22 +17,0 @@ trigger_phrases: -## TABLE OF CONTENTS
 .opencode/skills/cli-codex/manual_testing_playbook/manual_testing_playbook.md @@ -32,22 +31,0 @@ Canonical package artifacts: -## TABLE OF CONTENTS
-.opencode/skills/cli-devin/README.md @@ -18,22 +17,0 @@ trigger_phrases: -## TABLE OF CONTENTS
-.opencode/skills/cli-devin/manual_testing_playbook/manual_testing_playbook.md @@ -32,22 +31,0 @@ Canonical package artifacts: -## TABLE OF CONTENTS
+.opencode/skills/removed-cli/README.md @@ -18,22 +17,0 @@ trigger_phrases: -## TABLE OF CONTENTS
+.opencode/skills/removed-cli/manual_testing_playbook/manual_testing_playbook.md @@ -32,22 +31,0 @@ Canonical package artifacts: -## TABLE OF CONTENTS
 .opencode/skills/cli-gemini/README.md @@ -18,21 +17,0 @@ trigger_phrases: -## TABLE OF CONTENTS
 .opencode/skills/cli-gemini/manual_testing_playbook/manual_testing_playbook.md @@ -29,19 +28,0 @@ The numeric gap at `05` is intentional. cli-gemini has no first-class session-co -## TABLE OF CONTENTS
 .opencode/skills/cli-opencode/README.md @@ -18,20 +17,0 @@ trigger_phrases: -## TABLE OF CONTENTS
@@ -3424,7 +3424,7 @@ git: error: couldn't create cache file '/tmp/xcrun_db-0WDzHYmB' (errno=Operation
 .opencode/skills/system-spec-kit/mcp_server/hooks/README.md @@ -14,14 +13,0 @@ trigger_phrases: -## TABLE OF CONTENTS
 .opencode/skills/system-spec-kit/mcp_server/hooks/claude/README.md @@ -5,11 +4,0 @@ -## TABLE OF CONTENTS
 .opencode/skills/system-spec-kit/mcp_server/hooks/codex/README.md @@ -14,10 +13,0 @@ importance_tier: "normal" -## TABLE OF CONTENTS
-.opencode/skills/system-spec-kit/mcp_server/hooks/devin/README.md @@ -5,9 +4,0 @@ -## TABLE OF CONTENTS
+.opencode/skills/system-spec-kit/mcp_server/hooks/removed-cli/README.md @@ -5,9 +4,0 @@ -## TABLE OF CONTENTS
 .opencode/skills/system-spec-kit/mcp_server/hooks/gemini/README.md @@ -13,8 +12,0 @@ trigger_phrases: -## TABLE OF CONTENTS
 .opencode/skills/system-spec-kit/mcp_server/lib/MODULE_MAP.md @@ -17,13 +16,0 @@ trigger_phrases: -## TABLE OF CONTENTS
 .opencode/skills/system-spec-kit/mcp_server/lib/README.md @@ -13,15 +12,0 @@ trigger_phrases: -## TABLE OF CONTENTS

@@ -2960,38 +2960,38 @@ it.each([
     ['error event', 0, '{"type":"event","event":"error"}\n{"type":"final","reason":{"kind":"completed"}}\n', /emitted an error event/],
     ['incomplete final', 0, '{"type":"final","reason":{"kind":"cancelled"}}\n', /did not complete successfully/],
     ['error final reason', 0, '{"type":"final","reason":{"kind":"error"}}\n', /reported an error final reason/],
-  ])('rejects dsh completion with %s', (_case, exitCode, stdout, expected) => {
+  ])('rejects removed-cli completion with %s', (_case, exitCode, stdout, expected) => {
     expect(validateDshCompletion(exitCode as number, stdout as string)).toMatch(expected as RegExp);
   });
 
   it('rejects a completed run whose stderr reports a plugin that did not activate', () => {
     const completed = '{"type":"final","reason":{"kind":"completed"}}\n';
     expect(validateDshCompletion(0, completed, '')).toBeNull();
-    expect(validateDshCompletion(0, completed, 'dsh: warning: 1 entry did not activate\n'))
+    expect(validateDshCompletion(0, completed, 'removed-cli: warning: 1 entry did not activate\n'))
       .toMatch(/plugin that did not activate/);
   });
 
   it('passes a fresh DSH_HOME outside the checkout, removes it afterwards and requires a completed final event', async () => {
-    const binDir = makeTempDir('fanout-run-dsh-home-bin-');
-    writeFileSync(join(binDir, 'dsh'), [
+    const binDir = makeTempDir('fanout-run-removed-cli-home-bin-');
+    writeFileSync(join(binDir, 'removed-cli'), [
       '#!/bin/sh',
       'if [ "$1" = "--version" ]; then printf "0.2.2-rc.3\\n"; exit 0; fi',
-      'lineage_dir=$(dirname "$SPECKIT_DEEPSEEK_HARNESS_STATE_DIR")',
+      'lineage_dir=$(dirname "$SPECKIT_removed-cli_STATE_DIR")',
       'mkdir -p "$lineage_dir"',
-      'printf "%s\\n" "$@" > "$lineage_dir/dsh-argv.txt"',
-      'pwd > "$lineage_dir/dsh-cwd.txt"',
-      'printf "%s\\n" "$DSH_HOME" > "$lineage_dir/dsh-home.txt"',
-      'printf "%s\\n" "$DSH_SPEC_FOLDER" > "$lineage_dir/dsh-spec-folder.txt"',
-      'test -d "$DSH_HOME" && printf "yes\\n" > "$lineage_dir/dsh-home-exists.txt"',
-      'cat > "$lineage_dir/dsh-stdin.txt"',
+      'printf "%s\\n" "$@" > "$lineage_dir/removed-cli-argv.txt"',
+      'pwd > "$lineage_dir/removed-cli-cwd.txt"',
+      'printf "%s\\n" "$DSH_HOME" > "$lineage_dir/removed-cli-home.txt"',
+      'printf "%s\\n" "$DSH_SPEC_FOLDER" > "$lineage_dir/removed-cli-spec-folder.txt"',
+      'test -d "$DSH_HOME" && printf "yes\\n" > "$lineage_dir/removed-cli-home-exists.txt"',
+      'cat > "$lineage_dir/removed-cli-stdin.txt"',
       writeFanoutArtifactsShell(),
       'printf \'{"type":"final","reason":{"kind":"completed"}}\\n\'',
       'exit 0',
       '',
     ].join('\n'), { mode: 0o755 });
-    const baseDir = makeTempDir('fanout-run-dsh-home-base-');
+    const baseDir = makeTempDir('fanout-run-removed-cli-home-base-');
     const fanoutConfig = JSON.stringify({
-      executors: [{ label: 'dsh-home', kind: 'cli-deepseek-harness', model: 'deepseek-v4.1-flash-1017', iterations: 1 }],
+      executors: [{ label: 'removed-cli-home', kind: 'removed-cli', model: 'deepseek-v4.1-flash-1017', iterations: 1 }],
       concurrency: 1,
       maxRetries: 0,
 > build · deepseek-v4.1-flash

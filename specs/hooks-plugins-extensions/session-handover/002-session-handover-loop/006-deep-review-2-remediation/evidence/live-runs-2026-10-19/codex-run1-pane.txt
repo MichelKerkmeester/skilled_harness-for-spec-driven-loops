@@ -1,6 +1,6 @@
 › [session-relaunch] claim and continue handoff /private/tmp/claude-501/-Users-michelkerkmeester-MEGA-Development-Code-Environment-Public/5820adf5-6b90-452d-9421-385ec95d7f40/scratchpad/codex-live-c…
   • It explains how adapters create handoff notes and how skilled-loop claims and relaunches work when a matching record is armed.
-  • It maps automatic and command-only support across runtimes, including the Codex and Hermes event flows and the reasons Cursor and Devin use commands.
+  • It maps automatic and command-only support across runtimes, including the Codex and Hermes event flows and the reasons Cursor and removed-cli use commands.
   • It documents the handoff lifecycle, state files, configuration, troubleshooting, tests and directory structure.
 
   killer.cjs
@@ -34,7 +34,7 @@
   README.md (.skilled/hooks/session-relaunch/README.md)
 
   • It explains how adapters create handoff notes and how skilled-loop claims and relaunches work when a matching record is armed.
-  • It maps automatic and command-only support across runtimes, including the Codex and Hermes event flows and why Cursor and Devin use commands.
+  • It maps automatic and command-only support across runtimes, including the Codex and Hermes event flows and why Cursor and removed-cli use commands.
   • It documents the handoff lifecycle, state files, configuration, troubleshooting, tests and directory structure.
 
   killer.cjs (.skilled/hooks/session-relaunch/lib/killer.cjs)

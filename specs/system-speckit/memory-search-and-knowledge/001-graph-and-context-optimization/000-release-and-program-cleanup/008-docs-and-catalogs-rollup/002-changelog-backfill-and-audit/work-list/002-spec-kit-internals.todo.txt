@@ -53,7 +53,7 @@
 002-spec-kit-internals/002-skill-advisor/004-skill-advisor-production-hardening/001-deferred-remediation-telemetry-run
 002-spec-kit-internals/002-skill-advisor/004-skill-advisor-production-hardening/002-advisor-plugin-hardening
 002-spec-kit-internals/002-skill-advisor/004-skill-advisor-production-hardening/003-advisor-standards-alignment
-002-spec-kit-internals/002-skill-advisor/004-skill-advisor-production-hardening/004-devin-advisor-hook-integration
+002-spec-kit-internals/002-skill-advisor/004-skill-advisor-production-hardening/004-removed-cli-advisor-hook-integration
 002-spec-kit-internals/002-skill-advisor/005-skill-advisor-documentation/001-documentation-code-alignment
 002-spec-kit-internals/002-skill-advisor/005-skill-advisor-documentation/002-code-folder-readme-coverage
 002-spec-kit-internals/002-skill-advisor/005-skill-advisor-documentation/003-fix-documentation-config-drift

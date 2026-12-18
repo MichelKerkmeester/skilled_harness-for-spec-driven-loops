@@ -54,7 +54,7 @@
     {
       "id": "question-4-which-per-runtime-json-log-shapes-claude-stream-json-codex-json-opencode-pi-devi",
       "inboxId": "F-2-006",
-      "text": "Which per-runtime JSON log shapes (claude stream-json, codex --json, opencode, pi, devin, cursor, vibe) expose timestamped tool-call events that one passEvidence extractor could bucket by gateway commit time?",
+      "text": "Which per-runtime JSON log shapes (claude stream-json, codex --json, opencode, pi, removed-cli, cursor, vibe) expose timestamped tool-call events that one passEvidence extractor could bucket by gateway commit time?",
       "origin": "frontier",
       "source": "frontier",
       "injectedAtIteration": 1,
@@ -119,7 +119,7 @@
     {
       "id": "question-4-which-per-runtime-json-log-shapes-claude-stream-json-codex-json-opencode-pi-devi",
       "inboxId": "F-2-006",
-      "text": "Which per-runtime JSON log shapes (claude stream-json, codex --json, opencode, pi, devin, cursor, vibe) expose timestamped tool-call events that one passEvidence extractor could bucket by gateway commit time?",
+      "text": "Which per-runtime JSON log shapes (claude stream-json, codex --json, opencode, pi, removed-cli, cursor, vibe) expose timestamped tool-call events that one passEvidence extractor could bucket by gateway commit time?",
       "origin": "frontier",
       "source": "frontier",
       "injectedAtIteration": 1,
@@ -2518,8 +2518,8 @@
       ]
     },
     {
-      "id": "finding-4-8-the-flagged-lineages-are-19-cli-opencode-6-cli-pi-1-cli-devin-and-1-cli-mistral-",
-      "text": "The flagged lineages are 19 `cli-opencode`, 6 `cli-pi`, 1 `cli-devin` and 1 `cli-mistral-vibe`.",
+      "id": "finding-4-8-the-flagged-lineages-are-19-cli-opencode-6-cli-pi-1-removed-cli-and-1-cli-mistral-",
+      "text": "The flagged lineages are 19 `cli-opencode`, 6 `cli-pi`, 1 `removed-cli` and 1 `cli-mistral-vibe`.",
       "addedAtIteration": 4,
       "sources": [
         "`runtime/scripts/append-mode-event.cjs`: 432-458; `runtime/lib/deep-research-ledger-schema/legacy-compatibility.ts`: 908-916",
@@ -2669,8 +2669,8 @@
       ]
     },
     {
-      "id": "finding-5-9-argv-claude-cursor-devin-pi-and-opencode-opencode-also-passes-input-which-is-why",
-      "text": "**argv:** Claude, Cursor, Devin, Pi and OpenCode. OpenCode also passes `input: ''`, which is why the gen3 preview showed `stdin: \"<input>\"` beside an argv digest.",
+      "id": "finding-5-9-argv-claude-cursor-removed-cli-pi-and-opencode-opencode-also-passes-input-which-is-why",
+      "text": "**argv:** Claude, Cursor, removed-cli, Pi and OpenCode. OpenCode also passes `input: ''`, which is why the gen3 preview showed `stdin: \"<input>\"` beside an argv digest.",
       "addedAtIteration": 5,
       "sources": [
         "`runtime/scripts/fanout-run.cjs`: 175-196, 2658-2725, 2757-2790, 2895-2935, 3032-3070, 3146-3190, 3286-3360, 3495-3600, 3610-3633",
@@ -2768,8 +2768,8 @@
       ]
     },
     {
-      "id": "finding-5-21-devin-has-no-effort-at-all-source-skilled-skills-system-deep-loop-runtime-script",
-      "text": "**Devin** has no effort at all. [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:3043-3046]",
+      "id": "finding-5-21-removed-cli-has-no-effort-at-all-source-skilled-skills-system-deep-loop-runtime-script",
+      "text": "**removed-cli** has no effort at all. [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:3043-3046]",
       "addedAtIteration": 5,
       "sources": [
         "`runtime/scripts/fanout-run.cjs`: 175-196, 2658-2725, 2757-2790, 2895-2935, 3032-3070, 3146-3190, 3286-3360, 3495-3600, 3610-3633",
@@ -2823,8 +2823,8 @@
       ]
     },
     {
-      "id": "finding-5-10-stdin-codex-and-dsh",
-      "text": "**stdin:** Codex and dsh (`-`).",
+      "id": "finding-5-10-stdin-codex-and-removed-cli",
+      "text": "**stdin:** Codex and removed-cli (`-`).",
       "addedAtIteration": 5,
       "sources": [
         "`runtime/scripts/fanout-run.cjs`: 175-196, 2658-2725, 2757-2790, 2895-2935, 3032-3070, 3146-3190, 3286-3360, 3495-3600, 3610-3633",
@@ -2911,8 +2911,8 @@
       ]
     },
     {
-      "id": "finding-5-30-runlineagebuiltin-already-routes-cursor-devin-and-pi-through-buildlineagecommand",
-      "text": "`runLineageBuiltin` already routes Cursor, Devin and Pi through `buildLineageCommand`. [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs:414-478]",
+      "id": "finding-5-30-runlineagebuiltin-already-routes-cursor-removed-cli-and-pi-through-buildlineagecommand",
+      "text": "`runLineageBuiltin` already routes Cursor, removed-cli and Pi through `buildLineageCommand`. [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs:414-478]",
       "addedAtIteration": 5,
       "sources": [
         "`runtime/scripts/fanout-run.cjs`: 175-196, 2658-2725, 2757-2790, 2895-2935, 3032-3070, 3146-3190, 3286-3360, 3495-3600, 3610-3633",
@@ -3033,7 +3033,7 @@
     },
     {
       "id": "finding-5-6-the-codex-and-cursor-flag-names-come-from-those-clis-public-docs-and-are-not-ver",
-      "text": "The Codex and Cursor flag names come from those CLIs' public docs and are not verified in this repository. Pi and Devin stay `text` until a JSON mode is confirmed. [INFERENCE: based on the adapter args read here and iteration 3's Claude headless sources]",
+      "text": "The Codex and Cursor flag names come from those CLIs' public docs and are not verified in this repository. Pi and removed-cli stay `text` until a JSON mode is confirmed. [INFERENCE: based on the adapter args read here and iteration 3's Claude headless sources]",
       "addedAtIteration": 5,
       "sources": [
         "`runtime/scripts/fanout-run.cjs`: 175-196, 2658-2725, 2757-2790, 2895-2935, 3032-3070, 3146-3190, 3286-3360, 3495-3600, 3610-3633",
@@ -3055,7 +3055,7 @@
     },
     {
       "id": "finding-5-45-the-roster-check-reports-every-runtime-complete-ok-across-claude-codex-opencode-",
-      "text": "The roster check reports every runtime complete: OK across claude, codex, opencode, pi, dsh and vibe, with cursor and devin as symlinks. [SOURCE: .skilled/commands/doctor/scripts/agent-roster-mirror-check.cjs]",
+      "text": "The roster check reports every runtime complete: OK across claude, codex, opencode, pi, removed-cli and vibe, with cursor and removed-cli as symlinks. [SOURCE: .skilled/commands/doctor/scripts/agent-roster-mirror-check.cjs]",
       "addedAtIteration": 5,
       "sources": [
         "`runtime/scripts/fanout-run.cjs`: 175-196, 2658-2725, 2757-2790, 2895-2935, 3032-3070, 3146-3190, 3286-3360, 3495-3600, 3610-3633",
@@ -3312,7 +3312,7 @@
         "parentId": "F-1-001",
         "depth": 2,
         "scope": ".skilled/skills/system-deep-loop/runtime/scripts/fanout-salvage.cjs, fanout-run.cjs LINEAGE_COMMAND_ADAPTERS",
-        "question": "Which per-runtime JSON log shapes (claude stream-json, codex --json, opencode, pi, devin, cursor, vibe) expose timestamped tool-call events that one passEvidence extractor could bucket by gateway commit time?",
+        "question": "Which per-runtime JSON log shapes (claude stream-json, codex --json, opencode, pi, removed-cli, cursor, vibe) expose timestamped tool-call events that one passEvidence extractor could bucket by gateway commit time?",
         "status": "answered",
         "reason": null,
         "iteration": 5

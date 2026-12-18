@@ -1,7 +1,7 @@
 // Compares the Pi authorization verdict before and after this phase on one user-text corpus.
 // Usage: node --preserve-symlinks pi-corpus-diff.mjs <base-commit>
 // Run from the worktree root. The corpus is every quoted string in the dispatch suites that names
-// an executor, each read as the operator's text for one devin and one codex dispatch, so a verdict
+// an executor, each read as the operator's text for one removed-cli and one codex dispatch, so a verdict
 // that moves is either a row the phase's deny table names or a regression.
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
@@ -58,7 +58,7 @@ function denied(engine, command, userText) {
 }
 
 let diffs = 0;
-const COMMANDS = ['devin -p "task"', 'codex exec "task"'];
+const COMMANDS = ['removed-cli -p "task"', 'codex exec "task"'];
 for (const userText of corpus) {
   for (const command of COMMANDS) {
     const a = denied(before, command, userText);

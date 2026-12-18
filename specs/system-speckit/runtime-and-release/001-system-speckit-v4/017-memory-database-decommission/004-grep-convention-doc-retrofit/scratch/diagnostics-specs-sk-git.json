@@ -64,7 +64,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/sk-git/016-git-action-advisory-hook/001-advisory-research/research/manual-devin/FOCUS-PLAN.md",
+      "path": "specs/sk-git/016-git-action-advisory-hook/001-advisory-research/research/manual-removed-cli/FOCUS-PLAN.md",
       "rawKey": "FOCUS-PLAN.md",
       "reason": "document basename is not lowercase hyphen-separated: 'FOCUS-PLAN.md'",
       "severity": "warn"

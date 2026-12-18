@@ -1574,7 +1574,7 @@
     },
     {
       "id": "finding-9-4-the-executor-vocabulary-is-nine-kinds-native-cli-codex-cli-claude-code-cli-openc",
-      "text": "The executor vocabulary is nine kinds — native, cli-codex, cli-claude-code, cli-opencode, cli-cursor, cli-devin, cli-pi, cli-deepseek-harness and cli-mistral-vibe — and `native` is refused for a bot because its child inherits the full environment. [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:11] [SOURCE: .skilled/skills/system-skilled-bots/assets/bot-template.txt:17]",
+      "text": "The executor vocabulary is nine kinds — native, cli-codex, cli-claude-code, cli-opencode, removed-cli, removed-cli, cli-pi, removed-cli and cli-mistral-vibe — and `native` is refused for a bot because its child inherits the full environment. [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:11] [SOURCE: .skilled/skills/system-skilled-bots/assets/bot-template.txt:17]",
       "addedAtIteration": 9,
       "sources": [
         ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:268",
@@ -1631,7 +1631,7 @@
     },
     {
       "id": "finding-9-5-the-sandbox-vocabulary-is-three-modes-read-only-workspace-write-and-danger-full-",
-      "text": "The sandbox vocabulary is three modes — read-only, workspace-write and danger-full-access — and only cli-codex, cli-cursor and cli-deepseek-harness can write, so a workflow step's write ability is a property of the executor and sandbox pair rather than of the workflow. [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:56] [SOURCE: .skilled/skills/system-skilled-bots/assets/bot-template.txt:17]",
+      "text": "The sandbox vocabulary is three modes — read-only, workspace-write and danger-full-access — and only cli-codex, removed-cli and removed-cli can write, so a workflow step's write ability is a property of the executor and sandbox pair rather than of the workflow. [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:56] [SOURCE: .skilled/skills/system-skilled-bots/assets/bot-template.txt:17]",
       "addedAtIteration": 9,
       "sources": [
         ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:268",

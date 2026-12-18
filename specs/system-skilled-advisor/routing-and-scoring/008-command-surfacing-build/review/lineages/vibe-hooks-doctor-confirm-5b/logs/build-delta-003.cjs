@@ -13,7 +13,7 @@ rows.push(JSON.stringify({
 }));
 rows.push(JSON.stringify({
   type: 'ruled_out',
-  direction: 'The Codex, Cursor and Devin rows name a per-runtime advisor build that does not exist',
+  direction: 'The Codex, Cursor and removed-cli rows name a per-runtime advisor build that does not exist',
   reason: 'The arrow names the compiled shim under system-spec-kit/runtime/dist/hooks/<runtime>/, which exists and then spawns the one advisor handler.',
   iteration: record.iteration,
 }));

@@ -1081,7 +1081,7 @@
         "skills/mcp-coco-index/mcp_server/tests/test_config.py",
         "skills/mcp-coco-index/mcp_server/cocoindex_code/config.py",
         "skills/system-spec-kit/references/embedder-pluggability.md",
-        "skills/cli-devin/references/quota-fallback.md",
+        "skills/removed-cli/references/quota-fallback.md",
         "skills/mcp-coco-index/mcp_server/tests/test_registered_embedders.py"
       ]
     },
@@ -1184,7 +1184,7 @@
       "returncode": 0,
       "stderr": "",
       "top5": [
-        "skills/cli-devin/references/quota-fallback.md",
+        "skills/removed-cli/references/quota-fallback.md",
         "skills/system-spec-kit/mcp_server/lib/search/pipeline/stage3-rerank.ts",
         "skills/system-spec-kit/mcp_server/handlers/chunking-orchestrator.ts",
         "skills/system-spec-kit/mcp_server/tests/hooks-shared-provenance.vitest.ts",
@@ -1527,7 +1527,7 @@
         "specs/system-spec-kit/026-graph-and-context-optimization/005-code-graph/019-system-code-graph-uplift-phase-parent/research/run_loop.sh",
         "specs/skilled-agent-orchestration/z_archive/057-cmd-spec-kit-ux-upgrade/research/_driver.sh",
         "skills/system-spec-kit/scripts/tests/test-extractors-loaders.js",
-        "skills/cli-devin/references/deep-loop-iter-contract.md"
+        "skills/removed-cli/references/deep-loop-iter-contract.md"
       ]
     },
     {
@@ -1683,7 +1683,7 @@
       "stderr": "",
       "top5": [
         "skills/cli-opencode/references/agent_delegation.md",
-        "specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/scripts/cross-model-confirm.cjs",
+        "specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/scripts/cross-model-confirm.cjs",
         "skills/cli-opencode/references/integration_patterns.md"
       ]
     },
@@ -1888,7 +1888,7 @@
       "stderr": "",
       "top5": [
         "specs/system-spec-kit/026-graph-and-context-optimization/000-release-cleanup/006-research/003-system-bug-improvement-research/research/gen_prompts.sh",
-        "specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/007-cross-model-validation/scripts/cross-model-confirm.cjs",
+        "specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/007-cross-model-validation/scripts/cross-model-confirm.cjs",
         "skills/system-code-graph/mcp_server/stress_test/code-graph/doctor-apply-mode-stress.vitest.ts"
       ]
     },

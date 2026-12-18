@@ -14,7 +14,7 @@
     {
       "findingId": "R1-P2-001",
       "severity": "P2",
-      "title": "dsh danger-full-access is narrowed to workspace-write while provenance records the requested mode and none enforcement",
+      "title": "removed-cli danger-full-access is narrowed to workspace-write while provenance records the requested mode and none enforcement",
       "file": ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
       "line": 3605,
       "description": "",
@@ -134,7 +134,7 @@
     {
       "findingId": "R13-P2-001",
       "severity": "P2",
-      "title": "R13-P2-001 refined: the catalog's definition makes none correct for devin workspace-write, so the fix is the record's comment or the builder's flag, not the label",
+      "title": "R13-P2-001 refined: the catalog's definition makes none correct for removed-cli workspace-write, so the fix is the record's comment or the builder's flag, not the label",
       "file": ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
       "line": 3337,
       "description": "",
@@ -305,7 +305,7 @@
     {
       "findingId": "R13-P2-001",
       "severity": "P2",
-      "title": "R13-P2-001 refined: the catalog's definition makes none correct for devin workspace-write, so the fix is the record's comment or the builder's flag, not the label",
+      "title": "R13-P2-001 refined: the catalog's definition makes none correct for removed-cli workspace-write, so the fix is the record's comment or the builder's flag, not the label",
       "file": ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
       "line": 3337,
       "description": "",
@@ -380,7 +380,7 @@
     {
       "findingId": "R13-P2-001",
       "severity": "P2",
-      "title": "R13-P2-001 refined: the catalog's definition makes none correct for devin workspace-write, so the fix is the record's comment or the builder's flag, not the label",
+      "title": "R13-P2-001 refined: the catalog's definition makes none correct for removed-cli workspace-write, so the fix is the record's comment or the builder's flag, not the label",
       "file": ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
       "line": 3337,
       "description": "",
@@ -535,7 +535,7 @@
         "parentId": "root",
         "depth": 1,
         "scope": ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
-        "question": "Cross-CLI adapter contract and sandbox: is the adapter capability record true for every kind, does a requested sandbox mode reach codex, pi, dsh and harness argv, and is the opencode workspace-write default with compensating enforcement sound?",
+        "question": "Cross-CLI adapter contract and sandbox: is the adapter capability record true for every kind, does a requested sandbox mode reach codex, pi, removed-cli and harness argv, and is the opencode workspace-write default with compensating enforcement sound?",
         "status": "answered",
         "reason": null,
         "iteration": 10,

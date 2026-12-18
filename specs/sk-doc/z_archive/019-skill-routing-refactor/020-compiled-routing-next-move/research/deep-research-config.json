@@ -43,7 +43,7 @@
       },
       {
         "label": "grok",
-        "kind": "cli-cursor",
+        "kind": "removed-cli",
         "model": "cursor-grok-4.5-high-fast",
         "iterations": 5
       }

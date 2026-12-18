@@ -35,7 +35,7 @@
       ".skilled/skills/system-spec-kit/runtime/hooks/lib/hook-adapter-shared.mjs"
     ],
     "kind": "edit",
-    "instruction": "In .skilled/skills/system-spec-kit/runtime/hooks/lib/hook-adapter-shared.mjs, replace the exact text <<<OLD\n// Keeps stdin collection and fail-open JSON parsing byte-identical across\n// every ESM runtime hook adapter that previously repeated this boilerplate\n// inline (Claude/Codex/Devin/Cursor spec-gate-enforce.mjs).\n\nexport async function readStdin() {\n  const chunks = [];\n  for await (const chunk of process.stdin) chunks.push(chunk);\n  return Buffer.concat(chunks).toString('utf8');\n}\nOLD>>> with <<<NEW\n// Keeps stdin collection and fail-open JSON parsing byte-identical across\n// every plain .mjs and .cjs hook adapter in this skill. ESM adapters import\n// readStdin by name and CommonJS adapters load it with a dynamic import. The\n// compiled TypeScript adapters read through ../shared-stdin.ts instead, which\n// keeps the same deadline, because this file is not part of the TypeScript\n// build and so is absent from dist. Nothing here imports from .skilled/hooks:\n// this skill's hooks stay self-contained, and the reader in\n// .skilled/hooks/shared/hook-adapter-shared.cjs is an independent sibling.\n\n// A host that never closes stdin would otherwise hold the hook until the host's\n// own timeout kills it, so the read settles on whichever comes first: the end of\n// the stream, or the deadline with whatever has arrived by then.\nexport function readStdin({ timeoutMs = 3000 } = {}) {\n  return new Promise((resolve, reject) => {\n    const chunks = [];\n    let settled = false;\n    let timer = null;\n\n    const onData = (chunk) => chunks.push(chunk);\n    const onEnd = () => {\n      if (settled) return;\n      settled = true;\n      release();\n      resolve(Buffer.concat(chunks).toString('utf8'));\n    };\n    const onError = (error) => {\n      if (settled) return;\n      settled = true;\n      release();\n      reject(error);\n    };\n    const release = () => {\n      clearTimeout(timer);\n      process.stdin.removeListener('data', onData);\n      process.stdin.removeListener('end', onEnd);\n      process.stdin.removeListener('error', onError);\n      process.stdin.pause();\n    };\n\n    timer = setTimeout(onEnd, timeoutMs);\n    process.stdin.on('data', onData);\n    process.stdin.on('end', onEnd);\n    process.stdin.on('error', onError);\n  });\n}\nNEW>>>",
+    "instruction": "In .skilled/skills/system-spec-kit/runtime/hooks/lib/hook-adapter-shared.mjs, replace the exact text <<<OLD\n// Keeps stdin collection and fail-open JSON parsing byte-identical across\n// every ESM runtime hook adapter that previously repeated this boilerplate\n// inline (Claude/Codex/removed-cli/Cursor spec-gate-enforce.mjs).\n\nexport async function readStdin() {\n  const chunks = [];\n  for await (const chunk of process.stdin) chunks.push(chunk);\n  return Buffer.concat(chunks).toString('utf8');\n}\nOLD>>> with <<<NEW\n// Keeps stdin collection and fail-open JSON parsing byte-identical across\n// every plain .mjs and .cjs hook adapter in this skill. ESM adapters import\n// readStdin by name and CommonJS adapters load it with a dynamic import. The\n// compiled TypeScript adapters read through ../shared-stdin.ts instead, which\n// keeps the same deadline, because this file is not part of the TypeScript\n// build and so is absent from dist. Nothing here imports from .skilled/hooks:\n// this skill's hooks stay self-contained, and the reader in\n// .skilled/hooks/shared/hook-adapter-shared.cjs is an independent sibling.\n\n// A host that never closes stdin would otherwise hold the hook until the host's\n// own timeout kills it, so the read settles on whichever comes first: the end of\n// the stream, or the deadline with whatever has arrived by then.\nexport function readStdin({ timeoutMs = 3000 } = {}) {\n  return new Promise((resolve, reject) => {\n    const chunks = [];\n    let settled = false;\n    let timer = null;\n\n    const onData = (chunk) => chunks.push(chunk);\n    const onEnd = () => {\n      if (settled) return;\n      settled = true;\n      release();\n      resolve(Buffer.concat(chunks).toString('utf8'));\n    };\n    const onError = (error) => {\n      if (settled) return;\n      settled = true;\n      release();\n      reject(error);\n    };\n    const release = () => {\n      clearTimeout(timer);\n      process.stdin.removeListener('data', onData);\n      process.stdin.removeListener('end', onEnd);\n      process.stdin.removeListener('error', onError);\n      process.stdin.pause();\n    };\n\n    timer = setTimeout(onEnd, timeoutMs);\n    process.stdin.on('data', onData);\n    process.stdin.on('end', onEnd);\n    process.stdin.on('error', onError);\n  });\n}\nNEW>>>",
     "check": "grep -c 'export function readStdin({ timeoutMs = 3000 } = {})' .skilled/skills/system-spec-kit/runtime/hooks/lib/hook-adapter-shared.mjs",
     "expect": "1"
   },
@@ -62,21 +62,21 @@
   {
     "task": "T017",
     "files": [
-      ".skilled/skills/system-spec-kit/runtime/hooks/devin/completion-evidence-stop.cjs"
+      ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/completion-evidence-stop.cjs"
     ],
     "kind": "edit",
-    "instruction": "In .skilled/skills/system-spec-kit/runtime/hooks/devin/completion-evidence-stop.cjs, replace the exact text <<<OLD\nasync function readStdin() {\n  const chunks = [];\n  for await (const chunk of process.stdin) chunks.push(chunk);\n  return Buffer.concat(chunks).toString('utf8');\n}\nOLD>>> with <<<NEW\n// The shared reader settles at a deadline, so a host that never closes stdin\n// cannot hold this hook open. It is an ES module, so it loads on first use.\nasync function readStdin() {\n  const shared = await import('../lib/hook-adapter-shared.mjs');\n  return shared.readStdin();\n}\nNEW>>>",
-    "check": "grep -c \"await import('../lib/hook-adapter-shared.mjs')\" .skilled/skills/system-spec-kit/runtime/hooks/devin/completion-evidence-stop.cjs",
+    "instruction": "In .skilled/skills/system-spec-kit/runtime/hooks/removed-cli/completion-evidence-stop.cjs, replace the exact text <<<OLD\nasync function readStdin() {\n  const chunks = [];\n  for await (const chunk of process.stdin) chunks.push(chunk);\n  return Buffer.concat(chunks).toString('utf8');\n}\nOLD>>> with <<<NEW\n// The shared reader settles at a deadline, so a host that never closes stdin\n// cannot hold this hook open. It is an ES module, so it loads on first use.\nasync function readStdin() {\n  const shared = await import('../lib/hook-adapter-shared.mjs');\n  return shared.readStdin();\n}\nNEW>>>",
+    "check": "grep -c \"await import('../lib/hook-adapter-shared.mjs')\" .skilled/skills/system-spec-kit/runtime/hooks/removed-cli/completion-evidence-stop.cjs",
     "expect": "1"
   },
   {
     "task": "T018",
     "files": [
-      ".skilled/skills/system-spec-kit/runtime/hooks/devin/post-compaction.cjs"
+      ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/post-compaction.cjs"
     ],
     "kind": "edit",
-    "instruction": "In .skilled/skills/system-spec-kit/runtime/hooks/devin/post-compaction.cjs, replace the exact text <<<OLD\nasync function readStdin() {\n  const chunks = [];\n  for await (const chunk of process.stdin) chunks.push(chunk);\n  return Buffer.concat(chunks).toString('utf8');\n}\nOLD>>> with <<<NEW\n// The shared reader settles at a deadline, so a host that never closes stdin\n// cannot hold this hook open. It is an ES module, so it loads on first use.\nasync function readStdin() {\n  const shared = await import('../lib/hook-adapter-shared.mjs');\n  return shared.readStdin();\n}\nNEW>>>",
-    "check": "grep -c \"await import('../lib/hook-adapter-shared.mjs')\" .skilled/skills/system-spec-kit/runtime/hooks/devin/post-compaction.cjs",
+    "instruction": "In .skilled/skills/system-spec-kit/runtime/hooks/removed-cli/post-compaction.cjs, replace the exact text <<<OLD\nasync function readStdin() {\n  const chunks = [];\n  for await (const chunk of process.stdin) chunks.push(chunk);\n  return Buffer.concat(chunks).toString('utf8');\n}\nOLD>>> with <<<NEW\n// The shared reader settles at a deadline, so a host that never closes stdin\n// cannot hold this hook open. It is an ES module, so it loads on first use.\nasync function readStdin() {\n  const shared = await import('../lib/hook-adapter-shared.mjs');\n  return shared.readStdin();\n}\nNEW>>>",
+    "check": "grep -c \"await import('../lib/hook-adapter-shared.mjs')\" .skilled/skills/system-spec-kit/runtime/hooks/removed-cli/post-compaction.cjs",
     "expect": "1"
   },
   {
@@ -142,21 +142,21 @@
   {
     "task": "T025",
     "files": [
-      ".skilled/skills/system-spec-kit/runtime/hooks/devin/permission-request-policy.mjs"
+      ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/permission-request-policy.mjs"
     ],
     "kind": "edit",
-    "instruction": "In .skilled/skills/system-spec-kit/runtime/hooks/devin/permission-request-policy.mjs, replace the exact text <<<OLD\nasync function readStdin() {\n  const chunks = [];\n  for await (const chunk of process.stdin) chunks.push(chunk);\n  return Buffer.concat(chunks).toString('utf8');\n}\n\nOLD>>> with <<<NEW\nNEW>>>",
-    "check": "grep -c 'for await (const chunk of process.stdin)' .skilled/skills/system-spec-kit/runtime/hooks/devin/permission-request-policy.mjs",
+    "instruction": "In .skilled/skills/system-spec-kit/runtime/hooks/removed-cli/permission-request-policy.mjs, replace the exact text <<<OLD\nasync function readStdin() {\n  const chunks = [];\n  for await (const chunk of process.stdin) chunks.push(chunk);\n  return Buffer.concat(chunks).toString('utf8');\n}\n\nOLD>>> with <<<NEW\nNEW>>>",
+    "check": "grep -c 'for await (const chunk of process.stdin)' .skilled/skills/system-spec-kit/runtime/hooks/removed-cli/permission-request-policy.mjs",
     "expect": "0"
   },
   {
     "task": "T026",
     "files": [
-      ".skilled/skills/system-spec-kit/runtime/hooks/devin/permission-request-policy.mjs"
+      ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/permission-request-policy.mjs"
     ],
     "kind": "edit",
-    "instruction": "In .skilled/skills/system-spec-kit/runtime/hooks/devin/permission-request-policy.mjs, replace the exact text <<<OLD\nimport { evaluate, readHardRules } from '../../../../../hooks/dispatch/lib/dispatch-rule-checks.mjs';\nOLD>>> with <<<NEW\nimport { evaluate, readHardRules } from '../../../../../hooks/dispatch/lib/dispatch-rule-checks.mjs';\nimport { readStdin } from '../lib/hook-adapter-shared.mjs';\nNEW>>>",
-    "check": "grep -c \"^import { readStdin } from '../lib/hook-adapter-shared.mjs';$\" .skilled/skills/system-spec-kit/runtime/hooks/devin/permission-request-policy.mjs",
+    "instruction": "In .skilled/skills/system-spec-kit/runtime/hooks/removed-cli/permission-request-policy.mjs, replace the exact text <<<OLD\nimport { evaluate, readHardRules } from '../../../../../hooks/dispatch/lib/dispatch-rule-checks.mjs';\nOLD>>> with <<<NEW\nimport { evaluate, readHardRules } from '../../../../../hooks/dispatch/lib/dispatch-rule-checks.mjs';\nimport { readStdin } from '../lib/hook-adapter-shared.mjs';\nNEW>>>",
+    "check": "grep -c \"^import { readStdin } from '../lib/hook-adapter-shared.mjs';$\" .skilled/skills/system-spec-kit/runtime/hooks/removed-cli/permission-request-policy.mjs",
     "expect": "1"
   },
   {
@@ -222,21 +222,21 @@
   {
     "task": "T033",
     "files": [
-      ".skilled/skills/system-spec-kit/runtime/hooks/devin/shared.ts"
+      ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/shared.ts"
     ],
     "kind": "edit",
-    "instruction": "In .skilled/skills/system-spec-kit/runtime/hooks/devin/shared.ts, replace the exact text <<<OLD\nimport { isMainModule } from '../../lib/esm-entry.js';\nOLD>>> with <<<NEW\nimport { isMainModule } from '../../lib/esm-entry.js';\nimport { readHookStdin } from '../shared-stdin.js';\nNEW>>>",
-    "check": "grep -c \"^import { readHookStdin } from '../shared-stdin.js';$\" .skilled/skills/system-spec-kit/runtime/hooks/devin/shared.ts",
+    "instruction": "In .skilled/skills/system-spec-kit/runtime/hooks/removed-cli/shared.ts, replace the exact text <<<OLD\nimport { isMainModule } from '../../lib/esm-entry.js';\nOLD>>> with <<<NEW\nimport { isMainModule } from '../../lib/esm-entry.js';\nimport { readHookStdin } from '../shared-stdin.js';\nNEW>>>",
+    "check": "grep -c \"^import { readHookStdin } from '../shared-stdin.js';$\" .skilled/skills/system-spec-kit/runtime/hooks/removed-cli/shared.ts",
     "expect": "1"
   },
   {
     "task": "T034",
     "files": [
-      ".skilled/skills/system-spec-kit/runtime/hooks/devin/shared.ts"
+      ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/shared.ts"
     ],
     "kind": "edit",
-    "instruction": "In .skilled/skills/system-spec-kit/runtime/hooks/devin/shared.ts, replace the exact text <<<OLD\n    const chunks: Buffer[] = [];\n    let totalBytes = 0;\n\n    for await (const chunk of process.stdin) {\n      const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);\n      totalBytes += buffer.length;\n      if (totalBytes > MAX_STDIN_BYTES) {\n        process.stdin.destroy();\n        return null;\n      }\n      chunks.push(buffer);\n    }\n\n    const raw = Buffer.concat(chunks, totalBytes).toString('utf8').trim();\nOLD>>> with <<<NEW\n    const text = await readHookStdin({ maxBytes: MAX_STDIN_BYTES });\n    if (text === null) return null;\n\n    const raw = text.trim();\nNEW>>>",
-    "check": "grep -c 'await readHookStdin({ maxBytes: MAX_STDIN_BYTES })' .skilled/skills/system-spec-kit/runtime/hooks/devin/shared.ts",
+    "instruction": "In .skilled/skills/system-spec-kit/runtime/hooks/removed-cli/shared.ts, replace the exact text <<<OLD\n    const chunks: Buffer[] = [];\n    let totalBytes = 0;\n\n    for await (const chunk of process.stdin) {\n      const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);\n      totalBytes += buffer.length;\n      if (totalBytes > MAX_STDIN_BYTES) {\n        process.stdin.destroy();\n        return null;\n      }\n      chunks.push(buffer);\n    }\n\n    const raw = Buffer.concat(chunks, totalBytes).toString('utf8').trim();\nOLD>>> with <<<NEW\n    const text = await readHookStdin({ maxBytes: MAX_STDIN_BYTES });\n    if (text === null) return null;\n\n    const raw = text.trim();\nNEW>>>",
+    "check": "grep -c 'await readHookStdin({ maxBytes: MAX_STDIN_BYTES })' .skilled/skills/system-spec-kit/runtime/hooks/removed-cli/shared.ts",
     "expect": "1"
   },
   {
@@ -325,7 +325,7 @@
       ".skilled/skills/system-spec-kit/runtime/hooks/lib/README.md"
     ],
     "kind": "edit",
-    "instruction": "In .skilled/skills/system-spec-kit/runtime/hooks/lib/README.md, replace the exact text <<<OLD\n| `hook-adapter-shared.mjs` | `readStdin()` collects and decodes a hook's stdin payload; `parseJsonFailOpen(raw)` parses it and returns `null` on any failure instead of throwing. Imported by `claude/spec-gate-classify.mjs`, `codex/spec-gate-classify.mjs`, and the `spec-gate-enforce.mjs` of `claude/`, `codex/`, `cursor/` and `devin/`. |\nOLD>>> with <<<NEW\n| `hook-adapter-shared.mjs` | `readStdin({ timeoutMs = 3000 })` collects a hook's stdin payload until the stream ends or the deadline passes, returns what arrived and releases stdin so the process can exit. `parseJsonFailOpen(raw)` parses it and returns `null` on any failure instead of throwing. Imported by the `spec-gate-classify.mjs` and `spec-gate-enforce.mjs` of `claude/`, `codex/`, `cursor/` and `devin/`, by `cursor/post-tool-use.mjs`, `cursor/spec-gate-prebind.mjs`, `cursor/completion-evidence-response.mjs` and `devin/permission-request-policy.mjs`, and loaded with a dynamic import by the three `completion-evidence-stop.cjs` adapters and `devin/post-compaction.cjs`. |\n| `hook-stdin-deadline.test.mjs` | Spawns every hook entry with stdin held open and asserts each exits on its own at the deadline with its fail-open result, then pins the payload path of entries no other suite spawns. The compiled entries run from `dist/`, so build first. |\nNEW>>>",
+    "instruction": "In .skilled/skills/system-spec-kit/runtime/hooks/lib/README.md, replace the exact text <<<OLD\n| `hook-adapter-shared.mjs` | `readStdin()` collects and decodes a hook's stdin payload; `parseJsonFailOpen(raw)` parses it and returns `null` on any failure instead of throwing. Imported by `claude/spec-gate-classify.mjs`, `codex/spec-gate-classify.mjs`, and the `spec-gate-enforce.mjs` of `claude/`, `codex/`, `cursor/` and `removed-cli/`. |\nOLD>>> with <<<NEW\n| `hook-adapter-shared.mjs` | `readStdin({ timeoutMs = 3000 })` collects a hook's stdin payload until the stream ends or the deadline passes, returns what arrived and releases stdin so the process can exit. `parseJsonFailOpen(raw)` parses it and returns `null` on any failure instead of throwing. Imported by the `spec-gate-classify.mjs` and `spec-gate-enforce.mjs` of `claude/`, `codex/`, `cursor/` and `removed-cli/`, by `cursor/post-tool-use.mjs`, `cursor/spec-gate-prebind.mjs`, `cursor/completion-evidence-response.mjs` and `removed-cli/permission-request-policy.mjs`, and loaded with a dynamic import by the three `completion-evidence-stop.cjs` adapters and `removed-cli/post-compaction.cjs`. |\n| `hook-stdin-deadline.test.mjs` | Spawns every hook entry with stdin held open and asserts each exits on its own at the deadline with its fail-open result, then pins the payload path of entries no other suite spawns. The compiled entries run from `dist/`, so build first. |\nNEW>>>",
     "check": "grep -c '^| `hook-stdin-deadline.test.mjs` |' .skilled/skills/system-spec-kit/runtime/hooks/lib/README.md",
     "expect": "1"
   },

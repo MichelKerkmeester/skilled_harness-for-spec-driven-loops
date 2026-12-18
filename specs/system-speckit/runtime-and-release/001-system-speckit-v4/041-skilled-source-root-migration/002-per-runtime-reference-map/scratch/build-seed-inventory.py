@@ -13,7 +13,7 @@ import os
 import subprocess
 import sys
 
-RUNTIME_ROOTS = ('.claude', '.codex', '.cursor', '.devin', '.hermes', '.pi', '.opencode')
+RUNTIME_ROOTS = ('.claude', '.codex', '.cursor', '.removed-cli', '.hermes', '.pi', '.opencode')
 SKIP_DIRS = {'node_modules', '.git', '.worktrees'}
 # barter/ links resolve into a different checkout, and the leading-space directory is
 # a stray duplicate left by a fan-out run; neither belongs to this repository's map.
@@ -140,7 +140,7 @@ def home_refs(root, out):
         '.hermes/config.yaml', '.claude/settings.json', '.claude.json', '.claude/CLAUDE.md',
         '.zshrc', '.zshenv', '.gitconfig', '.config/git/config',
     ]
-    for base in ('.config/devin', '.pi/agent'):
+    for base in ('.config/removed-cli', '.pi/agent'):
         full = os.path.join(home, base)
         if os.path.isdir(full):
             for name in sorted(os.listdir(full)):

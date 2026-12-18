@@ -66,9 +66,9 @@ $ bash .skilled/skills/sk-doc/shared/scripts/check-frontmatter-versions.sh
 exit=0
 
 ### Routing replays (stage 1 advisor, stage 2 system-cli-orchestration)
-use devin swe max to implement the fix in the launcher
+use removed-cli swe max to implement the fix in the launcher
   stage 1: system-cli-orchestration 0.95, sk-code 0.82
-  stage 2: route single cli-devin
+  stage 2: route single removed-cli
 dispatch this task to codex exec with gpt-6 luna max
   stage 1: system-cli-orchestration 0.95
   stage 2: route single cli-codex

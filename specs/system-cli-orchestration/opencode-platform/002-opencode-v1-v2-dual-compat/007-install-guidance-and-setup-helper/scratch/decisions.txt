@@ -1,6 +1,6 @@
 # 007 decisions (orchestrator)
 
-0. Executor amendment (operator instruction, 2026-10-18, mid-phase): "Make sure to use deepseek v4.1 flash max cli devin or cli pi llmgateway as much as possible." From here on DeepSeek V4.1 Flash max (cli-devin; cli-pi on llmgateway as the fallback) writes code as well as docs, probes and reviews. Luna stays the cross-family reviewer of DeepSeek's code, so parent decision D6's "each reviews the other" still holds. This amends D6's "code goes to Luna" for phases 007 to 011.
+0. Executor amendment (operator instruction, 2026-10-18, mid-phase): "Make sure to use deepseek v4.1 flash max cli removed-cli or cli pi llmgateway as much as possible." From here on DeepSeek V4.1 Flash max (removed-cli; cli-pi on llmgateway as the fallback) writes code as well as docs, probes and reviews. Luna stays the cross-family reviewer of DeepSeek's code, so parent decision D6's "each reviews the other" still holds. This amends D6's "code goes to Luna" for phases 007 to 011.
 
 1. Snapshot method (T001). snapshot.sh records names, link targets, hashes, --version, the OpenCode process list, the top-level entries of ~/.config/opencode and ~/.local/share/opencode with their mtimes, and the prefix package versions (snapshot-before.txt). Live OpenCode sessions on this machine keep writing some entries in ~/.local/share/opencode (the -shm files, log, shell), so T015 attributes each change rather than expecting zero.
 

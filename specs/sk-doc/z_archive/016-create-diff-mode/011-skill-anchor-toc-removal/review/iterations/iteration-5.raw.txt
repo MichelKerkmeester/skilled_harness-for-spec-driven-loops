@@ -2268,7 +2268,7 @@ git: error: couldn't create cache file '/tmp/xcrun_db-lLo4Leic' (errno=Operation
  .../manual_testing_playbook.md                     |  27 +--
  .opencode/skills/cli-codex/README.md               |  46 -----
  .../manual_testing_playbook.md                     |  23 ---
- .opencode/skills/cli-devin/README.md               |  41 ----
+ .opencode/skills/removed-cli/README.md               |  41 ----
  .../manual_testing_playbook.md                     |  22 ---
  .opencode/skills/cli-gemini/README.md              |  47 -----
  .../manual_testing_playbook.md                     |  20 --
@@ -2481,7 +2481,7 @@ git: error: couldn't create cache file '/tmp/xcrun_db-lLo4Leic' (errno=Operation
  .../003-gemini-user-prompt-submit.md               |  15 --
  .../004-codex-hook-and-wrapper.md                  |  15 --
  .../005-opencode-plugin-bridge.md                  |  28 ---
- .../006-devin-user-prompt-submit.md                |  15 --
+ .../006-removed-cli-user-prompt-submit.md                |  15 --
  .../001-python-shim-stdin.md                       |  15 --
  .../002-force-local-force-native.md                |  15 --
  .../003-global-disable-flag.md                     |  15 --
@@ -2695,7 +2695,7 @@ git: error: couldn't create cache file '/tmp/xcrun_db-lLo4Leic' (errno=Operation
  .../mcp_server/hooks/claude/README.md              |  26 ---
  .../mcp_server/hooks/codex/README.md               |  16 --
  .../mcp_server/hooks/codex/lib/README.md           |  24 ---
- .../mcp_server/hooks/devin/README.md               |  18 --
+ .../mcp_server/hooks/removed-cli/README.md               |  18 --
  .../mcp_server/hooks/gemini/README.md              |   8 -
  .../system-spec-kit/mcp_server/lib/MODULE_MAP.md   |  28 ---
  .../system-spec-kit/mcp_server/lib/README.md       |  42 ----
@@ -3192,8 +3192,8 @@ CommitDate: Tue May 26 11:55:15 2026 +0200
 .opencode/skills/cli-claude-code/manual_testing_playbook/manual_testing_playbook.md
 .opencode/skills/cli-codex/README.md
 .opencode/skills/cli-codex/manual_testing_playbook/manual_testing_playbook.md
-.opencode/skills/cli-devin/README.md
-.opencode/skills/cli-devin/manual_testing_playbook/manual_testing_playbook.md
+.opencode/skills/removed-cli/README.md
+.opencode/skills/removed-cli/manual_testing_playbook/manual_testing_playbook.md
 .opencode/skills/cli-gemini/README.md
 .opencode/skills/cli-gemini/manual_testing_playbook/manual_testing_playbook.md
 .opencode/skills/cli-opencode/README.md
@@ -3405,7 +3405,7 @@ CommitDate: Tue May 26 11:55:15 2026 +0200
 .opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/003-gemini-user-prompt-submit.md
 .opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/004-codex-hook-and-wrapper.md
 .opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/005-opencode-plugin-bridge.md
-.opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/006-devin-user-prompt-submit.md
+.opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/006-removed-cli-user-prompt-submit.md
 .opencode/skills/system-skill-advisor/manual_testing_playbook/03--compat-and-disable/001-python-shim-stdin.md
 .opencode/skills/system-skill-advisor/manual_testing_playbook/03--compat-and-disable/002-force-local-force-native.md
 .opencode/skills/system-skill-advisor/manual_testing_playbook/03--compat-and-disable/003-global-disable-flag.md
@@ -3619,7 +3619,7 @@ CommitDate: Tue May 26 11:55:15 2026 +0200
 .opencode/skills/system-spec-kit/mcp_server/hooks/claude/README.md
 .opencode/skills/system-spec-kit/mcp_server/hooks/codex/README.md
 .opencode/skills/system-spec-kit/mcp_server/hooks/codex/lib/README.md
-.opencode/skills/system-spec-kit/mcp_server/hooks/devin/README.md
+.opencode/skills/system-spec-kit/mcp_server/hooks/removed-cli/README.md
 .opencode/skills/system-spec-kit/mcp_server/hooks/gemini/README.md
 .opencode/skills/system-spec-kit/mcp_server/lib/MODULE_MAP.md
 .opencode/skills/system-spec-kit/mcp_server/lib/README.md
@@ -4375,7 +4375,7 @@ exec
 .opencode/specs/system-spec-kit/z_archive/010-documentation-alignment/scratch/legacy-memory-quarantine/16-02-26_11-43__spec126-documentation-alignment.md:91:## Table of Contents
 .opencode/specs/skilled-agent-orchestration/101-deep-multi-ai-council-skill/002-deep-ai-council-reference-expansion/implementation-summary.md:75:| Root playbook update | Complete | Updated counts, category summaries, TOC, automated cross-reference, and feature index |
 .opencode/specs/system-spec-kit/z_archive/017-command-adherence/scratch/legacy-memory-quarantine/17-02-26_18-19__command-adherence.md:95:## Table of Contents
-.opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/000-release-cleanup/001-deep-loop-runtime/resource-map.md:305:| DR-034 | iter-07 (cli-devin) | P1 | `feature_catalog/feature_catalog.md:31, :33-41` + `manual_testing_playbook/manual_testing_playbook.md:47, :27-41` omit `lib/council/` (5 cjs modules) despite SKILL.md §3.5 + README.md §3.5 documenting council as in-scope. ADR-001 L88 mandates broadening. 19 remediation surfaces: 12 new files (5 catalog + 5 playbook + 2 folders 08--council/) + 7 existing-file updates (TOC, coverage table, count claims, cross-reference index). | Create new `08--council/` folder in both catalog and playbook; instantiate 5 catalog entries (4-section template) + 5 playbook scenarios (5-section template, numbered 018..022) from `system-spec-kit/templates/`; update root index TOC + coverage table + count claims. Re-baseline README §4/§9 disambiguation (DR-009) after expansion to "22 features + 22 scenarios + 1 index = 23 files". |
+.opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/000-release-cleanup/001-deep-loop-runtime/resource-map.md:305:| DR-034 | iter-07 (removed-cli) | P1 | `feature_catalog/feature_catalog.md:31, :33-41` + `manual_testing_playbook/manual_testing_playbook.md:47, :27-41` omit `lib/council/` (5 cjs modules) despite SKILL.md §3.5 + README.md §3.5 documenting council as in-scope. ADR-001 L88 mandates broadening. 19 remediation surfaces: 12 new files (5 catalog + 5 playbook + 2 folders 08--council/) + 7 existing-file updates (TOC, coverage table, count claims, cross-reference index). | Create new `08--council/` folder in both catalog and playbook; instantiate 5 catalog entries (4-section template) + 5 playbook scenarios (5-section template, numbered 018..022) from `system-spec-kit/templates/`; update root index TOC + coverage table + count claims. Re-baseline README §4/§9 disambiguation (DR-009) after expansion to "22 features + 22 scenarios + 1 index = 23 files". |
 .opencode/specs/system-spec-kit/z_archive/017-command-adherence/scratch/legacy-memory-quarantine/18-02-26_08-33__command-adherence.md:89:## Table of Contents
 .opencode/specs/system-spec-kit/z_archive/004-script-audit-comprehensive/scratch/legacy-memory-quarantine/15-02-26_11-25__system-spec-kit.md:89:## Table of Contents
 .opencode/specs/system-spec-kit/z_archive/004-script-audit-comprehensive/scratch/legacy-memory-quarantine/15-02-26_17-25__script-audit-comprehensive.md:89:## Table of Contents
@@ -4396,7 +4396,7 @@ exec
 .opencode/specs/skilled-agent-orchestration/z_archive/071-sk-prompt-testing-playbook-and-agent-rename/002-sk-prompt-testing-playbook/implementation-summary.md:84:| `.opencode/skills/sk-prompt/manual_testing_playbook/manual_testing_playbook.md` | Modified | Fixed validator-required TOC anchors; existing SP-009..SP-028 root rows already present |
 .opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/000-release-cleanup/001-deep-loop-runtime/graph-metadata.json:217:    "causal_summary": "The `deep-loop-runtime` skill (v1.0.0) is the shared peer-runtime layer extracted by arc 118 (FULL_ISOLATE_NO_MCP) from `deep-review` + `deep-research`. It owns 15,645 LOC across 79 files: executor config + audit, prompt-pack rendering, post-dispatch validation, atomic state, JSONL repair, loop locking, permissions gate, Bayesian scoring, fallback routing, coverage-graph (schema + query + signals), council session-state hierarchy, four script entry points, SQLite storage, and 22 vitest files. The documentation surface has never been audited end-to-end against the current sk-doc templates, and the README (174 LOC, TOC + quick-start dominant) is undersized relative to what the skill actually owns. Before the broader `116-deep-skill-evolution` arc begins, this sub-phase brings the documentation surface to 100% sk-doc conformance, rewrites the README in current marketing-leaning HVR voice, and seeds a deep-research loop on top of a validated baseline.",
 .opencode/specs/system-spec-kit/z_archive/022-hybrid-rag-fusion/009-perfect-session-capturing/019-architecture-remediation/scratch/wave3-research.md:8:## Table of Contents
-.opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/000-release-cleanup/001-deep-loop-runtime/research/iterations/iteration-004.md:62:- **Path-ref resolution: 251/251 RESOLVED / 0 BROKEN** across the 36 .md files (cli-devin's count). Orchestrator-side sample: `rg -c '\]\('` shows 4 markdown links per per-feature file (TOC anchors) + 1 link in indices; full sweep confirmed every cited path resolves.
+.opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/000-release-cleanup/001-deep-loop-runtime/research/iterations/iteration-004.md:62:- **Path-ref resolution: 251/251 RESOLVED / 0 BROKEN** across the 36 .md files (removed-cli's count). Orchestrator-side sample: `rg -c '\]\('` shows 4 markdown links per per-feature file (TOC anchors) + 1 link in indices; full sweep confirmed every cited path resolves.
 .opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/000-release-cleanup/001-deep-loop-runtime/research/iterations/iteration-007.md:101:13. `feature_catalog/feature_catalog.md:18-25` — TOC: add "9. COUNCIL" entry
 .opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/000-release-cleanup/001-deep-loop-runtime/research/iterations/iteration-007.md:105:17. `manual_testing_playbook/manual_testing_playbook.md:27-41` — TOC: insert §13 COUNCIL before existing §13 AUTOMATED TEST CROSS-REFERENCE (section numbers will shift)
 .opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/000-release-cleanup/001-deep-loop-runtime/research/prompts/iter-07-prompt.md:143:5. feature_catalog.md updates: TOC entry (currently 8 entries 1-8 — need 9; currently L25 ends at "8. SCRIPT ENTRY POINTS"); coverage table L33-41 needs new row; scope statement L31 needs "council" appended; count "17 entries" → "22 entries"

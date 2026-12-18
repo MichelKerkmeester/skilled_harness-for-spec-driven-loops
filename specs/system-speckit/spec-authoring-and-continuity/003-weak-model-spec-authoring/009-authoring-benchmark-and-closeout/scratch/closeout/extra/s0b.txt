@@ -288,7 +288,7 @@ specs/system-speckit/033-system-speckit-v4/052-core-template-canonical-markers
 specs/system-speckit/033-system-speckit-v4/055-advisory-false-alarms
 specs/system-speckit/033-system-speckit-v4/058-upgrade-level-section-fragments
 specs/system-speckit/033-system-speckit-v4/061-worktree-build-provisioning
-specs/system-speckit/033-system-speckit-v4/064-cli-devin-cursor-dispatch-rules
+specs/system-speckit/033-system-speckit-v4/064-removed-removed-cli-dispatch-rules
 specs/system-speckit/033-system-speckit-v4/067-root-docs-and-git-hook-disclosure
 specs/system-speckit/034-spec-folder-tooling
 specs/system-speckit/034-spec-folder-tooling/003-track-root-children

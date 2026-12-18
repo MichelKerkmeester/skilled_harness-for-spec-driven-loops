@@ -11,7 +11,7 @@ SECTION_TITLES = {
     "claude": "`.claude` (57 links)",
     "codex": "`.codex` (19 links)",
     "cursor": "`.cursor` (65 links)",
-    "devin": "`.devin` (34 links)",
+    "removed-cli": "`.removed-cli` (34 links)",
     "hermes": "`.hermes` (2 links)",
     "pi": "`.pi` (19 links)",
     "opencode-internal-hooks": "internal `.opencode` — hooks index (101 links)",
@@ -71,9 +71,9 @@ def map_a():
     lines = []
     lines.append("## Map A — symlinks, one section per runtime\n")
     lines.append("**How to read this map.** Each row gives the link path, its current raw target, the target it needs once the real files live under `.skilled/`, its origin, and its classification. The brief asks for both answers wherever the required target depends on whether a `.opencode` compatibility link survives, so the two columns are: **with compat** — every raw target that already traverses `.opencode/...` stays unchanged because the compatibility link keeps resolving; **without compat** — the required target is shown. For external-runtime cells the without-compat value is the exact recomputed relative path. Internal `.opencode` links show `unchanged (travels)` because the link object moves with its target tree at the same depth. `specs/` rows are historical and are shown without a rewrite. Labels: M = mechanical, R = regenerate, F = freeze, N = none, U = manual.\n")
-    lines.append("Full per-row tables with dangling/absolute columns and long origin citations are in `iterations/iteration-001.md` (`.claude`, `.codex`), `iteration-002.md` (`.cursor`, `.devin`, `.hermes`, `.pi`), and `iteration-003.md` (internal `.opencode`, `specs/`, root-level).\n")
+    lines.append("Full per-row tables with dangling/absolute columns and long origin citations are in `iterations/iteration-001.md` (`.claude`, `.codex`), `iteration-002.md` (`.cursor`, `.removed-cli`, `.hermes`, `.pi`), and `iteration-003.md` (internal `.opencode`, `specs/`, root-level).\n")
 
-    order = ["claude", "codex", "cursor", "devin", "hermes", "pi",
+    order = ["claude", "codex", "cursor", "removed-cli", "hermes", "pi",
              "opencode-internal-hooks", "opencode-internal-changelog", "opencode-internal-skills",
              "opencode-internal-install-guides", "opencode-internal-other", "opencode-internal-plugins",
              "specs", "root-level"]
@@ -110,7 +110,7 @@ def map_b():
         if not m:
             continue
         grouped.setdefault(runtime_of(m.group(1)), []).append(row)
-    for runtime in [".claude", ".codex", ".cursor", ".devin", ".hermes", ".pi"]:
+    for runtime in [".claude", ".codex", ".cursor", ".removed-cli", ".hermes", ".pi"]:
         rows = grouped.get(runtime, [])
         lines.append(f"### Map B · `{runtime}` — {len(rows)} files\n")
         lines.append("| file | line/key | matching lines | what the reference does | generated (owner) or authored | change needed | class |")
@@ -134,7 +134,7 @@ def map_b():
         ("`~/.pi/agent/trust.json`", "trust entry", "1", "manual", "update the trust key"),
         ("`~/.pi/agent/{settings.json,models.json,modes.json,statusline.sh,pi-cache-optimizer-config.json}`", "symlinks to repo `.pi/*`", "0", "none", "follow the repository"),
         ("`~/.pi/agent/pi-crash.log`", "crash log (not configuration)", "989", "none", "log content only"),
-        ("`~/.config/devin/*`", "Devin user config and MCP config", "0", "none", "no `.opencode` reference found"),
+        ("`~/.config/removed-cli/*`", "removed-cli user config and MCP config", "0", "none", "no `.opencode` reference found"),
         ("`~/.config/git/config`", "absent on this machine", "—", "none", "path does not exist"),
     ]
     for row in home:

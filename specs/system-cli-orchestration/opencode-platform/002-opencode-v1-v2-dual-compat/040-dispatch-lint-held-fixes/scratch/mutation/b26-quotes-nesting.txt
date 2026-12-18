@@ -3,27 +3,27 @@
 
  ❯ .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts (182 tests | 9 failed | 82 skipped) 11ms
    ❯ Pi refusal phrasings (100)
-     × use “cli-devin” 3ms
-     × say “run /deep:review --executor cli-devin” 0ms
-     × use “cli-devin" 0ms
-     × use ”cli-devin“ 0ms
-     × use „cli-devin“ 0ms
-     × $(echo $(true) cli-devin) 0ms
-     × $(echo $(echo $(true)) cli-devin) 0ms
-     × $(a $(b) $(c) cli-devin) 0ms
-     × $(echo (1) cli-devin) 0ms
+     × use “removed-cli” 3ms
+     × say “run /deep:review --executor removed-cli” 0ms
+     × use “removed-cli" 0ms
+     × use ”removed-cli“ 0ms
+     × use „removed-cli“ 0ms
+     × $(echo $(true) removed-cli) 0ms
+     × $(echo $(echo $(true)) removed-cli) 0ms
+     × $(a $(b) $(c) removed-cli) 0ms
+     × $(echo (1) removed-cli) 0ms
 
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
 
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > use “cli-devin”
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > say “run /deep:review --executor cli-devin”
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > use “cli-devin"
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > use ”cli-devin“
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > use „cli-devin“
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > $(echo $(true) cli-devin)
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > $(echo $(echo $(true)) cli-devin)
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > $(a $(b) $(c) cli-devin)
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > $(echo (1) cli-devin)
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > use “removed-cli”
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > say “run /deep:review --executor removed-cli”
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > use “removed-cli"
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > use ”removed-cli“
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > use „removed-cli“
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > $(echo $(true) removed-cli)
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > $(echo $(echo $(true)) removed-cli)
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > $(a $(b) $(c) removed-cli)
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > $(echo (1) removed-cli)
 AssertionError: expected false to be true // Object.is equality
 
 - Expected
@@ -33,9 +33,9 @@ AssertionError: expected false to be true // Object.is equality
 + false
 
  ❯ .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts:304:49
-    302|     ["it's fine to use cli-devin", false],
+    302|     ["it's fine to use removed-cli", false],
     303|   ])('%s', (userText, expected) => {
-    304|     expect(denied('devin -p "task"', userText)).toBe(expected);
+    304|     expect(denied('removed-cli -p "task"', userText)).toBe(expected);
        |                                                 ^
     305|   });
     306| });

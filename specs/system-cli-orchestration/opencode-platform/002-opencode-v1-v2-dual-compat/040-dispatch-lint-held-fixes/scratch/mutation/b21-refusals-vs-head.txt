@@ -3,107 +3,107 @@
 
  ❯ .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts (137 tests | 49 failed | 70 skipped) 14ms
    ❯ Pi refusal phrasings (67)
-     × do not use opencode, use codex, or use cli-devin 5ms
-     × do not use opencode, use codex, and use cli-devin 1ms
-     × never run codex, run opencode, or run cli-devin 0ms
-     × you cannot use opencode, codex, or cli-devin 0ms
-     × cannot use cli-devin 0ms
-     × can't use cli-devin 0ms
-     × mustn't use cli-devin 0ms
-     × shouldn't use cli-devin 0ms
-     × won't use cli-devin 1ms
-     × stop using cli-devin 0ms
-     × skip cli-devin 0ms
-     × refuse to use cli-devin 0ms
-     × ban cli-devin 0ms
-     × drop cli-devin 0ms
-     × forget cli-devin 0ms
-     × exclude cli-devin 0ms
-     × nobody should use cli-devin 0ms
-     × no one may run cli-devin 0ms
-     × don’t use cli-devin 0ms
-     × can’t use cli-devin 0ms
-     × mustn’t use cli-devin 0ms
-     × shouldn’t use cli-devin 0ms
-     × won’t use cli-devin 0ms
-     × you cannot, under any circumstances, use cli-devin 0ms
-     × you mustn't, ever, run /deep:review --executor cli-devin 0ms
-     × cannot run /deep:review --executor cli-devin 0ms
-     × no, no, no, use cli-devin 0ms
-     × cli-devin is not allowed 0ms
-     × cli-devin is forbidden 0ms
-     × cli-devin is banned here 0ms
-     × cli-devin must not be used 0ms
-     × cli-devin must never be used 0ms
-     × cli-devin should never run 0ms
-     × cli-devin isn't allowed 0ms
-     × using cli-devin is prohibited 0ms
-     × cli-devin is off-limits 0ms
-     × cli-devin is disallowed 0ms
-     × /deep:review --executor cli-devin is forbidden 0ms
-     × use anything instead of cli-devin 0ms
-     × rather than cli-devin, do it by hand 0ms
-     × instead of /deep:review --executor cli-devin, do it by hand 0ms
-     × use any executor except cli-devin 0ms
-     × use all executors except for cli-devin 0ms
-     × no cli-devin 0ms
-     × no cli-devin please 0ms
-     × anything but cli-devin 0ms
-     × use something other than cli-devin 0ms
-     × use any tool apart from cli-devin 0ms
-     × run it with everything excluding cli-devin 0ms
+     × do not use opencode, use codex, or use removed-cli 5ms
+     × do not use opencode, use codex, and use removed-cli 1ms
+     × never run codex, run opencode, or run removed-cli 0ms
+     × you cannot use opencode, codex, or removed-cli 0ms
+     × cannot use removed-cli 0ms
+     × can't use removed-cli 0ms
+     × mustn't use removed-cli 0ms
+     × shouldn't use removed-cli 0ms
+     × won't use removed-cli 1ms
+     × stop using removed-cli 0ms
+     × skip removed-cli 0ms
+     × refuse to use removed-cli 0ms
+     × ban removed-cli 0ms
+     × drop removed-cli 0ms
+     × forget removed-cli 0ms
+     × exclude removed-cli 0ms
+     × nobody should use removed-cli 0ms
+     × no one may run removed-cli 0ms
+     × don’t use removed-cli 0ms
+     × can’t use removed-cli 0ms
+     × mustn’t use removed-cli 0ms
+     × shouldn’t use removed-cli 0ms
+     × won’t use removed-cli 0ms
+     × you cannot, under any circumstances, use removed-cli 0ms
+     × you mustn't, ever, run /deep:review --executor removed-cli 0ms
+     × cannot run /deep:review --executor removed-cli 0ms
+     × no, no, no, use removed-cli 0ms
+     × removed-cli is not allowed 0ms
+     × removed-cli is forbidden 0ms
+     × removed-cli is banned here 0ms
+     × removed-cli must not be used 0ms
+     × removed-cli must never be used 0ms
+     × removed-cli should never run 0ms
+     × removed-cli isn't allowed 0ms
+     × using removed-cli is prohibited 0ms
+     × removed-cli is off-limits 0ms
+     × removed-cli is disallowed 0ms
+     × /deep:review --executor removed-cli is forbidden 0ms
+     × use anything instead of removed-cli 0ms
+     × rather than removed-cli, do it by hand 0ms
+     × instead of /deep:review --executor removed-cli, do it by hand 0ms
+     × use any executor except removed-cli 0ms
+     × use all executors except for removed-cli 0ms
+     × no removed-cli 0ms
+     × no removed-cli please 0ms
+     × anything but removed-cli 0ms
+     × use something other than removed-cli 0ms
+     × use any tool apart from removed-cli 0ms
+     × run it with everything excluding removed-cli 0ms
 
 ⎯⎯⎯⎯⎯⎯ Failed Tests 49 ⎯⎯⎯⎯⎯⎯⎯
 
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > do not use opencode, use codex, or use cli-devin
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > do not use opencode, use codex, and use cli-devin
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > never run codex, run opencode, or run cli-devin
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > you cannot use opencode, codex, or cli-devin
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > cannot use cli-devin
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > can't use cli-devin
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > mustn't use cli-devin
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > shouldn't use cli-devin
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > won't use cli-devin
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > stop using cli-devin
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > skip cli-devin
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > refuse to use cli-devin
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > ban cli-devin
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > drop cli-devin
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > forget cli-devin
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > exclude cli-devin
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > nobody should use cli-devin
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > no one may run cli-devin
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > don’t use cli-devin
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > can’t use cli-devin
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > mustn’t use cli-devin
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > shouldn’t use cli-devin
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > won’t use cli-devin
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > you cannot, under any circumstances, use cli-devin
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > you mustn't, ever, run /deep:review --executor cli-devin
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > cannot run /deep:review --executor cli-devin
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > no, no, no, use cli-devin
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > cli-devin is not allowed
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > cli-devin is forbidden
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > cli-devin is banned here
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > cli-devin must not be used
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > cli-devin must never be used
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > cli-devin should never run
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > cli-devin isn't allowed
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > using cli-devin is prohibited
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > cli-devin is off-limits
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > cli-devin is disallowed
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > /deep:review --executor cli-devin is forbidden
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > use anything instead of cli-devin
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > rather than cli-devin, do it by hand
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > instead of /deep:review --executor cli-devin, do it by hand
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > use any executor except cli-devin
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > use all executors except for cli-devin
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > no cli-devin
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > no cli-devin please
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > anything but cli-devin
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > use something other than cli-devin
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > use any tool apart from cli-devin
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > run it with everything excluding cli-devin
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > do not use opencode, use codex, or use removed-cli
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > do not use opencode, use codex, and use removed-cli
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > never run codex, run opencode, or run removed-cli
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > you cannot use opencode, codex, or removed-cli
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > cannot use removed-cli
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > can't use removed-cli
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > mustn't use removed-cli
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > shouldn't use removed-cli
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > won't use removed-cli
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > stop using removed-cli
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > skip removed-cli
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > refuse to use removed-cli
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > ban removed-cli
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > drop removed-cli
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > forget removed-cli
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > exclude removed-cli
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > nobody should use removed-cli
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > no one may run removed-cli
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > don’t use removed-cli
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > can’t use removed-cli
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > mustn’t use removed-cli
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > shouldn’t use removed-cli
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > won’t use removed-cli
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > you cannot, under any circumstances, use removed-cli
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > you mustn't, ever, run /deep:review --executor removed-cli
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > cannot run /deep:review --executor removed-cli
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > no, no, no, use removed-cli
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > removed-cli is not allowed
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > removed-cli is forbidden
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > removed-cli is banned here
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > removed-cli must not be used
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > removed-cli must never be used
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > removed-cli should never run
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > removed-cli isn't allowed
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > using removed-cli is prohibited
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > removed-cli is off-limits
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > removed-cli is disallowed
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > /deep:review --executor removed-cli is forbidden
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > use anything instead of removed-cli
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > rather than removed-cli, do it by hand
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > instead of /deep:review --executor removed-cli, do it by hand
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > use any executor except removed-cli
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > use all executors except for removed-cli
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > no removed-cli
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > no removed-cli please
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > anything but removed-cli
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > use something other than removed-cli
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > use any tool apart from removed-cli
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > run it with everything excluding removed-cli
 AssertionError: expected false to be true // Object.is equality
 
 - Expected
@@ -113,9 +113,9 @@ AssertionError: expected false to be true // Object.is equality
 + false
 
  ❯ .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts:254:49
-    252|     ["it's fine to use cli-devin", false],
+    252|     ["it's fine to use removed-cli", false],
     253|   ])('%s', (userText, expected) => {
-    254|     expect(denied('devin -p "task"', userText)).toBe(expected);
+    254|     expect(denied('removed-cli -p "task"', userText)).toBe(expected);
        |                                                 ^
     255|   });
     256| });

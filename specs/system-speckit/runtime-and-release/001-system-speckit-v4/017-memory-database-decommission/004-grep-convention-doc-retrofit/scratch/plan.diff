@@ -223,283 +223,283 @@
 +2: title: "Deep Review Report — whole-program review (cli-external + mcp-tooling packets + cli-opencode GPT-5.6 rename)"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/029-cli-devin-revival/goal-prompt.md
-+++ b/specs/system-cli-orchestration/029-cli-devin-revival/goal-prompt.md
+--- a/specs/system-cli-orchestration/029-removed-cli-revival/goal-prompt.md
++++ b/specs/system-cli-orchestration/029-removed-cli-revival/goal-prompt.md
 +1: ---
-+2: title: "Goal Prompt: Continue cli-devin Revival"
++2: title: "Goal Prompt: Continue removed-cli Revival"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/deep-research-dashboard.md
-+++ b/specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/deep-research-dashboard.md
+--- a/specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/deep-research-dashboard.md
++++ b/specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/deep-research-dashboard.md
 +4: trigger_phrases: []
---- a/specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/iterations/iteration-001.md
-+++ b/specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/iterations/iteration-001.md
+--- a/specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/iterations/iteration-001.md
++++ b/specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/iterations/iteration-001.md
 +1: ---
 +2: title: "Iteration 1 — Inventory enumeration and initial portability matrix"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/iterations/iteration-002.md
-+++ b/specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/iterations/iteration-002.md
+--- a/specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/iterations/iteration-002.md
++++ b/specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/iterations/iteration-002.md
 +1: ---
-+2: title: "Iteration 2 — Devin subagent dispatch contract and Task-guard portability"
++2: title: "Iteration 2 — removed-cli subagent dispatch contract and Task-guard portability"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/iterations/iteration-003.md
-+++ b/specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/iterations/iteration-003.md
+--- a/specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/iterations/iteration-003.md
++++ b/specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/iterations/iteration-003.md
 +1: ---
 +2: title: "Iteration 3 — Seven guard-core reusability audit"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/iterations/iteration-004.md
-+++ b/specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/iterations/iteration-004.md
+--- a/specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/iterations/iteration-004.md
++++ b/specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/iterations/iteration-004.md
 +4: trigger_phrases: []
---- a/specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/iterations/iteration-005.md
-+++ b/specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/iterations/iteration-005.md
+--- a/specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/iterations/iteration-005.md
++++ b/specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/iterations/iteration-005.md
 +1: ---
-+2: title: "Iteration 5 — Complete per-hook and per-plugin Devin port verdict matrix"
++2: title: "Iteration 5 — Complete per-hook and per-plugin removed-cli port verdict matrix"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/iterations/iteration-006.md
-+++ b/specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/iterations/iteration-006.md
+--- a/specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/iterations/iteration-006.md
++++ b/specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/iterations/iteration-006.md
 +1: ---
 +2: title: "Iteration 6 — Bash-only hooks cwd/env and exit contract"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/iterations/iteration-007.md
-+++ b/specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/iterations/iteration-007.md
+--- a/specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/iterations/iteration-007.md
++++ b/specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/iterations/iteration-007.md
 +1: ---
 +2: title: "Iteration 7: PreCompact → PostCompaction substitution"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/iterations/iteration-008.md
-+++ b/specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/iterations/iteration-008.md
+--- a/specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/iterations/iteration-008.md
++++ b/specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/iterations/iteration-008.md
 +1: ---
 +2: title: "Iteration 8: OpenCode plugins that cannot port 1:1"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/iterations/iteration-009.md
-+++ b/specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/iterations/iteration-009.md
+--- a/specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/iterations/iteration-009.md
++++ b/specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/iterations/iteration-009.md
 +1: ---
 +2: title: "Iteration 9 — ADR-001 evidence package assembly"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/iterations/iteration-010.md
-+++ b/specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/iterations/iteration-010.md
+--- a/specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/iterations/iteration-010.md
++++ b/specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/iterations/iteration-010.md
 +1: ---
 +2: title: "Iteration 10 — Final convergence report and remaining gaps"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-1.md
-+++ b/specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-1.md
+--- a/specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-1.md
++++ b/specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-1.md
 +1: ---
 +2: title: "Deep-Research Iteration Prompt Pack"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-10.md
-+++ b/specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-10.md
+--- a/specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-10.md
++++ b/specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-10.md
 +1: ---
 +2: title: "Deep-Research Iteration Prompt Pack"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-2.md
-+++ b/specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-2.md
+--- a/specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-2.md
++++ b/specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-2.md
 +1: ---
 +2: title: "Deep-Research Iteration Prompt Pack"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-3.md
-+++ b/specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-3.md
+--- a/specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-3.md
++++ b/specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-3.md
 +1: ---
 +2: title: "Deep-Research Iteration Prompt Pack"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-4.md
-+++ b/specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-4.md
+--- a/specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-4.md
++++ b/specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-4.md
 +1: ---
 +2: title: "Deep-Research Iteration Prompt Pack"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-5.md
-+++ b/specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-5.md
+--- a/specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-5.md
++++ b/specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-5.md
 +1: ---
 +2: title: "Deep-Research Iteration Prompt Pack"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-6.md
-+++ b/specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-6.md
+--- a/specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-6.md
++++ b/specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-6.md
 +1: ---
 +2: title: "Deep-Research Iteration Prompt Pack"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-7.md
-+++ b/specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-7.md
+--- a/specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-7.md
++++ b/specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-7.md
 +1: ---
 +2: title: "Deep-Research Iteration Prompt Pack"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-8.md
-+++ b/specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-8.md
+--- a/specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-8.md
++++ b/specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-8.md
 +1: ---
 +2: title: "Deep-Research Iteration Prompt Pack"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-9.md
-+++ b/specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-9.md
+--- a/specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-9.md
++++ b/specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-9.md
 +1: ---
 +2: title: "Deep-Research Iteration Prompt Pack"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/resource-map.md
-+++ b/specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/resource-map.md
+--- a/specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/resource-map.md
++++ b/specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/resource-map.md
 +4: trigger_phrases: []
---- a/specs/system-cli-orchestration/029-cli-devin-revival/research/deep-research-dashboard.md
-+++ b/specs/system-cli-orchestration/029-cli-devin-revival/research/deep-research-dashboard.md
+--- a/specs/system-cli-orchestration/029-removed-cli-revival/research/deep-research-dashboard.md
++++ b/specs/system-cli-orchestration/029-removed-cli-revival/research/deep-research-dashboard.md
 +4: trigger_phrases: []
---- a/specs/system-cli-orchestration/029-cli-devin-revival/research/iterations/iteration-001.md
-+++ b/specs/system-cli-orchestration/029-cli-devin-revival/research/iterations/iteration-001.md
+--- a/specs/system-cli-orchestration/029-removed-cli-revival/research/iterations/iteration-001.md
++++ b/specs/system-cli-orchestration/029-removed-cli-revival/research/iterations/iteration-001.md
 +1: ---
 +2: title: "Iteration 1: Hook Coverage Inventory"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/029-cli-devin-revival/research/iterations/iteration-002.md
-+++ b/specs/system-cli-orchestration/029-cli-devin-revival/research/iterations/iteration-002.md
+--- a/specs/system-cli-orchestration/029-removed-cli-revival/research/iterations/iteration-002.md
++++ b/specs/system-cli-orchestration/029-removed-cli-revival/research/iterations/iteration-002.md
 +1: ---
-+2: title: "Iteration 2: Devin Payload Fallback Hardening"
++2: title: "Iteration 2: removed-cli Payload Fallback Hardening"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/029-cli-devin-revival/research/iterations/iteration-003.md
-+++ b/specs/system-cli-orchestration/029-cli-devin-revival/research/iterations/iteration-003.md
+--- a/specs/system-cli-orchestration/029-removed-cli-revival/research/iterations/iteration-003.md
++++ b/specs/system-cli-orchestration/029-removed-cli-revival/research/iterations/iteration-003.md
 +1: ---
 +2: title: "Iteration 3: Alias Precedence and Fail-Open Safety"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/029-cli-devin-revival/research/iterations/iteration-004.md
-+++ b/specs/system-cli-orchestration/029-cli-devin-revival/research/iterations/iteration-004.md
+--- a/specs/system-cli-orchestration/029-removed-cli-revival/research/iterations/iteration-004.md
++++ b/specs/system-cli-orchestration/029-removed-cli-revival/research/iterations/iteration-004.md
 +1: ---
 +2: title: "Iteration 4: Verified Alias-Retirement Boundaries"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/029-cli-devin-revival/research/iterations/iteration-005.md
-+++ b/specs/system-cli-orchestration/029-cli-devin-revival/research/iterations/iteration-005.md
+--- a/specs/system-cli-orchestration/029-removed-cli-revival/research/iterations/iteration-005.md
++++ b/specs/system-cli-orchestration/029-removed-cli-revival/research/iterations/iteration-005.md
 +1: ---
 +2: title: "Iteration 5: Fail-Open Boundary Correction"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/029-cli-devin-revival/research/prompts/iteration-1.md
-+++ b/specs/system-cli-orchestration/029-cli-devin-revival/research/prompts/iteration-1.md
+--- a/specs/system-cli-orchestration/029-removed-cli-revival/research/prompts/iteration-1.md
++++ b/specs/system-cli-orchestration/029-removed-cli-revival/research/prompts/iteration-1.md
 +1: ---
 +2: title: "Deep-Research Iteration Prompt Pack"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/029-cli-devin-revival/research/prompts/iteration-2.md
-+++ b/specs/system-cli-orchestration/029-cli-devin-revival/research/prompts/iteration-2.md
+--- a/specs/system-cli-orchestration/029-removed-cli-revival/research/prompts/iteration-2.md
++++ b/specs/system-cli-orchestration/029-removed-cli-revival/research/prompts/iteration-2.md
 +1: ---
 +2: title: "Deep-Research Iteration Prompt Pack"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/029-cli-devin-revival/research/prompts/iteration-3.md
-+++ b/specs/system-cli-orchestration/029-cli-devin-revival/research/prompts/iteration-3.md
+--- a/specs/system-cli-orchestration/029-removed-cli-revival/research/prompts/iteration-3.md
++++ b/specs/system-cli-orchestration/029-removed-cli-revival/research/prompts/iteration-3.md
 +1: ---
 +2: title: "Deep-Research Iteration Prompt Pack"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/029-cli-devin-revival/research/prompts/iteration-4.md
-+++ b/specs/system-cli-orchestration/029-cli-devin-revival/research/prompts/iteration-4.md
+--- a/specs/system-cli-orchestration/029-removed-cli-revival/research/prompts/iteration-4.md
++++ b/specs/system-cli-orchestration/029-removed-cli-revival/research/prompts/iteration-4.md
 +1: ---
 +2: title: "Deep-Research Iteration Prompt Pack"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/029-cli-devin-revival/research/prompts/iteration-5.md
-+++ b/specs/system-cli-orchestration/029-cli-devin-revival/research/prompts/iteration-5.md
+--- a/specs/system-cli-orchestration/029-removed-cli-revival/research/prompts/iteration-5.md
++++ b/specs/system-cli-orchestration/029-removed-cli-revival/research/prompts/iteration-5.md
 +1: ---
 +2: title: "Deep-Research Iteration Prompt Pack"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/029-cli-devin-revival/research/resource-map.md
-+++ b/specs/system-cli-orchestration/029-cli-devin-revival/research/resource-map.md
+--- a/specs/system-cli-orchestration/029-removed-cli-revival/research/resource-map.md
++++ b/specs/system-cli-orchestration/029-removed-cli-revival/research/resource-map.md
 +4: trigger_phrases: []
---- a/specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/deep-research-dashboard.md
-+++ b/specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/deep-research-dashboard.md
+--- a/specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/deep-research-dashboard.md
++++ b/specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/deep-research-dashboard.md
 +4: trigger_phrases: []
---- a/specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/iterations/iteration-001.md
-+++ b/specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/iterations/iteration-001.md
+--- a/specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/iterations/iteration-001.md
++++ b/specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/iterations/iteration-001.md
 +1: ---
-+2: title: "Iteration 001: Devin CLI MCP host surface"
++2: title: "Iteration 001: removed-cli CLI MCP host surface"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/iterations/iteration-002.md
-+++ b/specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/iterations/iteration-002.md
+--- a/specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/iterations/iteration-002.md
++++ b/specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/iterations/iteration-002.md
 +1: ---
-+2: title: "Iteration 002: Least-privilege Devin MCP policy"
++2: title: "Iteration 002: Least-privilege removed-cli MCP policy"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/iterations/iteration-003.md
-+++ b/specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/iterations/iteration-003.md
+--- a/specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/iterations/iteration-003.md
++++ b/specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/iterations/iteration-003.md
 +1: ---
-+2: title: "Iteration 003: Devin MCP namespace spelling"
++2: title: "Iteration 003: removed-cli MCP namespace spelling"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/iterations/iteration-004.md
-+++ b/specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/iterations/iteration-004.md
+--- a/specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/iterations/iteration-004.md
++++ b/specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/iterations/iteration-004.md
 +1: ---
-+2: title: "Iteration 004: Devin MCP namespace normalization"
++2: title: "Iteration 004: removed-cli MCP namespace normalization"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/iterations/iteration-005.md
-+++ b/specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/iterations/iteration-005.md
+--- a/specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/iterations/iteration-005.md
++++ b/specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/iterations/iteration-005.md
 +1: ---
-+2: title: "Iteration 005: Devin MCP launcher working-directory feasibility"
++2: title: "Iteration 005: removed-cli MCP launcher working-directory feasibility"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/prompts/iteration-1.md
-+++ b/specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/prompts/iteration-1.md
-+1: ---
-+2: title: "Deep-Research Iteration Prompt Pack"
-+3: trigger_phrases: []
-+4: ---
---- a/specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/prompts/iteration-2.md
-+++ b/specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/prompts/iteration-2.md
+--- a/specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/prompts/iteration-1.md
++++ b/specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/prompts/iteration-1.md
 +1: ---
 +2: title: "Deep-Research Iteration Prompt Pack"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/prompts/iteration-3.md
-+++ b/specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/prompts/iteration-3.md
+--- a/specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/prompts/iteration-2.md
++++ b/specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/prompts/iteration-2.md
 +1: ---
 +2: title: "Deep-Research Iteration Prompt Pack"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/prompts/iteration-4.md
-+++ b/specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/prompts/iteration-4.md
+--- a/specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/prompts/iteration-3.md
++++ b/specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/prompts/iteration-3.md
 +1: ---
 +2: title: "Deep-Research Iteration Prompt Pack"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/prompts/iteration-5.md
-+++ b/specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/prompts/iteration-5.md
+--- a/specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/prompts/iteration-4.md
++++ b/specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/prompts/iteration-4.md
 +1: ---
 +2: title: "Deep-Research Iteration Prompt Pack"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/resource-map.md
-+++ b/specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/resource-map.md
+--- a/specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/prompts/iteration-5.md
++++ b/specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/prompts/iteration-5.md
++1: ---
++2: title: "Deep-Research Iteration Prompt Pack"
++3: trigger_phrases: []
++4: ---
+--- a/specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/resource-map.md
++++ b/specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/resource-map.md
 +4: trigger_phrases: []
---- a/specs/system-cli-orchestration/029-cli-devin-revival/scratch/011-012-redundancy-assessment.md
-+++ b/specs/system-cli-orchestration/029-cli-devin-revival/scratch/011-012-redundancy-assessment.md
+--- a/specs/system-cli-orchestration/029-removed-cli-revival/scratch/011-012-redundancy-assessment.md
++++ b/specs/system-cli-orchestration/029-removed-cli-revival/scratch/011-012-redundancy-assessment.md
 +1: ---
-+2: title: "Redundancy Assessment: Phase 011 vs Phase 012 (cli-devin-revival)"
++2: title: "Redundancy Assessment: Phase 011 vs Phase 012 (removed-cli-revival)"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/030-cli-cursor-creation/goal-prompt.md
-+++ b/specs/system-cli-orchestration/030-cli-cursor-creation/goal-prompt.md
+--- a/specs/system-cli-orchestration/030-removed-cli-creation/goal-prompt.md
++++ b/specs/system-cli-orchestration/030-removed-cli-creation/goal-prompt.md
 +1: ---
 +2: title: "Goal Prompt — paste this to start the next session"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/030-cli-cursor-creation/scratch/009-consolidation-log.md
-+++ b/specs/system-cli-orchestration/030-cli-cursor-creation/scratch/009-consolidation-log.md
+--- a/specs/system-cli-orchestration/030-removed-cli-creation/scratch/009-consolidation-log.md
++++ b/specs/system-cli-orchestration/030-removed-cli-creation/scratch/009-consolidation-log.md
 +1: ---
-+2: title: "009-cursor-hooks-lifecycle consolidation — handoff log"
++2: title: "009-removed-cli-lifecycle consolidation — handoff log"
 +3: trigger_phrases: []
 +4: ---
 --- a/specs/system-cli-orchestration/041-pi-remote-mobile-agent-like-cc/research/deep-research-dashboard.md
@@ -514,43 +514,43 @@
 +2: title: "Deep Research Strategy — Custom Claude-App-Style Mobile Client for pi via RPC Mode"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/041-pi-remote-mobile-agent-like-cc/research/lineages/cli-cursor-grok-45-high/deep-research-dashboard.md
-+++ b/specs/system-cli-orchestration/041-pi-remote-mobile-agent-like-cc/research/lineages/cli-cursor-grok-45-high/deep-research-dashboard.md
+--- a/specs/system-cli-orchestration/041-pi-remote-mobile-agent-like-cc/research/lineages/removed-cli-grok-45-high/deep-research-dashboard.md
++++ b/specs/system-cli-orchestration/041-pi-remote-mobile-agent-like-cc/research/lineages/removed-cli-grok-45-high/deep-research-dashboard.md
 +4: trigger_phrases: []
---- a/specs/system-cli-orchestration/041-pi-remote-mobile-agent-like-cc/research/lineages/cli-cursor-grok-45-high/iterations/iteration-001.md
-+++ b/specs/system-cli-orchestration/041-pi-remote-mobile-agent-like-cc/research/lineages/cli-cursor-grok-45-high/iterations/iteration-001.md
+--- a/specs/system-cli-orchestration/041-pi-remote-mobile-agent-like-cc/research/lineages/removed-cli-grok-45-high/iterations/iteration-001.md
++++ b/specs/system-cli-orchestration/041-pi-remote-mobile-agent-like-cc/research/lineages/removed-cli-grok-45-high/iterations/iteration-001.md
 +1: ---
 +2: title: "Iteration 1: RPC protocol surface + relay/transport architecture"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/041-pi-remote-mobile-agent-like-cc/research/lineages/cli-cursor-grok-45-high/iterations/iteration-002.md
-+++ b/specs/system-cli-orchestration/041-pi-remote-mobile-agent-like-cc/research/lineages/cli-cursor-grok-45-high/iterations/iteration-002.md
+--- a/specs/system-cli-orchestration/041-pi-remote-mobile-agent-like-cc/research/lineages/removed-cli-grok-45-high/iterations/iteration-002.md
++++ b/specs/system-cli-orchestration/041-pi-remote-mobile-agent-like-cc/research/lineages/removed-cli-grok-45-high/iterations/iteration-002.md
 +1: ---
 +2: title: "Iteration 2: Claude-app UX parity + session model mapping"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/041-pi-remote-mobile-agent-like-cc/research/lineages/cli-cursor-grok-45-high/iterations/iteration-003.md
-+++ b/specs/system-cli-orchestration/041-pi-remote-mobile-agent-like-cc/research/lineages/cli-cursor-grok-45-high/iterations/iteration-003.md
+--- a/specs/system-cli-orchestration/041-pi-remote-mobile-agent-like-cc/research/lineages/removed-cli-grok-45-high/iterations/iteration-003.md
++++ b/specs/system-cli-orchestration/041-pi-remote-mobile-agent-like-cc/research/lineages/removed-cli-grok-45-high/iterations/iteration-003.md
 +1: ---
 +2: title: "Iteration 3: Streaming deltas, tool activity, and approval dialogs"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/041-pi-remote-mobile-agent-like-cc/research/lineages/cli-cursor-grok-45-high/iterations/iteration-004.md
-+++ b/specs/system-cli-orchestration/041-pi-remote-mobile-agent-like-cc/research/lineages/cli-cursor-grok-45-high/iterations/iteration-004.md
+--- a/specs/system-cli-orchestration/041-pi-remote-mobile-agent-like-cc/research/lineages/removed-cli-grok-45-high/iterations/iteration-004.md
++++ b/specs/system-cli-orchestration/041-pi-remote-mobile-agent-like-cc/research/lineages/removed-cli-grok-45-high/iterations/iteration-004.md
 +1: ---
 +2: title: "Iteration 4: Push notifications, steering/abort/queue UX, and reconnect"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/041-pi-remote-mobile-agent-like-cc/research/lineages/cli-cursor-grok-45-high/research.md
-+++ b/specs/system-cli-orchestration/041-pi-remote-mobile-agent-like-cc/research/lineages/cli-cursor-grok-45-high/research.md
+--- a/specs/system-cli-orchestration/041-pi-remote-mobile-agent-like-cc/research/lineages/removed-cli-grok-45-high/research.md
++++ b/specs/system-cli-orchestration/041-pi-remote-mobile-agent-like-cc/research/lineages/removed-cli-grok-45-high/research.md
 +1: ---
-+2: title: "Claude-app-style mobile client for pi RPC — cli-cursor-grok-45-high lineage research"
++2: title: "Claude-app-style mobile client for pi RPC — removed-cli-grok-45-high lineage research"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/041-pi-remote-mobile-agent-like-cc/research/lineages/cli-cursor-grok-45-high/resource-map.md
-+++ b/specs/system-cli-orchestration/041-pi-remote-mobile-agent-like-cc/research/lineages/cli-cursor-grok-45-high/resource-map.md
+--- a/specs/system-cli-orchestration/041-pi-remote-mobile-agent-like-cc/research/lineages/removed-cli-grok-45-high/resource-map.md
++++ b/specs/system-cli-orchestration/041-pi-remote-mobile-agent-like-cc/research/lineages/removed-cli-grok-45-high/resource-map.md
 +1: ---
-+2: title: "Resource Map — cli-cursor-grok-45-high lineage"
++2: title: "Resource Map — removed-cli-grok-45-high lineage"
 +3: trigger_phrases: []
 +4: ---
 --- a/specs/system-cli-orchestration/041-pi-remote-mobile-agent-like-cc/research/lineages/cli-pi-deepseek-v4-flash/deep-research-dashboard.md
@@ -1135,116 +1135,116 @@
 --- a/specs/system-cli-orchestration/044-deepseek-v4-flash-max-only/tasks.md
 +++ b/specs/system-cli-orchestration/044-deepseek-v4-flash-max-only/tasks.md
 +14: trigger_phrases: []
---- a/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/implementation-summary.md
-+++ b/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/implementation-summary.md
+--- a/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/implementation-summary.md
++++ b/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/implementation-summary.md
 +25: trigger_phrases: []
---- a/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/plan.md
-+++ b/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/plan.md
+--- a/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/plan.md
++++ b/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/plan.md
 +23: trigger_phrases: []
---- a/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/glm-devin/deep-research-dashboard.md
-+++ b/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/glm-devin/deep-research-dashboard.md
+--- a/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/glm-removed-cli/deep-research-dashboard.md
++++ b/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/glm-removed-cli/deep-research-dashboard.md
 +1: ---
 +2: title: "Deep Research Dashboard - Session Overview"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/glm-devin/iterations/iteration-001.md
-+++ b/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/glm-devin/iterations/iteration-001.md
+--- a/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/glm-removed-cli/iterations/iteration-001.md
++++ b/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/glm-removed-cli/iterations/iteration-001.md
 +1: ---
 +2: title: "Iteration 1: Pi /model picker architecture and provider-extension hooks"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/glm-devin/iterations/iteration-002.md
-+++ b/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/glm-devin/iterations/iteration-002.md
+--- a/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/glm-removed-cli/iterations/iteration-002.md
++++ b/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/glm-removed-cli/iterations/iteration-002.md
 +1: ---
 +2: title: "Iteration 2: Cursor auth stores, api2.cursor.sh, and ToS boundaries"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/glm-devin/iterations/iteration-003.md
-+++ b/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/glm-devin/iterations/iteration-003.md
+--- a/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/glm-removed-cli/iterations/iteration-003.md
++++ b/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/glm-removed-cli/iterations/iteration-003.md
 +1: ---
-+2: title: "Iteration 3: Devin OAuth, credentials.toml, session REST, ACP, and Cognition ToS"
++2: title: "Iteration 3: removed-cli OAuth, credentials.toml, session REST, ACP, and Cognition ToS"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/glm-devin/iterations/iteration-004.md
-+++ b/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/glm-devin/iterations/iteration-004.md
+--- a/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/glm-removed-cli/iterations/iteration-004.md
++++ b/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/glm-removed-cli/iterations/iteration-004.md
 +1: ---
 +2: title: "Iteration 4: Local OpenAI gateway fronting official CLIs vs private-endpoint proxies"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/glm-devin/iterations/iteration-005.md
-+++ b/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/glm-devin/iterations/iteration-005.md
+--- a/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/glm-removed-cli/iterations/iteration-005.md
++++ b/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/glm-removed-cli/iterations/iteration-005.md
 +1: ---
 +2: title: "Iteration 5: Ranked verdict and parent-purpose alignment"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/glm-devin/research.md
-+++ b/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/glm-devin/research.md
+--- a/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/glm-removed-cli/research.md
++++ b/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/glm-removed-cli/research.md
 +11: trigger_phrases: []
---- a/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/glm-devin/research/research.md
-+++ b/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/glm-devin/research/research.md
+--- a/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/glm-removed-cli/research/research.md
++++ b/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/glm-removed-cli/research/research.md
 +11: trigger_phrases: []
---- a/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/glm-devin/research/resource-map.md
-+++ b/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/glm-devin/research/resource-map.md
+--- a/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/glm-removed-cli/research/resource-map.md
++++ b/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/glm-removed-cli/research/resource-map.md
 +5: trigger_phrases: []
---- a/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/grok-cursor/deep-research-dashboard.md
-+++ b/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/grok-cursor/deep-research-dashboard.md
+--- a/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/grok-cursor/deep-research-dashboard.md
++++ b/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/grok-cursor/deep-research-dashboard.md
 +1: ---
 +2: title: "Deep Research Dashboard - Session Overview"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/grok-cursor/iterations/iteration-001.md
-+++ b/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/grok-cursor/iterations/iteration-001.md
+--- a/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/grok-cursor/iterations/iteration-001.md
++++ b/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/grok-cursor/iterations/iteration-001.md
 +1: ---
 +2: title: "Iteration 1: Pi /model picker and provider-adapter architecture"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/grok-cursor/iterations/iteration-002.md
-+++ b/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/grok-cursor/iterations/iteration-002.md
+--- a/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/grok-cursor/iterations/iteration-002.md
++++ b/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/grok-cursor/iterations/iteration-002.md
 +1: ---
 +2: title: "Iteration 2: Cursor auth stores, api2.cursor.sh, and ToS boundary"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/grok-cursor/iterations/iteration-003.md
-+++ b/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/grok-cursor/iterations/iteration-003.md
+--- a/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/grok-cursor/iterations/iteration-003.md
++++ b/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/grok-cursor/iterations/iteration-003.md
 +1: ---
-+2: title: "Iteration 3: Devin CLI auth, credentials.toml, and public API shape"
++2: title: "Iteration 3: removed-cli CLI auth, credentials.toml, and public API shape"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/grok-cursor/iterations/iteration-004.md
-+++ b/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/grok-cursor/iterations/iteration-004.md
+--- a/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/grok-cursor/iterations/iteration-004.md
++++ b/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/grok-cursor/iterations/iteration-004.md
 +1: ---
 +2: title: "Iteration 4: Local OpenAI-compatible gateway fronting official CLIs"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/grok-cursor/iterations/iteration-005.md
-+++ b/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/grok-cursor/iterations/iteration-005.md
+--- a/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/grok-cursor/iterations/iteration-005.md
++++ b/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/grok-cursor/iterations/iteration-005.md
 +1: ---
 +2: title: "Iteration 5: Ranked verdict across token reuse, provider adapters, and CLI gateways"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/grok-cursor/research.md
-+++ b/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/grok-cursor/research.md
+--- a/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/grok-cursor/research.md
++++ b/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/grok-cursor/research.md
 +1: ---
-+2: title: "Research Synthesis: Native Pi `/model` Bridge to Cursor and Devin Subscription Models"
++2: title: "Research Synthesis: Native Pi `/model` Bridge to Cursor and removed-cli Subscription Models"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/grok-cursor/resource-map.md
-+++ b/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/grok-cursor/resource-map.md
+--- a/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/grok-cursor/resource-map.md
++++ b/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/grok-cursor/resource-map.md
 +4: trigger_phrases: []
---- a/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/research.md
-+++ b/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/research.md
+--- a/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/research.md
++++ b/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/research.md
 +28: trigger_phrases: []
---- a/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/tasks.md
-+++ b/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/tasks.md
+--- a/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/tasks.md
++++ b/specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/tasks.md
 +23: trigger_phrases: []
---- a/specs/system-cli-orchestration/046-cli-devin-current-cli-repair/implementation-summary.md
-+++ b/specs/system-cli-orchestration/046-cli-devin-current-cli-repair/implementation-summary.md
+--- a/specs/system-cli-orchestration/046-removed-cli-current-cli-repair/implementation-summary.md
++++ b/specs/system-cli-orchestration/046-removed-cli-current-cli-repair/implementation-summary.md
 +24: trigger_phrases: []
---- a/specs/system-cli-orchestration/046-cli-devin-current-cli-repair/plan.md
-+++ b/specs/system-cli-orchestration/046-cli-devin-current-cli-repair/plan.md
+--- a/specs/system-cli-orchestration/046-removed-cli-current-cli-repair/plan.md
++++ b/specs/system-cli-orchestration/046-removed-cli-current-cli-repair/plan.md
 +23: trigger_phrases: []
---- a/specs/system-cli-orchestration/046-cli-devin-current-cli-repair/tasks.md
-+++ b/specs/system-cli-orchestration/046-cli-devin-current-cli-repair/tasks.md
+--- a/specs/system-cli-orchestration/046-removed-cli-current-cli-repair/tasks.md
++++ b/specs/system-cli-orchestration/046-removed-cli-current-cli-repair/tasks.md
 +23: trigger_phrases: []
 --- a/specs/system-cli-orchestration/048-earlier-findings-deep-research/research/lineages/pi-flash-or/deep-research-dashboard.md
 +++ b/specs/system-cli-orchestration/048-earlier-findings-deep-research/research/lineages/pi-flash-or/deep-research-dashboard.md
@@ -1267,7 +1267,7 @@
 --- a/specs/system-cli-orchestration/048-earlier-findings-deep-research/research/lineages/pi-flash-or/iterations/iteration-003.md
 +++ b/specs/system-cli-orchestration/048-earlier-findings-deep-research/research/lineages/pi-flash-or/iterations/iteration-003.md
 +1: ---
-+2: title: "Iteration 003 — F2: Devin -p MCP rejection; per-tool allowlist vs dangerous"
++2: title: "Iteration 003 — F2: removed-cli -p MCP rejection; per-tool allowlist vs dangerous"
 +3: trigger_phrases: []
 +4: ---
 --- a/specs/system-cli-orchestration/048-earlier-findings-deep-research/research/lineages/pi-flash-or/iterations/iteration-004.md
@@ -1833,7 +1833,7 @@
 --- a/specs/hooks/002-injection-bloat-reduction/per-prompt-injection-audit/run1-archive/lineages/sol/iterations/iteration-005.md
 +++ b/specs/hooks/002-injection-bloat-reduction/per-prompt-injection-audit/run1-archive/lineages/sol/iterations/iteration-005.md
 +1: ---
-+2: title: "Iteration 5: Devin Hook Adapter End-to-End Audit"
++2: title: "Iteration 5: removed-cli Hook Adapter End-to-End Audit"
 +3: trigger_phrases: []
 +4: ---
 --- a/specs/hooks/002-injection-bloat-reduction/per-prompt-injection-audit/run1-archive/lineages/sol/iterations/iteration-006.md
@@ -6314,7 +6314,7 @@
 --- a/specs/sk-communication/001-sk-communication-creation/001-research-strategy/research/lineages/deepseek-go/iterations/iteration-004.md
 +++ b/specs/sk-communication/001-sk-communication-creation/001-research-strategy/research/lineages/deepseek-go/iterations/iteration-004.md
 +1: ---
-+2: title: "Iteration 4: Devin CLI + Cursor CLI boundaries and the normalized event/message model"
++2: title: "Iteration 4: removed-cli CLI + removed-cli boundaries and the normalized event/message model"
 +3: trigger_phrases: []
 +4: ---
 --- a/specs/sk-communication/001-sk-communication-creation/001-research-strategy/research/lineages/deepseek-go/iterations/iteration-005.md
@@ -6452,88 +6452,88 @@
 --- a/specs/sk-communication/001-sk-communication-creation/026-capability-and-privacy-gating/spec.md
 +++ b/specs/sk-communication/001-sk-communication-creation/026-capability-and-privacy-gating/spec.md
 -6:   - "capability and privacy gating"
---- a/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/cli-cursor-grok-46-high/deep-research-dashboard.md
-+++ b/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/cli-cursor-grok-46-high/deep-research-dashboard.md
+--- a/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/removed-cli-grok-46-high/deep-research-dashboard.md
++++ b/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/removed-cli-grok-46-high/deep-research-dashboard.md
 +1: ---
 +2: title: "Deep Research Dashboard - Session Overview"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/cli-cursor-grok-46-high/deep-research-strategy.md
-+++ b/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/cli-cursor-grok-46-high/deep-research-strategy.md
+--- a/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/removed-cli-grok-46-high/deep-research-strategy.md
++++ b/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/removed-cli-grok-46-high/deep-research-strategy.md
 +1: ---
 +2: title: "Deep Research Strategy - Session Tracking"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/cli-cursor-grok-46-high/iterations/iteration-001.md
-+++ b/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/cli-cursor-grok-46-high/iterations/iteration-001.md
+--- a/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/removed-cli-grok-46-high/iterations/iteration-001.md
++++ b/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/removed-cli-grok-46-high/iterations/iteration-001.md
 +1: ---
 +2: title: "Iteration 1: Config discovery format against shipped enablement surfaces"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/cli-cursor-grok-46-high/iterations/iteration-002.md
-+++ b/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/cli-cursor-grok-46-high/iterations/iteration-002.md
+--- a/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/removed-cli-grok-46-high/iterations/iteration-002.md
++++ b/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/removed-cli-grok-46-high/iterations/iteration-002.md
 +1: ---
 +2: title: "Iteration 2: Automatic provider-record construction from a discovered local endpoint"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/cli-cursor-grok-46-high/iterations/iteration-003.md
-+++ b/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/cli-cursor-grok-46-high/iterations/iteration-003.md
+--- a/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/removed-cli-grok-46-high/iterations/iteration-003.md
++++ b/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/removed-cli-grok-46-high/iterations/iteration-003.md
 +1: ---
 +2: title: "Iteration 3: Judge default that permits local accepts"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/cli-cursor-grok-46-high/iterations/iteration-004.md
-+++ b/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/cli-cursor-grok-46-high/iterations/iteration-004.md
+--- a/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/removed-cli-grok-46-high/iterations/iteration-004.md
++++ b/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/removed-cli-grok-46-high/iterations/iteration-004.md
 +1: ---
 +2: title: "Iteration 4: Local-only privacy defaults"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/cli-cursor-grok-46-high/iterations/iteration-005.md
-+++ b/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/cli-cursor-grok-46-high/iterations/iteration-005.md
+--- a/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/removed-cli-grok-46-high/iterations/iteration-005.md
++++ b/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/removed-cli-grok-46-high/iterations/iteration-005.md
 +1: ---
 +2: title: "Iteration 5: Plugin and wrapper auto-pickup plus ranked recommendation"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/cli-cursor-grok-46-high/prompts/iteration-1.md
-+++ b/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/cli-cursor-grok-46-high/prompts/iteration-1.md
+--- a/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/removed-cli-grok-46-high/prompts/iteration-1.md
++++ b/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/removed-cli-grok-46-high/prompts/iteration-1.md
 +1: ---
 +2: title: "Deep-Research Iteration Prompt Pack"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/cli-cursor-grok-46-high/prompts/iteration-2.md
-+++ b/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/cli-cursor-grok-46-high/prompts/iteration-2.md
+--- a/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/removed-cli-grok-46-high/prompts/iteration-2.md
++++ b/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/removed-cli-grok-46-high/prompts/iteration-2.md
 +1: ---
 +2: title: "Deep-Research Iteration Prompt Pack"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/cli-cursor-grok-46-high/prompts/iteration-3.md
-+++ b/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/cli-cursor-grok-46-high/prompts/iteration-3.md
+--- a/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/removed-cli-grok-46-high/prompts/iteration-3.md
++++ b/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/removed-cli-grok-46-high/prompts/iteration-3.md
 +1: ---
 +2: title: "Deep-Research Iteration Prompt Pack"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/cli-cursor-grok-46-high/prompts/iteration-4.md
-+++ b/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/cli-cursor-grok-46-high/prompts/iteration-4.md
+--- a/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/removed-cli-grok-46-high/prompts/iteration-4.md
++++ b/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/removed-cli-grok-46-high/prompts/iteration-4.md
 +1: ---
 +2: title: "Deep-Research Iteration Prompt Pack"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/cli-cursor-grok-46-high/prompts/iteration-5.md
-+++ b/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/cli-cursor-grok-46-high/prompts/iteration-5.md
+--- a/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/removed-cli-grok-46-high/prompts/iteration-5.md
++++ b/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/removed-cli-grok-46-high/prompts/iteration-5.md
 +1: ---
 +2: title: "Deep-Research Iteration Prompt Pack"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/cli-cursor-grok-46-high/research.md
-+++ b/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/cli-cursor-grok-46-high/research.md
+--- a/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/removed-cli-grok-46-high/research.md
++++ b/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/removed-cli-grok-46-high/research.md
 +1: ---
-+2: title: "Deep Research Synthesis: Local LLM Easy Config (cli-cursor-grok-46-high lineage)"
++2: title: "Deep Research Synthesis: Local LLM Easy Config (removed-cli-grok-46-high lineage)"
 +3: trigger_phrases: []
 +4: ---
 --- a/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/research.md
 +++ b/specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/research.md
 +1: ---
-+2: title: "Deep Research Synthesis: Local LLM Easy Config (cli-cursor-grok-46-high lineage)"
++2: title: "Deep Research Synthesis: Local LLM Easy Config (removed-cli-grok-46-high lineage)"
 +3: trigger_phrases: []
 +4: ---
 --- a/specs/sk-communication/001-sk-communication-creation/030-local-provider-loader/spec.md
@@ -11325,24 +11325,24 @@
 +1: ---
 +2: trigger_phrases: []
 +3: ---
---- a/specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/004-cli-devin-readme/context/context-report.md
-+++ b/specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/004-cli-devin-readme/context/context-report.md
+--- a/specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/004-removed-cli-readme/context/context-report.md
++++ b/specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/004-removed-cli-readme/context/context-report.md
 +1: ---
-+2: title: "Context Report: cli-devin README rewrite"
++2: title: "Context Report: removed-cli README rewrite"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/004-cli-devin-readme/context/seats/iter-001/seat-prompt.md
-+++ b/specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/004-cli-devin-readme/context/seats/iter-001/seat-prompt.md
+--- a/specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/004-removed-cli-readme/context/seats/iter-001/seat-prompt.md
++++ b/specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/004-removed-cli-readme/context/seats/iter-001/seat-prompt.md
 +1: ---
 +2: trigger_phrases: []
 +3: ---
---- a/specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/004-cli-devin-readme/context/seats/iter-002/seat-prompt.md
-+++ b/specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/004-cli-devin-readme/context/seats/iter-002/seat-prompt.md
+--- a/specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/004-removed-cli-readme/context/seats/iter-002/seat-prompt.md
++++ b/specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/004-removed-cli-readme/context/seats/iter-002/seat-prompt.md
 +1: ---
 +2: trigger_phrases: []
 +3: ---
---- a/specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/004-cli-devin-readme/drafts/authoring-prompt.md
-+++ b/specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/004-cli-devin-readme/drafts/authoring-prompt.md
+--- a/specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/004-removed-cli-readme/drafts/authoring-prompt.md
++++ b/specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/004-removed-cli-readme/drafts/authoring-prompt.md
 +1: ---
 +2: trigger_phrases: []
 +3: ---
@@ -14663,7 +14663,7 @@
 --- a/specs/sk-doc/019-skill-routing-refactor/030-mode-sk-prefix-rename/001-surface-research/research/lineages/glm-5-2/iterations/iteration-005.md
 +++ b/specs/sk-doc/019-skill-routing-refactor/030-mode-sk-prefix-rename/001-surface-research/research/lineages/glm-5-2/iterations/iteration-005.md
 +1: ---
-+2: title: "Iteration 005 — DB/cache consumers (spec open question) + .devin scope + cross-check frontier"
++2: title: "Iteration 005 — DB/cache consumers (spec open question) + .removed-cli scope + cross-check frontier"
 +3: trigger_phrases: []
 +4: ---
 --- a/specs/sk-doc/019-skill-routing-refactor/030-mode-sk-prefix-rename/001-surface-research/research/lineages/glm-5-2/research.md
@@ -18174,40 +18174,40 @@
 +2: title: "Research Resource Map"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/sk-git/016-git-action-advisory-hook/001-advisory-research/research/manual-devin/FOCUS-PLAN.md
-+++ b/specs/sk-git/016-git-action-advisory-hook/001-advisory-research/research/manual-devin/FOCUS-PLAN.md
+--- a/specs/sk-git/016-git-action-advisory-hook/001-advisory-research/research/manual-removed-cli/FOCUS-PLAN.md
++++ b/specs/sk-git/016-git-action-advisory-hook/001-advisory-research/research/manual-removed-cli/FOCUS-PLAN.md
 +1: ---
 +2: title: "GLM Pass Focus Plan"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/sk-git/016-git-action-advisory-hook/001-advisory-research/research/manual-devin/devin-01.md
-+++ b/specs/sk-git/016-git-action-advisory-hook/001-advisory-research/research/manual-devin/devin-01.md
+--- a/specs/sk-git/016-git-action-advisory-hook/001-advisory-research/research/manual-removed-cli/removed-cli-01.md
++++ b/specs/sk-git/016-git-action-advisory-hook/001-advisory-research/research/manual-removed-cli/removed-cli-01.md
 +1: ---
-+2: title: "Devin-01: Enumeration of Mutating Git Operations and Pre-Execution Evaluability"
++2: title: "removed-cli-01: Enumeration of Mutating Git Operations and Pre-Execution Evaluability"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/sk-git/016-git-action-advisory-hook/001-advisory-research/research/manual-devin/devin-02.md
-+++ b/specs/sk-git/016-git-action-advisory-hook/001-advisory-research/research/manual-devin/devin-02.md
+--- a/specs/sk-git/016-git-action-advisory-hook/001-advisory-research/research/manual-removed-cli/removed-cli-02.md
++++ b/specs/sk-git/016-git-action-advisory-hook/001-advisory-research/research/manual-removed-cli/removed-cli-02.md
 +1: ---
-+2: title: "Devin-02: Noise Measurement Against Real Repository History"
++2: title: "removed-cli-02: Noise Measurement Against Real Repository History"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/sk-git/016-git-action-advisory-hook/001-advisory-research/research/manual-devin/devin-03.md
-+++ b/specs/sk-git/016-git-action-advisory-hook/001-advisory-research/research/manual-devin/devin-03.md
+--- a/specs/sk-git/016-git-action-advisory-hook/001-advisory-research/research/manual-removed-cli/removed-cli-03.md
++++ b/specs/sk-git/016-git-action-advisory-hook/001-advisory-research/research/manual-removed-cli/removed-cli-03.md
 +1: ---
-+2: title: "Devin-03: Per-Rule Encodability Map of sk-git's ALWAYS / NEVER / ESCALATE"
++2: title: "removed-cli-03: Per-Rule Encodability Map of sk-git's ALWAYS / NEVER / ESCALATE"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/sk-git/016-git-action-advisory-hook/001-advisory-research/research/manual-devin/devin-04.md
-+++ b/specs/sk-git/016-git-action-advisory-hook/001-advisory-research/research/manual-devin/devin-04.md
+--- a/specs/sk-git/016-git-action-advisory-hook/001-advisory-research/research/manual-removed-cli/removed-cli-04.md
++++ b/specs/sk-git/016-git-action-advisory-hook/001-advisory-research/research/manual-removed-cli/removed-cli-04.md
 +1: ---
-+2: title: "Devin-04: Prior Art for Pre-Execution Git Advisories — and Where They Are Ignored"
++2: title: "removed-cli-04: Prior Art for Pre-Execution Git Advisories — and Where They Are Ignored"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/sk-git/016-git-action-advisory-hook/001-advisory-research/research/manual-devin/devin-05.md
-+++ b/specs/sk-git/016-git-action-advisory-hook/001-advisory-research/research/manual-devin/devin-05.md
+--- a/specs/sk-git/016-git-action-advisory-hook/001-advisory-research/research/manual-removed-cli/removed-cli-05.md
++++ b/specs/sk-git/016-git-action-advisory-hook/001-advisory-research/research/manual-removed-cli/removed-cli-05.md
 +1: ---
-+2: title: "Devin-05: Silent-Success Git Failure Modes With No sk-git Rule"
++2: title: "removed-cli-05: Silent-Success Git Failure Modes With No sk-git Rule"
 +3: trigger_phrases: []
 +4: ---
 --- a/specs/sk-git/016-git-action-advisory-hook/007-runtime-coverage/scratch/SOL-BRIEF.md
@@ -22314,16 +22314,16 @@
 +2: title: "T014 verification evidence (orchestrator-run, worktree 015)"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/002-cli-devin-executor-wiring/handover.md
-+++ b/specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/002-cli-devin-executor-wiring/handover.md
+--- a/specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/002-removed-cli-executor-wiring/handover.md
++++ b/specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/002-removed-cli-executor-wiring/handover.md
 +1: ---
-+2: title: "Handover: 036/007/002/002 cli-devin-executor-wiring (closed)"
++2: title: "Handover: 036/007/002/002 removed-cli-executor-wiring (closed)"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/002-cli-devin-executor-wiring/scratch/t011-live-smoke-evidence.md
-+++ b/specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/002-cli-devin-executor-wiring/scratch/t011-live-smoke-evidence.md
+--- a/specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/002-removed-cli-executor-wiring/scratch/t011-live-smoke-evidence.md
++++ b/specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/002-removed-cli-executor-wiring/scratch/t011-live-smoke-evidence.md
 +1: ---
-+2: title: "T011 — live `devin -p` smoke dispatch on `glm-5-2`"
++2: title: "T011 — live `removed-cli -p` smoke dispatch on `glm-5-2`"
 +3: trigger_phrases: []
 +4: ---
 --- a/specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/001-executor-matrix-audit/plan.md
@@ -35917,26 +35917,26 @@
 +2: title: "056 Track Seeds — 7 Thematic Tracks × 20 Iter"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-cli-devin-deep-loop-alignment/research/edit-evidence-phase2.md
-+++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-cli-devin-deep-loop-alignment/research/edit-evidence-phase2.md
+--- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-removed-cli-deep-loop-alignment/research/edit-evidence-phase2.md
++++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-removed-cli-deep-loop-alignment/research/edit-evidence-phase2.md
 +1: ---
 +2: title: "Phase 2 Edit Evidence — packet 059"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-cli-devin-deep-loop-alignment/research/edit-evidence-phase3.md
-+++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-cli-devin-deep-loop-alignment/research/edit-evidence-phase3.md
+--- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-removed-cli-deep-loop-alignment/research/edit-evidence-phase3.md
++++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-removed-cli-deep-loop-alignment/research/edit-evidence-phase3.md
 +1: ---
 +2: title: "Phase 3 Edit Evidence — SWE-1.6 Iter Contract Added to LEAF Agents"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-cli-devin-deep-loop-alignment/research/gpt-5.5-phase4-review.md
-+++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-cli-devin-deep-loop-alignment/research/gpt-5.5-phase4-review.md
+--- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-removed-cli-deep-loop-alignment/research/gpt-5.5-phase4-review.md
++++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-removed-cli-deep-loop-alignment/research/gpt-5.5-phase4-review.md
 +1: ---
 +2: title: "Phase 4 Agent-Config Design Review"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-cli-devin-deep-loop-alignment/research/gpt-5.5-review.md
-+++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-cli-devin-deep-loop-alignment/research/gpt-5.5-review.md
+--- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-removed-cli-deep-loop-alignment/research/gpt-5.5-review.md
++++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-removed-cli-deep-loop-alignment/research/gpt-5.5-review.md
 +1: ---
 +2: title: "gpt-5.5 xhigh fast Scaffold Review — packet 059"
 +3: trigger_phrases: []
@@ -37152,7 +37152,7 @@
 --- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/004-code-index-stack/023-deep-research-arc-blind-spots/010-public-repo-docs-alignment/review/iterations/iteration-007.md
 +++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/004-code-index-stack/023-deep-research-arc-blind-spots/010-public-repo-docs-alignment/review/iterations/iteration-007.md
 +1: ---
-+2: title: "Iteration 007 — cli-devin + cli-codex skill consistency"
++2: title: "Iteration 007 — removed-cli + cli-codex skill consistency"
 +3: trigger_phrases: []
 +4: ---
 --- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/004-code-index-stack/023-deep-research-arc-blind-spots/010-public-repo-docs-alignment/review/iterations/iteration-008.md
@@ -38006,146 +38006,146 @@
 +2: title: "Deep-Review Iteration {N} — {DIMENSION_FOCUS}"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RESULT.md
-+++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RESULT.md
+--- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RESULT.md
++++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RESULT.md
 +1: ---
 +2: title: "Playbook Verification Result"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-001.md
-+++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-001.md
+--- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-001.md
++++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-001.md
 +1: ---
 +2: title: "RS-001 — `/health` cold"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-002.md
-+++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-002.md
+--- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-002.md
++++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-002.md
 +1: ---
 +2: title: "RS-002 — `/warmup` first call"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-003.md
-+++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-003.md
+--- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-003.md
++++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-003.md
 +1: ---
 +2: title: "RS-003 — `/rerank` happy path"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-004.md
-+++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-004.md
+--- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-004.md
++++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-004.md
 +1: ---
 +2: title: "RS-004 — `/rerank` index-preservation"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-005.md
-+++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-005.md
+--- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-005.md
++++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-005.md
 +1: ---
 +2: title: "RS-005 — `/rerank` empty documents"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-006.md
-+++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-006.md
+--- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-006.md
++++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-006.md
 +1: ---
 +2: title: "RS-006 — spec-memory ensure (sidecar absent)"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-007.md
-+++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-007.md
+--- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-007.md
++++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-007.md
 +1: ---
 +2: title: "RS-007 — spec-memory ensure (sidecar present)"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-008.md
-+++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-008.md
+--- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-008.md
++++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-008.md
 +1: ---
 +2: title: "RS-008 — spec-memory rerank routing"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-009.md
-+++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-009.md
+--- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-009.md
++++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-009.md
 +1: ---
 +2: title: "RS-009 — cocoindex ensure (sidecar absent)"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-010.md
-+++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-010.md
+--- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-010.md
++++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-010.md
 +1: ---
 +2: title: "RS-010 — cocoindex rerank routing"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-011.md
-+++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-011.md
+--- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-011.md
++++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-011.md
 +1: ---
 +2: title: "RS-011 — cocoindex opt-out"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-012.md
-+++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-012.md
+--- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-012.md
++++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-012.md
 +1: ---
 +2: title: "RS-012 — Both consumers share one sidecar"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-013.md
-+++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-013.md
+--- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-013.md
++++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-013.md
 +1: ---
 +2: title: "RS-013 — Independent consumer fallback (sidecar down)"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-014.md
-+++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-014.md
+--- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-014.md
++++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-014.md
 +1: ---
 +2: title: "RS-014 — Parallel `/rerank` serialization"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-015.md
-+++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-015.md
+--- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-015.md
++++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-015.md
 +1: ---
 +2: title: "RS-015 — SIGTERM during in-flight"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-016.md
-+++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-016.md
+--- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-016.md
++++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-016.md
 +1: ---
 +2: title: "RS-016 — Race-bind under parallel cold start"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-017.md
-+++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-017.md
+--- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-017.md
++++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-017.md
 +1: ---
 +2: title: "RS-017 — Cache miss"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-018.md
-+++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-018.md
+--- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-018.md
++++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-018.md
 +1: ---
 +2: title: "RS-018 — Port collision"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-019.md
-+++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-019.md
+--- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-019.md
++++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-019.md
 +1: ---
 +2: title: "RS-019 — Sidecar timeout"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-020.md
-+++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-020.md
+--- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-020.md
++++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-020.md
 +1: ---
 +2: title: "RS-020 — Sidecar crash mid-session"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-021.md
-+++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-021.md
+--- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-021.md
++++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-021.md
 +1: ---
 +2: title: "RS-021 — Loopback bind verification"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-022.md
-+++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-022.md
+--- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-022.md
++++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-022.md
 +1: ---
 +2: title: "RS-022 — Pinned revision held"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-023.md
-+++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-023.md
+--- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-023.md
++++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-023.md
 +1: ---
 +2: title: "RS-023 — Env-var leak audit"
 +3: trigger_phrases: []
@@ -38599,7 +38599,7 @@
 --- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/015-deep-research-drift-and-simplification/research/iterations/iteration-001.md
 +++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/015-deep-research-drift-and-simplification/research/iterations/iteration-001.md
 +1: ---
-+2: title: "Iteration 001 — drift (executor: cli-devin-swe-1.6)"
++2: title: "Iteration 001 — drift (executor: removed-cli-swe-1.6)"
 +3: trigger_phrases: []
 +4: ---
 --- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/015-deep-research-drift-and-simplification/research/iterations/iteration-002.md
@@ -38611,7 +38611,7 @@
 --- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/015-deep-research-drift-and-simplification/research/iterations/iteration-003.md
 +++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/015-deep-research-drift-and-simplification/research/iterations/iteration-003.md
 +1: ---
-+2: title: "Iteration 003 — security (executor: cli-devin-swe-1.6)"
++2: title: "Iteration 003 — security (executor: removed-cli-swe-1.6)"
 +3: trigger_phrases: []
 +4: ---
 --- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/015-deep-research-drift-and-simplification/research/iterations/iteration-004.md
@@ -38623,7 +38623,7 @@
 --- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/015-deep-research-drift-and-simplification/research/iterations/iteration-005.md
 +++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/015-deep-research-drift-and-simplification/research/iterations/iteration-005.md
 +1: ---
-+2: title: "Iteration 005 — simplification (executor: cli-devin-swe-1.6)"
++2: title: "Iteration 005 — simplification (executor: removed-cli-swe-1.6)"
 +3: trigger_phrases: []
 +4: ---
 --- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/015-deep-research-drift-and-simplification/research/iterations/iteration-006.md
@@ -38635,7 +38635,7 @@
 --- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/015-deep-research-drift-and-simplification/research/iterations/iteration-007.md
 +++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/015-deep-research-drift-and-simplification/research/iterations/iteration-007.md
 +1: ---
-+2: title: "Iteration 007 — drift (executor: cli-devin-swe-1.6)"
++2: title: "Iteration 007 — drift (executor: removed-cli-swe-1.6)"
 +3: trigger_phrases: []
 +4: ---
 --- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/015-deep-research-drift-and-simplification/research/iterations/iteration-008.md
@@ -38647,7 +38647,7 @@
 --- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/015-deep-research-drift-and-simplification/research/iterations/iteration-009.md
 +++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/015-deep-research-drift-and-simplification/research/iterations/iteration-009.md
 +1: ---
-+2: title: "Iteration 009 — security (executor: cli-devin-swe-1.6)"
++2: title: "Iteration 009 — security (executor: removed-cli-swe-1.6)"
 +3: trigger_phrases: []
 +4: ---
 --- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/015-deep-research-drift-and-simplification/research/iterations/iteration-010.md
@@ -38659,7 +38659,7 @@
 --- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/015-deep-research-drift-and-simplification/research/iterations/iteration-011.md
 +++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/015-deep-research-drift-and-simplification/research/iterations/iteration-011.md
 +1: ---
-+2: title: "Iteration 011 — simplification (executor: cli-devin-swe-1.6)"
++2: title: "Iteration 011 — simplification (executor: removed-cli-swe-1.6)"
 +3: trigger_phrases: []
 +4: ---
 --- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/015-deep-research-drift-and-simplification/research/iterations/iteration-012.md
@@ -38671,7 +38671,7 @@
 --- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/015-deep-research-drift-and-simplification/research/iterations/iteration-013.md
 +++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/015-deep-research-drift-and-simplification/research/iterations/iteration-013.md
 +1: ---
-+2: title: "Iteration 013 — drift (executor: cli-devin-swe-1.6)"
++2: title: "Iteration 013 — drift (executor: removed-cli-swe-1.6)"
 +3: trigger_phrases: []
 +4: ---
 --- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/015-deep-research-drift-and-simplification/research/iterations/iteration-014.md
@@ -38695,7 +38695,7 @@
 --- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/015-deep-research-drift-and-simplification/research/iterations/iteration-017.md
 +++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/015-deep-research-drift-and-simplification/research/iterations/iteration-017.md
 +1: ---
-+2: title: "Iteration 017 — simplification (executor: cli-devin-swe-1.6)"
++2: title: "Iteration 017 — simplification (executor: removed-cli-swe-1.6)"
 +3: trigger_phrases: []
 +4: ---
 --- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/015-deep-research-drift-and-simplification/research/iterations/iteration-018.md
@@ -38707,7 +38707,7 @@
 --- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/015-deep-research-drift-and-simplification/research/iterations/iteration-019.md
 +++ b/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/015-deep-research-drift-and-simplification/research/iterations/iteration-019.md
 +1: ---
-+2: title: "Iteration 019 — drift (executor: cli-devin-swe-1.6)"
++2: title: "Iteration 019 — drift (executor: removed-cli-swe-1.6)"
 +3: trigger_phrases: []
 +4: ---
 --- a/specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/015-deep-research-drift-and-simplification/research/iterations/iteration-020.md
@@ -51275,38 +51275,38 @@
 +2: title: "Resource Map - Sol Dead-Code and Architecture Audit"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/016-dead-code-and-architecture-audit/research/manual-devin/FOCUS-PLAN.md
-+++ b/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/016-dead-code-and-architecture-audit/research/manual-devin/FOCUS-PLAN.md
+--- a/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/016-dead-code-and-architecture-audit/research/manual-removed-cli/FOCUS-PLAN.md
++++ b/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/016-dead-code-and-architecture-audit/research/manual-removed-cli/FOCUS-PLAN.md
 +1: ---
-+2: title: "Manual Devin pass focuses (gap-driven)"
++2: title: "Manual removed-cli pass focuses (gap-driven)"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/016-dead-code-and-architecture-audit/research/manual-devin/pass-01.md
-+++ b/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/016-dead-code-and-architecture-audit/research/manual-devin/pass-01.md
+--- a/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/016-dead-code-and-architecture-audit/research/manual-removed-cli/pass-01.md
++++ b/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/016-dead-code-and-architecture-audit/research/manual-removed-cli/pass-01.md
 +1: ---
 +2: title: "Domain Skill Hub Audit — sk-code / sk-doc / sk-git / sk-prompt"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/016-dead-code-and-architecture-audit/research/manual-devin/pass-02.md
-+++ b/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/016-dead-code-and-architecture-audit/research/manual-devin/pass-02.md
+--- a/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/016-dead-code-and-architecture-audit/research/manual-removed-cli/pass-02.md
++++ b/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/016-dead-code-and-architecture-audit/research/manual-removed-cli/pass-02.md
 +1: ---
 +2: title: "Dead-Code & Architecture Audit — Pass 016"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/016-dead-code-and-architecture-audit/research/manual-devin/pass-03.md
-+++ b/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/016-dead-code-and-architecture-audit/research/manual-devin/pass-03.md
+--- a/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/016-dead-code-and-architecture-audit/research/manual-removed-cli/pass-03.md
++++ b/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/016-dead-code-and-architecture-audit/research/manual-removed-cli/pass-03.md
 +1: ---
 +2: title: "Dead-Code & Architecture Audit — `.opencode/commands/` + `.opencode/agents/`"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/016-dead-code-and-architecture-audit/research/manual-devin/pass-04.md
-+++ b/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/016-dead-code-and-architecture-audit/research/manual-devin/pass-04.md
+--- a/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/016-dead-code-and-architecture-audit/research/manual-removed-cli/pass-04.md
++++ b/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/016-dead-code-and-architecture-audit/research/manual-removed-cli/pass-04.md
 +1: ---
 +2: title: "Dead Code & Architecture Audit — Runtime Mirrors & Root Config"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/016-dead-code-and-architecture-audit/research/manual-devin/pass-05.md
-+++ b/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/016-dead-code-and-architecture-audit/research/manual-devin/pass-05.md
+--- a/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/016-dead-code-and-architecture-audit/research/manual-removed-cli/pass-05.md
++++ b/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/016-dead-code-and-architecture-audit/research/manual-removed-cli/pass-05.md
 +1: ---
 +2: trigger_phrases: []
 +3: ---
@@ -51334,10 +51334,10 @@
 +2: title: "Triage worklist — composer (20 findings)"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/001-findings-triage-and-verification/worklists/devin.md
-+++ b/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/001-findings-triage-and-verification/worklists/devin.md
+--- a/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/001-findings-triage-and-verification/worklists/removed-cli.md
++++ b/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/001-findings-triage-and-verification/worklists/removed-cli.md
 +1: ---
-+2: title: "Triage worklist — devin (18 findings)"
++2: title: "Triage worklist — removed-cli (18 findings)"
 +3: trigger_phrases: []
 +4: ---
 --- a/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/001-findings-triage-and-verification/worklists/dispositions-composer.md
@@ -51345,8 +51345,8 @@
 +1: ---
 +2: trigger_phrases: []
 +3: ---
---- a/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/001-findings-triage-and-verification/worklists/dispositions-devin.md
-+++ b/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/001-findings-triage-and-verification/worklists/dispositions-devin.md
+--- a/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/001-findings-triage-and-verification/worklists/dispositions-removed-cli.md
++++ b/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/001-findings-triage-and-verification/worklists/dispositions-removed-cli.md
 +1: ---
 +2: trigger_phrases: []
 +3: ---
@@ -51373,18 +51373,18 @@
 +2: title: "Phase 002 refutations — caught at re-verification"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/002-repo-hygiene-and-residue/workers/devin-02-F5.md
-+++ b/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/002-repo-hygiene-and-residue/workers/devin-02-F5.md
+--- a/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/002-repo-hygiene-and-residue/workers/removed-cli-02-F5.md
++++ b/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/002-repo-hygiene-and-residue/workers/removed-cli-02-F5.md
 +1: ---
 +2: trigger_phrases: []
 +3: ---
---- a/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/002-repo-hygiene-and-residue/workers/devin-04-F13.md
-+++ b/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/002-repo-hygiene-and-residue/workers/devin-04-F13.md
+--- a/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/002-repo-hygiene-and-residue/workers/removed-cli-04-F13.md
++++ b/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/002-repo-hygiene-and-residue/workers/removed-cli-04-F13.md
 +1: ---
 +2: trigger_phrases: []
 +3: ---
---- a/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/002-repo-hygiene-and-residue/workers/devin-04-F8.md
-+++ b/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/002-repo-hygiene-and-residue/workers/devin-04-F8.md
+--- a/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/002-repo-hygiene-and-residue/workers/removed-cli-04-F8.md
++++ b/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/002-repo-hygiene-and-residue/workers/removed-cli-04-F8.md
 +1: ---
 +2: trigger_phrases: []
 +3: ---
@@ -51405,8 +51405,8 @@
 +2: title: "Phase 003 dispositions — one applied, four withheld"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/003-dead-code-removal/workers/devin-04-F14.md
-+++ b/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/003-dead-code-removal/workers/devin-04-F14.md
+--- a/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/003-dead-code-removal/workers/removed-cli-04-F14.md
++++ b/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/003-dead-code-removal/workers/removed-cli-04-F14.md
 +1: ---
 +2: trigger_phrases: []
 +3: ---
@@ -51434,13 +51434,13 @@
 +2: title: "Phase 005 dispositions — three applied, two refuted, three routed on"
 +3: trigger_phrases: []
 +4: ---
---- a/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/005-misplacement-and-layout/workers/devin-01-F13.md
-+++ b/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/005-misplacement-and-layout/workers/devin-01-F13.md
+--- a/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/005-misplacement-and-layout/workers/removed-cli-01-F13.md
++++ b/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/005-misplacement-and-layout/workers/removed-cli-01-F13.md
 +1: ---
 +2: trigger_phrases: []
 +3: ---
---- a/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/005-misplacement-and-layout/workers/devin-04-F7.md
-+++ b/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/005-misplacement-and-layout/workers/devin-04-F7.md
+--- a/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/005-misplacement-and-layout/workers/removed-cli-04-F7.md
++++ b/specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/005-misplacement-and-layout/workers/removed-cli-04-F7.md
 +1: ---
 +2: trigger_phrases: []
 +3: ---

@@ -190,7 +190,7 @@ on a failed gate:              --revert /Users/michelkerkmeester/worktrees/publi
 ✔ 009-sk-design keeps its composition rules inside the bounds (4.06575ms)
 ✔ 010-mcp-browser-use keeps its composition rules inside the bounds (2.193667ms)
 ✔ a same-mode intent tie sorts by intent name without throwing (0.973292ms)
-✔ a DeepSeek Harness run over the OpenCode Go route routes to the harness alone (3.810083ms)
+✔ a removed-cli run over the OpenCode Go route routes to the harness alone (3.810083ms)
 ✔ a prompt that names both executors still bundles them (3.62575ms)
 ✔ an OpenCode dispatch that names an OpenCode Go model stays on OpenCode (3.725792ms)
 ✔ without a hint the only shipped surface is selected (2.578625ms)

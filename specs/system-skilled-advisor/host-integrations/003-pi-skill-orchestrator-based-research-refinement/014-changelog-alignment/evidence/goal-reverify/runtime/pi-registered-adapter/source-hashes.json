@@ -20,8 +20,8 @@
       "path": ".skilled/skills/system-spec-kit/runtime/dist/hooks/cursor/user-prompt-submit.js",
       "sha256": "0ec32f6a7a6b15fabee9c37b75ae0d273c499a8ebcfa09adb313bb219de3436d"
     },
-    "devin": {
-      "path": ".skilled/skills/system-spec-kit/runtime/dist/hooks/devin/user-prompt-submit.js",
+    "removed-cli": {
+      "path": ".skilled/skills/system-spec-kit/runtime/dist/hooks/removed-cli/user-prompt-submit.js",
       "sha256": "2be6d4f2a894b502b9b70b2f5b99e46052419b1b81a1a2947372efd649635388"
     }
   }

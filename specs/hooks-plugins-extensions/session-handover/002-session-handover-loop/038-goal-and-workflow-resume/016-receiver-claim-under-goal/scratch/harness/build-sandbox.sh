@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds a throwaway checkout holding the real relaunch hooks, the real wrapper, the real goal
 # hooks for one runtime and a harmless goal packet.
-# Usage: build-sandbox.sh <claude|pi|opencode|devin> <sandbox-dir> <durable-chars> <worktree>
+# Usage: build-sandbox.sh <claude|pi|opencode|removed-cli> <sandbox-dir> <durable-chars> <worktree>
 # GOAL_MODE=open builds a goal that leaves room for other work; unset keeps the default goal.
 set -euo pipefail
 runtime="$1"; sandbox="$2"; chars="$3"; worktree="$4"
@@ -55,9 +55,9 @@ PY
 }
 JSON
     ;;
-  devin)
-    mkdir -p "$sandbox/.devin"
-    python3 - "$worktree/.devin/hooks.v1.json" "$sandbox/.devin/hooks.v1.json" <<'PY'
+  removed-cli)
+    mkdir -p "$sandbox/.removed-cli"
+    python3 - "$worktree/.removed-cli/hooks.v1.json" "$sandbox/.removed-cli/hooks.v1.json" <<'PY'
 import json, sys
 src = json.load(open(sys.argv[1]))
 keep = {}

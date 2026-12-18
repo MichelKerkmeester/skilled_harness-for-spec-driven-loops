@@ -9,7 +9,7 @@ b06b-relaunch-tests-008 | FIXED | The core module is imported once at the top an
 b06b-relaunch-tests-009 | FIXED | The test uses a numeric loop ID, a process-table fixture, and asserts the skipped-check log is absent at `.skilled/hooks/session-relaunch/tests/session-relaunch-cli.test.cjs:285`.
 b06b-relaunch-tests-010 | FIXED | A valid handoff with invalid `CLAUDE_PID` now asserts the named error and exit code at `.skilled/hooks/session-relaunch/tests/session-relaunch-cli.test.cjs:482`.
 b06b-relaunch-tests-011 | FIXED | Both shell tests use multiline options at `.skilled/hooks/session-relaunch/tests/skilled-loop-shell.test.cjs:173`.
-b06b-relaunch-tests-012 | FIXED | The identity test iterates exported `RUNTIMES`, including Devin, at `.skilled/hooks/session-relaunch/tests/skilled-loop.test.cjs:572`.
+b06b-relaunch-tests-012 | FIXED | The identity test iterates exported `RUNTIMES`, including removed-cli, at `.skilled/hooks/session-relaunch/tests/skilled-loop.test.cjs:572`.
 b06b-relaunch-tests-013 | FIXED | The renamed test matches the decline-without-warning assertions at `.skilled/hooks/session-relaunch/tests/skilled-loop.test.cjs:1471`.
 b06b-relaunch-tests-N01 | FIXED | The Hermes sandbox pins `HOOK_FLAGS_CONFIG` to its temporary root at `.skilled/hooks/session-relaunch/tests/hermes-adapters.test.cjs:26`.
 b06b-relaunch-tests-N02 | FIXED | The nudge sandbox pins hook config and clears the inherited age limit at `.skilled/hooks/session-relaunch/tests/nudge.test.cjs:701`.

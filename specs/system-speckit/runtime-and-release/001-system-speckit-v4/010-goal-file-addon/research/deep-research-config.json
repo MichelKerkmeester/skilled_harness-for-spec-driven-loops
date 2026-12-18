@@ -16,7 +16,7 @@
     "fanout": {
       "executors": [
         {
-          "kind": "cli-cursor",
+          "kind": "removed-cli",
           "model": "cursor-grok-4.6-xhigh",
           "label": "grok46-xhigh",
           "iters": 3
@@ -24,5 +24,5 @@
       ]
     }
   },
-  "executorNote": "cli-devin selected first; its account quota was exhausted (resource_exhausted), so the same model and effort tier runs on cli-cursor."
+  "executorNote": "removed-cli selected first; its account quota was exhausted (resource_exhausted), so the same model and effort tier runs on removed-cli."
 }

@@ -73,8 +73,8 @@ FINDINGS
   CITES / CHECKS: ask-surface-stop.cjs:83; advisory-stop.cjs:44; hook-adapter-shared.cjs stdin deadline reader
 
 - V46 [P1] (introduced: ask-surface guard release)
-  CLAIM: The 'sent back once' promise is per assistant message on OpenCode (marker keyed on messageId) and per turn counter on dsh, not per operator turn as on Pi and Claude.
-  CITES / CHECKS: .opencode/plugins/ask-surface-guard.js:102; .pi ask-surface-guard.ts; dsh adapter
+  CLAIM: The 'sent back once' promise is per assistant message on OpenCode (marker keyed on messageId) and per turn counter on removed-cli, not per operator turn as on Pi and Claude.
+  CITES / CHECKS: .opencode/plugins/ask-surface-guard.js:102; .pi ask-surface-guard.ts; removed-cli adapter
 
 - V47 [P1] (introduced: dispatch-audit release)
   CLAIM: Dispatch-audit hooks resolve their log path against payload.cwd before CLAUDE_PROJECT_DIR, so audit records scatter into nested gitignored .skilled/logs folders (one exists inside specs/system-speckit/runtime-and-release/004-v4-release-line-research/).

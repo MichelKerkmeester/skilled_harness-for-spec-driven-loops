@@ -1,7 +1,7 @@
 checklist.md	the path does not exist, write the path that does
 system-spec-kit/.../hooks/claude/	the path does not exist, write the path that does
 system-spec-kit/.../hooks/codex/	the path does not exist, write the path that does
-system-spec-kit/.../hooks/devin/	the path does not exist, write the path that does
+system-spec-kit/.../hooks/removed-cli/	the path does not exist, write the path that does
 system-spec-kit/.../hooks/cursor/	the path does not exist, write the path that does
 system-spec-kit/.../hooks/pi/	the path does not exist, write the path that does
 system-spec-kit/.../hooks/vibe/	the path does not exist, write the path that does

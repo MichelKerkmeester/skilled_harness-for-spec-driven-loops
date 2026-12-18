@@ -1,7 +1,7 @@
 VERDICTS
 b09-hooks-dispatch-001 | FIXED | README.md:40,44-71,127 lists all 28 checks and covers the headless shapes.
 b09-hooks-dispatch-002 | FIXED | README.md:87,94,96 documents Cursor and OpenCode preflights; `.cursor/hooks.json:82` and `cli-dispatch-audit.js:71` confirm their wiring.
-b09-hooks-dispatch-003 | FIXED | README.md:16 and the Codex/Devin adapter headers now use `codex exec` without `-p`.
+b09-hooks-dispatch-003 | FIXED | README.md:16 and the Codex/removed-cli adapter headers now use `codex exec` without `-p`.
 b09-hooks-dispatch-004 | FIXED | `.skilled/hooks/dispatch/claude/dispatch-preflight-lint.mjs:27` points to the shared `DISPATCH_SHAPES` registry.
 b09-hooks-dispatch-005 | FIXED | `.skilled/hooks/dispatch/codex/codex-shell-tool.test.mjs:24-32` clears all documented dispatch switches.
 b09-hooks-dispatch-006 | HELD | `.skilled/hooks/dispatch/lib/dispatch-audit.mjs:250,286` still recognizes bare `codex exec` directly but requires `-p` in text detection.
@@ -28,13 +28,13 @@ b09-hooks-dispatch-N04 | HELD | `.skilled/hooks/dispatch/lib/dispatch-rule-check
 b09-hooks-dispatch-N05 | HELD | `.skilled/hooks/dispatch/lib/dispatch-audit.mjs:446,530` still strips heredoc bodies before resolving dispatches.
 b09-hooks-dispatch-N06 | HELD | `.skilled/hooks/dispatch/lib/dispatch-audit.mjs:358-360` still matches only direct inspections.
 b09-hooks-dispatch-N07 | HELD | `.skilled/hooks/dispatch/codex/dispatch-audit-posttooluse.mjs:66` still matches the raw registry against the command.
-b09-hooks-dispatch-N08 | HELD | `.skilled/hooks/dispatch/devin/dispatch-audit-posttooluse.mjs:62` still matches the raw registry against the command.
+b09-hooks-dispatch-N08 | HELD | `.skilled/hooks/dispatch/removed-cli/dispatch-audit-posttooluse.mjs:62` still matches the raw registry against the command.
 b09-hooks-dispatch-N09 | FIXED | `.skilled/hooks/dispatch/claude/dispatch-preflight-lint.mjs:20-25` puts the Node import before local imports.
 b09-hooks-dispatch-N10 | FIXED | `.skilled/hooks/dispatch/codex/dispatch-preflight-lint.mjs:21-26` puts the Node import before local imports.
-b09-hooks-dispatch-N11 | FIXED | `.skilled/hooks/dispatch/devin/dispatch-preflight-lint.mjs:20-25` puts the Node import before local imports.
+b09-hooks-dispatch-N11 | FIXED | `.skilled/hooks/dispatch/removed-cli/dispatch-preflight-lint.mjs:20-25` puts the Node import before local imports.
 b09-hooks-dispatch-N12 | FIXED | `.skilled/hooks/dispatch/claude/dispatch-audit-posttooluse.mjs:21-25` separates Node and local import groups.
 b09-hooks-dispatch-N13 | FIXED | `.skilled/hooks/dispatch/codex/dispatch-audit-posttooluse.mjs:21-32` separates Node and local import groups.
-b09-hooks-dispatch-N14 | FIXED | `.skilled/hooks/dispatch/devin/dispatch-audit-posttooluse.mjs:20-31` separates Node and local import groups.
+b09-hooks-dispatch-N14 | FIXED | `.skilled/hooks/dispatch/removed-cli/dispatch-audit-posttooluse.mjs:20-31` separates Node and local import groups.
 b09-hooks-dispatch-N15 | FIXED | `.skilled/hooks/dispatch/cursor/dispatch-preflight-lint.mjs:18-22` separates Node and local import groups.
 b09-hooks-dispatch-N16 | FIXED | `.skilled/hooks/dispatch/codex/codex-shell-tool.test.mjs:8-14` puts Node imports before Vitest.
 b09-hooks-dispatch-N17 | FIXED | `.skilled/hooks/dispatch/lib/dispatch-audit.test.mjs:7-26` groups Node, Vitest and local imports at the top.

@@ -238,9 +238,9 @@ routes:
       - 'node .skilled/skills/system-spec-kit/runtime/cli/codex/sync-prompts.cjs --check'
       - 'node .skilled/skills/system-spec-kit/runtime/cli/pi/sync-agents-pi.cjs --check'
       - 'node .skilled/skills/system-spec-kit/runtime/cli/pi/sync-prompts-pi.cjs --check'
-      - 'node .skilled/skills/system-spec-kit/runtime/cli/dsh/sync-skills-dsh.cjs --check  # n/a, not run, while .dsh/ is absent'
-      - 'node .skilled/skills/system-spec-kit/runtime/cli/dsh/sync-prompts-dsh.cjs --check  # n/a, not run, while .dsh/ is absent'
-      - 'node .skilled/skills/system-spec-kit/runtime/cli/dsh/sync-agents-dsh.cjs --check  # n/a, not run, while .dsh/ is absent'
+      - 'node .skilled/skills/system-spec-kit/runtime/cli/removed-cli/sync-skills-removed-cli.cjs --check  # n/a, not run, while .removed-cli/ is absent'
+      - 'node .skilled/skills/system-spec-kit/runtime/cli/removed-cli/sync-prompts-removed-cli.cjs --check  # n/a, not run, while .removed-cli/ is absent'
+      - 'node .skilled/skills/system-spec-kit/runtime/cli/removed-cli/sync-agents-removed-cli.cjs --check  # n/a, not run, while .removed-cli/ is absent'
       - 'node .skilled/commands/doctor/scripts/agent-roster-mirror-check.cjs'
       - 'node .skilled/bin/check-agent-mirror-sync.cjs --all'
       - 'node .skilled/commands/doctor/scripts/command-catalog-mirror-check.cjs'
@@ -249,7 +249,7 @@ routes:
       - "runtime mirror drift"
       - "agent command mirror parity"
       - "command catalog drift"
-      - "cursor devin codex sync check"
+      - "cursor removed-cli codex sync check"
       - "discovery mirror out of sync"
       - "runtime copies drift from source"
       - "are the runtime mirrors in sync"
@@ -343,7 +343,7 @@ routes:
     default_target: true
     yaml: doctor-git-setup.yaml
     setup_vars: [execution_mode, tool]
-    allowed_flags: ["--tool=<claude|codex|devin|cursor|opencode|pi|dsh>"]
+    allowed_flags: ["--tool=<claude|codex|removed-cli|cursor|opencode|pi|removed-cli>"]
     mutating: read-only
     gate3_location: "n/a (read-only setup battery; inspects each sk-git surface in its check-only form and prints repair commands, writes nothing)"
     mcp_tools: []   # script-only battery; no MCP calls

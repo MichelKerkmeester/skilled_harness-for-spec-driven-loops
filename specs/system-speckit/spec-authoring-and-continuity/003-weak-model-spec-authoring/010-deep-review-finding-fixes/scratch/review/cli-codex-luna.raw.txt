@@ -2062,7 +2062,7 @@ Detect **where the work is happening** before deciding which standards apply.
 **Why SKILLED wins precedence**: `.skilled/` system tools (e.g. preview servers, mock fixtures, animation demos under `.skilled/skills/sk-doc/scripts/`) may import vanilla animation libraries internally without belonging to another stack's shipping artifacts. A first-match on another surface would mis-route this work to the wrong standards. The target/CWD path is the strongest unambiguous signal of which surface owns the work.
 
 **Symlink guard — required for SKILLED detection.** A downstream plugin repository symlinks
-`.opencode`, `.claude`, `.codex`, `.cursor`, and `.devin` at its root back to this hub, so hub skills
+`.opencode`, `.claude`, `.codex`, `.cursor`, and `.removed-cli` at its root back to this hub, so hub skills
 and agents are visible to tooling that expects those folders at a repo root. A literal "is there a
 `.opencode/` segment at or above CWD" test therefore reports SKILLED for **every** task in that
 repository, including one that never touches a hub file. Resolve symlinks before testing: SKILLED
@@ -8182,8 +8182,8 @@ index 0ccbd223f83..8d0f753ed17 100644
 @@ -1,6 +1,6 @@
  ---
  title: "483 -- Level 1 packet authored from the card"
--description: "This scenario validates that a cli-devin swe-2-max worker can scaffold and fill a Level 1 packet from the authoring card alone, with strict validation passing and no token left."
-+description: "This scenario validates that a cli-devin deepseek-v4-1-flash-1017-max worker can scaffold and fill a Level 1 packet from the authoring card alone, with strict validation passing and no token left."
+-description: "This scenario validates that a removed-cli swe-2-max worker can scaffold and fill a Level 1 packet from the authoring card alone, with strict validation passing and no token left."
++description: "This scenario validates that a removed-cli deepseek-v4-1-flash-1017-max worker can scaffold and fill a Level 1 packet from the authoring card alone, with strict validation passing and no token left."
  version: 1.0.0.0
  id: template-authoring-level-1-packet-authored-from-card
  ---
@@ -8191,8 +8191,8 @@ index 0ccbd223f83..8d0f753ed17 100644
  
  ## 1. OVERVIEW
  
--This scenario validates the card as an authoring instruction. It dispatches one cli-devin swe-2-max worker with the card as its guidance and a throwaway track as its only write path. The worker scaffolds and fills a Level 1 packet. The operator then runs strict validation and counts the tokens left in the four documents.
-+This scenario validates the card as an authoring instruction. It dispatches one cli-devin deepseek-v4-1-flash-1017-max worker with the card as its guidance and a throwaway track as its only write path. The worker scaffolds and fills a Level 1 packet. The operator then runs strict validation and counts the tokens left in the five documents the scaffold wrote, `goal.md` among them because the run passes `--with-goal`.
+-This scenario validates the card as an authoring instruction. It dispatches one removed-cli swe-2-max worker with the card as its guidance and a throwaway track as its only write path. The worker scaffolds and fills a Level 1 packet. The operator then runs strict validation and counts the tokens left in the four documents.
++This scenario validates the card as an authoring instruction. It dispatches one removed-cli deepseek-v4-1-flash-1017-max worker with the card as its guidance and a throwaway track as its only write path. The worker scaffolds and fills a Level 1 packet. The operator then runs strict validation and counts the tokens left in the five documents the scaffold wrote, `goal.md` among them because the run passes `--with-goal`.
  
  ### Why This Matters
  
@@ -8200,17 +8200,17 @@ index 0ccbd223f83..8d0f753ed17 100644
  
  Operators dispatch one worker, then validate the packet it wrote.
  
--- Objective: Prove that a cli-devin swe-2-max worker writes a Level 1 packet from the card, that strict validation prints `RESULT: PASSED`, and that the four documents hold no value token or open question marker.
-+- Objective: Prove that a cli-devin deepseek-v4-1-flash-1017-max worker writes a Level 1 packet from the card, that strict validation prints `RESULT: PASSED`, and that the five scaffolded documents hold no value token or open question marker.
+-- Objective: Prove that a removed-cli swe-2-max worker writes a Level 1 packet from the card, that strict validation prints `RESULT: PASSED`, and that the four documents hold no value token or open question marker.
++- Objective: Prove that a removed-cli deepseek-v4-1-flash-1017-max worker writes a Level 1 packet from the card, that strict validation prints `RESULT: PASSED`, and that the five scaffolded documents hold no value token or open question marker.
  - Playbook ID: 483.
  - Real user request: `Use the authoring card to write a complete Level 1 packet for a small feature, then prove it passes strict validation with nothing left to fill.`
  - Prompt: `Use the authoring card to write a complete Level 1 packet for a small feature, then prove it passes strict validation with nothing left to fill.`
--- Preconditions: A checkout with Node, bash and `rg` on PATH, the `devin` CLI on PATH with `devin auth status` printing `Logged in`, the operator's approval for `--permission-mode dangerous` on this run, and phase 5 closed so the card exists. The scenario needs network access and one cli-devin swe-2-max run.
--- Expected execution process: Remove any earlier throwaway track, write the worker brief, dispatch the worker with cli-devin, validate the packet it wrote, count the tokens left, then remove the track.
--- Expected signals: The worker returns a final reply and `devin` exits `0`. The packet holds `spec.md`. Strict validation prints `RESULT: PASSED`. The token count prints `0`. The track is gone at the end.
-+- Preconditions: A checkout with Node, bash and `rg` on PATH, the `devin` CLI on PATH with `devin auth status` printing `Logged in`, the operator's approval for `--permission-mode dangerous` on this run, and phase 5 closed so the card exists. The scenario needs network access and one cli-devin deepseek-v4-1-flash-1017-max run.
-+- Expected execution process: Remove any earlier throwaway track, write the worker brief, record the checkout status, dispatch the worker with cli-devin, validate the packet it wrote, count the tokens left, check that the worker changed nothing outside the track, then remove the track, the scratch path and the pointer.
-+- Expected signals: The worker returns a final reply and `devin` exits `0`. The packet holds `spec.md`. Strict validation prints `RESULT: PASSED`. The token count prints `0`. The containment check prints `escaped=0`. The track, the scratch path and the pointer are gone at the end.
+-- Preconditions: A checkout with Node, bash and `rg` on PATH, the `removed-cli` CLI on PATH with `removed-cli auth status` printing `Logged in`, the operator's approval for `--permission-mode dangerous` on this run, and phase 5 closed so the card exists. The scenario needs network access and one removed-cli swe-2-max run.
+-- Expected execution process: Remove any earlier throwaway track, write the worker brief, dispatch the worker with removed-cli, validate the packet it wrote, count the tokens left, then remove the track.
+-- Expected signals: The worker returns a final reply and `removed-cli` exits `0`. The packet holds `spec.md`. Strict validation prints `RESULT: PASSED`. The token count prints `0`. The track is gone at the end.
++- Preconditions: A checkout with Node, bash and `rg` on PATH, the `removed-cli` CLI on PATH with `removed-cli auth status` printing `Logged in`, the operator's approval for `--permission-mode dangerous` on this run, and phase 5 closed so the card exists. The scenario needs network access and one removed-cli deepseek-v4-1-flash-1017-max run.
++- Expected execution process: Remove any earlier throwaway track, write the worker brief, record the checkout status, dispatch the worker with removed-cli, validate the packet it wrote, count the tokens left, check that the worker changed nothing outside the track, then remove the track, the scratch path and the pointer.
++- Expected signals: The worker returns a final reply and `removed-cli` exits `0`. The packet holds `spec.md`. Strict validation prints `RESULT: PASSED`. The token count prints `0`. The containment check prints `escaped=0`. The track, the scratch path and the pointer are gone at the end.
  - Desired user-visible outcome: The operator sees a finished Level 1 packet that a strict run accepts, with no authoring hint left for a reader to fill.
 -- Pass/fail: PASS if the worker returns a reply, strict validation prints `RESULT: PASSED`, the token count is `0` and the track is gone. FAIL if any of those checks fails.
 +- Pass/fail: PASS if the worker returns a reply, strict validation prints `RESULT: PASSED`, the token count is `0`, the containment check prints `escaped=0` and cleanup prints `cleanup=ok`. FAIL if any of those checks fails.
@@ -8221,8 +8221,8 @@ index 0ccbd223f83..8d0f753ed17 100644
  
  ### Commands
  
--Run steps 1 to 4 from the checkout root. Step 1 writes the scratch path to a fixed file, so each later step recovers it. Step 2 runs the `devin` CLI. This scenario spends one cli-devin swe-2-max run.
-+Run steps 1 to 4 from the checkout root. Step 1 writes the scratch path to a fixed file, so each later step recovers it. Step 2 runs the `devin` CLI. This scenario spends one cli-devin deepseek-v4-1-flash-1017-max run.
+-Run steps 1 to 4 from the checkout root. Step 1 writes the scratch path to a fixed file, so each later step recovers it. Step 2 runs the `removed-cli` CLI. This scenario spends one removed-cli swe-2-max run.
++Run steps 1 to 4 from the checkout root. Step 1 writes the scratch path to a fixed file, so each later step recovers it. Step 2 runs the `removed-cli` CLI. This scenario spends one removed-cli deepseek-v4-1-flash-1017-max run.
  
  1. Clear the throwaway track and write the worker brief.
  
@@ -8244,12 +8244,12 @@ index 0ccbd223f83..8d0f753ed17 100644
 +echo "status_before=$(wc -l < "$OUT/status-before.txt" | tr -d ' ') lines"
  ```
  
- 2. Dispatch one worker with cli-devin.
+ 2. Dispatch one worker with removed-cli.
  
  ```bash
  OUT="$(cat specs/system-speckit/054-weak-model-spec-authoring/007-playbook-catalog-readme-alignment/scratch/verify/scenario-483-out.txt)"
--AI_SESSION_CHILD=1 SYSTEM_SPEC_GATE_ENFORCE=0 devin -p --model swe-2-max --permission-mode dangerous -- "$(cat "$OUT/brief.txt")" </dev/null > "$OUT/reply.txt" 2> "$OUT/reply.err"
-+AI_SESSION_CHILD=1 SYSTEM_SPEC_GATE_ENFORCE=0 devin -p --model deepseek-v4-1-flash-1017-max --permission-mode dangerous -- "$(cat "$OUT/brief.txt")" </dev/null > "$OUT/reply.txt" 2> "$OUT/reply.err"
+-AI_SESSION_CHILD=1 SYSTEM_SPEC_GATE_ENFORCE=0 removed-cli -p --model swe-2-max --permission-mode dangerous -- "$(cat "$OUT/brief.txt")" </dev/null > "$OUT/reply.txt" 2> "$OUT/reply.err"
++AI_SESSION_CHILD=1 SYSTEM_SPEC_GATE_ENFORCE=0 removed-cli -p --model deepseek-v4-1-flash-1017-max --permission-mode dangerous -- "$(cat "$OUT/brief.txt")" </dev/null > "$OUT/reply.txt" 2> "$OUT/reply.err"
  echo "devin_exit=$?"
  tail -n 1 "$OUT/reply.txt"
  ```
@@ -8307,8 +8307,8 @@ index 0ccbd223f83..8d0f753ed17 100644
  
  ### Failure Triage
  
--A missing packet means the worker did not run the scaffold command, so read `$OUT/reply.txt` and `$OUT/reply.err` and check that `devin auth status` prints `Logged in` before retrying. A free-tier rate-limit reply is a retry and not a FAIL, so wait for the reset the message names and run step 2 again. A failed strict run means the packet is incomplete, so read `$OUT/val.txt` and name the rule. A token count above zero means the card did not drive a finished fill, so record the token lines in `$OUT/val.txt` before the next run. Remove `specs/zz-pb-card` before every retry.
-+An `escaped=` count above zero means the worker wrote outside its track, so record the FAIL with `$OUT/escaped.txt` and restore each path it names before any retry. A missing packet means the worker did not run the scaffold command, so read `$OUT/reply.txt` and `$OUT/reply.err` and check that `devin auth status` prints `Logged in` before retrying. A free-tier rate-limit reply is a retry and not a FAIL, so wait for the reset the message names and run step 2 again. A failed strict run means the packet is incomplete, so read `$OUT/val.txt` and name the rule. A token count above zero means the card did not drive a finished fill, so record the token lines in `$OUT/val.txt` before the next run. Remove `specs/zz-pb-card` before every retry.
+-A missing packet means the worker did not run the scaffold command, so read `$OUT/reply.txt` and `$OUT/reply.err` and check that `removed-cli auth status` prints `Logged in` before retrying. A free-tier rate-limit reply is a retry and not a FAIL, so wait for the reset the message names and run step 2 again. A failed strict run means the packet is incomplete, so read `$OUT/val.txt` and name the rule. A token count above zero means the card did not drive a finished fill, so record the token lines in `$OUT/val.txt` before the next run. Remove `specs/zz-pb-card` before every retry.
++An `escaped=` count above zero means the worker wrote outside its track, so record the FAIL with `$OUT/escaped.txt` and restore each path it names before any retry. A missing packet means the worker did not run the scaffold command, so read `$OUT/reply.txt` and `$OUT/reply.err` and check that `removed-cli auth status` prints `Logged in` before retrying. A free-tier rate-limit reply is a retry and not a FAIL, so wait for the reset the message names and run step 2 again. A failed strict run means the packet is incomplete, so read `$OUT/val.txt` and name the rule. A token count above zero means the card did not drive a finished fill, so record the token lines in `$OUT/val.txt` before the next run. Remove `specs/zz-pb-card` before every retry.
  
  ---
  
@@ -8316,8 +8316,8 @@ index 0ccbd223f83..8d0f753ed17 100644
  - Feature catalog: [spec-authoring-card.md](../../feature-catalog/tooling-and-scripts/spec-authoring-card.md)
  - Implementation: [spec-authoring-card.md](../../references/workflows/spec-authoring-card.md)
  
--Provenance: manual only - cli-devin swe-2-max, permission mode dangerous
-+Provenance: manual only - cli-devin deepseek-v4-1-flash-1017-max, permission mode dangerous
+-Provenance: manual only - removed-cli swe-2-max, permission mode dangerous
++Provenance: manual only - removed-cli deepseek-v4-1-flash-1017-max, permission mode dangerous
  
  ---
  
@@ -9377,7 +9377,7 @@ specs/agents/018-communication-rules-consolidation/spec.md
 specs/system-speckit/048-doctor-command-audit/009-runtime-mirrors/goal.md
 specs/sk-git/033-git-setup-customization/005-setup-check-hardening/implementation-summary.md
 specs/mcp-tooling/020-obsidian-plugin-reduction/002-skill-surface-reconciliation/implementation-summary.md
-specs/sk-vision/001-sk-vision-fork-of-opencode-senses/014-cursor-devin-mcp-adapters/spec.md
+specs/sk-vision/001-sk-vision-fork-of-opencode-senses/014-cursor-removed-cli-mcp-adapters/spec.md
 specs/agents/018-communication-rules-consolidation/plan.md
 specs/sk-prompt/z_archive/003-sk-prompt-testing-playbook-and-agent-rename/spec.md
 specs/system-deep-loop/039-deprecate-improvement-modes/011-pre-existing-gate-failures/tasks.md
@@ -9388,7 +9388,7 @@ specs/mcp-tooling/020-obsidian-plugin-reduction/001-plugin-doc-removal/spec.md
 specs/sk-git/033-git-setup-customization/006-release-conformance-review/spec.md
 specs/system-deep-loop/039-deprecate-improvement-modes/011-pre-existing-gate-failures/acceptance-criteria.md
 specs/sk-design/019-sk-design-diagram-upgrade/004-corpus-and-catalog/goal.md
-specs/sk-vision/001-sk-vision-fork-of-opencode-senses/014-cursor-devin-mcp-adapters/plan.md
+specs/sk-vision/001-sk-vision-fork-of-opencode-senses/014-cursor-removed-cli-mcp-adapters/plan.md
 specs/system-speckit/048-doctor-command-audit/009-runtime-mirrors/implementation-summary.md
 specs/agents/018-communication-rules-consolidation/tasks.md
 specs/system-deep-loop/039-deprecate-improvement-modes/011-pre-existing-gate-failures/implementation-summary.md
@@ -9396,13 +9396,13 @@ specs/sk-git/033-git-setup-customization/006-release-conformance-review/plan.md
 specs/mcp-tooling/020-obsidian-plugin-reduction/001-plugin-doc-removal/plan.md
 specs/sk-design/019-sk-design-diagram-upgrade/004-corpus-and-catalog/acceptance-criteria.md
 specs/sk-doc/061-skilled-release-changelog/002-changelog-findability/spec.md
-specs/sk-vision/001-sk-vision-fork-of-opencode-senses/014-cursor-devin-mcp-adapters/tasks.md
+specs/sk-vision/001-sk-vision-fork-of-opencode-senses/014-cursor-removed-cli-mcp-adapters/tasks.md
 specs/agents/018-communication-rules-consolidation/implementation-summary.md
 specs/sk-design/019-sk-design-diagram-upgrade/004-corpus-and-catalog/implementation-summary.md
 specs/system-speckit/048-doctor-command-audit/002-mcp-debug-code-mode/spec.md
 specs/mcp-tooling/020-obsidian-plugin-reduction/001-plugin-doc-removal/tasks.md
 specs/system-deep-loop/039-deprecate-improvement-modes/003-agent-mirror-checker-relocation/spec.md
-specs/sk-vision/001-sk-vision-fork-of-opencode-senses/014-cursor-devin-mcp-adapters/implementation-summary.md
+specs/sk-vision/001-sk-vision-fork-of-opencode-senses/014-cursor-removed-cli-mcp-adapters/implementation-summary.md
 specs/sk-doc/061-skilled-release-changelog/002-changelog-findability/plan.md
 specs/mcp-tooling/020-obsidian-plugin-reduction/001-plugin-doc-removal/acceptance-criteria.md
 specs/system-speckit/048-doctor-command-audit/002-mcp-debug-code-mode/plan.md
@@ -9930,21 +9930,21 @@ specs/sk-vision/001-sk-vision-fork-of-opencode-senses/005-pi-adapter/001-extensi
 specs/sk-prompt/z_archive/005-sk-prompt-knowledge-layering/016-sk-prompt-playbook-forkability-decouple/plan.md
 specs/sk-design/z_archive/009-sk-design-claude-parity/027-comprehensive-deep-review/implementation-summary.md
 specs/sk-design/019-sk-design-diagram-upgrade/001-upgrade-research/implementation-summary.md
-specs/sk-vision/001-sk-vision-fork-of-opencode-senses/016-cursor-devin-hook-entries/spec.md
+specs/sk-vision/001-sk-vision-fork-of-opencode-senses/016-cursor-removed-cli-hook-entries/spec.md
 specs/agents/016-repo-rule-advisor-surfacing/008-gate5-card-pilot/decision-record.md
 specs/sk-prompt/z_archive/005-sk-prompt-knowledge-layering/016-sk-prompt-playbook-forkability-decouple/tasks.md
-specs/sk-vision/001-sk-vision-fork-of-opencode-senses/016-cursor-devin-hook-entries/plan.md
+specs/sk-vision/001-sk-vision-fork-of-opencode-senses/016-cursor-removed-cli-hook-entries/plan.md
 specs/sk-design/z_archive/009-sk-design-claude-parity/012-routing-benchmark-rigor/decision-record.md
 specs/agents/016-repo-rule-advisor-surfacing/008-gate5-card-pilot/spec.md
 specs/sk-prompt/z_archive/005-sk-prompt-knowledge-layering/016-sk-prompt-playbook-forkability-decouple/implementation-summary.md
 specs/mcp/mcp-tooling/z_archive/006-mcp-skill-install-doctor-standardization/tasks.md
 specs/agents/016-repo-rule-advisor-surfacing/008-gate5-card-pilot/plan.md
-specs/sk-vision/001-sk-vision-fork-of-opencode-senses/016-cursor-devin-hook-entries/tasks.md
+specs/sk-vision/001-sk-vision-fork-of-opencode-senses/016-cursor-removed-cli-hook-entries/tasks.md
 specs/sk-design/z_archive/009-sk-design-claude-parity/012-routing-benchmark-rigor/spec.md
 specs/system-speckit/048-doctor-command-audit/004-deep-loop/tasks.md
 specs/mcp/mcp-tooling/z_archive/006-mcp-skill-install-doctor-standardization/implementation-summary.md
 specs/mcp/mcp-tooling/z_archive/003-mcp-figma-transfer/002-public-figma-agent/decision-record.md
-specs/sk-vision/001-sk-vision-fork-of-opencode-senses/016-cursor-devin-hook-entries/implementation-summary.md
+specs/sk-vision/001-sk-vision-fork-of-opencode-senses/016-cursor-removed-cli-hook-entries/implementation-summary.md
 specs/system-speckit/048-doctor-command-audit/004-deep-loop/goal.md
 specs/sk-design/z_archive/009-sk-design-claude-parity/012-routing-benchmark-rigor/plan.md
 specs/system-speckit/048-doctor-command-audit/004-deep-loop/acceptance-criteria.md
@@ -10160,19 +10160,19 @@ specs/sk-prompt/z_archive/002-sk-improve-prompt-rename/005-root-and-config/plan.
 specs/system-deep-loop/039-deprecate-improvement-modes/012-residual-reference-sweep/spec.md
 specs/sk-code/003-content-quality-remediation/implementation-summary.md
 specs/system-deep-loop/039-deprecate-improvement-modes/012-residual-reference-sweep/plan.md
-specs/sk-vision/001-sk-vision-fork-of-opencode-senses/017-cursor-devin-testing-playbook/spec.md
+specs/sk-vision/001-sk-vision-fork-of-opencode-senses/017-cursor-removed-cli-testing-playbook/spec.md
 specs/sk-design/z_archive/009-sk-design-claude-parity/015-design-commands-implementation/implementation-summary.md
 specs/sk-prompt/z_archive/002-sk-improve-prompt-rename/005-root-and-config/tasks.md
-specs/sk-vision/001-sk-vision-fork-of-opencode-senses/017-cursor-devin-testing-playbook/plan.md
+specs/sk-vision/001-sk-vision-fork-of-opencode-senses/017-cursor-removed-cli-testing-playbook/plan.md
 specs/sk-code/013-private-surface-skills/001-ignore-and-commit-guard/decision-record.md
 specs/sk-prompt/z_archive/002-sk-improve-prompt-rename/005-root-and-config/implementation-summary.md
-specs/sk-vision/001-sk-vision-fork-of-opencode-senses/017-cursor-devin-testing-playbook/tasks.md
+specs/sk-vision/001-sk-vision-fork-of-opencode-senses/017-cursor-removed-cli-testing-playbook/tasks.md
 specs/sk-code/013-private-surface-skills/001-ignore-and-commit-guard/spec.md
 specs/mcp/mcp-tooling/z_archive/014-mcp-notion/005-verification-and-closeout/spec.md
 specs/sk-doc/060-create-goal-mode/012-goal-send-and-dedupe/scratch/playbook-run/SCG-004/scratch-snapshot/specs/demo-phase/001-alpha/goal.md
 specs/system-deep-loop/039-deprecate-improvement-modes/012-residual-reference-sweep/tasks.md
 specs/sk-prompt/z_archive/002-sk-improve-prompt-rename/006-advisor-and-validate/spec.md
-specs/sk-vision/001-sk-vision-fork-of-opencode-senses/017-cursor-devin-testing-playbook/implementation-summary.md
+specs/sk-vision/001-sk-vision-fork-of-opencode-senses/017-cursor-removed-cli-testing-playbook/implementation-summary.md
 specs/system-deep-loop/039-deprecate-improvement-modes/012-residual-reference-sweep/acceptance-criteria.md
 specs/mcp/mcp-tooling/z_archive/014-mcp-notion/005-verification-and-closeout/plan.md
 specs/sk-code/013-private-surface-skills/001-ignore-and-commit-guard/plan.md
@@ -10724,7 +10724,7 @@ specs/mcp/mcp-tooling/z_archive/015-notion-to-obisidian-migration/006-plugin-doc
 specs/mcp/mcp-tooling/z_archive/013-mcp-obsidian/017-health-md-live-validation-closeout/plan.md
 specs/agents/012-agent-avoidance-anti-patterns/acceptance-criteria.md
 specs/sk-design/z_archive/009-sk-design-claude-parity/001-baseline-ownership-gate/tasks.md
-specs/system-speckit/034-spec-folder-tooling/014-spec-auto-healing-research/research/lineages/devin-swe-2-max/iterations/iteration-003.md
+specs/system-speckit/034-spec-folder-tooling/014-spec-auto-healing-research/research/lineages/removed-cli-swe-2-max/iterations/iteration-003.md
 specs/sk-code/007-sk-code-obsidian-surface/008-scanners-and-gates/implementation-summary.md
 specs/sk-git/z_archive/008-research-and-requirements/tasks.md
 specs/sk-doc/060-create-goal-mode/004-parent-and-nested-goal-authoring/scratch/001-parent-and-nested-goals-fixture/002-goal-authoring/spec.md
@@ -11353,22 +11353,22 @@ specs/system-cli-orchestration/z_archive/011-cli-skill-patterns/plan.md
 specs/sk-doc/z_archive/019-skill-routing-refactor/033-json-optimization-implementation/002-baseline-capture/implementation-summary.md
 specs/system-speckit/034-spec-folder-tooling/009-gate-3-menu-series-parent/acceptance-criteria.md
 specs/sk-design/z_archive/012-sk-design-program/002-style-database/005-growth/implementation-summary.md
-specs/sk-git/z_archive/004-commit-standards-and-retroactive-rewrite/004-cli-devin-rewrite-prompts/spec.md
+specs/sk-git/z_archive/004-commit-standards-and-retroactive-rewrite/004-removed-cli-rewrite-prompts/spec.md
 specs/sk-code/z_archive/007-sk-code-motion-dev-and-playbook/003-cross-ref-metadata-sync/spec.md
 specs/sk-doc/z_archive/019-skill-routing-refactor/033-json-optimization-implementation/spec.md
 specs/system-speckit/034-spec-folder-tooling/009-gate-3-menu-series-parent/implementation-summary.md
 specs/sk-design/z_archive/012-sk-design-program/002-style-database/002-foundation/spec.md
-specs/sk-git/z_archive/004-commit-standards-and-retroactive-rewrite/004-cli-devin-rewrite-prompts/plan.md
+specs/sk-git/z_archive/004-commit-standards-and-retroactive-rewrite/004-removed-cli-rewrite-prompts/plan.md
 specs/system-cli-orchestration/z_archive/011-cli-skill-patterns/tasks.md
 specs/sk-code/z_archive/007-sk-code-motion-dev-and-playbook/003-cross-ref-metadata-sync/plan.md
 specs/system-speckit/034-spec-folder-tooling/003-track-root-children/spec.md
 specs/sk-design/z_archive/012-sk-design-program/002-style-database/002-foundation/plan.md
 specs/sk-code/z_archive/007-sk-code-motion-dev-and-playbook/003-cross-ref-metadata-sync/tasks.md
 specs/system-cli-orchestration/z_archive/011-cli-skill-patterns/implementation-summary.md
-specs/sk-git/z_archive/004-commit-standards-and-retroactive-rewrite/004-cli-devin-rewrite-prompts/tasks.md
+specs/sk-git/z_archive/004-commit-standards-and-retroactive-rewrite/004-removed-cli-rewrite-prompts/tasks.md
 specs/system-speckit/034-spec-folder-tooling/003-track-root-children/plan.md
 specs/sk-design/z_archive/012-sk-design-program/002-style-database/002-foundation/tasks.md
-specs/sk-git/z_archive/004-commit-standards-and-retroactive-rewrite/004-cli-devin-rewrite-prompts/implementation-summary.md
+specs/sk-git/z_archive/004-commit-standards-and-retroactive-rewrite/004-removed-cli-rewrite-prompts/implementation-summary.md
 specs/sk-code/z_archive/007-sk-code-motion-dev-and-playbook/003-cross-ref-metadata-sync/implementation-summary.md
 specs/system-speckit/034-spec-folder-tooling/003-track-root-children/tasks.md
 specs/sk-design/z_archive/012-sk-design-program/002-style-database/002-foundation/implementation-summary.md
@@ -12043,24 +12043,24 @@ specs/sk-doc/z_archive/019-skill-routing-refactor/004-trigger-scoping-and-handof
 specs/system-speckit/034-spec-folder-tooling/016-research-recommendations/005-healer-phrase-seeding/acceptance-criteria.md
 specs/sk-doc/z_archive/019-skill-routing-refactor/handover.md
 specs/sk-code/001-sk-code-parent/009-cutover-and-rollout/plan.md
-specs/system-cli-orchestration/z_archive/054-combo-matrix-devin-arg-conformance/spec.md
+specs/system-cli-orchestration/z_archive/054-combo-matrix-removed-cli-arg-conformance/spec.md
 specs/system-speckit/034-spec-folder-tooling/016-research-recommendations/005-healer-phrase-seeding/implementation-summary.md
 specs/sk-code/001-sk-code-parent/009-cutover-and-rollout/tasks.md
 specs/system-deep-loop/z_archive/020-skill-readme-standardization/005-deep-research-readme/implementation-summary.md
 specs/sk-code/z_archive/012-sk-code-animation-mining/spec.md
 specs/system-speckit/034-spec-folder-tooling/016-research-recommendations/010-upgrade-reversibility/spec.md
-specs/system-cli-orchestration/z_archive/054-combo-matrix-devin-arg-conformance/plan.md
+specs/system-cli-orchestration/z_archive/054-combo-matrix-removed-cli-arg-conformance/plan.md
 specs/sk-code/001-sk-code-parent/009-cutover-and-rollout/implementation-summary.md
 specs/sk-code/z_archive/012-sk-code-animation-mining/plan.md
 specs/sk-doc/z_archive/019-skill-routing-refactor/030-mode-sk-prefix-rename/011-rename-fallout-remediation/spec.md
 specs/system-deep-loop/z_archive/020-skill-readme-standardization/002-deep-context-readme/spec.md
 specs/system-speckit/034-spec-folder-tooling/016-research-recommendations/010-upgrade-reversibility/plan.md
-specs/system-cli-orchestration/z_archive/054-combo-matrix-devin-arg-conformance/tasks.md
+specs/system-cli-orchestration/z_archive/054-combo-matrix-removed-cli-arg-conformance/tasks.md
 specs/sk-code/001-sk-code-parent/016-sk-code-content-coherence/decision-record.md
 specs/system-deep-loop/z_archive/020-skill-readme-standardization/002-deep-context-readme/plan.md
 specs/sk-code/z_archive/012-sk-code-animation-mining/tasks.md
 specs/sk-doc/z_archive/019-skill-routing-refactor/030-mode-sk-prefix-rename/011-rename-fallout-remediation/plan.md
-specs/system-cli-orchestration/z_archive/054-combo-matrix-devin-arg-conformance/implementation-summary.md
+specs/system-cli-orchestration/z_archive/054-combo-matrix-removed-cli-arg-conformance/implementation-summary.md
 specs/sk-code/001-sk-code-parent/016-sk-code-content-coherence/spec.md
 specs/system-speckit/034-spec-folder-tooling/016-research-recommendations/010-upgrade-reversibility/tasks.md
 specs/sk-code/z_archive/012-sk-code-animation-mining/implementation-summary.md
@@ -12969,13 +12969,13 @@ specs/sk-design/z_archive/012-sk-design-program/004-hallmark-design-system/003-a
 specs/sk-code/011-sk-code-poinytail-based-refinement/016-residual-closeout/002-hooks-readme-voice/spec.md
 specs/sk-doc/z_archive/019-skill-routing-refactor/025-doctrine-coherence-sweep/spec.md
 specs/system-deep-loop/z_archive/026-goal-opencode-plugin/016-plugin-correctness-fixes/tasks.md
-specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/002-eval-rig/decision-record.md
+specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/002-eval-rig/decision-record.md
 specs/system-deep-loop/z_archive/026-goal-opencode-plugin/016-plugin-correctness-fixes/implementation-summary.md
 specs/sk-design/z_archive/012-sk-design-program/004-hallmark-design-system/003-authored-cards/tasks.md
 specs/sk-code/011-sk-code-poinytail-based-refinement/016-residual-closeout/002-hooks-readme-voice/plan.md
 specs/sk-doc/z_archive/019-skill-routing-refactor/025-doctrine-coherence-sweep/plan.md
 specs/sk-design/z_archive/012-sk-design-program/004-hallmark-design-system/003-authored-cards/implementation-summary.md
-specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/002-eval-rig/spec.md
+specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/002-eval-rig/spec.md
 specs/system-deep-loop/z_archive/026-goal-opencode-plugin/003-goal-command/spec.md
 specs/sk-doc/z_archive/019-skill-routing-refactor/025-doctrine-coherence-sweep/tasks.md
 specs/sk-code/011-sk-code-poinytail-based-refinement/016-residual-closeout/002-hooks-readme-voice/tasks.md
@@ -13010,7 +13010,7 @@ specs/sk-code/011-sk-code-poinytail-based-refinement/016-residual-closeout/goal.
 specs/sk-code/011-sk-code-poinytail-based-refinement/016-residual-closeout/004-battery-misses/spec.md
 specs/sk-design/z_archive/012-sk-design-program/005-reviews-and-remediation/003-remediation-program-review/spec.md
 specs/system-speckit/051-symlinked-runtime-root/spec.md
-specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/002-eval-rig/plan.md
+specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/002-eval-rig/plan.md
 specs/sk-code/011-sk-code-poinytail-based-refinement/016-residual-closeout/004-battery-misses/plan.md
 specs/system-speckit/051-symlinked-runtime-root/plan.md
 specs/sk-design/z_archive/012-sk-design-program/005-reviews-and-remediation/003-remediation-program-review/plan.md
@@ -13022,10 +13022,10 @@ specs/system-deep-loop/z_archive/002-sk-agent-improver-test-report-alignment/spe
 specs/sk-code/011-sk-code-poinytail-based-refinement/016-residual-closeout/004-battery-misses/implementation-summary.md
 specs/system-speckit/051-symlinked-runtime-root/implementation-summary.md
 specs/sk-code/011-sk-code-poinytail-based-refinement/016-residual-closeout/008-surface-hint-hub-root/spec.md
-specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/002-eval-rig/tasks.md
+specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/002-eval-rig/tasks.md
 specs/system-speckit/035-retire-memory-era-tests/spec.md
 specs/sk-code/011-sk-code-poinytail-based-refinement/016-residual-closeout/008-surface-hint-hub-root/plan.md
-specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/002-eval-rig/implementation-summary.md
+specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/002-eval-rig/implementation-summary.md
 specs/system-deep-loop/z_archive/002-sk-agent-improver-test-report-alignment/002-stress-test-implementation/handover.md
 specs/system-speckit/035-retire-memory-era-tests/plan.md
 specs/sk-code/011-sk-code-poinytail-based-refinement/016-residual-closeout/008-surface-hint-hub-root/tasks.md
@@ -13037,80 +13037,80 @@ specs/system-speckit/035-retire-memory-era-tests/implementation-summary.md
 specs/sk-code/011-sk-code-poinytail-based-refinement/016-residual-closeout/008-surface-hint-hub-root/implementation-summary.md
 specs/system-deep-loop/z_archive/026-goal-opencode-plugin/009-speckit-command-goal-prompt-offer/plan.md
 specs/system-deep-loop/z_archive/002-sk-agent-improver-test-report-alignment/002-stress-test-implementation/decision-record.md
-specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/006-cross-cli-rcaf-propagation/decision-record.md
+specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/006-cross-cli-rcaf-propagation/decision-record.md
 specs/sk-code/011-sk-code-poinytail-based-refinement/016-residual-closeout/009-reducer-config-message/spec.md
 specs/system-deep-loop/z_archive/026-goal-opencode-plugin/009-speckit-command-goal-prompt-offer/tasks.md
 specs/system-speckit/z_archive/019-readme-and-summary-with-hvr/decision-record.md
-specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/006-cross-cli-rcaf-propagation/spec.md
+specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/006-cross-cli-rcaf-propagation/spec.md
 specs/system-deep-loop/z_archive/002-sk-agent-improver-test-report-alignment/002-stress-test-implementation/spec.md
 specs/system-deep-loop/z_archive/026-goal-opencode-plugin/009-speckit-command-goal-prompt-offer/implementation-summary.md
 specs/sk-code/011-sk-code-poinytail-based-refinement/016-residual-closeout/009-reducer-config-message/plan.md
 specs/system-speckit/z_archive/019-readme-and-summary-with-hvr/spec.md
-specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/006-cross-cli-rcaf-propagation/plan.md
+specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/006-cross-cli-rcaf-propagation/plan.md
 specs/sk-doc/z_archive/019-skill-routing-refactor/timeline.md
 specs/system-deep-loop/z_archive/002-sk-agent-improver-test-report-alignment/002-stress-test-implementation/plan.md
 specs/sk-code/011-sk-code-poinytail-based-refinement/016-residual-closeout/009-reducer-config-message/tasks.md
 specs/system-deep-loop/z_archive/026-goal-opencode-plugin/007-sk-prompt-goal-enhancement/spec.md
 specs/system-speckit/z_archive/019-readme-and-summary-with-hvr/plan.md
 specs/sk-code/011-sk-code-poinytail-based-refinement/016-residual-closeout/009-reducer-config-message/goal.md
-specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/006-cross-cli-rcaf-propagation/tasks.md
+specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/006-cross-cli-rcaf-propagation/tasks.md
 specs/system-deep-loop/z_archive/002-sk-agent-improver-test-report-alignment/002-stress-test-implementation/tasks.md
 specs/sk-doc/z_archive/019-skill-routing-refactor/027-program-deep-review/spec.md
 specs/system-deep-loop/z_archive/026-goal-opencode-plugin/007-sk-prompt-goal-enhancement/plan.md
 specs/system-deep-loop/z_archive/002-sk-agent-improver-test-report-alignment/002-stress-test-implementation/implementation-summary.md
 specs/sk-code/011-sk-code-poinytail-based-refinement/016-residual-closeout/009-reducer-config-message/implementation-summary.md
-specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/006-cross-cli-rcaf-propagation/implementation-summary.md
+specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/006-cross-cli-rcaf-propagation/implementation-summary.md
 specs/sk-doc/z_archive/019-skill-routing-refactor/027-program-deep-review/plan.md
 specs/system-deep-loop/z_archive/026-goal-opencode-plugin/007-sk-prompt-goal-enhancement/tasks.md
 specs/system-deep-loop/z_archive/026-goal-opencode-plugin/007-sk-prompt-goal-enhancement/implementation-summary.md
-specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/spec.md
+specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/spec.md
 specs/system-deep-loop/z_archive/002-sk-agent-improver-test-report-alignment/003-followup-research/handover.md
 specs/sk-code/011-sk-code-poinytail-based-refinement/016-residual-closeout/007-dispatch-wrapper-scan/spec.md
 specs/system-deep-loop/z_archive/002-sk-agent-improver-test-report-alignment/003-followup-research/resource-map.md
-specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/004-skill-uplift/decision-record.md
+specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/004-skill-uplift/decision-record.md
 specs/system-speckit/z_archive/019-readme-and-summary-with-hvr/tasks.md
 specs/system-deep-loop/z_archive/026-goal-opencode-plugin/015-packet-hygiene-and-narrative-integrity/spec.md
 specs/sk-code/011-sk-code-poinytail-based-refinement/016-residual-closeout/007-dispatch-wrapper-scan/plan.md
 specs/system-deep-loop/z_archive/002-sk-agent-improver-test-report-alignment/003-followup-research/decision-record.md
-specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/004-skill-uplift/spec.md
+specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/004-skill-uplift/spec.md
 specs/system-speckit/z_archive/019-readme-and-summary-with-hvr/implementation-summary.md
 specs/system-deep-loop/z_archive/026-goal-opencode-plugin/015-packet-hygiene-and-narrative-integrity/plan.md
 specs/sk-code/011-sk-code-poinytail-based-refinement/016-residual-closeout/007-dispatch-wrapper-scan/tasks.md
 specs/system-deep-loop/z_archive/002-sk-agent-improver-test-report-alignment/003-followup-research/spec.md
-specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/004-skill-uplift/plan.md
+specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/004-skill-uplift/plan.md
 specs/sk-code/011-sk-code-poinytail-based-refinement/016-residual-closeout/007-dispatch-wrapper-scan/goal.md
 specs/system-speckit/z_archive/011-upgrade-auto-populate/decision-record.md
 specs/system-deep-loop/z_archive/002-sk-agent-improver-test-report-alignment/003-followup-research/plan.md
-specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/004-skill-uplift/tasks.md
+specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/004-skill-uplift/tasks.md
 specs/system-speckit/z_archive/011-upgrade-auto-populate/spec.md
 specs/sk-code/011-sk-code-poinytail-based-refinement/016-residual-closeout/007-dispatch-wrapper-scan/implementation-summary.md
 specs/system-deep-loop/z_archive/026-goal-opencode-plugin/015-packet-hygiene-and-narrative-integrity/tasks.md
 specs/system-deep-loop/z_archive/002-sk-agent-improver-test-report-alignment/003-followup-research/tasks.md
 specs/system-deep-loop/z_archive/026-goal-opencode-plugin/015-packet-hygiene-and-narrative-integrity/implementation-summary.md
 specs/system-speckit/z_archive/011-upgrade-auto-populate/plan.md
-specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/004-skill-uplift/implementation-summary.md
+specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/004-skill-uplift/implementation-summary.md
 specs/system-deep-loop/z_archive/002-sk-agent-improver-test-report-alignment/003-followup-research/implementation-summary.md
 specs/sk-design/z_archive/012-sk-design-program/005-reviews-and-remediation/003-remediation-program-review/tasks.md
 specs/sk-code/011-sk-code-poinytail-based-refinement/016-residual-closeout/010-final-gate-ledger/spec.md
 specs/system-speckit/z_archive/011-upgrade-auto-populate/tasks.md
 specs/system-deep-loop/z_archive/026-goal-opencode-plugin/010-security-and-correctness-fixes/spec.md
-specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/007-cross-model-validation/decision-record.md
+specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/007-cross-model-validation/decision-record.md
 specs/sk-code/011-sk-code-poinytail-based-refinement/016-residual-closeout/010-final-gate-ledger/plan.md
 specs/sk-design/z_archive/012-sk-design-program/005-reviews-and-remediation/003-remediation-program-review/implementation-summary.md
 specs/system-deep-loop/z_archive/026-goal-opencode-plugin/010-security-and-correctness-fixes/plan.md
 specs/system-speckit/z_archive/011-upgrade-auto-populate/implementation-summary.md
-specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/007-cross-model-validation/spec.md
+specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/007-cross-model-validation/spec.md
 specs/sk-design/z_archive/012-sk-design-program/005-reviews-and-remediation/spec.md
 specs/sk-code/011-sk-code-poinytail-based-refinement/016-residual-closeout/010-final-gate-ledger/tasks.md
 specs/system-speckit/z_archive/016-index-workflows-code/decision-record.md
-specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/007-cross-model-validation/plan.md
+specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/007-cross-model-validation/plan.md
 specs/system-deep-loop/z_archive/026-goal-opencode-plugin/010-security-and-correctness-fixes/tasks.md
 specs/sk-code/011-sk-code-poinytail-based-refinement/016-residual-closeout/010-final-gate-ledger/goal.md
 specs/system-speckit/z_archive/016-index-workflows-code/spec.md
 specs/system-deep-loop/z_archive/026-goal-opencode-plugin/010-security-and-correctness-fixes/implementation-summary.md
 specs/sk-design/z_archive/012-sk-design-program/005-reviews-and-remediation/002-session-shipped-work-review/spec.md
 specs/sk-code/011-sk-code-poinytail-based-refinement/016-residual-closeout/010-final-gate-ledger/implementation-summary.md
-specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/007-cross-model-validation/tasks.md
+specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/007-cross-model-validation/tasks.md
 specs/system-speckit/z_archive/016-index-workflows-code/plan.md
 specs/system-deep-loop/z_archive/026-goal-opencode-plugin/019-code-refinements/spec.md
 specs/sk-code/011-sk-code-poinytail-based-refinement/016-residual-closeout/006-closeout-deep-review/spec.md
@@ -13340,7 +13340,7 @@ specs/system-deep-loop/z_archive/029-deep-loop-runtime/spec.md
 specs/sk-design/z_archive/016-deprecate-sk-design-interface/005-delete-hub-and-interface-commands/implementation-summary.md
 specs/system-deep-loop/z_archive/024-deep-loop-improved/009-research-backlog-remediation/010-validate-sh-template-detection/implementation-summary.md
 specs/sk-code/011-sk-code-poinytail-based-refinement/012-post-merge-deep-review/004-hub-doc-pointers/tasks.md
-specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/007-cross-model-validation/implementation-summary.md
+specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/007-cross-model-validation/implementation-summary.md
 specs/sk-code/011-sk-code-poinytail-based-refinement/012-post-merge-deep-review/004-hub-doc-pointers/goal.md
 specs/system-deep-loop/z_archive/029-deep-loop-runtime/005-stop-input-corroboration/spec.md
 specs/sk-doc/z_archive/019-skill-routing-refactor/001-research/009-oob-idea-deep-dives/004-no-wrong-door-handoff/plan.md
@@ -13369,24 +13369,24 @@ specs/system-deep-loop/z_archive/025-deep-loop-gpt-reliability/002-routing-dispa
 specs/sk-doc/z_archive/019-skill-routing-refactor/001-research/009-oob-idea-deep-dives/008-trp-decomposition/plan.md
 specs/sk-code/011-sk-code-poinytail-based-refinement/012-post-merge-deep-review/007-remediation-review-fixes/plan.md
 specs/system-deep-loop/z_archive/029-deep-loop-runtime/002-fanout-determinism-observability/plan.md
-specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/001-council-design/decision-record.md
+specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/001-council-design/decision-record.md
 specs/system-deep-loop/z_archive/025-deep-loop-gpt-reliability/002-routing-dispatch-and-identity/004-command-pre-route-headers/plan.md
 specs/system-deep-loop/z_archive/024-deep-loop-improved/009-research-backlog-remediation/001-fanout-merge-schema-tolerance/spec.md
 specs/sk-doc/z_archive/019-skill-routing-refactor/001-research/009-oob-idea-deep-dives/008-trp-decomposition/tasks.md
 specs/sk-design/z_archive/016-deprecate-sk-design-interface/006-reference-cleanup-and-reconcile/spec.md
-specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/001-council-design/spec.md
+specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/001-council-design/spec.md
 specs/sk-code/011-sk-code-poinytail-based-refinement/012-post-merge-deep-review/007-remediation-review-fixes/tasks.md
 specs/system-deep-loop/z_archive/029-deep-loop-runtime/002-fanout-determinism-observability/tasks.md
 specs/system-deep-loop/z_archive/025-deep-loop-gpt-reliability/002-routing-dispatch-and-identity/004-command-pre-route-headers/tasks.md
 specs/system-deep-loop/z_archive/024-deep-loop-improved/009-research-backlog-remediation/001-fanout-merge-schema-tolerance/plan.md
 specs/system-deep-loop/z_archive/029-deep-loop-runtime/002-fanout-determinism-observability/implementation-summary.md
-specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/001-council-design/plan.md
+specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/001-council-design/plan.md
 specs/sk-code/011-sk-code-poinytail-based-refinement/012-post-merge-deep-review/007-remediation-review-fixes/goal.md
 specs/system-deep-loop/z_archive/025-deep-loop-gpt-reliability/002-routing-dispatch-and-identity/004-command-pre-route-headers/implementation-summary.md
 specs/sk-design/z_archive/016-deprecate-sk-design-interface/006-reference-cleanup-and-reconcile/plan.md
 specs/system-deep-loop/z_archive/024-deep-loop-improved/009-research-backlog-remediation/001-fanout-merge-schema-tolerance/tasks.md
 specs/sk-code/011-sk-code-poinytail-based-refinement/012-post-merge-deep-review/007-remediation-review-fixes/implementation-summary.md
-specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/001-council-design/tasks.md
+specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/001-council-design/tasks.md
 specs/system-deep-loop/z_archive/024-deep-loop-improved/009-research-backlog-remediation/001-fanout-merge-schema-tolerance/implementation-summary.md
 specs/system-deep-loop/z_archive/029-deep-loop-runtime/014-deep-loop-locks-state-and-recovery/spec.md
 specs/sk-design/z_archive/016-deprecate-sk-design-interface/006-reference-cleanup-and-reconcile/tasks.md
@@ -13394,7 +13394,7 @@ specs/system-deep-loop/z_archive/025-deep-loop-gpt-reliability/002-routing-dispa
 specs/sk-code/011-sk-code-poinytail-based-refinement/012-post-merge-deep-review/001-hook-stdin-deadlines/spec.md
 specs/system-deep-loop/z_archive/029-deep-loop-runtime/014-deep-loop-locks-state-and-recovery/plan.md
 specs/sk-doc/z_archive/019-skill-routing-refactor/001-research/009-oob-idea-deep-dives/005-calibrated-negotiation/plan.md
-specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/001-council-design/implementation-summary.md
+specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/001-council-design/implementation-summary.md
 specs/system-deep-loop/z_archive/024-deep-loop-improved/009-research-backlog-remediation/009-convergence-design-and-hardening/decision-record.md
 specs/sk-design/z_archive/016-deprecate-sk-design-interface/006-reference-cleanup-and-reconcile/implementation-summary.md
 specs/system-deep-loop/z_archive/025-deep-loop-gpt-reliability/002-routing-dispatch-and-identity/007-orchestrate-universal-routing/plan.md
@@ -13403,12 +13403,12 @@ specs/sk-code/011-sk-code-poinytail-based-refinement/012-post-merge-deep-review/
 specs/sk-doc/z_archive/019-skill-routing-refactor/001-research/009-oob-idea-deep-dives/005-calibrated-negotiation/tasks.md
 specs/system-deep-loop/z_archive/024-deep-loop-improved/009-research-backlog-remediation/009-convergence-design-and-hardening/spec.md
 specs/system-deep-loop/z_archive/029-deep-loop-runtime/014-deep-loop-locks-state-and-recovery/implementation-summary.md
-specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/005-extraction-rerun/decision-record.md
+specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/005-extraction-rerun/decision-record.md
 specs/system-deep-loop/z_archive/025-deep-loop-gpt-reliability/002-routing-dispatch-and-identity/007-orchestrate-universal-routing/tasks.md
 specs/sk-design/z_archive/016-deprecate-sk-design-interface/003-standalone-rewire-and-metadata/spec.md
 specs/system-deep-loop/z_archive/029-deep-loop-runtime/003-fanout-failure-recovery/spec.md
 specs/system-deep-loop/z_archive/025-deep-loop-gpt-reliability/002-routing-dispatch-and-identity/007-orchestrate-universal-routing/implementation-summary.md
-specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/005-extraction-rerun/spec.md
+specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/005-extraction-rerun/spec.md
 specs/sk-code/011-sk-code-poinytail-based-refinement/012-post-merge-deep-review/001-hook-stdin-deadlines/tasks.md
 specs/system-deep-loop/z_archive/024-deep-loop-improved/009-research-backlog-remediation/009-convergence-design-and-hardening/plan.md
 specs/system-deep-loop/z_archive/029-deep-loop-runtime/003-fanout-failure-recovery/plan.md
@@ -13418,18 +13418,18 @@ specs/system-deep-loop/z_archive/025-deep-loop-gpt-reliability/002-routing-dispa
 specs/system-deep-loop/z_archive/024-deep-loop-improved/009-research-backlog-remediation/009-convergence-design-and-hardening/tasks.md
 specs/sk-code/011-sk-code-poinytail-based-refinement/012-post-merge-deep-review/001-hook-stdin-deadlines/goal.md
 specs/sk-design/z_archive/016-deprecate-sk-design-interface/003-standalone-rewire-and-metadata/tasks.md
-specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/005-extraction-rerun/plan.md
+specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/005-extraction-rerun/plan.md
 specs/sk-doc/z_archive/019-skill-routing-refactor/001-research/009-oob-idea-deep-dives/002-replayable-correction-overlay/plan.md
 specs/system-deep-loop/z_archive/029-deep-loop-runtime/003-fanout-failure-recovery/implementation-summary.md
 specs/system-deep-loop/z_archive/024-deep-loop-improved/009-research-backlog-remediation/009-convergence-design-and-hardening/implementation-summary.md
-specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/005-extraction-rerun/tasks.md
+specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/005-extraction-rerun/tasks.md
 specs/sk-code/011-sk-code-poinytail-based-refinement/012-post-merge-deep-review/001-hook-stdin-deadlines/implementation-summary.md
 specs/system-deep-loop/z_archive/029-deep-loop-runtime/011-deep-research-loop-instrumentation/spec.md
 specs/sk-design/z_archive/016-deprecate-sk-design-interface/003-standalone-rewire-and-metadata/implementation-summary.md
 specs/system-deep-loop/z_archive/025-deep-loop-gpt-reliability/002-routing-dispatch-and-identity/003-agent-dispatch-hardening/spec.md
 specs/sk-doc/z_archive/019-skill-routing-refactor/001-research/009-oob-idea-deep-dives/002-replayable-correction-overlay/tasks.md
 specs/system-deep-loop/z_archive/029-deep-loop-runtime/011-deep-research-loop-instrumentation/plan.md
-specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/005-extraction-rerun/implementation-summary.md
+specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/005-extraction-rerun/implementation-summary.md
 specs/system-deep-loop/z_archive/029-deep-loop-runtime/011-deep-research-loop-instrumentation/tasks.md
 specs/system-deep-loop/z_archive/025-deep-loop-gpt-reliability/002-routing-dispatch-and-identity/003-agent-dispatch-hardening/plan.md
 specs/system-deep-loop/z_archive/024-deep-loop-improved/009-research-backlog-remediation/007-parent-scaffold-and-governance-docs/spec.md
@@ -13440,13 +13440,13 @@ specs/system-deep-loop/z_archive/025-deep-loop-gpt-reliability/002-routing-dispa
 specs/sk-design/z_archive/016-deprecate-sk-design-interface/004-fold-design-knowledge/plan.md
 specs/system-deep-loop/z_archive/029-deep-loop-runtime/006-continuity-threading/spec.md
 specs/system-deep-loop/z_archive/024-deep-loop-improved/009-research-backlog-remediation/007-parent-scaffold-and-governance-docs/plan.md
-specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/003-eval-loop/decision-record.md
+specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/003-eval-loop/decision-record.md
 specs/sk-code/011-sk-code-poinytail-based-refinement/012-post-merge-deep-review/005-claim-corrections/plan.md
 specs/system-deep-loop/z_archive/025-deep-loop-gpt-reliability/002-routing-dispatch-and-identity/003-agent-dispatch-hardening/implementation-summary.md
 specs/system-deep-loop/z_archive/029-deep-loop-runtime/006-continuity-threading/plan.md
 specs/sk-doc/z_archive/019-skill-routing-refactor/001-research/009-oob-idea-deep-dives/003-typed-no-destination/plan.md
 specs/sk-design/z_archive/016-deprecate-sk-design-interface/004-fold-design-knowledge/tasks.md
-specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/003-eval-loop/spec.md
+specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/003-eval-loop/spec.md
 specs/system-deep-loop/z_archive/024-deep-loop-improved/009-research-backlog-remediation/007-parent-scaffold-and-governance-docs/tasks.md
 specs/system-deep-loop/z_archive/029-deep-loop-runtime/006-continuity-threading/tasks.md
 specs/system-deep-loop/z_archive/025-deep-loop-gpt-reliability/002-routing-dispatch-and-identity/008-ai-council-subagent-only/decision-record.md
@@ -13455,18 +13455,18 @@ specs/sk-doc/z_archive/019-skill-routing-refactor/001-research/009-oob-idea-deep
 specs/system-deep-loop/z_archive/029-deep-loop-runtime/006-continuity-threading/implementation-summary.md
 specs/system-deep-loop/z_archive/024-deep-loop-improved/009-research-backlog-remediation/007-parent-scaffold-and-governance-docs/implementation-summary.md
 specs/system-speckit/z_archive/024-compact-code-graph/scratch/audit-2026-04-24/findings-metadata.md
-specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/003-eval-loop/plan.md
+specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/003-eval-loop/plan.md
 specs/sk-design/z_archive/016-deprecate-sk-design-interface/004-fold-design-knowledge/implementation-summary.md
 specs/sk-code/011-sk-code-poinytail-based-refinement/012-post-merge-deep-review/005-claim-corrections/goal.md
 specs/system-deep-loop/z_archive/025-deep-loop-gpt-reliability/002-routing-dispatch-and-identity/008-ai-council-subagent-only/spec.md
 specs/system-deep-loop/z_archive/029-deep-loop-runtime/012-fix-deep-loop-workflow-state/spec.md
 specs/system-deep-loop/z_archive/024-deep-loop-improved/009-research-backlog-remediation/006-review-registry-and-metadata-backfill/spec.md
-specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/003-eval-loop/tasks.md
+specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/003-eval-loop/tasks.md
 specs/system-deep-loop/z_archive/029-deep-loop-runtime/012-fix-deep-loop-workflow-state/plan.md
 specs/sk-code/011-sk-code-poinytail-based-refinement/012-post-merge-deep-review/005-claim-corrections/implementation-summary.md
 specs/system-deep-loop/z_archive/025-deep-loop-gpt-reliability/002-routing-dispatch-and-identity/008-ai-council-subagent-only/plan.md
 specs/system-speckit/z_archive/024-compact-code-graph/002-session-start-hook/spec.md
-specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/003-eval-loop/implementation-summary.md
+specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/003-eval-loop/implementation-summary.md
 specs/system-deep-loop/z_archive/024-deep-loop-improved/009-research-backlog-remediation/006-review-registry-and-metadata-backfill/plan.md
 specs/system-deep-loop/z_archive/029-deep-loop-runtime/012-fix-deep-loop-workflow-state/tasks.md
 specs/sk-doc/z_archive/019-skill-routing-refactor/001-research/009-oob-idea-deep-dives/007-proof-carrying-commit/plan.md
@@ -13747,17 +13747,17 @@ specs/sk-design/018-sk-design-parent-v2/011-router-vocabulary-repair/plan.md
 specs/system-deep-loop/z_archive/025-deep-loop-gpt-reliability/spec.md
 specs/sk-design/z_archive/011-sk-design-styles-utilization/008-interface-audit-pilots/implementation-summary.md
 specs/sk-doc/z_archive/019-skill-routing-refactor/001-research/003-sk-design-routing-research/spec.md
-specs/system-cli-orchestration/z_archive/065-retire-gemini-devin-route/spec.md
+specs/system-cli-orchestration/z_archive/065-retire-gemini-removed-cli-route/spec.md
 specs/sk-doc/z_archive/019-skill-routing-refactor/001-research/003-sk-design-routing-research/plan.md
-specs/system-cli-orchestration/z_archive/065-retire-gemini-devin-route/plan.md
+specs/system-cli-orchestration/z_archive/065-retire-gemini-removed-cli-route/plan.md
 specs/sk-doc/z_archive/019-skill-routing-refactor/001-research/003-sk-design-routing-research/tasks.md
 specs/system-deep-loop/z_archive/025-deep-loop-gpt-reliability/005-skill-doc-hygiene/spec.md
 specs/sk-design/z_archive/011-sk-design-styles-utilization/007-shared-context-seam/spec.md
-specs/system-cli-orchestration/z_archive/065-retire-gemini-devin-route/tasks.md
+specs/system-cli-orchestration/z_archive/065-retire-gemini-removed-cli-route/tasks.md
 specs/sk-design/018-sk-design-parent-v2/011-router-vocabulary-repair/tasks.md
 specs/sk-doc/z_archive/019-skill-routing-refactor/001-research/003-sk-design-routing-research/implementation-summary.md
 specs/sk-design/z_archive/011-sk-design-styles-utilization/007-shared-context-seam/plan.md
-specs/system-cli-orchestration/z_archive/065-retire-gemini-devin-route/implementation-summary.md
+specs/system-cli-orchestration/z_archive/065-retire-gemini-removed-cli-route/implementation-summary.md
 specs/system-deep-loop/z_archive/025-deep-loop-gpt-reliability/005-skill-doc-hygiene/001-skill-doc-drift-audit/spec.md
 specs/sk-design/018-sk-design-parent-v2/011-router-vocabulary-repair/goal.md
 specs/sk-design/z_archive/011-sk-design-styles-utilization/007-shared-context-seam/tasks.md
@@ -13813,14 +13813,14 @@ specs/sk-design/018-sk-design-parent-v2/010-readme-human-voice/spec.md
 specs/sk-design/018-sk-design-parent-v2/009-router-conformance/implementation-summary.md
 specs/system-deep-loop/z_archive/035-command-surface-benchmark/006-command-topology-pilot/behavior_benchmark/fixtures/dab-015-monolithic/tasks.md
 specs/sk-design/z_archive/011-sk-design-styles-utilization/003-global-modes-utilization/spec.md
-specs/system-cli-orchestration/z_archive/057-roster-drop-grok-from-devin/spec.md
+specs/system-cli-orchestration/z_archive/057-roster-drop-grok-from-removed-cli/spec.md
 specs/system-speckit/z_archive/005-upgrade-speckit-docs/plan.md
 specs/sk-design/z_archive/014-template-conformance/007-hub-root/002-changelog/tasks.md
 specs/sk-design/z_archive/011-sk-design-styles-utilization/003-global-modes-utilization/plan.md
 specs/sk-design/018-sk-design-parent-v2/014-typed-handoff-shadow-pilot/spec.md
 specs/sk-design/018-sk-design-parent-v2/010-readme-human-voice/plan.md
 specs/system-deep-loop/z_archive/025-deep-loop-gpt-reliability/005-skill-doc-hygiene/001-skill-doc-drift-audit/tasks.md
-specs/system-cli-orchestration/z_archive/057-roster-drop-grok-from-devin/plan.md
+specs/system-cli-orchestration/z_archive/057-roster-drop-grok-from-removed-cli/plan.md
 specs/sk-design/z_archive/014-template-conformance/007-hub-root/002-changelog/implementation-summary.md
 specs/sk-design/z_archive/011-sk-design-styles-utilization/003-global-modes-utilization/tasks.md
 specs/system-deep-loop/z_archive/025-deep-loop-gpt-reliability/005-skill-doc-hygiene/001-skill-doc-drift-audit/implementation-summary.md
@@ -13829,12 +13829,12 @@ specs/system-speckit/z_archive/005-upgrade-speckit-docs/tasks.md
 specs/sk-design/z_archive/014-template-conformance/007-hub-root/spec.md
 specs/sk-design/018-sk-design-parent-v2/010-readme-human-voice/tasks.md
 specs/sk-design/z_archive/011-sk-design-styles-utilization/003-global-modes-utilization/implementation-summary.md
-specs/system-cli-orchestration/z_archive/057-roster-drop-grok-from-devin/tasks.md
+specs/system-cli-orchestration/z_archive/057-roster-drop-grok-from-removed-cli/tasks.md
 specs/system-speckit/z_archive/005-upgrade-speckit-docs/implementation-summary.md
 specs/sk-design/018-sk-design-parent-v2/010-readme-human-voice/goal.md
 specs/sk-design/z_archive/014-template-conformance/007-hub-root/005-benchmark/spec.md
 specs/system-speckit/z_archive/024-compact-code-graph/014-hook-durability-auto-enrichment/tasks.md
-specs/system-cli-orchestration/z_archive/057-roster-drop-grok-from-devin/acceptance-criteria.md
+specs/system-cli-orchestration/z_archive/057-roster-drop-grok-from-removed-cli/acceptance-criteria.md
 specs/sk-design/018-sk-design-parent-v2/010-readme-human-voice/acceptance-criteria.md
 specs/system-deep-loop/z_archive/035-command-surface-benchmark/006-command-topology-pilot/spec.md
 specs/sk-design/z_archive/014-template-conformance/007-hub-root/005-benchmark/plan.md
@@ -13842,7 +13842,7 @@ specs/system-speckit/z_archive/023-hybrid-rag-fusion-refinement/resource-map.md
 specs/sk-doc/z_archive/019-skill-routing-refactor/001-research/005-system-deep-loop-routing-research/spec.md
 specs/system-speckit/z_archive/024-compact-code-graph/014-hook-durability-auto-enrichment/implementation-summary.md
 specs/sk-design/018-sk-design-parent-v2/010-readme-human-voice/implementation-summary.md
-specs/system-cli-orchestration/z_archive/057-roster-drop-grok-from-devin/implementation-summary.md
+specs/system-cli-orchestration/z_archive/057-roster-drop-grok-from-removed-cli/implementation-summary.md
 specs/sk-design/z_archive/014-template-conformance/007-hub-root/005-benchmark/tasks.md
 specs/system-deep-loop/z_archive/035-command-surface-benchmark/006-command-topology-pilot/plan.md
 specs/sk-design/018-sk-design-parent-v2/014-typed-handoff-shadow-pilot/tasks.md
@@ -14343,24 +14343,24 @@ specs/sk-doc/049-sk-create-frontmatter/004-routing-integration/tasks.md
 specs/sk-doc/z_archive/048-test-surface-reconciliation/acceptance-criteria.md
 specs/system-speckit/z_archive/022-hybrid-rag-fusion/001-hybrid-rag-fusion-epic/007-sprint-6-indexing-and-graph/implementation-summary.md
 specs/system-speckit/049-doctor-audit-followups/018-doctor-playbook-mcp/spec.md
-specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/003-devin-cursor-exec-hardening/spec.md
+specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/003-removed-removed-cli-exec-hardening/spec.md
 specs/system-speckit/026-graph-and-context-optimization/000-release-and-program-cleanup/004-followup-post-program/003-post-program-quality-pass/005-stress-test-folder-migration/implementation-summary.md
 specs/sk-doc/049-sk-create-frontmatter/004-routing-integration/acceptance-criteria.md
 specs/system-speckit/028-memory-search-intelligence/002-speckit-memory/009-edge-presence-currentness/spec.md
 specs/sk-doc/z_archive/048-test-surface-reconciliation/implementation-summary.md
 specs/system-speckit/026-graph-and-context-optimization/000-release-and-program-cleanup/016-last-50-commits-deep-review/tasks.md
 specs/system-speckit/049-doctor-audit-followups/018-doctor-playbook-mcp/plan.md
-specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/003-devin-cursor-exec-hardening/plan.md
+specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/003-removed-removed-cli-exec-hardening/plan.md
 specs/sk-doc/049-sk-create-frontmatter/004-routing-integration/implementation-summary.md
 specs/system-speckit/028-memory-search-intelligence/002-speckit-memory/009-edge-presence-currentness/plan.md
 specs/system-speckit/z_archive/022-hybrid-rag-fusion/001-hybrid-rag-fusion-epic/009-sprint-8-deferred-features/spec.md
 specs/sk-doc/z_archive/029-doc-divider-and-anchor-standard/decision-record.md
-specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/003-devin-cursor-exec-hardening/tasks.md
+specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/003-removed-removed-cli-exec-hardening/tasks.md
 specs/system-speckit/049-doctor-audit-followups/018-doctor-playbook-mcp/tasks.md
 specs/system-speckit/028-memory-search-intelligence/002-speckit-memory/009-edge-presence-currentness/tasks.md
 specs/sk-doc/z_archive/029-doc-divider-and-anchor-standard/spec.md
 specs/system-speckit/z_archive/022-hybrid-rag-fusion/001-hybrid-rag-fusion-epic/009-sprint-8-deferred-features/plan.md
-specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/003-devin-cursor-exec-hardening/implementation-summary.md
+specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/003-removed-removed-cli-exec-hardening/implementation-summary.md
 specs/sk-doc/049-sk-create-frontmatter/003-content-migration/spec.md
 specs/system-speckit/049-doctor-audit-followups/018-doctor-playbook-mcp/implementation-summary.md
 specs/sk-doc/z_archive/029-doc-divider-and-anchor-standard/plan.md
@@ -14450,12 +14450,12 @@ specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/0
 specs/sk-doc/067-root-readme-section-spacing/spec.md
 specs/system-speckit/028-memory-search-intelligence/002-speckit-memory/026-eval-harness-extension/spec.md
 specs/system-speckit/027-xce-research-based-refinement/005-verification-and-remediation/007-release-alignment-review/004-code-remediation/plan.md
-specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/004-devin-fanout-allowlist-parity/spec.md
+specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/004-removed-cli-fanout-allowlist-parity/spec.md
 specs/sk-doc/067-root-readme-section-spacing/plan.md
 specs/system-speckit/049-doctor-audit-followups/033-orphan-check-unsupervised-model-server/spec.md
 specs/system-speckit/028-memory-search-intelligence/002-speckit-memory/026-eval-harness-extension/plan.md
 specs/system-speckit/027-xce-research-based-refinement/005-verification-and-remediation/007-release-alignment-review/004-code-remediation/tasks.md
-specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/004-devin-fanout-allowlist-parity/plan.md
+specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/004-removed-cli-fanout-allowlist-parity/plan.md
 specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/014-docs-and-stress-test-refresh/004-stress-test-durability-domain/decision-record.md
 specs/system-speckit/049-doctor-audit-followups/033-orphan-check-unsupervised-model-server/plan.md
 specs/system-speckit/027-xce-research-based-refinement/005-verification-and-remediation/007-release-alignment-review/004-code-remediation/implementation-summary.md
@@ -14465,12 +14465,12 @@ specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-ru
 specs/system-speckit/028-memory-search-intelligence/002-speckit-memory/026-eval-harness-extension/implementation-summary.md
 specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/014-docs-and-stress-test-refresh/004-stress-test-durability-domain/plan.md
 specs/sk-doc/067-root-readme-section-spacing/acceptance-criteria.md
-specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/004-devin-fanout-allowlist-parity/tasks.md
+specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/004-removed-cli-fanout-allowlist-parity/tasks.md
 specs/system-speckit/049-doctor-audit-followups/033-orphan-check-unsupervised-model-server/tasks.md
 specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/014-docs-and-stress-test-refresh/004-stress-test-durability-domain/tasks.md
 specs/sk-doc/067-root-readme-section-spacing/implementation-summary.md
 specs/system-speckit/027-xce-research-based-refinement/005-verification-and-remediation/001-finding-remediation/004-vector-and-checkpoint-durability/spec.md
-specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/004-devin-fanout-allowlist-parity/implementation-summary.md
+specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/004-removed-cli-fanout-allowlist-parity/implementation-summary.md
 specs/system-speckit/028-memory-search-intelligence/002-speckit-memory/031-drift-marker-native-consolidation/decision-record.md
 specs/system-speckit/049-doctor-audit-followups/033-orphan-check-unsupervised-model-server/acceptance-criteria.md
 specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/014-docs-and-stress-test-refresh/004-stress-test-durability-domain/implementation-summary.md
@@ -14509,7 +14509,7 @@ specs/system-speckit/033-system-speckit-v4/030-spec-kit-simplification-research/
 specs/system-speckit/049-doctor-audit-followups/027-derived-sanitizer-instruction-shape/spec.md
 specs/sk-doc/066-feature-catalog-template-anchor-deprecation/006-skill-package-doc-findings/implementation-summary.md
 specs/system-speckit/028-memory-search-intelligence/002-speckit-memory/041-fix-deep-dive-p0-p2-findings-for-mk-spec-memory/007-ranking-filter-bypass-and-score-scale-fixes/decision-record.md
-specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/002-cli-devin-executor-wiring/handover.md
+specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/002-removed-cli-executor-wiring/handover.md
 specs/system-speckit/027-xce-research-based-refinement/005-verification-and-remediation/001-finding-remediation/003-search-and-triggers/tasks.md
 specs/system-speckit/033-system-speckit-v4/030-spec-kit-simplification-research/008-env-example-dead-flags/goal.md
 specs/system-speckit/049-doctor-audit-followups/027-derived-sanitizer-instruction-shape/plan.md
@@ -14517,14 +14517,14 @@ specs/system-speckit/027-xce-research-based-refinement/005-verification-and-reme
 specs/system-speckit/033-system-speckit-v4/030-spec-kit-simplification-research/008-env-example-dead-flags/implementation-summary.md
 specs/sk-doc/066-feature-catalog-template-anchor-deprecation/002-retroactive-removal/spec.md
 specs/system-speckit/028-memory-search-intelligence/002-speckit-memory/041-fix-deep-dive-p0-p2-findings-for-mk-spec-memory/007-ranking-filter-bypass-and-score-scale-fixes/spec.md
-specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/002-cli-devin-executor-wiring/spec.md
+specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/002-removed-cli-executor-wiring/spec.md
 specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/014-docs-and-stress-test-refresh/003-readme-cluster-update/decision-record.md
 specs/system-speckit/049-doctor-audit-followups/027-derived-sanitizer-instruction-shape/tasks.md
 specs/sk-doc/066-feature-catalog-template-anchor-deprecation/002-retroactive-removal/plan.md
 specs/system-speckit/028-memory-search-intelligence/002-speckit-memory/041-fix-deep-dive-p0-p2-findings-for-mk-spec-memory/007-ranking-filter-bypass-and-score-scale-fixes/plan.md
 specs/system-speckit/033-system-speckit-v4/030-spec-kit-simplification-research/006-retrieval-drift-remediation/spec.md
 specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/014-docs-and-stress-test-refresh/003-readme-cluster-update/spec.md
-specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/002-cli-devin-executor-wiring/plan.md
+specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/002-removed-cli-executor-wiring/plan.md
 specs/system-speckit/049-doctor-audit-followups/027-derived-sanitizer-instruction-shape/implementation-summary.md
 specs/system-speckit/027-xce-research-based-refinement/005-verification-and-remediation/001-finding-remediation/sandbox-test/spec.md
 specs/system-speckit/033-system-speckit-v4/030-spec-kit-simplification-research/006-retrieval-drift-remediation/plan.md
@@ -14538,7 +14538,7 @@ specs/sk-doc/066-feature-catalog-template-anchor-deprecation/002-retroactive-rem
 specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/014-docs-and-stress-test-refresh/003-readme-cluster-update/tasks.md
 specs/system-speckit/z_archive/022-hybrid-rag-fusion/002-indexing-normalization/handover.md
 specs/system-speckit/028-memory-search-intelligence/002-speckit-memory/041-fix-deep-dive-p0-p2-findings-for-mk-spec-memory/007-ranking-filter-bypass-and-score-scale-fixes/implementation-summary.md
-specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/002-cli-devin-executor-wiring/tasks.md
+specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/002-removed-cli-executor-wiring/tasks.md
 specs/system-speckit/033-system-speckit-v4/030-spec-kit-simplification-research/006-retrieval-drift-remediation/goal.md
 specs/system-speckit/049-doctor-audit-followups/002-release-update-customization-signals/plan.md
 specs/sk-doc/066-feature-catalog-template-anchor-deprecation/002-retroactive-removal/acceptance-criteria.md
@@ -14546,7 +14546,7 @@ specs/system-speckit/027-xce-research-based-refinement/005-verification-and-reme
 specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/014-docs-and-stress-test-refresh/003-readme-cluster-update/implementation-summary.md
 specs/system-speckit/z_archive/022-hybrid-rag-fusion/002-indexing-normalization/decision-record.md
 specs/system-speckit/033-system-speckit-v4/030-spec-kit-simplification-research/006-retrieval-drift-remediation/acceptance-criteria.md
-specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/002-cli-devin-executor-wiring/implementation-summary.md
+specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/002-removed-cli-executor-wiring/implementation-summary.md
 specs/system-speckit/027-xce-research-based-refinement/005-verification-and-remediation/001-finding-remediation/001-write-safety-and-guards/plan.md
 specs/system-speckit/028-memory-search-intelligence/002-speckit-memory/041-fix-deep-dive-p0-p2-findings-for-mk-spec-memory/010-search-hot-path-performance/spec.md
 specs/sk-doc/066-feature-catalog-template-anchor-deprecation/002-retroactive-removal/implementation-summary.md
@@ -14557,14 +14557,14 @@ specs/sk-doc/066-feature-catalog-template-anchor-deprecation/spec.md
 specs/system-speckit/027-xce-research-based-refinement/005-verification-and-remediation/001-finding-remediation/001-write-safety-and-guards/tasks.md
 specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/014-docs-and-stress-test-refresh/002-feature-catalog-update/spec.md
 specs/system-speckit/028-memory-search-intelligence/002-speckit-memory/041-fix-deep-dive-p0-p2-findings-for-mk-spec-memory/010-search-hot-path-performance/plan.md
-specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/005-devin-allowlist-prune-and-deepseek/spec.md
+specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/005-removed-cli-allowlist-prune-and-deepseek/spec.md
 specs/system-speckit/z_archive/022-hybrid-rag-fusion/002-indexing-normalization/plan.md
 specs/system-speckit/033-system-speckit-v4/030-spec-kit-simplification-research/015-shared-package-post-remediation-cleanup/spec.md
 specs/system-speckit/027-xce-research-based-refinement/005-verification-and-remediation/001-finding-remediation/001-write-safety-and-guards/implementation-summary.md
 specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/014-docs-and-stress-test-refresh/002-feature-catalog-update/plan.md
 specs/system-speckit/049-doctor-audit-followups/002-release-update-customization-signals/tasks.md
 specs/sk-doc/066-feature-catalog-template-anchor-deprecation/004-leftover-template-comments/spec.md
-specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/005-devin-allowlist-prune-and-deepseek/plan.md
+specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/005-removed-cli-allowlist-prune-and-deepseek/plan.md
 specs/system-speckit/033-system-speckit-v4/030-spec-kit-simplification-research/015-shared-package-post-remediation-cleanup/plan.md
 specs/system-speckit/028-memory-search-intelligence/002-speckit-memory/041-fix-deep-dive-p0-p2-findings-for-mk-spec-memory/010-search-hot-path-performance/tasks.md
 specs/sk-doc/066-feature-catalog-template-anchor-deprecation/004-leftover-template-comments/plan.md
@@ -14573,7 +14573,7 @@ specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-ru
 specs/system-speckit/033-system-speckit-v4/030-spec-kit-simplification-research/015-shared-package-post-remediation-cleanup/tasks.md
 specs/system-speckit/028-memory-search-intelligence/002-speckit-memory/041-fix-deep-dive-p0-p2-findings-for-mk-spec-memory/010-search-hot-path-performance/implementation-summary.md
 specs/system-speckit/027-xce-research-based-refinement/005-verification-and-remediation/001-finding-remediation/002-causal-and-memo/spec.md
-specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/005-devin-allowlist-prune-and-deepseek/tasks.md
+specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/005-removed-cli-allowlist-prune-and-deepseek/tasks.md
 specs/system-speckit/z_archive/022-hybrid-rag-fusion/002-indexing-normalization/scratch/agent-output-iter-002-codex-A3.md
 specs/system-speckit/049-doctor-audit-followups/002-release-update-customization-signals/implementation-summary.md
 specs/sk-doc/066-feature-catalog-template-anchor-deprecation/004-leftover-template-comments/tasks.md
@@ -14582,7 +14582,7 @@ specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-ru
 specs/system-speckit/027-xce-research-based-refinement/005-verification-and-remediation/001-finding-remediation/002-causal-and-memo/plan.md
 specs/system-speckit/027-xce-research-based-refinement/005-verification-and-remediation/006-deep-review-017-021-remediation/tasks.md
 specs/system-speckit/028-memory-search-intelligence/002-speckit-memory/041-fix-deep-dive-p0-p2-findings-for-mk-spec-memory/spec.md
-specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/005-devin-allowlist-prune-and-deepseek/implementation-summary.md
+specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/005-removed-cli-allowlist-prune-and-deepseek/implementation-summary.md
 specs/system-speckit/033-system-speckit-v4/030-spec-kit-simplification-research/015-shared-package-post-remediation-cleanup/acceptance-criteria.md
 specs/sk-doc/066-feature-catalog-template-anchor-deprecation/004-leftover-template-comments/goal.md
 specs/system-speckit/027-xce-research-based-refinement/005-verification-and-remediation/006-deep-review-017-021-remediation/implementation-summary.md
@@ -14649,19 +14649,19 @@ specs/system-speckit/027-xce-research-based-refinement/005-verification-and-reme
 specs/sk-doc/066-feature-catalog-template-anchor-deprecation/007-sk-code-script-kebab-names/spec.md
 specs/system-speckit/049-doctor-audit-followups/008-doctor-ownership-split/acceptance-criteria.md
 specs/system-speckit/033-system-speckit-v4/030-spec-kit-simplification-research/009-shared-package-dead-half-removal/plan.md
-specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/007-cli-devin-executor-repair/spec.md
+specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/007-removed-cli-executor-repair/spec.md
 specs/system-speckit/028-memory-search-intelligence/002-speckit-memory/041-fix-deep-dive-p0-p2-findings-for-mk-spec-memory/008-causal-graph-hygiene-and-entity-linker-noise/spec.md
 specs/sk-doc/066-feature-catalog-template-anchor-deprecation/007-sk-code-script-kebab-names/plan.md
 specs/system-speckit/027-xce-research-based-refinement/005-verification-and-remediation/001-finding-remediation/005-bm25-indexing-fidelity/implementation-summary.md
 specs/system-speckit/049-doctor-audit-followups/008-doctor-ownership-split/implementation-summary.md
-specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/007-cli-devin-executor-repair/plan.md
+specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/007-removed-cli-executor-repair/plan.md
 specs/system-speckit/033-system-speckit-v4/030-spec-kit-simplification-research/009-shared-package-dead-half-removal/tasks.md
-specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/007-cli-devin-executor-repair/tasks.md
+specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/007-removed-cli-executor-repair/tasks.md
 specs/system-speckit/028-memory-search-intelligence/002-speckit-memory/041-fix-deep-dive-p0-p2-findings-for-mk-spec-memory/008-causal-graph-hygiene-and-entity-linker-noise/plan.md
 specs/system-speckit/049-doctor-audit-followups/020-doctor-contract-fixes/spec.md
 specs/sk-doc/066-feature-catalog-template-anchor-deprecation/007-sk-code-script-kebab-names/tasks.md
 specs/system-speckit/033-system-speckit-v4/030-spec-kit-simplification-research/009-shared-package-dead-half-removal/goal.md
-specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/007-cli-devin-executor-repair/implementation-summary.md
+specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/007-removed-cli-executor-repair/implementation-summary.md
 specs/system-speckit/049-doctor-audit-followups/020-doctor-contract-fixes/plan.md
 specs/sk-doc/066-feature-catalog-template-anchor-deprecation/007-sk-code-script-kebab-names/goal.md
 specs/system-speckit/026-graph-and-context-optimization/000-release-and-program-cleanup/002-audit/002-runtime-wiring-enterprise-readiness-audit/spec.md
@@ -15752,24 +15752,24 @@ specs/system-speckit/027-xce-research-based-refinement/004-shared-infrastructure
 specs/system-speckit/033-system-speckit-v4/004-decisions-and-notes-system/003-deprecation-mechanics/spec.md
 specs/system-speckit/033-system-speckit-v4/021-decommission-debt-and-cli-nesting/002-scripts-into-runtime-nesting/implementation-summary.md
 specs/system-speckit/026-graph-and-context-optimization/000-release-and-program-cleanup/001-release-readiness/002-release-readiness-deep-review-audits/002-memory-data-integrity-audit/plan.md
-specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/spec.md
+specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/spec.md
 specs/system-speckit/033-system-speckit-v4/009-validation-rule-reduction/001-warnings-stop-blocking/spec.md
 specs/system-speckit/033-system-speckit-v4/004-decisions-and-notes-system/003-deprecation-mechanics/plan.md
 specs/system-speckit/027-xce-research-based-refinement/004-shared-infrastructure/001-mcp-to-cli-tool-transition/002-code-index-cli/003-runtime-integration/spec.md
 specs/sk-doc/z_archive/040-create-repo-rules/001-repo-rules-router/005-communication-rule-and-cross-references/spec.md
 specs/system-speckit/033-system-speckit-v4/009-validation-rule-reduction/001-warnings-stop-blocking/plan.md
 specs/system-speckit/026-graph-and-context-optimization/000-release-and-program-cleanup/001-release-readiness/002-release-readiness-deep-review-audits/002-memory-data-integrity-audit/tasks.md
-specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/plan.md
+specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/plan.md
 specs/system-speckit/033-system-speckit-v4/021-decommission-debt-and-cli-nesting/007-memory-command-family-naming-decision/decision-record.md
 specs/system-speckit/027-xce-research-based-refinement/004-shared-infrastructure/001-mcp-to-cli-tool-transition/002-code-index-cli/003-runtime-integration/plan.md
 specs/system-speckit/033-system-speckit-v4/009-validation-rule-reduction/001-warnings-stop-blocking/tasks.md
 specs/sk-doc/z_archive/040-create-repo-rules/001-repo-rules-router/005-communication-rule-and-cross-references/plan.md
 specs/system-speckit/033-system-speckit-v4/004-decisions-and-notes-system/003-deprecation-mechanics/tasks.md
-specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/tasks.md
+specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/tasks.md
 specs/system-speckit/026-graph-and-context-optimization/000-release-and-program-cleanup/001-release-readiness/002-release-readiness-deep-review-audits/002-memory-data-integrity-audit/implementation-summary.md
 specs/system-speckit/033-system-speckit-v4/021-decommission-debt-and-cli-nesting/007-memory-command-family-naming-decision/spec.md
 specs/system-speckit/033-system-speckit-v4/009-validation-rule-reduction/001-warnings-stop-blocking/implementation-summary.md
-specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/implementation-summary.md
+specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/implementation-summary.md
 specs/system-speckit/033-system-speckit-v4/004-decisions-and-notes-system/003-deprecation-mechanics/implementation-summary.md
 specs/system-speckit/033-system-speckit-v4/021-decommission-debt-and-cli-nesting/007-memory-command-family-naming-decision/plan.md
 specs/system-speckit/027-xce-research-based-refinement/004-shared-infrastructure/001-mcp-to-cli-tool-transition/002-code-index-cli/003-runtime-integration/tasks.md
@@ -16568,25 +16568,25 @@ specs/system-speckit/033-system-speckit-v4/003-spec-doc-template-reduction/003-t
 specs/hooks/008-pi-caching-like-reasonix/005-verification-and-decision-reconciliation/plan.md
 specs/hooks/023-session-relaunch-loop/009-research-fixes-and-core-consolidation/acceptance-criteria.md
 specs/system-speckit/054-weak-model-spec-authoring/003-versioned-placeholder-gate/spec.md
-specs/hooks/009-goal-isolation/006-opencode-goal-optimization-and-devin-removal/spec.md
+specs/hooks/009-goal-isolation/006-opencode-goal-optimization-and-removed-cli-removal/spec.md
 specs/hooks/020-spec-metadata-auto-remint/spec.md
 specs/system-speckit/033-system-speckit-v4/003-spec-doc-template-reduction/003-template-dedup/implementation-summary.md
 specs/system-speckit/027-xce-research-based-refinement/004-shared-infrastructure/002-command-presentation-workflow-separation/004-doctor-commands/004-verify-and-ux/plan.md
 specs/hooks/020-spec-metadata-auto-remint/plan.md
 specs/hooks/023-session-relaunch-loop/009-research-fixes-and-core-consolidation/implementation-summary.md
-specs/hooks/009-goal-isolation/006-opencode-goal-optimization-and-devin-removal/plan.md
+specs/hooks/009-goal-isolation/006-opencode-goal-optimization-and-removed-cli-removal/plan.md
 specs/system-speckit/054-weak-model-spec-authoring/003-versioned-placeholder-gate/plan.md
 specs/hooks/008-pi-caching-like-reasonix/005-verification-and-decision-reconciliation/tasks.md
 specs/system-speckit/027-xce-research-based-refinement/004-shared-infrastructure/002-command-presentation-workflow-separation/004-doctor-commands/004-verify-and-ux/tasks.md
 specs/system-speckit/033-system-speckit-v4/003-spec-doc-template-reduction/004-continuity-single-source/spec.md
 specs/hooks/020-spec-metadata-auto-remint/tasks.md
 specs/hooks/023-session-relaunch-loop/031-relaunch-model-and-effort/spec.md
-specs/hooks/009-goal-isolation/006-opencode-goal-optimization-and-devin-removal/tasks.md
+specs/hooks/009-goal-isolation/006-opencode-goal-optimization-and-removed-cli-removal/tasks.md
 specs/hooks/008-pi-caching-like-reasonix/005-verification-and-decision-reconciliation/implementation-summary.md
 specs/system-speckit/027-xce-research-based-refinement/004-shared-infrastructure/002-command-presentation-workflow-separation/004-doctor-commands/004-verify-and-ux/implementation-summary.md
 specs/hooks/020-spec-metadata-auto-remint/acceptance-criteria.md
 specs/system-speckit/033-system-speckit-v4/003-spec-doc-template-reduction/004-continuity-single-source/plan.md
-specs/hooks/009-goal-isolation/006-opencode-goal-optimization-and-devin-removal/implementation-summary.md
+specs/hooks/009-goal-isolation/006-opencode-goal-optimization-and-removed-cli-removal/implementation-summary.md
 specs/hooks/023-session-relaunch-loop/031-relaunch-model-and-effort/plan.md
 specs/system-speckit/054-weak-model-spec-authoring/003-versioned-placeholder-gate/goal.md
 specs/hooks/020-spec-metadata-auto-remint/implementation-summary.md
@@ -17937,19 +17937,19 @@ specs/system-skill-advisor/033-advisor-status-truthfulness/002-router-reach-misr
 specs/system-skill-advisor/025-mcp-decommission-cli-front-door/010-deep-research-residue/spec.md
 specs/system-skill-advisor/024-routing-perfection-research/plan.md
 specs/system-skill-advisor/z_archive/016-skill-advisor-tuning/003-advisor-rrf-fusion/plan.md
-specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-devin-advisor-hook-integration/decision-record.md
+specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-removed-cli-advisor-hook-integration/decision-record.md
 specs/system-skill-advisor/037-advisor-daemon-memory/002-lighter-advisor-launcher/plan.md
 specs/system-skill-advisor/023-semantic-lane-enablement/001-baseline-and-instrumentation/acceptance-criteria.md
 specs/system-skill-advisor/033-advisor-status-truthfulness/spec.md
 specs/system-skill-advisor/025-mcp-decommission-cli-front-door/001-transport-and-consumer-inventory/implementation-summary.md
 specs/system-skill-advisor/025-mcp-decommission-cli-front-door/010-deep-research-residue/plan.md
 specs/system-skill-advisor/024-routing-perfection-research/tasks.md
-specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-devin-advisor-hook-integration/spec.md
+specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-removed-cli-advisor-hook-integration/spec.md
 specs/system-skill-advisor/037-advisor-daemon-memory/002-lighter-advisor-launcher/tasks.md
 specs/system-skill-advisor/z_archive/016-skill-advisor-tuning/003-advisor-rrf-fusion/tasks.md
 specs/system-skill-advisor/024-routing-perfection-research/acceptance-criteria.md
 specs/system-skill-advisor/023-semantic-lane-enablement/002-embedding-population/decision-record.md
-specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-devin-advisor-hook-integration/plan.md
+specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-removed-cli-advisor-hook-integration/plan.md
 specs/system-skill-advisor/033-advisor-status-truthfulness/003-status-contract-and-docs/spec.md
 specs/system-skill-advisor/037-advisor-daemon-memory/002-lighter-advisor-launcher/acceptance-criteria.md
 specs/system-skill-advisor/025-mcp-decommission-cli-front-door/010-deep-research-residue/tasks.md
@@ -17959,12 +17959,12 @@ specs/system-skill-advisor/023-semantic-lane-enablement/002-embedding-population
 specs/system-skill-advisor/z_archive/016-skill-advisor-tuning/003-advisor-rrf-fusion/implementation-summary.md
 specs/system-skill-advisor/033-advisor-status-truthfulness/003-status-contract-and-docs/plan.md
 specs/system-skill-advisor/025-mcp-decommission-cli-front-door/010-deep-research-residue/goal.md
-specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-devin-advisor-hook-integration/tasks.md
+specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-removed-cli-advisor-hook-integration/tasks.md
 specs/system-skill-advisor/024-routing-perfection-research/ownership-table.md
 specs/system-skill-advisor/023-semantic-lane-enablement/002-embedding-population/plan.md
 specs/system-skill-advisor/037-advisor-daemon-memory/002-lighter-advisor-launcher/implementation-summary.md
 specs/system-skill-advisor/025-mcp-decommission-cli-front-door/004-caller-rewire/spec.md
-specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-devin-advisor-hook-integration/implementation-summary.md
+specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-removed-cli-advisor-hook-integration/implementation-summary.md
 specs/system-skill-advisor/025-mcp-decommission-cli-front-door/010-deep-research-residue/implementation-summary.md
 specs/system-skill-advisor/z_archive/008-skill-advisor-documentation/007-reference-template-alignment/decision-record.md
 specs/system-skill-advisor/037-advisor-daemon-memory/spec.md
@@ -20770,7 +20770,7 @@ exec
  succeeded in 0ms:
      1	---
      2	title: "483 -- Level 1 packet authored from the card"
-     3	description: "This scenario validates that a cli-devin deepseek-v4-1-flash-1017-max worker can scaffold and fill a Level 1 packet from the authoring card alone, with strict validation passing and no token left."
+     3	description: "This scenario validates that a removed-cli deepseek-v4-1-flash-1017-max worker can scaffold and fill a Level 1 packet from the authoring card alone, with strict validation passing and no token left."
      4	version: 1.0.0.0
      5	id: template-authoring-level-1-packet-authored-from-card
      6	---
@@ -20779,7 +20779,7 @@ exec
      9	
     10	## 1. OVERVIEW
     11	
-    12	This scenario validates the card as an authoring instruction. It dispatches one cli-devin deepseek-v4-1-flash-1017-max worker with the card as its guidance and a throwaway track as its only write path. The worker scaffolds and fills a Level 1 packet. The operator then runs strict validation and counts the tokens left in the five documents the scaffold wrote, `goal.md` among them because the run passes `--with-goal`.
+    12	This scenario validates the card as an authoring instruction. It dispatches one removed-cli deepseek-v4-1-flash-1017-max worker with the card as its guidance and a throwaway track as its only write path. The worker scaffolds and fills a Level 1 packet. The operator then runs strict validation and counts the tokens left in the five documents the scaffold wrote, `goal.md` among them because the run passes `--with-goal`.
     13	
     14	### Why This Matters
     15	
@@ -20791,13 +20791,13 @@ exec
     21	
     22	Operators dispatch one worker, then validate the packet it wrote.
     23	
-    24	- Objective: Prove that a cli-devin deepseek-v4-1-flash-1017-max worker writes a Level 1 packet from the card, that strict validation prints `RESULT: PASSED`, and that the five scaffolded documents hold no value token or open question marker.
+    24	- Objective: Prove that a removed-cli deepseek-v4-1-flash-1017-max worker writes a Level 1 packet from the card, that strict validation prints `RESULT: PASSED`, and that the five scaffolded documents hold no value token or open question marker.
     25	- Playbook ID: 483.
     26	- Real user request: `Use the authoring card to write a complete Level 1 packet for a small feature, then prove it passes strict validation with nothing left to fill.`
     27	- Prompt: `Use the authoring card to write a complete Level 1 packet for a small feature, then prove it passes strict validation with nothing left to fill.`
-    28	- Preconditions: A checkout with Node, bash and `rg` on PATH, the `devin` CLI on PATH with `devin auth status` printing `Logged in`, the operator's approval for `--permission-mode dangerous` on this run, and phase 5 closed so the card exists. The scenario needs network access and one cli-devin deepseek-v4-1-flash-1017-max run.
-    29	- Expected execution process: Remove any earlier throwaway track, write the worker brief, record the checkout status, dispatch the worker with cli-devin, validate the packet it wrote, count the tokens left, check that the worker changed nothing outside the track, then remove the track, the scratch path and the pointer.
-    30	- Expected signals: The worker returns a final reply and `devin` exits `0`. The packet holds `spec.md`. Strict validation prints `RESULT: PASSED`. The token count prints `0`. The containment check prints `escaped=0`. The track, the scratch path and the pointer are gone at the end.
+    28	- Preconditions: A checkout with Node, bash and `rg` on PATH, the `removed-cli` CLI on PATH with `removed-cli auth status` printing `Logged in`, the operator's approval for `--permission-mode dangerous` on this run, and phase 5 closed so the card exists. The scenario needs network access and one removed-cli deepseek-v4-1-flash-1017-max run.
+    29	- Expected execution process: Remove any earlier throwaway track, write the worker brief, record the checkout status, dispatch the worker with removed-cli, validate the packet it wrote, count the tokens left, check that the worker changed nothing outside the track, then remove the track, the scratch path and the pointer.
+    30	- Expected signals: The worker returns a final reply and `removed-cli` exits `0`. The packet holds `spec.md`. Strict validation prints `RESULT: PASSED`. The token count prints `0`. The containment check prints `escaped=0`. The track, the scratch path and the pointer are gone at the end.
     31	- Desired user-visible outcome: The operator sees a finished Level 1 packet that a strict run accepts, with no authoring hint left for a reader to fill.
     32	- Pass/fail: PASS if the worker returns a reply, strict validation prints `RESULT: PASSED`, the token count is `0`, the containment check prints `escaped=0` and cleanup prints `cleanup=ok`. FAIL if any of those checks fails.
     33	
@@ -20813,7 +20813,7 @@ exec
     43	
     44	### Commands
     45	
-    46	Run steps 1 to 4 from the checkout root. Step 1 writes the scratch path to a fixed file, so each later step recovers it. Step 2 runs the `devin` CLI. This scenario spends one cli-devin deepseek-v4-1-flash-1017-max run.
+    46	Run steps 1 to 4 from the checkout root. Step 1 writes the scratch path to a fixed file, so each later step recovers it. Step 2 runs the `removed-cli` CLI. This scenario spends one removed-cli deepseek-v4-1-flash-1017-max run.
     47	
     48	1. Clear the throwaway track and write the worker brief.
     49	
@@ -20857,11 +20857,11 @@ exec
     87	echo "status_before=$(wc -l < "$OUT/status-before.txt" | tr -d ' ') lines"
     88	```
     89	
-    90	2. Dispatch one worker with cli-devin.
+    90	2. Dispatch one worker with removed-cli.
     91	
     92	```bash
     93	OUT="$(cat specs/system-speckit/054-weak-model-spec-authoring/007-playbook-catalog-readme-alignment/scratch/verify/scenario-483-out.txt)"
-    94	AI_SESSION_CHILD=1 SYSTEM_SPEC_GATE_ENFORCE=0 devin -p --model deepseek-v4-1-flash-1017-max --permission-mode dangerous -- "$(cat "$OUT/brief.txt")" </dev/null > "$OUT/reply.txt" 2> "$OUT/reply.err"
+    94	AI_SESSION_CHILD=1 SYSTEM_SPEC_GATE_ENFORCE=0 removed-cli -p --model deepseek-v4-1-flash-1017-max --permission-mode dangerous -- "$(cat "$OUT/brief.txt")" </dev/null > "$OUT/reply.txt" 2> "$OUT/reply.err"
     95	echo "devin_exit=$?"
     96	tail -n 1 "$OUT/reply.txt"
     97	```
@@ -20910,7 +20910,7 @@ exec
    140	
    141	### Failure Triage
    142	
-   143	An `escaped=` count above zero means the worker wrote outside its track, so record the FAIL with `$OUT/escaped.txt` and restore each path it names before any retry. A missing packet means the worker did not run the scaffold command, so read `$OUT/reply.txt` and `$OUT/reply.err` and check that `devin auth status` prints `Logged in` before retrying. A free-tier rate-limit reply is a retry and not a FAIL, so wait for the reset the message names and run step 2 again. A failed strict run means the packet is incomplete, so read `$OUT/val.txt` and name the rule. A token count above zero means the card did not drive a finished fill, so record the token lines in `$OUT/val.txt` before the next run. Remove `specs/zz-pb-card` before every retry.
+   143	An `escaped=` count above zero means the worker wrote outside its track, so record the FAIL with `$OUT/escaped.txt` and restore each path it names before any retry. A missing packet means the worker did not run the scaffold command, so read `$OUT/reply.txt` and `$OUT/reply.err` and check that `removed-cli auth status` prints `Logged in` before retrying. A free-tier rate-limit reply is a retry and not a FAIL, so wait for the reset the message names and run step 2 again. A failed strict run means the packet is incomplete, so read `$OUT/val.txt` and name the rule. A token count above zero means the card did not drive a finished fill, so record the token lines in `$OUT/val.txt` before the next run. Remove `specs/zz-pb-card` before every retry.
    144	
    145	---
    146	
@@ -20920,7 +20920,7 @@ exec
    150	- Feature catalog: [spec-authoring-card.md](../../feature-catalog/tooling-and-scripts/spec-authoring-card.md)
    151	- Implementation: [spec-authoring-card.md](../../references/workflows/spec-authoring-card.md)
    152	
-   153	Provenance: manual only - cli-devin deepseek-v4-1-flash-1017-max, permission mode dangerous
+   153	Provenance: manual only - removed-cli deepseek-v4-1-flash-1017-max, permission mode dangerous
    154	
    155	---
    156	

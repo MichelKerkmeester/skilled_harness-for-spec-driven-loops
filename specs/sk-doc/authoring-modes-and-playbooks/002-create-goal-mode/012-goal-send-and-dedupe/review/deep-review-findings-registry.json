@@ -184,7 +184,7 @@
     {
       "findingId": "R1-P2-005",
       "severity": "P2",
-      "title": "budget-and-handoff.md Devin row cites goal-plugin line 170, which documents the shared CLI, not Devin wiring",
+      "title": "budget-and-handoff.md removed-cli row cites goal-plugin line 170, which documents the shared CLI, not removed-cli wiring",
       "file": ".skilled/skills/sk-doc/sk-create-goal/references/budget-and-handoff.md",
       "line": 87,
       "description": "",

@@ -1,5 +1,5 @@
 ORCHESTRATOR VERIFICATION — deep-research / 04 convergence-and-recovery (13 scenarios)
-Date 2026-05-27 | Executor cli-devin SWE-1.6 | Raw log scratch/logs/dr-04-convergence.log
+Date 2026-05-27 | Executor removed-cli SWE-1.6 | Raw log scratch/logs/dr-04-convergence.log
 Executor reported: 6 PASS / 5 PARTIAL / 1 FAIL / 1 SKIP. Orchestrator reconciliation: 6 PASS / 6 PARTIAL / 1 SKIP / 0 FAIL.
 
 DR-011 PASS  max-iterations hard stop @ convergence.md:40 / auto.yaml

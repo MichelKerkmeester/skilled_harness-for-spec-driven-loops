@@ -22,7 +22,7 @@ async function main() {
     ['grep recursion over a variable dir', 'grep -r foo "$DIR"'],
     ['plain variable read, no print flag', 'ls "$DIR"'],
     ['variable plus node print flag', 'node -p "$EXPR"'],
-    ['real dispatch shape', 'devin -p "task"'],
+    ['real dispatch shape', 'removed-cli -p "task"'],
     ['real dispatch through a variable', '"$CLI" -p task'],
   ];
 

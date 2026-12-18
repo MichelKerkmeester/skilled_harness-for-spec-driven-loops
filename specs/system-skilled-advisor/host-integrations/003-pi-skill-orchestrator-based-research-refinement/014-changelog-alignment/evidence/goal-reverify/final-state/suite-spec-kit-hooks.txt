@@ -6,11 +6,11 @@
  ✓ runtime/tests/directive-lifecycle-adapter-parity.vitest.ts (16 tests) 12632ms
      ✓ codex preserves full, route-only, and boundary-full context  329ms
      ✓ cursor preserves full, route-only, and boundary-full context  371ms
-     ✓ devin preserves full, route-only, and boundary-full context  371ms
+     ✓ removed-cli preserves full, route-only, and boundary-full context  371ms
      ✓ claude fails open on malformed and timed-out advisor children  2621ms
      ✓ codex fails open on malformed and timed-out advisor children  2693ms
      ✓ cursor fails open on malformed and timed-out advisor children  2689ms
-     ✓ devin fails open on malformed and timed-out advisor children  2668ms
+     ✓ removed-cli fails open on malformed and timed-out advisor children  2668ms
  ✓ runtime/tests/user-prompt-submit-shim.vitest.ts (8 tests) 5589ms
      ✓ lets a slow child finish within the shim timeout  2332ms
      ✓ clamps an operator budget to the kill deadline  2380ms

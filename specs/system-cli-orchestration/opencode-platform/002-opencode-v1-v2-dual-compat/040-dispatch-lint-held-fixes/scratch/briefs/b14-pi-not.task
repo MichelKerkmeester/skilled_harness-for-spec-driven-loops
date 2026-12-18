@@ -3,12 +3,12 @@ Spec folder: specs/system-cli-orchestration/082-opencode-v1-v2-dual-compat/040-d
 
 ROLE: Act as a code agent. Make one change plus one test row.
 
-Problem: `NEGATION_PATTERN` in `.skilled/hooks/dispatch/pi/dispatch-preflight-lint.ts` recognizes `do not` but not a bare `not`, so the user text `not /deep:review --executor cli-devin` (or `not cli-devin`) still authorizes a cli-devin dispatch.
+Problem: `NEGATION_PATTERN` in `.skilled/hooks/dispatch/pi/dispatch-preflight-lint.ts` recognizes `do not` but not a bare `not`, so the user text `not /deep:review --executor removed-cli` (or `not removed-cli`) still authorizes a removed-cli dispatch.
 
 Fix: add a bare `not` (word-bounded) to `NEGATION_PATTERN`. Change nothing else.
 
 Test: in `.skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts`, add to the `Pi dispatch deny matrix` table, next to the other deep-loop rows:
-  ['bare not before a deep-loop executor', 'devin -p "task"', 'not /deep:review --executor cli-devin', true],
+  ['bare not before a deep-loop executor', 'removed-cli -p "task"', 'not /deep:review --executor removed-cli', true],
 Every existing row must keep passing.
 
 Comments keep the durable WHY and never name spec paths, phases, or task, review or finding ids.

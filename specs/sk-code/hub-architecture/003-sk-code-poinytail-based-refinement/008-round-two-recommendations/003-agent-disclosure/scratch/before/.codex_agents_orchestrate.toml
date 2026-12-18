@@ -462,7 +462,7 @@ TASK #2: Implement Notification System
 
 ### Rule 7: External CLI Delegation — Explicit User Request Only
 
-**Trigger:** The user names an external CLI executor in their own words — one of the seven `system-cli-orchestration` executor modes: `cli-opencode`, `cli-claude-code`, `cli-codex`, `cli-cursor`, `cli-devin`, `cli-pi`, `cli-hermes`.
+**Trigger:** The user names an external CLI executor in their own words — one of the seven `system-cli-orchestration` executor modes: `cli-opencode`, `cli-claude-code`, `cli-codex`, `removed-cli`, `removed-cli`, `cli-pi`, `cli-hermes`.
 
 
 **Action:**

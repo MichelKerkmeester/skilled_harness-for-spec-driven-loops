@@ -7,7 +7,7 @@ The tally comes from the NATIVE line each tester quoted (`verdicts.txt`, column 
 |-----|------|----------------------|------|
 | OpenCode | 9 | 0 | 0 |
 | Pi | 8 | 1 | 0 |
-| Devin | 7 | 2 | 0 |
+| removed-cli | 7 | 2 | 0 |
 | Codex | 5 | 2 | 2 |
 | Cursor | 0 | 0 | 9 |
 
@@ -18,8 +18,8 @@ reads `fail_open`, freshness `unavailable`, error `NONZERO_EXIT`, after about th
 time budget ($TMPDIR/speckit-skill-advisor-metrics/a9f078f65abeed95-diagnostics.jsonl):
 
 - Pi CP-004, 12:49:37.220Z, 2,507 ms
-- Devin CP-004, 12:51:20.900Z, 2,214 ms
-- Devin CL-001, 12:57:15.712Z, 2,212 ms
+- removed-cli CP-004, 12:51:20.900Z, 2,214 ms
+- removed-cli CL-001, 12:57:15.712Z, 2,212 ms
 - Codex CL-001, 13:03:40.358Z, 2,213 ms
 - Codex 457, 14:15:35.680Z, 2,210 ms
 
@@ -30,7 +30,7 @@ for that case. Two scenario runs and other sessions' work shared the machine at 
 ## Cursor
 
 Cursor showed no native line in any run. `beforeSubmitPrompt` does not fire under
-`cursor-agent -p`, the host limit cli-cursor records as CU-014.
+`removed-cli -p`, the host limit removed-cli records as CU-014.
 
 ## The two Codex runs with no line
 

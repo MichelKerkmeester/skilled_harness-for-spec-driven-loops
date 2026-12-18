@@ -1,5 +1,5 @@
 ORCHESTRATOR SPOT-VERIFICATION — deep-ai-council / 08 council-graph-integration (DAC-019..026)
-Date 2026-05-27 | Executor cli-devin SWE-1.6 | Raw log scratch/logs/dac-08-graph.log
+Date 2026-05-27 | Executor removed-cli SWE-1.6 | Raw log scratch/logs/dac-08-graph.log
 Corroboration: ran the council-graph vitest suite (ad-hoc config) — council-graph-script.vitest.ts +
   council-graph-query.vitest.ts + council-graph-value-scenarios.vitest.ts => 3 files, 21/21 tests PASSED
   (scratch/evidence/council-graph-tests.log). Anchors re-confirmed via rg.

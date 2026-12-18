@@ -31,9 +31,9 @@
       "resolved": false
     },
     {
-      "id": "question-3-are-the-runtime-mirrors-claude-opencode-codex-cursor-pi-devin-hermes-symlinks-ge",
+      "id": "question-3-are-the-runtime-mirrors-claude-opencode-codex-cursor-pi-removed-cli-hermes-symlinks-ge",
       "inboxId": null,
-      "text": "Are the runtime mirrors (.claude .opencode .codex .cursor .pi .devin .hermes) symlinks, generated copies or hand-written files for the agent-improvement surfaces (agent, command, prompts, Hermes agent-* skill mirror)?",
+      "text": "Are the runtime mirrors (.claude .opencode .codex .cursor .pi .removed-cli .hermes) symlinks, generated copies or hand-written files for the agent-improvement surfaces (agent, command, prompts, Hermes agent-* skill mirror)?",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -104,9 +104,9 @@
   ],
   "resolvedQuestions": [
     {
-      "id": "question-3-are-the-runtime-mirrors-claude-opencode-codex-cursor-pi-devin-hermes-symlinks-ge",
+      "id": "question-3-are-the-runtime-mirrors-claude-opencode-codex-cursor-pi-removed-cli-hermes-symlinks-ge",
       "inboxId": null,
-      "text": "Are the runtime mirrors (.claude .opencode .codex .cursor .pi .devin .hermes) symlinks, generated copies or hand-written files for the agent-improvement surfaces (agent, command, prompts, Hermes agent-* skill mirror)?",
+      "text": "Are the runtime mirrors (.claude .opencode .codex .cursor .pi .removed-cli .hermes) symlinks, generated copies or hand-written files for the agent-improvement surfaces (agent, command, prompts, Hermes agent-* skill mirror)?",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -1798,7 +1798,7 @@
       "sources": [
         ".codex/agents/deep-improvement.toml; .codex/prompts/deep-agent-improvement.md",
         ".cursor/agents/deep-improvement.md (symlink)",
-        ".devin/agents/deep-improvement/AGENT.md (symlink)",
+        ".removed-cli/agents/deep-improvement/AGENT.md (symlink)",
         ".pi/agents/deep-improvement.md; .pi/prompts/deep-agent-improvement.md",
         ".hermes/agents (symlink); .hermes/skills/agent-deep-improvement/SKILL.md:6; .hermes/skills/deep-improvement/SKILL.md; .hermes/skills/system-deep-loop/SKILL.md; .hermes/prompts/deep-agent-improvement.md:1",
         ".hermes/SYNC.md:24-25,50-51,63",
@@ -1813,7 +1813,7 @@
       "sources": [
         ".codex/agents/deep-improvement.toml; .codex/prompts/deep-agent-improvement.md",
         ".cursor/agents/deep-improvement.md (symlink)",
-        ".devin/agents/deep-improvement/AGENT.md (symlink)",
+        ".removed-cli/agents/deep-improvement/AGENT.md (symlink)",
         ".pi/agents/deep-improvement.md; .pi/prompts/deep-agent-improvement.md",
         ".hermes/agents (symlink); .hermes/skills/agent-deep-improvement/SKILL.md:6; .hermes/skills/deep-improvement/SKILL.md; .hermes/skills/system-deep-loop/SKILL.md; .hermes/prompts/deep-agent-improvement.md:1",
         ".hermes/SYNC.md:24-25,50-51,63",
@@ -1822,13 +1822,13 @@
       ]
     },
     {
-      "id": "finding-7-3-cursor-agents-deep-improvement-md-is-a-symlink-to-claude-agents-deep-improvement",
+      "id": "finding-7-3-removed-clis-deep-improvement-md-is-a-symlink-to-claude-agents-deep-improvement",
       "text": "**`.cursor/agents/deep-improvement.md` is a symlink to `../../.claude/agents/deep-improvement.md`** — it dies when the `.claude` copy is deleted; no separate edit. [SOURCE: .cursor/agents/deep-improvement.md]",
       "addedAtIteration": 7,
       "sources": [
         ".codex/agents/deep-improvement.toml; .codex/prompts/deep-agent-improvement.md",
         ".cursor/agents/deep-improvement.md (symlink)",
-        ".devin/agents/deep-improvement/AGENT.md (symlink)",
+        ".removed-cli/agents/deep-improvement/AGENT.md (symlink)",
         ".pi/agents/deep-improvement.md; .pi/prompts/deep-agent-improvement.md",
         ".hermes/agents (symlink); .hermes/skills/agent-deep-improvement/SKILL.md:6; .hermes/skills/deep-improvement/SKILL.md; .hermes/skills/system-deep-loop/SKILL.md; .hermes/prompts/deep-agent-improvement.md:1",
         ".hermes/SYNC.md:24-25,50-51,63",
@@ -1837,13 +1837,13 @@
       ]
     },
     {
-      "id": "finding-7-4-devin-agents-deep-improvement-agent-md-is-a-symlink-to-claude-agents-deep-improv",
-      "text": "**`.devin/agents/deep-improvement/AGENT.md` is a symlink to `../../../.claude/agents/deep-improvement.md`** — same symlink chain as Cursor; no separate edit. [SOURCE: .devin/agents/deep-improvement/AGENT.md]",
+      "id": "finding-7-4-removed-cli-agents-deep-improvement-agent-md-is-a-symlink-to-claude-agents-deep-improv",
+      "text": "**`.removed-cli/agents/deep-improvement/AGENT.md` is a symlink to `../../../.claude/agents/deep-improvement.md`** — same symlink chain as Cursor; no separate edit. [SOURCE: .removed-cli/agents/deep-improvement/AGENT.md]",
       "addedAtIteration": 7,
       "sources": [
         ".codex/agents/deep-improvement.toml; .codex/prompts/deep-agent-improvement.md",
         ".cursor/agents/deep-improvement.md (symlink)",
-        ".devin/agents/deep-improvement/AGENT.md (symlink)",
+        ".removed-cli/agents/deep-improvement/AGENT.md (symlink)",
         ".pi/agents/deep-improvement.md; .pi/prompts/deep-agent-improvement.md",
         ".hermes/agents (symlink); .hermes/skills/agent-deep-improvement/SKILL.md:6; .hermes/skills/deep-improvement/SKILL.md; .hermes/skills/system-deep-loop/SKILL.md; .hermes/prompts/deep-agent-improvement.md:1",
         ".hermes/SYNC.md:24-25,50-51,63",
@@ -1858,7 +1858,7 @@
       "sources": [
         ".codex/agents/deep-improvement.toml; .codex/prompts/deep-agent-improvement.md",
         ".cursor/agents/deep-improvement.md (symlink)",
-        ".devin/agents/deep-improvement/AGENT.md (symlink)",
+        ".removed-cli/agents/deep-improvement/AGENT.md (symlink)",
         ".pi/agents/deep-improvement.md; .pi/prompts/deep-agent-improvement.md",
         ".hermes/agents (symlink); .hermes/skills/agent-deep-improvement/SKILL.md:6; .hermes/skills/deep-improvement/SKILL.md; .hermes/skills/system-deep-loop/SKILL.md; .hermes/prompts/deep-agent-improvement.md:1",
         ".hermes/SYNC.md:24-25,50-51,63",
@@ -1873,7 +1873,7 @@
       "sources": [
         ".codex/agents/deep-improvement.toml; .codex/prompts/deep-agent-improvement.md",
         ".cursor/agents/deep-improvement.md (symlink)",
-        ".devin/agents/deep-improvement/AGENT.md (symlink)",
+        ".removed-cli/agents/deep-improvement/AGENT.md (symlink)",
         ".pi/agents/deep-improvement.md; .pi/prompts/deep-agent-improvement.md",
         ".hermes/agents (symlink); .hermes/skills/agent-deep-improvement/SKILL.md:6; .hermes/skills/deep-improvement/SKILL.md; .hermes/skills/system-deep-loop/SKILL.md; .hermes/prompts/deep-agent-improvement.md:1",
         ".hermes/SYNC.md:24-25,50-51,63",
@@ -1888,7 +1888,7 @@
       "sources": [
         ".codex/agents/deep-improvement.toml; .codex/prompts/deep-agent-improvement.md",
         ".cursor/agents/deep-improvement.md (symlink)",
-        ".devin/agents/deep-improvement/AGENT.md (symlink)",
+        ".removed-cli/agents/deep-improvement/AGENT.md (symlink)",
         ".pi/agents/deep-improvement.md; .pi/prompts/deep-agent-improvement.md",
         ".hermes/agents (symlink); .hermes/skills/agent-deep-improvement/SKILL.md:6; .hermes/skills/deep-improvement/SKILL.md; .hermes/skills/system-deep-loop/SKILL.md; .hermes/prompts/deep-agent-improvement.md:1",
         ".hermes/SYNC.md:24-25,50-51,63",
@@ -1903,7 +1903,7 @@
       "sources": [
         ".codex/agents/deep-improvement.toml; .codex/prompts/deep-agent-improvement.md",
         ".cursor/agents/deep-improvement.md (symlink)",
-        ".devin/agents/deep-improvement/AGENT.md (symlink)",
+        ".removed-cli/agents/deep-improvement/AGENT.md (symlink)",
         ".pi/agents/deep-improvement.md; .pi/prompts/deep-agent-improvement.md",
         ".hermes/agents (symlink); .hermes/skills/agent-deep-improvement/SKILL.md:6; .hermes/skills/deep-improvement/SKILL.md; .hermes/skills/system-deep-loop/SKILL.md; .hermes/prompts/deep-agent-improvement.md:1",
         ".hermes/SYNC.md:24-25,50-51,63",
@@ -1913,12 +1913,12 @@
     },
     {
       "id": "finding-7-5-pi-agents-deep-improvement-md-is-a-real-hand-synced-copy-15-741-bytes-that-the-a",
-      "text": "**`.pi/agents/deep-improvement.md` is a real hand-synced copy** (15,741 bytes) that the agent-mirror checker does NOT cover: `check-agent-mirror-sync.cjs` path regex accepts only `.opencode|.skilled|.claude|.codex/agents/`, so `.pi`, `.devin` and `.hermes` agent copies live outside the drift gate. Disposition: DELETE. [SOURCE: .pi/agents/deep-improvement.md]",
+      "text": "**`.pi/agents/deep-improvement.md` is a real hand-synced copy** (15,741 bytes) that the agent-mirror checker does NOT cover: `check-agent-mirror-sync.cjs` path regex accepts only `.opencode|.skilled|.claude|.codex/agents/`, so `.pi`, `.removed-cli` and `.hermes` agent copies live outside the drift gate. Disposition: DELETE. [SOURCE: .pi/agents/deep-improvement.md]",
       "addedAtIteration": 7,
       "sources": [
         ".codex/agents/deep-improvement.toml; .codex/prompts/deep-agent-improvement.md",
         ".cursor/agents/deep-improvement.md (symlink)",
-        ".devin/agents/deep-improvement/AGENT.md (symlink)",
+        ".removed-cli/agents/deep-improvement/AGENT.md (symlink)",
         ".pi/agents/deep-improvement.md; .pi/prompts/deep-agent-improvement.md",
         ".hermes/agents (symlink); .hermes/skills/agent-deep-improvement/SKILL.md:6; .hermes/skills/deep-improvement/SKILL.md; .hermes/skills/system-deep-loop/SKILL.md; .hermes/prompts/deep-agent-improvement.md:1",
         ".hermes/SYNC.md:24-25,50-51,63",
@@ -1933,7 +1933,7 @@
       "sources": [
         ".codex/agents/deep-improvement.toml; .codex/prompts/deep-agent-improvement.md",
         ".cursor/agents/deep-improvement.md (symlink)",
-        ".devin/agents/deep-improvement/AGENT.md (symlink)",
+        ".removed-cli/agents/deep-improvement/AGENT.md (symlink)",
         ".pi/agents/deep-improvement.md; .pi/prompts/deep-agent-improvement.md",
         ".hermes/agents (symlink); .hermes/skills/agent-deep-improvement/SKILL.md:6; .hermes/skills/deep-improvement/SKILL.md; .hermes/skills/system-deep-loop/SKILL.md; .hermes/prompts/deep-agent-improvement.md:1",
         ".hermes/SYNC.md:24-25,50-51,63",
@@ -1943,12 +1943,12 @@
     },
     {
       "id": "finding-7-10-four-further-hermes-skill-copies-carry-the-mode-through-their-canonicals-hermes-",
-      "text": "**Four further Hermes skill copies carry the mode through their canonicals** — `.hermes/skills/system-deep-loop/SKILL.md`, `cli-opencode/SKILL.md`, `cli-devin/SKILL.md`, `cli-cursor/SKILL.md`, `sk-create-benchmark/SKILL.md`. Disposition: EDIT via regeneration after the canonical docs in iterations 1/4/5 are edited. [SOURCE: .hermes/skills/system-deep-loop/SKILL.md]",
+      "text": "**Four further Hermes skill copies carry the mode through their canonicals** — `.hermes/skills/system-deep-loop/SKILL.md`, `cli-opencode/SKILL.md`, `removed-cli/SKILL.md`, `removed-cli/SKILL.md`, `sk-create-benchmark/SKILL.md`. Disposition: EDIT via regeneration after the canonical docs in iterations 1/4/5 are edited. [SOURCE: .hermes/skills/system-deep-loop/SKILL.md]",
       "addedAtIteration": 7,
       "sources": [
         ".codex/agents/deep-improvement.toml; .codex/prompts/deep-agent-improvement.md",
         ".cursor/agents/deep-improvement.md (symlink)",
-        ".devin/agents/deep-improvement/AGENT.md (symlink)",
+        ".removed-cli/agents/deep-improvement/AGENT.md (symlink)",
         ".pi/agents/deep-improvement.md; .pi/prompts/deep-agent-improvement.md",
         ".hermes/agents (symlink); .hermes/skills/agent-deep-improvement/SKILL.md:6; .hermes/skills/deep-improvement/SKILL.md; .hermes/skills/system-deep-loop/SKILL.md; .hermes/prompts/deep-agent-improvement.md:1",
         ".hermes/SYNC.md:24-25,50-51,63",
@@ -1958,12 +1958,12 @@
     },
     {
       "id": "finding-7-13-mirror-taxonomy-for-the-mode-across-runtimes-is-now-complete-canonical-skilled-a",
-      "text": "**Mirror taxonomy for the mode across runtimes is now complete** — canonical `.skilled/agents/deep-improvement.md`; translated physical copies in `.claude` (governed by the checker) and `.codex` (TOML, governed), symlink chains in `.cursor`/`.devin` (via `.claude`), hand copies in `.pi` (ungoverned), generated copies in `.hermes` (via sync scripts), and symlink farm in `.opencode`. [SOURCE: .skilled/skills/system-deep-loop/deep-improvement/scripts/check-agent-mirror-sync.cjs:33]",
+      "text": "**Mirror taxonomy for the mode across runtimes is now complete** — canonical `.skilled/agents/deep-improvement.md`; translated physical copies in `.claude` (governed by the checker) and `.codex` (TOML, governed), symlink chains in `.cursor`/`.removed-cli` (via `.claude`), hand copies in `.pi` (ungoverned), generated copies in `.hermes` (via sync scripts), and symlink farm in `.opencode`. [SOURCE: .skilled/skills/system-deep-loop/deep-improvement/scripts/check-agent-mirror-sync.cjs:33]",
       "addedAtIteration": 7,
       "sources": [
         ".codex/agents/deep-improvement.toml; .codex/prompts/deep-agent-improvement.md",
         ".cursor/agents/deep-improvement.md (symlink)",
-        ".devin/agents/deep-improvement/AGENT.md (symlink)",
+        ".removed-cli/agents/deep-improvement/AGENT.md (symlink)",
         ".pi/agents/deep-improvement.md; .pi/prompts/deep-agent-improvement.md",
         ".hermes/agents (symlink); .hermes/skills/agent-deep-improvement/SKILL.md:6; .hermes/skills/deep-improvement/SKILL.md; .hermes/skills/system-deep-loop/SKILL.md; .hermes/prompts/deep-agent-improvement.md:1",
         ".hermes/SYNC.md:24-25,50-51,63",
@@ -1978,7 +1978,7 @@
       "sources": [
         ".codex/agents/deep-improvement.toml; .codex/prompts/deep-agent-improvement.md",
         ".cursor/agents/deep-improvement.md (symlink)",
-        ".devin/agents/deep-improvement/AGENT.md (symlink)",
+        ".removed-cli/agents/deep-improvement/AGENT.md (symlink)",
         ".pi/agents/deep-improvement.md; .pi/prompts/deep-agent-improvement.md",
         ".hermes/agents (symlink); .hermes/skills/agent-deep-improvement/SKILL.md:6; .hermes/skills/deep-improvement/SKILL.md; .hermes/skills/system-deep-loop/SKILL.md; .hermes/prompts/deep-agent-improvement.md:1",
         ".hermes/SYNC.md:24-25,50-51,63",
@@ -2273,7 +2273,7 @@
     },
     {
       "id": "finding-9-8-the-per-runtime-task-dispatch-directories-carry-no-mode-mentions-skilled-hooks-t",
-      "text": "**The per-runtime task-dispatch directories carry no mode mentions** — `.skilled/hooks/task-dispatch/{claude,cursor,devin,opencode,pi}` are clean; the guard logic and fixtures live in `lib/` and the README (iteration 5). [SOURCE: .skilled/hooks/task-dispatch/]",
+      "text": "**The per-runtime task-dispatch directories carry no mode mentions** — `.skilled/hooks/task-dispatch/{claude,cursor,removed-cli,opencode,pi}` are clean; the guard logic and fixtures live in `lib/` and the README (iteration 5). [SOURCE: .skilled/hooks/task-dispatch/]",
       "addedAtIteration": 9,
       "sources": [
         "19-script sweep across .skilled (caller lists)",
@@ -2569,7 +2569,7 @@
     },
     {
       "id": "ruled-out-0d88a0e576e9",
-      "text": "Expecting `.cursor`, `.devin` or `.hermes` to hold independent agent bodies: each resolves through a symlink or a generator to a canonical file already inventoried.",
+      "text": "Expecting `.cursor`, `.removed-cli` or `.hermes` to hold independent agent bodies: each resolves through a symlink or a generator to a canonical file already inventoried.",
       "contentHash": "0d88a0e576e9",
       "addedAtIteration": 7
     },

@@ -42,8 +42,8 @@
       "invocationFingerprint": "inv:eac419e48e34a5ee7351faf13dc79b40377a1ec1db5482fc9bdf21e519c41cc9"
     },
     {
-      "runtime": "devin",
-      "logPath": "specs/system-cli-orchestration/075-cli-runtime-readme-refresh/scratch/logs/devin.log",
+      "runtime": "removed-cli",
+      "logPath": "specs/system-cli-orchestration/075-cli-runtime-readme-refresh/scratch/logs/removed-cli.log",
       "status": 0,
       "signal": null,
       "timedOut": false,

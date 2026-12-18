@@ -31,7 +31,7 @@
         {
           "code": "BACKTICK_PATH_UNRESOLVED",
           "severity": "warning",
-          "file": "doctor-commands/doctor-agents-md-block-devin-quote.md",
+          "file": "doctor-commands/doctor-agents-md-block-removed-cli-quote.md",
           "line": 14,
           "message": "backticked path resolves from no scenario, playbook, skill, hub or repository base: .cursor/rules/repo-local.md"
         },
@@ -208,9 +208,9 @@
       ]
     },
     {
-      "package": "system-cli-orchestration/cli-cursor",
+      "package": "system-cli-orchestration/removed-cli",
       "contract": "operator-scenario",
-      "playbookRoot": ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook",
+      "playbookRoot": ".skilled/skills/system-cli-orchestration/removed-cli/manual-testing-playbook",
       "status": "PASS",
       "tier": "FAIL_CLOSED",
       "derivedCensus": {
@@ -260,9 +260,9 @@
       ]
     },
     {
-      "package": "system-cli-orchestration/cli-devin",
+      "package": "system-cli-orchestration/removed-cli",
       "contract": "operator-scenario",
-      "playbookRoot": ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook",
+      "playbookRoot": ".skilled/skills/system-cli-orchestration/removed-cli/manual-testing-playbook",
       "status": "PASS",
       "tier": "FAIL_CLOSED",
       "derivedCensus": {

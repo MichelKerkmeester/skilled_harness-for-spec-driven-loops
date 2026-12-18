@@ -7,7 +7,7 @@
   "config": {
     "executor_strategy": "mixed",
     "iters_1_to_8": {
-      "type": "cli-devin",
+      "type": "removed-cli",
       "model": "swe-1.6",
       "permissionMode": "dangerous"
     },

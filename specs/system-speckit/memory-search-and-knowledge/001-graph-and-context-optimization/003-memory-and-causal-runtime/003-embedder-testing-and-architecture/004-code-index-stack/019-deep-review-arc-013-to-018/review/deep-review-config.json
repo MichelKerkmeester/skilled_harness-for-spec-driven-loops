@@ -22,7 +22,7 @@
   "executionMode": "auto",
   "config": {
     "executor": {
-      "type": "cli-devin",
+      "type": "removed-cli",
       "model": "swe-1.6",
       "permissionMode": "auto",
       "prompt_framework": "RCAF",

@@ -148,8 +148,8 @@ cd elsewhere, then cat a bare name: none
 cat with the full path, the control: skill
 claude: owned=32, loads resting on rg or grep alone=0, cd then a bare document name=0, heredoc body line with a reader verb=0
 codex: owned=16, loads resting on rg or grep alone=0, cd then a bare document name=0, heredoc body line with a reader verb=0
-devin: owned=32, loads resting on rg or grep alone=0, cd then a bare document name=0, heredoc body line with a reader verb=0
-dsh: owned=31, loads resting on rg or grep alone=0, cd then a bare document name=0, heredoc body line with a reader verb=0
+removed-cli: owned=32, loads resting on rg or grep alone=0, cd then a bare document name=0, heredoc body line with a reader verb=0
+removed-cli: owned=31, loads resting on rg or grep alone=0, cd then a bare document name=0, heredoc body line with a reader verb=0
 opencode: owned=32, loads resting on rg or grep alone=1, cd then a bare document name=0, heredoc body line with a reader verb=0
 pi: owned=32, loads resting on rg or grep alone=1, cd then a bare document name=1, heredoc body line with a reader verb=1
 ## exit 0

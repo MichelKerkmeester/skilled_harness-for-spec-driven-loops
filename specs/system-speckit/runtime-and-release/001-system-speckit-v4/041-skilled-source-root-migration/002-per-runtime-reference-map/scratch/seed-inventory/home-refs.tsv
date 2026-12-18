@@ -10,10 +10,10 @@ path	exists	is_symlink	link_target	opencode_occurrences	names_main_checkout
 ~/.zshenv	yes	no		0	no
 ~/.gitconfig	yes	no		0	no
 ~/.config/git/config	no	no			
-~/.config/devin/config.json	yes	no		0	no
-~/.config/devin/config.json.bak	yes	no		0	no
-~/.config/devin/config.json.pre-deepresearch.bak	yes	no		0	no
-~/.config/devin/mcp_config.json	yes	no		0	no
+~/.config/removed-cli/config.json	yes	no		0	no
+~/.config/removed-cli/config.json.bak	yes	no		0	no
+~/.config/removed-cli/config.json.pre-deepresearch.bak	yes	no		0	no
+~/.config/removed-cli/mcp_config.json	yes	no		0	no
 ~/.pi/agent/SYNC.md	yes	no		2	no
 ~/.pi/agent/auth.json	yes	no		0	no
 ~/.pi/agent/models-store.json	yes	no		0	no

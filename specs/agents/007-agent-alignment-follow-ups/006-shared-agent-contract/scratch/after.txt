@@ -1,7 +1,7 @@
 $ echo "## REQ-001"; rg -c 'row is the agent.s one budget' .skilled/skills/sk-doc/sk-create-agent/assets/agent-template.md
 ## REQ-001
 1
-$ echo "## REQ-002"; rg -c 'Max 5 tool calls' .skilled/agents/ .claude/agents/ .pi/agents/ .codex/agents/ .dsh/agents/; echo "exit=$?"
+$ echo "## REQ-002"; rg -c 'Max 5 tool calls' .skilled/agents/ .claude/agents/ .pi/agents/ .codex/agents/ .removed-cli/agents/; echo "exit=$?"
 ## REQ-002
 exit=1
 $ echo "## REQ-003"; rg -n --glob '!**/changelog/**' 'hard max 12|approaching 12|8-11|\(max 12\)|default: 12|max 12 tool|tool_call_budget' .skilled/agents/deep-research.md .skilled/commands/deep/assets/deep-research-*.yaml .skilled/skills/system-deep-loop/deep-research/; echo "exit=$?"; rg -c "toContain\('Max 24 tool calls total.'\)" .skilled/skills/system-deep-loop/runtime/tests/unit/prompt-pack.vitest.ts

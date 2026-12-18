@@ -22,7 +22,7 @@
 .skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts	49	33	c65fb3a4264636c8	compat-link: transcript matcher keeps the legacy .opencode/specs alias spelling
 .skilled/skills/system-spec-kit/runtime/hooks/claude/user-prompt-submit.ts	31	27	514a8370ebc12b1a	compat-link: comment explains the root-discovery marker still named .opencode
 .skilled/skills/system-spec-kit/runtime/hooks/claude/user-prompt-submit.ts	56	37	40e9cc559ded6bd9	compat-link: root-discovery probe keeps the .opencode name consumers use
-.skilled/skills/system-spec-kit/runtime/hooks/devin/post-compaction.cjs	100	34	c3d6ab60e3cbad63	compat-link: root discovery accepts the .opencode root marker
+.skilled/skills/system-spec-kit/runtime/hooks/removed-cli/post-compaction.cjs	100	34	c3d6ab60e3cbad63	compat-link: root discovery accepts the .opencode root marker
 .skilled/skills/system-spec-kit/runtime/lib/config/spec-doc-paths.ts	311	64	7d782b48d2d0a15b	compat-link: detects the canonical .opencode/specs alias pair; alias keeps spelling
 .skilled/skills/system-spec-kit/runtime/lib/continuity/authored-continuity-snapshot.ts	57	16	ccfeb563443b9b61	dual-root-needed: prefix strip must also drop .skilled/; old values keep .opencode/
 .skilled/skills/system-spec-kit/runtime/lib/continuity/thin-continuity-record.ts	512	16	64d2189afdc6ef4b	dual-root-needed: packet-pointer strip needs the .skilled/ twin for new values

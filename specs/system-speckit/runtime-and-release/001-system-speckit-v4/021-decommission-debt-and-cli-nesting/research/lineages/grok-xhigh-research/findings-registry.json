@@ -38,7 +38,7 @@
       "text": "Which registrations, symlinks, hook configs, CI workflows and doctor assets were dropped or left dangling?",
       "origin": "analyst-strategy",
       "resolvedAtIteration": 20,
-      "answer": "Eleven hook registrations still live. Doctor-update still snapshots mcp-server/database. Devin fallback still says mcp-server. Claude/Pi skills are symlinks."
+      "answer": "Eleven hook registrations still live. Doctor-update still snapshots mcp-server/database. removed-cli fallback still says mcp-server. Claude/Pi skills are symlinks."
     },
     {
       "id": "q3-deps",

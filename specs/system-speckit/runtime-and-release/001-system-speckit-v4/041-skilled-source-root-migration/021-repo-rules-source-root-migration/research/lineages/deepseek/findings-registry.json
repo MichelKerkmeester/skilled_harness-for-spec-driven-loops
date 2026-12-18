@@ -58,7 +58,7 @@
     {
       "id": "kf-09",
       "question": "Q2",
-      "statement": "Authored agents are .skilled/agents/*.md (.opencode/agents is a symlink); .claude/agents is a required parity mirror and the cursor/devin dialect source; .pi and .codex are generated; .hermes/skills is generated from skill SKILL.md plus agent personas.",
+      "statement": "Authored agents are .skilled/agents/*.md (.opencode/agents is a symlink); .claude/agents is a required parity mirror and the cursor/removed-cli dialect source; .pi and .codex are generated; .hermes/skills is generated from skill SKILL.md plus agent personas.",
       "evidence": "sync-agents.cjs:23-25; sync-agents-pi.cjs:21-23; sync-skills-hermes.cjs:20-38; sync-runtime-mirrors.cjs:36-40,121; mirror-sync-verify.cjs:18-22"
     },
     {
@@ -70,7 +70,7 @@
     {
       "id": "kf-11",
       "question": "Q2",
-      "statement": "Regeneration set for the authored edits: .claude/agents x2, .pi/agents x2, .codex/agents x2, .hermes/skills/agent-* x2, plus .hermes/skills/{sk-create-repo-rule,sk-doc}/SKILL.md from the skill-doc edits; cursor/devin resolve through .claude symlinks.",
+      "statement": "Regeneration set for the authored edits: .claude/agents x2, .pi/agents x2, .codex/agents x2, .hermes/skills/agent-* x2, plus .hermes/skills/{sk-create-repo-rule,sk-doc}/SKILL.md from the skill-doc edits; cursor/removed-cli resolve through .claude symlinks.",
       "evidence": "rg -l repo-rules over the four mirror trees"
     },
     {

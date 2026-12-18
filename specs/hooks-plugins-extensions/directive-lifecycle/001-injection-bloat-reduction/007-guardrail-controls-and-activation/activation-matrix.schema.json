@@ -23,7 +23,7 @@
     "activationState": {"enum": ["all-candidate-flags-off", "evidence-gated"]},
     "runtimes": {
       "type": "array",
-      "const": ["Claude Code", "Codex", "Cursor", "Devin", "OpenCode", "Pi"]
+      "const": ["Claude Code", "Codex", "Cursor", "removed-cli", "OpenCode", "Pi"]
     },
     "candidates": {
       "type": "array",
@@ -60,7 +60,7 @@
           "candidate": {"enum": ["002", "003", "004", "005", "006"]},
           "runtimes": {
             "type": "array",
-            "items": {"enum": ["Claude Code", "Codex", "Cursor", "Devin", "OpenCode", "Pi"]},
+            "items": {"enum": ["Claude Code", "Codex", "Cursor", "removed-cli", "OpenCode", "Pi"]},
             "minItems": 1
           },
           "reason": {"type": "string", "minLength": 1}
@@ -147,7 +147,7 @@
         "verdict"
       ],
       "properties": {
-        "runtime": {"enum": ["Claude Code", "Codex", "Cursor", "Devin", "OpenCode", "Pi"]},
+        "runtime": {"enum": ["Claude Code", "Codex", "Cursor", "removed-cli", "OpenCode", "Pi"]},
         "candidate": {"enum": ["002", "003", "004", "005", "006"]},
         "applicable": {"type": "boolean"},
         "behavioralEvidence": {

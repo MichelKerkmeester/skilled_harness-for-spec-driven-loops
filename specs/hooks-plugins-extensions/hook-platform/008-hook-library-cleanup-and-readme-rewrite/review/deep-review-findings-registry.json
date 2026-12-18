@@ -599,7 +599,7 @@
       "dimension": "maintainability",
       "targetRefs": [
         ".skilled/hooks/session-lifecycle/tests/pi-session-start-advisories.test.ts",
-        ".skilled/hooks/session-lifecycle/tests/dsh-session-lifecycle.test.mjs"
+        ".skilled/hooks/session-lifecycle/tests/removed-cli-session-lifecycle.test.mjs"
       ],
       "bugClass": "test_isolation",
       "disposition": "deferred",
@@ -703,7 +703,7 @@
       "targetRefs": [
         ".skilled/hooks/decision-capture/lib/capture-core.mjs",
         ".skilled/hooks/subagent-dispatch-guard/lib/subagent-dispatch-guard.cjs",
-        ".skilled/hooks/completion-evidence/dsh/completion-evidence.mjs"
+        ".skilled/hooks/completion-evidence/removed-cli/completion-evidence.mjs"
       ],
       "bugClass": "raw_prompt_logging",
       "disposition": "ruled_out",
@@ -825,7 +825,7 @@
       "targetRefs": [
         ".skilled/hooks/decision-capture/lib/capture-core.mjs",
         ".skilled/hooks/subagent-dispatch-guard/lib/subagent-dispatch-guard.cjs",
-        ".skilled/hooks/completion-evidence/dsh/completion-evidence.mjs"
+        ".skilled/hooks/completion-evidence/removed-cli/completion-evidence.mjs"
       ],
       "bugClass": "raw_prompt_logging",
       "disposition": "ruled_out",

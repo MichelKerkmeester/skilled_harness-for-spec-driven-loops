@@ -7,7 +7,7 @@
 [0m→ [0mRead .opencode/skills/sk-code-review/references/code_quality_checklist.md[90m [offset=1, limit=2000][0m
 [0m→ [0mRead .opencode/skills/system-skill-advisor/mcp_server/scripts/check-prompt-quality-card-sync.sh[90m [offset=1, limit=2000][0m
 [0m✱ [0mGlob ".opencode/skills/cli-*/assets/prompt_quality_card.md"[90m in . · 5 matches[0m
-[0m→ [0mRead .opencode/skills/cli-devin/assets/prompt_quality_card.md[90m [offset=1, limit=1000][0m
+[0m→ [0mRead .opencode/skills/removed-cli/assets/prompt_quality_card.md[90m [offset=1, limit=1000][0m
 [0m→ [0mRead .opencode/skills/cli-codex/assets/prompt_quality_card.md[90m [offset=1, limit=1000][0m
 [0m→ [0mRead .opencode/skills/cli-claude-code/assets/prompt_quality_card.md[90m [offset=1, limit=1000][0m
 [0m→ [0mRead .opencode/skills/cli-gemini/assets/prompt_quality_card.md[90m [offset=1, limit=1000][0m

@@ -30,7 +30,7 @@ These come from `git grep` and `find` over the current tree. Treat them as a sta
 map, and say so if you find one of them wrong.
 
 - 200 symlinks point into `.opencode/`, from `.claude/` (56), `.cursor/` (53),
-  `.devin/` (22), `.pi/` (19), `.codex/` (19), `.hermes/` (2), `specs/` (4),
+  `.removed-cli/` (22), `.pi/` (19), `.codex/` (19), `.hermes/` (2), `specs/` (4),
   `.pytest_cache/` (1) and `.opencode/` itself (1).
 - 4,258 tracked files contain the literal string `.opencode`, 85,769 occurrences total,
   excluding `specs/` and `node_modules/`.
@@ -69,7 +69,7 @@ skimming all of them.
    consequences for the move.
 
 2. **Runtime resolution contracts.** For each of the seven runtimes — Claude Code, Codex,
-   Cursor, Devin, Pi, Hermes, opencode — where does it read its skills, commands, agents,
+   Cursor, removed-cli, Pi, Hermes, opencode — where does it read its skills, commands, agents,
    hooks and plugins from, and is that path configurable or hardcoded to the runtime's own
    directory name? Name the file and line that decides it. A runtime that cannot be pointed
    anywhere else is a constraint the design must accept, not a bug to fix.
@@ -93,7 +93,7 @@ skimming all of them.
 
 6. **References from outside the repository.** `~/.codex/config.toml` is one. Find the rest:
    home-level runtime configs, installed hooks, launch wrappers, anything in `~/.claude/`,
-   `~/.config/devin/`, `~/.pi/`, `~/.hermes/`. These do not move with a `git mv` and will
+   `~/.config/removed-cli/`, `~/.pi/`, `~/.hermes/`. These do not move with a `git mv` and will
    silently keep pointing at the old path.
 
 7. **Migration mechanics.** Whether `git mv` preserves history at this size; what happens to

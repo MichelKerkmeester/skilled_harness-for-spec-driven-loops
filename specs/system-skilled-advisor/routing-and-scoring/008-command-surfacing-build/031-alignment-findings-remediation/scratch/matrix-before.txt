@@ -1,7 +1,7 @@
 D01 validator   exit=1 FAIL  1 unresolved command reference(s):
 D01 self-test   [self-test] real tree resolves clean: FAIL (1 unresolved)
-X01 command-tree-parity   vibe-checks=0 vibe-filters=0 dsh-filters=2
-X01 spec-kit-check   vibe-checks=0 vibe-filters=0 dsh-filters=0
+X01 command-tree-parity   vibe-checks=0 vibe-filters=0 removed-cli-filters=2
+X01 spec-kit-check   vibe-checks=0 vibe-filters=0 removed-cli-filters=0
 D03 docs        only-mentions=3
 D03 cli         ["the /create:sk-skill command is slow","sk-doc","/create:sk-skill","start"]
 D03 cli         ["what does /create:sk-skill do","sk-doc",null,null]

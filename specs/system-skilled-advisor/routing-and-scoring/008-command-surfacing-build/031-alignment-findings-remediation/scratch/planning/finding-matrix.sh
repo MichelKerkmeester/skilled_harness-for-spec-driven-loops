@@ -21,8 +21,8 @@ W=.github/workflows
 for f in command-tree-parity spec-kit-check; do
   checks=$(rg -c 'cli/vibe/sync-(skills|prompts|agents)-vibe\.cjs --check' $W/$f.yml || print 0)
   vibe=$(rg -c -F "'.vibe/**'" $W/$f.yml || print 0)
-  dsh=$(rg -c -F "'.dsh/**'" $W/$f.yml || print 0)
-  print -r -- "X01 $f   vibe-checks=$checks vibe-filters=$vibe dsh-filters=$dsh"
+  removed-cli=$(rg -c -F "'.removed-cli/**'" $W/$f.yml || print 0)
+  print -r -- "X01 $f   vibe-checks=$checks vibe-filters=$vibe removed-cli-filters=$removed-cli"
 done
 
 docs=$(cat .skilled/skills/system-skill-advisor/changelog/v1.1.0.0.md \

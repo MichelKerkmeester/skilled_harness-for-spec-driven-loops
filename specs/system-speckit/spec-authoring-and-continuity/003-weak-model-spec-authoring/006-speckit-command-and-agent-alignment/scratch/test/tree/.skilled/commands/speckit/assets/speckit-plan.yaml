@@ -206,7 +206,7 @@ goal_prompting:
       opencode: 'opencode_goal({ action: "bind", packetPath: spec_path })'
       pi: 'node .skilled/hooks/goal/bin/goal.cjs bind <spec_path> --runtime Pi --session <native session id> --workspace <repo root>'
       cursor: "injection-only; report the objective for the operator to set, do not fabricate a call"
-      devin: "injection-only; report the objective for the operator to set, do not fabricate a call"
+      removed-cli: "injection-only; report the objective for the operator to set, do not fabricate a call"
       claude-code: "native goal command. Render the chat slice per resend.payload and ask the operator to set it. There is no session record here, so hold the slice hash for the session instead."
       codex: "native goal command. Render the chat slice per resend.payload and ask the operator to set it. There is no session record here, so hold the slice hash for the session instead."
     resend:

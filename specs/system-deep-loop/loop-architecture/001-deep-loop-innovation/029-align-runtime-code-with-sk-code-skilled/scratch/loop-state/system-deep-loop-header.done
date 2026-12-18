@@ -65,7 +65,7 @@
 .skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/shims/claude-code-shim.cjs
 .skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/shims/codex-shim.cjs
 .skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/shims/cursor-shim.cjs
-.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/shims/devin-shim.cjs
+.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/shims/removed-cli-shim.cjs
 .skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/shims/hermes-shim.cjs
 .skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/shims/opencode-shim.cjs
 .skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/shims/pi-shim.cjs

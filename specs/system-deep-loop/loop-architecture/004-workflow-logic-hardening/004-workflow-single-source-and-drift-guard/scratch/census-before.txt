@@ -10,7 +10,7 @@ keyed step names anywhere: auto=75 confirm=76
 step keys inside workflow block: auto=75 confirm=64
 auto-only workflow steps: step_apply_divergent_pivot_result step_apply_lifecycle_request step_ideas_backlog_lifecycle step_init_complete step_refresh_lineage_context step_rejected_pattern_cache step_run_now_check step_run_now_restore_check step_telemetry_heartbeat_progress step_telemetry_heartbeat_started step_telemetry_heartbeat_terminal 
 confirm-only workflow steps: 
-executor branches auto: if_cli_claude_code if_cli_codex if_cli_cursor if_cli_deepseek_harness if_cli_devin if_cli_opencode if_cli_pi if_native 
+executor branches auto: if_cli_claude_code if_cli_codex if_cli_cursor if_cli_removed-cli if_cli_devin if_cli_opencode if_cli_pi if_native 
 executor branches confirm: if_cli_claude_code if_cli_opencode if_native 
 failure branches auto: if_failed 
 failure branches confirm: if_failed_recoverable if_failed_unrecoverable 
@@ -25,7 +25,7 @@ keyed step names anywhere: auto=72 confirm=73
 step keys inside workflow block: auto=72 confirm=68
 auto-only workflow steps: step_apply_divergent_pivot_result step_apply_lifecycle_request step_generate_state_summary step_init_complete 
 confirm-only workflow steps: 
-executor branches auto: if_cli_claude_code if_cli_codex if_cli_cursor if_cli_deepseek_harness if_cli_devin if_cli_opencode if_cli_pi if_native 
+executor branches auto: if_cli_claude_code if_cli_codex if_cli_cursor if_cli_removed-cli if_cli_devin if_cli_opencode if_cli_pi if_native 
 executor branches confirm: if_cli_claude_code if_cli_opencode if_native 
 failure branches auto: if_failed 
 failure branches confirm: if_failed_recoverable if_failed_unrecoverable 

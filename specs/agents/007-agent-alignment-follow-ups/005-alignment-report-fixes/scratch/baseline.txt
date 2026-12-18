@@ -16,27 +16,27 @@ exit=0
 ## mirror check
 $ node .skilled/bin/check-agent-mirror-sync.cjs
 SAME FILE  ai-council [opencode] .opencode/agents/ai-council.md resolves to the canonical file
-NOT COMPARED  ai-council [dsh] .dsh/agents/ai-council.patch.yml (format-not-comparable)
+NOT COMPARED  ai-council [removed-cli] .removed-cli/agents/ai-council.patch.yml (format-not-comparable)
 SAME FILE  code [opencode] .opencode/agents/code.md resolves to the canonical file
-NOT COMPARED  code [dsh] .dsh/agents/code.patch.yml (format-not-comparable)
+NOT COMPARED  code [removed-cli] .removed-cli/agents/code.patch.yml (format-not-comparable)
 SAME FILE  context [opencode] .opencode/agents/context.md resolves to the canonical file
-NOT COMPARED  context [dsh] .dsh/agents/context.patch.yml (format-not-comparable)
+NOT COMPARED  context [removed-cli] .removed-cli/agents/context.patch.yml (format-not-comparable)
 SAME FILE  debug [opencode] .opencode/agents/debug.md resolves to the canonical file
-NOT COMPARED  debug [dsh] .dsh/agents/debug.patch.yml (format-not-comparable)
+NOT COMPARED  debug [removed-cli] .removed-cli/agents/debug.patch.yml (format-not-comparable)
 SAME FILE  deep-research [opencode] .opencode/agents/deep-research.md resolves to the canonical file
-NOT COMPARED  deep-research [dsh] .dsh/agents/deep-research.patch.yml (format-not-comparable)
+NOT COMPARED  deep-research [removed-cli] .removed-cli/agents/deep-research.patch.yml (format-not-comparable)
 SAME FILE  deep-review [opencode] .opencode/agents/deep-review.md resolves to the canonical file
-NOT COMPARED  deep-review [dsh] .dsh/agents/deep-review.patch.yml (format-not-comparable)
+NOT COMPARED  deep-review [removed-cli] .removed-cli/agents/deep-review.patch.yml (format-not-comparable)
 SAME FILE  design [opencode] .opencode/agents/design.md resolves to the canonical file
-NOT COMPARED  design [dsh] .dsh/agents/design.patch.yml (format-not-comparable)
+NOT COMPARED  design [removed-cli] .removed-cli/agents/design.patch.yml (format-not-comparable)
 SAME FILE  markdown [opencode] .opencode/agents/markdown.md resolves to the canonical file
-NOT COMPARED  markdown [dsh] .dsh/agents/markdown.patch.yml (format-not-comparable)
+NOT COMPARED  markdown [removed-cli] .removed-cli/agents/markdown.patch.yml (format-not-comparable)
 SAME FILE  orchestrate [opencode] .opencode/agents/orchestrate.md resolves to the canonical file
-NOT COMPARED  orchestrate [dsh] .dsh/agents/orchestrate.patch.yml (format-not-comparable)
+NOT COMPARED  orchestrate [removed-cli] .removed-cli/agents/orchestrate.patch.yml (format-not-comparable)
 SAME FILE  prompt-improver [opencode] .opencode/agents/prompt-improver.md resolves to the canonical file
-NOT COMPARED  prompt-improver [dsh] .dsh/agents/prompt-improver.patch.yml (format-not-comparable)
+NOT COMPARED  prompt-improver [removed-cli] .removed-cli/agents/prompt-improver.patch.yml (format-not-comparable)
 SAME FILE  review [opencode] .opencode/agents/review.md resolves to the canonical file
-NOT COMPARED  review [dsh] .dsh/agents/review.patch.yml (format-not-comparable)
+NOT COMPARED  review [removed-cli] .removed-cli/agents/review.patch.yml (format-not-comparable)
 agent-mirror-sync: 11 agent(s) checked — all comparable mirrors in sync — OK
 exit=0
 

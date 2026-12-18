@@ -38,7 +38,7 @@ anchors:
   tone_anchor:        Public/README.md                                 # ~70% intensity (phase 3 README)
   structural_anchor:  .opencode/skills/system-spec-kit/README.md       # section pattern (phase 3 README)
   hvr_rules:          .opencode/skills/sk-doc/references/global/hvr_rules.md
-  cli_devin_skill:    .opencode/skills/cli-devin/SKILL.md              # phase 5 dispatch contract (mandatory read)
+  cli_devin_skill:    .opencode/skills/removed-cli/SKILL.md              # phase 5 dispatch contract (mandatory read)
   small_model_skill:  .opencode/skills/sk-prompt-models/SKILL.md  # phase 5 SWE-1.6 dispatch (mandatory read)
 
 summary:
@@ -595,7 +595,7 @@ spec_folder_artifacts:
   - {path: audit-findings.jsonl,                 action: Created, status_on_disk: PLANNED, phase: 2}
   - {path: validation-report.jsonl,              action: Created, status_on_disk: PLANNED, phase: 4}
   - {path: validation-report.md,                 action: Created, status_on_disk: PLANNED, phase: 4}
-  - {path: "research/iterations/iter-*-cli-devin.json", action: Created, status_on_disk: PLANNED, phase: 5, notes: "10 iteration outputs"}
+  - {path: "research/iterations/iter-*-removed-cli.json", action: Created, status_on_disk: PLANNED, phase: 5, notes: "10 iteration outputs"}
   - {path: research/convergence-summary.md,      action: Created, status_on_disk: PLANNED, phase: 5}
 
 # ── Reserved: populated by phase-5 step 5b merge ─────────────────────────────
@@ -604,7 +604,7 @@ spec_folder_artifacts:
 # single entry noting convergence reason + iteration count (empty-result documentation).
 phase_5_augmentation:
   convergence: "CONVERGED at iter 4 (2 consecutive 'no new gaps', iters 3-4; 4 of 10 iterations used). See research/convergence-summary.md."
-  executor: "cli-devin SWE-1.6 (all iters), read-only-research recipe, sequential_thinking-enforced"
+  executor: "removed-cli SWE-1.6 (all iters), read-only-research recipe, sequential_thinking-enforced"
   gaps:
     - gap_id: F-001
       source_iter: iteration-001

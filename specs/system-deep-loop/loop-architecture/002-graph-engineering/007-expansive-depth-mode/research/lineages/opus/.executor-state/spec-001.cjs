@@ -24,7 +24,7 @@ const spec = {
     f('cli-claude-code --output-format text log has no tool_use events, so log-based honesty signals work for opencode only; switching Claude to stream-json is the precondition for a cross-CLI honesty check.', [S + 'scratch/dogfood-research-gen3.md']),
   ],
   proposals: [
-    { type: 'frontier_proposal', parentId: 'F-1-001', question: 'Which per-runtime JSON log shapes (claude stream-json, codex --json, opencode, pi, devin, cursor, vibe) expose timestamped tool-call events that one passEvidence extractor could bucket by gateway commit time?', scope: '.skilled/skills/system-deep-loop/runtime/scripts/fanout-salvage.cjs, fanout-run.cjs LINEAGE_COMMAND_ADAPTERS', evidence: '.skilled/skills/system-deep-loop/runtime/scripts/fanout-salvage.cjs:76' },
+    { type: 'frontier_proposal', parentId: 'F-1-001', question: 'Which per-runtime JSON log shapes (claude stream-json, codex --json, opencode, pi, removed-cli, cursor, vibe) expose timestamped tool-call events that one passEvidence extractor could bucket by gateway commit time?', scope: '.skilled/skills/system-deep-loop/runtime/scripts/fanout-salvage.cjs, fanout-run.cjs LINEAGE_COMMAND_ADAPTERS', evidence: '.skilled/skills/system-deep-loop/runtime/scripts/fanout-salvage.cjs:76' },
     { type: 'frontier_proposal', parentId: 'F-1-001', question: 'What unexamined-pass thresholds flag the gen2 review deepseek stamps without flagging the gen3 research deepseek passes or any opus pass, and does the observed ratio change any committed lineage stop iteration?', scope: 'committed lineages under SPEC/review/lineages and SPEC/research_archive, runtime/scripts/convergence.cjs', evidence: '.skilled/skills/system-deep-loop/runtime/scripts/convergence.cjs:1472' },
   ],
 };

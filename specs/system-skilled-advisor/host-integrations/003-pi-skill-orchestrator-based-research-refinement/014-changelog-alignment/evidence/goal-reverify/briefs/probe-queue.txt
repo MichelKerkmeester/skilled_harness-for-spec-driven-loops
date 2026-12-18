@@ -1,5 +1,5 @@
 pi probe
 opencode probe
-devin probe
+removed-cli probe
 cursor probe
 codex probe

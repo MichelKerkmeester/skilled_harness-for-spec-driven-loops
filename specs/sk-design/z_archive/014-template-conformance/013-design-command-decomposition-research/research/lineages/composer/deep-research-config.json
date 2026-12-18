@@ -18,7 +18,7 @@
   "status": "initialized",
   "executionMode": "auto",
   "executor": {
-    "kind": "cli-cursor",
+    "kind": "removed-cli",
     "model": "composer-2.5",
     "reasoningEffort": null,
     "serviceTier": null,

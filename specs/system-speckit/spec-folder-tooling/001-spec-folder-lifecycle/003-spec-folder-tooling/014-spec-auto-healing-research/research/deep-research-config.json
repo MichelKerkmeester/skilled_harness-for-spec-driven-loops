@@ -30,11 +30,11 @@
         "count": 1
       },
       {
-        "kind": "cli-devin",
+        "kind": "removed-cli",
         "model": "swe-2-max",
         "timeoutSeconds": 1800,
         "iterations": 15,
-        "label": "devin-swe-2-max",
+        "label": "removed-cli-swe-2-max",
         "count": 1
       },
       {

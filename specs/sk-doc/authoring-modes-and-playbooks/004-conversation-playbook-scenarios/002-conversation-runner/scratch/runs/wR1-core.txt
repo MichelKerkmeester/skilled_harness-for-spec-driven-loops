@@ -42,7 +42,7 @@ TASK, three files:
      Exit 0 if every runtime is PASS or SKIP, 1 if any FAIL, 2 on usage or a refusal.
    - Reads the script ONLY through parseConversationScript; any finding -> exit 2.
    - Adapters: an object per id in CONVERSATION_RUNTIMES (claude-code, opencode, codex, pi,
-     devin) with fields bin, launch(ctx)->argv, resume(ctx)->argv, compact (string), exitKeys,
+     removed-cli) with fields bin, launch(ctx)->argv, resume(ctx)->argv, compact (string), exitKeys,
      ready (RegExp), busy (RegExp), parseQuestion(screen)->{text, options[], multi}|null,
      answerKeys(question, answer)->array of tmux send-keys steps. Leave the five real
      adapters as clearly marked stubs whose parseQuestion returns null and whose launch uses the

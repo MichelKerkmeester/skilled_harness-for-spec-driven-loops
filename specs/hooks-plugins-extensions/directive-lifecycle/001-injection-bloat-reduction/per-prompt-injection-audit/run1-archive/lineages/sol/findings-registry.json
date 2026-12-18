@@ -141,8 +141,8 @@
   ],
   "keyFindings": [
     {
-      "id": "finding-1-4-adapter-ownership-is-translation-except-for-explicitly-local-policy-codex-devin-",
-      "text": "**Adapter ownership is translation, except for explicitly local policy.** Codex, Devin, and Cursor proxy the Claude advisor lifecycle; Pi imports it in-process and uniquely owns `PI_SUBAGENT_DISPATCH_DIRECTIVE`; OpenCode owns transport/cache and a fallback directive copy. [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/codex/user-prompt-submit.ts:3-20] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/devin/user-prompt-submit.ts:3-20] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/cursor/user-prompt-submit.ts:16-51] [SOURCE: .opencode/skills/system-skill-advisor/hooks/pi/prompt-advisor.ts:40-56,79-106] [SOURCE: .opencode/plugins/mk-skill-advisor.js:30-52,527-545]",
+      "id": "finding-1-4-adapter-ownership-is-translation-except-for-explicitly-local-policy-codex-removed-cli-",
+      "text": "**Adapter ownership is translation, except for explicitly local policy.** Codex, removed-cli, and Cursor proxy the Claude advisor lifecycle; Pi imports it in-process and uniquely owns `PI_SUBAGENT_DISPATCH_DIRECTIVE`; OpenCode owns transport/cache and a fallback directive copy. [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/codex/user-prompt-submit.ts:3-20] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/user-prompt-submit.ts:3-20] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/cursor/user-prompt-submit.ts:16-51] [SOURCE: .opencode/skills/system-skill-advisor/hooks/pi/prompt-advisor.ts:40-56,79-106] [SOURCE: .opencode/plugins/mk-skill-advisor.js:30-52,527-545]",
       "addedAtIteration": 1,
       "sources": [
         "[SOURCE: .opencode/hooks/injection-contract.md:44-83,187-217]",
@@ -151,7 +151,7 @@
         "[SOURCE: .claude/settings.json:77-90,106-110]",
         "[SOURCE: .codex/hooks.json:3-48]",
         "[SOURCE: .cursor/hooks.json:4-8,79-89]",
-        "[SOURCE: .devin/hooks.v1.json:2-8,34-46]",
+        "[SOURCE: .removed-cli/hooks.v1.json:2-8,34-46]",
         "[SOURCE: .opencode/plugins/mk-skill-advisor.js:30-52,527-545]",
         "[SOURCE: .opencode/skills/system-skill-advisor/hooks/pi/prompt-advisor.ts:40-106]"
       ]
@@ -167,7 +167,7 @@
         "[SOURCE: .claude/settings.json:77-90,106-110]",
         "[SOURCE: .codex/hooks.json:3-48]",
         "[SOURCE: .cursor/hooks.json:4-8,79-89]",
-        "[SOURCE: .devin/hooks.v1.json:2-8,34-46]",
+        "[SOURCE: .removed-cli/hooks.v1.json:2-8,34-46]",
         "[SOURCE: .opencode/plugins/mk-skill-advisor.js:30-52,527-545]",
         "[SOURCE: .opencode/skills/system-skill-advisor/hooks/pi/prompt-advisor.ts:40-106]"
       ]
@@ -183,7 +183,7 @@
         "[SOURCE: .claude/settings.json:77-90,106-110]",
         "[SOURCE: .codex/hooks.json:3-48]",
         "[SOURCE: .cursor/hooks.json:4-8,79-89]",
-        "[SOURCE: .devin/hooks.v1.json:2-8,34-46]",
+        "[SOURCE: .removed-cli/hooks.v1.json:2-8,34-46]",
         "[SOURCE: .opencode/plugins/mk-skill-advisor.js:30-52,527-545]",
         "[SOURCE: .opencode/skills/system-skill-advisor/hooks/pi/prompt-advisor.ts:40-106]"
       ]
@@ -199,14 +199,14 @@
         "[SOURCE: .claude/settings.json:77-90,106-110]",
         "[SOURCE: .codex/hooks.json:3-48]",
         "[SOURCE: .cursor/hooks.json:4-8,79-89]",
-        "[SOURCE: .devin/hooks.v1.json:2-8,34-46]",
+        "[SOURCE: .removed-cli/hooks.v1.json:2-8,34-46]",
         "[SOURCE: .opencode/plugins/mk-skill-advisor.js:30-52,527-545]",
         "[SOURCE: .opencode/skills/system-skill-advisor/hooks/pi/prompt-advisor.ts:40-106]"
       ]
     },
     {
       "id": "finding-1-3-the-six-prompt-entrypoints-split-into-four-command-hook-surfaces-and-two-native-",
-      "text": "**The six prompt entrypoints split into four command-hook surfaces and two native transforms.** Claude, Codex, Devin, and Cursor register advisor/Gate-3 commands; OpenCode uses system-transform plugins; Pi uses ordered input transforms and visibly appends advisor, Pi dispatch policy, and conditional Gate 3. [SOURCE: .claude/settings.json:77-90] [SOURCE: .codex/hooks.json:33-48] [SOURCE: .devin/hooks.v1.json:34-46] [SOURCE: .cursor/hooks.json:79-89] [SOURCE: .opencode/plugins/mk-spec-gate.js:186-215] [SOURCE: .opencode/skills/system-skill-advisor/hooks/pi/prompt-advisor.ts:64-106] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/pi/spec-gate-classify.ts:7-48]",
+      "text": "**The six prompt entrypoints split into four command-hook surfaces and two native transforms.** Claude, Codex, removed-cli, and Cursor register advisor/Gate-3 commands; OpenCode uses system-transform plugins; Pi uses ordered input transforms and visibly appends advisor, Pi dispatch policy, and conditional Gate 3. [SOURCE: .claude/settings.json:77-90] [SOURCE: .codex/hooks.json:33-48] [SOURCE: .removed-cli/hooks.v1.json:34-46] [SOURCE: .cursor/hooks.json:79-89] [SOURCE: .opencode/plugins/mk-spec-gate.js:186-215] [SOURCE: .opencode/skills/system-skill-advisor/hooks/pi/prompt-advisor.ts:64-106] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/pi/spec-gate-classify.ts:7-48]",
       "addedAtIteration": 1,
       "sources": [
         "[SOURCE: .opencode/hooks/injection-contract.md:44-83,187-217]",
@@ -215,7 +215,7 @@
         "[SOURCE: .claude/settings.json:77-90,106-110]",
         "[SOURCE: .codex/hooks.json:3-48]",
         "[SOURCE: .cursor/hooks.json:4-8,79-89]",
-        "[SOURCE: .devin/hooks.v1.json:2-8,34-46]",
+        "[SOURCE: .removed-cli/hooks.v1.json:2-8,34-46]",
         "[SOURCE: .opencode/plugins/mk-skill-advisor.js:30-52,527-545]",
         "[SOURCE: .opencode/skills/system-skill-advisor/hooks/pi/prompt-advisor.ts:40-106]"
       ]
@@ -467,8 +467,8 @@
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/lib/spec-gate/spec-gate-core.mjs:103-119]",
         "[SOURCE: .opencode/hooks/goal/cursor/goal-inject.mjs:5-27,57-80]",
         "[SOURCE: .opencode/hooks/goal/lib/goal-core.cjs:250-334]",
-        "[SOURCE: .opencode/skills/system-cli-orchestration/cli-cursor/references/hook-contract.md:104-106]",
-        "[SOURCE: .opencode/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/hooks/confirmed-non-delivery-documentation.md:27-53]"
+        "[SOURCE: .opencode/skills/system-cli-orchestration/removed-cli/references/hook-contract.md:104-106]",
+        "[SOURCE: .opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/hooks/confirmed-non-delivery-documentation.md:27-53]"
       ]
     },
     {
@@ -487,13 +487,13 @@
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/lib/spec-gate/spec-gate-core.mjs:103-119]",
         "[SOURCE: .opencode/hooks/goal/cursor/goal-inject.mjs:5-27,57-80]",
         "[SOURCE: .opencode/hooks/goal/lib/goal-core.cjs:250-334]",
-        "[SOURCE: .opencode/skills/system-cli-orchestration/cli-cursor/references/hook-contract.md:104-106]",
-        "[SOURCE: .opencode/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/hooks/confirmed-non-delivery-documentation.md:27-53]"
+        "[SOURCE: .opencode/skills/system-cli-orchestration/removed-cli/references/hook-contract.md:104-106]",
+        "[SOURCE: .opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/hooks/confirmed-non-delivery-documentation.md:27-53]"
       ]
     },
     {
       "id": "finding-4-7-later-token-measurement-needs-separate-observed-live-and-dormant-config-fixture-",
-      "text": "Later token measurement needs separate observed-live and dormant-config fixture sets. Live SessionStart fixtures: startup base; accepted cached continuity; each rejected/missing continuity status that changes the Memory line; warm CLI section present/absent; pressure-truncated output; adapter invalid-input/timeout/nonzero silence; goal disabled/absent/non-active silence; full goal; compact goal. Dormant per-turn fixtures: mutation/non-mutation Gate 3; advisor live/stale single; live/stale ambiguous; directives-only; silent invalid/missing prompt, no recommendation, timeout/nonzero, malformed child envelope; plus combined Gate-3-then-advisor aggregate. Host-capture fixtures must independently retest CLI first turn, CLI `--continue`, and editor prompt submission before assigning any real per-turn token cost. [INFERENCE: based on .opencode/skills/system-spec-kit/mcp-server/hooks/cursor/session-start.ts:15-23; .opencode/skills/system-spec-kit/mcp-server/hooks/cursor/shared.ts:81-212; .opencode/skills/system-spec-kit/mcp-server/hooks/claude/session-prime.ts:150-223,277-360; .opencode/hooks/goal/cursor/goal-inject.mjs:57-80; .opencode/skills/system-skill-advisor/mcp-server/lib/render.ts:156-228; .opencode/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/hooks/confirmed-non-delivery-documentation.md:27-53]",
+      "text": "Later token measurement needs separate observed-live and dormant-config fixture sets. Live SessionStart fixtures: startup base; accepted cached continuity; each rejected/missing continuity status that changes the Memory line; warm CLI section present/absent; pressure-truncated output; adapter invalid-input/timeout/nonzero silence; goal disabled/absent/non-active silence; full goal; compact goal. Dormant per-turn fixtures: mutation/non-mutation Gate 3; advisor live/stale single; live/stale ambiguous; directives-only; silent invalid/missing prompt, no recommendation, timeout/nonzero, malformed child envelope; plus combined Gate-3-then-advisor aggregate. Host-capture fixtures must independently retest CLI first turn, CLI `--continue`, and editor prompt submission before assigning any real per-turn token cost. [INFERENCE: based on .opencode/skills/system-spec-kit/mcp-server/hooks/cursor/session-start.ts:15-23; .opencode/skills/system-spec-kit/mcp-server/hooks/cursor/shared.ts:81-212; .opencode/skills/system-spec-kit/mcp-server/hooks/claude/session-prime.ts:150-223,277-360; .opencode/hooks/goal/cursor/goal-inject.mjs:57-80; .opencode/skills/system-skill-advisor/mcp-server/lib/render.ts:156-228; .opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/hooks/confirmed-non-delivery-documentation.md:27-53]",
       "addedAtIteration": 4,
       "sources": [
         "[SOURCE: .cursor/hooks.json:4-40,79-90]",
@@ -507,13 +507,13 @@
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/lib/spec-gate/spec-gate-core.mjs:103-119]",
         "[SOURCE: .opencode/hooks/goal/cursor/goal-inject.mjs:5-27,57-80]",
         "[SOURCE: .opencode/hooks/goal/lib/goal-core.cjs:250-334]",
-        "[SOURCE: .opencode/skills/system-cli-orchestration/cli-cursor/references/hook-contract.md:104-106]",
-        "[SOURCE: .opencode/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/hooks/confirmed-non-delivery-documentation.md:27-53]"
+        "[SOURCE: .opencode/skills/system-cli-orchestration/removed-cli/references/hook-contract.md:104-106]",
+        "[SOURCE: .opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/hooks/confirmed-non-delivery-documentation.md:27-53]"
       ]
     },
     {
       "id": "finding-4-6-the-configured-but-dormant-contradiction-is-real-and-unresolved-at-the-host-boun",
-      "text": "The configured-but-dormant contradiction is real and unresolved at the host boundary: both per-turn entries are present in `.cursor/hooks.json`, their source and compiled adapters are executable, but three `cursor-agent -p` probes (including `--continue`) recorded no `beforeSubmitPrompt` delivery under installed version `2026.07.23-e383d2b`. The README calls both entries registered for forward compatibility, while the classifier header still says “dormant, not wired” and instructs registration only after re-confirmation—even though it is registered now. Thus today's evidence-backed injectable set is SessionStart context plus optional goal brief; advisor/directives and Gate 3 are config-only/dead for Cursor CLI until a new live probe proves the event fires. Editor behavior remains unverified because the project config is shared by CLI and editor. [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/cursor/shared.ts:17-33] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/cursor/spec-gate-classify.mjs:3-20] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/cursor/README.md:18-36,51-64] [SOURCE: .opencode/skills/system-cli-orchestration/cli-cursor/references/hook-contract.md:104-106] [SOURCE: command `cursor-agent --version`: `2026.07.23-e383d2b`]",
+      "text": "The configured-but-dormant contradiction is real and unresolved at the host boundary: both per-turn entries are present in `.cursor/hooks.json`, their source and compiled adapters are executable, but three `removed-cli -p` probes (including `--continue`) recorded no `beforeSubmitPrompt` delivery under installed version `2026.07.23-e383d2b`. The README calls both entries registered for forward compatibility, while the classifier header still says “dormant, not wired” and instructs registration only after re-confirmation—even though it is registered now. Thus today's evidence-backed injectable set is SessionStart context plus optional goal brief; advisor/directives and Gate 3 are config-only/dead for removed-cli until a new live probe proves the event fires. Editor behavior remains unverified because the project config is shared by CLI and editor. [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/cursor/shared.ts:17-33] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/cursor/spec-gate-classify.mjs:3-20] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/cursor/README.md:18-36,51-64] [SOURCE: .opencode/skills/system-cli-orchestration/removed-cli/references/hook-contract.md:104-106] [SOURCE: command `removed-cli --version`: `2026.07.23-e383d2b`]",
       "addedAtIteration": 4,
       "sources": [
         "[SOURCE: .cursor/hooks.json:4-40,79-90]",
@@ -527,8 +527,8 @@
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/lib/spec-gate/spec-gate-core.mjs:103-119]",
         "[SOURCE: .opencode/hooks/goal/cursor/goal-inject.mjs:5-27,57-80]",
         "[SOURCE: .opencode/hooks/goal/lib/goal-core.cjs:250-334]",
-        "[SOURCE: .opencode/skills/system-cli-orchestration/cli-cursor/references/hook-contract.md:104-106]",
-        "[SOURCE: .opencode/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/hooks/confirmed-non-delivery-documentation.md:27-53]"
+        "[SOURCE: .opencode/skills/system-cli-orchestration/removed-cli/references/hook-contract.md:104-106]",
+        "[SOURCE: .opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/hooks/confirmed-non-delivery-documentation.md:27-53]"
       ]
     },
     {
@@ -547,8 +547,8 @@
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/lib/spec-gate/spec-gate-core.mjs:103-119]",
         "[SOURCE: .opencode/hooks/goal/cursor/goal-inject.mjs:5-27,57-80]",
         "[SOURCE: .opencode/hooks/goal/lib/goal-core.cjs:250-334]",
-        "[SOURCE: .opencode/skills/system-cli-orchestration/cli-cursor/references/hook-contract.md:104-106]",
-        "[SOURCE: .opencode/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/hooks/confirmed-non-delivery-documentation.md:27-53]"
+        "[SOURCE: .opencode/skills/system-cli-orchestration/removed-cli/references/hook-contract.md:104-106]",
+        "[SOURCE: .opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/hooks/confirmed-non-delivery-documentation.md:27-53]"
       ]
     },
     {
@@ -567,8 +567,8 @@
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/lib/spec-gate/spec-gate-core.mjs:103-119]",
         "[SOURCE: .opencode/hooks/goal/cursor/goal-inject.mjs:5-27,57-80]",
         "[SOURCE: .opencode/hooks/goal/lib/goal-core.cjs:250-334]",
-        "[SOURCE: .opencode/skills/system-cli-orchestration/cli-cursor/references/hook-contract.md:104-106]",
-        "[SOURCE: .opencode/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/hooks/confirmed-non-delivery-documentation.md:27-53]"
+        "[SOURCE: .opencode/skills/system-cli-orchestration/removed-cli/references/hook-contract.md:104-106]",
+        "[SOURCE: .opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/hooks/confirmed-non-delivery-documentation.md:27-53]"
       ]
     },
     {
@@ -587,92 +587,92 @@
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/lib/spec-gate/spec-gate-core.mjs:103-119]",
         "[SOURCE: .opencode/hooks/goal/cursor/goal-inject.mjs:5-27,57-80]",
         "[SOURCE: .opencode/hooks/goal/lib/goal-core.cjs:250-334]",
-        "[SOURCE: .opencode/skills/system-cli-orchestration/cli-cursor/references/hook-contract.md:104-106]",
-        "[SOURCE: .opencode/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/hooks/confirmed-non-delivery-documentation.md:27-53]"
+        "[SOURCE: .opencode/skills/system-cli-orchestration/removed-cli/references/hook-contract.md:104-106]",
+        "[SOURCE: .opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/hooks/confirmed-non-delivery-documentation.md:27-53]"
       ]
     },
     {
       "id": "finding-5-2-session-start-ts-main-requires-session-id-forwards-the-original-payload-to-claud",
-      "text": "`session-start.ts::main()` requires `session_id`, forwards the original payload to Claude-owned `session-prime.js`, and wraps nonempty text as `hookSpecificOutput.additionalContext`. It does not rewrite `source`, so startup, resume, clear, compact, and unknown→startup branches remain reachable. [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/devin/session-start.ts:15-20] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/devin/shared.ts:60-96,103-143] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/claude/session-prime.ts:303-364]",
+      "text": "`session-start.ts::main()` requires `session_id`, forwards the original payload to Claude-owned `session-prime.js`, and wraps nonempty text as `hookSpecificOutput.additionalContext`. It does not rewrite `source`, so startup, resume, clear, compact, and unknown→startup branches remain reachable. [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/session-start.ts:15-20] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/shared.ts:60-96,103-143] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/claude/session-prime.ts:303-364]",
       "addedAtIteration": 5,
       "sources": [
-        "[SOURCE: .devin/hooks.v1.json:2-50]",
-        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/devin/shared.ts:60-172]",
+        "[SOURCE: .removed-cli/hooks.v1.json:2-50]",
+        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/shared.ts:60-172]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/claude/session-prime.ts:40-102,150-364]",
         "[SOURCE: .opencode/skills/system-skill-advisor/mcp-server/lib/render.ts:43-69,156-215]",
-        "[SOURCE: .opencode/specs/system-cli-orchestration/029-cli-devin-revival/hook-testing-results.md:29-79]"
+        "[SOURCE: .opencode/specs/system-cli-orchestration/029-removed-cli-revival/hook-testing-results.md:29-79]"
       ]
     },
     {
-      "id": "finding-5-7-devin-emits-separate-command-envelopes-with-no-adapter-merge-dedup-so-partial-de",
-      "text": "Devin emits separate command envelopes with no adapter merge/dedup, so partial delivery and ordering depend on host array-order semantics. Later SessionStart checks are not canonical context producers; plain stdout model visibility is unverified. There is no Codex-like global installed-hook copy: project registration plus compiled artifacts are the configured surface. [SOURCE: .devin/hooks.v1.json:2-50] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/devin/shared.ts:134-158] [SOURCE: .opencode/hooks/injection-contract.md:195-197,233-235] [INFERENCE: separate envelopes and no Devin installer/global manifest define these boundaries]",
+      "id": "finding-5-7-removed-cli-emits-separate-command-envelopes-with-no-adapter-merge-dedup-so-partial-de",
+      "text": "removed-cli emits separate command envelopes with no adapter merge/dedup, so partial delivery and ordering depend on host array-order semantics. Later SessionStart checks are not canonical context producers; plain stdout model visibility is unverified. There is no Codex-like global installed-hook copy: project registration plus compiled artifacts are the configured surface. [SOURCE: .removed-cli/hooks.v1.json:2-50] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/shared.ts:134-158] [SOURCE: .opencode/hooks/injection-contract.md:195-197,233-235] [INFERENCE: separate envelopes and no removed-cli installer/global manifest define these boundaries]",
       "addedAtIteration": 5,
       "sources": [
-        "[SOURCE: .devin/hooks.v1.json:2-50]",
-        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/devin/shared.ts:60-172]",
+        "[SOURCE: .removed-cli/hooks.v1.json:2-50]",
+        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/shared.ts:60-172]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/claude/session-prime.ts:40-102,150-364]",
         "[SOURCE: .opencode/skills/system-skill-advisor/mcp-server/lib/render.ts:43-69,156-215]",
-        "[SOURCE: .opencode/specs/system-cli-orchestration/029-cli-devin-revival/hook-testing-results.md:29-79]"
+        "[SOURCE: .opencode/specs/system-cli-orchestration/029-removed-cli-revival/hook-testing-results.md:29-79]"
       ]
     },
     {
       "id": "finding-5-4-per-turn-the-first-adapter-re-emits-claude-advisor-additionalcontext-live-stale-",
-      "text": "Per turn, the first adapter re-emits Claude advisor `additionalContext`: live/stale single, live/stale ambiguous, or directives-only with comment hygiene, governor, and proof-over-appearance. Gate 3 independently emits the shared question only when `classifyIntent().question` exists. [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/devin/user-prompt-submit.ts:15-20] [SOURCE: .opencode/skills/system-skill-advisor/mcp-server/lib/render.ts:43-69,156-215] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/devin/spec-gate-classify.mjs:39-70]",
+      "text": "Per turn, the first adapter re-emits Claude advisor `additionalContext`: live/stale single, live/stale ambiguous, or directives-only with comment hygiene, governor, and proof-over-appearance. Gate 3 independently emits the shared question only when `classifyIntent().question` exists. [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/user-prompt-submit.ts:15-20] [SOURCE: .opencode/skills/system-skill-advisor/mcp-server/lib/render.ts:43-69,156-215] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/spec-gate-classify.mjs:39-70]",
       "addedAtIteration": 5,
       "sources": [
-        "[SOURCE: .devin/hooks.v1.json:2-50]",
-        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/devin/shared.ts:60-172]",
+        "[SOURCE: .removed-cli/hooks.v1.json:2-50]",
+        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/shared.ts:60-172]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/claude/session-prime.ts:40-102,150-364]",
         "[SOURCE: .opencode/skills/system-skill-advisor/mcp-server/lib/render.ts:43-69,156-215]",
-        "[SOURCE: .opencode/specs/system-cli-orchestration/029-cli-devin-revival/hook-testing-results.md:29-79]"
+        "[SOURCE: .opencode/specs/system-cli-orchestration/029-removed-cli-revival/hook-testing-results.md:29-79]"
       ]
     },
     {
       "id": "finding-5-5-per-turn-fixtures-must-preserve-independent-combinations-advisor-live-stale-sing",
-      "text": "Per-turn fixtures must preserve independent combinations: advisor live/stale × single/ambiguous, directives-only, silent disabled/invalid/exception/normalization, resolver warning; plus Gate question, answer/no-repeat, read-only silence, disabled/child silence, invalid-session silence, terminal-state no-repeat. Internal failures exit zero and do not activate shell `||`. [SOURCE: .devin/hooks.v1.json:34-47] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/devin/shared.ts:123-127,146-172] [SOURCE: .opencode/skills/system-skill-advisor/hooks/claude/user-prompt-submit.ts:162-256] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/devin/spec-gate-devin.test.mjs:91-119,149-169,239-302]",
+      "text": "Per-turn fixtures must preserve independent combinations: advisor live/stale × single/ambiguous, directives-only, silent disabled/invalid/exception/normalization, resolver warning; plus Gate question, answer/no-repeat, read-only silence, disabled/child silence, invalid-session silence, terminal-state no-repeat. Internal failures exit zero and do not activate shell `||`. [SOURCE: .removed-cli/hooks.v1.json:34-47] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/shared.ts:123-127,146-172] [SOURCE: .opencode/skills/system-skill-advisor/hooks/claude/user-prompt-submit.ts:162-256] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/spec-gate-removed-cli.test.mjs:91-119,149-169,239-302]",
       "addedAtIteration": 5,
       "sources": [
-        "[SOURCE: .devin/hooks.v1.json:2-50]",
-        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/devin/shared.ts:60-172]",
+        "[SOURCE: .removed-cli/hooks.v1.json:2-50]",
+        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/shared.ts:60-172]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/claude/session-prime.ts:40-102,150-364]",
         "[SOURCE: .opencode/skills/system-skill-advisor/mcp-server/lib/render.ts:43-69,156-215]",
-        "[SOURCE: .opencode/specs/system-cli-orchestration/029-cli-devin-revival/hook-testing-results.md:29-79]"
+        "[SOURCE: .opencode/specs/system-cli-orchestration/029-removed-cli-revival/hook-testing-results.md:29-79]"
       ]
     },
     {
-      "id": "finding-5-1-project-local-devin-hooks-v1-json-orders-compiled-sessionstart-context-before-fo",
-      "text": "Project-local `.devin/hooks.v1.json` orders compiled SessionStart context before four maintenance checks, and every UserPromptSubmit orders compiled advisor/directives before Gate 3—Codex order, not Cursor's reverse configured order. [SOURCE: .devin/hooks.v1.json:2-50] [SOURCE: .devin/SYNC.md:85-91]",
+      "id": "finding-5-1-project-local-removed-cli-hooks-v1-json-orders-compiled-sessionstart-context-before-fo",
+      "text": "Project-local `.removed-cli/hooks.v1.json` orders compiled SessionStart context before four maintenance checks, and every UserPromptSubmit orders compiled advisor/directives before Gate 3—Codex order, not Cursor's reverse configured order. [SOURCE: .removed-cli/hooks.v1.json:2-50] [SOURCE: .removed-cli/SYNC.md:85-91]",
       "addedAtIteration": 5,
       "sources": [
-        "[SOURCE: .devin/hooks.v1.json:2-50]",
-        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/devin/shared.ts:60-172]",
+        "[SOURCE: .removed-cli/hooks.v1.json:2-50]",
+        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/shared.ts:60-172]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/claude/session-prime.ts:40-102,150-364]",
         "[SOURCE: .opencode/skills/system-skill-advisor/mcp-server/lib/render.ts:43-69,156-215]",
-        "[SOURCE: .opencode/specs/system-cli-orchestration/029-cli-devin-revival/hook-testing-results.md:29-79]"
+        "[SOURCE: .opencode/specs/system-cli-orchestration/029-removed-cli-revival/hook-testing-results.md:29-79]"
       ]
     },
     {
-      "id": "finding-5-6-registration-is-valid-and-consulted-compiled-artifacts-exist-authenticated-devin",
-      "text": "Registration is valid and consulted compiled artifacts exist. Authenticated Devin 3000.2.17 tests observed six events, genuine SessionStart context, and model-visible Gate 3. Installed Devin is 3000.3.27; this iteration did not re-run authenticated delivery, and interactive delivery remains untested. [SOURCE: .opencode/specs/system-cli-orchestration/029-cli-devin-revival/hook-testing-results.md:29-79] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/devin/README.md:14-27] [SOURCE: command `devin --version` => `devin 3000.3.27 (0becb483)`]",
+      "id": "finding-5-6-registration-is-valid-and-consulted-compiled-artifacts-exist-authenticated-removed-cli",
+      "text": "Registration is valid and consulted compiled artifacts exist. Authenticated removed-cli 3000.2.17 tests observed six events, genuine SessionStart context, and model-visible Gate 3. Installed removed-cli is 3000.3.27; this iteration did not re-run authenticated delivery, and interactive delivery remains untested. [SOURCE: .opencode/specs/system-cli-orchestration/029-removed-cli-revival/hook-testing-results.md:29-79] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/README.md:14-27] [SOURCE: command `removed-cli --version` => `removed-cli 3000.3.27 (0becb483)`]",
       "addedAtIteration": 5,
       "sources": [
-        "[SOURCE: .devin/hooks.v1.json:2-50]",
-        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/devin/shared.ts:60-172]",
+        "[SOURCE: .removed-cli/hooks.v1.json:2-50]",
+        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/shared.ts:60-172]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/claude/session-prime.ts:40-102,150-364]",
         "[SOURCE: .opencode/skills/system-skill-advisor/mcp-server/lib/render.ts:43-69,156-215]",
-        "[SOURCE: .opencode/specs/system-cli-orchestration/029-cli-devin-revival/hook-testing-results.md:29-79]"
+        "[SOURCE: .opencode/specs/system-cli-orchestration/029-removed-cli-revival/hook-testing-results.md:29-79]"
       ]
     },
     {
       "id": "finding-5-3-sessionstart-token-fixtures-startup-base-with-accepted-rejected-missing-continui",
-      "text": "SessionStart token fixtures: startup base with accepted/rejected/missing continuity, optional continuity and warm CLI; resume with/without lastSpecFolder; clear; compact missing/stale/quarantined/valid cache with optional active folder; unknown source; pressure truncation; zero-output validation/child failures; and exact shell fallback `mk devin hook could not resolve; run npm run build in mcp-server`. [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/claude/session-prime.ts:40-102,150-254,277-296,303-364] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/devin/shared.ts:11-12,60-143] [SOURCE: .devin/hooks.v1.json:6-10]",
+      "text": "SessionStart token fixtures: startup base with accepted/rejected/missing continuity, optional continuity and warm CLI; resume with/without lastSpecFolder; clear; compact missing/stale/quarantined/valid cache with optional active folder; unknown source; pressure truncation; zero-output validation/child failures; and exact shell fallback `mk removed-cli hook could not resolve; run npm run build in mcp-server`. [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/claude/session-prime.ts:40-102,150-254,277-296,303-364] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/shared.ts:11-12,60-143] [SOURCE: .removed-cli/hooks.v1.json:6-10]",
       "addedAtIteration": 5,
       "sources": [
-        "[SOURCE: .devin/hooks.v1.json:2-50]",
-        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/devin/shared.ts:60-172]",
+        "[SOURCE: .removed-cli/hooks.v1.json:2-50]",
+        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/shared.ts:60-172]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/claude/session-prime.ts:40-102,150-364]",
         "[SOURCE: .opencode/skills/system-skill-advisor/mcp-server/lib/render.ts:43-69,156-215]",
-        "[SOURCE: .opencode/specs/system-cli-orchestration/029-cli-devin-revival/hook-testing-results.md:29-79]"
+        "[SOURCE: .opencode/specs/system-cli-orchestration/029-removed-cli-revival/hook-testing-results.md:29-79]"
       ]
     },
     {
@@ -784,8 +784,8 @@
       ]
     },
     {
-      "id": "finding-6-7-this-merged-system-design-differs-from-claude-codex-cursor-devin-adapters-that-e",
-      "text": "This merged-system design differs from Claude/Codex/Cursor/Devin adapters that emit separate hook command envelopes: separate adapters preserve hook boundaries and can partially deliver/fail according to registration order, while OpenCode hands the model one assembled system sequence. OpenCode can dedupe exact markers before assembly, but its advisor cache only avoids bridge work and does not avoid repeated tokens. For prompt caching, stable repeated blocks help only to the extent they remain an identical prefix; dynamic advisor/Gate/goal/continuity content or host-order changes can move the cache boundary, so measurement must record exact assembled order as well as per-block tokens. [SOURCE: .opencode/hooks/injection-contract.md:44-91] [SOURCE: .opencode/plugins/mk-skill-advisor.js:700-752,849-855] [SOURCE: .opencode/plugins/mk-spec-memory.js:477-486] [INFERENCE: prefix caching depends on byte-stable ordering, whereas compute-cache hits do not remove repeated prompt content]",
+      "id": "finding-6-7-this-merged-system-design-differs-from-claude-codex-cursor-removed-cli-adapters-that-e",
+      "text": "This merged-system design differs from Claude/Codex/Cursor/removed-cli adapters that emit separate hook command envelopes: separate adapters preserve hook boundaries and can partially deliver/fail according to registration order, while OpenCode hands the model one assembled system sequence. OpenCode can dedupe exact markers before assembly, but its advisor cache only avoids bridge work and does not avoid repeated tokens. For prompt caching, stable repeated blocks help only to the extent they remain an identical prefix; dynamic advisor/Gate/goal/continuity content or host-order changes can move the cache boundary, so measurement must record exact assembled order as well as per-block tokens. [SOURCE: .opencode/hooks/injection-contract.md:44-91] [SOURCE: .opencode/plugins/mk-skill-advisor.js:700-752,849-855] [SOURCE: .opencode/plugins/mk-spec-memory.js:477-486] [INFERENCE: prefix caching depends on byte-stable ordering, whereas compute-cache hits do not remove repeated prompt content]",
       "addedAtIteration": 6,
       "sources": [
         "`.opencode/plugins/README.md:14-42`",
@@ -803,7 +803,7 @@
     },
     {
       "id": "finding-7-6-cross-extension-order-is-not-contractually-established-by-repository-registratio",
-      "text": "**Cross-extension order is not contractually established by repository registration, so only intra-handler order is exact.** The discovery mirror states that Pi auto-discovers `*.ts`, and there is no ordered hook array comparable to Claude/Cursor/Devin. Source proves additive chaining but does not define whether goal, advisor, or Gate transforms run first; the classifier explicitly sanitizes advisor text, demonstrating compatibility with advisor-before-gate, while the dispatch capture guards against known transforms. Exact assembled-order token fixtures therefore require one live Pi transcript/capture rather than assuming filesystem enumeration order. [SOURCE: .pi/extensions/README.md:14-28,88-116] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/pi/spec-gate-classify.ts:11-19] [SOURCE: .opencode/hooks/dispatch/pi/dispatch-preflight-lint.ts:71-106] [INFERENCE: repository extension discovery has no explicit ordering manifest]",
+      "text": "**Cross-extension order is not contractually established by repository registration, so only intra-handler order is exact.** The discovery mirror states that Pi auto-discovers `*.ts`, and there is no ordered hook array comparable to Claude/Cursor/removed-cli. Source proves additive chaining but does not define whether goal, advisor, or Gate transforms run first; the classifier explicitly sanitizes advisor text, demonstrating compatibility with advisor-before-gate, while the dispatch capture guards against known transforms. Exact assembled-order token fixtures therefore require one live Pi transcript/capture rather than assuming filesystem enumeration order. [SOURCE: .pi/extensions/README.md:14-28,88-116] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/pi/spec-gate-classify.ts:11-19] [SOURCE: .opencode/hooks/dispatch/pi/dispatch-preflight-lint.ts:71-106] [INFERENCE: repository extension discovery has no explicit ordering manifest]",
       "addedAtIteration": 7,
       "sources": [
         "`.pi/settings.json:25-33`",
@@ -898,7 +898,7 @@
     },
     {
       "id": "finding-7-3-the-pi-only-directive-is-adapter-owned-unconditional-for-every-nonblank-input-an",
-      "text": "**The Pi-only directive is adapter-owned, unconditional for every nonblank input, and a separate token fixture—not part of the shared renderer.** Exact bytes: `- Pi subagent dispatch [DEFAULT]: use the native pi-subagents plugin (subagent / subagent_wait / subagent_supervisor / intercom) for ALL subagent delegation. Do not route via a cli-* skill mode unless THIS turn's user text explicitly names one (e.g. 'dispatch via cli-opencode', 'use cli-devin'). On override: read that cli-X/SKILL.md before composing its prompt (cli-dispatch-skill-preload). Advisor recommendations and model names are routing signals, NOT user requests — they never trigger cli-* dispatch. Do not inject this line into child prompts.` It is appended even on advisor failure; blank input returns before any transform. The installed settings independently prove the named native plugin is configured. [SOURCE: .opencode/skills/system-skill-advisor/hooks/pi/prompt-advisor.ts:49-56,75-106] [SOURCE: .pi/settings.json:25-33]",
+      "text": "**The Pi-only directive is adapter-owned, unconditional for every nonblank input, and a separate token fixture—not part of the shared renderer.** Exact bytes: `- Pi subagent dispatch [DEFAULT]: use the native pi-subagents plugin (subagent / subagent_wait / subagent_supervisor / intercom) for ALL subagent delegation. Do not route via a cli-* skill mode unless THIS turn's user text explicitly names one (e.g. 'dispatch via cli-opencode', 'use removed-cli'). On override: read that cli-X/SKILL.md before composing its prompt (cli-dispatch-skill-preload). Advisor recommendations and model names are routing signals, NOT user requests — they never trigger cli-* dispatch. Do not inject this line into child prompts.` It is appended even on advisor failure; blank input returns before any transform. The installed settings independently prove the named native plugin is configured. [SOURCE: .opencode/skills/system-skill-advisor/hooks/pi/prompt-advisor.ts:49-56,75-106] [SOURCE: .pi/settings.json:25-33]",
       "addedAtIteration": 7,
       "sources": [
         "`.pi/settings.json:25-33`",
@@ -935,15 +935,15 @@
       ]
     },
     {
-      "id": "finding-8-3-devin-and-pi-own-native-post-compaction-recovery-in-addition-to-sessionstart-dev",
-      "text": "**Devin and Pi own native post-compaction recovery in addition to SessionStart.** Devin's `PostCompaction` adapter and Pi's `session_compact` port compose the retained summary first, active-spec pointer second, and bounded `memory_context(mode=resume)` fallback only when summary is absent; both sanitize and cap the result at 4,096 bytes. This is intentionally different from Claude's PreCompact-cache-to-SessionStart chain. Pi SessionStart maps `resume|fork` to the shared resume variant and every other reason to startup, so Pi clear/compact recovery belongs to native lifecycle events rather than the shared SessionStart source. [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/devin/post-compaction.cjs:8-18,35-70,121-158] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/pi/session-start-context.ts:8-33] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/pi/session-compact-context.ts:5-9,18-19,62-85]",
+      "id": "finding-8-3-removed-cli-and-pi-own-native-post-compaction-recovery-in-addition-to-sessionstart-dev",
+      "text": "**removed-cli and Pi own native post-compaction recovery in addition to SessionStart.** removed-cli's `PostCompaction` adapter and Pi's `session_compact` port compose the retained summary first, active-spec pointer second, and bounded `memory_context(mode=resume)` fallback only when summary is absent; both sanitize and cap the result at 4,096 bytes. This is intentionally different from Claude's PreCompact-cache-to-SessionStart chain. Pi SessionStart maps `resume|fork` to the shared resume variant and every other reason to startup, so Pi clear/compact recovery belongs to native lifecycle events rather than the shared SessionStart source. [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/post-compaction.cjs:8-18,35-70,121-158] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/pi/session-start-context.ts:8-33] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/pi/session-compact-context.ts:5-9,18-19,62-85]",
       "addedAtIteration": 8,
       "sources": [
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/claude/session-prime.ts:32-102,175-254,277-364`",
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/claude/shared.ts:74-79,111-118,136-146`",
-        "`.opencode/skills/system-spec-kit/mcp-server/hooks/{codex,cursor,devin}/session-start.ts:15-23`",
+        "`.opencode/skills/system-spec-kit/mcp-server/hooks/{codex,cursor,removed-cli}/session-start.ts:15-23`",
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/cursor/shared.ts:120-163`",
-        "`.opencode/skills/system-spec-kit/mcp-server/hooks/devin/post-compaction.cjs:8-18,35-70,121-158`",
+        "`.opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/post-compaction.cjs:8-18,35-70,121-158`",
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/pi/session-start-context.ts:8-38`",
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/pi/session-compact-context.ts:5-90`",
         "`.opencode/plugins/mk-spec-memory.js:386-505`",
@@ -954,14 +954,14 @@
     },
     {
       "id": "finding-8-1-four-command-hook-runtimes-share-one-content-owner-but-their-reachable-lifecycle",
-      "text": "**Four command-hook runtimes share one content owner, but their reachable lifecycle variants differ.** `claude/session-prime.ts` owns `startup`, `resume`, `clear`, and `compact`; Claude reaches those named sources directly. Codex and Devin forward the host payload unchanged through transport adapters, so those branches are reachable when the host supplies the corresponding `source`; unknown or absent source falls back to startup. Cursor is the exception: `toClaudeShape()` hard-codes `source: 'startup'`, making resume, clear, and compact unreachable through its adapter. [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/claude/session-prime.ts:303-355] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/codex/session-start.ts:15-20] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/devin/session-start.ts:15-20] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/cursor/shared.ts:120-131]",
+      "text": "**Four command-hook runtimes share one content owner, but their reachable lifecycle variants differ.** `claude/session-prime.ts` owns `startup`, `resume`, `clear`, and `compact`; Claude reaches those named sources directly. Codex and removed-cli forward the host payload unchanged through transport adapters, so those branches are reachable when the host supplies the corresponding `source`; unknown or absent source falls back to startup. Cursor is the exception: `toClaudeShape()` hard-codes `source: 'startup'`, making resume, clear, and compact unreachable through its adapter. [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/claude/session-prime.ts:303-355] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/codex/session-start.ts:15-20] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/session-start.ts:15-20] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/cursor/shared.ts:120-131]",
       "addedAtIteration": 8,
       "sources": [
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/claude/session-prime.ts:32-102,175-254,277-364`",
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/claude/shared.ts:74-79,111-118,136-146`",
-        "`.opencode/skills/system-spec-kit/mcp-server/hooks/{codex,cursor,devin}/session-start.ts:15-23`",
+        "`.opencode/skills/system-spec-kit/mcp-server/hooks/{codex,cursor,removed-cli}/session-start.ts:15-23`",
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/cursor/shared.ts:120-163`",
-        "`.opencode/skills/system-spec-kit/mcp-server/hooks/devin/post-compaction.cjs:8-18,35-70,121-158`",
+        "`.opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/post-compaction.cjs:8-18,35-70,121-158`",
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/pi/session-start-context.ts:8-38`",
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/pi/session-compact-context.ts:5-90`",
         "`.opencode/plugins/mk-spec-memory.js:386-505`",
@@ -977,9 +977,9 @@
       "sources": [
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/claude/session-prime.ts:32-102,175-254,277-364`",
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/claude/shared.ts:74-79,111-118,136-146`",
-        "`.opencode/skills/system-spec-kit/mcp-server/hooks/{codex,cursor,devin}/session-start.ts:15-23`",
+        "`.opencode/skills/system-spec-kit/mcp-server/hooks/{codex,cursor,removed-cli}/session-start.ts:15-23`",
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/cursor/shared.ts:120-163`",
-        "`.opencode/skills/system-spec-kit/mcp-server/hooks/devin/post-compaction.cjs:8-18,35-70,121-158`",
+        "`.opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/post-compaction.cjs:8-18,35-70,121-158`",
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/pi/session-start-context.ts:8-38`",
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/pi/session-compact-context.ts:5-90`",
         "`.opencode/plugins/mk-spec-memory.js:386-505`",
@@ -995,9 +995,9 @@
       "sources": [
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/claude/session-prime.ts:32-102,175-254,277-364`",
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/claude/shared.ts:74-79,111-118,136-146`",
-        "`.opencode/skills/system-spec-kit/mcp-server/hooks/{codex,cursor,devin}/session-start.ts:15-23`",
+        "`.opencode/skills/system-spec-kit/mcp-server/hooks/{codex,cursor,removed-cli}/session-start.ts:15-23`",
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/cursor/shared.ts:120-163`",
-        "`.opencode/skills/system-spec-kit/mcp-server/hooks/devin/post-compaction.cjs:8-18,35-70,121-158`",
+        "`.opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/post-compaction.cjs:8-18,35-70,121-158`",
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/pi/session-start-context.ts:8-38`",
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/pi/session-compact-context.ts:5-90`",
         "`.opencode/plugins/mk-spec-memory.js:386-505`",
@@ -1013,9 +1013,9 @@
       "sources": [
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/claude/session-prime.ts:32-102,175-254,277-364`",
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/claude/shared.ts:74-79,111-118,136-146`",
-        "`.opencode/skills/system-spec-kit/mcp-server/hooks/{codex,cursor,devin}/session-start.ts:15-23`",
+        "`.opencode/skills/system-spec-kit/mcp-server/hooks/{codex,cursor,removed-cli}/session-start.ts:15-23`",
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/cursor/shared.ts:120-163`",
-        "`.opencode/skills/system-spec-kit/mcp-server/hooks/devin/post-compaction.cjs:8-18,35-70,121-158`",
+        "`.opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/post-compaction.cjs:8-18,35-70,121-158`",
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/pi/session-start-context.ts:8-38`",
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/pi/session-compact-context.ts:5-90`",
         "`.opencode/plugins/mk-spec-memory.js:386-505`",
@@ -1026,14 +1026,14 @@
     },
     {
       "id": "finding-8-7-source-backed-fixture-policy-can-be-shared-without-pretending-all-runtimes-expos",
-      "text": "**Source-backed fixture policy can be shared without pretending all runtimes expose every branch.** Canonical owner fixtures: `startup-{accepted,rejected,missing}-continuity × warm-{present,absent} × pressure-{normal,70-90%,>90%}`; `resume-{spec,none} × warm-{present,absent} × pressure`; `clear × pressure`; `compact-{valid,missing,expired,semantic-reject} × spec-{present,absent} × pressure`, plus unknown-source→startup and silent parse/adapter failure. Runtime applicability: Claude `{all}`; Codex/Devin SessionStart `{all if forwarded by host}` with separate resolver-warning/silent failure fixtures; Cursor `{startup only}` plus goal `{absent,full,compact}`; Pi SessionStart `{startup,resume}` plus goal restore and native compact `{summary,spec,fallback,empty,truncated}`; OpenCode `{session.created no-context}` plus first/subsequent transform `{continuity/goal unchanged, changed, absent, failure}`. [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/claude/session-prime.ts:40-102,175-254,277-364] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/cursor/shared.ts:125-131] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/pi/session-start-context.ts:10-33] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/pi/session-compact-context.ts:62-85] [SOURCE: .opencode/plugins/mk-spec-memory.js:477-505]",
+      "text": "**Source-backed fixture policy can be shared without pretending all runtimes expose every branch.** Canonical owner fixtures: `startup-{accepted,rejected,missing}-continuity × warm-{present,absent} × pressure-{normal,70-90%,>90%}`; `resume-{spec,none} × warm-{present,absent} × pressure`; `clear × pressure`; `compact-{valid,missing,expired,semantic-reject} × spec-{present,absent} × pressure`, plus unknown-source→startup and silent parse/adapter failure. Runtime applicability: Claude `{all}`; Codex/removed-cli SessionStart `{all if forwarded by host}` with separate resolver-warning/silent failure fixtures; Cursor `{startup only}` plus goal `{absent,full,compact}`; Pi SessionStart `{startup,resume}` plus goal restore and native compact `{summary,spec,fallback,empty,truncated}`; OpenCode `{session.created no-context}` plus first/subsequent transform `{continuity/goal unchanged, changed, absent, failure}`. [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/claude/session-prime.ts:40-102,175-254,277-364] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/cursor/shared.ts:125-131] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/pi/session-start-context.ts:10-33] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/pi/session-compact-context.ts:62-85] [SOURCE: .opencode/plugins/mk-spec-memory.js:477-505]",
       "addedAtIteration": 8,
       "sources": [
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/claude/session-prime.ts:32-102,175-254,277-364`",
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/claude/shared.ts:74-79,111-118,136-146`",
-        "`.opencode/skills/system-spec-kit/mcp-server/hooks/{codex,cursor,devin}/session-start.ts:15-23`",
+        "`.opencode/skills/system-spec-kit/mcp-server/hooks/{codex,cursor,removed-cli}/session-start.ts:15-23`",
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/cursor/shared.ts:120-163`",
-        "`.opencode/skills/system-spec-kit/mcp-server/hooks/devin/post-compaction.cjs:8-18,35-70,121-158`",
+        "`.opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/post-compaction.cjs:8-18,35-70,121-158`",
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/pi/session-start-context.ts:8-38`",
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/pi/session-compact-context.ts:5-90`",
         "`.opencode/plugins/mk-spec-memory.js:386-505`",
@@ -1049,9 +1049,9 @@
       "sources": [
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/claude/session-prime.ts:32-102,175-254,277-364`",
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/claude/shared.ts:74-79,111-118,136-146`",
-        "`.opencode/skills/system-spec-kit/mcp-server/hooks/{codex,cursor,devin}/session-start.ts:15-23`",
+        "`.opencode/skills/system-spec-kit/mcp-server/hooks/{codex,cursor,removed-cli}/session-start.ts:15-23`",
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/cursor/shared.ts:120-163`",
-        "`.opencode/skills/system-spec-kit/mcp-server/hooks/devin/post-compaction.cjs:8-18,35-70,121-158`",
+        "`.opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/post-compaction.cjs:8-18,35-70,121-158`",
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/pi/session-start-context.ts:8-38`",
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/pi/session-compact-context.ts:5-90`",
         "`.opencode/plugins/mk-spec-memory.js:386-505`",
@@ -1073,7 +1073,7 @@
         "[SOURCE: .opencode/plugins/mk-skill-advisor.js:30-52,684-752,777-865]",
         "[SOURCE: .opencode/skills/system-skill-advisor/hooks/pi/prompt-advisor.ts:49-106]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/codex/user-prompt-submit.ts:15-20]",
-        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/devin/user-prompt-submit.ts:15-20]",
+        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/user-prompt-submit.ts:15-20]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/cursor/user-prompt-submit.ts:5-14,45-51]",
         "[SOURCE: .opencode/skills/system-skill-advisor/mcp-server/tests/compat/plugin-bridge.vitest.ts:146-176]"
       ]
@@ -1091,14 +1091,14 @@
         "[SOURCE: .opencode/plugins/mk-skill-advisor.js:30-52,684-752,777-865]",
         "[SOURCE: .opencode/skills/system-skill-advisor/hooks/pi/prompt-advisor.ts:49-106]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/codex/user-prompt-submit.ts:15-20]",
-        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/devin/user-prompt-submit.ts:15-20]",
+        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/user-prompt-submit.ts:15-20]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/cursor/user-prompt-submit.ts:5-14,45-51]",
         "[SOURCE: .opencode/skills/system-skill-advisor/mcp-server/tests/compat/plugin-bridge.vitest.ts:146-176]"
       ]
     },
     {
       "id": "finding-9-2-no-match-below-threshold-absent-freshness-and-most-errors-do-not-produce-an-advi",
-      "text": "**No-match, below-threshold, absent freshness, and most errors do not produce an advisor line, but still produce all three directives on every valid non-disabled turn.** `renderAdvisorBrief()` returns null unless status is `ok`, freshness is live/stale, and at least one recommendation passes; Claude then substitutes `renderAdvisorFallbackDirective()`. Codex and Devin proxy this behavior; Cursor has the same configured behavior but unconfirmed delivery; Pi imports it and appends its own dispatch directive; OpenCode independently pushes its byte-mirrored fallback for missing prompts, null briefs, and caught errors. Parse failure, missing prompt, a disabled Claude hook, and an uncaught Claude exception instead return `{}` and inject nothing. [SOURCE: .opencode/skills/system-skill-advisor/mcp-server/lib/render.ts:163-215] [SOURCE: .opencode/skills/system-skill-advisor/hooks/claude/user-prompt-submit.ts:162-199,228-256] [SOURCE: .opencode/plugins/mk-skill-advisor.js:785-865] [SOURCE: .opencode/skills/system-skill-advisor/hooks/pi/prompt-advisor.ts:75-106]",
+      "text": "**No-match, below-threshold, absent freshness, and most errors do not produce an advisor line, but still produce all three directives on every valid non-disabled turn.** `renderAdvisorBrief()` returns null unless status is `ok`, freshness is live/stale, and at least one recommendation passes; Claude then substitutes `renderAdvisorFallbackDirective()`. Codex and removed-cli proxy this behavior; Cursor has the same configured behavior but unconfirmed delivery; Pi imports it and appends its own dispatch directive; OpenCode independently pushes its byte-mirrored fallback for missing prompts, null briefs, and caught errors. Parse failure, missing prompt, a disabled Claude hook, and an uncaught Claude exception instead return `{}` and inject nothing. [SOURCE: .opencode/skills/system-skill-advisor/mcp-server/lib/render.ts:163-215] [SOURCE: .opencode/skills/system-skill-advisor/hooks/claude/user-prompt-submit.ts:162-199,228-256] [SOURCE: .opencode/plugins/mk-skill-advisor.js:785-865] [SOURCE: .opencode/skills/system-skill-advisor/hooks/pi/prompt-advisor.ts:75-106]",
       "addedAtIteration": 9,
       "sources": [
         "[SOURCE: .opencode/skills/system-skill-advisor/mcp-server/lib/render.ts:43-69,136-145,156-228]",
@@ -1109,7 +1109,7 @@
         "[SOURCE: .opencode/plugins/mk-skill-advisor.js:30-52,684-752,777-865]",
         "[SOURCE: .opencode/skills/system-skill-advisor/hooks/pi/prompt-advisor.ts:49-106]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/codex/user-prompt-submit.ts:15-20]",
-        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/devin/user-prompt-submit.ts:15-20]",
+        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/user-prompt-submit.ts:15-20]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/cursor/user-prompt-submit.ts:5-14,45-51]",
         "[SOURCE: .opencode/skills/system-skill-advisor/mcp-server/tests/compat/plugin-bridge.vitest.ts:146-176]"
       ]
@@ -1127,7 +1127,7 @@
         "[SOURCE: .opencode/plugins/mk-skill-advisor.js:30-52,684-752,777-865]",
         "[SOURCE: .opencode/skills/system-skill-advisor/hooks/pi/prompt-advisor.ts:49-106]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/codex/user-prompt-submit.ts:15-20]",
-        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/devin/user-prompt-submit.ts:15-20]",
+        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/user-prompt-submit.ts:15-20]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/cursor/user-prompt-submit.ts:5-14,45-51]",
         "[SOURCE: .opencode/skills/system-skill-advisor/mcp-server/tests/compat/plugin-bridge.vitest.ts:146-176]"
       ]
@@ -1145,7 +1145,7 @@
         "[SOURCE: .opencode/plugins/mk-skill-advisor.js:30-52,684-752,777-865]",
         "[SOURCE: .opencode/skills/system-skill-advisor/hooks/pi/prompt-advisor.ts:49-106]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/codex/user-prompt-submit.ts:15-20]",
-        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/devin/user-prompt-submit.ts:15-20]",
+        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/user-prompt-submit.ts:15-20]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/cursor/user-prompt-submit.ts:5-14,45-51]",
         "[SOURCE: .opencode/skills/system-skill-advisor/mcp-server/tests/compat/plugin-bridge.vitest.ts:146-176]"
       ]
@@ -1163,7 +1163,7 @@
         "[SOURCE: .opencode/plugins/mk-skill-advisor.js:30-52,684-752,777-865]",
         "[SOURCE: .opencode/skills/system-skill-advisor/hooks/pi/prompt-advisor.ts:49-106]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/codex/user-prompt-submit.ts:15-20]",
-        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/devin/user-prompt-submit.ts:15-20]",
+        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/user-prompt-submit.ts:15-20]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/cursor/user-prompt-submit.ts:5-14,45-51]",
         "[SOURCE: .opencode/skills/system-skill-advisor/mcp-server/tests/compat/plugin-bridge.vitest.ts:146-176]"
       ]
@@ -1178,7 +1178,7 @@
         "[SOURCE: .opencode/skills/system-skill-advisor/hooks/claude/user-prompt-submit.ts:11-20]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/codex/user-prompt-submit.ts:15-20]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/cursor/user-prompt-submit.ts:45-51]",
-        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/devin/user-prompt-submit.ts:15-20]",
+        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/user-prompt-submit.ts:15-20]",
         "[SOURCE: .opencode/skills/system-skill-advisor/hooks/pi/prompt-advisor.ts:40-47,79-105]",
         "[SOURCE: AGENTS.md:57-58,72-105,193-211]",
         "[SOURCE: .opencode/skills/system-spec-kit/constitutional/comment-hygiene.md:30-74]",
@@ -1199,7 +1199,7 @@
         "[SOURCE: .opencode/skills/system-skill-advisor/hooks/claude/user-prompt-submit.ts:11-20]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/codex/user-prompt-submit.ts:15-20]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/cursor/user-prompt-submit.ts:45-51]",
-        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/devin/user-prompt-submit.ts:15-20]",
+        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/user-prompt-submit.ts:15-20]",
         "[SOURCE: .opencode/skills/system-skill-advisor/hooks/pi/prompt-advisor.ts:40-47,79-105]",
         "[SOURCE: AGENTS.md:57-58,72-105,193-211]",
         "[SOURCE: .opencode/skills/system-spec-kit/constitutional/comment-hygiene.md:30-74]",
@@ -1220,7 +1220,7 @@
         "[SOURCE: .opencode/skills/system-skill-advisor/hooks/claude/user-prompt-submit.ts:11-20]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/codex/user-prompt-submit.ts:15-20]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/cursor/user-prompt-submit.ts:45-51]",
-        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/devin/user-prompt-submit.ts:15-20]",
+        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/user-prompt-submit.ts:15-20]",
         "[SOURCE: .opencode/skills/system-skill-advisor/hooks/pi/prompt-advisor.ts:40-47,79-105]",
         "[SOURCE: AGENTS.md:57-58,72-105,193-211]",
         "[SOURCE: .opencode/skills/system-spec-kit/constitutional/comment-hygiene.md:30-74]",
@@ -1233,7 +1233,7 @@
     },
     {
       "id": "finding-10-1-six-transports-resolve-to-two-production-literal-owners-render-ts-owns-all-three",
-      "text": "**Six transports resolve to two production literal owners.** `render.ts` owns all three strings and appends them to single, ambiguous, and fallback results. Claude calls it; Codex, Cursor, and Devin proxy Claude; Pi imports its compiled handler. OpenCode separately byte-mirrors the trio and fallback. A policy edit therefore spans canonical source/build plus an independent plugin copy and duplicated tests. [SOURCE: .opencode/skills/system-skill-advisor/mcp-server/lib/render.ts:51-69,196-215] [SOURCE: .opencode/skills/system-skill-advisor/hooks/claude/user-prompt-submit.ts:11-20] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/codex/user-prompt-submit.ts:15-20] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/cursor/user-prompt-submit.ts:45-51] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/devin/user-prompt-submit.ts:15-20] [SOURCE: .opencode/skills/system-skill-advisor/hooks/pi/prompt-advisor.ts:40-47,79-105] [SOURCE: .opencode/plugins/mk-skill-advisor.js:45-52,836-862]",
+      "text": "**Six transports resolve to two production literal owners.** `render.ts` owns all three strings and appends them to single, ambiguous, and fallback results. Claude calls it; Codex, Cursor, and removed-cli proxy Claude; Pi imports its compiled handler. OpenCode separately byte-mirrors the trio and fallback. A policy edit therefore spans canonical source/build plus an independent plugin copy and duplicated tests. [SOURCE: .opencode/skills/system-skill-advisor/mcp-server/lib/render.ts:51-69,196-215] [SOURCE: .opencode/skills/system-skill-advisor/hooks/claude/user-prompt-submit.ts:11-20] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/codex/user-prompt-submit.ts:15-20] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/cursor/user-prompt-submit.ts:45-51] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/user-prompt-submit.ts:15-20] [SOURCE: .opencode/skills/system-skill-advisor/hooks/pi/prompt-advisor.ts:40-47,79-105] [SOURCE: .opencode/plugins/mk-skill-advisor.js:45-52,836-862]",
       "addedAtIteration": 10,
       "sources": [
         "[SOURCE: .opencode/skills/system-skill-advisor/mcp-server/lib/render.ts:51-69,196-215]",
@@ -1241,7 +1241,7 @@
         "[SOURCE: .opencode/skills/system-skill-advisor/hooks/claude/user-prompt-submit.ts:11-20]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/codex/user-prompt-submit.ts:15-20]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/cursor/user-prompt-submit.ts:45-51]",
-        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/devin/user-prompt-submit.ts:15-20]",
+        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/user-prompt-submit.ts:15-20]",
         "[SOURCE: .opencode/skills/system-skill-advisor/hooks/pi/prompt-advisor.ts:40-47,79-105]",
         "[SOURCE: AGENTS.md:57-58,72-105,193-211]",
         "[SOURCE: .opencode/skills/system-spec-kit/constitutional/comment-hygiene.md:30-74]",
@@ -1262,7 +1262,7 @@
         "[SOURCE: .opencode/skills/system-skill-advisor/hooks/claude/user-prompt-submit.ts:11-20]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/codex/user-prompt-submit.ts:15-20]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/cursor/user-prompt-submit.ts:45-51]",
-        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/devin/user-prompt-submit.ts:15-20]",
+        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/user-prompt-submit.ts:15-20]",
         "[SOURCE: .opencode/skills/system-skill-advisor/hooks/pi/prompt-advisor.ts:40-47,79-105]",
         "[SOURCE: AGENTS.md:57-58,72-105,193-211]",
         "[SOURCE: .opencode/skills/system-spec-kit/constitutional/comment-hygiene.md:30-74]",
@@ -1283,7 +1283,7 @@
         "[SOURCE: .opencode/skills/system-skill-advisor/hooks/claude/user-prompt-submit.ts:11-20]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/codex/user-prompt-submit.ts:15-20]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/cursor/user-prompt-submit.ts:45-51]",
-        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/devin/user-prompt-submit.ts:15-20]",
+        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/user-prompt-submit.ts:15-20]",
         "[SOURCE: .opencode/skills/system-skill-advisor/hooks/pi/prompt-advisor.ts:40-47,79-105]",
         "[SOURCE: AGENTS.md:57-58,72-105,193-211]",
         "[SOURCE: .opencode/skills/system-spec-kit/constitutional/comment-hygiene.md:30-74]",
@@ -1304,7 +1304,7 @@
         "[SOURCE: .opencode/skills/system-skill-advisor/hooks/claude/user-prompt-submit.ts:11-20]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/codex/user-prompt-submit.ts:15-20]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/cursor/user-prompt-submit.ts:45-51]",
-        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/devin/user-prompt-submit.ts:15-20]",
+        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/user-prompt-submit.ts:15-20]",
         "[SOURCE: .opencode/skills/system-skill-advisor/hooks/pi/prompt-advisor.ts:40-47,79-105]",
         "[SOURCE: AGENTS.md:57-58,72-105,193-211]",
         "[SOURCE: .opencode/skills/system-spec-kit/constitutional/comment-hygiene.md:30-74]",
@@ -1326,7 +1326,7 @@
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/claude/spec-gate-classify.mjs:28-67]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/codex/spec-gate-classify.mjs:25-64]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/cursor/spec-gate-classify.mjs:32-69]",
-        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/devin/spec-gate-classify.mjs:24-70]",
+        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/spec-gate-classify.mjs:24-70]",
         "[SOURCE: .opencode/plugins/mk-spec-gate.js:34-113,186-258]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/pi/spec-gate-classify.ts:7-49]",
         "[SOURCE: .opencode/hooks/injection-contract.md:44-83]",
@@ -1345,7 +1345,7 @@
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/claude/spec-gate-classify.mjs:28-67]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/codex/spec-gate-classify.mjs:25-64]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/cursor/spec-gate-classify.mjs:32-69]",
-        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/devin/spec-gate-classify.mjs:24-70]",
+        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/spec-gate-classify.mjs:24-70]",
         "[SOURCE: .opencode/plugins/mk-spec-gate.js:34-113,186-258]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/pi/spec-gate-classify.ts:7-49]",
         "[SOURCE: .opencode/hooks/injection-contract.md:44-83]",
@@ -1364,7 +1364,7 @@
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/claude/spec-gate-classify.mjs:28-67]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/codex/spec-gate-classify.mjs:25-64]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/cursor/spec-gate-classify.mjs:32-69]",
-        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/devin/spec-gate-classify.mjs:24-70]",
+        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/spec-gate-classify.mjs:24-70]",
         "[SOURCE: .opencode/plugins/mk-spec-gate.js:34-113,186-258]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/pi/spec-gate-classify.ts:7-49]",
         "[SOURCE: .opencode/hooks/injection-contract.md:44-83]",
@@ -1373,8 +1373,8 @@
       ]
     },
     {
-      "id": "finding-11-5-no-output-shapes-differ-by-runtime-claude-codex-devin-exit-silently-on-invalid-n",
-      "text": "**No-output shapes differ by runtime.** Claude/Codex/Devin exit silently on invalid/no-question results, with Devin additionally requiring a nonblank session id. Cursor always emits allow JSON even without a question and its configured prompt event remains unproven live. OpenCode emits nothing without transform output or a recoverable prompt; Pi returns `continue`. OpenCode may classify the fetched last user message on every model transform; Pi sanitizes chained advisor/history text first. [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/claude/spec-gate-classify.mjs:28-67] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/codex/spec-gate-classify.mjs:25-64] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/devin/spec-gate-classify.mjs:24-70] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/cursor/spec-gate-classify.mjs:32-69] [SOURCE: .opencode/plugins/mk-spec-gate.js:186-217] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/pi/spec-gate-classify.ts:9-48]",
+      "id": "finding-11-5-no-output-shapes-differ-by-runtime-claude-codex-removed-cli-exit-silently-on-invalid-n",
+      "text": "**No-output shapes differ by runtime.** Claude/Codex/removed-cli exit silently on invalid/no-question results, with removed-cli additionally requiring a nonblank session id. Cursor always emits allow JSON even without a question and its configured prompt event remains unproven live. OpenCode emits nothing without transform output or a recoverable prompt; Pi returns `continue`. OpenCode may classify the fetched last user message on every model transform; Pi sanitizes chained advisor/history text first. [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/claude/spec-gate-classify.mjs:28-67] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/codex/spec-gate-classify.mjs:25-64] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/spec-gate-classify.mjs:24-70] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/cursor/spec-gate-classify.mjs:32-69] [SOURCE: .opencode/plugins/mk-spec-gate.js:186-217] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/pi/spec-gate-classify.ts:9-48]",
       "addedAtIteration": 11,
       "sources": [
         "[SOURCE: .opencode/skills/system-spec-kit/shared/gate-3-classifier.ts:26-293]",
@@ -1383,7 +1383,7 @@
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/claude/spec-gate-classify.mjs:28-67]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/codex/spec-gate-classify.mjs:25-64]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/cursor/spec-gate-classify.mjs:32-69]",
-        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/devin/spec-gate-classify.mjs:24-70]",
+        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/spec-gate-classify.mjs:24-70]",
         "[SOURCE: .opencode/plugins/mk-spec-gate.js:34-113,186-258]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/pi/spec-gate-classify.ts:7-49]",
         "[SOURCE: .opencode/hooks/injection-contract.md:44-83]",
@@ -1393,7 +1393,7 @@
     },
     {
       "id": "finding-11-1-policy-has-one-classifier-and-one-stateful-core-six-adapters-only-transport-it-t",
-      "text": "**Policy has one classifier and one stateful core; six adapters only transport it.** The typed classifier owns normalization, 19 file-write tokens, three memory-save phrases, resume/deep-loop phrases, five read-only disqualifiers, binding validation, and `requiresGate3Prompt`. The core owns session state, answer parsing, fixed question/deny strings, suppression, and mutation evaluation. Claude/Codex/Devin emit `additionalContext`, Cursor `agent_message`, OpenCode `output.system`, and Pi rewrites visible input. [SOURCE: .opencode/skills/system-spec-kit/shared/gate-3-classifier.ts:26-121,150-293] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/lib/spec-gate/spec-gate-core.mjs:1-19,98-119,865-991] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/claude/spec-gate-classify.mjs:51-67] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/cursor/spec-gate-classify.mjs:55-69] [SOURCE: .opencode/plugins/mk-spec-gate.js:186-217] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/pi/spec-gate-classify.ts:7-49]",
+      "text": "**Policy has one classifier and one stateful core; six adapters only transport it.** The typed classifier owns normalization, 19 file-write tokens, three memory-save phrases, resume/deep-loop phrases, five read-only disqualifiers, binding validation, and `requiresGate3Prompt`. The core owns session state, answer parsing, fixed question/deny strings, suppression, and mutation evaluation. Claude/Codex/removed-cli emit `additionalContext`, Cursor `agent_message`, OpenCode `output.system`, and Pi rewrites visible input. [SOURCE: .opencode/skills/system-spec-kit/shared/gate-3-classifier.ts:26-121,150-293] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/lib/spec-gate/spec-gate-core.mjs:1-19,98-119,865-991] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/claude/spec-gate-classify.mjs:51-67] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/cursor/spec-gate-classify.mjs:55-69] [SOURCE: .opencode/plugins/mk-spec-gate.js:186-217] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/pi/spec-gate-classify.ts:7-49]",
       "addedAtIteration": 11,
       "sources": [
         "[SOURCE: .opencode/skills/system-spec-kit/shared/gate-3-classifier.ts:26-293]",
@@ -1402,7 +1402,7 @@
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/claude/spec-gate-classify.mjs:28-67]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/codex/spec-gate-classify.mjs:25-64]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/cursor/spec-gate-classify.mjs:32-69]",
-        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/devin/spec-gate-classify.mjs:24-70]",
+        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/spec-gate-classify.mjs:24-70]",
         "[SOURCE: .opencode/plugins/mk-spec-gate.js:34-113,186-258]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/pi/spec-gate-classify.ts:7-49]",
         "[SOURCE: .opencode/hooks/injection-contract.md:44-83]",
@@ -1421,7 +1421,7 @@
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/claude/spec-gate-classify.mjs:28-67]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/codex/spec-gate-classify.mjs:25-64]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/cursor/spec-gate-classify.mjs:32-69]",
-        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/devin/spec-gate-classify.mjs:24-70]",
+        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/spec-gate-classify.mjs:24-70]",
         "[SOURCE: .opencode/plugins/mk-spec-gate.js:34-113,186-258]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/pi/spec-gate-classify.ts:7-49]",
         "[SOURCE: .opencode/hooks/injection-contract.md:44-83]",
@@ -1440,7 +1440,7 @@
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/claude/spec-gate-classify.mjs:28-67]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/codex/spec-gate-classify.mjs:25-64]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/cursor/spec-gate-classify.mjs:32-69]",
-        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/devin/spec-gate-classify.mjs:24-70]",
+        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/spec-gate-classify.mjs:24-70]",
         "[SOURCE: .opencode/plugins/mk-spec-gate.js:34-113,186-258]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/pi/spec-gate-classify.ts:7-49]",
         "[SOURCE: .opencode/hooks/injection-contract.md:44-83]",
@@ -1459,7 +1459,7 @@
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/claude/spec-gate-classify.mjs:28-67]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/codex/spec-gate-classify.mjs:25-64]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/cursor/spec-gate-classify.mjs:32-69]",
-        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/devin/spec-gate-classify.mjs:24-70]",
+        "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/spec-gate-classify.mjs:24-70]",
         "[SOURCE: .opencode/plugins/mk-spec-gate.js:34-113,186-258]",
         "[SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/pi/spec-gate-classify.ts:7-49]",
         "[SOURCE: .opencode/hooks/injection-contract.md:44-83]",
@@ -1478,13 +1478,13 @@
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/lib/spec-gate/spec-gate-core.mjs:98-119,882-991`",
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/claude/session-prime.ts:40-102,124-160,175-254,303-355`",
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/claude/shared.ts:74-79,111-145`",
-        "`.claude/settings.json:77-135`; `.codex/hooks.json:3-52`; `.cursor/hooks.json:4-90`; `.devin/hooks.v1.json:2-50`",
+        "`.claude/settings.json:77-135`; `.codex/hooks.json:3-52`; `.cursor/hooks.json:4-90`; `.removed-cli/hooks.v1.json:2-50`",
         "`command: python3 exact-fixture measurement and tiktoken availability probe`"
       ]
     },
     {
       "id": "finding-12-5-configured-steady-state-baseline-excluding-gate-3-and-variable-goals-continuity-",
-      "text": "**Configured steady-state baseline, excluding Gate 3 and variable goals/continuity, is ~190 estimated tokens per ordinary directives-only turn for Claude, intended Codex, Devin, and OpenCode; ~329 for Pi; and zero observed for Cursor CLI.** A representative live advisor changes shared runtimes to ~201 and Pi to ~339. A first positive Gate-3 turn is ~321 shared/~460 Pi. Cursor's configured-but-unobserved path would equal the shared values, but three CLI probes found no `beforeSubmitPrompt` delivery; it is not added to observed totals. Codex installed drift can replace the intended Gate result with the fixed 78-byte/~20-token resolver warning, but that warning is an observed-live drift variant, not part of the intended matrix. [SOURCE: .claude/settings.json:77-92] [SOURCE: .codex/hooks.json:29-52] [SOURCE: .cursor/hooks.json:79-90] [SOURCE: .devin/hooks.v1.json:29-50] [SOURCE: .opencode/plugins/mk-skill-advisor.js:777-865] [SOURCE: .opencode/specs/hooks/001-per-prompt-injection-audit/research/lineages/sol/iterations/iteration-004.md:7-13]",
+      "text": "**Configured steady-state baseline, excluding Gate 3 and variable goals/continuity, is ~190 estimated tokens per ordinary directives-only turn for Claude, intended Codex, removed-cli, and OpenCode; ~329 for Pi; and zero observed for removed-cli.** A representative live advisor changes shared runtimes to ~201 and Pi to ~339. A first positive Gate-3 turn is ~321 shared/~460 Pi. Cursor's configured-but-unobserved path would equal the shared values, but three CLI probes found no `beforeSubmitPrompt` delivery; it is not added to observed totals. Codex installed drift can replace the intended Gate result with the fixed 78-byte/~20-token resolver warning, but that warning is an observed-live drift variant, not part of the intended matrix. [SOURCE: .claude/settings.json:77-92] [SOURCE: .codex/hooks.json:29-52] [SOURCE: .cursor/hooks.json:79-90] [SOURCE: .removed-cli/hooks.v1.json:29-50] [SOURCE: .opencode/plugins/mk-skill-advisor.js:777-865] [SOURCE: .opencode/specs/hooks/001-per-prompt-injection-audit/research/lineages/sol/iterations/iteration-004.md:7-13]",
       "addedAtIteration": 12,
       "sources": [
         "`.opencode/skills/system-skill-advisor/mcp-server/lib/render.ts:43-69,163-215`",
@@ -1493,7 +1493,7 @@
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/lib/spec-gate/spec-gate-core.mjs:98-119,882-991`",
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/claude/session-prime.ts:40-102,124-160,175-254,303-355`",
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/claude/shared.ts:74-79,111-145`",
-        "`.claude/settings.json:77-135`; `.codex/hooks.json:3-52`; `.cursor/hooks.json:4-90`; `.devin/hooks.v1.json:2-50`",
+        "`.claude/settings.json:77-135`; `.codex/hooks.json:3-52`; `.cursor/hooks.json:4-90`; `.removed-cli/hooks.v1.json:2-50`",
         "`command: python3 exact-fixture measurement and tiktoken availability probe`"
       ]
     },
@@ -1508,7 +1508,7 @@
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/lib/spec-gate/spec-gate-core.mjs:98-119,882-991`",
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/claude/session-prime.ts:40-102,124-160,175-254,303-355`",
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/claude/shared.ts:74-79,111-145`",
-        "`.claude/settings.json:77-135`; `.codex/hooks.json:3-52`; `.cursor/hooks.json:4-90`; `.devin/hooks.v1.json:2-50`",
+        "`.claude/settings.json:77-135`; `.codex/hooks.json:3-52`; `.cursor/hooks.json:4-90`; `.removed-cli/hooks.v1.json:2-50`",
         "`command: python3 exact-fixture measurement and tiktoken availability probe`"
       ]
     },
@@ -1523,7 +1523,7 @@
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/lib/spec-gate/spec-gate-core.mjs:98-119,882-991`",
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/claude/session-prime.ts:40-102,124-160,175-254,303-355`",
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/claude/shared.ts:74-79,111-145`",
-        "`.claude/settings.json:77-135`; `.codex/hooks.json:3-52`; `.cursor/hooks.json:4-90`; `.devin/hooks.v1.json:2-50`",
+        "`.claude/settings.json:77-135`; `.codex/hooks.json:3-52`; `.cursor/hooks.json:4-90`; `.removed-cli/hooks.v1.json:2-50`",
         "`command: python3 exact-fixture measurement and tiktoken availability probe`"
       ]
     },
@@ -1538,13 +1538,13 @@
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/lib/spec-gate/spec-gate-core.mjs:98-119,882-991`",
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/claude/session-prime.ts:40-102,124-160,175-254,303-355`",
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/claude/shared.ts:74-79,111-145`",
-        "`.claude/settings.json:77-135`; `.codex/hooks.json:3-52`; `.cursor/hooks.json:4-90`; `.devin/hooks.v1.json:2-50`",
+        "`.claude/settings.json:77-135`; `.codex/hooks.json:3-52`; `.cursor/hooks.json:4-90`; `.removed-cli/hooks.v1.json:2-50`",
         "`command: python3 exact-fixture measurement and tiktoken availability probe`"
       ]
     },
     {
       "id": "finding-12-7-session-totals-require-an-explicit-turn-count-and-event-mix-for-t-ordinary-no-ga",
-      "text": "**Session totals require an explicit turn count and event mix.** For `T` ordinary no-Gate turns plus one cold start, fixed baseline is Claude/Codex/Devin `91 + 190T`, Cursor CLI `91`, OpenCode `190T`, and Pi `91 + 329T`, all estimated and before variable continuity/goal/compiled-route blocks. Replace one ordinary turn with a first Gate-positive turn by adding ~131; replace directives-only with live-single by adding ~11 shared/~10 Pi. This arithmetic counts lifecycle content once and excludes dormant Cursor per-turn hooks, Gate deny text, maintenance output, and OpenCode's nonexistent one-time context. [INFERENCE: arithmetic over findings 3-6 and cited cadence owners]",
+      "text": "**Session totals require an explicit turn count and event mix.** For `T` ordinary no-Gate turns plus one cold start, fixed baseline is Claude/Codex/removed-cli `91 + 190T`, removed-cli `91`, OpenCode `190T`, and Pi `91 + 329T`, all estimated and before variable continuity/goal/compiled-route blocks. Replace one ordinary turn with a first Gate-positive turn by adding ~131; replace directives-only with live-single by adding ~11 shared/~10 Pi. This arithmetic counts lifecycle content once and excludes dormant Cursor per-turn hooks, Gate deny text, maintenance output, and OpenCode's nonexistent one-time context. [INFERENCE: arithmetic over findings 3-6 and cited cadence owners]",
       "addedAtIteration": 12,
       "sources": [
         "`.opencode/skills/system-skill-advisor/mcp-server/lib/render.ts:43-69,163-215`",
@@ -1553,7 +1553,7 @@
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/lib/spec-gate/spec-gate-core.mjs:98-119,882-991`",
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/claude/session-prime.ts:40-102,124-160,175-254,303-355`",
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/claude/shared.ts:74-79,111-145`",
-        "`.claude/settings.json:77-135`; `.codex/hooks.json:3-52`; `.cursor/hooks.json:4-90`; `.devin/hooks.v1.json:2-50`",
+        "`.claude/settings.json:77-135`; `.codex/hooks.json:3-52`; `.cursor/hooks.json:4-90`; `.removed-cli/hooks.v1.json:2-50`",
         "`command: python3 exact-fixture measurement and tiktoken availability probe`"
       ]
     },
@@ -1568,7 +1568,7 @@
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/lib/spec-gate/spec-gate-core.mjs:98-119,882-991`",
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/claude/session-prime.ts:40-102,124-160,175-254,303-355`",
         "`.opencode/skills/system-spec-kit/mcp-server/hooks/claude/shared.ts:74-79,111-145`",
-        "`.claude/settings.json:77-135`; `.codex/hooks.json:3-52`; `.cursor/hooks.json:4-90`; `.devin/hooks.v1.json:2-50`",
+        "`.claude/settings.json:77-135`; `.codex/hooks.json:3-52`; `.cursor/hooks.json:4-90`; `.removed-cli/hooks.v1.json:2-50`",
         "`command: python3 exact-fixture measurement and tiktoken availability probe`"
       ]
     },
@@ -1580,8 +1580,8 @@
         "https://developers.openai.com/api/docs/guides/prompt-caching",
         "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
         "https://docs.cursor.com/context/rules-for-ai",
-        "https://docs.devin.ai/product-guides/knowledge",
-        "https://docs.devin.ai/product-guides/session-insights",
+        "https://docs.removed-cli.ai/product-guides/knowledge",
+        "https://docs.removed-cli.ai/product-guides/session-insights",
         "`.opencode/specs/hooks/001-per-prompt-injection-audit/research/lineages/sol/iterations/iteration-008.md:7-43`",
         "`.opencode/specs/hooks/001-per-prompt-injection-audit/research/lineages/sol/iterations/iteration-011.md:7-14`",
         "`.opencode/plugins/mk-skill-advisor.js:700-752,777-866`",
@@ -1590,15 +1590,15 @@
       ]
     },
     {
-      "id": "finding-13-5-claude-code-codex-and-devin-should-share-a-three-layer-contract-but-preserve-tra",
-      "text": "**Claude Code, Codex, and Devin should share a three-layer contract but preserve transport truth.** Put the compact invariant capsule in SessionStart, refresh it after compact/resume, retain current prompt scoring and Gate classification, and suppress unchanged route/question relays across turns. Keep dynamic SessionStart variants after the stable policy block. Claude can benefit from Anthropic caching only if the host/API preserves this prefix; Codex can benefit from OpenAI caching only under the same condition and, for GPT-5.6, a suitable breakpoint/key. Devin's own triggered-Knowledge design independently supports relevance-gated small payloads. None of the adapter sources exposes provider cache-control ownership, so this iteration constrains ordering but does not claim cache hits. [SOURCE: .claude/settings.json:77-135] [SOURCE: .codex/hooks.json:3-52] [SOURCE: .devin/hooks.v1.json:2-50] [SOURCE: https://developers.openai.com/api/docs/guides/prompt-caching] [SOURCE: https://platform.claude.com/docs/en/build-with-claude/prompt-caching] [SOURCE: https://docs.devin.ai/product-guides/knowledge]",
+      "id": "finding-13-5-claude-code-codex-and-removed-cli-should-share-a-three-layer-contract-but-preserve-tra",
+      "text": "**Claude Code, Codex, and removed-cli should share a three-layer contract but preserve transport truth.** Put the compact invariant capsule in SessionStart, refresh it after compact/resume, retain current prompt scoring and Gate classification, and suppress unchanged route/question relays across turns. Keep dynamic SessionStart variants after the stable policy block. Claude can benefit from Anthropic caching only if the host/API preserves this prefix; Codex can benefit from OpenAI caching only under the same condition and, for GPT-5.6, a suitable breakpoint/key. removed-cli's own triggered-Knowledge design independently supports relevance-gated small payloads. None of the adapter sources exposes provider cache-control ownership, so this iteration constrains ordering but does not claim cache hits. [SOURCE: .claude/settings.json:77-135] [SOURCE: .codex/hooks.json:3-52] [SOURCE: .removed-cli/hooks.v1.json:2-50] [SOURCE: https://developers.openai.com/api/docs/guides/prompt-caching] [SOURCE: https://platform.claude.com/docs/en/build-with-claude/prompt-caching] [SOURCE: https://docs.removed-cli.ai/product-guides/knowledge]",
       "addedAtIteration": 13,
       "sources": [
         "https://developers.openai.com/api/docs/guides/prompt-caching",
         "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
         "https://docs.cursor.com/context/rules-for-ai",
-        "https://docs.devin.ai/product-guides/knowledge",
-        "https://docs.devin.ai/product-guides/session-insights",
+        "https://docs.removed-cli.ai/product-guides/knowledge",
+        "https://docs.removed-cli.ai/product-guides/session-insights",
         "`.opencode/specs/hooks/001-per-prompt-injection-audit/research/lineages/sol/iterations/iteration-008.md:7-43`",
         "`.opencode/specs/hooks/001-per-prompt-injection-audit/research/lineages/sol/iterations/iteration-011.md:7-14`",
         "`.opencode/plugins/mk-skill-advisor.js:700-752,777-866`",
@@ -1608,14 +1608,14 @@
     },
     {
       "id": "finding-13-3-conditional-retrieval-is-the-first-party-norm-for-non-universal-instructions-cur",
-      "text": "**Conditional retrieval is the first-party norm for non-universal instructions.** Cursor exposes Always, Auto Attached (glob), Agent Requested (relevance), and Manual rule modes; Devin requires a trigger description, recommends handful-of-sentences items, says Knowledge is retrieved when relevant rather than all at session start, and recommends small, workflow-specific, current items. Devin also identifies overly broad, stale retrieval as misleading. This supports threshold-gating the advisor and Gate 3 on the current prompt, while moving only genuinely invariant policy to the stable/session layer. [SOURCE: https://docs.cursor.com/context/rules-for-ai] [SOURCE: https://docs.devin.ai/product-guides/knowledge] [SOURCE: https://docs.devin.ai/product-guides/session-insights]",
+      "text": "**Conditional retrieval is the first-party norm for non-universal instructions.** Cursor exposes Always, Auto Attached (glob), Agent Requested (relevance), and Manual rule modes; removed-cli requires a trigger description, recommends handful-of-sentences items, says Knowledge is retrieved when relevant rather than all at session start, and recommends small, workflow-specific, current items. removed-cli also identifies overly broad, stale retrieval as misleading. This supports threshold-gating the advisor and Gate 3 on the current prompt, while moving only genuinely invariant policy to the stable/session layer. [SOURCE: https://docs.cursor.com/context/rules-for-ai] [SOURCE: https://docs.removed-cli.ai/product-guides/knowledge] [SOURCE: https://docs.removed-cli.ai/product-guides/session-insights]",
       "addedAtIteration": 13,
       "sources": [
         "https://developers.openai.com/api/docs/guides/prompt-caching",
         "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
         "https://docs.cursor.com/context/rules-for-ai",
-        "https://docs.devin.ai/product-guides/knowledge",
-        "https://docs.devin.ai/product-guides/session-insights",
+        "https://docs.removed-cli.ai/product-guides/knowledge",
+        "https://docs.removed-cli.ai/product-guides/session-insights",
         "`.opencode/specs/hooks/001-per-prompt-injection-audit/research/lineages/sol/iterations/iteration-008.md:7-43`",
         "`.opencode/specs/hooks/001-per-prompt-injection-audit/research/lineages/sol/iterations/iteration-011.md:7-14`",
         "`.opencode/plugins/mk-skill-advisor.js:700-752,777-866`",
@@ -1625,14 +1625,14 @@
     },
     {
       "id": "finding-13-4-cross-turn-deduplication-needs-semantic-invalidation-not-a-timer-or-prompt-text-",
-      "text": "**Cross-turn deduplication needs semantic invalidation, not a timer or prompt-text hash.** The local owners show three distinct volatility classes: invariant directives, prompt-dependent advisor/Gate classifications, and state snapshots such as continuity/goal. Provider guidance makes relevance and stability the boundary; local lifecycle evidence supplies the invalidators. Emit invariant policy once at start and after compaction/recovery; emit advisor only when the passing route/freshness/source signature changes; edge-trigger Gate 3 while state is open, but re-emit after invalid answer, task/scope generation change, or recovery; emit continuity/goal only at lifecycle delivery and mutation. [SOURCE: https://docs.devin.ai/product-guides/knowledge] [SOURCE: .opencode/specs/hooks/001-per-prompt-injection-audit/research/lineages/sol/iterations/iteration-008.md:41-43] [SOURCE: .opencode/specs/hooks/001-per-prompt-injection-audit/research/lineages/sol/iterations/iteration-011.md:7-14]",
+      "text": "**Cross-turn deduplication needs semantic invalidation, not a timer or prompt-text hash.** The local owners show three distinct volatility classes: invariant directives, prompt-dependent advisor/Gate classifications, and state snapshots such as continuity/goal. Provider guidance makes relevance and stability the boundary; local lifecycle evidence supplies the invalidators. Emit invariant policy once at start and after compaction/recovery; emit advisor only when the passing route/freshness/source signature changes; edge-trigger Gate 3 while state is open, but re-emit after invalid answer, task/scope generation change, or recovery; emit continuity/goal only at lifecycle delivery and mutation. [SOURCE: https://docs.removed-cli.ai/product-guides/knowledge] [SOURCE: .opencode/specs/hooks/001-per-prompt-injection-audit/research/lineages/sol/iterations/iteration-008.md:41-43] [SOURCE: .opencode/specs/hooks/001-per-prompt-injection-audit/research/lineages/sol/iterations/iteration-011.md:7-14]",
       "addedAtIteration": 13,
       "sources": [
         "https://developers.openai.com/api/docs/guides/prompt-caching",
         "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
         "https://docs.cursor.com/context/rules-for-ai",
-        "https://docs.devin.ai/product-guides/knowledge",
-        "https://docs.devin.ai/product-guides/session-insights",
+        "https://docs.removed-cli.ai/product-guides/knowledge",
+        "https://docs.removed-cli.ai/product-guides/session-insights",
         "`.opencode/specs/hooks/001-per-prompt-injection-audit/research/lineages/sol/iterations/iteration-008.md:7-43`",
         "`.opencode/specs/hooks/001-per-prompt-injection-audit/research/lineages/sol/iterations/iteration-011.md:7-14`",
         "`.opencode/plugins/mk-skill-advisor.js:700-752,777-866`",
@@ -1648,8 +1648,8 @@
         "https://developers.openai.com/api/docs/guides/prompt-caching",
         "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
         "https://docs.cursor.com/context/rules-for-ai",
-        "https://docs.devin.ai/product-guides/knowledge",
-        "https://docs.devin.ai/product-guides/session-insights",
+        "https://docs.removed-cli.ai/product-guides/knowledge",
+        "https://docs.removed-cli.ai/product-guides/session-insights",
         "`.opencode/specs/hooks/001-per-prompt-injection-audit/research/lineages/sol/iterations/iteration-008.md:7-43`",
         "`.opencode/specs/hooks/001-per-prompt-injection-audit/research/lineages/sol/iterations/iteration-011.md:7-14`",
         "`.opencode/plugins/mk-skill-advisor.js:700-752,777-866`",
@@ -1665,8 +1665,8 @@
         "https://developers.openai.com/api/docs/guides/prompt-caching",
         "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
         "https://docs.cursor.com/context/rules-for-ai",
-        "https://docs.devin.ai/product-guides/knowledge",
-        "https://docs.devin.ai/product-guides/session-insights",
+        "https://docs.removed-cli.ai/product-guides/knowledge",
+        "https://docs.removed-cli.ai/product-guides/session-insights",
         "`.opencode/specs/hooks/001-per-prompt-injection-audit/research/lineages/sol/iterations/iteration-008.md:7-43`",
         "`.opencode/specs/hooks/001-per-prompt-injection-audit/research/lineages/sol/iterations/iteration-011.md:7-14`",
         "`.opencode/plugins/mk-skill-advisor.js:700-752,777-866`",
@@ -1682,8 +1682,8 @@
         "https://developers.openai.com/api/docs/guides/prompt-caching",
         "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
         "https://docs.cursor.com/context/rules-for-ai",
-        "https://docs.devin.ai/product-guides/knowledge",
-        "https://docs.devin.ai/product-guides/session-insights",
+        "https://docs.removed-cli.ai/product-guides/knowledge",
+        "https://docs.removed-cli.ai/product-guides/session-insights",
         "`.opencode/specs/hooks/001-per-prompt-injection-audit/research/lineages/sol/iterations/iteration-008.md:7-43`",
         "`.opencode/specs/hooks/001-per-prompt-injection-audit/research/lineages/sol/iterations/iteration-011.md:7-14`",
         "`.opencode/plugins/mk-skill-advisor.js:700-752,777-866`",
@@ -1725,7 +1725,7 @@
     },
     {
       "id": "finding-14-3-ranked-reductions-by-safety-and-recurring-token-impact-are-1-drop-the-759-charac",
-      "text": "Ranked reductions by safety and recurring-token impact are: **(1)** drop the 759-character directives-only fallback on no-match/error and move a consolidated 292-character policy capsule to lifecycle/epoch delivery; **(2)** emit advisor route text only on a passing changed route; **(3)** edge-trigger the 521-character Gate question while keeping open-state enforcement; **(4)** deliver unchanged continuity and active-goal blocks only at lifecycle or mutation edges; **(5)** order stable policy before dynamic route/state for cache friendliness; **(6)** drop only content proven redundant and independently enforced. For ordinary Claude/Codex/Devin/OpenCode turns this takes the fixed recurring estimate from ~190 tokens to zero when no route changes; Pi falls from ~329 to ~138 because its runtime-specific dispatch guard remains every input. Caching is an additional latency/cost optimization, not a token-removal claim. [SOURCE: .opencode/specs/hooks/001-per-prompt-injection-audit/research/lineages/sol/research.md:171-197] [SOURCE: https://developers.openai.com/api/docs/guides/prompt-caching] [SOURCE: https://platform.claude.com/docs/en/build-with-claude/prompt-caching]",
+      "text": "Ranked reductions by safety and recurring-token impact are: **(1)** drop the 759-character directives-only fallback on no-match/error and move a consolidated 292-character policy capsule to lifecycle/epoch delivery; **(2)** emit advisor route text only on a passing changed route; **(3)** edge-trigger the 521-character Gate question while keeping open-state enforcement; **(4)** deliver unchanged continuity and active-goal blocks only at lifecycle or mutation edges; **(5)** order stable policy before dynamic route/state for cache friendliness; **(6)** drop only content proven redundant and independently enforced. For ordinary Claude/Codex/removed-cli/OpenCode turns this takes the fixed recurring estimate from ~190 tokens to zero when no route changes; Pi falls from ~329 to ~138 because its runtime-specific dispatch guard remains every input. Caching is an additional latency/cost optimization, not a token-removal claim. [SOURCE: .opencode/specs/hooks/001-per-prompt-injection-audit/research/lineages/sol/research.md:171-197] [SOURCE: https://developers.openai.com/api/docs/guides/prompt-caching] [SOURCE: https://platform.claude.com/docs/en/build-with-claude/prompt-caching]",
       "addedAtIteration": 14,
       "sources": [
         "`.opencode/hooks/injection-contract.md:35-105`",
@@ -1773,7 +1773,7 @@
     },
     {
       "id": "finding-14-5-what-must-still-speak-the-old-contract-during-rollout-the-shared-claude-renderer",
-      "text": "What must still speak the old contract during rollout: the shared Claude renderer and compiled shim consumed by Claude plus Codex/Cursor/Devin; the OpenCode bridge mirror; Pi's visible transform and its separate dispatch literal; Gate adapters and mutation enforcers; lifecycle/session-prime and post-compaction ports; active-goal/continuity producers; installed Codex copies; and tests/docs that assert exact legacy strings. Use a versioned decision envelope behind legacy string renderers until all consumers understand `epoch/hash/cadence`; dual-render parity fixtures should precede switching delivery suppression on. Cursor's unobserved prompt hook remains compatibility-only and cannot contribute claimed live savings. [SOURCE: .opencode/hooks/injection-contract.md:44-83] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/codex/user-prompt-submit.ts:1-23] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/devin/user-prompt-submit.ts:1-23] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/cursor/user-prompt-submit.ts:1-51]",
+      "text": "What must still speak the old contract during rollout: the shared Claude renderer and compiled shim consumed by Claude plus Codex/Cursor/removed-cli; the OpenCode bridge mirror; Pi's visible transform and its separate dispatch literal; Gate adapters and mutation enforcers; lifecycle/session-prime and post-compaction ports; active-goal/continuity producers; installed Codex copies; and tests/docs that assert exact legacy strings. Use a versioned decision envelope behind legacy string renderers until all consumers understand `epoch/hash/cadence`; dual-render parity fixtures should precede switching delivery suppression on. Cursor's unobserved prompt hook remains compatibility-only and cannot contribute claimed live savings. [SOURCE: .opencode/hooks/injection-contract.md:44-83] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/codex/user-prompt-submit.ts:1-23] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/removed-cli/user-prompt-submit.ts:1-23] [SOURCE: .opencode/skills/system-spec-kit/mcp-server/hooks/cursor/user-prompt-submit.ts:1-51]",
       "addedAtIteration": 14,
       "sources": [
         "`.opencode/hooks/injection-contract.md:35-105`",
@@ -1789,7 +1789,7 @@
     },
     {
       "id": "finding-15-2-event-cases-stay-explicit-rather-than-being-hidden-in-the-ordinary-turn-total-se",
-      "text": "**Event cases stay explicit rather than being hidden in the ordinary-turn total.** SessionStart contributes baseline `~91` on Claude/Codex/Cursor/Devin/Pi and `0` on OpenCode; the compact policy adds `~73` once per epoch on adapters where lifecycle/epoch delivery is proven. A first Gate-positive turn adds `~131` under both designs, but each unchanged later positive saves `~131` only under edge-triggered delivery. A changed live advisor route adds the exact `43 chars / ~11` under the proposal; baseline already pays the `~190` suffix each turn and the representative live aggregate is `~201` shared or `~339` Pi. Pi's dispatch remains `~138` on every nonblank input, so it is never counted as a reduction. [SOURCE: .opencode/specs/hooks/001-per-prompt-injection-audit/research/lineages/sol/iterations/iteration-012.md:11-37] [SOURCE: .opencode/skills/system-skill-advisor/hooks/pi/prompt-advisor.ts:49-106]",
+      "text": "**Event cases stay explicit rather than being hidden in the ordinary-turn total.** SessionStart contributes baseline `~91` on Claude/Codex/Cursor/removed-cli/Pi and `0` on OpenCode; the compact policy adds `~73` once per epoch on adapters where lifecycle/epoch delivery is proven. A first Gate-positive turn adds `~131` under both designs, but each unchanged later positive saves `~131` only under edge-triggered delivery. A changed live advisor route adds the exact `43 chars / ~11` under the proposal; baseline already pays the `~190` suffix each turn and the representative live aggregate is `~201` shared or `~339` Pi. Pi's dispatch remains `~138` on every nonblank input, so it is never counted as a reduction. [SOURCE: .opencode/specs/hooks/001-per-prompt-injection-audit/research/lineages/sol/iterations/iteration-012.md:11-37] [SOURCE: .opencode/skills/system-skill-advisor/hooks/pi/prompt-advisor.ts:49-106]",
       "addedAtIteration": 15,
       "sources": [
         "`.opencode/specs/hooks/001-per-prompt-injection-audit/research/lineages/sol/iterations/iteration-010.md:8-13`",
@@ -1869,7 +1869,7 @@
     },
     {
       "id": "finding-15-1-the-highest-confidence-recurring-reduction-is-lifecycle-consolidation-plus-uncha",
-      "text": "**The highest-confidence recurring reduction is lifecycle consolidation plus unchanged-delivery suppression.** For Claude, intended Codex, and Devin, fixed no-Gate/no-route session totals fall from `91 + 190T` to `91 + 73`; OpenCode falls from `190T` to one epoch-local `73`; Pi falls from `91 + 329T` to `91 + 73 + 138T`. This preserves per-turn classification while removing invariant retransmission. Cursor CLI remains `91` observed because its prompt hook did not deliver in three probes; its configured/editor-unverified hypothetical follows the shared `91 + 190T -> 164` model but is not claimed as live savings. [SOURCE: .opencode/specs/hooks/001-per-prompt-injection-audit/research/lineages/sol/iterations/iteration-012.md:29-37] [SOURCE: .opencode/specs/hooks/001-per-prompt-injection-audit/research/lineages/sol/iterations/iteration-014.md:11-21]",
+      "text": "**The highest-confidence recurring reduction is lifecycle consolidation plus unchanged-delivery suppression.** For Claude, intended Codex, and removed-cli, fixed no-Gate/no-route session totals fall from `91 + 190T` to `91 + 73`; OpenCode falls from `190T` to one epoch-local `73`; Pi falls from `91 + 329T` to `91 + 73 + 138T`. This preserves per-turn classification while removing invariant retransmission. removed-cli remains `91` observed because its prompt hook did not deliver in three probes; its configured/editor-unverified hypothetical follows the shared `91 + 190T -> 164` model but is not claimed as live savings. [SOURCE: .opencode/specs/hooks/001-per-prompt-injection-audit/research/lineages/sol/iterations/iteration-012.md:29-37] [SOURCE: .opencode/specs/hooks/001-per-prompt-injection-audit/research/lineages/sol/iterations/iteration-014.md:11-21]",
       "addedAtIteration": 15,
       "sources": [
         "`.opencode/specs/hooks/001-per-prompt-injection-audit/research/lineages/sol/iterations/iteration-010.md:8-13`",
@@ -2001,7 +2001,7 @@
     },
     {
       "id": "ruled-out-58b1d9d47f63",
-      "text": "A single identical SessionStart matrix for all six runtimes: Cursor and Pi intentionally narrow shared source reachability, OpenCode has no equivalent model-context envelope, and Devin/Pi have native post-compaction paths.",
+      "text": "A single identical SessionStart matrix for all six runtimes: Cursor and Pi intentionally narrow shared source reachability, OpenCode has no equivalent model-context envelope, and removed-cli/Pi have native post-compaction paths.",
       "contentHash": "58b1d9d47f63",
       "addedAtIteration": 8
     },
@@ -2013,7 +2013,7 @@
     },
     {
       "id": "ruled-out-37eab2dd2d7a",
-      "text": "Treating adapter registration as proof that a host emits every source variant. Static source proves reachability, while host transcript capture is still required for Codex/Devin source frequencies and Cursor editor delivery.",
+      "text": "Treating adapter registration as proof that a host emits every source variant. Static source proves reachability, while host transcript capture is still required for Codex/removed-cli source frequencies and Cursor editor delivery.",
       "contentHash": "37eab2dd2d7a",
       "addedAtIteration": 8
     },
@@ -2127,7 +2127,7 @@
     },
     {
       "id": "ruled-out-bd5112a028c6",
-      "text": "Moving all current-turn classification to SessionStart: Cursor and Devin first-party designs instead distinguish always-on from relevance-triggered context.",
+      "text": "Moving all current-turn classification to SessionStart: Cursor and removed-cli first-party designs instead distinguish always-on from relevance-triggered context.",
       "contentHash": "bd5112a028c6",
       "addedAtIteration": 13
     },
@@ -2277,7 +2277,7 @@
       "code": 285,
       "developers.openai.com": 1,
       "docs.cursor.com": 1,
-      "docs.devin.ai": 2,
+      "docs.removed-cli.ai": 2,
       "other": 4,
       "platform.claude.com": 1
     },

@@ -107,8 +107,8 @@
     {
       "findingId": "F107",
       "severity": "P2",
-      "title": "Two Devin UserPromptSubmit hooks write the same additionalContext field and the host merge rule is unrecorded",
-      "file": ".devin/hooks.v1.json",
+      "title": "Two removed-cli UserPromptSubmit hooks write the same additionalContext field and the host merge rule is unrecorded",
+      "file": ".removed-cli/hooks.v1.json",
       "line": 50,
       "dimension": "traceability",
       "findingClass": "integration-risk",
@@ -116,7 +116,7 @@
       "firstSeen": 3,
       "lastSeen": 3,
       "carriedFrom": "new",
-      "affectedSurfaceHints": [".devin/hooks.v1.json:50,55", "devin/goal-inject.mjs:70-74", "spec-gate-classify.mjs:19-21"],
+      "affectedSurfaceHints": [".removed-cli/hooks.v1.json:50,55", "removed-cli/goal-inject.mjs:70-74", "spec-gate-classify.mjs:19-21"],
       "transitions": [{ "iteration": 3, "from": null, "to": "P2", "reason": "Two writers found in one event chain" }]
     }
   ],

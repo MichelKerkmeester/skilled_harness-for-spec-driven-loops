@@ -1252,7 +1252,7 @@
     },
     {
       "id": "finding-4-17-the-guard-s-check-1-prints-seven-pass-rows-claude-code-codex-cursor-deepseek-har",
-      "text": "The guard's CHECK 1 prints seven PASS rows (claude-code, codex, cursor, deepseek-harness, devin, opencode, pi) and ends `GUARD PASS`",
+      "text": "The guard's CHECK 1 prints seven PASS rows (claude-code, codex, cursor, removed-cli, removed-cli, opencode, pi) and ends `GUARD PASS`",
       "addedAtIteration": 4,
       "sources": []
     },

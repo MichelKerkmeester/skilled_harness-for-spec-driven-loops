@@ -7,12 +7,12 @@
      × codex exec "task" 0ms
      × opencode run "task" 0ms
      × opencode run "task" 0ms
-     × devin -p "task" 0ms
-     × devin -p "task" 0ms
+     × removed-cli -p "task" 0ms
+     × removed-cli -p "task" 0ms
      × pi -p "task" 0ms
-     × cursor-agent -p "task" 0ms
-     × cursor-agent -p "task" 0ms
-     × devin -p "task" 0ms
+     × removed-cli -p "task" 0ms
+     × removed-cli -p "task" 0ms
+     × removed-cli -p "task" 0ms
 
 ⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
 
@@ -20,12 +20,12 @@
  FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi reset forms across executor aliases > codex exec "task"
  FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi reset forms across executor aliases > opencode run "task"
  FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi reset forms across executor aliases > opencode run "task"
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi reset forms across executor aliases > devin -p "task"
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi reset forms across executor aliases > devin -p "task"
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi reset forms across executor aliases > removed-cli -p "task"
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi reset forms across executor aliases > removed-cli -p "task"
  FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi reset forms across executor aliases > pi -p "task"
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi reset forms across executor aliases > cursor-agent -p "task"
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi reset forms across executor aliases > cursor-agent -p "task"
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi reset forms across executor aliases > devin -p "task"
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi reset forms across executor aliases > removed-cli -p "task"
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi reset forms across executor aliases > removed-cli -p "task"
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi reset forms across executor aliases > removed-cli -p "task"
 AssertionError: expected false to be true // Object.is equality
 
 - Expected

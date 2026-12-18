@@ -348,7 +348,7 @@
         ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2524-2571",
         ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2641-2665",
         ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/question-tool-answers.mjs:70-248",
-        ".skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-classify.mjs:91-96",
+        ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-classify.mjs:91-96",
         ".skilled/skills/system-spec-kit/runtime/hooks/opencode/system-spec-gate.js:240-260",
         ".skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-classify.ts:49-67",
         ".skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-enforce.ts:156-160",
@@ -371,7 +371,7 @@
         ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2524-2571",
         ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2641-2665",
         ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/question-tool-answers.mjs:70-248",
-        ".skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-classify.mjs:91-96",
+        ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-classify.mjs:91-96",
         ".skilled/skills/system-spec-kit/runtime/hooks/opencode/system-spec-gate.js:240-260",
         ".skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-classify.ts:49-67",
         ".skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-enforce.ts:156-160",
@@ -394,7 +394,7 @@
         ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2524-2571",
         ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2641-2665",
         ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/question-tool-answers.mjs:70-248",
-        ".skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-classify.mjs:91-96",
+        ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-classify.mjs:91-96",
         ".skilled/skills/system-spec-kit/runtime/hooks/opencode/system-spec-gate.js:240-260",
         ".skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-classify.ts:49-67",
         ".skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-enforce.ts:156-160",
@@ -417,7 +417,7 @@
         ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2524-2571",
         ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2641-2665",
         ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/question-tool-answers.mjs:70-248",
-        ".skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-classify.mjs:91-96",
+        ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-classify.mjs:91-96",
         ".skilled/skills/system-spec-kit/runtime/hooks/opencode/system-spec-gate.js:240-260",
         ".skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-classify.ts:49-67",
         ".skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-enforce.ts:156-160",
@@ -430,7 +430,7 @@
     },
     {
       "id": "finding-2-2-exactly-three-adapters-relay-a-deferral-and-each-must-set-the-marker-to-avoid-re",
-      "text": "**Exactly three adapters relay a deferral, and each must set the marker to avoid repeating it.** DSH records channel `classify-deferral`, OpenCode records `system-deferral`, and Pi records `classify-deferral` only when `!ctx.hasUI`. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-classify.mjs:96] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/opencode/system-spec-gate.js:257] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-classify.ts:49] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-classify.ts:66] Pi's `!ctx.hasUI` condition is the code fact behind the limitation's \"Pi with a dialog\" exception.",
+      "text": "**Exactly three adapters relay a deferral, and each must set the marker to avoid repeating it.** removed-cli records channel `classify-deferral`, OpenCode records `system-deferral`, and Pi records `classify-deferral` only when `!ctx.hasUI`. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-classify.mjs:96] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/opencode/system-spec-gate.js:257] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-classify.ts:49] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-classify.ts:66] Pi's `!ctx.hasUI` condition is the code fact behind the limitation's \"Pi with a dialog\" exception.",
       "addedAtIteration": 2,
       "sources": [
         ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:427-451",
@@ -440,7 +440,7 @@
         ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2524-2571",
         ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2641-2665",
         ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/question-tool-answers.mjs:70-248",
-        ".skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-classify.mjs:91-96",
+        ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-classify.mjs:91-96",
         ".skilled/skills/system-spec-kit/runtime/hooks/opencode/system-spec-gate.js:240-260",
         ".skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-classify.ts:49-67",
         ".skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-enforce.ts:156-160",
@@ -463,7 +463,7 @@
         ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2524-2571",
         ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2641-2665",
         ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/question-tool-answers.mjs:70-248",
-        ".skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-classify.mjs:91-96",
+        ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-classify.mjs:91-96",
         ".skilled/skills/system-spec-kit/runtime/hooks/opencode/system-spec-gate.js:240-260",
         ".skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-classify.ts:49-67",
         ".skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-enforce.ts:156-160",
@@ -476,7 +476,7 @@
     },
     {
       "id": "finding-2-6-gap-5-root-cause-is-a-missing-adapter-not-a-failing-one-question-tool-answers-mj",
-      "text": "**Gap 5 root cause is a missing adapter, not a failing one: `question-tool-answers.mjs` ships seven runtime readers and none for Cursor.** The file carries readers for Claude `AskUserQuestion`, Codex `request_user_input`, Devin `ask_user_question`, OpenCode `question`, Pi `ask_user_question` and `question`, DSH `ask_user_question`, and Vibe `ask_user_question`. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/question-tool-answers.mjs:74] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/question-tool-answers.mjs:205] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/question-tool-answers.mjs:218] There is no Cursor function in the file, so even a Cursor answer that reached a hook could not be turned into a question/answer pair.",
+      "text": "**Gap 5 root cause is a missing adapter, not a failing one: `question-tool-answers.mjs` ships seven runtime readers and none for Cursor.** The file carries readers for Claude `AskUserQuestion`, Codex `request_user_input`, removed-cli `ask_user_question`, OpenCode `question`, Pi `ask_user_question` and `question`, removed-cli `ask_user_question`, and Vibe `ask_user_question`. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/question-tool-answers.mjs:74] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/question-tool-answers.mjs:205] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/question-tool-answers.mjs:218] There is no Cursor function in the file, so even a Cursor answer that reached a hook could not be turned into a question/answer pair.",
       "addedAtIteration": 2,
       "sources": [
         ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:427-451",
@@ -486,7 +486,7 @@
         ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2524-2571",
         ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2641-2665",
         ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/question-tool-answers.mjs:70-248",
-        ".skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-classify.mjs:91-96",
+        ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-classify.mjs:91-96",
         ".skilled/skills/system-spec-kit/runtime/hooks/opencode/system-spec-gate.js:240-260",
         ".skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-classify.ts:49-67",
         ".skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-enforce.ts:156-160",
@@ -509,7 +509,7 @@
         ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2524-2571",
         ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2641-2665",
         ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/question-tool-answers.mjs:70-248",
-        ".skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-classify.mjs:91-96",
+        ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-classify.mjs:91-96",
         ".skilled/skills/system-spec-kit/runtime/hooks/opencode/system-spec-gate.js:240-260",
         ".skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-classify.ts:49-67",
         ".skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-enforce.ts:156-160",
@@ -522,7 +522,7 @@
     },
     {
       "id": "finding-2-3-the-exclusion-is-wider-than-the-recorded-limitation-says-the-core-s-own-mutation",
-      "text": "**The exclusion is wider than the recorded limitation says: the core's own mutation-time advisory sets the same marker.** `runEnforceGate` returns an `observe()` that calls `recordGate3NoticeDelivered` with channel `mutation`, and every adapter calls it once its envelope is on the wire. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2648] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-enforce.mjs:45] So detection is also unavailable in Claude, Codex, Cursor, Devin and dialog-Pi after the first advisory, which the limitation does not state. [INFERENCE: the limitation describes the deferral path and missed the mutation path, which reaches the same flag by a different door]",
+      "text": "**The exclusion is wider than the recorded limitation says: the core's own mutation-time advisory sets the same marker.** `runEnforceGate` returns an `observe()` that calls `recordGate3NoticeDelivered` with channel `mutation`, and every adapter calls it once its envelope is on the wire. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2648] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-enforce.mjs:45] So detection is also unavailable in Claude, Codex, Cursor, removed-cli and dialog-Pi after the first advisory, which the limitation does not state. [INFERENCE: the limitation describes the deferral path and missed the mutation path, which reaches the same flag by a different door]",
       "addedAtIteration": 2,
       "sources": [
         ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:427-451",
@@ -532,7 +532,7 @@
         ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2524-2571",
         ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2641-2665",
         ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/question-tool-answers.mjs:70-248",
-        ".skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-classify.mjs:91-96",
+        ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-classify.mjs:91-96",
         ".skilled/skills/system-spec-kit/runtime/hooks/opencode/system-spec-gate.js:240-260",
         ".skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-classify.ts:49-67",
         ".skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-enforce.ts:156-160",
@@ -558,13 +558,13 @@
         ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2291-2320",
         ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-answer.mjs:24",
         ".skilled/skills/system-spec-kit/runtime/hooks/codex/spec-gate-answer.mjs:26",
-        ".skilled/skills/system-spec-kit/runtime/hooks/devin/spec-gate-answer.mjs:29",
-        ".skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-enforce.mjs:119"
+        ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-answer.mjs:29",
+        ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-enforce.mjs:119"
       ]
     },
     {
       "id": "finding-3-9-blast-radius-differs-sharply-between-the-two-even-though-the-defect-class-matche",
-      "text": "**Blast radius differs sharply between the two even though the defect class matches.** Gap 3's fix touches one call site in the classify path, while gap 4's fix touches a binder that seven answer adapters import: claude, codex, devin, dsh, pi, opencode and vibe each ship a `spec-gate-answer` module that calls it. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-answer.mjs:24] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/codex/spec-gate-answer.mjs:26] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/devin/spec-gate-answer.mjs:29] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-enforce.mjs:119] A stricter label test that rejects one adapter's real menu wording would silently stop binding in that runtime, so gap 4 needs a per-runtime fixture before the test tightens.",
+      "text": "**Blast radius differs sharply between the two even though the defect class matches.** Gap 3's fix touches one call site in the classify path, while gap 4's fix touches a binder that seven answer adapters import: claude, codex, removed-cli, removed-cli, pi, opencode and vibe each ship a `spec-gate-answer` module that calls it. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-answer.mjs:24] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/codex/spec-gate-answer.mjs:26] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-answer.mjs:29] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-enforce.mjs:119] A stricter label test that rejects one adapter's real menu wording would silently stop binding in that runtime, so gap 4 needs a per-runtime fixture before the test tightens.",
       "addedAtIteration": 3,
       "sources": [
         "specs/hooks-plugins-extensions/spec-gate/003-quoted-path-self-binding/implementation-summary.md:124-129",
@@ -577,8 +577,8 @@
         ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2291-2320",
         ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-answer.mjs:24",
         ".skilled/skills/system-spec-kit/runtime/hooks/codex/spec-gate-answer.mjs:26",
-        ".skilled/skills/system-spec-kit/runtime/hooks/devin/spec-gate-answer.mjs:29",
-        ".skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-enforce.mjs:119"
+        ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-answer.mjs:29",
+        ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-enforce.mjs:119"
       ]
     },
     {
@@ -596,8 +596,8 @@
         ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2291-2320",
         ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-answer.mjs:24",
         ".skilled/skills/system-spec-kit/runtime/hooks/codex/spec-gate-answer.mjs:26",
-        ".skilled/skills/system-spec-kit/runtime/hooks/devin/spec-gate-answer.mjs:29",
-        ".skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-enforce.mjs:119"
+        ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-answer.mjs:29",
+        ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-enforce.mjs:119"
       ]
     },
     {
@@ -615,8 +615,8 @@
         ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2291-2320",
         ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-answer.mjs:24",
         ".skilled/skills/system-spec-kit/runtime/hooks/codex/spec-gate-answer.mjs:26",
-        ".skilled/skills/system-spec-kit/runtime/hooks/devin/spec-gate-answer.mjs:29",
-        ".skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-enforce.mjs:119"
+        ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-answer.mjs:29",
+        ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-enforce.mjs:119"
       ]
     },
     {
@@ -634,8 +634,8 @@
         ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2291-2320",
         ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-answer.mjs:24",
         ".skilled/skills/system-spec-kit/runtime/hooks/codex/spec-gate-answer.mjs:26",
-        ".skilled/skills/system-spec-kit/runtime/hooks/devin/spec-gate-answer.mjs:29",
-        ".skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-enforce.mjs:119"
+        ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-answer.mjs:29",
+        ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-enforce.mjs:119"
       ]
     },
     {
@@ -653,8 +653,8 @@
         ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2291-2320",
         ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-answer.mjs:24",
         ".skilled/skills/system-spec-kit/runtime/hooks/codex/spec-gate-answer.mjs:26",
-        ".skilled/skills/system-spec-kit/runtime/hooks/devin/spec-gate-answer.mjs:29",
-        ".skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-enforce.mjs:119"
+        ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-answer.mjs:29",
+        ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-enforce.mjs:119"
       ]
     },
     {
@@ -672,8 +672,8 @@
         ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2291-2320",
         ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-answer.mjs:24",
         ".skilled/skills/system-spec-kit/runtime/hooks/codex/spec-gate-answer.mjs:26",
-        ".skilled/skills/system-spec-kit/runtime/hooks/devin/spec-gate-answer.mjs:29",
-        ".skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-enforce.mjs:119"
+        ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-answer.mjs:29",
+        ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-enforce.mjs:119"
       ]
     },
     {
@@ -691,8 +691,8 @@
         ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2291-2320",
         ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-answer.mjs:24",
         ".skilled/skills/system-spec-kit/runtime/hooks/codex/spec-gate-answer.mjs:26",
-        ".skilled/skills/system-spec-kit/runtime/hooks/devin/spec-gate-answer.mjs:29",
-        ".skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-enforce.mjs:119"
+        ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-answer.mjs:29",
+        ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-enforce.mjs:119"
       ]
     },
     {
@@ -710,8 +710,8 @@
         ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2291-2320",
         ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-answer.mjs:24",
         ".skilled/skills/system-spec-kit/runtime/hooks/codex/spec-gate-answer.mjs:26",
-        ".skilled/skills/system-spec-kit/runtime/hooks/devin/spec-gate-answer.mjs:29",
-        ".skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-enforce.mjs:119"
+        ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-answer.mjs:29",
+        ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-enforce.mjs:119"
       ]
     },
     {

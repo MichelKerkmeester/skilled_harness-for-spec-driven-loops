@@ -1,5 +1,5 @@
 ORCHESTRATOR SPOT-VERIFICATION — deep-review / 08 review-depth-v2-rollout (DRV-058..063)
-Date 2026-05-27 | Executor cli-devin SWE-1.6 | Raw log scratch/logs/drv-08-depthv2.log
+Date 2026-05-27 | Executor removed-cli SWE-1.6 | Raw log scratch/logs/drv-08-depthv2.log
 Corroboration: review-depth vitest (validator/graph/convergence) PASSED 13/13. Anchors re-confirmed.
 
 DRV-058 PASS  legacy_unversioned_record warn @ post-dispatch-validate.ts:644; warn-mode advisory conversion :679-686

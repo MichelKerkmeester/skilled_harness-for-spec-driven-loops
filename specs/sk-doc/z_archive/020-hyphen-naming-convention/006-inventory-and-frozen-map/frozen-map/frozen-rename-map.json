@@ -55488,7 +55488,7 @@
       "kind": "directory",
       "observed_at_sha": "2bccd03be9f1f0813ece6089761470cfcdc3b84a",
       "reason": "frozen history is append-only",
-      "source": ".opencode/specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6"
+      "source": ".opencode/specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/007-cross-model-validation/state/dispatch/kimi-k2_6"
     },
     {
       "classification": "frozen",
@@ -55744,9 +55744,9 @@
       "kind": "directory",
       "observed_at_sha": "2bccd03be9f1f0813ece6089761470cfcdc3b84a",
       "reason": "authored filesystem name uses snake_case",
-      "source": ".opencode/specs/sk-doc/016-create-diff-mode/013-catalog-playbook-snippet-denumbering/scratch/manifests/cli-devin-manual_testing_playbook",
+      "source": ".opencode/specs/sk-doc/016-create-diff-mode/013-catalog-playbook-snippet-denumbering/scratch/manifests/removed-cli-manual_testing_playbook",
       "source_exists": true,
-      "target": ".opencode/specs/sk-doc/016-create-diff-mode/013-catalog-playbook-snippet-denumbering/scratch/manifests/cli-devin-manual-testing-playbook",
+      "target": ".opencode/specs/sk-doc/016-create-diff-mode/013-catalog-playbook-snippet-denumbering/scratch/manifests/removed-cli-manual-testing-playbook",
       "target_exists": false
     },
     {

@@ -15,7 +15,7 @@ index fb8248add1..61502d039f 100644
        opencode: 'opencode_goal({ action: "bind", packetPath: spec_path })'
        pi: 'node .opencode/hooks/goal/bin/goal.cjs bind <spec_path> --runtime Pi --session <native session id> --workspace <repo root>'
        cursor: "injection-only; report the objective for the operator to set, do not fabricate a call"
-       devin: "injection-only; report the objective for the operator to set, do not fabricate a call"
+       removed-cli: "injection-only; report the objective for the operator to set, do not fabricate a call"
 -      claude-code: "native goal command; render the durable slice, frontmatter excluded, and ask the operator to set it"
 -      codex: "native goal command; render the durable slice, frontmatter excluded, and ask the operator to set it"
 +      claude-code: "native goal command; render the durable slice, frontmatter excluded, and ask the operator to set it. There is no session record here, so hold the slice hash for the session instead."
@@ -46,7 +46,7 @@ index 75663ae5ca..cb05896bb1 100644
        opencode: 'opencode_goal({ action: "bind", packetPath: spec_path })'
        pi: 'node .opencode/hooks/goal/bin/goal.cjs bind <spec_path> --runtime Pi --session <native session id> --workspace <repo root>'
        cursor: "injection-only; report the objective for the operator to set, do not fabricate a call"
-       devin: "injection-only; report the objective for the operator to set, do not fabricate a call"
+       removed-cli: "injection-only; report the objective for the operator to set, do not fabricate a call"
 -      claude-code: "native goal command; render the durable slice, frontmatter excluded, and ask the operator to set it"
 -      codex: "native goal command; render the durable slice, frontmatter excluded, and ask the operator to set it"
 +      claude-code: "native goal command; render the durable slice, frontmatter excluded, and ask the operator to set it. There is no session record here, so hold the slice hash for the session instead."
@@ -77,7 +77,7 @@ index 8f48cbb1d3..dd914fd8a2 100644
        opencode: 'opencode_goal({ action: "bind", packetPath: spec_path })'
        pi: 'node .opencode/hooks/goal/bin/goal.cjs bind <spec_path> --runtime Pi --session <native session id> --workspace <repo root>'
        cursor: "injection-only; report the objective for the operator to set, do not fabricate a call"
-       devin: "injection-only; report the objective for the operator to set, do not fabricate a call"
+       removed-cli: "injection-only; report the objective for the operator to set, do not fabricate a call"
 -      claude-code: "native goal command; render the durable slice, frontmatter excluded, and ask the operator to set it"
 -      codex: "native goal command; render the durable slice, frontmatter excluded, and ask the operator to set it"
 +      claude-code: "native goal command; render the durable slice, frontmatter excluded, and ask the operator to set it. There is no session record here, so hold the slice hash for the session instead."
@@ -99,8 +99,8 @@ index 1d3d2372b0..ca516b43a5 100644
  
  The canonical scope digest hashes the unambiguous JSON serialization of the resolved repository root, runtime, and native session id. Raw identities never appear in filenames or aggregate diagnostics. State files use mode `0600`; created directories use mode `0700`; writes use a temporary file, `fsync`, and atomic rename. Lifecycle mutations take cross-process filesystem locks. The previous runtime-plus-session-digest layout is adopted only under the matching workspace-default state root, where ownership is unambiguous.
  
--**Packet binding.** `bind <packet-path>` resolves the path inside the workspace, refuses anything outside it or without a `goal.md`, derives the operator copy (the pointer first, the binding sentence when the packet is phased, then the completion criteria copied out) and stores the pointer. `resent` records the current durable-slice hash so the reminder stops; `resendPending` compares that hash with the file, and a log append or a reflow never changes it while a decision, binding row or criterion does. `log` appends one row to the packet's progress table under a per-packet lock, keyed on the packet's real path and held under the workspace's own state root, which deliberately ignores the record-store override: mutual exclusion over a shared file cannot depend on where each session keeps its private records, and honoring the override gives each session its own lock and loses rows, and refuses any write that would alter the durable slice; a CRLF document keeps CRLF. `unbind` drops the pointer and keeps the record. `packet <path>` is a session-free read of a packet's slice, hash and size, and `packet-log <path> <item> | <state> | <evidence>` is the session-free append through the same lock, for a runtime with no management surface or a packet no session is bound to. Adapters append `renderResendReminder()` to the injection while the copy is behind: one line, never a block, naming the exact command on that runtime that records the resend (`/goal-pi resent`, `/goal-opencode resent`, or the scoped CLI line on Cursor and Devin). `show` reports `packet_state=bound|missing|unbound`, with a hint when the bound document is gone, and a text `set` past 4000 characters reports the truncation instead of clamping silently.
-+**Packet binding.** `bind <packet-path>` resolves the path inside the workspace, refuses anything outside it or without a `goal.md`, derives the operator copy (the pointer first, the binding sentence when the packet is phased, then the completion criteria copied out) and stores the pointer. `resent` records the current durable-slice hash so the reminder stops; `resendPending` compares that hash with the file, and a log append or a reflow never changes it while a decision, binding row or criterion does. `log` appends one row to the packet's progress table under a per-packet lock, keyed on the packet's real path and held under the workspace's own state root, which deliberately ignores the record-store override: mutual exclusion over a shared file cannot depend on where each session keeps its private records, and honoring the override gives each session its own lock and loses rows, and refuses any write that would alter the durable slice; a CRLF document keeps CRLF. `unbind` drops the pointer and keeps the record. A text `set` carrying a new objective replaces the record and drops the pointer with it, because the session is then following the text you gave rather than a packet; re-setting the same objective refreshes in place and keeps the binding. `packet <path>` is a session-free read of a packet's slice, hash and size, and `packet-log <path> <item> | <state> | <evidence>` is the session-free append through the same lock, for a runtime with no management surface or a packet no session is bound to. Adapters append `renderResendReminder()` to the injection while the copy is behind: one line, never a block, naming the exact command on that runtime that records the resend (`/goal-pi resent`, `/goal-opencode resent`, or the scoped CLI line on Cursor and Devin). `show` reports `packet_state=bound|missing|unbound`, with a hint when the bound document is gone, and a text `set` past 4000 characters reports the truncation instead of clamping silently.
+-**Packet binding.** `bind <packet-path>` resolves the path inside the workspace, refuses anything outside it or without a `goal.md`, derives the operator copy (the pointer first, the binding sentence when the packet is phased, then the completion criteria copied out) and stores the pointer. `resent` records the current durable-slice hash so the reminder stops; `resendPending` compares that hash with the file, and a log append or a reflow never changes it while a decision, binding row or criterion does. `log` appends one row to the packet's progress table under a per-packet lock, keyed on the packet's real path and held under the workspace's own state root, which deliberately ignores the record-store override: mutual exclusion over a shared file cannot depend on where each session keeps its private records, and honoring the override gives each session its own lock and loses rows, and refuses any write that would alter the durable slice; a CRLF document keeps CRLF. `unbind` drops the pointer and keeps the record. `packet <path>` is a session-free read of a packet's slice, hash and size, and `packet-log <path> <item> | <state> | <evidence>` is the session-free append through the same lock, for a runtime with no management surface or a packet no session is bound to. Adapters append `renderResendReminder()` to the injection while the copy is behind: one line, never a block, naming the exact command on that runtime that records the resend (`/goal-pi resent`, `/goal-opencode resent`, or the scoped CLI line on Cursor and removed-cli). `show` reports `packet_state=bound|missing|unbound`, with a hint when the bound document is gone, and a text `set` past 4000 characters reports the truncation instead of clamping silently.
++**Packet binding.** `bind <packet-path>` resolves the path inside the workspace, refuses anything outside it or without a `goal.md`, derives the operator copy (the pointer first, the binding sentence when the packet is phased, then the completion criteria copied out) and stores the pointer. `resent` records the current durable-slice hash so the reminder stops; `resendPending` compares that hash with the file, and a log append or a reflow never changes it while a decision, binding row or criterion does. `log` appends one row to the packet's progress table under a per-packet lock, keyed on the packet's real path and held under the workspace's own state root, which deliberately ignores the record-store override: mutual exclusion over a shared file cannot depend on where each session keeps its private records, and honoring the override gives each session its own lock and loses rows, and refuses any write that would alter the durable slice; a CRLF document keeps CRLF. `unbind` drops the pointer and keeps the record. A text `set` carrying a new objective replaces the record and drops the pointer with it, because the session is then following the text you gave rather than a packet; re-setting the same objective refreshes in place and keeps the binding. `packet <path>` is a session-free read of a packet's slice, hash and size, and `packet-log <path> <item> | <state> | <evidence>` is the session-free append through the same lock, for a runtime with no management surface or a packet no session is bound to. Adapters append `renderResendReminder()` to the injection while the copy is behind: one line, never a block, naming the exact command on that runtime that records the resend (`/goal-pi resent`, `/goal-opencode resent`, or the scoped CLI line on Cursor and removed-cli). `show` reports `packet_state=bound|missing|unbound`, with a hint when the bound document is gone, and a text `set` past 4000 characters reports the truncation instead of clamping silently.
  
  **Manage CLI.** `bin/goal.cjs` is a thin router over the core for runtimes with no plugin tool surface. Current-session actions (`set`, `bind`, `unbind`, `resent`, `log`, `show`, `history`, `clear`, `complete`, `pause`, `resume`) require `--runtime`, `--session`, and `--workspace`; `packet` and `packet-log` need only `--workspace`. A rebind to a different packet archives the prior record. `doctor` and `health` are aggregate-only (counts and legacy classification, no raw identities). Legacy actions are explicit: `legacy-inspect` (non-mutating classification), `legacy-migrate` (bind a valid legacy record to this exact native session: refuses an occupied target, never replaces another session's goal, moves the singleton to `.archive/.legacy/` only after the scoped record is written), and `legacy-archive` (preserve bytes without assigning an owner). Malformed legacy data cannot migrate; it can only be inspected and archived.
  
@@ -542,18 +542,18 @@ index 9e4e98e885..9de9d6b3a6 100644
 +    assert.ok(first.includes(key), `the shared block lost ${key}`);
 +  }
 +});
-diff --git a/.opencode/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/goal-hook/goal-hook.md b/.opencode/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/goal-hook/goal-hook.md
+diff --git a/.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/goal-hook/goal-hook.md b/.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/goal-hook/goal-hook.md
 index a98f64323d..ce8aac5921 100644
---- a/.opencode/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/goal-hook/goal-hook.md
-+++ b/.opencode/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/goal-hook/goal-hook.md
+--- a/.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/goal-hook/goal-hook.md
++++ b/.opencode/skills/system-cli-orchestration/removed-cli/manual-testing-playbook/goal-hook/goal-hook.md
 @@ -12,7 +12,7 @@ This document captures the realistic user-testing contract, execution flow, sour
  
- Devin receives the session goal through `.opencode/hooks/goal/devin/goal-inject.mjs`, registered in `.devin/hooks.v1.json` under both `SessionStart` and `UserPromptSubmit`. The adapter reads the native `session_id` from the payload, resolves the workspace from `cwd` or `DEVIN_PROJECT_DIR`, and returns the active-goal brief as `hookSpecificOutput.additionalContext`. When the session is bound to a packet, the brief is rendered from that packet's `goal.md` durable slice on every turn, frontmatter excluded, and a `[goal_resend_pending]` line follows the brief while the operator copy is behind the file.
+ removed-cli receives the session goal through `.opencode/hooks/goal/removed-cli/goal-inject.mjs`, registered in `.removed-cli/hooks.v1.json` under both `SessionStart` and `UserPromptSubmit`. The adapter reads the native `session_id` from the payload, resolves the workspace from `cwd` or `DEVIN_PROJECT_DIR`, and returns the active-goal brief as `hookSpecificOutput.additionalContext`. When the session is bound to a packet, the brief is rendered from that packet's `goal.md` durable slice on every turn, frontmatter excluded, and a `[goal_resend_pending]` line follows the brief while the operator copy is behind the file.
  
 -Three `UserPromptSubmit` hooks in this repository write `hookSpecificOutput.additionalContext` (the spec-kit prompt adapter, the spec-gate classifier and this adapter). Whether the host concatenates both fields or keeps the last one is not recorded anywhere in the repository; this scenario should capture which of the two reaches the model when both fire, and record it here.
-+Three `UserPromptSubmit` hooks in this repository write `hookSpecificOutput.additionalContext` (the spec-kit prompt adapter, the spec-gate classifier and this adapter). The host concatenates them: a live `devin -p` run on 2026-09-11 against CLI 3000.6.14, with a write-intent prompt so the classifier fired, reported both the advisor line the spec-kit adapter emits and the classifier's own sentence in the same turn. Ordering is therefore not load-bearing, and an adapter that emits nothing costs the others nothing. Re-check this after a Devin CLI upgrade, since it is host behaviour rather than a documented contract.
++Three `UserPromptSubmit` hooks in this repository write `hookSpecificOutput.additionalContext` (the spec-kit prompt adapter, the spec-gate classifier and this adapter). The host concatenates them: a live `removed-cli -p` run on 2026-09-11 against CLI 3000.6.14, with a write-intent prompt so the classifier fired, reported both the advisor line the spec-kit adapter emits and the classifier's own sentence in the same turn. Ordering is therefore not load-bearing, and an adapter that emits nothing costs the others nothing. Re-check this after a removed-cli CLI upgrade, since it is host behaviour rather than a documented contract.
  
- Devin is injection-only. The repository exposes no Devin prompt-command surface, so binding happens on a runtime whose command carries the session identity, and the record is shared through the same core under `OPENCODE_GOAL_STATE_DIR`.
+ removed-cli is injection-only. The repository exposes no removed-cli prompt-command surface, so binding happens on a runtime whose command carries the session identity, and the record is shared through the same core under `OPENCODE_GOAL_STATE_DIR`.
  
 diff --git a/.opencode/skills/system-deep-loop/runtime/lib/deep-loop/write-containment.ts b/.opencode/skills/system-deep-loop/runtime/lib/deep-loop/write-containment.ts
 index 910c5d66c2..e9ba117ee0 100644
@@ -858,7 +858,7 @@ index e131b6745c..38ea980037 100644
 + * be a pure asymmetry rather than a deliberate scope choice. `.opencode/hooks`
 + * carries the goal contract documents, which an operator asks for by name and
 + * which no skill document restates in full. Root `README.md`
-  * and the five runtime mirrors (`.claude`, `.codex`, `.cursor`, `.devin`,
+  * and the five runtime mirrors (`.claude`, `.codex`, `.cursor`, `.removed-cli`,
   * `.pi`) are deliberately excluded from both lanes; see
   * `references/retrieval/retrieval-conventions.md` for the full coverage table
   * and the reason for every root decision.
@@ -1130,7 +1130,7 @@ index adf5167376..0000000000
 -| **Reminder while unset** | Nothing | One line rides every injected turn, and work never stops |
 -| **Size checks** | None, after an earlier rule was deleted | Warns past 3000 characters, fails past 4000 |
 -| **Binding rows** | Could name a child goal that was never written | Fails validation |
--| **Runtimes that reach the goal** | OpenCode only; Cursor refused, Devin had been removed | OpenCode, Pi, Cursor and Devin read the same file |
+-| **Runtimes that reach the goal** | OpenCode only; Cursor refused, removed-cli had been removed | OpenCode, Pi, Cursor and removed-cli read the same file |
 -| **Claude Code and Codex** | Native commands, disconnected from packets | Native commands kept, fed through the speckit workflows |
 -
 ----
@@ -1163,12 +1163,12 @@ index adf5167376..0000000000
 -
 -| Area | Files | New | What moved |
 -|------|-------|-----|-----------|
--| Goal hook core and adapters | 12 | 4 | The shared slice module and its tests, packet-backed read and write in the core, a Devin adapter that never existed |
+-| Goal hook core and adapters | 12 | 4 | The shared slice module and its tests, packet-backed read and write in the core, a removed-cli adapter that never existed |
 -| OpenCode plugin | 6 | 1 | Bind, unbind, resent, log and packet actions, a cache key that cannot collide, a cross-implementation parity test |
 -| system-spec-kit | 17 | 0 | Template, playbook, budget contract, two restored validator rules, hook registry, trigger index |
 -| OpenCode commands | 7 | 0 | Plan, implement, complete, resume and save learned when to bind, resend, remind and log |
 -| CLI hub documents | 8 | 1 | Per-runtime testing playbooks and the feature catalogue |
--| Cursor, Pi, Devin surfaces | 4 | 1 | Injection adapters and the Devin hook registration |
+-| Cursor, Pi, removed-cli surfaces | 4 | 1 | Injection adapters and the removed-cli hook registration |
 -| Root and shared docs | 8 | 0 | `AGENTS.md` posture rule, repository README, hook and plugin READMEs, injection contract |
 -
 -### The pieces worth knowing by name
@@ -1198,7 +1198,7 @@ index adf5167376..0000000000
 -
 -## 7. STILL OPEN
 -
--**The Devin prompt-submit merge rule.** Three hooks write `additionalContext` on the same event. Which one the host keeps needs a live Devin run to settle.
+-**The removed-cli prompt-submit merge rule.** Three hooks write `additionalContext` on the same event. Which one the host keeps needs a live removed-cli run to settle.
 -
 -**The `AGENTS.md` posture block.** It is committed and serving. An operator read is still owed, because that file governs every session in the repository.
 diff --git a/specs/system-speckit/033-system-speckit-v4/036-goal-unification/spec.md b/specs/system-speckit/033-system-speckit-v4/036-goal-unification/spec.md

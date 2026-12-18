@@ -1,8 +1,8 @@
 $ git init -q
 [exit 0]
-$ mkdir -p specs .claude .opencode .codex .pi .devin .skilled/skills/.state
+$ mkdir -p specs .claude .opencode .codex .pi .removed-cli .skilled/skills/.state
 [exit 0]
-$ for d in .claude .opencode .codex .pi .devin; do cp -R "$CONVERSATION_REPO_ROOT/$d/." "$d/"; done
+$ for d in .claude .opencode .codex .pi .removed-cli; do cp -R "$CONVERSATION_REPO_ROOT/$d/." "$d/"; done
 [exit 0]
 $ cp "$CONVERSATION_REPO_ROOT/AGENTS.md" AGENTS.md && ln -s AGENTS.md CLAUDE.md
 [exit 0]

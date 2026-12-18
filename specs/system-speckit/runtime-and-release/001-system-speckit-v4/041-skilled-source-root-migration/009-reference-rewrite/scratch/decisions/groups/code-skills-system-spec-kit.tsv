@@ -54,10 +54,10 @@
 .skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts	49	33	c65fb3a4264636c8	keep	compat-link: transcript matcher keeps the legacy .opencode/specs alias spelling
 .skilled/skills/system-spec-kit/runtime/hooks/claude/user-prompt-submit.ts	31	27	514a8370ebc12b1a	keep	compat-link: comment explains the root-discovery marker still named .opencode
 .skilled/skills/system-spec-kit/runtime/hooks/claude/user-prompt-submit.ts	56	37	40e9cc559ded6bd9	keep	compat-link: root-discovery probe keeps the .opencode name consumers use
-.skilled/skills/system-spec-kit/runtime/hooks/devin/post-compaction.cjs	100	34	c3d6ab60e3cbad63	keep	compat-link: root discovery accepts the .opencode root marker
-.skilled/skills/system-spec-kit/runtime/hooks/devin/spec-gate-devin.test.mjs	259	19	9f82766cc175f1bd	rewrite	bug-path comment names the old tree root; now .skilled
-.skilled/skills/system-spec-kit/runtime/hooks/devin/spec-gate-devin.test.mjs	263	64	b7824074aa0a94bc	rewrite	bug-path comment names the tree root; the real dir is .skilled
-.skilled/skills/system-spec-kit/runtime/hooks/devin/spec-gate-devin.test.mjs	264	24	b7b255b3ca447d29	rewrite	correct-path comment should name the tree root, .skilled
+.skilled/skills/system-spec-kit/runtime/hooks/removed-cli/post-compaction.cjs	100	34	c3d6ab60e3cbad63	keep	compat-link: root discovery accepts the .opencode root marker
+.skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-removed-cli.test.mjs	259	19	9f82766cc175f1bd	rewrite	bug-path comment names the old tree root; now .skilled
+.skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-removed-cli.test.mjs	263	64	b7824074aa0a94bc	rewrite	bug-path comment names the tree root; the real dir is .skilled
+.skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-removed-cli.test.mjs	264	24	b7b255b3ca447d29	rewrite	correct-path comment should name the tree root, .skilled
 .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs	575	44	882321bd3a6908b7	rewrite	bug-history comment names the old root; the state dir is .skilled
 .skilled/skills/system-spec-kit/runtime/lib/config/spec-doc-paths.ts	311	64	7d782b48d2d0a15b	keep	compat-link: detects the canonical .opencode/specs alias pair; alias keeps spelling
 .skilled/skills/system-spec-kit/runtime/lib/continuity/authored-continuity-snapshot.ts	57	16	ccfeb563443b9b61	keep	dual-root-needed: prefix strip must also drop .skilled/; old values keep .opencode/

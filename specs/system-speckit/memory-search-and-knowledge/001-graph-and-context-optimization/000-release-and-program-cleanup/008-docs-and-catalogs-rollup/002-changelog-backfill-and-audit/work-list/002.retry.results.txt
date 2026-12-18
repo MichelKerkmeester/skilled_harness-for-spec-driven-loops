@@ -28,7 +28,7 @@ GATE_RESULT=FAIL | minimax/MiniMax-M2.7 | GATE dash=0 semi=4 marker=1 secs=7 dat
 GATE_RESULT=PASS | minimax/MiniMax-M2.7 | GATE dash=0 semi=0 marker=1 secs=7 date=1 leak=0 | 002-spec-kit-internals/002-skill-advisor/003-skill-advisor-routing-engine/001-memory-search-routing-tuning
 GATE_RESULT=FAIL | deepseek/deepseek-v4-pro | GATE dash=7 semi=0 marker=1 secs=7 date=1 leak=8 | 002-spec-kit-internals/002-skill-advisor/003-skill-advisor-routing-engine/002-advisor-phrase-booster-tuning
 GATE_RESULT=PASS | minimax/MiniMax-M2.7 | GATE dash=0 semi=0 marker=1 secs=7 date=1 leak=0 | 002-spec-kit-internals/002-skill-advisor/004-skill-advisor-production-hardening/002-advisor-plugin-hardening
-GATE_RESULT=PASS | minimax/MiniMax-M2.7 | GATE dash=0 semi=0 marker=1 secs=7 date=1 leak=0 | 002-spec-kit-internals/002-skill-advisor/004-skill-advisor-production-hardening/004-devin-advisor-hook-integration
+GATE_RESULT=PASS | minimax/MiniMax-M2.7 | GATE dash=0 semi=0 marker=1 secs=7 date=1 leak=0 | 002-spec-kit-internals/002-skill-advisor/004-skill-advisor-production-hardening/004-removed-cli-advisor-hook-integration
 GATE_RESULT=PASS | deepseek/deepseek-v4-pro | GATE dash=0 semi=0 marker=1 secs=7 date=1 leak=0 | 002-spec-kit-internals/002-skill-advisor/004-skill-advisor-production-hardening/001-deferred-remediation-telemetry-run
 GATE_RESULT=FAIL | deepseek/deepseek-v4-pro | GATE dash=4 semi=0 marker=1 secs=7 date=1 leak=0 | 002-spec-kit-internals/002-skill-advisor/004-skill-advisor-production-hardening/003-advisor-standards-alignment
 GATE_RESULT=PASS | minimax/MiniMax-M2.7 | GATE dash=0 semi=0 marker=1 secs=7 date=1 leak=0 | 002-spec-kit-internals/002-skill-advisor/005-skill-advisor-documentation/002-code-folder-readme-coverage

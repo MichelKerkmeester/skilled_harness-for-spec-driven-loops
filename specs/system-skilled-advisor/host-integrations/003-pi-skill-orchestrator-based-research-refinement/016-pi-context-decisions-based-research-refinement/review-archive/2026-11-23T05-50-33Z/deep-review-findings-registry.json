@@ -725,13 +725,13 @@
       "id": "SL5-004",
       "dimension": "correctness",
       "targetRefs": [
-        ".skilled/skills/system-skill-advisor/hooks/dsh/prompt-advisor.mjs"
+        ".skilled/skills/system-skill-advisor/hooks/removed-cli/prompt-advisor.mjs"
       ],
       "bugClass": "race",
       "disposition": "ruled_out",
       "rationale": "window is microtasks",
       "evidenceRefs": [
-        ".skilled/skills/system-skill-advisor/hooks/dsh/prompt-advisor.mjs:187"
+        ".skilled/skills/system-skill-advisor/hooks/removed-cli/prompt-advisor.mjs:187"
       ],
       "reason": "inference only, negligible window"
     }
@@ -932,13 +932,13 @@
       "id": "SL5-004",
       "dimension": "correctness",
       "targetRefs": [
-        ".skilled/skills/system-skill-advisor/hooks/dsh/prompt-advisor.mjs"
+        ".skilled/skills/system-skill-advisor/hooks/removed-cli/prompt-advisor.mjs"
       ],
       "bugClass": "race",
       "disposition": "ruled_out",
       "rationale": "window is microtasks",
       "evidenceRefs": [
-        ".skilled/skills/system-skill-advisor/hooks/dsh/prompt-advisor.mjs:187"
+        ".skilled/skills/system-skill-advisor/hooks/removed-cli/prompt-advisor.mjs:187"
       ],
       "proof": "inference only, negligible window"
     }

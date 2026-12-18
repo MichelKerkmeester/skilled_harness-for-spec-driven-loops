@@ -11,7 +11,7 @@
   "ruledOut": [
     "Prioritising the Barter fork's two extra states above the smaller fixes",
     "Adopting Barter's extension allowlist for token-named files",
-    "Treating the .dsh default as a documentation-only change",
+    "Treating the .removed-cli default as a documentation-only change",
     "Looking for an existing migration document for a hand-rolled overlay folder"
   ],
   "edgeCase": "partial-success",

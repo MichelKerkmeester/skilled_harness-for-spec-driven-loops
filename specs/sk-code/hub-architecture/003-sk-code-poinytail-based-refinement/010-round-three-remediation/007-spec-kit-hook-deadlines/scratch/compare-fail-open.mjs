@@ -15,13 +15,13 @@ const RUNTIME = path.join(REPO_ROOT, '.skilled', 'skills', 'system-spec-kit', 'r
 const RECORD = path.join(HERE, 'baseline', 'fail-open-before.json');
 const ENTRIES = [
   'hooks/claude/completion-evidence-stop.cjs', 'hooks/codex/completion-evidence-stop.cjs',
-  'hooks/devin/completion-evidence-stop.cjs', 'hooks/devin/post-compaction.cjs',
-  'hooks/devin/permission-request-policy.mjs', 'hooks/cursor/post-tool-use.mjs',
+  'hooks/removed-cli/completion-evidence-stop.cjs', 'hooks/removed-cli/post-compaction.cjs',
+  'hooks/removed-cli/permission-request-policy.mjs', 'hooks/cursor/post-tool-use.mjs',
   'hooks/cursor/spec-gate-prebind.mjs', 'hooks/cursor/completion-evidence-response.mjs',
   'hooks/claude/spec-gate-enforce.mjs', 'hooks/codex/spec-gate-enforce.mjs',
-  'hooks/cursor/spec-gate-enforce.mjs', 'hooks/devin/spec-gate-enforce.mjs',
+  'hooks/cursor/spec-gate-enforce.mjs', 'hooks/removed-cli/spec-gate-enforce.mjs',
   'hooks/claude/spec-gate-classify.mjs', 'hooks/codex/spec-gate-classify.mjs',
-  'hooks/cursor/spec-gate-classify.mjs', 'hooks/devin/spec-gate-classify.mjs',
+  'hooks/cursor/spec-gate-classify.mjs', 'hooks/removed-cli/spec-gate-classify.mjs',
   'dist/hooks/claude/compact-inject.js', 'dist/hooks/claude/compact-inject.js --authored-snapshot-worker',
   'dist/hooks/claude/session-prime.js', 'dist/hooks/claude/session-stop.js',
   'dist/hooks/claude/directive-lifecycle-boundary.js',
@@ -29,8 +29,8 @@ const ENTRIES = [
   'dist/hooks/codex/user-prompt-submit.js', 'dist/hooks/codex/compact-inject.js',
   'dist/hooks/cursor/session-start.js', 'dist/hooks/cursor/session-end.js',
   'dist/hooks/cursor/user-prompt-submit.js', 'dist/hooks/cursor/precompact.js',
-  'dist/hooks/devin/session-start.js', 'dist/hooks/devin/session-stop.js',
-  'dist/hooks/devin/user-prompt-submit.js',
+  'dist/hooks/removed-cli/session-start.js', 'dist/hooks/removed-cli/session-stop.js',
+  'dist/hooks/removed-cli/user-prompt-submit.js',
 ];
 const INPUTS = { empty: '', invalid: '{not-json' };
 

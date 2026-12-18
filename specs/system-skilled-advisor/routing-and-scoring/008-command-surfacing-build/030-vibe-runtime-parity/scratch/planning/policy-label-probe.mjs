@@ -6,7 +6,7 @@ const dist = `${root}/.skilled/skills/system-skill-advisor/runtime/dist`;
 const hook = await import(`${dist}/hooks/claude/user-prompt-submit.js`);
 const plan = await import(`${dist}/runtime/lib/policy-plan.js`);
 for (const lifecycle of [undefined, 'startup']) {
-  for (const runtime of ['claude', 'pi', 'dsh', 'vibe']) {
+  for (const runtime of ['claude', 'pi', 'removed-cli', 'vibe']) {
     plan.clearPolicyObservationSink();
     await hook.handleClaudeUserPromptSubmit({
       prompt: 'write a readme for the utils folder',

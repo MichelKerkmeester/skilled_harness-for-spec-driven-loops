@@ -95,7 +95,6 @@ result with an end-to-end combination test.
 |-------|-------|------|---------|
 | **001** | `001-executor-matrix-audit` | leaf | Freeze the authoritative (cli × provider × model × mode) support matrix mapping config ↔ fan-out builder ↔ CLI reality; produce a gap register with a disposition for every gap. |
 | **002** | `002-cli-pi-fanout-wiring` | leaf | Implement the real `buildPiLineageCommand` (`pi -p --offline --provider/--model --thinking`, output-text not exit code, cwd not `--dir`); add `reasoningEffort`→`--thinking` to the cli-pi flag table; tests. |
-| **003** | `003-devin-cursor-exec-hardening` | leaf | Resolve cli-devin's accept-edits exec auto-deny (a reliable write path) and cli-cursor's npm-in-sandbox containment; prove both execute writes through the fan-out. |
 | **004** | `004-per-mode-executor-parity` | leaf | Make every deep mode expose the intended executor set (or enforce a documented single-executor scope); close the ai-council / agent-improvement / skill-benchmark coverage gaps. |
 | **005** | `005-combo-test-matrix` | leaf | An end-to-end test that dispatches a trivial fan-out leaf for each supported (cli, provider, model) combination and asserts real output — the "works for every combo" proof, with skips logged, never silent. |
 | **006** | `006-docs-and-closeout` | leaf | Update executor-config docs and each cli-X SKILL.md cross-reference; reconcile packet metadata; closeout. |
@@ -140,7 +139,6 @@ result with an end-to-end combination test.
 |-------|--------|-------|--------|
 | 001 | 001-executor-matrix-audit/ | Authoritative cli×provider×model×mode matrix + gap register | Complete |
 | 002 | 002-cli-pi-fanout-wiring/ | Real buildPiLineageCommand + cli-pi flags + tests | Complete |
-| 003 | 003-devin-cursor-exec-hardening/ | devin + cursor read-only/workspace flags from live CLI behavior | Complete |
 | 004 | 004-per-mode-executor-parity/ | model-benchmark + ai-council parity; skill-benchmark exempt-by-design | Complete |
 | 005 | 005-combo-test-matrix/ | Construction-coverage matrix (117 combos) + read-only ambient-config isolation | Complete |
 | 006 | 006-docs-and-closeout/ | Docs + closeout; packet reconciled to Complete | Complete |

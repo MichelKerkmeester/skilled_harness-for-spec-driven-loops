@@ -139,14 +139,14 @@ exit=0
 
 ## VCR
 FAIL  1 unresolved command reference(s):
-  .skilled/commands/doctor/assets/doctor-runtime-mirrors.yaml:160  [runtime-dir]  .vibe/agents/  — not an allowlisted runtime dir (.skilled, .opencode, .claude, .codex, .cursor, .devin, .pi, .dsh)
+  .skilled/commands/doctor/assets/doctor-runtime-mirrors.yaml:160  [runtime-dir]  .vibe/agents/  — not an allowlisted runtime dir (.skilled, .opencode, .claude, .codex, .cursor, .removed-cli, .pi, .removed-cli)
 exit=1
 
 ## VCR self-test
 [self-test] broken fixture flags a violation: PASS (3 found)
 [self-test] real tree resolves clean:         FAIL (1 unresolved)
 [self-test] four command topologies resolve: PASS ({"workflow router":1,"subaction router":1,"direct-tool/plugin router":1,"monolithic":1,"UNCLASSIFIED":0})
-    .skilled/commands/doctor/assets/doctor-runtime-mirrors.yaml:160  [runtime-dir]  .vibe/agents/  — not an allowlisted runtime dir (.skilled, .opencode, .claude, .codex, .cursor, .devin, .pi, .dsh)
+    .skilled/commands/doctor/assets/doctor-runtime-mirrors.yaml:160  [runtime-dir]  .vibe/agents/  — not an allowlisted runtime dir (.skilled, .opencode, .claude, .codex, .cursor, .removed-cli, .pi, .removed-cli)
 exit=1
 
 ## PBV

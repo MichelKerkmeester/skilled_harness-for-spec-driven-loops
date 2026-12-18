@@ -36,5 +36,5 @@ $ git status --short .skilled/agents .claude/agents .codex/agents   # only the p
  M .skilled/agents/orchestrate.md
 $ git diff --stat -- .skilled/agents/agent-registry.json .skilled/agents/README.txt | wc -l
        0
-$ rg -c 'zz-probe' .skilled .claude .codex .pi .dsh --hidden -g '!node_modules' | wc -l
+$ rg -c 'zz-probe' .skilled .claude .codex .pi .removed-cli --hidden -g '!node_modules' | wc -l
        0

@@ -655,811 +655,811 @@
       "sha256": "29689462d110ca8a174cd7009e2b842ff6f954e6c842d659e98654bc7d0c75d1"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/001-devin-contract-pin/implementation-summary.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/001-removed-cli-contract-pin/implementation-summary.md",
       "sha256": "3676561150a077bb8c7dfd1095f459413b80acb3490d6f3d71c64d5d44dc3734"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/001-devin-contract-pin/plan.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/001-removed-cli-contract-pin/plan.md",
       "sha256": "eac8598fc649afa9dcbb5768b132f80466459a1e44cb55d5e7edb3aef93c9aee"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/001-devin-contract-pin/spec.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/001-removed-cli-contract-pin/spec.md",
       "sha256": "ba03dc5ec8c2697d1c199f5b87612629ed663e6eb54e3a953fa140600d66d9c4"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/001-devin-contract-pin/tasks.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/001-removed-cli-contract-pin/tasks.md",
       "sha256": "6e8f511890d8c72dd38ff46c3c8f634857773e13496abb5acdfb69ba4806fb58"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/002-deep-loop-executor-support/plan.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/002-deep-loop-executor-support/plan.md",
       "sha256": "fb7ae4dd96c9e3d02a82ac195802754eb1a88464ce7272fd2efbf6c1df300b61"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/002-deep-loop-executor-support/spec.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/002-deep-loop-executor-support/spec.md",
       "sha256": "cf63a583b990b0c58be4ee97ae26f78ee930fe13178657cc318bd7e0f97f0fe9"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/002-deep-loop-executor-support/tasks.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/002-deep-loop-executor-support/tasks.md",
       "sha256": "7f93466a98e2b01a2a5f1be40090fd4cdea98fd11070c27a80ed6d38243e98af"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/003-cli-devin-skill-packet/decision-record.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/003-removed-cli-skill-packet/decision-record.md",
       "sha256": "d0541b41de41027fece115ee5cde9effd0c654a8a6019de0953c6fd59bde4411"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/003-cli-devin-skill-packet/implementation-summary.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/003-removed-cli-skill-packet/implementation-summary.md",
       "sha256": "77e730efa7e86b396107691a08cf0e50e4553a908cf53739e9efbe2f9b939893"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/003-cli-devin-skill-packet/plan.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/003-removed-cli-skill-packet/plan.md",
       "sha256": "c75f1b822a32ffd38ceb70af39deb44c93575e8c1520b498b9d2dc8a0d484a3f"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/003-cli-devin-skill-packet/spec.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/003-removed-cli-skill-packet/spec.md",
       "sha256": "8ee672407fcf1ace3c4d0f618b14558f3eb91c8b7f66286e12bedf5b8da58b8f"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/003-cli-devin-skill-packet/tasks.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/003-removed-cli-skill-packet/tasks.md",
       "sha256": "09fc35607b64dbc28fb647b24f873803ad43fd88306f960f1880ba7b39bc5f40"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/004-devin-hook-adapter-layer/decision-record.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/004-removed-cli-hook-adapter-layer/decision-record.md",
       "sha256": "cce2b4a362f73cc26fc2c5885662bc2e1eb6b9d7089caa08ac3a3aac55b178e2"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/004-devin-hook-adapter-layer/implementation-summary.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/004-removed-cli-hook-adapter-layer/implementation-summary.md",
       "sha256": "2e04995c483edbb4764940bff3eeca145f836b9d3a945317b211629c7ebb31c7"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/004-devin-hook-adapter-layer/plan.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/004-removed-cli-hook-adapter-layer/plan.md",
       "sha256": "a457b95672319fc470429e030c1c728c5ade82630781b8fa59305974261d0be6"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/004-devin-hook-adapter-layer/spec.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/004-removed-cli-hook-adapter-layer/spec.md",
       "sha256": "1910936c68f5e504a36d8fed18829785c57dcb6b90d87e0e63f24f133cd8205c"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/004-devin-hook-adapter-layer/tasks.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/004-removed-cli-hook-adapter-layer/tasks.md",
       "sha256": "567e0824716c6c820fc04aec7727252c557c26d181cd8d8819a943694c0b9222"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/005-devin-model-registry-and-quota/plan.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/005-removed-cli-model-registry-and-quota/plan.md",
       "sha256": "43d66a97d09f7a8daeafa1ded3e06806db4d3b537f89849888c6ac0b6683f514"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/005-devin-model-registry-and-quota/spec.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/005-removed-cli-model-registry-and-quota/spec.md",
       "sha256": "bbaa1452e709c575247825981ec277f5bb5c210fea72abf64392482cdd209c80"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/005-devin-model-registry-and-quota/tasks.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/005-removed-cli-model-registry-and-quota/tasks.md",
       "sha256": "facbe271d28df13cd09b488760fd77f6ac8354834ac37e6d92abb6d0eb9f323a"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/006-devin-manual-testing-playbook/implementation-summary.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/006-removed-cli-manual-testing-playbook/implementation-summary.md",
       "sha256": "52e2025da3ab743d7fd363234c5c753c37f84a032f1bdfa833f296598ce71c47"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/006-devin-manual-testing-playbook/plan.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/006-removed-cli-manual-testing-playbook/plan.md",
       "sha256": "f6d7d3ea166fe6e0318f9e21e965c845a4e7fad9d751b150518827505735336d"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/006-devin-manual-testing-playbook/spec.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/006-removed-cli-manual-testing-playbook/spec.md",
       "sha256": "996391d3e92d6b3fdf237532a9e2dce0c3a5cb0c888d4bf64dbf65ff4b409980"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/006-devin-manual-testing-playbook/tasks.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/006-removed-cli-manual-testing-playbook/tasks.md",
       "sha256": "abf9d0568c49b23f1f8773698a49ba3b64b7a33ece01023df478b57bf0881734"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/007-docs-agents-governance-and-closeout/plan.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/007-docs-agents-governance-and-closeout/plan.md",
       "sha256": "eddd8418efbe25b14e151762071c2050be7887b727f621b2e3685febc8e68460"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/007-docs-agents-governance-and-closeout/spec.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/007-docs-agents-governance-and-closeout/spec.md",
       "sha256": "82d0e7568005fc5d5c65c0482725868ed0e1323c12e7a045531671f500dc211c"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/007-docs-agents-governance-and-closeout/tasks.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/007-docs-agents-governance-and-closeout/tasks.md",
       "sha256": "a4119cae4b3657e136f5133d38ed8db2ca5e67348bbbf3ae08e274b9a04a91d1"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/008-devin-hook-parity/decision-record.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/008-removed-cli-hook-parity/decision-record.md",
       "sha256": "195c521cda2ed4b8eae9ae7b8164f5b46edf4a78e15f18a2f6ee30b92d6f1695"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/008-devin-hook-parity/implementation-summary.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/008-removed-cli-hook-parity/implementation-summary.md",
       "sha256": "09e09172f4e8eabb2669757818289676106ad94f910ffab5ad9aa5844f5836b9"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/008-devin-hook-parity/plan.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/008-removed-cli-hook-parity/plan.md",
       "sha256": "2ef1d7e4e5d2d9601afb244d0de18832faabae036cf249bf18051a44a9e4e621"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/008-devin-hook-parity/spec.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/008-removed-cli-hook-parity/spec.md",
       "sha256": "66177777d2320dbe77445d019205d9d3bd510cb93d935ec57ce842c946205894"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/008-devin-hook-parity/tasks.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/008-removed-cli-hook-parity/tasks.md",
       "sha256": "838a0225f40d477d3920cd07d564a7509fb4edb51486b28a1ffbb2803752515d"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/009-devin-mcp-host-integration/decision-record.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/009-removed-cli-mcp-host-integration/decision-record.md",
       "sha256": "878ffc9dd6c793c88fe022780dbb8948a3a839ec1c71aa4b56fc3d8da31bcd7d"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/009-devin-mcp-host-integration/plan.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/009-removed-cli-mcp-host-integration/plan.md",
       "sha256": "3a079dc2d6a0d8d8702a4088179c1ba6afff0d5c31c02a16f7929532aa2151f0"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/009-devin-mcp-host-integration/spec.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/009-removed-cli-mcp-host-integration/spec.md",
       "sha256": "595e4a20d431a0e8491b60b713344f3fed9c1d6ed934309b888ec54d819d78fb"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/009-devin-mcp-host-integration/tasks.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/009-removed-cli-mcp-host-integration/tasks.md",
       "sha256": "aa5a8a5419ef9e0aabedf7d15cf2e5067b6ba6caccb2535d07628c0365d1e97b"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/010-devin-feature-catalog/decision-record.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/010-removed-cli-feature-catalog/decision-record.md",
       "sha256": "6b4c83becad1439460d1ea12fcf76cb96aa93f15860efccc35b7bdf721bb5164"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/010-devin-feature-catalog/plan.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/010-removed-cli-feature-catalog/plan.md",
       "sha256": "39dfc00582df393eb29cc027553844ec12234584e0707ea42929f3509539779c"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/010-devin-feature-catalog/spec.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/010-removed-cli-feature-catalog/spec.md",
       "sha256": "fa665ed9e8a6ab19a1bd043e10fe2a4867401eb00c256f09a0e47855e5fa3c64"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/010-devin-feature-catalog/tasks.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/010-removed-cli-feature-catalog/tasks.md",
       "sha256": "df46006ace9f8b782efe7adef23cbdb3102119116f6264ca4e90d09671639309"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/011-hook-truth-and-runtime-readmes/decision-record.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/011-hook-truth-and-runtime-readmes/decision-record.md",
       "sha256": "422bb07c48aad6da48b0783dcc60f12d01c7285491b4b61538028d4a63332b07"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/011-hook-truth-and-runtime-readmes/implementation-summary.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/011-hook-truth-and-runtime-readmes/implementation-summary.md",
       "sha256": "291947c6fbb99c1304a4f22a5efcf0530cc1c020823dca0b843815a0948163ff"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/011-hook-truth-and-runtime-readmes/plan.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/011-hook-truth-and-runtime-readmes/plan.md",
       "sha256": "a68bb6e0df18073f50afa68e2bad79aaf038f327fd77181d73cd0e6c4245b5c5"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/011-hook-truth-and-runtime-readmes/spec.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/011-hook-truth-and-runtime-readmes/spec.md",
       "sha256": "17091b1aa13b59158f606c7229fcab2c83093ff95670f2806018ce39ba1e3c0a"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/011-hook-truth-and-runtime-readmes/tasks.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/011-hook-truth-and-runtime-readmes/tasks.md",
       "sha256": "b46bf05178136d96185d583b7bf951b0317be82a80dad6fd4c363b8846cd8632"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/012-devin-hook-hardening/implementation-summary.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/012-removed-cli-hook-hardening/implementation-summary.md",
       "sha256": "b1e551d949bd64d17af919e22cb7fd795669f29cc39933dbf05612dd1a37b528"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/012-devin-hook-hardening/plan.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/012-removed-cli-hook-hardening/plan.md",
       "sha256": "1e738f6f7f7d182e4d80f1134003fbafd23cc490eb2f6c2b086a7c83905e263a"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/012-devin-hook-hardening/spec.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/012-removed-cli-hook-hardening/spec.md",
       "sha256": "584e7e645a5bec6f0090b45c781526fa1d4a5a1aa49190542673ed5270d7fc34"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/012-devin-hook-hardening/tasks.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/012-removed-cli-hook-hardening/tasks.md",
       "sha256": "f3c184fe6596f5278d0bd3750e16413bc95499731af56ce437f793e050de2934"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/013-devin-permission-request-handler/implementation-summary.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/013-removed-cli-permission-request-handler/implementation-summary.md",
       "sha256": "21dd28a606593d49fd7dadd6a8f998a6150d085e6b6018a8ffbd8adde25420c4"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/013-devin-permission-request-handler/plan.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/013-removed-cli-permission-request-handler/plan.md",
       "sha256": "6b7d00f9f411d20097c8b5770f7691df863bc82f1b63ebf216fbf69362fff4f6"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/013-devin-permission-request-handler/spec.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/013-removed-cli-permission-request-handler/spec.md",
       "sha256": "ccd4251262ee5f8870a4452fa85869104eda7f7728ce4152ea3501d4030c221b"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/013-devin-permission-request-handler/tasks.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/013-removed-cli-permission-request-handler/tasks.md",
       "sha256": "bea9a50210d1c5db1e3d1bd9a5576000714d4b55a0a2b1a61fe1ea282d5069f3"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/014-hook-adapter-shared-boilerplate-and-claude-codex-fix/implementation-summary.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/014-hook-adapter-shared-boilerplate-and-claude-codex-fix/implementation-summary.md",
       "sha256": "2f4d6210f8325664954ebd8f2a8198ab275fe52803a16211d373ea934e990af7"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/014-hook-adapter-shared-boilerplate-and-claude-codex-fix/plan.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/014-hook-adapter-shared-boilerplate-and-claude-codex-fix/plan.md",
       "sha256": "e1d3926f05a588e86c25bf7540577766a89b3944a42ef5fabfb45bb728cebd64"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/014-hook-adapter-shared-boilerplate-and-claude-codex-fix/spec.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/014-hook-adapter-shared-boilerplate-and-claude-codex-fix/spec.md",
       "sha256": "86e324a15066d773b756513c17ecd87f52945b5b623af437ce3d096e6d94316c"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/014-hook-adapter-shared-boilerplate-and-claude-codex-fix/tasks.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/014-hook-adapter-shared-boilerplate-and-claude-codex-fix/tasks.md",
       "sha256": "51c26ec3dfc903d71c75d82f62c8e3ce01b84b2a649e78b9829483a0a820750c"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/015-devin-agents-skills-rules-parity/implementation-summary.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/015-removed-cli-agents-skills-rules-parity/implementation-summary.md",
       "sha256": "5867f3d59265cf225c77f6892576e54fb0289586001d0602c1dedcee9391fb81"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/015-devin-agents-skills-rules-parity/plan.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/015-removed-cli-agents-skills-rules-parity/plan.md",
       "sha256": "4b417109bbe5a916a7b859570def00b05a4744ffcfc246756ca62d8461be95db"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/015-devin-agents-skills-rules-parity/spec.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/015-removed-cli-agents-skills-rules-parity/spec.md",
       "sha256": "69cf1def2dee43e6fe96f618efe6965956d9167f60780107220eb6e667f1c0f8"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/015-devin-agents-skills-rules-parity/tasks.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/015-removed-cli-agents-skills-rules-parity/tasks.md",
       "sha256": "3e0779d56c1b99b522f004867510756e94b1fa8ec88a7695be7c00eae9795fa6"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/goal-prompt.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/goal-prompt.md",
       "sha256": "6f538881cc753b203a08dc41893310106813e5e46df14012c5591c18b882ddad"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/handover.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/handover.md",
       "sha256": "0353b80f99cbbf72a9f9e4aef178476d9e1face85ed9f7473e341b9f711def6b"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/hook-testing-results.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/hook-testing-results.md",
       "sha256": "4373ad9bd6e813b37e6f76f6b3183cbf20d27a8be48774a6430a41828447bd8e"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/deep-research-dashboard.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/deep-research-dashboard.md",
       "sha256": "9e52adab7c2f3f232215ce99ed9cea5f13c0e520f99a1c121f98b956f109bc93"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/deep-research-strategy.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/deep-research-strategy.md",
       "sha256": "011f996d3ef38ae87dd0c1d0da0505f8955b94f413a1d8ab1d16267b7451820e"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/iterations/iteration-001.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/iterations/iteration-001.md",
       "sha256": "4123d56601104cb03bdc295b12be5f7bcc18e7e29298107f668a5122e1055850"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/iterations/iteration-002.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/iterations/iteration-002.md",
       "sha256": "a45a0bf760888b1d2d89c1abbfc8712ab0b2556e2423aa8671ef3baf916c5df3"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/iterations/iteration-003.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/iterations/iteration-003.md",
       "sha256": "9b1b542605fccdb1ec2ab76ed092d8a0d0e14c89247ffd414f19a3f49d951e50"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/iterations/iteration-004.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/iterations/iteration-004.md",
       "sha256": "62eea572795cdcd5a2f03b357d9e00ef13044a9757f106d78bc26af12ab0b341"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/iterations/iteration-005.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/iterations/iteration-005.md",
       "sha256": "96e0c4a4e560624a2e221ea4dfd5eea8b85a06841db3c6a26b7f6288e1981cfa"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/iterations/iteration-006.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/iterations/iteration-006.md",
       "sha256": "22fd43f41b4e4e1d1b3c5d7fbcfb8ea79e97f80f5d9aaf824ef092a70e41aeff"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/iterations/iteration-007.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/iterations/iteration-007.md",
       "sha256": "fee348109916b129fe0c8791e44df7dbd93a20ebf388ebde87607cabad3bf13b"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/iterations/iteration-008.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/iterations/iteration-008.md",
       "sha256": "ae3ef12984afa06ad4e30c0e53c2b70b17562538cf64bb225952320e9ebe3c1b"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/iterations/iteration-009.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/iterations/iteration-009.md",
       "sha256": "f1f594ab67353a79c9a162d541c28c42cac73424ad8cfbb2ecf66e4d01b710a4"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/iterations/iteration-010.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/iterations/iteration-010.md",
       "sha256": "ddd711ead5d287ac1ba1bf97f1dd297bd96d877ef6b25e99acdfc2d1f57fbca2"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-1.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-1.md",
       "sha256": "5e3875c747c1398d51acde47cbfab18386a0d9971f6b476b5c2bc28640e5d911"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-10.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-10.md",
       "sha256": "67831a7bf4c0d9bd0538a41c9b9013990e310509beb7dec1a712806fa4fabf1b"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-2.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-2.md",
       "sha256": "569c207576fcf6570c056f0b0d62ed20db35bfdbfbb58564b12be672c576362b"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-3.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-3.md",
       "sha256": "b5b5934465a15ed375cef3135afe23b947929adf4ab7465a77fbeae36390e412"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-4.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-4.md",
       "sha256": "7460a2494cb8c780076ec0644a50dacd1509081e765a6ffd976b9a62878ff5f3"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-5.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-5.md",
       "sha256": "796e61980b8fec1762e9fa796631053a10741725d3ddcf4affef2571c958d47c"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-6.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-6.md",
       "sha256": "5ad26081c989d4a60162be5eed9d8bf27307f66331595adbb6fa5dca05edcbe4"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-7.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-7.md",
       "sha256": "5da86c0be2cb29a988d8603322c15b529725ec5703549988e063e3d928753c8f"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-8.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-8.md",
       "sha256": "8f9c8f84cb9f03173c14f92a3ea7bf49f43abe468c70fae3baea0f7a14b2318c"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/prompts/iteration-9.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/prompts/iteration-9.md",
       "sha256": "de563eebefd90bb716a5fb173014e5e96f80885ab2d84f6d00e071033ab2bdb6"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/research.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/research.md",
       "sha256": "a762b558bf4179051cf0aca77ca22c65dda26c2999903346422e126ab0e3b63b"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research-devin-hooks-portability/resource-map.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research-removed-cli-hooks-portability/resource-map.md",
       "sha256": "3498119e374965aa349d24a5205b28151b946ac04f50e320040df2ff1d07901c"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research/deep-research-dashboard.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research/deep-research-dashboard.md",
       "sha256": "4dd6e31021e6fc8ddfd28662030c6715a9110f4810f10c6b5d015e6dc3721335"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research/deep-research-strategy.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research/deep-research-strategy.md",
       "sha256": "90dd277f16e263b67dcf7dc4c66fb5cf42ce3e318ca8591780928853a9e96956"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research/iterations/iteration-001.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research/iterations/iteration-001.md",
       "sha256": "794adff274bdfee0ee95a0bf321d135c06c8e82edc873ffc3d50183d93d6c06b"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research/iterations/iteration-002.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research/iterations/iteration-002.md",
       "sha256": "9babcbaac079bbf4e412bf48127e357c6331ea88465c7559a9a151d3e11019ce"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research/iterations/iteration-003.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research/iterations/iteration-003.md",
       "sha256": "84f907c320c43cf5a71b1d6e36f423039cbc1c208828bc0b40b249abb92b38ac"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research/iterations/iteration-004.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research/iterations/iteration-004.md",
       "sha256": "51788c6af729b5edae9fb958f08d36ca7c3f5f8060b93713b763c50dee0e4416"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research/iterations/iteration-005.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research/iterations/iteration-005.md",
       "sha256": "e1977f8d6bcf9f7600137bd5a7fd49a956ef2a1ebd8615c356b504750d6faa9a"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research/prompts/iteration-1.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research/prompts/iteration-1.md",
       "sha256": "0c602cf7483cd781f464d001142fab315afb1957bed699704e4641c0281092b1"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research/prompts/iteration-2.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research/prompts/iteration-2.md",
       "sha256": "fec15a87c36eb8c388cda13e172023ddbb138aac80f01b9498d70f2353f2d05d"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research/prompts/iteration-3.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research/prompts/iteration-3.md",
       "sha256": "331f6ed701da5fccdb4caa21cf1042d121125f6fc78b5ca85f6e6a5752ff9171"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research/prompts/iteration-4.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research/prompts/iteration-4.md",
       "sha256": "87877144689437b247e5f8f79583093dc7a25e398321ac2fefa77aa16632e17c"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research/prompts/iteration-5.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research/prompts/iteration-5.md",
       "sha256": "70141447f5d3cc880794d9e459db9c740ba04fee60f4b65981f794e28f455935"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research/research.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research/research.md",
       "sha256": "1a8d241f480a08cf527688947e4198936cb2f77180816acb42be116878c9f94f"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research/resource-map.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research/resource-map.md",
       "sha256": "24140146812afb0183a8e248f10d5961844acc5d786882ae4cfe031f42a93c0f"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/deep-research-dashboard.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/deep-research-dashboard.md",
       "sha256": "ed7cabe8efad1acb0a824f8572ed644a8d2e050609c5131819fe323d90ebe80e"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/deep-research-strategy.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/deep-research-strategy.md",
       "sha256": "0d4028cc57a66422ce4bed7b35a9364e62ee5d3d2c8fc27e761fd387574f7419"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/iterations/iteration-001.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/iterations/iteration-001.md",
       "sha256": "77942230ab2b6f26bc91d0c7e66473fbe1671c967bc3c041597fc95052323422"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/iterations/iteration-002.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/iterations/iteration-002.md",
       "sha256": "a1a35c2b513ba154a96091a5c0412a06850b689a731d734c01c139ea99475b70"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/iterations/iteration-003.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/iterations/iteration-003.md",
       "sha256": "1f07e6e09ff87505aeb86cb884dd4ad0e3dc69e859c9a1796f25b437e4b47217"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/iterations/iteration-004.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/iterations/iteration-004.md",
       "sha256": "a8fd750001041ed48d94b784ea293ac46692390589c2b3cbd1f904c77561d008"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/iterations/iteration-005.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/iterations/iteration-005.md",
       "sha256": "23902c20be9b407232437601b3f3d11d953be744ced0447a66640d7abf8fd428"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/prompts/iteration-1.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/prompts/iteration-1.md",
       "sha256": "5deee1a0c956e987e120fc9100d07d78b876c464894e4ddd1cdfcfa5f3d0b1e2"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/prompts/iteration-2.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/prompts/iteration-2.md",
       "sha256": "ec8a4c52cced9bcf598023d232f890ec6f088f42a69c5db53e90ec1c91a02520"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/prompts/iteration-3.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/prompts/iteration-3.md",
       "sha256": "2c23dfeaf828ee946b95d0128a8b7730b16b9a02d0818deeecb73aedefd24ff0"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/prompts/iteration-4.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/prompts/iteration-4.md",
       "sha256": "fde2ee572a39212080e613ef3a00168a1b4cab92898e43db9c541dda81e3ec99"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/prompts/iteration-5.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/prompts/iteration-5.md",
       "sha256": "ba4c93e8c3de3c4d1cff5535a278d55b41d10c463ac8cfade02ae4f41177fd03"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/research.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/research.md",
       "sha256": "dc1e7e90150b038f5e6717f331b4e733ab43ab27e43e71594f3de54cfc8434a8"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/research_archive/20260727T040816Z/resource-map.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/research_archive/20260727T040816Z/resource-map.md",
       "sha256": "35da142f781c4fbac5da463de025d13781a3653df8be20df56255766d0ecce3f"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/scratch/011-012-redundancy-assessment.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/scratch/011-012-redundancy-assessment.md",
       "sha256": "ccbeaba44446ef8c855b01ec1e8dc4e44d14acfecc99d42da6d5b09044641280"
     },
     {
-      "path": "specs/system-cli-orchestration/029-cli-devin-revival/spec.md",
+      "path": "specs/system-cli-orchestration/029-removed-cli-revival/spec.md",
       "sha256": "13bf431b67444c2c1ab7871f9bccfb526224207abb757ef84b7024603412e9d7"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/001-cursor-contract-pin/implementation-summary.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/001-cursor-contract-pin/implementation-summary.md",
       "sha256": "971e260d801decf4bb627a95a4c949b2770ef97df017a7c2cfeeed549ea4719b"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/001-cursor-contract-pin/plan.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/001-cursor-contract-pin/plan.md",
       "sha256": "b69cd3073c9f5b99c5830523d16ca35bcc1217bb900c7a91d9cdee974554e129"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/001-cursor-contract-pin/spec.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/001-cursor-contract-pin/spec.md",
       "sha256": "4258ac672ed366c830a649769aa3535895c03d99de36326f301cccacd1c1461c"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/001-cursor-contract-pin/tasks.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/001-cursor-contract-pin/tasks.md",
       "sha256": "016cd00e998d3ec156767c435c0902baa051512e7628a078efec55344a06a8c2"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/002-deep-loop-executor-support/implementation-summary.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/002-deep-loop-executor-support/implementation-summary.md",
       "sha256": "63d69a9134cf1445dbcb49ba306fb434be57bf3681269adba62ce3610d8cb051"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/002-deep-loop-executor-support/plan.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/002-deep-loop-executor-support/plan.md",
       "sha256": "a975b404727d12d327614657c8128826aa42276f4aabf8d397030ba591277ccb"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/002-deep-loop-executor-support/spec.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/002-deep-loop-executor-support/spec.md",
       "sha256": "9caa87e613db125529aa7cca4535fbc741bd12227e5546a3496e9cf4f8a6e14b"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/002-deep-loop-executor-support/tasks.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/002-deep-loop-executor-support/tasks.md",
       "sha256": "6810167f9cb1ce0a104e1b2439550cef388f564124fd5a6f73dea2c7ba8d77aa"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/003-cli-cursor-skill-packet/decision-record.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/003-removed-cli-skill-packet/decision-record.md",
       "sha256": "331bba3896ed3ab4c3dbcf32c5ad04e2cedaedb9c685fa725eafebc3aa1540b9"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/003-cli-cursor-skill-packet/implementation-summary.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/003-removed-cli-skill-packet/implementation-summary.md",
       "sha256": "39de1884522858e8b905d1f67dbca357de1d69484889f7556e9052c4fc70b4b1"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/003-cli-cursor-skill-packet/plan.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/003-removed-cli-skill-packet/plan.md",
       "sha256": "361576a31671948c8e1f41b6f36c62a64667fc1cf5e9760e8bebe4706e5b512b"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/003-cli-cursor-skill-packet/spec.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/003-removed-cli-skill-packet/spec.md",
       "sha256": "927c511b0e93c507a2e6d068bde7c72b47035195ea7ec98722282bcc9c4c27da"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/003-cli-cursor-skill-packet/tasks.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/003-removed-cli-skill-packet/tasks.md",
       "sha256": "b5c1cdd2cadc8bc4e40287ebf80f8d5057c70504ac7a698bd702c1835fba699d"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/004-cursor-hook-adapter-layer/decision-record.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/004-removed-cli-adapter-layer/decision-record.md",
       "sha256": "f0a9f90ac0a5e7a502d214a0a7f46b67a27079b46b1d898f91e1ca9b0769622d"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/004-cursor-hook-adapter-layer/implementation-summary.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/004-removed-cli-adapter-layer/implementation-summary.md",
       "sha256": "ac730213c05fd8450c3a3db220b68299140e9045a1c9a59d4aa9ed280999270e"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/004-cursor-hook-adapter-layer/plan.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/004-removed-cli-adapter-layer/plan.md",
       "sha256": "9a712d0ccbef19bb93a763e8435dcdd89edc6b23aa2e64e34e3429925d6c3816"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/004-cursor-hook-adapter-layer/spec.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/004-removed-cli-adapter-layer/spec.md",
       "sha256": "2222d52775e74d306f7b65c9abcaa243c66e47301596617f91056c413ea47318"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/004-cursor-hook-adapter-layer/tasks.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/004-removed-cli-adapter-layer/tasks.md",
       "sha256": "74dc576cd182030e59c7212afc74383ce560f4ea722420adcd340bea901d031f"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/005-cursor-model-registry-and-routing/implementation-summary.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/005-cursor-model-registry-and-routing/implementation-summary.md",
       "sha256": "fbe6b200867e54962bea76e85a10ed85435029d7e285ead0412f95a8d11ce3e9"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/005-cursor-model-registry-and-routing/plan.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/005-cursor-model-registry-and-routing/plan.md",
       "sha256": "d181100b194f86a7fccd3a9f9a5ddb0c83710d968319781f08f7fdb581c2d14f"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/005-cursor-model-registry-and-routing/spec.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/005-cursor-model-registry-and-routing/spec.md",
       "sha256": "7eb1fc89356939ea23afd4a81c8043fc2bca8d46502e52f1bddd3ea63e04432d"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/005-cursor-model-registry-and-routing/tasks.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/005-cursor-model-registry-and-routing/tasks.md",
       "sha256": "1ac11ad713b488c95a8dfb5b9771ffcb60d2ff4acb8af2d0f608cec2da05de21"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/006-cursor-manual-testing-playbook/implementation-summary.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/006-cursor-manual-testing-playbook/implementation-summary.md",
       "sha256": "6f4bcd7019898650b2513b4cb6c14fceff565fcc872ba6598ceb33b83ca6a407"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/006-cursor-manual-testing-playbook/plan.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/006-cursor-manual-testing-playbook/plan.md",
       "sha256": "90f0e4df46c1a5f24ace2f3a16a4fadad180784c286509b4b014d29112f37047"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/006-cursor-manual-testing-playbook/spec.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/006-cursor-manual-testing-playbook/spec.md",
       "sha256": "4cd63b2ae1b5845999922dcac2403b7fbdf165142c77724248da75f6b024fa4c"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/006-cursor-manual-testing-playbook/tasks.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/006-cursor-manual-testing-playbook/tasks.md",
       "sha256": "f65bd5bbb71d23afe9d1f780815b6a9e54c79c76436152d1d05c0ba6b48c43fe"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/007-docs-agents-governance-and-closeout/implementation-summary.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/007-docs-agents-governance-and-closeout/implementation-summary.md",
       "sha256": "30fb38901f1c4d35c08ea0ca150b61eaf8b828d6798bccb622a19133946c64c5"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/007-docs-agents-governance-and-closeout/plan.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/007-docs-agents-governance-and-closeout/plan.md",
       "sha256": "496e5d998cfafdf9781e5c15109651577ba3704c033688d41554bb6c43efd226"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/007-docs-agents-governance-and-closeout/spec.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/007-docs-agents-governance-and-closeout/spec.md",
       "sha256": "7e081f79be7a0a98d56cdf2c4b0d58992c8880879597f9b248640a15b2ccfec9"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/007-docs-agents-governance-and-closeout/tasks.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/007-docs-agents-governance-and-closeout/tasks.md",
       "sha256": "3008139b42ded53511f913f8d35be1ff796d56797e4a23972a12dc118ad7771f"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/008-cursor-model-allowlist/implementation-summary.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/008-cursor-model-allowlist/implementation-summary.md",
       "sha256": "74954856a762343ffa8327ed02c053325178d21cdb9cf1e081f66efbddab13c5"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/008-cursor-model-allowlist/plan.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/008-cursor-model-allowlist/plan.md",
       "sha256": "36c48d5d607e24a805d4f2d63910f1afe900b9082122130bed19188ac3d52aac"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/008-cursor-model-allowlist/spec.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/008-cursor-model-allowlist/spec.md",
       "sha256": "c2f964a2bd8385c2acbc8b43793217fc71c006d7cbda000839659d791a0d9b7b"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/008-cursor-model-allowlist/tasks.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/008-cursor-model-allowlist/tasks.md",
       "sha256": "cb7d345d6effda1f5390d5bf4e90fcb355dd5351e12e6a326480903687262d02"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/009-cursor-hooks-lifecycle/001-cursor-hooks-catalog-and-playbook-coverage/implementation-summary.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/009-removed-cli-lifecycle/001-removed-cli-catalog-and-playbook-coverage/implementation-summary.md",
       "sha256": "38685bbb6464cd39beb2812df0bc6c5e68908ee7026a6aa48988543410993a10"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/009-cursor-hooks-lifecycle/001-cursor-hooks-catalog-and-playbook-coverage/plan.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/009-removed-cli-lifecycle/001-removed-cli-catalog-and-playbook-coverage/plan.md",
       "sha256": "a6913fca5948319a55f270438db2ed205e67f7353d945611685ebda0ebf91fc4"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/009-cursor-hooks-lifecycle/001-cursor-hooks-catalog-and-playbook-coverage/spec.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/009-removed-cli-lifecycle/001-removed-cli-catalog-and-playbook-coverage/spec.md",
       "sha256": "038b475b616fe55515073953e184838cae2ead3974270e681e762116b1a70af7"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/009-cursor-hooks-lifecycle/001-cursor-hooks-catalog-and-playbook-coverage/tasks.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/009-removed-cli-lifecycle/001-removed-cli-catalog-and-playbook-coverage/tasks.md",
       "sha256": "391738f92118c47d7b28a1835450537e95fd52b4868f5bd7178d11435468946c"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/009-cursor-hooks-lifecycle/002-cursor-hooks-live-wiring/implementation-summary.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/009-removed-cli-lifecycle/002-removed-cli-live-wiring/implementation-summary.md",
       "sha256": "090cc253e72a72e38380efcb1356bd6ba2e9a969eec496fb935f1221b65d033a"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/009-cursor-hooks-lifecycle/002-cursor-hooks-live-wiring/plan.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/009-removed-cli-lifecycle/002-removed-cli-live-wiring/plan.md",
       "sha256": "a53a8acf8b6796e1f26abcd152743d1c6e542f8fba72f7277d99f2727d4f0df4"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/009-cursor-hooks-lifecycle/002-cursor-hooks-live-wiring/spec.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/009-removed-cli-lifecycle/002-removed-cli-live-wiring/spec.md",
       "sha256": "10a5b5f4537bb15b3f7c179bfcc350b5bda7cc88e85e3c707da98bdd116d570c"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/009-cursor-hooks-lifecycle/002-cursor-hooks-live-wiring/tasks.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/009-removed-cli-lifecycle/002-removed-cli-live-wiring/tasks.md",
       "sha256": "32b8cd7f890b745f22b503964c1589176af3bab53a2751ce11b34e190ecccf73"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/009-cursor-hooks-lifecycle/003-cursor-hooks-claude-parity/implementation-summary.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/009-removed-cli-lifecycle/003-removed-cli-claude-parity/implementation-summary.md",
       "sha256": "10215536aa2174bf20fdd2cd576820f22e7ae5bbdee25dd6a15de3e9467a09b6"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/009-cursor-hooks-lifecycle/003-cursor-hooks-claude-parity/plan.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/009-removed-cli-lifecycle/003-removed-cli-claude-parity/plan.md",
       "sha256": "e7ec1024c80d6a1798c8a01b9fec296032a8435b49b8c7735e08de4af26b2d3e"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/009-cursor-hooks-lifecycle/003-cursor-hooks-claude-parity/spec.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/009-removed-cli-lifecycle/003-removed-cli-claude-parity/spec.md",
       "sha256": "e20896fecd00c4d96a836020b062a602fe37b1ebf354a2dea38bf0499690681d"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/009-cursor-hooks-lifecycle/003-cursor-hooks-claude-parity/tasks.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/009-removed-cli-lifecycle/003-removed-cli-claude-parity/tasks.md",
       "sha256": "ea4277353d861b3b8dbef8deb69ca4dab2a58e789bbf3eaa50a0423f0c7e00ad"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/009-cursor-hooks-lifecycle/004-hooks-manual-testing-results/implementation-summary.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/009-removed-cli-lifecycle/004-hooks-manual-testing-results/implementation-summary.md",
       "sha256": "a867c754858bbeabefb7748bf8987f90686f69e4cf2fe95b811130812accf164"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/009-cursor-hooks-lifecycle/004-hooks-manual-testing-results/plan.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/009-removed-cli-lifecycle/004-hooks-manual-testing-results/plan.md",
       "sha256": "46016fd8fcf704769a8a5c7a96245b63b414799518e41426c6caaea65702480b"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/009-cursor-hooks-lifecycle/004-hooks-manual-testing-results/spec.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/009-removed-cli-lifecycle/004-hooks-manual-testing-results/spec.md",
       "sha256": "a6b4a0cf2caa42f29b9f71f148aa4f941ea12c7957e87aac3714bdddc57cc3bb"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/009-cursor-hooks-lifecycle/004-hooks-manual-testing-results/tasks.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/009-removed-cli-lifecycle/004-hooks-manual-testing-results/tasks.md",
       "sha256": "de58a763b526ff7dbaaf44382b2c363de7df1ca5b2a2b54c7ce45a0532a61d7a"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/009-cursor-hooks-lifecycle/005-hooks-sk-code-alignment/implementation-summary.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/009-removed-cli-lifecycle/005-hooks-sk-code-alignment/implementation-summary.md",
       "sha256": "4e3bff997d1a065b21e227ed4fe1dd0c4638ad2fad0ee5b2752d30b97d2d2dec"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/009-cursor-hooks-lifecycle/005-hooks-sk-code-alignment/plan.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/009-removed-cli-lifecycle/005-hooks-sk-code-alignment/plan.md",
       "sha256": "1b4c43dadeb3206e2685f65597e9cba2c79bc51a8b2f8c577d13499ff8661363"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/009-cursor-hooks-lifecycle/005-hooks-sk-code-alignment/spec.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/009-removed-cli-lifecycle/005-hooks-sk-code-alignment/spec.md",
       "sha256": "0f81e5c235b2251740ad0eac181fa3e8e15a74d00e575fb8672998647bd41f54"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/009-cursor-hooks-lifecycle/005-hooks-sk-code-alignment/tasks.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/009-removed-cli-lifecycle/005-hooks-sk-code-alignment/tasks.md",
       "sha256": "b23d66b19ca33359177cdc739d4ac4af2520619a87399a2677655eab8b8b2413"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/009-cursor-hooks-lifecycle/006-cursor-hooks-discovery-mirror/implementation-summary.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/009-removed-cli-lifecycle/006-removed-cli-discovery-mirror/implementation-summary.md",
       "sha256": "0232dd84611590d8f98ed7bba4d28ea7d7e36d1e0312c6f85405f48c6a8471d7"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/009-cursor-hooks-lifecycle/006-cursor-hooks-discovery-mirror/plan.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/009-removed-cli-lifecycle/006-removed-cli-discovery-mirror/plan.md",
       "sha256": "9fc501a6d65364b754904c13ef763ef1cfcbec024ad72f642d69e5462db20197"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/009-cursor-hooks-lifecycle/006-cursor-hooks-discovery-mirror/spec.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/009-removed-cli-lifecycle/006-removed-cli-discovery-mirror/spec.md",
       "sha256": "a1dc0f7b8e9922d8db98132fd3edcc30bb392dc0d9893f1f464c3ec3f08b456e"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/009-cursor-hooks-lifecycle/006-cursor-hooks-discovery-mirror/tasks.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/009-removed-cli-lifecycle/006-removed-cli-discovery-mirror/tasks.md",
       "sha256": "55c02de3f1272d01d6c4dbc7384ee4786ec5df95b0f4cca0af5f6bbdeabbff7b"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/009-cursor-hooks-lifecycle/spec.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/009-removed-cli-lifecycle/spec.md",
       "sha256": "1fa19333316c64c7398ab0174c63eb40adc7c3f71aec98f022650539680b79bf"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/010-hook-code-style-cross-runtime/implementation-summary.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/010-hook-code-style-cross-runtime/implementation-summary.md",
       "sha256": "58e0b3410e18c6e49ee5fcb72d5bd2caafe8f18a8e51a9b85cfee9ca04f5132f"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/010-hook-code-style-cross-runtime/plan.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/010-hook-code-style-cross-runtime/plan.md",
       "sha256": "eb74d3a6a07c9e900344beec3e088fc779f05775594ec2893f5d6313be73fadc"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/010-hook-code-style-cross-runtime/spec.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/010-hook-code-style-cross-runtime/spec.md",
       "sha256": "3f2df3ad55a7e793e5409f9005a8dfe5d010005ca8ee72673dd77e964c35b0aa"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/010-hook-code-style-cross-runtime/tasks.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/010-hook-code-style-cross-runtime/tasks.md",
       "sha256": "871932889bf5ede2af2c7b5bc209b81e27ff0e36a200790be3919cac6236a77f"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/011-cursor-mcp-wiring-and-route-guard-fix/implementation-summary.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/011-cursor-mcp-wiring-and-route-guard-fix/implementation-summary.md",
       "sha256": "fd4c44b4b46daeef7fb2999060128b1686cca691420276cb7b415c71b588cc74"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/011-cursor-mcp-wiring-and-route-guard-fix/plan.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/011-cursor-mcp-wiring-and-route-guard-fix/plan.md",
       "sha256": "58e86d64229add89475d37b92b4a0a75ee825aa98aa6d1ee8c5c94b2345e2232"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/011-cursor-mcp-wiring-and-route-guard-fix/spec.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/011-cursor-mcp-wiring-and-route-guard-fix/spec.md",
       "sha256": "899edee7bd30da725da019e7b3078f77b63e0fe2c9e503eccbaa778901afcc3e"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/011-cursor-mcp-wiring-and-route-guard-fix/tasks.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/011-cursor-mcp-wiring-and-route-guard-fix/tasks.md",
       "sha256": "95ed187bdd375b4e77bdce57a09b6b30e506ab7dd4055e292e6f0a679383ccc5"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/012-codex-claude-hooks-discovery-mirrors/implementation-summary.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/012-codex-claude-hooks-discovery-mirrors/implementation-summary.md",
       "sha256": "674835aeb174ebaf793fe874e0b99571e81126278ba7913586ab7cbdee487aad"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/012-codex-claude-hooks-discovery-mirrors/plan.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/012-codex-claude-hooks-discovery-mirrors/plan.md",
       "sha256": "ef2ad202f3acbc9efbeacd4530d7a9b9198f49a5a2eb42098f84a89405fe9242"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/012-codex-claude-hooks-discovery-mirrors/spec.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/012-codex-claude-hooks-discovery-mirrors/spec.md",
       "sha256": "12dcea733e0df8b98a2e0d4d5f0d1103b91322618fecac26f08e1b37aff74618"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/012-codex-claude-hooks-discovery-mirrors/tasks.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/012-codex-claude-hooks-discovery-mirrors/tasks.md",
       "sha256": "589d9e4bca29049f165ebdafd2df940f4749719cbf1ba004222f077b869d854b"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/013-cursor-spec-gate-prebind/handover.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/013-cursor-spec-gate-prebind/handover.md",
       "sha256": "f1f2ec4e900dd24a29ffa58a694a9bef43aa5cd6c09b89b03ca81f405eb45013"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/013-cursor-spec-gate-prebind/implementation-summary.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/013-cursor-spec-gate-prebind/implementation-summary.md",
       "sha256": "20ac16bfe23f307d952d1e7a36f51b4014199646739120b4ec099daddac83dc0"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/013-cursor-spec-gate-prebind/plan.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/013-cursor-spec-gate-prebind/plan.md",
       "sha256": "b661cadb8df56a327b74f5f38a4876dd7ab32c7e94f22707e8266ac09b62677b"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/013-cursor-spec-gate-prebind/spec.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/013-cursor-spec-gate-prebind/spec.md",
       "sha256": "57034755f0153111b3b72e2b9b626069582604fc9798c68bf4bd7a6cf173a785"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/013-cursor-spec-gate-prebind/tasks.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/013-cursor-spec-gate-prebind/tasks.md",
       "sha256": "efb9cdcaae12cffc3c2f2627244f4645e2eff2ed75d4b3979be3620c408a8562"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/014-cursor-agents-skills-rules-parity/implementation-summary.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/014-removed-clis-skills-rules-parity/implementation-summary.md",
       "sha256": "895582ebd9f8167aac36916e8e6cd15fa9c4488446236e042b8fd7a9f9ddfe2f"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/014-cursor-agents-skills-rules-parity/plan.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/014-removed-clis-skills-rules-parity/plan.md",
       "sha256": "19f185f2f42453d489ef2422f995be2f373f9e333ae4e2013e47151ec78b233c"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/014-cursor-agents-skills-rules-parity/spec.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/014-removed-clis-skills-rules-parity/spec.md",
       "sha256": "6f7d7f1487b3736bac9c1a3120f9483100133e430bae81779d8cfecdfac7cdf3"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/014-cursor-agents-skills-rules-parity/tasks.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/014-removed-clis-skills-rules-parity/tasks.md",
       "sha256": "58dace0720b2587090084303b18b65f6ed923efa90776fb3b80a29ba640eb363"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/goal-prompt.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/goal-prompt.md",
       "sha256": "2c1fc15d1b48d7e8fb182abb1930c94b87b06c39b31b943e638c6422424f87bd"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/handover.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/handover.md",
       "sha256": "fc98e8115efa03c5dcb34f42be55ef11c2a08ec2031afc10f04ad830662fc33c"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/scratch/009-consolidation-log.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/scratch/009-consolidation-log.md",
       "sha256": "a4284ea85c78c5f71d201fd3128f27374aa7c948f9768f98a902b42a0699a04c"
     },
     {
-      "path": "specs/system-cli-orchestration/030-cli-cursor-creation/spec.md",
+      "path": "specs/system-cli-orchestration/030-removed-cli-creation/spec.md",
       "sha256": "eb304f00bb165e30e74129c85e0c53590a04ea2652c4d916c94145a403d19a53"
     },
     {
@@ -1671,19 +1671,19 @@
       "sha256": "bb780ed6a7349656629f918c26f3b0f6fdd11dbf8554a99678e1bd8a18737b43"
     },
     {
-      "path": "specs/system-cli-orchestration/031-cli-pi-creation/014-pi-devin-cursor-parity-alignment/implementation-summary.md",
+      "path": "specs/system-cli-orchestration/031-cli-pi-creation/014-pi-removed-removed-cli-parity-alignment/implementation-summary.md",
       "sha256": "6dfe49e2c917122d1fb2f214e2c47e4a8522618169bd07bd0c2bef9e77298d5d"
     },
     {
-      "path": "specs/system-cli-orchestration/031-cli-pi-creation/014-pi-devin-cursor-parity-alignment/plan.md",
+      "path": "specs/system-cli-orchestration/031-cli-pi-creation/014-pi-removed-removed-cli-parity-alignment/plan.md",
       "sha256": "48e647b02d1cbad0e80dbc490e231bfddb9b2048a2ff2e30fa84f8a985829333"
     },
     {
-      "path": "specs/system-cli-orchestration/031-cli-pi-creation/014-pi-devin-cursor-parity-alignment/spec.md",
+      "path": "specs/system-cli-orchestration/031-cli-pi-creation/014-pi-removed-removed-cli-parity-alignment/spec.md",
       "sha256": "6c396792b6cc355fe9a07915f52bd7e5d332516cf17b72f82dd828233b7e8ce7"
     },
     {
-      "path": "specs/system-cli-orchestration/031-cli-pi-creation/014-pi-devin-cursor-parity-alignment/tasks.md",
+      "path": "specs/system-cli-orchestration/031-cli-pi-creation/014-pi-removed-removed-cli-parity-alignment/tasks.md",
       "sha256": "c3270b9f1e9a08b4e0944f842dacd6517141602fcef26790544dd0a5c4f6308f"
     },
     {
@@ -2043,35 +2043,35 @@
       "sha256": "016e81544287c071c010f1a085fc2ba61e8b27419ee43d0a56007c155d9c3f56"
     },
     {
-      "path": "specs/system-cli-orchestration/041-pi-remote-mobile-agent-like-cc/research/lineages/cli-cursor-grok-45-high/deep-research-dashboard.md",
+      "path": "specs/system-cli-orchestration/041-pi-remote-mobile-agent-like-cc/research/lineages/removed-cli-grok-45-high/deep-research-dashboard.md",
       "sha256": "39e4e0c7ac71b5febf6cfdbcafa14773f433c357974175f4ec03c218657cad69"
     },
     {
-      "path": "specs/system-cli-orchestration/041-pi-remote-mobile-agent-like-cc/research/lineages/cli-cursor-grok-45-high/deep-research-strategy.md",
+      "path": "specs/system-cli-orchestration/041-pi-remote-mobile-agent-like-cc/research/lineages/removed-cli-grok-45-high/deep-research-strategy.md",
       "sha256": "6d227b093b171343743764f90820b2770e144bcbf73002c8d218d8d497080e1d"
     },
     {
-      "path": "specs/system-cli-orchestration/041-pi-remote-mobile-agent-like-cc/research/lineages/cli-cursor-grok-45-high/iterations/iteration-001.md",
+      "path": "specs/system-cli-orchestration/041-pi-remote-mobile-agent-like-cc/research/lineages/removed-cli-grok-45-high/iterations/iteration-001.md",
       "sha256": "d4a35ce3570248b659dbd3d4a94895650b7daea46d0783dcb5468af121682531"
     },
     {
-      "path": "specs/system-cli-orchestration/041-pi-remote-mobile-agent-like-cc/research/lineages/cli-cursor-grok-45-high/iterations/iteration-002.md",
+      "path": "specs/system-cli-orchestration/041-pi-remote-mobile-agent-like-cc/research/lineages/removed-cli-grok-45-high/iterations/iteration-002.md",
       "sha256": "1b7abf7056eedde1657d5f838741255d041724406061fc7a35698e7b72b08b26"
     },
     {
-      "path": "specs/system-cli-orchestration/041-pi-remote-mobile-agent-like-cc/research/lineages/cli-cursor-grok-45-high/iterations/iteration-003.md",
+      "path": "specs/system-cli-orchestration/041-pi-remote-mobile-agent-like-cc/research/lineages/removed-cli-grok-45-high/iterations/iteration-003.md",
       "sha256": "4397026abe6edfa13100af58feb16d54d7126f58487022ec53029d500089ef7c"
     },
     {
-      "path": "specs/system-cli-orchestration/041-pi-remote-mobile-agent-like-cc/research/lineages/cli-cursor-grok-45-high/iterations/iteration-004.md",
+      "path": "specs/system-cli-orchestration/041-pi-remote-mobile-agent-like-cc/research/lineages/removed-cli-grok-45-high/iterations/iteration-004.md",
       "sha256": "feeda74a459531adb26c7057f47dcebd9ce354f6eee027166e9f1f8f3096427f"
     },
     {
-      "path": "specs/system-cli-orchestration/041-pi-remote-mobile-agent-like-cc/research/lineages/cli-cursor-grok-45-high/research.md",
+      "path": "specs/system-cli-orchestration/041-pi-remote-mobile-agent-like-cc/research/lineages/removed-cli-grok-45-high/research.md",
       "sha256": "19d308fa4822c57ac49d8736f8c0d2107fdf39651b396d692af178aa87eaea57"
     },
     {
-      "path": "specs/system-cli-orchestration/041-pi-remote-mobile-agent-like-cc/research/lineages/cli-cursor-grok-45-high/resource-map.md",
+      "path": "specs/system-cli-orchestration/041-pi-remote-mobile-agent-like-cc/research/lineages/removed-cli-grok-45-high/resource-map.md",
       "sha256": "51be25db241283f4aac53eca8d926565f071c54577cfe501ca66fff9d4596ffd"
     },
     {
@@ -2583,119 +2583,119 @@
       "sha256": "e8fe434a33d63483207b5c8a9de891a351b6a3f89241713edd506e94b90e4e27"
     },
     {
-      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/implementation-summary.md",
+      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/implementation-summary.md",
       "sha256": "f7747d3f902e84f0e6d5a71434ae663aad916e3a229ba39503be5fb8960abb35"
     },
     {
-      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/plan.md",
+      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/plan.md",
       "sha256": "c10366bc60bb8007d00fe6bac6dcf3e2aeace5b1896748ec758a38bcd90c024d"
     },
     {
-      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/glm-devin/deep-research-dashboard.md",
+      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/glm-removed-cli/deep-research-dashboard.md",
       "sha256": "c40e6bfdae85e66eea140ea3c51a1a17f6f4b6ee1670c2544752a6584c07cce1"
     },
     {
-      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/glm-devin/deep-research-strategy.md",
+      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/glm-removed-cli/deep-research-strategy.md",
       "sha256": "06138ada402e7e5ec40058a091651a514a9082ac76af975b9c1a0a68ff41877a"
     },
     {
-      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/glm-devin/iterations/iteration-001.md",
+      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/glm-removed-cli/iterations/iteration-001.md",
       "sha256": "8bb63e5a4b34d441b6a44d406ac9845bf8bfd058b2ca5d894738442838baae3b"
     },
     {
-      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/glm-devin/iterations/iteration-002.md",
+      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/glm-removed-cli/iterations/iteration-002.md",
       "sha256": "bd8aabad948ca70b9c82e48996e57da2d5892befd453553c20a3682c83dd6b30"
     },
     {
-      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/glm-devin/iterations/iteration-003.md",
+      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/glm-removed-cli/iterations/iteration-003.md",
       "sha256": "a60b94b79ad4436188722d6371b9e57185b7e8dbc067ef402d570f07ce18a374"
     },
     {
-      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/glm-devin/iterations/iteration-004.md",
+      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/glm-removed-cli/iterations/iteration-004.md",
       "sha256": "e419a7f6a268a57752bd8ae6928732c0c3622cf34cc3caa39f40e2d1e8ec98d8"
     },
     {
-      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/glm-devin/iterations/iteration-005.md",
+      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/glm-removed-cli/iterations/iteration-005.md",
       "sha256": "9b398ef5f6a023957682812777bf71c9b24e93bd8d2fc24dbce7a851c40e7484"
     },
     {
-      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/glm-devin/research.md",
+      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/glm-removed-cli/research.md",
       "sha256": "f412812be7fb7d4eb335fc345ee227d60b003394c04f841ad984ac56fa216f05"
     },
     {
-      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/glm-devin/research/research.md",
+      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/glm-removed-cli/research/research.md",
       "sha256": "f412812be7fb7d4eb335fc345ee227d60b003394c04f841ad984ac56fa216f05"
     },
     {
-      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/glm-devin/research/resource-map.md",
+      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/glm-removed-cli/research/resource-map.md",
       "sha256": "20fc910bb2f76631790e2005b618b22fa0559d76a63e31a811a17350f0fcc7bb"
     },
     {
-      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/grok-cursor/deep-research-dashboard.md",
+      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/grok-cursor/deep-research-dashboard.md",
       "sha256": "e370392edc7bb8750abc4f10e55786f1d8dcee066a596af5645504759dd6f9b0"
     },
     {
-      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/grok-cursor/deep-research-strategy.md",
+      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/grok-cursor/deep-research-strategy.md",
       "sha256": "26466f5f7b33119340b789c30e55524024cc5b2dfee2e1f9628ec58cf7b2ba68"
     },
     {
-      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/grok-cursor/iterations/iteration-001.md",
+      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/grok-cursor/iterations/iteration-001.md",
       "sha256": "e4127c808c3099aff291d4c72146d1ed2e076279a421c976d3536db02da8d011"
     },
     {
-      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/grok-cursor/iterations/iteration-002.md",
+      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/grok-cursor/iterations/iteration-002.md",
       "sha256": "0e2c9ee8fe314e97239caa14d21d58d75f7ba52800d203f15646103241b68460"
     },
     {
-      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/grok-cursor/iterations/iteration-003.md",
+      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/grok-cursor/iterations/iteration-003.md",
       "sha256": "063c793df6ed376fc0be396a53a1434796acb1877609835e4fc4948dfe1adb95"
     },
     {
-      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/grok-cursor/iterations/iteration-004.md",
+      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/grok-cursor/iterations/iteration-004.md",
       "sha256": "69d0adef3524682d80d1b31bca1a66ef35773c98f6c8ef79fb964250a8ae15e1"
     },
     {
-      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/grok-cursor/iterations/iteration-005.md",
+      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/grok-cursor/iterations/iteration-005.md",
       "sha256": "587a653613747716fd9673b43c1fbd2a562e671313b42a286c7690eb390af3ee"
     },
     {
-      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/grok-cursor/research.md",
+      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/grok-cursor/research.md",
       "sha256": "cf0ff05d84c3e6ff51d04ca1378a7d7ff747ae5a619e324befb00142c4f8b02c"
     },
     {
-      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/lineages/grok-cursor/resource-map.md",
+      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/lineages/grok-cursor/resource-map.md",
       "sha256": "8ebed481e0eb83a540c76979d01b2e92f209e0e6610a008af4ad917df7115eb7"
     },
     {
-      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/research/research.md",
+      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/research/research.md",
       "sha256": "8cbc154a449135dc8395f55d4718408d12db487a9209f5e952c46502308d2dbb"
     },
     {
-      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/spec.md",
+      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/spec.md",
       "sha256": "320ecd6fc287fc7c4568c9051c004f6ee425865018fdcb946023e9d012a1fbb6"
     },
     {
-      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/001-research-bridge-possibilities/tasks.md",
+      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/001-research-bridge-possibilities/tasks.md",
       "sha256": "623996196ce447c0f5b227d2b6470e8a626bcd31340dc6b1a6c4ce918042cfae"
     },
     {
-      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-devin/spec.md",
+      "path": "specs/system-cli-orchestration/045-cli-pi-bridge-cursor-removed-cli/spec.md",
       "sha256": "5f41e2fe924ed62af287e8f87d4adbd585a0b53095e829ca0590a2d5eb826920"
     },
     {
-      "path": "specs/system-cli-orchestration/046-cli-devin-current-cli-repair/implementation-summary.md",
+      "path": "specs/system-cli-orchestration/046-removed-cli-current-cli-repair/implementation-summary.md",
       "sha256": "1f49d02df9174e447f39809dff6c5754ff749d7e99b0ae103390f910729ca70b"
     },
     {
-      "path": "specs/system-cli-orchestration/046-cli-devin-current-cli-repair/plan.md",
+      "path": "specs/system-cli-orchestration/046-removed-cli-current-cli-repair/plan.md",
       "sha256": "81a6952ce18378132aaed99af7b8e44e437bfd2eef212f4f99ad3713aed168ee"
     },
     {
-      "path": "specs/system-cli-orchestration/046-cli-devin-current-cli-repair/spec.md",
+      "path": "specs/system-cli-orchestration/046-removed-cli-current-cli-repair/spec.md",
       "sha256": "fe9933ff986503f2b98fc57594034d73eed1bedca260cb8d99abc04a60701421"
     },
     {
-      "path": "specs/system-cli-orchestration/046-cli-devin-current-cli-repair/tasks.md",
+      "path": "specs/system-cli-orchestration/046-removed-cli-current-cli-repair/tasks.md",
       "sha256": "4cea4bc97c9910c09f49ebd4fd599363414bc4b69b0fd98ed376ca1d9ee23005"
     },
     {
@@ -3043,19 +3043,19 @@
       "sha256": "ddcae5cc59fb9186bfe7a585c6000503828c7df69f678da278ae9db30dffeff2"
     },
     {
-      "path": "specs/system-cli-orchestration/051-cli-cursor-max-mode-doc/implementation-summary.md",
+      "path": "specs/system-cli-orchestration/051-removed-cli-max-mode-doc/implementation-summary.md",
       "sha256": "fe39da1a867d0fdb8bc399ab8266761fea6aefe565cbde6d4ca83b2a151808db"
     },
     {
-      "path": "specs/system-cli-orchestration/051-cli-cursor-max-mode-doc/plan.md",
+      "path": "specs/system-cli-orchestration/051-removed-cli-max-mode-doc/plan.md",
       "sha256": "6a6a6ee5a227a005846d9ed16949383c73350986a91cd68ea74d4b9aad85a066"
     },
     {
-      "path": "specs/system-cli-orchestration/051-cli-cursor-max-mode-doc/spec.md",
+      "path": "specs/system-cli-orchestration/051-removed-cli-max-mode-doc/spec.md",
       "sha256": "4ce931349c1e8424c1d59fb95798bc01994587c38d06c23ca6a6acd61430112c"
     },
     {
-      "path": "specs/system-cli-orchestration/051-cli-cursor-max-mode-doc/tasks.md",
+      "path": "specs/system-cli-orchestration/051-removed-cli-max-mode-doc/tasks.md",
       "sha256": "bcb0abeffb68777468106d14e055a9e2f9c09e5a7623a6014b1b60777baa716c"
     },
     {
@@ -3091,19 +3091,19 @@
       "sha256": "60cac8336ad34b408008bb4a4ccbf14730388df06332def0e05b4e14493d1fd1"
     },
     {
-      "path": "specs/system-cli-orchestration/054-combo-matrix-devin-arg-conformance/implementation-summary.md",
+      "path": "specs/system-cli-orchestration/054-combo-matrix-removed-cli-arg-conformance/implementation-summary.md",
       "sha256": "a948810d3f530384e0f60d764740beac33ad8ad3f209bc7cbac84401d6535782"
     },
     {
-      "path": "specs/system-cli-orchestration/054-combo-matrix-devin-arg-conformance/plan.md",
+      "path": "specs/system-cli-orchestration/054-combo-matrix-removed-cli-arg-conformance/plan.md",
       "sha256": "727622eceac41b3d67dc8fc58cc6d53b0690fab1a64f8425a02dc9f57b047de5"
     },
     {
-      "path": "specs/system-cli-orchestration/054-combo-matrix-devin-arg-conformance/spec.md",
+      "path": "specs/system-cli-orchestration/054-combo-matrix-removed-cli-arg-conformance/spec.md",
       "sha256": "38867bec90f0293a7afe7dd5d05c64afa9865b34d496686492d4492980d63f50"
     },
     {
-      "path": "specs/system-cli-orchestration/054-combo-matrix-devin-arg-conformance/tasks.md",
+      "path": "specs/system-cli-orchestration/054-combo-matrix-removed-cli-arg-conformance/tasks.md",
       "sha256": "2b39fb82472510263af100f479ce86076f7ea992e7d45f88f8e135a9e57370e2"
     },
     {
@@ -3139,23 +3139,23 @@
       "sha256": "366aba175f7e6a5e9cad4d3892f4a8cf2ee36360cbe76d6872a723e66b3406f8"
     },
     {
-      "path": "specs/system-cli-orchestration/057-roster-drop-grok-from-devin/acceptance-criteria.md",
+      "path": "specs/system-cli-orchestration/057-roster-drop-grok-from-removed-cli/acceptance-criteria.md",
       "sha256": "531e7288536c1197bff0413464d5ee18dac8cde03381bd3013142e7ddf5dbd11"
     },
     {
-      "path": "specs/system-cli-orchestration/057-roster-drop-grok-from-devin/implementation-summary.md",
+      "path": "specs/system-cli-orchestration/057-roster-drop-grok-from-removed-cli/implementation-summary.md",
       "sha256": "f3974a8c2f3aabccde4726c12f72be179b962f7d06896c7d52b8ce47befb7e80"
     },
     {
-      "path": "specs/system-cli-orchestration/057-roster-drop-grok-from-devin/plan.md",
+      "path": "specs/system-cli-orchestration/057-roster-drop-grok-from-removed-cli/plan.md",
       "sha256": "bc0ed9660e59b16e7329162a2077752464b4bd3b47612962e82491c6c858f1e6"
     },
     {
-      "path": "specs/system-cli-orchestration/057-roster-drop-grok-from-devin/spec.md",
+      "path": "specs/system-cli-orchestration/057-roster-drop-grok-from-removed-cli/spec.md",
       "sha256": "4c367262244287103dc41152d3321a3a7ba3d7024f759cda3d564bda81d39afc"
     },
     {
-      "path": "specs/system-cli-orchestration/057-roster-drop-grok-from-devin/tasks.md",
+      "path": "specs/system-cli-orchestration/057-roster-drop-grok-from-removed-cli/tasks.md",
       "sha256": "1e383ff70d7f68599ce79a8cfd281f557dcba8175e8a7763f6b49fd313dd52b2"
     },
     {
@@ -4139,19 +4139,19 @@
       "sha256": "a37c37e67c1a7a6bf2c3449b0794335eede06ca0f424977d286dde60a3bd6727"
     },
     {
-      "path": "specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/implementation-summary.md",
+      "path": "specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/implementation-summary.md",
       "sha256": "ee238b0c925cffd9b4abfa51aa83470d194d6fcd974d00fb67cf8f63c432b93d"
     },
     {
-      "path": "specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/plan.md",
+      "path": "specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/plan.md",
       "sha256": "c0b580db354f4cb79ff6992642429024c9d50d0040d927ead362b2181037db67"
     },
     {
-      "path": "specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/spec.md",
+      "path": "specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/spec.md",
       "sha256": "dd9cd12fac1f8978d1bd8cbc49209fa406a20edb79b9ba69e2d1219915e77f3f"
     },
     {
-      "path": "specs/hooks/003-goal-hooks-cross-runtime/003-devin-goal-hooks/tasks.md",
+      "path": "specs/hooks/003-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/tasks.md",
       "sha256": "02688ef6d0ad45a5fd721734b790490f349dd30df349f9551f7ea46233865e32"
     },
     {
@@ -5607,23 +5607,23 @@
       "sha256": "c52ff64562bc99369f92b0befbcfc536090374d8a70cfa909d378f096c63a50e"
     },
     {
-      "path": "specs/hooks/009-goal-isolation/006-opencode-goal-optimization-and-devin-removal/handover.md",
+      "path": "specs/hooks/009-goal-isolation/006-opencode-goal-optimization-and-removed-cli-removal/handover.md",
       "sha256": "7d5faf099650f33d4a3bb4739a62e307ea7198e72a2eab1ddde3a4688823a9de"
     },
     {
-      "path": "specs/hooks/009-goal-isolation/006-opencode-goal-optimization-and-devin-removal/implementation-summary.md",
+      "path": "specs/hooks/009-goal-isolation/006-opencode-goal-optimization-and-removed-cli-removal/implementation-summary.md",
       "sha256": "a289e40364b1cc3b8b2c1cd3fda1fbfff1355331bff47d2136f3d6c5044dcec5"
     },
     {
-      "path": "specs/hooks/009-goal-isolation/006-opencode-goal-optimization-and-devin-removal/plan.md",
+      "path": "specs/hooks/009-goal-isolation/006-opencode-goal-optimization-and-removed-cli-removal/plan.md",
       "sha256": "4c2232075d97f6232bdc239ee9f0138f7e720e4187352d8edaf32ee8b1a827a0"
     },
     {
-      "path": "specs/hooks/009-goal-isolation/006-opencode-goal-optimization-and-devin-removal/spec.md",
+      "path": "specs/hooks/009-goal-isolation/006-opencode-goal-optimization-and-removed-cli-removal/spec.md",
       "sha256": "f7a779e85bf928183331d14e75c4ff939306246332e11e78ec586530c1234791"
     },
     {
-      "path": "specs/hooks/009-goal-isolation/006-opencode-goal-optimization-and-devin-removal/tasks.md",
+      "path": "specs/hooks/009-goal-isolation/006-opencode-goal-optimization-and-removed-cli-removal/tasks.md",
       "sha256": "9f795dd8fba0225b434604cd2d691f3a75ed046b101803489989569008d2c395"
     },
     {
@@ -11251,19 +11251,19 @@
       "sha256": "eebc46bdbfad58f7b83864d0004c69ba00079dc299833b395534396443636a2c"
     },
     {
-      "path": "specs/sk-communication/001-sk-communication-creation/024-devin-wrapper/implementation-summary.md",
+      "path": "specs/sk-communication/001-sk-communication-creation/024-removed-cli-wrapper/implementation-summary.md",
       "sha256": "929f62f70036ba407b04ef323557842fbdb6b55392bf8198097f86686a88586d"
     },
     {
-      "path": "specs/sk-communication/001-sk-communication-creation/024-devin-wrapper/plan.md",
+      "path": "specs/sk-communication/001-sk-communication-creation/024-removed-cli-wrapper/plan.md",
       "sha256": "36523c1775c9e5cebf000c62c1e0eac660335505648e7b11e59e894a44145567"
     },
     {
-      "path": "specs/sk-communication/001-sk-communication-creation/024-devin-wrapper/spec.md",
+      "path": "specs/sk-communication/001-sk-communication-creation/024-removed-cli-wrapper/spec.md",
       "sha256": "a469eea5418b1d3d4154659ae8cbcac33c1fa345116289ca36a2ce7e6a78598f"
     },
     {
-      "path": "specs/sk-communication/001-sk-communication-creation/024-devin-wrapper/tasks.md",
+      "path": "specs/sk-communication/001-sk-communication-creation/024-removed-cli-wrapper/tasks.md",
       "sha256": "6fd038cd66732b2618b663ee5ad9361622f0530bde14d2174c5227d05026235b"
     },
     {
@@ -11347,55 +11347,55 @@
       "sha256": "4d805c19aa8f3d7232a71891fced0c4b763e731f0a3ad486f094aa90dbbe7e13"
     },
     {
-      "path": "specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/cli-cursor-grok-46-high/deep-research-dashboard.md",
+      "path": "specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/removed-cli-grok-46-high/deep-research-dashboard.md",
       "sha256": "c4b2b9c2c42cfc34f222db102046f3c8f1dc4484995e2774d90f832e141732c7"
     },
     {
-      "path": "specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/cli-cursor-grok-46-high/deep-research-strategy.md",
+      "path": "specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/removed-cli-grok-46-high/deep-research-strategy.md",
       "sha256": "d61651eb5693308e5e582b6b81df7ceaa194c001bc6b673b0c9b511f4d0192b4"
     },
     {
-      "path": "specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/cli-cursor-grok-46-high/iterations/iteration-001.md",
+      "path": "specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/removed-cli-grok-46-high/iterations/iteration-001.md",
       "sha256": "c3f069c36b992598d58f40b16f159df95fe5058f7101ca49eb91d319dca01942"
     },
     {
-      "path": "specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/cli-cursor-grok-46-high/iterations/iteration-002.md",
+      "path": "specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/removed-cli-grok-46-high/iterations/iteration-002.md",
       "sha256": "a9db7d0a2b0aa0181ec5762e77fee9c1dc4104e0d257dfa6979021a0aa0a94e2"
     },
     {
-      "path": "specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/cli-cursor-grok-46-high/iterations/iteration-003.md",
+      "path": "specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/removed-cli-grok-46-high/iterations/iteration-003.md",
       "sha256": "752c972fc848d25c40ee74819f054075e1203fb22d043431b188aac3869d10ce"
     },
     {
-      "path": "specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/cli-cursor-grok-46-high/iterations/iteration-004.md",
+      "path": "specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/removed-cli-grok-46-high/iterations/iteration-004.md",
       "sha256": "e84e57b10b45ebeb1ed815206a92a5b6af5aa3c6e744b5c598eeb4982afe225f"
     },
     {
-      "path": "specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/cli-cursor-grok-46-high/iterations/iteration-005.md",
+      "path": "specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/removed-cli-grok-46-high/iterations/iteration-005.md",
       "sha256": "681d07f940c808010f78919d58ef216e7f645a315386cefea493b99b4153d337"
     },
     {
-      "path": "specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/cli-cursor-grok-46-high/prompts/iteration-1.md",
+      "path": "specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/removed-cli-grok-46-high/prompts/iteration-1.md",
       "sha256": "eb427d8ff529f90799ca453494c3b79372542b3851756ae1263d4596cca31163"
     },
     {
-      "path": "specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/cli-cursor-grok-46-high/prompts/iteration-2.md",
+      "path": "specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/removed-cli-grok-46-high/prompts/iteration-2.md",
       "sha256": "d8389142a2a15eaadb99d3271f1417138271f48593464539a7ac819ec3681ec3"
     },
     {
-      "path": "specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/cli-cursor-grok-46-high/prompts/iteration-3.md",
+      "path": "specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/removed-cli-grok-46-high/prompts/iteration-3.md",
       "sha256": "d269cdb85cabf3c1219aaf997d4f97eb5ab05b918704932eb4a0e6bd410e96ed"
     },
     {
-      "path": "specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/cli-cursor-grok-46-high/prompts/iteration-4.md",
+      "path": "specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/removed-cli-grok-46-high/prompts/iteration-4.md",
       "sha256": "7dec78df33297bd339100f253c584dddcb0c74a87eb2b2c5883aab93b71c685a"
     },
     {
-      "path": "specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/cli-cursor-grok-46-high/prompts/iteration-5.md",
+      "path": "specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/removed-cli-grok-46-high/prompts/iteration-5.md",
       "sha256": "acbf76f9e72f1ae7ff474177b4d3e2fb82e4c6c063c629f9c1344bf2067beafe"
     },
     {
-      "path": "specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/cli-cursor-grok-46-high/research.md",
+      "path": "specs/sk-communication/001-sk-communication-creation/029-local-llm-easy-config/research/lineages/removed-cli-grok-46-high/research.md",
       "sha256": "98393a46eb53977d9d1be4b21aaa7b7399806c40cd25fae648d7f789f766fffb"
     },
     {
@@ -11511,7 +11511,7 @@
       "sha256": "c9c408d4b84b04c3f868967ea1656351f6edbb5eafb5db8b9d4e54fbc2616bdd"
     },
     {
-      "path": "specs/sk-communication/001-sk-communication-creation/changelog/changelog-035-024-devin-wrapper.md",
+      "path": "specs/sk-communication/001-sk-communication-creation/changelog/changelog-035-024-removed-cli-wrapper.md",
       "sha256": "d64e5135af28c8fe55ed54ca08e60cd6d43ec7c9dc92af67b939bd558655bc5a"
     },
     {
@@ -18891,43 +18891,43 @@
       "sha256": "9bb0fb88c581766d264833837ff9b22eb5412737989ccc2aab06e967090783a5"
     },
     {
-      "path": "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/004-cli-devin-readme/context/context-report.md",
+      "path": "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/004-removed-cli-readme/context/context-report.md",
       "sha256": "7cfeb11603b0c1bd07bebc2c7c3735c4dfb3b8947966f049cd26e86baa5b1d01"
     },
     {
-      "path": "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/004-cli-devin-readme/context/seats/iter-001/seat-prompt.md",
+      "path": "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/004-removed-cli-readme/context/seats/iter-001/seat-prompt.md",
       "sha256": "bd88b76d55d9d7e0f2394578199926591f8a73fc5e7a337f704a0318eb3be83e"
     },
     {
-      "path": "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/004-cli-devin-readme/context/seats/iter-002/seat-prompt.md",
+      "path": "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/004-removed-cli-readme/context/seats/iter-002/seat-prompt.md",
       "sha256": "63dcd9a2c523bd970b5fd19ba64c1d19f4057d8814883b8d45b75fea59b6cd8a"
     },
     {
-      "path": "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/004-cli-devin-readme/drafts/authoring-prompt.md",
+      "path": "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/004-removed-cli-readme/drafts/authoring-prompt.md",
       "sha256": "feef57785979bead589e029697fcb8b8c22da82649592aec4b3a53ec9f54e42f"
     },
     {
-      "path": "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/004-cli-devin-readme/drafts/deepseek.extracted.md",
+      "path": "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/004-removed-cli-readme/drafts/deepseek.extracted.md",
       "sha256": "23af4db4fa11750e729b2bb0f8f2cc49fed9fa050873bfbd65c786313626ea85"
     },
     {
-      "path": "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/004-cli-devin-readme/drafts/mimo.extracted.md",
+      "path": "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/004-removed-cli-readme/drafts/mimo.extracted.md",
       "sha256": "aaf82b437a052263c1d86b9dcf2d08fa2cbea1f7938c5033c73488038a7433ba"
     },
     {
-      "path": "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/004-cli-devin-readme/implementation-summary.md",
+      "path": "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/004-removed-cli-readme/implementation-summary.md",
       "sha256": "5b3af86f49c79a9316c19c5699af459f9ee81b54f77a73543d37a0e1350bf12f"
     },
     {
-      "path": "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/004-cli-devin-readme/plan.md",
+      "path": "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/004-removed-cli-readme/plan.md",
       "sha256": "f528fbbb3dc549f2f13994cb7466fdbe3a88ba3dc9133f871d3406120b58ab30"
     },
     {
-      "path": "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/004-cli-devin-readme/spec.md",
+      "path": "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/004-removed-cli-readme/spec.md",
       "sha256": "d5f9030a3dadbb95935381c8704ca0f6d3494a27dbd6cc636619568c8437ed51"
     },
     {
-      "path": "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/004-cli-devin-readme/tasks.md",
+      "path": "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/004-removed-cli-readme/tasks.md",
       "sha256": "2d40def5b0e90d1988ccc936fa1075da4f3fad67f4c33f53b070ba34e33a68a8"
     },
     {
@@ -28427,35 +28427,35 @@
       "sha256": "9d46b0a2b7849488cc7c1c4d6951db799ec3e0fb4f54f94193248e22f4834200"
     },
     {
-      "path": "specs/sk-doc/026-skill-readme-refinement/005-mode-child-readme-revisit/003-cli-cursor/implementation-summary.md",
+      "path": "specs/sk-doc/026-skill-readme-refinement/005-mode-child-readme-revisit/003-removed-cli/implementation-summary.md",
       "sha256": "c9982c0d3b03866634760c441506ee813559c6898666d7dcd3be09c258eae352"
     },
     {
-      "path": "specs/sk-doc/026-skill-readme-refinement/005-mode-child-readme-revisit/003-cli-cursor/plan.md",
+      "path": "specs/sk-doc/026-skill-readme-refinement/005-mode-child-readme-revisit/003-removed-cli/plan.md",
       "sha256": "2fede741e07d5cc6f121221c862fe286b13655d2c630b8056222c1ba00107934"
     },
     {
-      "path": "specs/sk-doc/026-skill-readme-refinement/005-mode-child-readme-revisit/003-cli-cursor/spec.md",
+      "path": "specs/sk-doc/026-skill-readme-refinement/005-mode-child-readme-revisit/003-removed-cli/spec.md",
       "sha256": "536fa2f3a94c0ad21e945f4dcc32379b0bbb18d49abf6a36bd92c3b46c61c72f"
     },
     {
-      "path": "specs/sk-doc/026-skill-readme-refinement/005-mode-child-readme-revisit/003-cli-cursor/tasks.md",
+      "path": "specs/sk-doc/026-skill-readme-refinement/005-mode-child-readme-revisit/003-removed-cli/tasks.md",
       "sha256": "ebc925bac04b9c48c1d79b842ac7b2a9ca69ea4e4ba98b79eaed56b03ecfdacf"
     },
     {
-      "path": "specs/sk-doc/026-skill-readme-refinement/005-mode-child-readme-revisit/004-cli-devin/implementation-summary.md",
+      "path": "specs/sk-doc/026-skill-readme-refinement/005-mode-child-readme-revisit/004-removed-cli/implementation-summary.md",
       "sha256": "b7b4f9c99ca19e23fe558dce409eb9a68dd0bafa172cffa5a8a7325935c53c6c"
     },
     {
-      "path": "specs/sk-doc/026-skill-readme-refinement/005-mode-child-readme-revisit/004-cli-devin/plan.md",
+      "path": "specs/sk-doc/026-skill-readme-refinement/005-mode-child-readme-revisit/004-removed-cli/plan.md",
       "sha256": "b49f7a0ae9c808a81c982983f992abf3c4e7ff7095d8754c64a7635c47fc2521"
     },
     {
-      "path": "specs/sk-doc/026-skill-readme-refinement/005-mode-child-readme-revisit/004-cli-devin/spec.md",
+      "path": "specs/sk-doc/026-skill-readme-refinement/005-mode-child-readme-revisit/004-removed-cli/spec.md",
       "sha256": "c508cb914994f7f56b8f9e6ddbe7eea403904826038669504a0f7a068e7ef126"
     },
     {
-      "path": "specs/sk-doc/026-skill-readme-refinement/005-mode-child-readme-revisit/004-cli-devin/tasks.md",
+      "path": "specs/sk-doc/026-skill-readme-refinement/005-mode-child-readme-revisit/004-removed-cli/tasks.md",
       "sha256": "824bd05f9db25df305bf5530a4c64bd429573ba1193ad23ce7d2aaba7193ace0"
     },
     {
@@ -31679,27 +31679,27 @@
       "sha256": "991cc429371f87425f62d0f57acc143a8844513240888365a16eca9e2fa9905c"
     },
     {
-      "path": "specs/sk-git/016-git-action-advisory-hook/001-advisory-research/research/manual-devin/FOCUS-PLAN.md",
+      "path": "specs/sk-git/016-git-action-advisory-hook/001-advisory-research/research/manual-removed-cli/FOCUS-PLAN.md",
       "sha256": "b35a25b723b43562619e91d3e37961069e383ec3ee102ba76e064e852d246c76"
     },
     {
-      "path": "specs/sk-git/016-git-action-advisory-hook/001-advisory-research/research/manual-devin/devin-01.md",
+      "path": "specs/sk-git/016-git-action-advisory-hook/001-advisory-research/research/manual-removed-cli/removed-cli-01.md",
       "sha256": "b420fc7416ccf448d309388a9107469643245afce6bacecc40c1acd189b4782e"
     },
     {
-      "path": "specs/sk-git/016-git-action-advisory-hook/001-advisory-research/research/manual-devin/devin-02.md",
+      "path": "specs/sk-git/016-git-action-advisory-hook/001-advisory-research/research/manual-removed-cli/removed-cli-02.md",
       "sha256": "108d88835af35de892cfe9468791d4c4e6e80263ea2fdccaa7eea755440c4f4f"
     },
     {
-      "path": "specs/sk-git/016-git-action-advisory-hook/001-advisory-research/research/manual-devin/devin-03.md",
+      "path": "specs/sk-git/016-git-action-advisory-hook/001-advisory-research/research/manual-removed-cli/removed-cli-03.md",
       "sha256": "80501c3060f5cc976b5fa0b12b801049d0b9f4d41ca241f3e24da34b54f798f0"
     },
     {
-      "path": "specs/sk-git/016-git-action-advisory-hook/001-advisory-research/research/manual-devin/devin-04.md",
+      "path": "specs/sk-git/016-git-action-advisory-hook/001-advisory-research/research/manual-removed-cli/removed-cli-04.md",
       "sha256": "e3ae78650c7bc5a1db92b4a0a47febb4517f6ca917e47a60cee7de8d6ac09d8b"
     },
     {
-      "path": "specs/sk-git/016-git-action-advisory-hook/001-advisory-research/research/manual-devin/devin-05.md",
+      "path": "specs/sk-git/016-git-action-advisory-hook/001-advisory-research/research/manual-removed-cli/removed-cli-05.md",
       "sha256": "1de4f5feb4a1717c979b48766ecf144ef1e2bd36ed30c9871bab04d5c441805d"
     },
     {
@@ -32719,19 +32719,19 @@
       "sha256": "039333b80236b56da9d2034cf6a8886f0f1616bd325e4a0e58b972c8f95e1f3b"
     },
     {
-      "path": "specs/sk-vision/001-sk-vision-fork-of-opencode-senses/014-cursor-devin-mcp-adapters/implementation-summary.md",
+      "path": "specs/sk-vision/001-sk-vision-fork-of-opencode-senses/014-cursor-removed-cli-mcp-adapters/implementation-summary.md",
       "sha256": "ea72a3617de4a2a7a406bfec623eff5bed3fbee648e6d7a01b5c1ece9841fd26"
     },
     {
-      "path": "specs/sk-vision/001-sk-vision-fork-of-opencode-senses/014-cursor-devin-mcp-adapters/plan.md",
+      "path": "specs/sk-vision/001-sk-vision-fork-of-opencode-senses/014-cursor-removed-cli-mcp-adapters/plan.md",
       "sha256": "82c318c7d99b7bff4a3831caa5ec6954a236328c3b3b10b8dc76a31f7c4572d5"
     },
     {
-      "path": "specs/sk-vision/001-sk-vision-fork-of-opencode-senses/014-cursor-devin-mcp-adapters/spec.md",
+      "path": "specs/sk-vision/001-sk-vision-fork-of-opencode-senses/014-cursor-removed-cli-mcp-adapters/spec.md",
       "sha256": "8aff8867c21a64889cad5f0b870bff24dbae624cee95c811b4622890d10ab5b3"
     },
     {
-      "path": "specs/sk-vision/001-sk-vision-fork-of-opencode-senses/014-cursor-devin-mcp-adapters/tasks.md",
+      "path": "specs/sk-vision/001-sk-vision-fork-of-opencode-senses/014-cursor-removed-cli-mcp-adapters/tasks.md",
       "sha256": "46d1d2e332273866302e9797327ca9a58f558e6a505d9c5e7f3b4fde79d28d29"
     },
     {
@@ -32751,35 +32751,35 @@
       "sha256": "1bce9d8bbc2a675b2c6d848eb71eb2afa83c0939622adb04e6c072e1438916a2"
     },
     {
-      "path": "specs/sk-vision/001-sk-vision-fork-of-opencode-senses/016-cursor-devin-hook-entries/implementation-summary.md",
+      "path": "specs/sk-vision/001-sk-vision-fork-of-opencode-senses/016-cursor-removed-cli-hook-entries/implementation-summary.md",
       "sha256": "db6cb67b8900d961a774a9f5d90e4fe9f67855453d3e4e74a3da779895250c68"
     },
     {
-      "path": "specs/sk-vision/001-sk-vision-fork-of-opencode-senses/016-cursor-devin-hook-entries/plan.md",
+      "path": "specs/sk-vision/001-sk-vision-fork-of-opencode-senses/016-cursor-removed-cli-hook-entries/plan.md",
       "sha256": "8898211a6c7576024a5a1c3830005ed4e45a32a28e52227bd730ff5bf7808af5"
     },
     {
-      "path": "specs/sk-vision/001-sk-vision-fork-of-opencode-senses/016-cursor-devin-hook-entries/spec.md",
+      "path": "specs/sk-vision/001-sk-vision-fork-of-opencode-senses/016-cursor-removed-cli-hook-entries/spec.md",
       "sha256": "2409a3dc9a5823126545592654d0f7fbc0d7145c6afd996e71d7ca9fd8a25dc7"
     },
     {
-      "path": "specs/sk-vision/001-sk-vision-fork-of-opencode-senses/016-cursor-devin-hook-entries/tasks.md",
+      "path": "specs/sk-vision/001-sk-vision-fork-of-opencode-senses/016-cursor-removed-cli-hook-entries/tasks.md",
       "sha256": "787228622c72071c345752034f1f087c5ba1d17a517cd0efbf7a1edd8c324c13"
     },
     {
-      "path": "specs/sk-vision/001-sk-vision-fork-of-opencode-senses/017-cursor-devin-testing-playbook/implementation-summary.md",
+      "path": "specs/sk-vision/001-sk-vision-fork-of-opencode-senses/017-cursor-removed-cli-testing-playbook/implementation-summary.md",
       "sha256": "77fec2b36fa30ec5fdd8bac638001e5b04608fa17709f4fb92049a42ede56637"
     },
     {
-      "path": "specs/sk-vision/001-sk-vision-fork-of-opencode-senses/017-cursor-devin-testing-playbook/plan.md",
+      "path": "specs/sk-vision/001-sk-vision-fork-of-opencode-senses/017-cursor-removed-cli-testing-playbook/plan.md",
       "sha256": "e3b388c6cc0076c88785b4af0cb9cb16ab58ad4e26a4c4b484eb56609595326c"
     },
     {
-      "path": "specs/sk-vision/001-sk-vision-fork-of-opencode-senses/017-cursor-devin-testing-playbook/spec.md",
+      "path": "specs/sk-vision/001-sk-vision-fork-of-opencode-senses/017-cursor-removed-cli-testing-playbook/spec.md",
       "sha256": "5ea8122f3c4747787ebbc88c23bcec503caaf2c349d563df6371d0d26c60ea1b"
     },
     {
-      "path": "specs/sk-vision/001-sk-vision-fork-of-opencode-senses/017-cursor-devin-testing-playbook/tasks.md",
+      "path": "specs/sk-vision/001-sk-vision-fork-of-opencode-senses/017-cursor-removed-cli-testing-playbook/tasks.md",
       "sha256": "b0a27c92523599c198227179f4e1a78f5afcad8edd7fc06e13363a7c7c7f11b1"
     },
     {
@@ -39063,27 +39063,27 @@
       "sha256": "4ec83d82d97818a3fe8432e569d890dedfa2bd114a3edf9fa3c1d8142aae14b2"
     },
     {
-      "path": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/002-cli-devin-executor-wiring/handover.md",
+      "path": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/002-removed-cli-executor-wiring/handover.md",
       "sha256": "7e2ff8b43a5cb1a8c5df691bed5e3ae25275a762b0b7be0dea9bb67184cc31cd"
     },
     {
-      "path": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/002-cli-devin-executor-wiring/implementation-summary.md",
+      "path": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/002-removed-cli-executor-wiring/implementation-summary.md",
       "sha256": "12adff0b8868344e5ac4fc5455c1aa20bb3b66b8815bcaa3032d190193ce1b8a"
     },
     {
-      "path": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/002-cli-devin-executor-wiring/plan.md",
+      "path": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/002-removed-cli-executor-wiring/plan.md",
       "sha256": "453ab53098ec312dffe0929bb05fc72ae9a1b2a4b5356cd85cec5265e96877f4"
     },
     {
-      "path": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/002-cli-devin-executor-wiring/scratch/t011-live-smoke-evidence.md",
+      "path": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/002-removed-cli-executor-wiring/scratch/t011-live-smoke-evidence.md",
       "sha256": "e048a009c8169a33c75c154724d0b489f23b8482b023ef31f48db030188592a9"
     },
     {
-      "path": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/002-cli-devin-executor-wiring/spec.md",
+      "path": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/002-removed-cli-executor-wiring/spec.md",
       "sha256": "aa374386b5753301d54503f03e1e6a2d60e0ca458981ab3d8c54a65fba1fc21f"
     },
     {
-      "path": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/002-cli-devin-executor-wiring/tasks.md",
+      "path": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/002-removed-cli-executor-wiring/tasks.md",
       "sha256": "7a0a76c1fbef2ca1294957ab483e01fa44767b1c77aeebc5e06cdde8b5162dfd"
     },
     {
@@ -39119,19 +39119,19 @@
       "sha256": "3b5f575282d00db44a259037c1f4837c1d66dfa9e14434edaa4a6162816c555f"
     },
     {
-      "path": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/003-devin-cursor-exec-hardening/implementation-summary.md",
+      "path": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/003-removed-removed-cli-exec-hardening/implementation-summary.md",
       "sha256": "b48715c7904dde3daad82d5a80fc359ed029cb0d41aa7ecab619df79aa0dfac2"
     },
     {
-      "path": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/003-devin-cursor-exec-hardening/plan.md",
+      "path": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/003-removed-removed-cli-exec-hardening/plan.md",
       "sha256": "dbf3d640aeebac66d7b362ee0a18d7da684c2d2042c5a81990c3676575914bb0"
     },
     {
-      "path": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/003-devin-cursor-exec-hardening/spec.md",
+      "path": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/003-removed-removed-cli-exec-hardening/spec.md",
       "sha256": "139cd67c9e7bfa89dea5652c8f386218cb1fa66dd3f90ba67125c0ac6c47a217"
     },
     {
-      "path": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/003-devin-cursor-exec-hardening/tasks.md",
+      "path": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/003-removed-removed-cli-exec-hardening/tasks.md",
       "sha256": "ba6f82cf0ae4af6a3e51c907667beb81a9db22224c32f9e9fb7d8ee72eb7505f"
     },
     {
@@ -39187,35 +39187,35 @@
       "sha256": "c9ea2ee6f2fe79bf4e1248f6e3c20c5c56ef26209a57181b9fddebebf359dcc2"
     },
     {
-      "path": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/004-devin-fanout-allowlist-parity/implementation-summary.md",
+      "path": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/004-removed-cli-fanout-allowlist-parity/implementation-summary.md",
       "sha256": "4465f5a7cc3284423be9c519f10d733158ad5f15f6284ee74f56ddf57c15ccab"
     },
     {
-      "path": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/004-devin-fanout-allowlist-parity/plan.md",
+      "path": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/004-removed-cli-fanout-allowlist-parity/plan.md",
       "sha256": "ec1eb71d7c68307b80e59d6cbf130c4acf710d2157f0cb19dbeb93f6e337f229"
     },
     {
-      "path": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/004-devin-fanout-allowlist-parity/spec.md",
+      "path": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/004-removed-cli-fanout-allowlist-parity/spec.md",
       "sha256": "15a4d4d7a6a2236f389316c602e26bf509a1160aa04b7efdcc4bca95bfcb787f"
     },
     {
-      "path": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/004-devin-fanout-allowlist-parity/tasks.md",
+      "path": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/004-removed-cli-fanout-allowlist-parity/tasks.md",
       "sha256": "a7d2a2fa7180f4b182cacf19e1a8b28a367510b63d92cf41bb6e897929ed7175"
     },
     {
-      "path": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/005-devin-allowlist-prune-and-deepseek/implementation-summary.md",
+      "path": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/005-removed-cli-allowlist-prune-and-deepseek/implementation-summary.md",
       "sha256": "ae1e5898d677e68ac7ddbcebe7d704e52e80538d9262499e26ca09d1f98efc05"
     },
     {
-      "path": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/005-devin-allowlist-prune-and-deepseek/plan.md",
+      "path": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/005-removed-cli-allowlist-prune-and-deepseek/plan.md",
       "sha256": "f0cea9673318b746a620efb9b59ff47dceb8f89a53745c54e76b9e4f924bf389"
     },
     {
-      "path": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/005-devin-allowlist-prune-and-deepseek/spec.md",
+      "path": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/005-removed-cli-allowlist-prune-and-deepseek/spec.md",
       "sha256": "d08fdc396e83099daaa6e1248ff401bf2529c4f8f3a16dc721bafe69ccba05af"
     },
     {
-      "path": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/005-devin-allowlist-prune-and-deepseek/tasks.md",
+      "path": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/005-removed-cli-allowlist-prune-and-deepseek/tasks.md",
       "sha256": "989c1e50b3fb63197ec4121bae18f00ba597208bb5ba7e150fa7e00fd499eb78"
     },
     {
@@ -39343,19 +39343,19 @@
       "sha256": "11078800880afe50b4865535538c48730d4abc741e73f3cced0e4ecc8372dd19"
     },
     {
-      "path": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/007-cli-devin-executor-repair/implementation-summary.md",
+      "path": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/007-removed-cli-executor-repair/implementation-summary.md",
       "sha256": "7b18cd757a524dd2fda3fd93cc8b54bf2abb5259547840aa7d46a338040309c5"
     },
     {
-      "path": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/007-cli-devin-executor-repair/plan.md",
+      "path": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/007-removed-cli-executor-repair/plan.md",
       "sha256": "9562096236b4cd7bc9b434a4e503f2b8836a0c9b44d76f1f54ddfec97a26b88d"
     },
     {
-      "path": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/007-cli-devin-executor-repair/spec.md",
+      "path": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/007-removed-cli-executor-repair/spec.md",
       "sha256": "62768eb421c2be6f6ad096f8c41a03e1f7989b70f3d14c8344673e4f01fae5d2"
     },
     {
-      "path": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/007-cli-devin-executor-repair/tasks.md",
+      "path": "specs/system-deep-loop/036-deep-loop-innovation/007-executor-and-cli-hardening/007-removed-cli-executor-repair/tasks.md",
       "sha256": "8b6cecf6329a40987d4afc7cab70c7ffe03cc2530d627e0f8fe94bcc4e939d81"
     },
     {
@@ -40971,7 +40971,7 @@
       "sha256": "e1519a942b12f2bbc26264236227722708c389e06f57fbc20b25cc954b55e393"
     },
     {
-      "path": "specs/system-deep-loop/036-deep-loop-innovation/changelog/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/changelog-003-devin-cursor-exec-hardening.md",
+      "path": "specs/system-deep-loop/036-deep-loop-innovation/changelog/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/changelog-003-removed-removed-cli-exec-hardening.md",
       "sha256": "8894ba1eea038b9ab49d935a5b9efc5223fa13c079dcae297c0d571354215be6"
     },
     {
@@ -40991,7 +40991,7 @@
       "sha256": "ce96f911b1f6e889d4a09271d1483592b37579da225d74a9554d899cf921befb"
     },
     {
-      "path": "specs/system-deep-loop/036-deep-loop-innovation/changelog/007-executor-and-cli-hardening/002-executor-wiring-and-parity/changelog-002-cli-devin-executor-wiring.md",
+      "path": "specs/system-deep-loop/036-deep-loop-innovation/changelog/007-executor-and-cli-hardening/002-executor-wiring-and-parity/changelog-002-removed-cli-executor-wiring.md",
       "sha256": "ec08cbe0385346667b9484db9eda72b6a51b2c72fd0cd9ee445a64ac76d20caf"
     },
     {
@@ -40999,11 +40999,11 @@
       "sha256": "9b81d3493c2140c4e3b4a654e5e2cd31bd6d5cd2817cf9ca16fbab8bf01dfee8"
     },
     {
-      "path": "specs/system-deep-loop/036-deep-loop-innovation/changelog/007-executor-and-cli-hardening/002-executor-wiring-and-parity/changelog-004-devin-fanout-allowlist-parity.md",
+      "path": "specs/system-deep-loop/036-deep-loop-innovation/changelog/007-executor-and-cli-hardening/002-executor-wiring-and-parity/changelog-004-removed-cli-fanout-allowlist-parity.md",
       "sha256": "48cd9eb688f574dbeb1baa226f3c9db5df1a1a513f28329d6a265a16044a0eda"
     },
     {
-      "path": "specs/system-deep-loop/036-deep-loop-innovation/changelog/007-executor-and-cli-hardening/002-executor-wiring-and-parity/changelog-005-devin-allowlist-prune-and-deepseek.md",
+      "path": "specs/system-deep-loop/036-deep-loop-innovation/changelog/007-executor-and-cli-hardening/002-executor-wiring-and-parity/changelog-005-removed-cli-allowlist-prune-and-deepseek.md",
       "sha256": "e31df02caa4e0b7b39f9c291ec1e79b5f825d71fcedeed6a0ad9c4cb95430164"
     },
     {
@@ -41047,7 +41047,7 @@
       "sha256": "8c602bd1848f281a1cbdfa8c4ac9d6be6c137e222aa5f778f454bfba6d062a5d"
     },
     {
-      "path": "specs/system-deep-loop/036-deep-loop-innovation/changelog/007-executor-and-cli-hardening/changelog-007-cli-devin-executor-repair.md",
+      "path": "specs/system-deep-loop/036-deep-loop-innovation/changelog/007-executor-and-cli-hardening/changelog-007-removed-cli-executor-repair.md",
       "sha256": "5f39ec37f6993cd7d5af2b2b7b43c2cc18089ddc28ad2c0ec9d792555d1460f5"
     },
     {
@@ -55119,39 +55119,39 @@
       "sha256": "376b43f0c9b2cd497af79def16ec862741151518cc77b322cd816552985c4f88"
     },
     {
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-cli-devin-deep-loop-alignment/implementation-summary.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-removed-cli-deep-loop-alignment/implementation-summary.md",
       "sha256": "a3a83f2c43d7351cba23082a1a2e47c7f83f8c8245f928ecc142f756ca1c81ec"
     },
     {
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-cli-devin-deep-loop-alignment/plan.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-removed-cli-deep-loop-alignment/plan.md",
       "sha256": "834d00cc76eee3e5c4a2ee170b872fa56571e264aff0dde839e95f1cd97b15dc"
     },
     {
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-cli-devin-deep-loop-alignment/research/edit-evidence-phase2.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-removed-cli-deep-loop-alignment/research/edit-evidence-phase2.md",
       "sha256": "3bc7e8289c1b9aa9f082ca7f279ec4c224af8bec7e4c5d1667b8bf5d04d8b8fc"
     },
     {
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-cli-devin-deep-loop-alignment/research/edit-evidence-phase3.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-removed-cli-deep-loop-alignment/research/edit-evidence-phase3.md",
       "sha256": "7a0975a4ee0fea3fbabdb0a182acf259b5530a0ce1044473f2e54b3db993c167"
     },
     {
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-cli-devin-deep-loop-alignment/research/gpt-5.5-phase4-review.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-removed-cli-deep-loop-alignment/research/gpt-5.5-phase4-review.md",
       "sha256": "576447dd8ec8008f3e3dbc4dcdefd4a2a0636d4721510c1d711c6bd2e158e3b6"
     },
     {
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-cli-devin-deep-loop-alignment/research/gpt-5.5-review.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-removed-cli-deep-loop-alignment/research/gpt-5.5-review.md",
       "sha256": "1fde8799c593e194dc2f3576ec9893c057c1944430190b1b74abbda956c71f5f"
     },
     {
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-cli-devin-deep-loop-alignment/resource-map.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-removed-cli-deep-loop-alignment/resource-map.md",
       "sha256": "e2352186d1354866b6a11bdedaf283d1e285bde3f6c295d822c006aa023c15a1"
     },
     {
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-cli-devin-deep-loop-alignment/spec.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-removed-cli-deep-loop-alignment/spec.md",
       "sha256": "0b23e5a1e93a9d678c01bd544b780210f7dc472a9e3f3f3a7bfbc6bad8acb4b6"
     },
     {
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-cli-devin-deep-loop-alignment/tasks.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-removed-cli-deep-loop-alignment/tasks.md",
       "sha256": "b45e7bd41cb80fedaf980587897ef0339627643c8ae3875f8341677a512eb331"
     },
     {
@@ -58375,99 +58375,99 @@
       "sha256": "a3a1313225e486bf67371d915fa6e48bfc3a96c120e657d1de3966b963f18833"
     },
     {
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RESULT.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RESULT.md",
       "sha256": "bbe3047144e45e4c5969e54c45c472376260a744d99eee64e3e25ead461d1962"
     },
     {
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-001.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-001.md",
       "sha256": "ffd9b7d53457d8cc97106f21aa94a0144d732033a69490f745bd3450742c0c3a"
     },
     {
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-002.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-002.md",
       "sha256": "dc92d696a20d2e2a761a3e4fe4724e6ebc2c694eebae1ef259d086e0bd846500"
     },
     {
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-003.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-003.md",
       "sha256": "ce7c70020696c8b1bbc89e3e3021abd09b4d97ade29448076d0472e9f3190196"
     },
     {
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-004.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-004.md",
       "sha256": "47a5dceeed99136811db13bbc2115c4e56c6478b15ef1d296305ef1b166777e3"
     },
     {
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-005.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-005.md",
       "sha256": "577cbb25998f46a72f81e3572c7c710e57251cc5cc52cefc9101c768fcd5f3b9"
     },
     {
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-006.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-006.md",
       "sha256": "fc909a88c04d7c05a29af0b56c572bf984b06916b5d7fd04c3fe6d40b216948c"
     },
     {
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-007.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-007.md",
       "sha256": "588be5c22213532bf0f9ca1da334a7121ec0b2b7d27b21f7fb7eb0d5ec5d0786"
     },
     {
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-008.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-008.md",
       "sha256": "16be65c888443bbffac90a643c7e632c9b4cdc6509dfdc991a2a85023398765a"
     },
     {
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-009.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-009.md",
       "sha256": "a585aaec0fbe6c3c8eaa210bccffd2f80f2fcf98bad1b74c45b2b257fce92376"
     },
     {
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-010.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-010.md",
       "sha256": "6ed5adb511c0140ec8a803fa1e204647f0f1b0cc015649a10fb6e4f9f31eab7b"
     },
     {
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-011.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-011.md",
       "sha256": "bb11f082580df7dfcb604a4b2f5362b6d51d4a206ecc303cba12d5abf85142d8"
     },
     {
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-012.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-012.md",
       "sha256": "92ce426f803c12fc8efad1eddc1bf7d4af63b2aa46223d5b28805359fb2c5c77"
     },
     {
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-013.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-013.md",
       "sha256": "3ad0848f921728696f0b6f5ab512eafac8718a3e12f0d7ea57599651709179e1"
     },
     {
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-014.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-014.md",
       "sha256": "e14b891afc1ecd2ed7821c63840985d0fe2b50a8f587c63c646f2248cffdf64a"
     },
     {
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-015.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-015.md",
       "sha256": "e8008dbd9dde493b35c2582ae8db752b82cd0f8a152fe1143f988082eb501198"
     },
     {
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-016.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-016.md",
       "sha256": "3a7079b73da61bd513c2132ed0f7dcd24abc8fdb7971af2c91a1438d782729a4"
     },
     {
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-017.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-017.md",
       "sha256": "67eff49ec811ac6b2108f163455b7a8de499825c80f45996e44a03efb316c3f3"
     },
     {
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-018.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-018.md",
       "sha256": "03beca6ab33b04ab2f6bfc11753cf4a608cc7d788f2216d50b74068515532e3f"
     },
     {
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-019.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-019.md",
       "sha256": "d2dab4a49941fc05c32b93d397ac6d12935f5a4982c60f5a1ae0257d8af86017"
     },
     {
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-020.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-020.md",
       "sha256": "673158b505325c567756ffe1d0ee4567455a6a1d0d633b8b5aabbcfedc3fc417"
     },
     {
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-021.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-021.md",
       "sha256": "1224963d2e5b26ee3705c88eeb88d45c9f7ee370fbac5b96ae9a72cdb93cfb24"
     },
     {
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-022.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-022.md",
       "sha256": "9243e7c259c9d3276c3fb1c85c5574a162414ce73b7f3688326ddc0c1b5dde38"
     },
     {
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-023.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-023.md",
       "sha256": "610f81b245d9760e08af5966c23c210123d63b135debb0f928a1255d3b266149"
     },
     {
@@ -64395,7 +64395,7 @@
       "sha256": "9e60d2443e80d406933fbb25b2e828ea1bde4f14bf697eeeb292839f1003a10a"
     },
     {
-      "path": "specs/system-speckit/026-graph-and-context-optimization/changelog/002-spec-kit-internals/changelog-004-004-devin-advisor-hook-integration.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/changelog/002-spec-kit-internals/changelog-004-004-removed-cli-advisor-hook-integration.md",
       "sha256": "9025624e239d77d2fd2d9c3bffc4a6bf053ae8e88eaa439295bf0557f76ef9ae"
     },
     {
@@ -64955,7 +64955,7 @@
       "sha256": "eee02dc686309e82f633c1cd526928a8591bc14f80d44af120ece62728552fae"
     },
     {
-      "path": "specs/system-speckit/026-graph-and-context-optimization/changelog/003-memory-and-causal-runtime/changelog-001-055-cli-devin-deep-loop-alignment.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/changelog/003-memory-and-causal-runtime/changelog-001-055-removed-cli-deep-loop-alignment.md",
       "sha256": "f3ef7fd44029f477da713958f6c30a29476a1d476cfa90bfd133bf30c5674263"
     },
     {
@@ -66251,7 +66251,7 @@
       "sha256": "a77e801c7900e9ccdacda8b5d24cb9a0908c8a05403da1b8b26773b31a0f5821"
     },
     {
-      "path": "specs/system-speckit/026-graph-and-context-optimization/changelog/004-code-graph/changelog-010-002-devin-static-scenarios.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/changelog/004-code-graph/changelog-010-002-removed-cli-static-scenarios.md",
       "sha256": "bbfdff59a96c0512913892e9e37cc42e50de3c82850a901dad4c352845b46c6a"
     },
     {
@@ -77327,27 +77327,27 @@
       "sha256": "598770a7b384637a2594b126c0383f933bc34373edfedc7a54586f28df8dc258"
     },
     {
-      "path": "specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/016-dead-code-and-architecture-audit/research/manual-devin/FOCUS-PLAN.md",
+      "path": "specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/016-dead-code-and-architecture-audit/research/manual-removed-cli/FOCUS-PLAN.md",
       "sha256": "a3adb2450fcd1db160dfa0dfc1de5ed65f7c3ef9f8dbe9c1f1db1845bcee809c"
     },
     {
-      "path": "specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/016-dead-code-and-architecture-audit/research/manual-devin/pass-01.md",
+      "path": "specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/016-dead-code-and-architecture-audit/research/manual-removed-cli/pass-01.md",
       "sha256": "26227ae447b6e240bd76e2ad06d6b26f48c6ba85c5cbfe576f41272b77741b22"
     },
     {
-      "path": "specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/016-dead-code-and-architecture-audit/research/manual-devin/pass-02.md",
+      "path": "specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/016-dead-code-and-architecture-audit/research/manual-removed-cli/pass-02.md",
       "sha256": "6c217dd16d11bd2d6b6da6bde82e8a1f69f36e0b95ea8cef8e765a8ae77e2ced"
     },
     {
-      "path": "specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/016-dead-code-and-architecture-audit/research/manual-devin/pass-03.md",
+      "path": "specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/016-dead-code-and-architecture-audit/research/manual-removed-cli/pass-03.md",
       "sha256": "6fef703a944229c0f29c13fff50ee573794f6c1d884f0d7ebafc754b8e2ad2ca"
     },
     {
-      "path": "specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/016-dead-code-and-architecture-audit/research/manual-devin/pass-04.md",
+      "path": "specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/016-dead-code-and-architecture-audit/research/manual-removed-cli/pass-04.md",
       "sha256": "2ae4aed9987d3ead1dd75856314375db64c64e498c418da8dd0d4ddd4b18164e"
     },
     {
-      "path": "specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/016-dead-code-and-architecture-audit/research/manual-devin/pass-05.md",
+      "path": "specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/016-dead-code-and-architecture-audit/research/manual-removed-cli/pass-05.md",
       "sha256": "412d8c6b9126cb0fed90c270b1ef39f57e10fbea6f2a435f36494bdaca8541b1"
     },
     {
@@ -77391,7 +77391,7 @@
       "sha256": "f15d7584c3baf620ff1611293260e5705f46d8d0cdd6e67377fc94eaf777254c"
     },
     {
-      "path": "specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/001-findings-triage-and-verification/worklists/devin.md",
+      "path": "specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/001-findings-triage-and-verification/worklists/removed-cli.md",
       "sha256": "4e3cf0a703cea9c1e41a5ec65cbfe5b790fe97a1f858af8fe0485c93f8c8fd51"
     },
     {
@@ -77399,7 +77399,7 @@
       "sha256": "4c327aa6c5ff7fcae3433b9d63c940d49c968bbd45194159de51986fd7d2f2d8"
     },
     {
-      "path": "specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/001-findings-triage-and-verification/worklists/dispositions-devin.md",
+      "path": "specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/001-findings-triage-and-verification/worklists/dispositions-removed-cli.md",
       "sha256": "0619125ee27740013cd3510b6f35cfd751855c53de6560aec554f8cb8a6f42c7"
     },
     {
@@ -77435,15 +77435,15 @@
       "sha256": "230a9519dcddda6a3622049aed17b8875eb79de2420397cde696153b69cbd7cd"
     },
     {
-      "path": "specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/002-repo-hygiene-and-residue/workers/devin-02-F5.md",
+      "path": "specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/002-repo-hygiene-and-residue/workers/removed-cli-02-F5.md",
       "sha256": "800989c1d165ccfa23b7ea49bf83dd3b0cf01e43fcb1ddf299e0ca00fb2294e8"
     },
     {
-      "path": "specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/002-repo-hygiene-and-residue/workers/devin-04-F13.md",
+      "path": "specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/002-repo-hygiene-and-residue/workers/removed-cli-04-F13.md",
       "sha256": "ea56394d36f0861a03b02e099be59f7f06baf2eccf5a9d562ea6a44c63bf4d9e"
     },
     {
-      "path": "specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/002-repo-hygiene-and-residue/workers/devin-04-F8.md",
+      "path": "specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/002-repo-hygiene-and-residue/workers/removed-cli-04-F8.md",
       "sha256": "82dbfcbb6c0dd4ae9dbd384336e1d1a39142e4a0e3ad693ac5fc468f18b07596"
     },
     {
@@ -77475,7 +77475,7 @@
       "sha256": "86a2fc179a74e77b42607365d3939246040eeb1a26f8300c2a3e57b5a76a732a"
     },
     {
-      "path": "specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/003-dead-code-removal/workers/devin-04-F14.md",
+      "path": "specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/003-dead-code-removal/workers/removed-cli-04-F14.md",
       "sha256": "141825d7f3eb72e6c94126f43b62d11d3ff5116587a64ef9e21b747d90e648fd"
     },
     {
@@ -77527,11 +77527,11 @@
       "sha256": "a12991bb5f9f45c8848e799f56a63b615939def371b1a6b44642a86b4d9cb127"
     },
     {
-      "path": "specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/005-misplacement-and-layout/workers/devin-01-F13.md",
+      "path": "specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/005-misplacement-and-layout/workers/removed-cli-01-F13.md",
       "sha256": "47def06e280702201a7486c418b54a3ab04a6e66c09b59273e1ec24cc5cac0af"
     },
     {
-      "path": "specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/005-misplacement-and-layout/workers/devin-04-F7.md",
+      "path": "specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/005-misplacement-and-layout/workers/removed-cli-04-F7.md",
       "sha256": "f99456c505c3b0baf8ee403e4ab6c1ebe18a554eba8d25a8548e42b6833d4df5"
     },
     {

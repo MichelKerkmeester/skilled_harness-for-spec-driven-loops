@@ -183,7 +183,7 @@
       "source": "iteration-markdown"
     },
     {
-      "text": "Q4: the inventory READMEs (`.skilled/scripts/README.md`, `.skilled/hooks/README.md`, `.skilled/scripts/git-hooks/README.md`, `.skilled/skills/system-deep-loop/runtime/README.md`, `.skilled/skills/system-spec-kit/runtime/README.md`, `.skilled/bin/lib/README.md`) and the deferred cli-devin README confirmation.",
+      "text": "Q4: the inventory READMEs (`.skilled/scripts/README.md`, `.skilled/hooks/README.md`, `.skilled/scripts/git-hooks/README.md`, `.skilled/skills/system-deep-loop/runtime/README.md`, `.skilled/skills/system-spec-kit/runtime/README.md`, `.skilled/bin/lib/README.md`) and the deferred removed-cli README confirmation.",
       "addedAtIteration": 8,
       "source": "iteration-markdown"
     },
@@ -219,7 +219,7 @@
     },
     {
       "id": "finding-4-2-the-hook-stdin-deadline-and-the-pi-dispatch-guard-exist-hook-stdin-deadline-test",
-      "text": "The hook stdin deadline and the Pi dispatch guard exist (`hook-stdin-deadline.test.mjs`; `.skilled/hooks/task-dispatch/{claude,cursor,devin,lib,opencode,pi}`), and no root README statement describes or contradicts them; README:1045's `task-dispatch-guard.ts` listing is consistent.",
+      "text": "The hook stdin deadline and the Pi dispatch guard exist (`hook-stdin-deadline.test.mjs`; `.skilled/hooks/task-dispatch/{claude,cursor,removed-cli,lib,opencode,pi}`), and no root README statement describes or contradicts them; README:1045's `task-dispatch-guard.ts` listing is consistent.",
       "addedAtIteration": 4,
       "sources": [
         "[SOURCE: README.md:66], [SOURCE: README.md:80], [SOURCE: README.md:241], [SOURCE: README.md:205], [SOURCE: README.md:210], [SOURCE: README.md:669], [SOURCE: README.md:776], [SOURCE: README.md:878], [SOURCE: README.md:902], [SOURCE: README.md:1025], [SOURCE: README.md:1278]",
@@ -615,7 +615,7 @@
     },
     {
       "id": "ruled-out-e8ecf52d4df2",
-      "text": "cli-devin README as an audit target this iteration: not in the Q1 inventory. Its observed lines (`README.md:12` `version: 1.4.0.11`, `SKILL.md:5` `version: 1.4.6.0`, newest changelog `v1.4.6.0.md`) are consistent with the own-edition model and are deferred.",
+      "text": "removed-cli README as an audit target this iteration: not in the Q1 inventory. Its observed lines (`README.md:12` `version: 1.4.0.11`, `SKILL.md:5` `version: 1.4.6.0`, newest changelog `v1.4.6.0.md`) are consistent with the own-edition model and are deferred.",
       "contentHash": "e8ecf52d4df2",
       "addedAtIteration": 8
     },

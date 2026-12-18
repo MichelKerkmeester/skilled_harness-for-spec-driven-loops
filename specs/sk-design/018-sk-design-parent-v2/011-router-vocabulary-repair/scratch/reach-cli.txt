@@ -9,7 +9,7 @@ FAIL system-cli-orchestration   declared= 51 wrong-hub=  4 no-reach= 10
        no-reach   extended thinking
        no-reach   deeply-reasoned opinion
        no-reach   autonomous swe agent
-       no-reach   devin headless
+       no-reach   removed-cli headless
        no-reach   pi headless
        no-reach   pi thinking
        no-reach   pi passthrough

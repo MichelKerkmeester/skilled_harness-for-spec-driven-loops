@@ -159,10 +159,10 @@
 .skilled/skills/system-spec-kit/runtime/hooks/codex/spec-gate-enforce.mjs
 .skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-classify.mjs
 .skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-enforce.mjs
-.skilled/skills/system-spec-kit/runtime/hooks/devin/permission-request-policy.test.mjs
-.skilled/skills/system-spec-kit/runtime/hooks/devin/spec-gate-classify.mjs
-.skilled/skills/system-spec-kit/runtime/hooks/devin/spec-gate-devin.test.mjs
-.skilled/skills/system-spec-kit/runtime/hooks/devin/spec-gate-enforce.mjs
+.skilled/skills/system-spec-kit/runtime/hooks/removed-cli/permission-request-policy.test.mjs
+.skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-classify.mjs
+.skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-removed-cli.test.mjs
+.skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-enforce.mjs
 .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.test.mjs
 .skilled/skills/system-spec-kit/runtime/stress-test/substrate/v-rule-save-flood-stress.vitest.ts
 .skilled/skills/system-spec-kit/runtime/tests/adversarial/compact-prime-identity-race.vitest.ts

@@ -14,7 +14,7 @@
 [0m✱ [0mGlob ".agents/skills/sk-prompt/assets/cli_prompt_quality_card.md"[90m in . · 0 matches[0m
 [0m✱ [0mGrep "(?i)precedence|sk-prompt-models|cli_prompt_quality_card|prompt_quality_card|recommended_frameworks"[90m in .opencode/skills/cli-claude-code/SKILL.md · 6 matches[0m
 [0m✱ [0mGrep "(?i)precedence|sk-prompt-models|cli_prompt_quality_card|prompt_quality_card|recommended_frameworks"[90m in .opencode/skills/cli-codex/SKILL.md · 6 matches[0m
-[0m✱ [0mGrep "(?i)precedence|sk-prompt-models|cli_prompt_quality_card|prompt_quality_card|recommended_frameworks"[90m in .opencode/skills/cli-devin/SKILL.md · 10 matches[0m
+[0m✱ [0mGrep "(?i)precedence|sk-prompt-models|cli_prompt_quality_card|prompt_quality_card|recommended_frameworks"[90m in .opencode/skills/removed-cli/SKILL.md · 10 matches[0m
 [0m✱ [0mGrep "(?i)precedence|sk-prompt-models|cli_prompt_quality_card|prompt_quality_card|recommended_frameworks"[90m in .opencode/skills/cli-gemini/SKILL.md · 6 matches[0m
 [0m✱ [0mGrep "(?i)precedence|sk-prompt-models|cli_prompt_quality_card|prompt_quality_card|recommended_frameworks"[90m in .opencode/skills/cli-opencode/SKILL.md · 8 matches[0m
 [0m
@@ -24,7 +24,7 @@ const path = require('path');
 const root = process.cwd();
 const rel = (...parts) => path.join(...parts);
 const modelIds = ['minimax-m3','mimo-v2.5-pro','minimax-2.7','swe-1.6','deepseek-v4-pro','kimi-k2.6','qwen3.6','glm-5.1'];
-const cliIds = ['cli-claude-code','cli-codex','cli-devin','cli-gemini','cli-opencode'];
+const cliIds = ['cli-claude-code','cli-codex','removed-cli','cli-gemini','cli-opencode'];
 const files = [
   ...modelIds.map(id => rel('.opencode/skills/sk-prompt-models/references/models', `${id}.md`)),
   rel('.opencode/skills/sk-prompt-models/references/models/_index.md'),
@@ -153,8 +153,8 @@ NODE
     {
       "file": ".opencode/skills/sk-prompt-models/references/models/deepseek-v4-pro.md",
       "line": 150,
-      "target": "../../../../cli-devin/SKILL.md",
-      "resolved": ".opencode/cli-devin/SKILL.md",
+      "target": "../../../../removed-cli/SKILL.md",
+      "resolved": ".opencode/removed-cli/SKILL.md",
       "exists": false,
       "syntax": "inline"
     },
@@ -169,8 +169,8 @@ NODE
     {
       "file": ".opencode/skills/sk-prompt-models/references/models/kimi-k2.6.md",
       "line": 141,
-      "target": "../../cli-devin/SKILL.md",
-      "resolved": ".opencode/skills/sk-prompt-models/cli-devin/SKILL.md",
+      "target": "../../removed-cli/SKILL.md",
+      "resolved": ".opencode/skills/sk-prompt-models/removed-cli/SKILL.md",
       "exists": false,
       "syntax": "inline"
     },
@@ -193,8 +193,8 @@ NODE
     {
       "file": ".opencode/skills/sk-prompt-models/references/models/glm-5.1.md",
       "line": 126,
-      "target": "../../cli-devin/SKILL.md",
-      "resolved": ".opencode/skills/sk-prompt-models/cli-devin/SKILL.md",
+      "target": "../../removed-cli/SKILL.md",
+      "resolved": ".opencode/skills/sk-prompt-models/removed-cli/SKILL.md",
       "exists": false,
       "syntax": "inline"
     },
@@ -451,40 +451,40 @@ NODE
     {
       "file": ".opencode/skills/sk-prompt-models/references/models/swe-1.6.md",
       "line": 215,
-      "target": "../../../cli-devin/assets/prompt_quality_card.md",
-      "resolved": ".opencode/skills/cli-devin/assets/prompt_quality_card.md",
+      "target": "../../../removed-cli/assets/prompt_quality_card.md",
+      "resolved": ".opencode/skills/removed-cli/assets/prompt_quality_card.md",
       "exists": true,
       "syntax": "inline"
     },
     {
       "file": ".opencode/skills/sk-prompt-models/references/models/swe-1.6.md",
       "line": 217,
-      "target": "../../../cli-devin/assets/prompt_templates.md",
-      "resolved": ".opencode/skills/cli-devin/assets/prompt_templates.md",
+      "target": "../../../removed-cli/assets/prompt_templates.md",
+      "resolved": ".opencode/skills/removed-cli/assets/prompt_templates.md",
       "exists": true,
       "syntax": "inline"
     },
     {
       "file": ".opencode/skills/sk-prompt-models/references/models/swe-1.6.md",
       "line": 220,
-      "target": "../../../cli-devin/references/context-budget.md",
-      "resolved": ".opencode/skills/cli-devin/references/context-budget.md",
+      "target": "../../../removed-cli/references/context-budget.md",
+      "resolved": ".opencode/skills/removed-cli/references/context-budget.md",
       "exists": true,
       "syntax": "inline"
     },
     {
       "file": ".opencode/skills/sk-prompt-models/references/models/swe-1.6.md",
       "line": 222,
-      "target": "../../../cli-devin/references/quota-fallback.md",
-      "resolved": ".opencode/skills/cli-devin/references/quota-fallback.md",
+      "target": "../../../removed-cli/references/quota-fallback.md",
+      "resolved": ".opencode/skills/removed-cli/references/quota-fallback.md",
       "exists": true,
       "syntax": "inline"
     },
     {
       "file": ".opencode/skills/sk-prompt-models/references/models/swe-1.6.md",
       "line": 224,
-      "target": "../../../cli-devin/assets/per-model-budgets.json",
-      "resolved": ".opencode/skills/cli-devin/assets/per-model-budgets.json",
+      "target": "../../../removed-cli/assets/per-model-budgets.json",
+      "resolved": ".opencode/skills/removed-cli/assets/per-model-budgets.json",
       "exists": true,
       "syntax": "inline"
     },
@@ -563,8 +563,8 @@ NODE
     {
       "file": ".opencode/skills/sk-prompt-models/references/models/deepseek-v4-pro.md",
       "line": 150,
-      "target": "../../../../cli-devin/SKILL.md",
-      "resolved": ".opencode/cli-devin/SKILL.md",
+      "target": "../../../../removed-cli/SKILL.md",
+      "resolved": ".opencode/removed-cli/SKILL.md",
       "exists": false,
       "syntax": "inline"
     },
@@ -635,8 +635,8 @@ NODE
     {
       "file": ".opencode/skills/sk-prompt-models/references/models/kimi-k2.6.md",
       "line": 141,
-      "target": "../../cli-devin/SKILL.md",
-      "resolved": ".opencode/skills/sk-prompt-models/cli-devin/SKILL.md",
+      "target": "../../removed-cli/SKILL.md",
+      "resolved": ".opencode/skills/sk-prompt-models/removed-cli/SKILL.md",
       "exists": false,
       "syntax": "inline"
     },
@@ -811,8 +811,8 @@ NODE
     {
       "file": ".opencode/skills/sk-prompt-models/references/models/glm-5.1.md",
       "line": 126,
-      "target": "../../cli-devin/SKILL.md",
-      "resolved": ".opencode/skills/sk-prompt-models/cli-devin/SKILL.md",
+      "target": "../../removed-cli/SKILL.md",
+      "resolved": ".opencode/skills/sk-prompt-models/removed-cli/SKILL.md",
       "exists": false,
       "syntax": "inline"
     },
@@ -939,40 +939,40 @@ NODE
     {
       "file": ".opencode/skills/sk-prompt-models/references/pattern-index.md",
       "line": 35,
-      "target": "../../cli-devin/references/context-budget.md",
-      "resolved": ".opencode/skills/cli-devin/references/context-budget.md",
+      "target": "../../removed-cli/references/context-budget.md",
+      "resolved": ".opencode/skills/removed-cli/references/context-budget.md",
       "exists": true,
       "syntax": "inline"
     },
     {
       "file": ".opencode/skills/sk-prompt-models/references/pattern-index.md",
       "line": 36,
-      "target": "../../cli-devin/references/output-verification.md",
-      "resolved": ".opencode/skills/cli-devin/references/output-verification.md",
+      "target": "../../removed-cli/references/output-verification.md",
+      "resolved": ".opencode/skills/removed-cli/references/output-verification.md",
       "exists": true,
       "syntax": "inline"
     },
     {
       "file": ".opencode/skills/sk-prompt-models/references/pattern-index.md",
       "line": 37,
-      "target": "../../cli-devin/assets/confidence-scoring-rubric.md",
-      "resolved": ".opencode/skills/cli-devin/assets/confidence-scoring-rubric.md",
+      "target": "../../removed-cli/assets/confidence-scoring-rubric.md",
+      "resolved": ".opencode/skills/removed-cli/assets/confidence-scoring-rubric.md",
       "exists": true,
       "syntax": "inline"
     },
     {
       "file": ".opencode/skills/sk-prompt-models/references/pattern-index.md",
       "line": 38,
-      "target": "../../cli-devin/assets/per-model-budgets.json",
-      "resolved": ".opencode/skills/cli-devin/assets/per-model-budgets.json",
+      "target": "../../removed-cli/assets/per-model-budgets.json",
+      "resolved": ".opencode/skills/removed-cli/assets/per-model-budgets.json",
       "exists": true,
       "syntax": "inline"
     },
     {
       "file": ".opencode/skills/sk-prompt-models/references/pattern-index.md",
       "line": 39,
-      "target": "../../cli-devin/references/quota-fallback.md",
-      "resolved": ".opencode/skills/cli-devin/references/quota-fallback.md",
+      "target": "../../removed-cli/references/quota-fallback.md",
+      "resolved": ".opencode/skills/removed-cli/references/quota-fallback.md",
       "exists": true,
       "syntax": "inline"
     },
@@ -995,8 +995,8 @@ NODE
     {
       "file": ".opencode/skills/sk-prompt-models/references/pattern-index.md",
       "line": 42,
-      "target": "../../cli-devin/references/output-verification.md",
-      "resolved": ".opencode/skills/cli-devin/references/output-verification.md",
+      "target": "../../removed-cli/references/output-verification.md",
+      "resolved": ".opencode/skills/removed-cli/references/output-verification.md",
       "exists": true,
       "syntax": "inline"
     },
@@ -1126,12 +1126,12 @@ const checks = [
  ['.opencode/skills/sk-prompt-models/references/models/minimax-m3.md','../../../cli-opencode/assets/prompt_quality_card.md'],
  ['.opencode/skills/sk-prompt-models/references/models/mimo-v2.5-pro.md','../../../cli-opencode/assets/prompt_templates.md'],
  ['.opencode/skills/sk-prompt-models/references/models/mimo-v2.5-pro.md','../../../cli-opencode/assets/prompt_quality_card.md'],
- ['.opencode/skills/sk-prompt-models/references/models/deepseek-v4-pro.md','../../../cli-devin/SKILL.md'],
+ ['.opencode/skills/sk-prompt-models/references/models/deepseek-v4-pro.md','../../../removed-cli/SKILL.md'],
  ['.opencode/skills/sk-prompt-models/references/models/deepseek-v4-pro.md','../../../cli-opencode/SKILL.md'],
- ['.opencode/skills/sk-prompt-models/references/models/kimi-k2.6.md','../../../cli-devin/SKILL.md'],
+ ['.opencode/skills/sk-prompt-models/references/models/kimi-k2.6.md','../../../removed-cli/SKILL.md'],
  ['.opencode/skills/sk-prompt-models/references/models/kimi-k2.6.md','../../../cli-opencode/SKILL.md'],
  ['.opencode/skills/sk-prompt-models/references/models/kimi-k2.6.md','../../../cli-opencode/assets/prompt_templates.md'],
- ['.opencode/skills/sk-prompt-models/references/models/glm-5.1.md','../../../cli-devin/SKILL.md'],
+ ['.opencode/skills/sk-prompt-models/references/models/glm-5.1.md','../../../removed-cli/SKILL.md'],
  ['.opencode/skills/sk-prompt-models/references/models/glm-5.1.md','../../../cli-opencode/SKILL.md'],
  ['.opencode/skills/sk-prompt-models/references/pattern-index.md','../../deep-loop-runtime/lib/deep-loop/fallback-router.ts'],
  ['.opencode/skills/sk-prompt-models/references/pattern-index.md','../../deep-loop-runtime/lib/deep-loop/permissions-gate.ts'],
@@ -1145,12 +1145,12 @@ OK .opencode/skills/sk-prompt-models/references/models/minimax-m3.md -> ../../..
 OK .opencode/skills/sk-prompt-models/references/models/minimax-m3.md -> ../../../cli-opencode/assets/prompt_quality_card.md => .opencode/skills/cli-opencode/assets/prompt_quality_card.md
 OK .opencode/skills/sk-prompt-models/references/models/mimo-v2.5-pro.md -> ../../../cli-opencode/assets/prompt_templates.md => .opencode/skills/cli-opencode/assets/prompt_templates.md
 OK .opencode/skills/sk-prompt-models/references/models/mimo-v2.5-pro.md -> ../../../cli-opencode/assets/prompt_quality_card.md => .opencode/skills/cli-opencode/assets/prompt_quality_card.md
-OK .opencode/skills/sk-prompt-models/references/models/deepseek-v4-pro.md -> ../../../cli-devin/SKILL.md => .opencode/skills/cli-devin/SKILL.md
+OK .opencode/skills/sk-prompt-models/references/models/deepseek-v4-pro.md -> ../../../removed-cli/SKILL.md => .opencode/skills/removed-cli/SKILL.md
 OK .opencode/skills/sk-prompt-models/references/models/deepseek-v4-pro.md -> ../../../cli-opencode/SKILL.md => .opencode/skills/cli-opencode/SKILL.md
-OK .opencode/skills/sk-prompt-models/references/models/kimi-k2.6.md -> ../../../cli-devin/SKILL.md => .opencode/skills/cli-devin/SKILL.md
+OK .opencode/skills/sk-prompt-models/references/models/kimi-k2.6.md -> ../../../removed-cli/SKILL.md => .opencode/skills/removed-cli/SKILL.md
 OK .opencode/skills/sk-prompt-models/references/models/kimi-k2.6.md -> ../../../cli-opencode/SKILL.md => .opencode/skills/cli-opencode/SKILL.md
 OK .opencode/skills/sk-prompt-models/references/models/kimi-k2.6.md -> ../../../cli-opencode/assets/prompt_templates.md => .opencode/skills/cli-opencode/assets/prompt_templates.md
-OK .opencode/skills/sk-prompt-models/references/models/glm-5.1.md -> ../../../cli-devin/SKILL.md => .opencode/skills/cli-devin/SKILL.md
+OK .opencode/skills/sk-prompt-models/references/models/glm-5.1.md -> ../../../removed-cli/SKILL.md => .opencode/skills/removed-cli/SKILL.md
 OK .opencode/skills/sk-prompt-models/references/models/glm-5.1.md -> ../../../cli-opencode/SKILL.md => .opencode/skills/cli-opencode/SKILL.md
 OK .opencode/skills/sk-prompt-models/references/pattern-index.md -> ../../deep-loop-runtime/lib/deep-loop/fallback-router.ts => .opencode/skills/deep-loop-runtime/lib/deep-loop/fallback-router.ts
 OK .opencode/skills/sk-prompt-models/references/pattern-index.md -> ../../deep-loop-runtime/lib/deep-loop/permissions-gate.ts => .opencode/skills/deep-loop-runtime/lib/deep-loop/permissions-gate.ts

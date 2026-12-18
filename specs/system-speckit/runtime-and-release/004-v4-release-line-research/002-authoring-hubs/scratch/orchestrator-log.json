@@ -61,9 +61,9 @@
   "switches": [
     {
       "when": "Before iteration 6 (2026-11-08)",
-      "from": "cli-devin deepseek-v4-1-flash-max",
-      "to": "cli-pi opencode-go/deepseek-v4.1-flash, thinking max (dsh skipped)",
-      "evidence": "devin stderr 'Your daily usage quota has been exhausted' (cognition.ai/errorKind resource_exhausted) on dispatch and redispatch of iteration 5; dsh skipped because buildLineageCommand throws 'cli-deepseek-harness requires a lineage directory' in the single-executor path (no lineageDir passed, and the YAML has no dsh branch); pi probe answered 'ok' exit 0. Config stays immutable; the executor is applied at dispatch time and recorded in each iteration's executor provenance."
+      "from": "removed-cli deepseek-v4-1-flash-max",
+      "to": "cli-pi opencode-go/deepseek-v4.1-flash, thinking max (removed-cli skipped)",
+      "evidence": "removed-cli stderr 'Your daily usage quota has been exhausted' (cognition.ai/errorKind resource_exhausted) on dispatch and redispatch of iteration 5; removed-cli skipped because buildLineageCommand throws 'removed-cli requires a lineage directory' in the single-executor path (no lineageDir passed, and the YAML has no removed-cli branch); pi probe answered 'ok' exit 0. Config stays immutable; the executor is applied at dispatch time and recorded in each iteration's executor provenance."
     }
   ],
   "extensions": [
@@ -121,7 +121,7 @@
     }
   ],
   "executors_used": [
-    "cli-devin deepseek-v4-1-flash-max (iterations before the switch)",
+    "removed-cli deepseek-v4-1-flash-max (iterations before the switch)",
     "cli-pi opencode-go/deepseek-v4.1-flash thinking max (after)"
   ],
   "recent_action": "Run closed after checkpoint 1 cleared; research.md synthesized",
@@ -156,6 +156,6 @@
   "open_questions": [
     "Should sk-prompt be a parent hub with hub-router.json and mode-registry.json, or is it now a single skill? The run found the files absent but did not settle intent."
   ],
-  "hook": "This phase ran a forced-depth research loop over the four authoring hubs: 11 state rows, 10 productive iterations after one Devin quota failure, 48 surviving findings. The strongest is that the skill validator stops at the first frontmatter error, so link and routing checks never run on a broken skill.",
+  "hook": "This phase ran a forced-depth research loop over the four authoring hubs: 11 state rows, 10 productive iterations after one removed-cli quota failure, 48 surviving findings. The strongest is that the skill validator stops at the first frontmatter error, so link and routing checks never run on a broken skill.",
   "validate_line": "Summary: Errors: 0  Warnings: 2 / RESULT: PASSED (after save; warnings SOURCE_TAGS from containment quarantine copies and LEVEL_MATCH for decision-record at Level 1)"
 }

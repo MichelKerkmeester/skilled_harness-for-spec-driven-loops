@@ -37,7 +37,7 @@ BINDING: execution_mode = AUTONOMOUS
 BINDING: lineage_mode = auto
 BINDING: artifact_dir = specs/system-speckit/036-spec-doc-template-reduction/review/lineages/deepseek-flash (config.fanout_lineage_artifact_dir override; resolveArtifactRoot step skipped as directed)
 BINDING: session_id = fanout-deepseek-flash-1787805958244-hkfwxl
-BINDING: executor = cli-devin model=deepseek-v4-flash-max
+BINDING: executor = removed-cli model=deepseek-v4-flash-max
 BINDING: loop_type = review | stopPolicy = max-iterations | maxIterations = 10 | convergenceThreshold = 0.1
 ```
 

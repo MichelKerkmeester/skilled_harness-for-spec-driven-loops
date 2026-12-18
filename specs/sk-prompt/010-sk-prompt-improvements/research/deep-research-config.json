@@ -16,9 +16,9 @@
     "concurrency": 1,
     "executors": [
       {
-        "kind": "cli-devin",
+        "kind": "removed-cli",
         "model": "swe-2-max",
-        "label": "devin-swe2",
+        "label": "removed-cli-swe2",
         "iterations": 3,
         "timeoutSeconds": 1800
       }

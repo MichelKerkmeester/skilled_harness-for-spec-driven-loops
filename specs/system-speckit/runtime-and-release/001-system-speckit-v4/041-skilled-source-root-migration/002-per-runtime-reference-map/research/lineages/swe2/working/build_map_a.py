@@ -29,15 +29,15 @@ def generator_for(root, link, resolved_rel):
     if link.startswith(".codex/hooks/"):
         return (f"generated — {SRM} tree `codex-hooks`, sources read from `.codex/hooks.json`", f"{SRM_CITE}:45,106-111,136-139", "regenerate")
     if link.startswith(".cursor/agents/"):
-        return (f"generated — {SRM} tree `cursor-agents`, canonical source `.claude/agents`", f"{SRM_CITE}:117-123", "regenerate")
+        return (f"generated — {SRM} tree `removed-clis`, canonical source `.claude/agents`", f"{SRM_CITE}:117-123", "regenerate")
     if link.startswith(".cursor/commands/"):
         return (f"generated — {SRM} tree `cursor-commands`, flat names", f"{SRM_CITE}:99-101,126-134", "regenerate")
     if link.startswith(".cursor/hooks/"):
-        return (f"generated — {SRM} tree `cursor-hooks`, sources read from `.cursor/hooks.json`", f"{SRM_CITE}:46,106-111,136-139", "regenerate")
-    if link.startswith(".devin/agents/"):
-        return (f"generated — {SRM} tree `devin-agents`, canonical source `.claude/agents`", f"{SRM_CITE}:117-123", "regenerate")
-    if link.startswith(".devin/hooks/"):
-        return (f"generated — {SRM} tree `devin-hooks`, sources read from `.devin/hooks.v1.json`", f"{SRM_CITE}:47,106-111,136-139", "regenerate")
+        return (f"generated — {SRM} tree `removed-cli`, sources read from `.cursor/hooks.json`", f"{SRM_CITE}:46,106-111,136-139", "regenerate")
+    if link.startswith(".removed-cli/agents/"):
+        return (f"generated — {SRM} tree `removed-cli-agents`, canonical source `.claude/agents`", f"{SRM_CITE}:117-123", "regenerate")
+    if link.startswith(".removed-cli/hooks/"):
+        return (f"generated — {SRM} tree `removed-cli-hooks`, sources read from `.removed-cli/hooks.v1.json`", f"{SRM_CITE}:47,106-111,136-139", "regenerate")
     if link.startswith(".pi/extensions/"):
         return ("hand-made, verified by `sync-hook-registrations.cjs` against `hook-registry.json` (Pi registers by symlink)", f"{SRM_CITE.replace('sync-runtime-mirrors.cjs','sync-hook-registrations.cjs')}:193-202,237-238", "mechanical")
     if link == ".opencode/specs":

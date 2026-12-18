@@ -325,16 +325,16 @@ system-cli-orchestration	codex exec	RESOLVED	RESOLVED	system-cli-orchestration
 system-cli-orchestration	delegate to codex	RESOLVED	RESOLVED	system-cli-orchestration
 system-cli-orchestration	openai cli second opinion	RESOLVED	RESOLVED	system-cli-orchestration
 system-cli-orchestration	cli-codex	RESOLVED	RESOLVED	system-cli-orchestration
-system-cli-orchestration	cursor cli	RESOLVED	RESOLVED	system-cli-orchestration
-system-cli-orchestration	cursor agent	RESOLVED	RESOLVED	system-cli-orchestration
+system-cli-orchestration	removed-cli	RESOLVED	RESOLVED	system-cli-orchestration
+system-cli-orchestration	removed-cli	RESOLVED	RESOLVED	system-cli-orchestration
 system-cli-orchestration	delegate to cursor	RESOLVED	RESOLVED	system-cli-orchestration
 system-cli-orchestration	composer	RESOLVED	RESOLVED	system-cli-orchestration
-system-cli-orchestration	cli-cursor	RESOLVED	RESOLVED	system-cli-orchestration
-system-cli-orchestration	devin cli	RESOLVED	RESOLVED	system-cli-orchestration
-system-cli-orchestration	delegate to devin	RESOLVED	RESOLVED	system-cli-orchestration
+system-cli-orchestration	removed-cli	RESOLVED	RESOLVED	system-cli-orchestration
+system-cli-orchestration	removed-cli cli	RESOLVED	RESOLVED	system-cli-orchestration
+system-cli-orchestration	delegate to removed-cli	RESOLVED	RESOLVED	system-cli-orchestration
 system-cli-orchestration	cognition cli second opinion	RESOLVED	RESOLVED	system-cli-orchestration
-system-cli-orchestration	devin handoff	RESOLVED	RESOLVED	system-cli-orchestration
-system-cli-orchestration	cli-devin	RESOLVED	RESOLVED	system-cli-orchestration
+system-cli-orchestration	removed-cli handoff	RESOLVED	RESOLVED	system-cli-orchestration
+system-cli-orchestration	removed-cli	RESOLVED	RESOLVED	system-cli-orchestration
 system-cli-orchestration	swe-1.7 dispatch	RESOLVED	RESOLVED	system-cli-orchestration
 system-cli-orchestration	pi cli	RESOLVED	RESOLVED	system-cli-orchestration
 system-cli-orchestration	pi agent	RESOLVED	RESOLVED	system-cli-orchestration
@@ -375,12 +375,12 @@ system-cli-orchestration	cursor plan mode	RESOLVED	RESOLVED	system-cli-orchestra
 system-cli-orchestration	cursor ask mode	RESOLVED	RESOLVED	system-cli-orchestration
 system-cli-orchestration	cursor worktree	RESOLVED	RESOLVED	system-cli-orchestration
 system-cli-orchestration	cursor cloud worker	RESOLVED	RESOLVED	system-cli-orchestration
-system-cli-orchestration	cli devin	RESOLVED	RESOLVED	system-cli-orchestration
-system-cli-orchestration	devin-handoff	RESOLVED	RESOLVED	system-cli-orchestration
+system-cli-orchestration	cli removed-cli	RESOLVED	RESOLVED	system-cli-orchestration
+system-cli-orchestration	removed-cli-handoff	RESOLVED	RESOLVED	system-cli-orchestration
 system-cli-orchestration	cognition-cli	RESOLVED	RESOLVED	system-cli-orchestration
-system-cli-orchestration	delegate-to-devin	RESOLVED	RESOLVED	system-cli-orchestration
-system-cli-orchestration	devin subagent	RESOLVED	RESOLVED	system-cli-orchestration
-system-cli-orchestration	devin cloud handoff	RESOLVED	RESOLVED	system-cli-orchestration
+system-cli-orchestration	delegate-to-removed-cli	RESOLVED	RESOLVED	system-cli-orchestration
+system-cli-orchestration	removed-cli subagent	RESOLVED	RESOLVED	system-cli-orchestration
+system-cli-orchestration	removed-cli cloud handoff	RESOLVED	RESOLVED	system-cli-orchestration
 system-cli-orchestration	pi json event stream	RESOLVED	RESOLVED	system-cli-orchestration
 system-cli-orchestration	pi rpc integration	RESOLVED	RESOLVED	system-cli-orchestration
 system-cli-orchestration	pi community package	RESOLVED	RESOLVED	system-cli-orchestration

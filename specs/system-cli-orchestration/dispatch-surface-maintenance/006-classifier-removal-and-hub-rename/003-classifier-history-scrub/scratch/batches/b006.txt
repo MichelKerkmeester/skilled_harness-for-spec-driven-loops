@@ -16,5 +16,5 @@ specs/cli-external-orchestration/opencode-platform/002-opencode-v1-v2-dual-compa
 specs/cli-external-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/review/prompts/iteration-4.md
 specs/cli-external-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/review/prompts/iteration-5.md
 specs/cli-external-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/scratch/phase-briefs.md
-specs/cli-external-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/001-deep-research/research-angles.md
-specs/cli-external-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/001-deep-research/research/lineages/deepseek/iterations/iteration-006.md
+specs/cli-external-orchestration/runtime-lifecycle/002-removed-cli-creation/001-deep-research/research-angles.md
+specs/cli-external-orchestration/runtime-lifecycle/002-removed-cli-creation/001-deep-research/research/lineages/deepseek/iterations/iteration-006.md

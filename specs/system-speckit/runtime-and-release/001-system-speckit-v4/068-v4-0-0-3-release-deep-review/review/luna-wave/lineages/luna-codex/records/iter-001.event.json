@@ -18,7 +18,7 @@
     ".hermes/plugins/repo-guards/__init__.py:538",
     ".skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/hook-registry.json:680",
     ".claude/settings.json:220",
-    ".devin/hooks.v1.json:155"
+    ".removed-cli/hooks.v1.json:155"
   ],
   "findingsCount": 0,
   "findingsSummary": {
@@ -67,7 +67,7 @@
       ".hermes/plugins/repo-guards/__init__.py",
       ".skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/hook-registry.json",
       ".claude/settings.json",
-      ".devin/hooks.v1.json"
+      ".removed-cli/hooks.v1.json"
     ],
     "selectionReason": "Followed the lead steer first-priority area and traced the fetched-text screen through registration, adapters and result consumers.",
     "discoveryMethods": [

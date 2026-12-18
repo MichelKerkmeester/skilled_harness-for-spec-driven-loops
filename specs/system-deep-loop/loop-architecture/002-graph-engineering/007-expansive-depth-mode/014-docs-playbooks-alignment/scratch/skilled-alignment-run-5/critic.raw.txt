@@ -1562,7 +1562,7 @@ Handover moves a long session to a fresh one before it runs out of context. The 
 #### Claude Code Hands Over by Default <a id="c-claude-code-hands-over-by-default"></a>
 
 - On for Claude Code when no switch is set.
-- Codex, Pi, OpenCode, Cursor, Devin and Vibe stay off until you turn them on.
+- Codex, Pi, OpenCode, Cursor, removed-cli and Vibe stay off until you turn them on.
 - Under `skilled-loop`, a session at 80% writes a note and ends.
 - A fresh session claims the note in the same terminal.
 - Without the wrapper, the session keeps the note and works on.
@@ -1730,7 +1730,7 @@ Fourteen skills ship with Skilled. Gate 2 loads one when the advisor matches it 
 
 **[system-deep-loop](.skilled/skills/system-deep-loop/README.md)** runs the autonomous loops over one shared runtime. Its two modes are deep research and deep review.
 
-**[system-cli-orchestration](.skilled/skills/system-cli-orchestration/README.md)** hands work to another AI CLI. Its eight modes are bridges to OpenCode, Claude Code, Codex, Cursor, Devin, Pi, DeepSeek Harness and Mistral Vibe.
+**[system-cli-orchestration](.skilled/skills/system-cli-orchestration/README.md)** hands work to another AI CLI. Its eight modes are bridges to OpenCode, Claude Code, Codex, Cursor, removed-cli, Pi, removed-cli and Mistral Vibe.
 
 
 **[mcp-tooling](.skilled/skills/mcp-tooling/README.md)** bridges outside tools through Code Mode. Its eight modes cover Chrome DevTools, ClickUp, the Aside browser, Notion and Obsidian. Three more are read-only design sources: Figma, Refero and Mobbin.
@@ -2651,7 +2651,7 @@ _memory:
 |------|---------|
 | `.claude/agents/deep-research.md` | `frontier_proposal` leaf-contract row |
 | `.codex/agents/deep-research.toml` | `frontier_proposal` leaf-contract row |
-| `.dsh/agents/deep-research.patch.yml` | `frontier_proposal` leaf-contract row |
+| `.removed-cli/agents/deep-research.patch.yml` | `frontier_proposal` leaf-contract row |
 | `.pi/agents/deep-research.md` | `frontier_proposal` leaf-contract row |
 === 011 impl head ===
 ---

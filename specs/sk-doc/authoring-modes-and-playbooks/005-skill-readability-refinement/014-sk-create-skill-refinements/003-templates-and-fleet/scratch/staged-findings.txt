@@ -1,7 +1,7 @@
 system-cli-orchestration/cli-claude-code 3
 system-cli-orchestration/cli-codex 1
-system-cli-orchestration/cli-cursor 3
-system-cli-orchestration/cli-devin 1
+system-cli-orchestration/removed-cli 3
+system-cli-orchestration/removed-cli 1
 system-cli-orchestration/cli-hermes 1
 system-cli-orchestration/cli-opencode 1
 system-cli-orchestration/cli-pi 2

@@ -256,17 +256,17 @@ index 566b2eadef2..b28ad46c5a4 100644
 +
 +### Status at 2026-05-16: DEPRECATION BANNERS IN PLACE (historical record)
  
- > **Update (2026-06-08).** The Devin runtime was subsequently removed from the framework entirely (see the F4 supersession note above): the `hooks/devin/` sources + dist and `.devin/hooks.v1.json` no longer exist. All Devin rows and steps below are retained as historical record only; the remaining F6 removal scope concerns the claude/opencode entries.
+ > **Update (2026-06-08).** The removed-cli runtime was subsequently removed from the framework entirely (see the F4 supersession note above): the `hooks/removed-cli/` sources + dist and `.removed-cli/hooks.v1.json` no longer exist. All removed-cli rows and steps below are retained as historical record only; the remaining F6 removal scope concerns the claude/opencode entries.
  
 @@ -115,7 +118,7 @@ Mid-window audit while preparing for the 2026-08-16 removal:
- | `system-spec-kit/runtime/hooks/devin/session-prime.ts` + `session-start.ts` | Code-graph SKILL.md §8.2 explicitly documents these as still-in-use under spec-kit (ADR-001 hook ownership asymmetry). | Keep — not in scope for the F6 90-day removal. |
+ | `system-spec-kit/runtime/hooks/removed-cli/session-prime.ts` + `session-start.ts` | Code-graph SKILL.md §8.2 explicitly documents these as still-in-use under spec-kit (ADR-001 hook ownership asymmetry). | Keep — not in scope for the F6 90-day removal. |
  | `system-spec-kit/runtime/hooks/{shared,session-stop,claude-transcript,compact-inject}.ts` | Unverified consumers. | Audit case-by-case in the removal packet. |
  
 -**Revised F6 removal scope (after 2026-08-16):**
 +**Revised F6 removal scope set for 2026-08-16 (historical record):**
  
  The removal at 2026-08-16 should be limited to:
- - The 4 per-runtime entry-point files `system-spec-kit/runtime/hooks/{claude,opencode,devin}/user-prompt-submit.ts` + each runtime's `README.md`.
+ - The 4 per-runtime entry-point files `system-spec-kit/runtime/hooks/{claude,opencode,removed-cli}/user-prompt-submit.ts` + each runtime's `README.md`.
 diff --git a/.skilled/skills/system-skill-advisor/references/graph/propagate-enhances.md b/.skilled/skills/system-skill-advisor/references/graph/propagate-enhances.md
 index 6bb5bc207e0..0d5dcc984c4 100644
 --- a/.skilled/skills/system-skill-advisor/references/graph/propagate-enhances.md

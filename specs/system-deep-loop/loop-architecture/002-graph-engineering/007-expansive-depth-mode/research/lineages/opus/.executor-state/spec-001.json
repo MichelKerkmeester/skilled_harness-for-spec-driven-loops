@@ -96,7 +96,7 @@
   {
    "type": "frontier_proposal",
    "parentId": "F-1-001",
-   "question": "Which per-runtime JSON log shapes (claude stream-json, codex --json, opencode, pi, devin, cursor, vibe) expose timestamped tool-call events that one passEvidence extractor could bucket by gateway commit time?",
+   "question": "Which per-runtime JSON log shapes (claude stream-json, codex --json, opencode, pi, removed-cli, cursor, vibe) expose timestamped tool-call events that one passEvidence extractor could bucket by gateway commit time?",
    "scope": ".skilled/skills/system-deep-loop/runtime/scripts/fanout-salvage.cjs, fanout-run.cjs LINEAGE_COMMAND_ADAPTERS",
    "evidence": ".skilled/skills/system-deep-loop/runtime/scripts/fanout-salvage.cjs:76"
   },

@@ -1,5 +1,5 @@
 ORCHESTRATOR SPOT-VERIFICATION — deep-loop-runtime / 02-05 lib-inspection (DLR-004..010)
-Date: 2026-05-27 | Executor: cli-devin SWE-1.6 | Raw log: scratch/logs/dlr-02-05-lib-inspection.log
+Date: 2026-05-27 | Executor: removed-cli SWE-1.6 | Raw log: scratch/logs/dlr-02-05-lib-inspection.log
 Method: anti-fabrication §6. All 7 cited anchors re-confirmed via rg against CURRENT source;
 two specific behavioral claims read in full and confirmed exact.
 

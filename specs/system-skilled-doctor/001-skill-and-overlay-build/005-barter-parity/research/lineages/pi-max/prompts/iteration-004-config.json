@@ -8,7 +8,7 @@
   "ruledOut": [
     "Expecting the engine to need a root-file copy rule",
     "Expecting the docs to be silent about overlays",
-    "Expecting .opencode/scripts and .dsh to be engine features",
+    "Expecting .opencode/scripts and .removed-cli to be engine features",
     "Searching update.md, symlink.md, runtime-mirrors.md and env.md for overlay mentions"
   ],
   "edgeCase": "contradictory-evidence",
@@ -20,7 +20,7 @@
     ".skilled/commands/doctor/install.md",
     ".skilled/commands/doctor/assets/doctor-install.yaml",
     ".skilled/commands/doctor/assets/doctor-overlay-repin.yaml",
-    ".skilled/hooks/overlay-guard/dsh/overlay-guard.mjs",
+    ".skilled/hooks/overlay-guard/removed-cli/overlay-guard.mjs",
     "README.md",
     "/Users/michelkerkmeester/MEGA/Development/Skilled/barter/ai-speckit/skilled/barter-overlays/README.md"
   ],

@@ -52,7 +52,7 @@ Matches the brief's expectation exactly: `pass 1`, `fail 1`, failure text contai
 
 **Command 14 — last 15 lines (CHECK, after the engine change):**
 ```
-✔ a re-pin copies .dsh with the other runtime folders when the manifest names none (1204.068041ms)
+✔ a re-pin copies .removed-cli with the other runtime folders when the manifest names none (1204.068041ms)
 ✔ a re-pin copies .vibe with the other runtime folders when the manifest names none (481.261417ms)
 ✔ a re-pin lists upstream changes it does not copy and skips a top-level link (602.5585ms)
 ✔ a nested overlay folder hides only its own paths from the not-copied list (727.202917ms)

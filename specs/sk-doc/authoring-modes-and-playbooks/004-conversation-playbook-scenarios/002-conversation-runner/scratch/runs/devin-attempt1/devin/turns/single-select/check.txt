@@ -1,3 +1,0 @@
-$ grep -qx green answers.txt && echo green
-grep: answers.txt: No such file or directory
-[exit 2]

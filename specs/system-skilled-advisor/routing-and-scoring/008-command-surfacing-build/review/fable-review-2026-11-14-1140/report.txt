@@ -39,8 +39,8 @@ NEW FINDINGS
      | claude | 4 of 16 | 5 of 16 | 6 of 16 | 6 of 14 |
      | pi | 3 of 16 | 7 of 16 | 5 of 16 | 12 of 16 |
      | opencode | 9 of 16 | 10 of 16 | 7 of 16 | 12 of 14 |
-     | dsh | 10 of 16 | 12 of 16 | 12 of 15 | 13 of 15 |
-     | devin | 12 of 16 | 12 of 16 | 15 of 16 | 15 of 15 |
+     | removed-cli | 10 of 16 | 12 of 16 | 12 of 15 | 13 of 15 |
+     | removed-cli | 12 of 16 | 12 of 16 | 15 of 16 | 15 of 15 |
 
    - The logged OpenCode drop from 9 to 7 reverses to a rise from 10 to 12.
    - TRACKED by 022 T016 and T019, but the brief I was given still calls loadRate "the outcome number". The figures are provisional until T009, see finding 3.

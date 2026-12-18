@@ -120,7 +120,7 @@
       "affectedSurfaceHints": [
         ".skilled/hooks/decision-capture/lib/capture-core.mjs",
         ".skilled/hooks/decision-capture/claude/ask-capture-posttooluse.mjs",
-        ".skilled/hooks/decision-capture/devin/ask-capture-posttooluse.mjs",
+        ".skilled/hooks/decision-capture/removed-cli/ask-capture-posttooluse.mjs",
         ".skilled/hooks/decision-capture/pi/decision-capture.ts",
         ".opencode/plugins/decision-capture.js",
         ".skilled/skills/system-spec-kit/runtime/lib/continuity/decision-record-writer.ts",
@@ -150,7 +150,7 @@
     {
       "findingId": "LUNA-R3-P2-005",
       "severity": "P2",
-      "title": "The transcript-sweeps playbook incorrectly says OpenCode and Devin have no live hook",
+      "title": "The transcript-sweeps playbook incorrectly says OpenCode and removed-cli have no live hook",
       "file": ".skilled/skills/system-spec-kit/manual-testing-playbook/plugins-and-hooks/decision-capture-transcript-sweeps.md",
       "line": 25,
       "description": "",

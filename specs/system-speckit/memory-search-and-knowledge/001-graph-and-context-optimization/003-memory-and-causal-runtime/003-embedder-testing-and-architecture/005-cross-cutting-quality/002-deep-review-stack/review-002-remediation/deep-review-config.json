@@ -18,10 +18,10 @@
   "resource_map": { "emit": true },
   "config": {
     "executor": {
-      "type": "cli-devin",
+      "type": "removed-cli",
       "model": "swe-1.6",
       "permissionMode": "auto",
-      "agentConfig": ".opencode/skills/cli-devin/assets/agent-config-deep-review-iter.json",
+      "agentConfig": ".opencode/skills/removed-cli/assets/agent-config-deep-review-iter.json",
       "timeoutSeconds": 900
     }
   },

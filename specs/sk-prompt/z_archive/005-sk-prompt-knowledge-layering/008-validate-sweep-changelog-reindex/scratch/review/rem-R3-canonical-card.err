@@ -21,8 +21,8 @@ index bd25b49d92..76b8f64725 100644
  | Edit | `RCAF + TIDD-EC` | Pair execution clarity with explicit guardrails |
  | Analyze / plan | `CRAFT` | Prefer when dependencies, stakeholders, or phases matter |
  
--> **Pre-planning density**: For non-trivial dispatches (multi-step tasks, code generation with acceptance criteria, anything that touches more than one file), prefer **medium-density pre-planning** — 3-4 ordered steps with per-step acceptance criteria + verification command. Dense pre-plans (4+ steps with full I/O contracts per step) add prompt cost without clear yield — medium pre-planning matches or beats dense on every measured model. Lighter pre-plans (no steps, or fewer than 3) leave too much structural decision-making to the model. For small coding-specialized models (e.g. cli-devin's SWE-1.6), pre-planning is the calling AI's job and skipping it is the largest cause of underwhelming output; for frontier models (claude-opus-4.7, gpt-5.5, deepseek-v4-pro, kimi-k2.6, gemini-2.5-pro), pre-planning is recommended for non-trivial dispatches but not mandatory.
-+> **Pre-planning density**: For non-trivial dispatches (multi-step tasks, code generation with acceptance criteria, anything that touches more than one file), prefer **medium-density pre-planning** — 3-4 ordered steps with per-step acceptance criteria + verification command. Dense pre-plans (4+ steps with full I/O contracts per step) add prompt cost without clear yield — medium pre-planning matches or beats dense on every measured model. Lighter pre-plans (no steps, or fewer than 3) leave too much structural decision-making to the model. For small-model-hub and coding-specialized models (e.g. cli-devin's SWE-1.6, deepseek-v4-pro, kimi-k2.6), pre-planning is the calling AI's job and skipping it is the largest cause of underwhelming output; for frontier models (claude-opus-4.7, gpt-5.5, gemini-2.5-pro), pre-planning is recommended for non-trivial dispatches but not mandatory.
+-> **Pre-planning density**: For non-trivial dispatches (multi-step tasks, code generation with acceptance criteria, anything that touches more than one file), prefer **medium-density pre-planning** — 3-4 ordered steps with per-step acceptance criteria + verification command. Dense pre-plans (4+ steps with full I/O contracts per step) add prompt cost without clear yield — medium pre-planning matches or beats dense on every measured model. Lighter pre-plans (no steps, or fewer than 3) leave too much structural decision-making to the model. For small coding-specialized models (e.g. removed-cli's SWE-1.6), pre-planning is the calling AI's job and skipping it is the largest cause of underwhelming output; for frontier models (claude-opus-4.7, gpt-5.5, deepseek-v4-pro, kimi-k2.6, gemini-2.5-pro), pre-planning is recommended for non-trivial dispatches but not mandatory.
++> **Pre-planning density**: For non-trivial dispatches (multi-step tasks, code generation with acceptance criteria, anything that touches more than one file), prefer **medium-density pre-planning** — 3-4 ordered steps with per-step acceptance criteria + verification command. Dense pre-plans (4+ steps with full I/O contracts per step) add prompt cost without clear yield — medium pre-planning matches or beats dense on every measured model. Lighter pre-plans (no steps, or fewer than 3) leave too much structural decision-making to the model. For small-model-hub and coding-specialized models (e.g. removed-cli's SWE-1.6, deepseek-v4-pro, kimi-k2.6), pre-planning is the calling AI's job and skipping it is the largest cause of underwhelming output; for frontier models (claude-opus-4.7, gpt-5.5, gemini-2.5-pro), pre-planning is recommended for non-trivial dispatches but not mandatory.
  >
  > **Bundle-gate strictness**: Keep bundle-gate / acceptance-verification language at the "standard" level (single-layer check or implicit acceptance verification matching the fixture's stated criteria). Strict bundle-gate wording (multi-layer enforcement clauses, "smoke-run required", aggressive validation insistence) underperforms standard across every measured model (SWE-1.6, deepseek-v4-pro, kimi-k2.6) — verbose constraint language pushes models toward defensive output (more disclaimers, fewer direct code blocks) rather than the discipline the strict wording is trying to elicit.
  >
@@ -35,8 +35,8 @@ index bd25b49d92..76b8f64725 100644
  
  ### Budget Awareness
  
--Prompts targeting small models (`swe-1.6`, `deepseek-v4-pro`, `kimi-k2.6`, `qwen3.6`, `glm-5.1`, `minimax-m3`, `minimax-2.7`) must respect the per-model context windows and quota metadata in `sk-prompt/assets/model-profiles.json`. Use `cli-devin/references/context-budget.md` as the canonical Phase 004 source for budget composition patterns; if evidence is trimmed, mark the boundary with `[... truncated N tokens]`, where `N` is the estimated token deficit and the model must not infer the omitted content.
-+Prompts targeting small models (`swe-1.6`, `deepseek-v4-pro`, `kimi-k2.6`, `qwen3.6`, `glm-5.1`, `minimax-m3`, `minimax-2.7`, `mimo-v2.5-pro`) must respect the per-model context windows and quota metadata in `sk-prompt/assets/model-profiles.json`. Use `cli-devin/references/context-budget.md` as the canonical Phase 004 source for budget composition patterns; if evidence is trimmed, mark the boundary with `[... truncated N tokens]`, where `N` is the estimated token deficit and the model must not infer the omitted content.
+-Prompts targeting small models (`swe-1.6`, `deepseek-v4-pro`, `kimi-k2.6`, `qwen3.6`, `glm-5.1`, `minimax-m3`, `minimax-2.7`) must respect the per-model context windows and quota metadata in `sk-prompt/assets/model-profiles.json`. Use `removed-cli/references/context-budget.md` as the canonical Phase 004 source for budget composition patterns; if evidence is trimmed, mark the boundary with `[... truncated N tokens]`, where `N` is the estimated token deficit and the model must not infer the omitted content.
++Prompts targeting small models (`swe-1.6`, `deepseek-v4-pro`, `kimi-k2.6`, `qwen3.6`, `glm-5.1`, `minimax-m3`, `minimax-2.7`, `mimo-v2.5-pro`) must respect the per-model context windows and quota metadata in `sk-prompt/assets/model-profiles.json`. Use `removed-cli/references/context-budget.md` as the canonical Phase 004 source for budget composition patterns; if evidence is trimmed, mark the boundary with `[... truncated N tokens]`, where `N` is the estimated token deficit and the model must not infer the omitted content.
  
  ---
  
@@ -66,7 +66,7 @@ index bd25b49d92..76b8f64725 100644
  ## 7. Mirror Sync
  
 -Mirror paths:
-+All five cli-* cards (`cli-claude-code`, `cli-codex`, `cli-devin`, `cli-gemini`, `cli-opencode`) are THIN DELEGATING mirrors: they link to this card as the authoritative source and do not copy the framework table or CLEAR scoring table. Each card contains a short header, a link here, and any model-specific addenda — nothing more.
++All five cli-* cards (`cli-claude-code`, `cli-codex`, `removed-cli`, `cli-gemini`, `cli-opencode`) are THIN DELEGATING mirrors: they link to this card as the authoritative source and do not copy the framework table or CLEAR scoring table. Each card contains a short header, a link here, and any model-specific addenda — nothing more.
  
 -- `../../cli-claude-code/assets/prompt_quality_card.md`
 -- `../../cli-codex/assets/prompt_quality_card.md`
@@ -92,9 +92,9 @@ index bd25b49d92..76b8f64725 100644
 .opencode/skills/cli-codex/assets/prompt_quality_card.md
 .opencode/skills/cli-codex/manual_testing_playbook/07--prompt-templates/023-clear-scoring-quality-card.md
 .opencode/skills/cli-codex/manual_testing_playbook/manual_testing_playbook.md
-.opencode/skills/cli-devin/SKILL.md
-.opencode/skills/cli-devin/assets/prompt_quality_card.md
-.opencode/skills/cli-devin/assets/prompt_templates.md
+.opencode/skills/removed-cli/SKILL.md
+.opencode/skills/removed-cli/assets/prompt_quality_card.md
+.opencode/skills/removed-cli/assets/prompt_templates.md
 .opencode/skills/cli-gemini/SKILL.md
 .opencode/skills/cli-gemini/assets/prompt_quality_card.md
 .opencode/skills/cli-opencode/SKILL.md

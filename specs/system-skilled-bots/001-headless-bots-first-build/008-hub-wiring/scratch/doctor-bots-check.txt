@@ -113,7 +113,7 @@ exit=1
 PASS: config: bots/config.json reads cleanly
 PASS: identity: local/tool (from config)
 PASS: definition: bots/nightly-digest/BOT.md parses as nightly-digest
-FAIL: runtime-kind-unknown: bots/nightly-digest/BOT.md: runtime-kind-unknown (cli-unknown is not one of native, cli-codex, cli-claude-code, cli-opencode, cli-cursor, cli-devin, cli-pi, cli-deepseek-harness, cli-mistral-vibe)
+FAIL: runtime-kind-unknown: bots/nightly-digest/BOT.md: runtime-kind-unknown (cli-unknown is not one of native, cli-codex, cli-claude-code, cli-opencode, removed-cli, removed-cli, cli-pi, removed-cli, cli-mistral-vibe)
 PASS: isolation: bots/nightly-digest/BOT.md: shared
 PASS: schedule: bots/nightly-digest/BOT.md: "0 9 * * *" translates to 1 calendar dictionaries
 PASS: label: bots/nightly-digest/BOT.md: com.skilled.bots.local_2ftool.nightly-digest.0

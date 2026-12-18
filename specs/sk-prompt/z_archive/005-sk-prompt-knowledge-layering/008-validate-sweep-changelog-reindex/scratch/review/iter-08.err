@@ -23,7 +23,7 @@
 [0m✱ [0mGrep "(^|[^A-Za-z])(ADR|REQ|CHK)-?[0-9]+|specs/|\.opencode/specs|Phase [0-9]+|phase [0-9]+|Task [A-Z0-9]+|task [A-Z0-9]+"[90m in .opencode/skills/sk-prompt/assets · 0 matches[0m
 [0m✱ [0mGrep "(^|[^A-Za-z])(ADR|REQ|CHK)-?[0-9]+|specs/|\.opencode/specs|Phase [0-9]+|phase [0-9]+|Task [A-Z0-9]+|task [A-Z0-9]+"[90m in .opencode/skills/system-skill-advisor/mcp_server/scripts · 0 matches[0m
 [0m→ [0mRead .opencode/skills/cli-codex/assets/prompt_quality_card.md[90m [offset=1, limit=60][0m
-[0m→ [0mRead .opencode/skills/cli-devin/assets/prompt_quality_card.md[90m [offset=1, limit=80][0m
+[0m→ [0mRead .opencode/skills/removed-cli/assets/prompt_quality_card.md[90m [offset=1, limit=80][0m
 [0m→ [0mRead .opencode/skills/cli-opencode/assets/prompt_quality_card.md[90m [offset=1, limit=70][0m
 [0m→ [0mRead .opencode/skills/cli-claude-code/assets/prompt_quality_card.md[90m [offset=1, limit=70][0m
 [0m→ [0mRead .opencode/skills/cli-gemini/assets/prompt_quality_card.md[90m [offset=1, limit=60][0m

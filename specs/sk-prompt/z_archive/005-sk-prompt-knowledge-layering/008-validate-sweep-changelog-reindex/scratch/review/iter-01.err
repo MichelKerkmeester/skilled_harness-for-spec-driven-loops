@@ -10,7 +10,7 @@
 [0m→ [0mRead .opencode/skills/sk-prompt-models/references/models/mimo-v2.5-pro.md[90m [offset=1, limit=1200][0m
 [0m→ [0mRead .opencode/skills/sk-prompt-models/references/models/minimax-m3.md[90m [offset=1, limit=1200][0m
 [0m→ [0mRead .opencode/skills/sk-prompt-models/references/models/swe-1.6.md[90m [offset=1, limit=1200][0m
-[0m✱ [0mGrep "^## [1-6]\.|\*\*Primary:\*\*|\*\*Fallback:\*\*|\*\*Avoid:\*\*|recommended_frameworks|Dispatch Gotchas|Non-TTY|opencode run|devin --|--variant|--agent"[90m in .opencode/skills/sk-prompt-models/references/models · 135 matches[0m
+[0m✱ [0mGrep "^## [1-6]\.|\*\*Primary:\*\*|\*\*Fallback:\*\*|\*\*Avoid:\*\*|recommended_frameworks|Dispatch Gotchas|Non-TTY|opencode run|removed-cli --|--variant|--agent"[90m in .opencode/skills/sk-prompt-models/references/models · 135 matches[0m
 [0m✱ [0mGrep "Prompt-Composition Precedence|Tier 1|Tier 2|Tier 3|cli_prompt_quality_card|framework selection table|CLEAR"[90m in .opencode/skills · 35 matches[0m
 [0m✱ [0mGlob ".opencode/skills/sk-prompt-models/references/models/*.md"[90m in . · 9 matches[0m
 [0m✱ [0mGlob ".opencode/skills/cli-*/assets/prompt_quality_card.md"[90m in . · 5 matches[0m
@@ -19,7 +19,7 @@
 [0m→ [0mRead .opencode/skills/sk-prompt-models/references/models/deepseek-v4-pro.md[90m [offset=1, limit=180][0m
 [0m→ [0mRead .opencode/skills/sk-prompt-models/references/models/glm-5.1.md[90m [offset=1, limit=170][0m
 [0m→ [0mRead .opencode/skills/cli-opencode/assets/prompt_quality_card.md[90m [offset=1, limit=80][0m
-[0m→ [0mRead .opencode/skills/cli-devin/assets/prompt_quality_card.md[90m [offset=1, limit=80][0m
+[0m→ [0mRead .opencode/skills/removed-cli/assets/prompt_quality_card.md[90m [offset=1, limit=80][0m
 [0m✱ [0mGrep "3-tier precedence|Tier 1|Tier 2|Tier 3|fast path|model override|deep path|cli_prompt_quality_card"[90m in .opencode/skills · 14 matches[0m
 [0m→ [0mRead .opencode/skills/sk-prompt/SKILL.md[90m [offset=320, limit=120][0m
-[0m→ [0mRead .opencode/skills/cli-devin/SKILL.md[90m [offset=360, limit=20][0m
+[0m→ [0mRead .opencode/skills/removed-cli/SKILL.md[90m [offset=360, limit=20][0m

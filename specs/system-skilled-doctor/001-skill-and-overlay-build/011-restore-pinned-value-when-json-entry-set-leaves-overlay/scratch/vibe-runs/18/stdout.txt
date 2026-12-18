@@ -76,14 +76,14 @@ EXIT_STATUS=0
 ```
  M specs/system-skilled-doctor/001-skill-and-overlay-build/011-restore-pinned-value-when-json-entry-set-leaves-overlay/tasks.md
  M specs/system-skilled-doctor/001-skill-and-overlay-build/spec.md
- M specs/system-skilled-doctor/004-symlink-vibe-and-dsh-runtimes/goal.md
- M specs/system-skilled-doctor/004-symlink-vibe-and-dsh-runtimes/implementation-summary.md
- M specs/system-skilled-doctor/004-symlink-vibe-and-dsh-runtimes/spec.md
- M specs/system-skilled-doctor/004-symlink-vibe-and-dsh-runtimes/tasks.md
+ M specs/system-skilled-doctor/004-symlink-vibe-and-removed-cli-runtimes/goal.md
+ M specs/system-skilled-doctor/004-symlink-vibe-and-removed-cli-runtimes/implementation-summary.md
+ M specs/system-skilled-doctor/004-symlink-vibe-and-removed-cli-runtimes/spec.md
+ M specs/system-skilled-doctor/004-symlink-vibe-and-removed-cli-runtimes/tasks.md
 ?? specs/sk-code/hub-architecture/008-host-surface-hint-and-score-window/scratch/dispatch/07-task.txt
 ...
 ?? specs/system-skilled-doctor/001-skill-and-overlay-build/011-restore-pinned-value-when-json-entry-set-leaves-overlay/scratch/vibe-runs/18/
-?? specs/system-skilled-doctor/004-symlink-vibe-and-dsh-runtimes/scratch/session-check/
+?? specs/system-skilled-doctor/004-symlink-vibe-and-removed-cli-runtimes/scratch/session-check/
 ```
 
 **`git diff --stat -- .skilled/commands/doctor/scripts/overlay-engine.cjs && git diff -- .skilled/commands/doctor/scripts/overlay-engine.cjs`** — exit 0

@@ -1,6 +1,6 @@
 # F1 reproduction
 
-Reproduced as two failing suite cases in relocate.vitest.ts, each building the stopped state by hand (git mv before the run), run before the fix by the DeepSeek worker (dsh 0.2.2-rc.1) on 2026-11-14:
+Reproduced as two failing suite cases in relocate.vitest.ts, each building the stopped state by hand (git mv before the run), run before the fix by the DeepSeek worker (removed-cli 0.2.2-rc.1) on 2026-11-14:
 
 ## Failing run before the fix
 

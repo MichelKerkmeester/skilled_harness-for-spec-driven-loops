@@ -1,5 +1,5 @@
 ORCHESTRATOR SPOT-VERIFICATION — deep-loop-runtime / 06-08 gating (DLR-011..022)
-Date: 2026-05-27 | Executor: cli-devin SWE-1.6 | Raw log: scratch/logs/dlr-06-08-gating.log
+Date: 2026-05-27 | Executor: removed-cli SWE-1.6 | Raw log: scratch/logs/dlr-06-08-gating.log
 Method: anti-fabrication §6. All 12 cited anchors re-confirmed via rg; the 4 .cjs scripts RAN directly
 for exit-code corroboration; DLR-018 mechanism scrutinized.
 

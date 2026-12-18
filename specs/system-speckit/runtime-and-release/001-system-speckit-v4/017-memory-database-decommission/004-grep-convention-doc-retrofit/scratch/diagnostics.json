@@ -2891,7 +2891,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RESULT.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RESULT.md",
       "rawKey": "RESULT.md",
       "reason": "document basename is not lowercase hyphen-separated: 'RESULT.md'",
       "severity": "warn"
@@ -2899,7 +2899,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-001.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-001.md",
       "rawKey": "RS-001.md",
       "reason": "document basename is not lowercase hyphen-separated: 'RS-001.md'",
       "severity": "warn"
@@ -2907,7 +2907,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-002.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-002.md",
       "rawKey": "RS-002.md",
       "reason": "document basename is not lowercase hyphen-separated: 'RS-002.md'",
       "severity": "warn"
@@ -2915,7 +2915,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-003.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-003.md",
       "rawKey": "RS-003.md",
       "reason": "document basename is not lowercase hyphen-separated: 'RS-003.md'",
       "severity": "warn"
@@ -2923,7 +2923,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-004.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-004.md",
       "rawKey": "RS-004.md",
       "reason": "document basename is not lowercase hyphen-separated: 'RS-004.md'",
       "severity": "warn"
@@ -2931,7 +2931,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-005.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-005.md",
       "rawKey": "RS-005.md",
       "reason": "document basename is not lowercase hyphen-separated: 'RS-005.md'",
       "severity": "warn"
@@ -2939,7 +2939,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-006.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-006.md",
       "rawKey": "RS-006.md",
       "reason": "document basename is not lowercase hyphen-separated: 'RS-006.md'",
       "severity": "warn"
@@ -2947,7 +2947,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-007.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-007.md",
       "rawKey": "RS-007.md",
       "reason": "document basename is not lowercase hyphen-separated: 'RS-007.md'",
       "severity": "warn"
@@ -2955,7 +2955,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-008.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-008.md",
       "rawKey": "RS-008.md",
       "reason": "document basename is not lowercase hyphen-separated: 'RS-008.md'",
       "severity": "warn"
@@ -2963,7 +2963,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-009.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-009.md",
       "rawKey": "RS-009.md",
       "reason": "document basename is not lowercase hyphen-separated: 'RS-009.md'",
       "severity": "warn"
@@ -2971,7 +2971,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-010.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-010.md",
       "rawKey": "RS-010.md",
       "reason": "document basename is not lowercase hyphen-separated: 'RS-010.md'",
       "severity": "warn"
@@ -2979,7 +2979,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-011.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-011.md",
       "rawKey": "RS-011.md",
       "reason": "document basename is not lowercase hyphen-separated: 'RS-011.md'",
       "severity": "warn"
@@ -2987,7 +2987,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-012.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-012.md",
       "rawKey": "RS-012.md",
       "reason": "document basename is not lowercase hyphen-separated: 'RS-012.md'",
       "severity": "warn"
@@ -2995,7 +2995,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-013.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-013.md",
       "rawKey": "RS-013.md",
       "reason": "document basename is not lowercase hyphen-separated: 'RS-013.md'",
       "severity": "warn"
@@ -3003,7 +3003,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-014.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-014.md",
       "rawKey": "RS-014.md",
       "reason": "document basename is not lowercase hyphen-separated: 'RS-014.md'",
       "severity": "warn"
@@ -3011,7 +3011,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-015.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-015.md",
       "rawKey": "RS-015.md",
       "reason": "document basename is not lowercase hyphen-separated: 'RS-015.md'",
       "severity": "warn"
@@ -3019,7 +3019,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-016.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-016.md",
       "rawKey": "RS-016.md",
       "reason": "document basename is not lowercase hyphen-separated: 'RS-016.md'",
       "severity": "warn"
@@ -3027,7 +3027,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-017.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-017.md",
       "rawKey": "RS-017.md",
       "reason": "document basename is not lowercase hyphen-separated: 'RS-017.md'",
       "severity": "warn"
@@ -3035,7 +3035,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-018.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-018.md",
       "rawKey": "RS-018.md",
       "reason": "document basename is not lowercase hyphen-separated: 'RS-018.md'",
       "severity": "warn"
@@ -3043,7 +3043,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-019.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-019.md",
       "rawKey": "RS-019.md",
       "reason": "document basename is not lowercase hyphen-separated: 'RS-019.md'",
       "severity": "warn"
@@ -3051,7 +3051,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-020.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-020.md",
       "rawKey": "RS-020.md",
       "reason": "document basename is not lowercase hyphen-separated: 'RS-020.md'",
       "severity": "warn"
@@ -3059,7 +3059,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-021.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-021.md",
       "rawKey": "RS-021.md",
       "reason": "document basename is not lowercase hyphen-separated: 'RS-021.md'",
       "severity": "warn"
@@ -3067,7 +3067,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-022.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-022.md",
       "rawKey": "RS-022.md",
       "reason": "document basename is not lowercase hyphen-separated: 'RS-022.md'",
       "severity": "warn"
@@ -3075,7 +3075,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/cli-devin-verification-20260520-201652/RS-023.md",
+      "path": "specs/system-speckit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/006-cocoindex-dedup-from-shared-sidecar/scratch/removed-cli-verification-20260520-201652/RS-023.md",
       "rawKey": "RS-023.md",
       "reason": "document basename is not lowercase hyphen-separated: 'RS-023.md'",
       "severity": "warn"
@@ -4787,7 +4787,7 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/016-dead-code-and-architecture-audit/research/manual-devin/FOCUS-PLAN.md",
+      "path": "specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/016-dead-code-and-architecture-audit/research/manual-removed-cli/FOCUS-PLAN.md",
       "rawKey": "FOCUS-PLAN.md",
       "reason": "document basename is not lowercase hyphen-separated: 'FOCUS-PLAN.md'",
       "severity": "warn"
@@ -4803,25 +4803,25 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/002-repo-hygiene-and-residue/workers/devin-02-F5.md",
-      "rawKey": "devin-02-F5.md",
-      "reason": "document basename is not lowercase hyphen-separated: 'devin-02-F5.md'",
+      "path": "specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/002-repo-hygiene-and-residue/workers/removed-cli-02-F5.md",
+      "rawKey": "removed-cli-02-F5.md",
+      "reason": "document basename is not lowercase hyphen-separated: 'removed-cli-02-F5.md'",
       "severity": "warn"
     },
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/002-repo-hygiene-and-residue/workers/devin-04-F13.md",
-      "rawKey": "devin-04-F13.md",
-      "reason": "document basename is not lowercase hyphen-separated: 'devin-04-F13.md'",
+      "path": "specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/002-repo-hygiene-and-residue/workers/removed-cli-04-F13.md",
+      "rawKey": "removed-cli-04-F13.md",
+      "reason": "document basename is not lowercase hyphen-separated: 'removed-cli-04-F13.md'",
       "severity": "warn"
     },
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/002-repo-hygiene-and-residue/workers/devin-04-F8.md",
-      "rawKey": "devin-04-F8.md",
-      "reason": "document basename is not lowercase hyphen-separated: 'devin-04-F8.md'",
+      "path": "specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/002-repo-hygiene-and-residue/workers/removed-cli-04-F8.md",
+      "rawKey": "removed-cli-04-F8.md",
+      "reason": "document basename is not lowercase hyphen-separated: 'removed-cli-04-F8.md'",
       "severity": "warn"
     },
     {
@@ -4835,25 +4835,25 @@
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/003-dead-code-removal/workers/devin-04-F14.md",
-      "rawKey": "devin-04-F14.md",
-      "reason": "document basename is not lowercase hyphen-separated: 'devin-04-F14.md'",
+      "path": "specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/003-dead-code-removal/workers/removed-cli-04-F14.md",
+      "rawKey": "removed-cli-04-F14.md",
+      "reason": "document basename is not lowercase hyphen-separated: 'removed-cli-04-F14.md'",
       "severity": "warn"
     },
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/005-misplacement-and-layout/workers/devin-01-F13.md",
-      "rawKey": "devin-01-F13.md",
-      "reason": "document basename is not lowercase hyphen-separated: 'devin-01-F13.md'",
+      "path": "specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/005-misplacement-and-layout/workers/removed-cli-01-F13.md",
+      "rawKey": "removed-cli-01-F13.md",
+      "reason": "document basename is not lowercase hyphen-separated: 'removed-cli-01-F13.md'",
       "severity": "warn"
     },
     {
       "category": "naming-exception",
       "line": 0,
-      "path": "specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/005-misplacement-and-layout/workers/devin-04-F7.md",
-      "rawKey": "devin-04-F7.md",
-      "reason": "document basename is not lowercase hyphen-separated: 'devin-04-F7.md'",
+      "path": "specs/system-speckit/028-memory-search-intelligence/001-release-cleanup/017-findings-remediation/005-misplacement-and-layout/workers/removed-cli-04-F7.md",
+      "rawKey": "removed-cli-04-F7.md",
+      "reason": "document basename is not lowercase hyphen-separated: 'removed-cli-04-F7.md'",
       "severity": "warn"
     },
     {

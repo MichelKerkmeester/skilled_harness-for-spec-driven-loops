@@ -2,8 +2,8 @@ router_path,router_words_including_heading,o200k_section_tokens,pointer_tokens,i
 .skilled/skills/system-cli-orchestration/ROUTER.md,499,955,34,921,1604,3300
 .skilled/skills/system-cli-orchestration/cli-claude-code/ROUTER.md,809,1857,68,1789,1343,2729
 .skilled/skills/system-cli-orchestration/cli-codex/ROUTER.md,589,1428,75,1353,1083,2404
-.skilled/skills/system-cli-orchestration/cli-cursor/ROUTER.md,663,1589,69,1520,1220,2622
-.skilled/skills/system-cli-orchestration/cli-devin/ROUTER.md,583,1415,70,1345,1045,2343
+.skilled/skills/system-cli-orchestration/removed-cli/ROUTER.md,663,1589,69,1520,1220,2622
+.skilled/skills/system-cli-orchestration/removed-cli/ROUTER.md,583,1415,70,1345,1045,2343
 .skilled/skills/system-cli-orchestration/cli-hermes/ROUTER.md,607,1528,29,1499,1053,2487
 .skilled/skills/system-cli-orchestration/cli-opencode/ROUTER.md,960,2057,25,2032,1322,2777
 .skilled/skills/system-cli-orchestration/cli-pi/ROUTER.md,470,1112,25,1087,911,1983

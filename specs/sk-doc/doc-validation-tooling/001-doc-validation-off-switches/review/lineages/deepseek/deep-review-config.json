@@ -177,7 +177,7 @@
   "releaseReadinessState": "converged",
   "executionMode": "auto",
   "executor": {
-    "kind": "cli-devin",
+    "kind": "removed-cli",
     "model": "deepseek-v4-1-flash-max",
     "reasoningEffort": null,
     "serviceTier": null,

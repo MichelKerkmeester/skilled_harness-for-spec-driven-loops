@@ -200,7 +200,7 @@
     ".skilled/package-lock.json",
     ".skilled/package.json",
     ".skilled/skills/system-cli-orchestration/cli-claude-code/references/claude-tools.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/references/providers-and-models.md",
+    ".skilled/skills/system-cli-orchestration/removed-cli/references/providers-and-models.md",
     ".skilled/skills/system-cli-orchestration/cli-opencode/assets/prompt-quality-card.md",
     ".skilled/skills/system-cli-orchestration/cli-opencode/assets/prompt-templates.md",
     ".skilled/skills/system-cli-orchestration/cli-opencode/changelog/v2.0.0.0.md",

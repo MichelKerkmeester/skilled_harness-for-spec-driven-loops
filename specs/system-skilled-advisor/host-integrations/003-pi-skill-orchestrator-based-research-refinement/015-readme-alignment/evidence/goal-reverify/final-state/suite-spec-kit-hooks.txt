@@ -4,11 +4,11 @@
  RUN  v4.1.11 /Users/michelkerkmeester/MEGA/Development/Code_Environment/Public/.skilled/skills/system-spec-kit
 
  ✓ runtime/tests/directive-lifecycle-adapter-parity.vitest.ts (16 tests) 14844ms
-     ✓ devin preserves full, route-only, and boundary-full context  303ms
+     ✓ removed-cli preserves full, route-only, and boundary-full context  303ms
      ✓ claude fails open on malformed and timed-out advisor children  2603ms
      ✓ codex fails open on malformed and timed-out advisor children  2988ms
      ✓ cursor fails open on malformed and timed-out advisor children  3858ms
-     ✓ devin fails open on malformed and timed-out advisor children  2663ms
+     ✓ removed-cli fails open on malformed and timed-out advisor children  2663ms
      ✓ claude handles missing native fields without malformed model context  1206ms
  ✓ runtime/tests/user-prompt-submit-shim.vitest.ts (8 tests) 7781ms
      ✓ lets a slow child finish within the shim timeout  2292ms

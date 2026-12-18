@@ -148,11 +148,11 @@
     {
       "id": "SL-9-003",
       "dimension": "traceability",
-      "targetRefs": [".codex/agents", ".devin/agents"],
+      "targetRefs": [".codex/agents", ".removed-cli/agents"],
       "bugClass": "missing_agent",
       "hypothesis": "A runtime lost the doc-authoring agent because of this packet",
       "searchActions": [
-        {"method": "scripted_check", "queryOrPath": "list agent directories", "result": "codex and devin ship eleven agents and no markdown.md; the packet never touched their directories", "evidenceRefs": [".skilled/agents/markdown.md:208"]}
+        {"method": "scripted_check", "queryOrPath": "list agent directories", "result": "codex and removed-cli ship eleven agents and no markdown.md; the packet never touched their directories", "evidenceRefs": [".skilled/agents/markdown.md:208"]}
       ],
       "disposition": "not_applicable",
       "notApplicableReason": "The absence predates the packet and sits outside its declared change surface.",

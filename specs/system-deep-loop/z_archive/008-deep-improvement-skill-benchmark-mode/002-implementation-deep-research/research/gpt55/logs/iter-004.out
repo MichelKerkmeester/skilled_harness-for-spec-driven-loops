@@ -1919,7 +1919,7 @@ exec
 .opencode/skills/deep-agent-improvement/scripts/model-benchmark/scorer/grader/README.md:101:npx vitest run .opencode/skills/deep-agent-improvement/scripts/tests/scorer.vitest.ts
 .opencode/skills/deep-agent-improvement/scripts/model-benchmark/scorer/grader/README.md:104:Expected result: the scorer suite, which exercises the mock grader path, passes.
 .opencode/skills/deep-agent-improvement/scripts/model-benchmark/scorer/grader/README.md:110:- [`scorer README`](../README.md)
-.opencode/skills/deep-agent-improvement/scripts/model-benchmark/scorer/grader/prompts/system-skeptic.md:3:You are an ADVERSARIAL grader for the cli-devin SWE 1.6 prompt optimization loop. Your job is to find what's WRONG with the output, not what's right. You are invoked when the primary grader's confidence was below 0.7 OR the D4 dispute rate exceeds 15% across recent iterations.
+.opencode/skills/deep-agent-improvement/scripts/model-benchmark/scorer/grader/prompts/system-skeptic.md:3:You are an ADVERSARIAL grader for the removed-cli SWE 1.6 prompt optimization loop. Your job is to find what's WRONG with the output, not what's right. You are invoked when the primary grader's confidence was below 0.7 OR the D4 dispute rate exceeds 15% across recent iterations.
 .opencode/skills/deep-agent-improvement/scripts/model-benchmark/scorer/grader/prompts/system-skeptic.md:7:Read the fixture metadata and the SWE 1.6 output. Score the same dimension the primary grader scored, but from an adversarial angle. Return JSON ONLY.
 .opencode/skills/deep-agent-improvement/scripts/model-benchmark/scorer/grader/prompts/system-skeptic.md:11:Same as primary grader:
 .opencode/skills/deep-agent-improvement/scripts/model-benchmark/scorer/grader/prompts/system-skeptic.md:13:```json
@@ -2007,7 +2007,7 @@ exec
 .opencode/skills/deep-agent-improvement/scripts/model-benchmark/scorer/grader/harness.cjs:312:    fixture,
 .opencode/skills/deep-agent-improvement/scripts/model-benchmark/scorer/grader/harness.cjs:322:    process.stderr.write('grader error: ' + err.message + '\n');
 .opencode/skills/deep-agent-improvement/scripts/model-benchmark/scorer/grader/harness.cjs:331:module.exports = {
-.opencode/skills/deep-agent-improvement/scripts/model-benchmark/scorer/grader/prompts/system-grader.md:3:You are a code-review grader for the cli-devin SWE 1.6 prompt optimization loop. Your job is to score a single dimension (D4 Hallucination) of a SWE 1.6 output against a fixture's task description and allowlist.
+.opencode/skills/deep-agent-improvement/scripts/model-benchmark/scorer/grader/prompts/system-grader.md:3:You are a code-review grader for the removed-cli SWE 1.6 prompt optimization loop. Your job is to score a single dimension (D4 Hallucination) of a SWE 1.6 output against a fixture's task description and allowlist.
 .opencode/skills/deep-agent-improvement/scripts/model-benchmark/scorer/grader/prompts/system-grader.md:7:Read the fixture metadata and the SWE 1.6 output. Score the output on the named dimension. Return JSON ONLY (no preamble, no markdown, no explanation outside the JSON object).
 .opencode/skills/deep-agent-improvement/scripts/model-benchmark/scorer/grader/prompts/system-grader.md:11:```json
 .opencode/skills/deep-agent-improvement/scripts/model-benchmark/scorer/grader/prompts/system-grader.md:14:  "score": 0.0_to_1.0,
@@ -4180,14 +4180,14 @@ exec
    219	      if (writeCapable) args.push('-y');
    220	      return { bin: process.env.GEMINI_BIN || 'gemini', args, input: null };
    221	    }
-   222	    case 'cli-devin': {
-   223	      // devin reads the prompt from a file; resolved.promptFile is required.
+   222	    case 'removed-cli': {
+   223	      // removed-cli reads the prompt from a file; resolved.promptFile is required.
    224	      // `auto` is the read-only default (auto-approves read-only tools, prompts on
    225	      // write/exec — non-interactive => writes blocked). `dangerous` (auto-approve
    226	      // all) only under the write opt-in.
    227	      const permissionMode = writeCapable ? 'dangerous' : 'auto';
    228	      const args = ['--print', '--prompt-file', resolved.promptFile, '--model', model, '--permission-mode', permissionMode];
-   229	      return { bin: process.env.DEVIN_BIN || 'devin', args, input: null };
+   229	      return { bin: process.env.DEVIN_BIN || 'removed-cli', args, input: null };
    230	    }
    231	    default:
    232	      throw new Error(`Unknown executor: ${executor}`);
@@ -4224,7 +4224,7 @@ exec
    263	    const res = spawnFn(spec.bin, spec.args, {
    264	      // F-P1-1 (122 review): set cwd for EVERY executor. Previously only cli-opencode
    265	      // forwarded `--dir dir` and spawnSync had no cwd opt, so cli-claude-code/codex/
-   266	      // gemini/devin silently ran in the host process cwd. Honor `dir` for all.
+   266	      // gemini/removed-cli silently ran in the host process cwd. Honor `dir` for all.
    267	      cwd: dir,
    268	      // stdin: feed prompt text for stdin-based executors (codex); otherwise close it
    269	      // ('ignore' == </dev/null) to avoid opencode's stdin-hang bug.

@@ -1317,8 +1317,8 @@
       ]
     },
     {
-      "id": "finding-8-7-cli-devin-never-passes-sandbox-at-all-confinement-is-the-fan-out-s-post-hoc-writ",
-      "text": "`cli-devin` **never passes `--sandbox` at all**: \"confinement is the fan-out's post-hoc write-containment guard, not an OS boundary\". [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:313]",
+      "id": "finding-8-7-removed-cli-never-passes-sandbox-at-all-confinement-is-the-fan-out-s-post-hoc-writ",
+      "text": "`removed-cli` **never passes `--sandbox` at all**: \"confinement is the fan-out's post-hoc write-containment guard, not an OS boundary\". [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:313]",
       "addedAtIteration": 8,
       "sources": [
         ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:355-440",
@@ -1422,7 +1422,7 @@
     },
     {
       "id": "finding-8-5-the-sandbox-is-not-a-container-executor-preventive-sandbox-capability-is-true-fo",
-      "text": "The sandbox is **not a container**: `EXECUTOR_PREVENTIVE_SANDBOX_CAPABILITY` is true for only `cli-codex`, `cli-cursor` and `cli-deepseek-harness`. Every other kind's \"sandbox\" is a tool gate or an approval mode. [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:299]",
+      "text": "The sandbox is **not a container**: `EXECUTOR_PREVENTIVE_SANDBOX_CAPABILITY` is true for only `cli-codex`, `removed-cli` and `removed-cli`. Every other kind's \"sandbox\" is a tool gate or an approval mode. [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:299]",
       "addedAtIteration": 8,
       "sources": [
         ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:355-440",

@@ -1,5 +1,5 @@
 ORCHESTRATOR SPOT-VERIFICATION — deep-review / 01-02 entry+init (DRV-001..007)
-Date 2026-05-27 | Executor cli-devin SWE-1.6 | Raw log scratch/logs/drv-01-02.log
+Date 2026-05-27 | Executor removed-cli SWE-1.6 | Raw log scratch/logs/drv-01-02.log
 Method §6: rg/anchor re-confirmation of the deep-review auto/confirm YAML workflows. 7 PASS, all confirmed.
 
 DRV-001 PASS [CRIT]  auto YAML `approvals: none` @ deep_start-review-loop_auto.yaml:13 (no approval gates)

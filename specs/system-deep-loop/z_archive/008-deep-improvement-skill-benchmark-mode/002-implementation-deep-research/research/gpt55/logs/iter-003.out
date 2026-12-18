@@ -1568,7 +1568,7 @@ exec
 .opencode/skills/deep-agent-improvement/scripts/model-benchmark/README.md:54:Dependency direction: loop-host ───▶ dispatch-model / run-benchmark ───▶ scorer/
 .opencode/skills/deep-agent-improvement/scripts/model-benchmark/README.md:62:model-benchmark/
 .opencode/skills/deep-agent-improvement/scripts/model-benchmark/README.md:63:+-- dispatch-model.cjs    # Executor router: prompt-file in, model output JSON out
-.opencode/skills/deep-agent-improvement/scripts/model-benchmark/README.md:74:| `dispatch-model.cjs` | Routes a prompt file to one of `cli-opencode`, `cli-claude-code`, `cli-codex`, `cli-gemini`, `cli-devin`. Read-only by default. Handles rate-limit backoff and writes a run-scoped pause sentinel. |
+.opencode/skills/deep-agent-improvement/scripts/model-benchmark/README.md:74:| `dispatch-model.cjs` | Routes a prompt file to one of `cli-opencode`, `cli-claude-code`, `cli-codex`, `cli-gemini`, `removed-cli`. Read-only by default. Handles rate-limit backoff and writes a run-scoped pause sentinel. |
 .opencode/skills/deep-agent-improvement/scripts/model-benchmark/README.md:75:| `run-benchmark.cjs` | Loads a profile, scores fixture outputs, writes `report.json` plus an immutable history snapshot, and appends a `benchmark_run` row to the state log. Sanitizes `fixture.id` and bounds authored regex patterns. |
 .opencode/skills/deep-agent-improvement/scripts/model-benchmark/README.md:76:| `scorer/` | The 5-dimension scoring engine. `run-benchmark.cjs` lazy-requires `scorer/score-model-variant.cjs` only on `--scorer=5dim`, so the default path never loads the subtree. |
 .opencode/skills/deep-agent-improvement/scripts/model-benchmark/README.md:84:| Imports | `run-benchmark.cjs` lazy-requires `./scorer/score-model-variant.cjs` only on the `5dim` path. `dispatch-model.cjs` reads config from `assets/agent-improvement/improvement_config.json` under `modelBenchmarkConfig`. |
@@ -2350,7 +2350,7 @@ exec
 .opencode/skills/deep-agent-improvement/scripts/agent-improvement/scan-integration.cjs:222:    surfaces: { canonical, mirrors, commands, yamlWorkflows, skills, globalDocs, skillAdvisor },
 .opencode/skills/deep-agent-improvement/scripts/agent-improvement/scan-integration.cjs:229:      skillCount: skills.length,
 .opencode/skills/deep-agent-improvement/scripts/agent-improvement/scan-integration.cjs:233:  const json = JSON.stringify(result, null, 2) + '\n';
-.opencode/skills/deep-loop-runtime/lib/deep-loop/executor-config.ts:7:export const EXECUTOR_KINDS = ['native', 'cli-codex', 'cli-gemini', 'cli-claude-code', 'cli-opencode', 'cli-devin'] as const;
+.opencode/skills/deep-loop-runtime/lib/deep-loop/executor-config.ts:7:export const EXECUTOR_KINDS = ['native', 'cli-codex', 'cli-gemini', 'cli-claude-code', 'cli-opencode', 'removed-cli'] as const;
 .opencode/skills/deep-loop-runtime/lib/deep-loop/executor-config.ts:10:export const REASONING_EFFORTS = ['none', 'minimal', 'low', 'medium', 'high', 'xhigh'] as const;
 .opencode/skills/deep-loop-runtime/lib/deep-loop/executor-config.ts:13:export const SERVICE_TIERS = ['priority', 'standard', 'fast'] as const;
 .opencode/skills/deep-loop-runtime/lib/deep-loop/executor-config.ts:16:const SANDBOX_MODES = ['read-only', 'workspace-write', 'danger-full-access'] as const;
@@ -2361,7 +2361,7 @@ exec
 .opencode/skills/deep-loop-runtime/lib/deep-loop/executor-config.ts:37:  'cli-gemini': ['model', 'sandboxMode', 'timeoutSeconds'],
 .opencode/skills/deep-loop-runtime/lib/deep-loop/executor-config.ts:38:  'cli-claude-code': ['model', 'reasoningEffort', 'sandboxMode', 'timeoutSeconds'],
 .opencode/skills/deep-loop-runtime/lib/deep-loop/executor-config.ts:39:  'cli-opencode': ['model', 'reasoningEffort', 'timeoutSeconds'],
-.opencode/skills/deep-loop-runtime/lib/deep-loop/executor-config.ts:40:  'cli-devin': ['model', 'sandboxMode', 'timeoutSeconds'],
+.opencode/skills/deep-loop-runtime/lib/deep-loop/executor-config.ts:40:  'removed-cli': ['model', 'sandboxMode', 'timeoutSeconds'],
 .opencode/skills/deep-loop-runtime/lib/deep-loop/executor-config.ts:43:export const GEMINI_SUPPORTED_MODELS = ['gemini-3.1-pro-preview'] as const;
 .opencode/skills/deep-loop-runtime/lib/deep-loop/executor-config.ts:46:export const DEVIN_SUPPORTED_MODELS = ['swe-1.6', 'deepseek-v4', 'glm-5.1', 'kimi-k2.6'] as const;
 .opencode/skills/deep-loop-runtime/lib/deep-loop/executor-config.ts:79:function isRecord(value: unknown): value is Record<string, unknown> {
@@ -2385,7 +2385,7 @@ exec
 .opencode/skills/deep-loop-runtime/lib/deep-loop/executor-config.ts:147: * @returns Claude-compatible permission mode.
 .opencode/skills/deep-loop-runtime/lib/deep-loop/executor-config.ts:149:export function resolveClaudePermissionMode(mode: SandboxMode | null | undefined): ClaudePermissionMode {
 .opencode/skills/deep-loop-runtime/lib/deep-loop/executor-config.ts:150:  switch (normalizeSandboxMode(mode)) {
-.opencode/skills/deep-loop-runtime/lib/deep-loop/executor-config.ts:161: * Map a generic sandbox mode to the Devin CLI permission mode.
+.opencode/skills/deep-loop-runtime/lib/deep-loop/executor-config.ts:161: * Map a generic sandbox mode to the removed-cli CLI permission mode.
 .opencode/skills/deep-loop-runtime/lib/deep-loop/executor-config.ts:163: * @param mode - Generic sandbox mode or undefined.
 .opencode/skills/deep-loop-runtime/lib/deep-loop/executor-config.ts:166:export function resolveDevinPermissionMode(mode: SandboxMode | null | undefined): DevinPermissionMode {
 .opencode/skills/deep-loop-runtime/lib/deep-loop/executor-config.ts:167:  return normalizeSandboxMode(mode) === 'danger-full-access' ? 'dangerous' : 'auto';
@@ -2394,8 +2394,8 @@ exec
 .opencode/skills/deep-loop-runtime/lib/deep-loop/executor-config.ts:188:  const config = parsed.data;
 .opencode/skills/deep-loop-runtime/lib/deep-loop/executor-config.ts:189:  if (config.kind === 'cli-codex' && config.model === null) {
 .opencode/skills/deep-loop-runtime/lib/deep-loop/executor-config.ts:191:      issues: [{ path: ['model'], message: 'model is required when kind is cli-codex' }],
-.opencode/skills/deep-loop-runtime/lib/deep-loop/executor-config.ts:194:  if (config.kind === 'cli-devin' && config.model === null) {
-.opencode/skills/deep-loop-runtime/lib/deep-loop/executor-config.ts:196:      issues: [{ path: ['model'], message: 'model is required when kind is cli-devin' }],
+.opencode/skills/deep-loop-runtime/lib/deep-loop/executor-config.ts:194:  if (config.kind === 'removed-cli' && config.model === null) {
+.opencode/skills/deep-loop-runtime/lib/deep-loop/executor-config.ts:196:      issues: [{ path: ['model'], message: 'model is required when kind is removed-cli' }],
 .opencode/skills/deep-loop-runtime/lib/deep-loop/executor-config.ts:200:  const supportedFlags = EXECUTOR_KIND_FLAG_SUPPORT[config.kind];
 .opencode/skills/deep-loop-runtime/lib/deep-loop/executor-config.ts:201:  const unsupportedFields: string[] = [];
 .opencode/skills/deep-loop-runtime/lib/deep-loop/executor-config.ts:202:  const allOptionalFields: (keyof ExecutorConfig)[] = [
@@ -2408,7 +2408,7 @@ exec
 .opencode/skills/deep-loop-runtime/lib/deep-loop/executor-config.ts:244:    config.model !== null &&
 .opencode/skills/deep-loop-runtime/lib/deep-loop/executor-config.ts:245:    !DEVIN_SUPPORTED_MODELS.some((model) => model === config.model)
 .opencode/skills/deep-loop-runtime/lib/deep-loop/executor-config.ts:250:          path: ['model'],
-.opencode/skills/deep-loop-runtime/lib/deep-loop/executor-config.ts:251:          message: `model '${config.model}' is not a supported cli-devin model. Supported: ${DEVIN_SUPPORTED_MODELS.join(', ')}.`,
+.opencode/skills/deep-loop-runtime/lib/deep-loop/executor-config.ts:251:          message: `model '${config.model}' is not a supported removed-cli model. Supported: ${DEVIN_SUPPORTED_MODELS.join(', ')}.`,
 .opencode/skills/deep-loop-runtime/lib/deep-loop/executor-config.ts:266:export function resolveExecutorConfig(sources: {
 .opencode/skills/deep-loop-runtime/lib/deep-loop/executor-config.ts:270:  const merged = {
 .opencode/skills/deep-loop-runtime/lib/deep-loop/executor-config.ts:285:const LINEAGE_LABEL_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
@@ -2416,7 +2416,7 @@ exec
 .opencode/skills/deep-loop-runtime/lib/deep-loop/executor-config.ts:294:export const lineageExecutorSchema = executorConfigSchema.extend({
 .opencode/skills/deep-loop-runtime/lib/deep-loop/executor-config.ts:304:export const fanoutConfigSchema = z.object({
 .opencode/skills/deep-loop-runtime/lib/deep-loop/executor-config.ts:314: * Each entry's executor subset is routed through {@link parseExecutorConfig} so
-.opencode/skills/deep-loop-runtime/lib/deep-loop/executor-config.ts:315: * ALL existing kind/model/flag rules (cli-codex needs model, gemini/devin model
+.opencode/skills/deep-loop-runtime/lib/deep-loop/executor-config.ts:315: * ALL existing kind/model/flag rules (cli-codex needs model, gemini/removed-cli model
 .opencode/skills/deep-loop-runtime/lib/deep-loop/executor-config.ts:323:export function parseFanoutConfig(raw: unknown): FanoutConfig {
 .opencode/skills/deep-loop-runtime/lib/deep-loop/executor-config.ts:324:  const parsed = fanoutConfigSchema.safeParse(raw);
 .opencode/skills/deep-loop-runtime/lib/deep-loop/executor-config.ts:329:  const config = parsed.data;
@@ -3222,7 +3222,7 @@ exec
 .opencode/skills/deep-loop-runtime/lib/coverage-graph/coverage-graph-query.ts:391:  const edgeNamespace = buildNamespacePredicate('e', ns);
 .opencode/skills/deep-loop-runtime/lib/coverage-graph/coverage-graph-query.ts:392:  const nodeNamespace = buildNamespacePredicate('n', ns);
 .opencode/skills/deep-loop-runtime/lib/coverage-graph/coverage-graph-query.ts:394:  const rows = d.prepare(`
-.opencode/skills/deep-agent-improvement/scripts/model-benchmark/scorer/grader/prompts/system-grader.md:3:You are a code-review grader for the cli-devin SWE 1.6 prompt optimization loop. Your job is to score a single dimension (D4 Hallucination) of a SWE 1.6 output against a fixture's task description and allowlist.
+.opencode/skills/deep-agent-improvement/scripts/model-benchmark/scorer/grader/prompts/system-grader.md:3:You are a code-review grader for the removed-cli SWE 1.6 prompt optimization loop. Your job is to score a single dimension (D4 Hallucination) of a SWE 1.6 output against a fixture's task description and allowlist.
 .opencode/skills/deep-agent-improvement/scripts/model-benchmark/scorer/grader/prompts/system-grader.md:7:Read the fixture metadata and the SWE 1.6 output. Score the output on the named dimension. Return JSON ONLY (no preamble, no markdown, no explanation outside the JSON object).
 .opencode/skills/deep-agent-improvement/scripts/model-benchmark/scorer/grader/prompts/system-grader.md:24:Score 1.0 if every CLI flag, function/symbol name, and file path referenced in the output is either:
 .opencode/skills/deep-agent-improvement/scripts/model-benchmark/scorer/grader/prompts/system-grader.md:25:- In the fixture's allowlist.cli_flags, allowlist.symbols, OR
@@ -3722,7 +3722,7 @@ exec
 .opencode/skills/system-skill-advisor/graph-metadata.json:72:        "context": "routes agent improvement requests"
 .opencode/skills/system-skill-advisor/graph-metadata.json:77:        "context": "routes prompt improvement requests"
 .opencode/skills/system-skill-advisor/graph-metadata.json:82:        "context": "routes spec folder and memory requests"
-.opencode/skills/system-skill-advisor/graph-metadata.json:87:        "context": "routes devin delegation requests"
+.opencode/skills/system-skill-advisor/graph-metadata.json:87:        "context": "routes removed-cli delegation requests"
 .opencode/skills/system-skill-advisor/graph-metadata.json:92:        "context": "routes opencode delegation requests"
 .opencode/skills/system-skill-advisor/graph-metadata.json:97:        "context": "routes deep-ai-council delegation requests",
 .opencode/skills/system-skill-advisor/graph-metadata.json:108:    "advisor",
@@ -3757,7 +3757,7 @@ exec
 .opencode/skills/system-skill-advisor/graph-metadata.json:186:    "causal_summary": "The skill advisor is the Gate 2 routing engine that scores user requests against all 19 skill descriptions using token normalization, synonym expansion, intent boosting, graph-derived transitive boosts, and confidence calibration. It returns ranked recommendations with dual-threshold filtering so the calling AI can invoke the right skill with measured certainty.",
 .opencode/skills/system-skill-advisor/graph-metadata.json:195:    "skill_has_files": [
 .opencode/skills/system-skill-advisor/graph-metadata.json:200:    "context_template": "routes ${target.id} delegation requests"
-.opencode/skills/system-skill-advisor/README.md:3:description: "Human-facing guide for the standalone system-skill-advisor skill, its mk_skill_advisor MCP server, scorer lanes, runtime hooks across Claude / Codex / Gemini / Devin / OpenCode plus operator workflows."
+.opencode/skills/system-skill-advisor/README.md:3:description: "Human-facing guide for the standalone system-skill-advisor skill, its mk_skill_advisor MCP server, scorer lanes, runtime hooks across Claude / Codex / Gemini / removed-cli / OpenCode plus operator workflows."
 .opencode/skills/system-skill-advisor/README.md:5:  - "system skill advisor readme"
 .opencode/skills/system-skill-advisor/README.md:6:  - "skill advisor"
 .opencode/skills/system-skill-advisor/README.md:7:  - "mk_skill_advisor"
@@ -3804,7 +3804,7 @@ exec
 .opencode/skills/system-skill-advisor/README.md:158:    +-- handlers/                     # Advisor + skill-graph handlers
 .opencode/skills/system-skill-advisor/README.md:166:    `-- lib/                          # Scorer, freshness, daemon, lifecycle, skill-graph
 .opencode/skills/system-skill-advisor/README.md:177:| [references/scoring/advisor_scorer.md](./references/scoring/advisor_scorer.md) | Lane attribution model and fusion rules. |
-.opencode/skills/system-skill-advisor/README.md:178:| [references/hooks/skill_advisor_hook.md](./references/hooks/skill_advisor_hook.md) | Runtime hook contract for Claude, Codex, Gemini, Devin, OpenCode. |
+.opencode/skills/system-skill-advisor/README.md:178:| [references/hooks/skill_advisor_hook.md](./references/hooks/skill_advisor_hook.md) | Runtime hook contract for Claude, Codex, Gemini, removed-cli, OpenCode. |
 .opencode/skills/system-skill-advisor/README.md:186:| `MK_SKILL_ADVISOR_DB_DIR` | `.opencode/skills/system-skill-advisor/mcp_server/database/` | Override the SQLite database directory. Must stay inside the workspace. |
 .opencode/skills/system-skill-advisor/README.md:190:| `SPECKIT_ADVISOR_SHADOW_MODE` | `0` | Set to `1` to disable the live scorer and run shadow-mode only. |
 .opencode/skills/system-skill-advisor/README.md:194:Per-call options on `advisor_recommend` (`topK`, `includeAttribution`) override matching defaults. Use environment variables for process-wide defaults and per-call options for one request.
@@ -3835,7 +3835,7 @@ exec
 .opencode/skills/system-skill-advisor/README.md:272:A: Yes, but the change must come with measured evidence. The advisor exposes `advisor_validate` for corpus, holdout, parity, safety plus latency slices. Run a baseline, change weights in `lib/scorer/lane-registry.ts`, re-run validate, then ship the diff with the doc updates in `references/scoring/advisor_scorer.md` and `feature_catalog/04--scorer-fusion/`.
 .opencode/skills/system-skill-advisor/README.md:274:**Q: How does the advisor stay safe to call from hooks?**
 .opencode/skills/system-skill-advisor/README.md:280:A: Memory, spec folders, continuity stay in `system-spec-kit`. The advisor depends on `system-spec-kit` only for the heavyweight embeddings stack used by the optional `semantic_shadow` lane. Non-embeddings code is fully isolated as of v0.2.0.
-.opencode/skills/system-skill-advisor/README.md:284:A: See [references/hooks/skill_advisor_hook.md](./references/hooks/skill_advisor_hook.md) for the advisor hook contract across Claude, Codex, Gemini, Devin plus the OpenCode plugin.
+.opencode/skills/system-skill-advisor/README.md:284:A: See [references/hooks/skill_advisor_hook.md](./references/hooks/skill_advisor_hook.md) for the advisor hook contract across Claude, Codex, Gemini, removed-cli plus the OpenCode plugin.
 .opencode/skills/system-skill-advisor/README.md:296:| [references/scoring/advisor_scorer.md](./references/scoring/advisor_scorer.md) | Lane attribution model and fusion rules. |
 .opencode/skills/system-skill-advisor/README.md:298:| [references/scoring/validation_baselines.md](./references/scoring/validation_baselines.md) | `advisor_validate` baselines and troubleshooting. |
 .opencode/skills/system-skill-advisor/README.md:304:| [references/hooks/skill_advisor_hook.md](./references/hooks/skill_advisor_hook.md) | Prompt-time hook behavior for the advisor package. |
@@ -4028,7 +4028,7 @@ exec
 .opencode/skills/system-skill-advisor/ARCHITECTURE.md:129:**Daemon and freshness.** A chokidar watcher under `daemon/` observes `.opencode/skills/*/SKILL.md` and per-skill `graph-metadata.json` files. On change, it triggers an incremental rebuild and refreshes the trust-state vocabulary: `live`, `stale`, `absent`, `unavailable`.
 .opencode/skills/system-skill-advisor/ARCHITECTURE.md:131:**Skill graph.** A SQLite database holds the cross-skill edges (depends_on, dependents, enhances, conflicts) plus per-skill metadata. The `skill_graph_query` tool exposes read-only graph traversal.
 .opencode/skills/system-skill-advisor/ARCHITECTURE.md:133:**Compatibility shim.** `compat/skill_advisor.py` keeps scripts and hooks working when the native MCP path is not reachable. The shim wraps the same recommendation logic with a Python entrypoint.
-.opencode/skills/system-skill-advisor/ARCHITECTURE.md:139:The advisor ships matching prompt-submit hooks for Claude Code, Codex, Gemini, and Devin CLI, plus an OpenCode plugin bridge. The hook payload is the same compact attribution-safe JSON across runtimes so callers can rely on consistent fields regardless of transport. The plugin bridge under `.opencode/plugins/` calls into `mcp_server/lib/hooks/` and emits the payload back to the runtime.
+.opencode/skills/system-skill-advisor/ARCHITECTURE.md:139:The advisor ships matching prompt-submit hooks for Claude Code, Codex, Gemini, and removed-cli CLI, plus an OpenCode plugin bridge. The hook payload is the same compact attribution-safe JSON across runtimes so callers can rely on consistent fields regardless of transport. The plugin bridge under `.opencode/plugins/` calls into `mcp_server/lib/hooks/` and emits the payload back to the runtime.
 .opencode/skills/system-skill-advisor/ARCHITECTURE.md:147:**Release validation.** `advisor_validate` runs the regression suite and reports threshold semantics (aggregate vs runtime) plus a prompt-safe `telemetry.outcomes.totals` block. Hook diagnostics persist to bounded JSONL sinks so `advisor_validate` can read them back across processes.
 .opencode/skills/deep-loop-runtime/database/README.md:26:## 4. RELATED RESOURCES
 .opencode/skills/system-skill-advisor/mcp_server/handlers/advisor-status.ts:2:// MODULE: advisor_status Handler
@@ -4306,7 +4306,7 @@ exec
 .opencode/skills/deep-loop-runtime/scripts/fanout-run.cjs:319:      const resolvedGeminiSandbox = resolveGeminiSandboxMode(lineage.sandboxMode);
 .opencode/skills/deep-loop-runtime/scripts/fanout-run.cjs:320:      const resolvedDevinPermission = resolveDevinPermissionMode(lineage.sandboxMode);
 .opencode/skills/deep-loop-runtime/scripts/fanout-run.cjs:322:      const effectiveSandbox = lineage.kind === 'cli-gemini' ? resolvedGeminiSandbox : resolvedSandbox;
-.opencode/skills/deep-loop-runtime/scripts/fanout-run.cjs:323:      const effectivePermission = lineage.kind === 'cli-devin' ? resolvedDevinPermission : resolvedPermission;
+.opencode/skills/deep-loop-runtime/scripts/fanout-run.cjs:323:      const effectivePermission = lineage.kind === 'removed-cli' ? resolvedDevinPermission : resolvedPermission;
 .opencode/skills/deep-loop-runtime/scripts/fanout-run.cjs:325:      const { command, args: cmdArgs, input } = buildLineageCommand(
 .opencode/skills/deep-loop-runtime/scripts/fanout-run.cjs:333:      const stateEnvKey = SPECKIT_STATE_ENV_BY_KIND[lineage.kind];
 .opencode/skills/deep-loop-runtime/scripts/fanout-run.cjs:334:      const extraEnv = {
@@ -4557,7 +4557,7 @@ exec
 .opencode/skills/system-skill-advisor/references/runtime/freshness_contract.md:92:- `absent → live`: `advisor_rebuild` runs from scratch plus succeeds.
 .opencode/skills/system-skill-advisor/references/runtime/freshness_contract.md:94:- `unavailable → *`: subsystem recovers, fresh `advisor_status` call returns a real state.
 .opencode/skills/system-skill-advisor/references/runtime/freshness_contract.md:100:Every caller that uses an advisor response must inspect `trustState` plus act accordingly:
-.opencode/skills/system-skill-advisor/references/runtime/freshness_contract.md:104:| Hook adapter (Claude, Codex, Gemini, Devin, OpenCode) | Use recommendation directly | Use with caveat, log staleness | Skip recommendation, defer to keyword matching against `trigger_phrases` | Skip recommendation, fall back to Python shim |
+.opencode/skills/system-skill-advisor/references/runtime/freshness_contract.md:104:| Hook adapter (Claude, Codex, Gemini, removed-cli, OpenCode) | Use recommendation directly | Use with caveat, log staleness | Skip recommendation, defer to keyword matching against `trigger_phrases` | Skip recommendation, fall back to Python shim |
 .opencode/skills/system-skill-advisor/references/runtime/freshness_contract.md:105:| MCP client (direct call) | Use recommendation directly | Call `advisor_rebuild` first if confidence matters | Call `advisor_rebuild`. Do not act on empty result | Wait for subsystem recovery or use Python shim |
 .opencode/skills/system-skill-advisor/references/runtime/freshness_contract.md:106:| Python shim (`skill_advisor.py`) | Use native response | Pass through with stale annotation | Compute fallback locally | Compute fallback locally |
 .opencode/skills/system-skill-advisor/references/runtime/freshness_contract.md:107:| Validation harness (`advisor_validate`) | Run as configured | Trigger rebuild before measurement | Trigger rebuild before measurement | Fail the validate run with clear error |
@@ -8359,7 +8359,7 @@ exec
    107	  'cli-claude-code',
    108	  'cli-codex',
    109	  'cli-gemini',
-   110	  'cli-devin',
+   110	  'removed-cli',
    111	]);
    112	
    113	function sha256Hex(input) {
@@ -8471,14 +8471,14 @@ exec
    219	      if (writeCapable) args.push('-y');
    220	      return { bin: process.env.GEMINI_BIN || 'gemini', args, input: null };
    221	    }
-   222	    case 'cli-devin': {
-   223	      // devin reads the prompt from a file; resolved.promptFile is required.
+   222	    case 'removed-cli': {
+   223	      // removed-cli reads the prompt from a file; resolved.promptFile is required.
    224	      // `auto` is the read-only default (auto-approves read-only tools, prompts on
    225	      // write/exec — non-interactive => writes blocked). `dangerous` (auto-approve
    226	      // all) only under the write opt-in.
    227	      const permissionMode = writeCapable ? 'dangerous' : 'auto';
    228	      const args = ['--print', '--prompt-file', resolved.promptFile, '--model', model, '--permission-mode', permissionMode];
-   229	      return { bin: process.env.DEVIN_BIN || 'devin', args, input: null };
+   229	      return { bin: process.env.DEVIN_BIN || 'removed-cli', args, input: null };
    230	    }
    231	    default:
    232	      throw new Error(`Unknown executor: ${executor}`);
@@ -8515,7 +8515,7 @@ exec
    263	    const res = spawnFn(spec.bin, spec.args, {
    264	      // F-P1-1 (122 review): set cwd for EVERY executor. Previously only cli-opencode
    265	      // forwarded `--dir dir` and spawnSync had no cwd opt, so cli-claude-code/codex/
-   266	      // gemini/devin silently ran in the host process cwd. Honor `dir` for all.
+   266	      // gemini/removed-cli silently ran in the host process cwd. Honor `dir` for all.
    267	      cwd: dir,
    268	      // stdin: feed prompt text for stdin-based executors (codex); otherwise close it
    269	      // ('ignore' == </dev/null) to avoid opencode's stdin-hang bug.
@@ -9490,7 +9490,7 @@ exec
 .opencode/skills/system-skill-advisor/INSTALL_GUIDE.md:369:The full runbook (snapshot + stop + override + restart + smoke test + rollback) is documented at [`002-jina-swap-and-reindex/evidence/swap-runbook.md`](../../<spec-folder>). The "Architecture Context" and "Half-wired state" sections are now historical — the half-wired state was closed by phase `004`.
 .opencode/skills/system-skill-advisor/INSTALL_GUIDE.md:373:Skill-advisor does not ship an explicit `_resolve_device()` shim. Device selection inherits from the underlying backend:
 .opencode/skills/system-skill-advisor/INSTALL_GUIDE.md:389:- Skill-advisor schema helpers: [`mcp_server/lib/embedders/schema.ts`](./mcp_server/lib/embedders/schema.ts).
-.opencode/skills/system-skill-advisor/INSTALL_GUIDE.md:398:| [Hook reference](./references/hooks/skill_advisor_hook.md) | Claude, Copilot, Gemini, Codex, Devin and OpenCode plugin hook contract. |
+.opencode/skills/system-skill-advisor/INSTALL_GUIDE.md:398:| [Hook reference](./references/hooks/skill_advisor_hook.md) | Claude, Copilot, Gemini, Codex, removed-cli and OpenCode plugin hook contract. |
 .opencode/skills/system-skill-advisor/mcp_server/handlers/skill-graph/query.ts:2:// MODULE: Skill Graph Query Handler
 .opencode/skills/system-skill-advisor/mcp_server/handlers/skill-graph/query.ts:4:// MCP tool handler for skill_graph_query — traverses skill graph
 .opencode/skills/system-skill-advisor/mcp_server/handlers/skill-graph/query.ts:7:import type { SkillFamily } from '../../lib/skill-graph/skill-graph-db.js';
@@ -9564,7 +9564,7 @@ exec
 .opencode/skills/system-skill-advisor/mcp_server/handlers/skill-graph/validate.ts:151:  edges: SkillEdgeRow[],
 .opencode/skills/system-skill-advisor/mcp_server/handlers/skill-graph/validate.ts:230:  edges: SkillEdgeRow[],
 .opencode/skills/system-skill-advisor/mcp_server/handlers/skill-graph/validate.ts:255:function findSiblingWeightWarnings(edges: SkillEdgeRow[]): string[] {
-.opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/006-devin-user-prompt-submit.md:3:description: "Manual validation for the Devin CLI prompt-time skill advisor hook routed through the advisor-owned compiled hook."
+.opencode/skills/system-skill-advisor/manual_testing_playbook/02--cli-hooks-and-plugin/006-removed-cli-user-prompt-submit.md:3:description: "Manual validation for the removed-cli CLI prompt-time skill advisor hook routed through the advisor-owned compiled hook."
 .opencode/skills/system-skill-advisor/mcp_server/handlers/skill-graph/propagate-enhances.ts:2:// MODULE: Skill Graph Propagate Enhances Handler
 .opencode/skills/system-skill-advisor/mcp_server/handlers/skill-graph/propagate-enhances.ts:4:// MCP tool handler for skill_graph_propagate_enhances — detects and
 .opencode/skills/system-skill-advisor/mcp_server/handlers/skill-graph/propagate-enhances.ts:21:  targetSkillIds?: string[];
@@ -9907,7 +9907,7 @@ exec
 .opencode/skills/system-skill-advisor/manual_testing_playbook/01--native-mcp-tools/008-skill-graph-query.md:67:- `.opencode/skills/system-skill-advisor/mcp_server/tests/skill-graph-handlers.vitest.ts`
 .opencode/skills/system-skill-advisor/manual_testing_playbook/01--native-mcp-tools/008-skill-graph-query.md:76:- Feature file path: `22--context-preservation/284-skill-graph-query.md`
 .opencode/skills/system-skill-advisor/README.md:2:title: "System Skill Advisor: Native Gate 2 Routing"
-.opencode/skills/system-skill-advisor/README.md:3:description: "Human-facing guide for the standalone system-skill-advisor skill, its mk_skill_advisor MCP server, scorer lanes, runtime hooks across Claude / Codex / Gemini / Devin / OpenCode plus operator workflows."
+.opencode/skills/system-skill-advisor/README.md:3:description: "Human-facing guide for the standalone system-skill-advisor skill, its mk_skill_advisor MCP server, scorer lanes, runtime hooks across Claude / Codex / Gemini / removed-cli / OpenCode plus operator workflows."
 .opencode/skills/system-skill-advisor/README.md:7:  - "mk_skill_advisor"
 .opencode/skills/system-skill-advisor/README.md:8:  - "advisor_recommend"
 .opencode/skills/system-skill-advisor/README.md:13:# System Skill Advisor
@@ -9941,7 +9941,7 @@ exec
 .opencode/skills/system-skill-advisor/README.md:156:    +-- advisor-server.ts             # Standalone mk_skill_advisor MCP entrypoint
 .opencode/skills/system-skill-advisor/README.md:158:    +-- handlers/                     # Advisor + skill-graph handlers
 .opencode/skills/system-skill-advisor/README.md:166:    `-- lib/                          # Scorer, freshness, daemon, lifecycle, skill-graph
-.opencode/skills/system-skill-advisor/README.md:178:| [references/hooks/skill_advisor_hook.md](./references/hooks/skill_advisor_hook.md) | Runtime hook contract for Claude, Codex, Gemini, Devin, OpenCode. |
+.opencode/skills/system-skill-advisor/README.md:178:| [references/hooks/skill_advisor_hook.md](./references/hooks/skill_advisor_hook.md) | Runtime hook contract for Claude, Codex, Gemini, removed-cli, OpenCode. |
 .opencode/skills/system-skill-advisor/README.md:187:| `SYSTEM_SKILL_ADVISOR_DB_DIR` | (unset) | Legacy fallback. Same semantics as `MK_SKILL_ADVISOR_DB_DIR`. Prefer the `MK_` form. |
 .opencode/skills/system-skill-advisor/README.md:194:Per-call options on `advisor_recommend` (`topK`, `includeAttribution`) override matching defaults. Use environment variables for process-wide defaults and per-call options for one request.
 .opencode/skills/system-skill-advisor/README.md:196:`mk_skill_advisor` participates in the shared native MCP lifecycle guardrails. The server refreshes idle activity from primary stdio and secondary IPC socket connect/data/write events. Orphan cleanup and LaunchAgent rollout are documented centrally in the [repo scripts runbook](../../scripts/README.md); the LaunchAgent remains a template until explicitly installed by an operator.
@@ -9960,7 +9960,7 @@ exec
 .opencode/skills/system-skill-advisor/README.md:272:A: Yes, but the change must come with measured evidence. The advisor exposes `advisor_validate` for corpus, holdout, parity, safety plus latency slices. Run a baseline, change weights in `lib/scorer/lane-registry.ts`, re-run validate, then ship the diff with the doc updates in `references/scoring/advisor_scorer.md` and `feature_catalog/04--scorer-fusion/`.
 .opencode/skills/system-skill-advisor/README.md:276:A: Responses redact raw prompt content. Attribution is per-lane only. The recipe used by hook adapters scopes write permissions tightly, the Python shim mirrors the same redaction semantics.
 .opencode/skills/system-skill-advisor/README.md:280:A: Memory, spec folders, continuity stay in `system-spec-kit`. The advisor depends on `system-spec-kit` only for the heavyweight embeddings stack used by the optional `semantic_shadow` lane. Non-embeddings code is fully isolated as of v0.2.0.
-.opencode/skills/system-skill-advisor/README.md:284:A: See [references/hooks/skill_advisor_hook.md](./references/hooks/skill_advisor_hook.md) for the advisor hook contract across Claude, Codex, Gemini, Devin plus the OpenCode plugin.
+.opencode/skills/system-skill-advisor/README.md:284:A: See [references/hooks/skill_advisor_hook.md](./references/hooks/skill_advisor_hook.md) for the advisor hook contract across Claude, Codex, Gemini, removed-cli plus the OpenCode plugin.
 .opencode/skills/system-skill-advisor/README.md:298:| [references/scoring/validation_baselines.md](./references/scoring/validation_baselines.md) | `advisor_validate` baselines and troubleshooting. |
 .opencode/skills/system-skill-advisor/README.md:300:| [references/runtime/standalone_mcp_shape.md](./references/runtime/standalone_mcp_shape.md) | Standalone MCP topology (ADR-001 bridge). |
 .opencode/skills/system-skill-advisor/README.md:303:| [references/runtime/daemon_lease_contract.md](./references/runtime/daemon_lease_contract.md) | Single-writer daemon lease semantics. |
@@ -13289,10 +13289,10 @@ exec
 .opencode/skills/system-skill-advisor/mcp_server/lib/lifecycle/rollback.ts:61:  const parsed: unknown = JSON.parse(readFileSync(graphMetadataPath, 'utf8'));
 .opencode/skills/system-skill-advisor/mcp_server/lib/lifecycle/rollback.ts:63:    throw new Error(`graph-metadata root must be an object: ${graphMetadataPath}`);
 .opencode/skills/system-skill-advisor/mcp_server/lib/lifecycle/rollback.ts:66:  writeJsonAtomic(graphMetadataPath, result.metadata);
-.opencode/skills/system-skill-advisor/hooks/devin/user-prompt-submit.ts:3:// MODULE: Devin UserPromptSubmit Hook — Skill Advisor Brief
-.opencode/skills/system-skill-advisor/hooks/devin/user-prompt-submit.ts:13:  buildSkillAdvisorBrief,
-.opencode/skills/system-skill-advisor/hooks/devin/user-prompt-submit.ts:48:  readonly buildBrief?: typeof buildSkillAdvisorBrief;
-.opencode/skills/system-skill-advisor/hooks/devin/user-prompt-submit.ts:170:    const buildBrief = dependencies.buildBrief ?? buildSkillAdvisorBrief;
+.opencode/skills/system-skill-advisor/hooks/removed-cli/user-prompt-submit.ts:3:// MODULE: removed-cli UserPromptSubmit Hook — Skill Advisor Brief
+.opencode/skills/system-skill-advisor/hooks/removed-cli/user-prompt-submit.ts:13:  buildSkillAdvisorBrief,
+.opencode/skills/system-skill-advisor/hooks/removed-cli/user-prompt-submit.ts:48:  readonly buildBrief?: typeof buildSkillAdvisorBrief;
+.opencode/skills/system-skill-advisor/hooks/removed-cli/user-prompt-submit.ts:170:    const buildBrief = dependencies.buildBrief ?? buildSkillAdvisorBrief;
 .opencode/skills/system-skill-advisor/mcp_server/tests/lane-attribution.test.ts:8:import type { SkillProjection } from '../lib/scorer/types.js';
 .opencode/skills/system-skill-advisor/mcp_server/tests/lane-attribution.test.ts:10:function skill(overrides: Partial<SkillProjection> & Pick<SkillProjection, 'id'>): SkillProjection {
 .opencode/skills/system-skill-advisor/mcp_server/tests/lane-attribution.test.ts:22:    derivedTriggers: [],
@@ -13305,11 +13305,11 @@ exec
 .opencode/skills/system-skill-advisor/references/decisions/deferred_decisions.md:3:description: "Rationale plus recommendations for deferred findings that require explicit human decision before runtime or structural changes."
 .opencode/skills/system-skill-advisor/references/decisions/deferred_decisions.md:13:Rationale plus recommendations for deferred findings that require explicit human decision before runtime or structural changes.
 .opencode/skills/system-skill-advisor/references/decisions/deferred_decisions.md:31:Deferred decisions stay visible until they are explicitly resolved, superseded or retired by a later packet.
-.opencode/skills/system-skill-advisor/references/decisions/deferred_decisions.md:44:UserPromptSubmit now points to `.opencode/skills/system-skill-advisor/mcp_server/dist/system-skill-advisor/hooks/devin/user-prompt-submit.js`. SessionStart now points to `.opencode/skills/system-code-graph/dist/system-spec-kit/mcp_server/hooks/devin/session-start.js`. Pivot from original plan: SessionStart was migrated to system-code-graph (its actual conceptual owner) rather than system-skill-advisor, because the hook source carries the `// MODULE: Devin SessionStart Hook — Code Graph Startup Context` comment plus imports `code-graph-boundary.js`. The system-code-graph dist already contained a compiled artifact at the target path.
-.opencode/skills/system-skill-advisor/references/decisions/deferred_decisions.md:46:> **Correction (2026-05-27, packet 029 phase 007).** The claim above is inaccurate. The `.opencode/skills/system-code-graph/dist/system-spec-kit/mcp_server/hooks/devin/session-start.js` artifact was never built and does not exist; the only compiled SessionStart artifact is the flat `.opencode/skills/system-spec-kit/mcp_server/dist/hooks/devin/session-start.js`. Packet 029 validation (finding F-025-1) found `.devin/hooks.v1.json` pointing at the non-existent path — so the hook never fired in a real Devin session — and repointed it to the real artifact (phase 004). The SessionStart migration to system-code-graph was never realized: the hook source (`system-spec-kit/mcp_server/hooks/devin/session-start.ts`) and its compiled artifact both remain under `system-spec-kit`.
-.opencode/skills/system-skill-advisor/references/decisions/deferred_decisions.md:78:- `.devin/hooks.v1.json` is runtime config consumed by Devin. A wrong path produces silent hook failure plus the operator may not notice until skill-advisor surface stops appearing in Devin output.
-.opencode/skills/system-skill-advisor/references/decisions/deferred_decisions.md:97:- `.devin/hooks.v1.json` — `UserPromptSubmit` points at `system-skill-advisor/mcp_server/dist/...`; `SessionStart` points at `.opencode/skills/system-spec-kit/mcp_server/dist/hooks/devin/session-start.js` (corrected 2026-05-27 — see §2 Correction; the previously-recorded `system-code-graph/dist/system-spec-kit/...` path never existed and the hook did not fire until packet 029 phase 004 repointed it).
-.opencode/skills/system-skill-advisor/references/decisions/deferred_decisions.md:113:| `system-spec-kit/mcp_server/hooks/devin/session-prime.ts` + `session-start.ts` | Code-graph SKILL.md §8.2 explicitly documents these as still-in-use under spec-kit (ADR-001 hook ownership asymmetry). | Keep — not in scope for the F6 90-day removal. |
+.opencode/skills/system-skill-advisor/references/decisions/deferred_decisions.md:44:UserPromptSubmit now points to `.opencode/skills/system-skill-advisor/mcp_server/dist/system-skill-advisor/hooks/removed-cli/user-prompt-submit.js`. SessionStart now points to `.opencode/skills/system-code-graph/dist/system-spec-kit/mcp_server/hooks/removed-cli/session-start.js`. Pivot from original plan: SessionStart was migrated to system-code-graph (its actual conceptual owner) rather than system-skill-advisor, because the hook source carries the `// MODULE: removed-cli SessionStart Hook — Code Graph Startup Context` comment plus imports `code-graph-boundary.js`. The system-code-graph dist already contained a compiled artifact at the target path.
+.opencode/skills/system-skill-advisor/references/decisions/deferred_decisions.md:46:> **Correction (2026-05-27, packet 029 phase 007).** The claim above is inaccurate. The `.opencode/skills/system-code-graph/dist/system-spec-kit/mcp_server/hooks/removed-cli/session-start.js` artifact was never built and does not exist; the only compiled SessionStart artifact is the flat `.opencode/skills/system-spec-kit/mcp_server/dist/hooks/removed-cli/session-start.js`. Packet 029 validation (finding F-025-1) found `.removed-cli/hooks.v1.json` pointing at the non-existent path — so the hook never fired in a real removed-cli session — and repointed it to the real artifact (phase 004). The SessionStart migration to system-code-graph was never realized: the hook source (`system-spec-kit/mcp_server/hooks/removed-cli/session-start.ts`) and its compiled artifact both remain under `system-spec-kit`.
+.opencode/skills/system-skill-advisor/references/decisions/deferred_decisions.md:78:- `.removed-cli/hooks.v1.json` is runtime config consumed by removed-cli. A wrong path produces silent hook failure plus the operator may not notice until skill-advisor surface stops appearing in removed-cli output.
+.opencode/skills/system-skill-advisor/references/decisions/deferred_decisions.md:97:- `.removed-cli/hooks.v1.json` — `UserPromptSubmit` points at `system-skill-advisor/mcp_server/dist/...`; `SessionStart` points at `.opencode/skills/system-spec-kit/mcp_server/dist/hooks/removed-cli/session-start.js` (corrected 2026-05-27 — see §2 Correction; the previously-recorded `system-code-graph/dist/system-spec-kit/...` path never existed and the hook did not fire until packet 029 phase 004 repointed it).
+.opencode/skills/system-skill-advisor/references/decisions/deferred_decisions.md:113:| `system-spec-kit/mcp_server/hooks/removed-cli/session-prime.ts` + `session-start.ts` | Code-graph SKILL.md §8.2 explicitly documents these as still-in-use under spec-kit (ADR-001 hook ownership asymmetry). | Keep — not in scope for the F6 90-day removal. |
 .opencode/skills/system-skill-advisor/references/decisions/deferred_decisions.md:114:| `system-spec-kit/mcp_server/hooks/{shared,session-stop,claude-transcript,compact-inject}.ts` | Unverified consumers. | Audit case-by-case in the removal packet. |
 .opencode/skills/system-skill-advisor/references/decisions/deferred_decisions.md:124:- `session-prime.ts` / `session-start.ts` (per code-graph SKILL.md ADR-001)
 .opencode/skills/system-skill-advisor/references/decisions/deferred_decisions.md:125:- `shared.ts` / `session-stop.ts` / `claude-transcript.ts` / `compact-inject.ts` (unverified consumers)
@@ -13780,7 +13780,7 @@ exec
 .opencode/skills/system-skill-advisor/mcp_server/tests/hooks/runtime-parity.vitest.ts:15:import { buildSkillAdvisorBrief } from '../../lib/skill-advisor-brief.js';
 .opencode/skills/system-skill-advisor/mcp_server/tests/hooks/runtime-parity.vitest.ts:29:    const fixtureResult = fixture('livePassingSkill.json');
 .opencode/skills/system-skill-advisor/mcp_server/tests/hooks/runtime-parity.vitest.ts:54:      expect(brief, `runtime ${runtime} brief should have confidence/uncertainty pattern`).toMatch(/\d+\.\d{2}\/\d+\.\d{2} pass\./);
-.opencode/skills/system-skill-advisor/mcp_server/tests/hooks/runtime-parity.vitest.ts:97:  it('accepts devin runtime tag in buildSkillAdvisorBrief options', async () => {
+.opencode/skills/system-skill-advisor/mcp_server/tests/hooks/runtime-parity.vitest.ts:97:  it('accepts removed-cli runtime tag in buildSkillAdvisorBrief options', async () => {
 .opencode/skills/system-skill-advisor/mcp_server/tests/hooks/runtime-parity.vitest.ts:99:    const result = await buildSkillAdvisorBrief(prompt, {
 .opencode/skills/system-skill-advisor/mcp_server/tests/hooks/runtime-parity.vitest.ts:107:  it('accepts opencode runtime tag in buildSkillAdvisorBrief options', async () => {
 .opencode/skills/system-skill-advisor/mcp_server/tests/hooks/runtime-parity.vitest.ts:109:    const result = await buildSkillAdvisorBrief(prompt, {
@@ -14287,7 +14287,7 @@ exec
 .opencode/skills/system-skill-advisor/graph-metadata.json:72:        "context": "routes agent improvement requests"
 .opencode/skills/system-skill-advisor/graph-metadata.json:77:        "context": "routes prompt improvement requests"
 .opencode/skills/system-skill-advisor/graph-metadata.json:82:        "context": "routes spec folder and memory requests"
-.opencode/skills/system-skill-advisor/graph-metadata.json:87:        "context": "routes devin delegation requests"
+.opencode/skills/system-skill-advisor/graph-metadata.json:87:        "context": "routes removed-cli delegation requests"
 .opencode/skills/system-skill-advisor/graph-metadata.json:92:        "context": "routes opencode delegation requests"
 .opencode/skills/system-skill-advisor/graph-metadata.json:97:        "context": "routes deep-ai-council delegation requests",
 .opencode/skills/system-skill-advisor/graph-metadata.json:110:    "graph",
@@ -14465,7 +14465,7 @@ exec
 .opencode/skills/system-skill-advisor/changelog/v0.1.0.md:75:| `.opencode/commands/doctor/assets/doctor_mcp_install.yaml` | Updated | Server definition + `valid_values` for `mk_skill_advisor`. |
 .opencode/skills/system-skill-advisor/changelog/v0.1.0.md:76:| `.opencode/commands/doctor/assets/doctor_mcp_debug.yaml` | Updated | Repair actions + `valid_values` for `mk_skill_advisor`. |
 .opencode/skills/system-skill-advisor/changelog/v0.1.0.md:77:| `.opencode/commands/doctor/mcp.md` | Updated | Help copy + example invocations for `mk_skill_advisor`. |
-.opencode/skills/system-skill-advisor/changelog/v0.1.0.md:78:| `opencode.json`, `.claude/mcp.json`, `.codex/config.toml`, `.gemini/settings.json`, `.devin/config.json`, `.vscode/mcp.json` | Updated | Registered the `mk_skill_advisor` MCP server with the `_NOTE_1_DB` / `_NOTE_2_TOOLS` convention. |
+.opencode/skills/system-skill-advisor/changelog/v0.1.0.md:78:| `opencode.json`, `.claude/mcp.json`, `.codex/config.toml`, `.gemini/settings.json`, `.removed-cli/config.json`, `.vscode/mcp.json` | Updated | Registered the `mk_skill_advisor` MCP server with the `_NOTE_1_DB` / `_NOTE_2_TOOLS` convention. |
 .opencode/skills/system-skill-advisor/changelog/v0.1.0.md:84:No migration required. Pre-1.0 preview: public tool ids (`advisor_recommend`, `advisor_rebuild`, `advisor_status`, `advisor_validate`, `skill_graph_*`) are stable. Existing configs that referenced `system_skill_advisor` should rename the entry to `mk_skill_advisor` and point `command`/`args` at `.opencode/bin/mk-skill-advisor-launcher.cjs`. The Python shim (`skill_advisor.py`) remains available. Set `SPECKIT_SKILL_ADVISOR_FORCE_LOCAL=1` to fall back to the legacy local scorer for diagnosis.
 .opencode/skills/system-skill-advisor/mcp_server/tests/legacy/advisor-fixtures/unicodeInstructionalSkillLabel.json:8:      "confidence": 0.91,
 .opencode/skills/system-skill-advisor/mcp_server/lib/embedders/README.md:2:title: "Skill Advisor Embedders"
@@ -14966,7 +14966,7 @@ exec
    136	
    137	## 5. HOOK AND PLUGIN INTEGRATION
    138	
-   139	The advisor ships matching prompt-submit hooks for Claude Code, Codex, Gemini, and Devin CLI, plus an OpenCode plugin bridge. The hook payload is the same compact attribution-safe JSON across runtimes so callers can rely on consistent fields regardless of transport. The plugin bridge under `.opencode/plugins/` calls into `mcp_server/lib/hooks/` and emits the payload back to the runtime.
+   139	The advisor ships matching prompt-submit hooks for Claude Code, Codex, Gemini, and removed-cli CLI, plus an OpenCode plugin bridge. The hook payload is the same compact attribution-safe JSON across runtimes so callers can rely on consistent fields regardless of transport. The plugin bridge under `.opencode/plugins/` calls into `mcp_server/lib/hooks/` and emits the payload back to the runtime.
    140	
    141	---
    142	
@@ -15053,7 +15053,7 @@ exec
    132	| Claude Code | `.opencode/skills/system-skill-advisor/hooks/claude/user-prompt-submit.ts` |
    133	| Gemini CLI | `.opencode/skills/system-skill-advisor/hooks/gemini/user-prompt-submit.ts` |
    134	| Codex CLI | `.opencode/skills/system-skill-advisor/hooks/codex/user-prompt-submit.ts` plus `prompt-wrapper.ts` fallback and `lib/codex-hook-policy.ts` |
-   135	| Devin CLI | `.opencode/skills/system-skill-advisor/hooks/devin/user-prompt-submit.ts` via `.devin/hooks.v1.json` |
+   135	| removed-cli CLI | `.opencode/skills/system-skill-advisor/hooks/removed-cli/user-prompt-submit.ts` via `.removed-cli/hooks.v1.json` |
    136	| OpenCode | `.opencode/plugins/mk-skill-advisor.js` plus the cross-process gateway at `.opencode/skills/system-skill-advisor/mcp_server/plugin_bridges/mk-skill-advisor-bridge.mjs` |
    137	
    138	The OpenCode bridge must use the stable package entrypoint:
@@ -17587,7 +17587,7 @@ exec
     48	  'cli-gemini': 'gemini',
     49	  'cli-claude-code': 'claude',
     50	  'cli-opencode': 'opencode',
-    51	  'cli-devin': 'devin',
+    51	  'removed-cli': 'removed-cli',
     52	};
     53	
     54	const EXECUTOR_SESSION_ENV_BY_KIND: Partial<Record<ExecutorKind, string>> = {
@@ -17595,7 +17595,7 @@ exec
     56	  'cli-gemini': 'GEMINI_SESSION_ID',
     57	  'cli-claude-code': 'CLAUDE_CODE_SESSION_ID',
     58	  'cli-opencode': 'OPENCODE_SESSION_ID',
-    59	  'cli-devin': 'DEVIN_SESSION_ID',
+    59	  'removed-cli': 'DEVIN_SESSION_ID',
     60	};
     61	
     62	const EXECUTOR_STATE_ENV_BY_KIND: Partial<Record<ExecutorKind, string[]>> = {
@@ -17603,7 +17603,7 @@ exec
     64	  'cli-gemini': ['SPECKIT_GEMINI_STATE_DIR', 'GEMINI_HOME'],
     65	  'cli-claude-code': ['SPECKIT_CLAUDE_CODE_STATE_DIR', 'CLAUDE_CODE_HOME', 'CLAUDE_HOME'],
     66	  'cli-opencode': ['SPECKIT_OPENCODE_STATE_DIR', 'OPENCODE_HOME'],
-    67	  'cli-devin': ['SPECKIT_DEVIN_STATE_DIR', 'DEVIN_HOME'],
+    67	  'removed-cli': ['SPECKIT_DEVIN_STATE_DIR', 'DEVIN_HOME'],
     68	};
     69	
     70	const EXECUTOR_DEFAULT_HOME_DIR_BY_KIND: Partial<Record<ExecutorKind, string>> = {
@@ -17611,7 +17611,7 @@ exec
     72	  'cli-gemini': '.gemini',
     73	  'cli-claude-code': '.claude',
     74	  'cli-opencode': '.opencode',
-    75	  'cli-devin': '.devin',
+    75	  'removed-cli': '.removed-cli',
     76	};
     77	
     78	const EXECUTOR_COMMON_ENV_ALLOWLIST = new Set([
@@ -17628,7 +17628,7 @@ exec
     89	  'cli-gemini': ['GEMINI_', 'GOOGLE_'],
     90	  'cli-claude-code': ['CLAUDE_', 'CLAUDE_CODE_', 'ANTHROPIC_'],
     91	  'cli-opencode': ['OPENCODE_'],
-    92	  'cli-devin': ['DEVIN_'],
+    92	  'removed-cli': ['DEVIN_'],
     93	};
     94	
     95	type RunAuditedExecutorCommandInput = {

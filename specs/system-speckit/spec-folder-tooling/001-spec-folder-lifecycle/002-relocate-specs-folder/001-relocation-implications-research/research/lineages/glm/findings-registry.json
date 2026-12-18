@@ -45,7 +45,7 @@
     {"id": "F4.6", "iteration": 4, "track": "scale-risk", "severity": "info", "summary": "risk ranking: validate.sh:214 high, create.sh:414/811 + context-server.ts:1979 medium, runbook+UX low, 448 md cosmetic"},
     {"id": "F5.1", "iteration": 5, "track": "cross-runtime", "severity": "info", "summary": "no mirror carries a specs symlink; skills/commands/manual-testing-playbook only"},
     {"id": "F5.2", "iteration": 5, "track": "cross-runtime", "severity": "info", "summary": "sync-runtime-mirrors.cjs has no specs logic"},
-    {"id": "F5.3", "iteration": 5, "track": "cross-runtime", "severity": "low", "summary": "2 mirror prose refs only (.claude/SYNC.md L28, .devin/hooks/README.md L52), cosmetic"},
+    {"id": "F5.3", "iteration": 5, "track": "cross-runtime", "severity": "low", "summary": "2 mirror prose refs only (.claude/SYNC.md L28, .removed-cli/hooks/README.md L52), cosmetic"},
     {"id": "F5.4", "iteration": 5, "track": "cross-runtime", "severity": "info", "summary": "back-symlink covers mirrors automatically; resolves spec §7: no mirror needs its own specs symlink"}
   ],
   "deadEnds": [],

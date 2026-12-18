@@ -4,7 +4,7 @@ Spec folder: specs/system-cli-orchestration/082-opencode-v1-v2-dual-compat/049-r
 ROLE: findings-first code reviewer, read-only on source.
 
 TASK: Review these four files, which were added to the hook tree after the alignment review and so have no review row yet:
-1. .skilled/hooks/dispatch/devin/devin-dispatch-audit.test.mjs
+1. .skilled/hooks/dispatch/removed-cli/removed-cli-dispatch-audit.test.mjs
 2. .skilled/hooks/git/install-hooks.test.sh
 3. .skilled/hooks/post-edit-quality/codex/post-edit-quality.test.cjs
 4. .skilled/hooks/session-relaunch/claude/compact-pointer.mjs

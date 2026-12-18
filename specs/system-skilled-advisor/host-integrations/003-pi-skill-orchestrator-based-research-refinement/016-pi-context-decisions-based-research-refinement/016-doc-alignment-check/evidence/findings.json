@@ -147,7 +147,7 @@
     "fix_class": "literal",
     "file": ".skilled/skills/system-spec-kit/manual-testing-playbook/ux-hooks/cli-hook-transport-down-fail-open.md",
     "line": "14",
-    "issue": "The doc says the memory-backed session-prime, compact-inject, session-stop and session-start hooks were removed with their server. They still exist and are registered: `.claude/settings.json` runs session-prime on SessionStart, compact-inject on PreCompact and session-stop on Stop, and the Codex, Cursor and Devin session-start adapters remain. What was removed is the memory MCP server, not these hooks; they simply do not consult the advisor daemon.",
+    "issue": "The doc says the memory-backed session-prime, compact-inject, session-stop and session-start hooks were removed with their server. They still exist and are registered: `.claude/settings.json` runs session-prime on SessionStart, compact-inject on PreCompact and session-stop on Stop, and the Codex, Cursor and removed-cli session-start adapters remain. What was removed is the memory MCP server, not these hooks; they simply do not consult the advisor daemon.",
     "evidence": {
       "cmd": "ls .skilled/skills/system-spec-kit/runtime/hooks/claude/session-prime.ts .skilled/skills/system-spec-kit/runtime/hooks/claude/compact-inject.ts .skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts && rg -c 'session-prime\\.js|session-stop\\.js|compact-inject\\.js' .claude/settings.json",
       "exit": 0,
@@ -248,7 +248,7 @@
     },
     "fix": {
       "old": "| `hooks/lib/skill-advisor-cli-fallback.ts` | Hook helper | Shared warm-only CLI fallback for Claude/OpenCode prompt-submit hooks |",
-      "new": "| `hooks/lib/skill-advisor-cli-fallback.ts` | Hook helper | Shared CLI fallback that runs `--no-warm-only` for the Claude prompt handler, which the Pi, DSH and Vibe adapters also call |"
+      "new": "| `hooks/lib/skill-advisor-cli-fallback.ts` | Hook helper | Shared CLI fallback that runs `--no-warm-only` for the Claude prompt handler, which the Pi, removed-cli and Vibe adapters also call |"
     },
     "inferred": false,
     "outside_scope": false,

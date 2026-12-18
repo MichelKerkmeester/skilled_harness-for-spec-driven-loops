@@ -251,7 +251,7 @@
     },
     {
       "id": "finding-3-8-e2-cli-opencode-live-child-skill-of-system-cli-orchestration-referenced-by-a-h",
-      "text": "E2 `cli-opencode` — live child skill of `system-cli-orchestration`: referenced by a hook policy, listed in the trigger index, and used as ai-council seat filenames. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/devin/permission-request-policy.mjs:53] [SOURCE: .skilled/skills/system-spec-kit/runtime/data/trigger-index.json:316] [SOURCE: .skilled/skills/system-spec-kit/runtime/tests/multi-ai-council-rollback.vitest.ts:50] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:924]",
+      "text": "E2 `cli-opencode` — live child skill of `system-cli-orchestration`: referenced by a hook policy, listed in the trigger index, and used as ai-council seat filenames. [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/removed-cli/permission-request-policy.mjs:53] [SOURCE: .skilled/skills/system-spec-kit/runtime/data/trigger-index.json:316] [SOURCE: .skilled/skills/system-spec-kit/runtime/tests/multi-ai-council-rollback.vitest.ts:50] [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:924]",
       "addedAtIteration": 3,
       "sources": []
     },
@@ -347,7 +347,7 @@
     },
     {
       "id": "finding-5-12-exclusion-audit-opencode-symlink-opencode-skills-skilled-skills-source-skilled-s",
-      "text": "Exclusion audit: `.opencode/` symlink `.opencode/skills -> ../.skilled/skills` [SOURCE: .skilled/skills/system-spec-kit/shared/review-research-paths.cjs:70] and `cli-opencode` [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/devin/permission-request-policy.mjs:53] untouched. Verify: `git diff --stat` review plus unchanged `rg -n \"\\.opencode/|cli-opencode\"` results versus baseline.",
+      "text": "Exclusion audit: `.opencode/` symlink `.opencode/skills -> ../.skilled/skills` [SOURCE: .skilled/skills/system-spec-kit/shared/review-research-paths.cjs:70] and `cli-opencode` [SOURCE: .skilled/skills/system-spec-kit/runtime/hooks/removed-cli/permission-request-policy.mjs:53] untouched. Verify: `git diff --stat` review plus unchanged `rg -n \"\\.opencode/|cli-opencode\"` results versus baseline.",
       "addedAtIteration": 5,
       "sources": []
     },

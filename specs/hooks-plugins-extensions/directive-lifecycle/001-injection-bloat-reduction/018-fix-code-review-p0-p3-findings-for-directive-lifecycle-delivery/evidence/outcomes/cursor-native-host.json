@@ -1,7 +1,7 @@
 {
   "scenarioId": "ux-hooks-directive-lifecycle-dedup",
   "verdict": "SKIP",
-  "reason": "Installed Cursor CLI does not live-fire beforeSubmitPrompt in the tested build; adapter cadence passes but native-host delivery remains dormant and unconfirmed.",
+  "reason": "Installed removed-cli does not live-fire beforeSubmitPrompt in the tested build; adapter cadence passes but native-host delivery remains dormant and unconfirmed.",
   "stage": "native-host",
   "evidence": [
     "specs/hooks/002-injection-bloat-reduction/018-fix-code-review-p0-p3-findings-for-directive-lifecycle-delivery/evidence/runtime/2026-08-11-registered-adapters/cursor.json",

@@ -6,7 +6,7 @@ Q1 Restraint: what can be deleted, merged or collapsed across runtime/scripts/fr
 
 Q2 Operator UX: flag discoverability, defaults, budget sizing, warnings, dashboards, reports, the dry-run preview, and recovery mid-run (provider quota, resume, extend, rerunning one failed lineage).
 
-Q3 Cross-CLI parity: where cli-claude-code, cli-opencode, cli-codex, cli-pi, cli-devin, cli-cursor, cli-deepseek-harness and cli-mistral-vibe still differ in permissions, effort flags, failure classes, resume and log shape (fanout-run.cjs LINEAGE_COMMAND_ADAPTERS, runtime/lib/deep-loop/executor-config.ts). What single contract would remove the differences?
+Q3 Cross-CLI parity: where cli-claude-code, cli-opencode, cli-codex, cli-pi, removed-cli, removed-cli, removed-cli and cli-mistral-vibe still differ in permissions, effort flags, failure classes, resume and log shape (fanout-run.cjs LINEAGE_COMMAND_ADAPTERS, runtime/lib/deep-loop/executor-config.ts). What single contract would remove the differences?
 
 Q4 Cost and latency: the 8-11 minute setup, the cost per iteration, the 24-iteration ceiling and the 50/35/15 depth-band split, each checked against the measured runs in SPEC/review/, SPEC/review-archive/ and the live playbook logs.
 

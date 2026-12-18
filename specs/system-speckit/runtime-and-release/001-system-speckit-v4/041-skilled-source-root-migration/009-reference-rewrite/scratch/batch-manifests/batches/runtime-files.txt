@@ -9,9 +9,9 @@
 .cursor/commands/vision.md
 .cursor/hooks/README.md
 .cursor/mcp.json
-.devin/SYNC.md
-.devin/hooks/README.md
-.devin/mcp_config.json
+.removed-cli/SYNC.md
+.removed-cli/hooks/README.md
+.removed-cli/mcp_config.json
 .hermes/SYNC.md
 .hermes/plugins/repo-guards/__init__.py
 .pi/SYNC.md

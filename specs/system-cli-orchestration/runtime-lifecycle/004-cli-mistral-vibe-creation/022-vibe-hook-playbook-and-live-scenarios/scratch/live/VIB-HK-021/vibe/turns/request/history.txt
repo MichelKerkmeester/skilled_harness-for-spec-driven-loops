@@ -13,7 +13,7 @@ Hello Michel, how can I help you?
 ⏵ Ran 8 commands, thought                                                                                                     
 
   The repo at /Users/michelkerkmeester/MEGA/Development/Skilled (not the temp dir I started in) is Skilled, a spec-driven agent harness: a framework of agents, skills, commands, hooks and scripts
-  that gives AI coding CLIs (Claude Code, Codex, OpenCode, Pi, Devin, Cursor) persistent spec memory, validation gates and autonomous research/review loops, with all of it stored as plain markdown
+  that gives AI coding CLIs (Claude Code, Codex, OpenCode, Pi, removed-cli, Cursor) persistent spec memory, validation gates and autonomous research/review loops, with all of it stored as plain markdown
   under specs/ in your own repo.
 
 

@@ -15,7 +15,7 @@
 ✔ codex: apply_patch file headers and Move to targets map to paths (372.513792ms)
 ✔ cursor: Write maps file_path and answers with its own permission envelope (139.376958ms)
 ✔ cursor: the registered command delivers the deny intact (85.970667ms)
-✔ devin: edit and write map file_path (205.205375ms)
+✔ removed-cli: edit and write map file_path (205.205375ms)
 ✔ pi: edit and write map input.path to a block (130.739375ms)
 ℹ tests 19
 ℹ suites 0

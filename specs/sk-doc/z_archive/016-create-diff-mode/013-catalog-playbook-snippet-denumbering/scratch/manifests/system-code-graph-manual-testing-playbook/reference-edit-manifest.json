@@ -108,8 +108,8 @@
         "count": 1
       },
       {
-        "old": "10--devin-hooks/025-devin-session-start.md",
-        "new": "10--devin-hooks/devin-session-start.md",
+        "old": "10--removed-cli-hooks/025-removed-cli-session-start.md",
+        "new": "10--removed-cli-hooks/removed-cli-session-start.md",
         "count": 1
       }
     ]

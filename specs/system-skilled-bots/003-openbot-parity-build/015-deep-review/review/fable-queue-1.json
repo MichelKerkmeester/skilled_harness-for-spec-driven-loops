@@ -102,7 +102,7 @@
       "lineageEvidence": [
         {
           "lineageId": "R3-P1-001",
-          "lineage": "devin",
+          "lineage": "removed-cli",
           "severity": "P1",
           "status": "active",
           "file": ".skilled/skills/system-skilled-bots/runtime/lib/README.md:15",
@@ -175,7 +175,7 @@
       "lineageEvidence": [
         {
           "lineageId": "R3-P1-002",
-          "lineage": "devin",
+          "lineage": "removed-cli",
           "severity": "P1",
           "status": "active",
           "file": ".skilled/skills/system-skilled-bots/runtime/lib/README.md:47",
@@ -290,7 +290,7 @@
         },
         {
           "lineageId": "R3-P2-001",
-          "lineage": "devin",
+          "lineage": "removed-cli",
           "severity": "P2",
           "status": "active",
           "file": ".skilled/skills/system-skilled-bots/runtime/lib/README.md:74",
@@ -335,7 +335,7 @@
         },
         {
           "lineageId": "R6-P1-001",
-          "lineage": "devin",
+          "lineage": "removed-cli",
           "severity": "P1",
           "status": "active",
           "file": ".skilled/crates/bots-tui/design/mockups.md:50",
@@ -440,7 +440,7 @@
         },
         {
           "lineageId": "R3-P1-003",
-          "lineage": "devin",
+          "lineage": "removed-cli",
           "severity": "P1",
           "status": "active",
           "file": ".skilled/skills/system-skilled-bots/runtime/lib/README.md:69",
@@ -529,7 +529,7 @@
         },
         {
           "lineageId": "R4-P2-001",
-          "lineage": "devin",
+          "lineage": "removed-cli",
           "severity": "P2",
           "status": "active",
           "file": ".skilled/skills/system-skilled-bots/runtime/lib/README.md:82",
@@ -618,7 +618,7 @@
         },
         {
           "lineageId": "R5-P2-001--eabd083e533e",
-          "lineage": "devin",
+          "lineage": "removed-cli",
           "severity": "P2",
           "status": "active",
           "file": ".skilled/skills/system-skilled-bots/scripts/bot-check.cjs:265",
@@ -680,7 +680,7 @@
       "lineageEvidence": [
         {
           "lineageId": "R6-P2-001--1dc364af268c",
-          "lineage": "devin",
+          "lineage": "removed-cli",
           "severity": "P2",
           "status": "active",
           "file": ".skilled/skills/system-skilled-bots/graph-metadata.json:44",
@@ -725,7 +725,7 @@
       "lineageEvidence": [
         {
           "lineageId": "R6-P1-002",
-          "lineage": "devin",
+          "lineage": "removed-cli",
           "severity": "P1",
           "status": "active",
           "file": "specs/system-skilled-bots/003-openbot-parity-build/014-skilled-and-doc-alignment/evidence/skilled-alignment/report.md:370",
@@ -833,7 +833,7 @@
       "lineageEvidence": [
         {
           "lineageId": "R6-P1-003",
-          "lineage": "devin",
+          "lineage": "removed-cli",
           "severity": "P1",
           "status": "resolved",
           "file": ".skilled/skills/system-spec-kit/runtime/data/trigger-index.json:1",
@@ -844,7 +844,7 @@
           "downgradeTrigger": null,
           "narrative": null,
           "iterationFile": null,
-          "withdrawalReason": "devin claim_adjudication run 6, finalSeverity none: withdrawn because the stale trigger index lives in system-spec-kit, outside the review target, and is re-filed as a cross-surface recommendation"
+          "withdrawalReason": "removed-cli claim_adjudication run 6, finalSeverity none: withdrawn because the stale trigger index lives in system-spec-kit, outside the review target, and is re-filed as a cross-surface recommendation"
         },
         {
           "lineageId": "V2-R9-P2-002",
@@ -880,7 +880,7 @@
       "lineageEvidence": [
         {
           "lineageId": "R5-P1-001",
-          "lineage": "devin",
+          "lineage": "removed-cli",
           "severity": "P1",
           "status": "active",
           "file": ".skilled/skills/system-skilled-bots/manual-testing-playbook/manual-testing-playbook.md:400",
@@ -968,7 +968,7 @@
       "lineageEvidence": [
         {
           "lineageId": "R4-P1-001",
-          "lineage": "devin",
+          "lineage": "removed-cli",
           "severity": "P1",
           "status": "active",
           "file": ".skilled/skills/system-skilled-bots/manual-testing-playbook/manual-testing-playbook.md:934",
@@ -1027,7 +1027,7 @@
       "lineageEvidence": [
         {
           "lineageId": "R5-P1-002",
-          "lineage": "devin",
+          "lineage": "removed-cli",
           "severity": "P1",
           "status": "active",
           "file": ".skilled/skills/system-skilled-bots/manual-testing-playbook/manual-testing-playbook.md:464",
@@ -1162,7 +1162,7 @@
       "lineageEvidence": [
         {
           "lineageId": "R2-P1-001",
-          "lineage": "devin",
+          "lineage": "removed-cli",
           "severity": "P1",
           "status": "active",
           "file": "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/goal.md:47",

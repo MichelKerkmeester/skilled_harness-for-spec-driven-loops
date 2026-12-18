@@ -9,7 +9,7 @@
     },
     "2": {
       "quality": "Deep: 3 findings plus sk-git hook reading, 18 cites resolve; delta rows omitted findingType and release",
-      "checks": "doctor-runtime-mirrors.yaml/_routes.yaml/runtime-mirrors.md CONFIRMED 0 references to check-agent-mirror-sync; agent-mirror-crosswalk.md:16 'twelve' vs 11 .skilled/agents/*.md CONFIRMED; .dsh exists CONFIRMED",
+      "checks": "doctor-runtime-mirrors.yaml/_routes.yaml/runtime-mirrors.md CONFIRMED 0 references to check-agent-mirror-sync; agent-mirror-crosswalk.md:16 'twelve' vs 11 .skilled/agents/*.md CONFIRMED; .removed-cli exists CONFIRMED",
       "next_focus": "key questions 5 and 6, and the sk-git repro left open"
     },
     "3": {
@@ -49,7 +49,7 @@
     },
     "10": {
       "quality": "Deep: 10 findings from running every doctor engine; one count claim refuted; 7 unique cites",
-      "checks": "f-iter010-007 REFUTED in part: find -type l gives .pi 58, .codex 26, .dsh 79, .opencode 23 symlinks, not 0 (copied .md files do exist); install.md:73-74 vs doctor-install.yaml:59 --root binding CONFIRMED by text; route-validate.sh:17-18 exit taxonomy CONFIRMED",
+      "checks": "f-iter010-007 REFUTED in part: find -type l gives .pi 58, .codex 26, .removed-cli 79, .opencode 23 symlinks, not 0 (copied .md files do exist); install.md:73-74 vs doctor-install.yaml:59 --root binding CONFIRMED by text; route-validate.sh:17-18 exit taxonomy CONFIRMED",
       "next_focus": "first correct f-iter010-007 with find <dir> -type l counts per runtime folder and say which mirrored kinds (agents, commands, prompts, skills) are copies vs lin"
     },
     "11": {
@@ -111,9 +111,9 @@
   "switches": [
     {
       "when": "Before iteration 6 (2026-11-08)",
-      "from": "cli-devin deepseek-v4-1-flash-max",
-      "to": "cli-pi opencode-go/deepseek-v4.1-flash, thinking max (dsh skipped)",
-      "evidence": "devin stderr 'Your daily usage quota has been exhausted' (cognition.ai/errorKind resource_exhausted) on dispatch and redispatch of iteration 5; dsh skipped because buildLineageCommand throws 'cli-deepseek-harness requires a lineage directory' in the single-executor path (no lineageDir passed, and the YAML has no dsh branch); pi probe answered 'ok' exit 0. Config stays immutable; the executor is applied at dispatch time and recorded in each iteration's executor provenance."
+      "from": "removed-cli deepseek-v4-1-flash-max",
+      "to": "cli-pi opencode-go/deepseek-v4.1-flash, thinking max (removed-cli skipped)",
+      "evidence": "removed-cli stderr 'Your daily usage quota has been exhausted' (cognition.ai/errorKind resource_exhausted) on dispatch and redispatch of iteration 5; removed-cli skipped because buildLineageCommand throws 'removed-cli requires a lineage directory' in the single-executor path (no lineageDir passed, and the YAML has no removed-cli branch); pi probe answered 'ok' exit 0. Config stays immutable; the executor is applied at dispatch time and recorded in each iteration's executor provenance."
     }
   ],
   "extensions": [
@@ -186,7 +186,7 @@
     }
   ],
   "executors_used": [
-    "cli-devin deepseek-v4-1-flash-max (iterations before the switch)",
+    "removed-cli deepseek-v4-1-flash-max (iterations before the switch)",
     "cli-pi opencode-go/deepseek-v4.1-flash thinking max (after)"
   ],
   "recent_action": "Run closed after the depth bar cleared at iteration 22; research.md synthesized",
@@ -223,6 +223,6 @@
     "Should .claude/agents keep 13 real copies (Explore.md has no canonical source), or become links like .opencode/agents?",
     "Is a machine-wide core.hooksPath into this checkout the intended install, given that it makes this working tree load-bearing for every repository on the machine?"
   ],
-  "hook": "This phase ran a forced-depth research loop over doctor, git, CI and runtime mirrors: 22 state rows, 21 productive iterations after one Devin quota failure, two +5 extensions, closed when iterations 20 to 22 held no new verified P1. The strongest findings are checkers that cannot fail and CI gates narrower than their names.",
+  "hook": "This phase ran a forced-depth research loop over doctor, git, CI and runtime mirrors: 22 state rows, 21 productive iterations after one removed-cli quota failure, two +5 extensions, closed when iterations 20 to 22 held no new verified P1. The strongest findings are checkers that cannot fail and CI gates narrower than their names.",
   "validate_line": "Summary: Errors: 0  Warnings: 2 / RESULT: PASSED (SOURCE_TAGS: 4 iteration-010 citations through the .opencode/scripts alias that the redirect table reports as moved, plus one containment quarantine copy of a sibling child; LEVEL_MATCH: decision-record.md at Level 1)"
 }

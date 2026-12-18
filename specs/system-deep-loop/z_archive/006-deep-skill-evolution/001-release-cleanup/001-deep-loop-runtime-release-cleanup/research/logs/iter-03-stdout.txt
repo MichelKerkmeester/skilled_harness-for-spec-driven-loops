@@ -1,10 +1,10 @@
-# Iter 3 stdout (orchestrator-direct, no devin dispatch)
+# Iter 3 stdout (orchestrator-direct, no removed-cli dispatch)
 
 ## Dispatch decision
 Iter 3 focus = integration-point completeness sweep via `rg -F` over deterministic locations.
 Per ADR-002 + iter 1 precedent (pre-supplied 18-module enumeration was orchestrator-side),
 the orchestrator-direct path is appropriate here because every required `rg -F` call
-returns a complete and citable result. Cli-devin would re-run the exact same greps with
+returns a complete and citable result. removed-cli would re-run the exact same greps with
 zero novel discovery. Wall-clock saved: ~90s. Exit code: N/A (no subprocess).
 
 ## Sweep output (verbatim from orchestrator)

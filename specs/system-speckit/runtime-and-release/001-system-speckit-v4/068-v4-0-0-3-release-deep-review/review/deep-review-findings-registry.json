@@ -16,7 +16,7 @@
       "reasoningEffort": "max"
     },
     "swe2-max": {
-      "kind": "cli-devin",
+      "kind": "removed-cli",
       "model": "swe-2-max",
       "reasoningEffort": null
     }
@@ -135,8 +135,8 @@
     {
       "findingId": "sw2m-P1-005",
       "severity": "P1",
-      "title": "Devin hooks.v1.json + DEVIN_TOOL_MAP omit the write tool; whole-file writes bypass spec-gate enforce and post-edit-quality",
-      "file": ".devin/hooks.v1.json",
+      "title": "removed-cli hooks.v1.json + DEVIN_TOOL_MAP omit the write tool; whole-file writes bypass spec-gate enforce and post-edit-quality",
+      "file": ".removed-cli/hooks.v1.json",
       "line": 76,
       "description": "",
       "findingClass": null,

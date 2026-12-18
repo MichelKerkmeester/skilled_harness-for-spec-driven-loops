@@ -288,7 +288,7 @@ specs/system-speckit/033-system-speckit-v4/052-core-template-canonical-markers	P
 specs/system-speckit/033-system-speckit-v4/055-advisory-false-alarms	PASS	0	0	pass
 specs/system-speckit/033-system-speckit-v4/058-upgrade-level-section-fragments	PASS	0	0	pass
 specs/system-speckit/033-system-speckit-v4/061-worktree-build-provisioning	PASS	0	0	pass
-specs/system-speckit/033-system-speckit-v4/064-cli-devin-cursor-dispatch-rules	PASS	0	0	pass
+specs/system-speckit/033-system-speckit-v4/064-removed-removed-cli-dispatch-rules	PASS	0	0	pass
 specs/system-speckit/033-system-speckit-v4/067-root-docs-and-git-hook-disclosure	PASS	0	0	pass
 specs/system-speckit/034-spec-folder-tooling	PASS	0	0	pass
 specs/system-speckit/034-spec-folder-tooling/003-track-root-children	PASS	0	0	pass

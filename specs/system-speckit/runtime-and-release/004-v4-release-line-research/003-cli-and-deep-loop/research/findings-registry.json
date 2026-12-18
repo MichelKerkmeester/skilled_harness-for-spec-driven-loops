@@ -105,7 +105,7 @@
     {
       "id": "question-11-executor-failure-handling-v4-0-0-3-v4-0-0-16-when-a-cli-executor-returns-a-quota",
       "inboxId": null,
-      "text": "Executor failure handling (v4.0.0.3, v4.0.0.16): when a CLI executor returns a quota error (devin resource_exhausted) or a builder throws, what does the single-executor workflow record, and can a run change executor without archiving its research tree?",
+      "text": "Executor failure handling (v4.0.0.3, v4.0.0.16): when a CLI executor returns a quota error (removed-cli resource_exhausted) or a builder throws, what does the single-executor workflow record, and can a run change executor without archiving its research tree?",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -119,7 +119,7 @@
     {
       "id": "question-11-executor-failure-handling-v4-0-0-3-v4-0-0-16-when-a-cli-executor-returns-a-quota",
       "inboxId": null,
-      "text": "Executor failure handling (v4.0.0.3, v4.0.0.16): when a CLI executor returns a quota error (devin resource_exhausted) or a builder throws, what does the single-executor workflow record, and can a run change executor without archiving its research tree?",
+      "text": "Executor failure handling (v4.0.0.3, v4.0.0.16): when a CLI executor returns a quota error (removed-cli resource_exhausted) or a builder throws, what does the single-executor workflow record, and can a run change executor without archiving its research tree?",
       "origin": "legacy-import",
       "source": "key-questions",
       "injectedAtIteration": 0,
@@ -295,7 +295,7 @@
       "source": "iteration-markdown"
     },
     {
-      "text": "Executor failure handling: quota errors (devin `resource_exhausted`) and builder throws under",
+      "text": "Executor failure handling: quota errors (removed-cli `resource_exhausted`) and builder throws under",
       "addedAtIteration": 4,
       "source": "iteration-markdown"
     },
@@ -450,7 +450,7 @@
       "source": "iteration-markdown"
     },
     {
-      "text": "**Executor failure handling** (v4.0.0.3, v4.0.0.16): the switch half is now closed negatively — no switch surface exists in fan-out or the auto branches — but what a single-executor run *records* for a devin quota error is still unread after six iterations of deferral.",
+      "text": "**Executor failure handling** (v4.0.0.3, v4.0.0.16): the switch half is now closed negatively — no switch surface exists in fan-out or the auto branches — but what a single-executor run *records* for a removed-cli quota error is still unread after six iterations of deferral.",
       "addedAtIteration": 10,
       "source": "iteration-markdown"
     },
@@ -465,7 +465,7 @@
       "source": "iteration-markdown"
     },
     {
-      "text": "**Executor failure handling** (v4.0.0.3, v4.0.0.16): what a single-executor run records for a devin `resource_exhausted` — deferred again; still unread after seven iterations.",
+      "text": "**Executor failure handling** (v4.0.0.3, v4.0.0.16): what a single-executor run records for a removed-cli `resource_exhausted` — deferred again; still unread after seven iterations.",
       "addedAtIteration": 11,
       "source": "iteration-markdown"
     },
@@ -515,7 +515,7 @@
       "source": "iteration-markdown"
     },
     {
-      "text": "**Executor failure handling** — eighth iteration carried. Unread: what a single-executor run records for a devin `resource_exhausted` or a builder throw.",
+      "text": "**Executor failure handling** — eighth iteration carried. Unread: what a single-executor run records for a removed-cli `resource_exhausted` or a builder throw.",
       "addedAtIteration": 12,
       "source": "iteration-markdown"
     },
@@ -545,12 +545,12 @@
       "source": "iteration-markdown"
     },
     {
-      "text": "**Executor failure handling** (v4.0.0.3, v4.0.0.16) — ninth iteration carried. Still unread: what a single-executor run records for a devin `resource_exhausted`, or a builder throw.",
+      "text": "**Executor failure handling** (v4.0.0.3, v4.0.0.16) — ninth iteration carried. Still unread: what a single-executor run records for a removed-cli `resource_exhausted`, or a builder throw.",
       "addedAtIteration": 13,
       "source": "iteration-markdown"
     },
     {
-      "text": "**Executor failure handling** (v4.0.0.3, v4.0.0.16) — tenth iteration carried, still unread: what a single-executor run records for a devin `resource_exhausted` or a builder throw.",
+      "text": "**Executor failure handling** (v4.0.0.3, v4.0.0.16) — tenth iteration carried, still unread: what a single-executor run records for a removed-cli `resource_exhausted` or a builder throw.",
       "addedAtIteration": 14,
       "source": "iteration-markdown"
     },
@@ -600,7 +600,7 @@
       "source": "iteration-markdown"
     },
     {
-      "text": "Executor failure handling, eleventh carry: what a single-executor run records for a devin resource_exhausted, or when a builder throws. Still unread in the whole run.",
+      "text": "Executor failure handling, eleventh carry: what a single-executor run records for a removed-cli resource_exhausted, or when a builder throws. Still unread in the whole run.",
       "addedAtIteration": 15,
       "source": "iteration-markdown"
     },
@@ -630,7 +630,7 @@
       "source": "iteration-markdown"
     },
     {
-      "text": "Executor failure handling (v4.0.0.3, v4.0.0.16): what a single-executor run records for a devin `resource_exhausted` or a builder throw — twelfth carry.",
+      "text": "Executor failure handling (v4.0.0.3, v4.0.0.16): what a single-executor run records for a removed-cli `resource_exhausted` or a builder throw — twelfth carry.",
       "addedAtIteration": 16,
       "source": "iteration-markdown"
     },
@@ -710,7 +710,7 @@
       "source": "iteration-markdown"
     },
     {
-      "text": "Executor failure handling (v4.0.0.3, v4.0.0.16): what a single-executor run records for a devin",
+      "text": "Executor failure handling (v4.0.0.3, v4.0.0.16): what a single-executor run records for a removed-cli",
       "addedAtIteration": 19,
       "source": "iteration-markdown"
     },
@@ -730,7 +730,7 @@
       "source": "iteration-markdown"
     },
     {
-      "text": "Mid-run quota handling (devin `resource_exhausted`) and builder throws: still unread across the whole run; only the pre-spawn refusal path is evidenced.",
+      "text": "Mid-run quota handling (removed-cli `resource_exhausted`) and builder throws: still unread across the whole run; only the pre-spawn refusal path is evidenced.",
       "addedAtIteration": 20,
       "source": "iteration-markdown"
     },
@@ -755,7 +755,7 @@
       "source": "iteration-markdown"
     },
     {
-      "text": "**Mid-run executor failure** (devin `resource_exhausted`, a builder throw): still unread across",
+      "text": "**Mid-run executor failure** (removed-cli `resource_exhausted`, a builder throw): still unread across",
       "addedAtIteration": 21,
       "source": "iteration-markdown"
     },
@@ -780,7 +780,7 @@
       "source": "iteration-markdown"
     },
     {
-      "text": "Carried: hub canon `package_skill.py --strict`; mid-run executor failure (devin",
+      "text": "Carried: hub canon `package_skill.py --strict`; mid-run executor failure (removed-cli",
       "addedAtIteration": 22,
       "source": "iteration-markdown"
     },
@@ -810,7 +810,7 @@
       "source": "iteration-markdown"
     },
     {
-      "text": "Carried: executor failure handling (devin `resource_exhausted`, builder throws) — fifteenth",
+      "text": "Carried: executor failure handling (removed-cli `resource_exhausted`, builder throws) — fifteenth",
       "addedAtIteration": 24,
       "source": "iteration-markdown"
     },
@@ -840,7 +840,7 @@
       "source": "iteration-markdown"
     },
     {
-      "text": "Mid-run executor failure (devin `resource_exhausted`, builder throw) — still unread",
+      "text": "Mid-run executor failure (removed-cli `resource_exhausted`, builder throw) — still unread",
       "addedAtIteration": 25,
       "source": "iteration-markdown"
     },
@@ -850,7 +850,7 @@
       "source": "iteration-markdown"
     },
     {
-      "text": "Mid-run executor failure (devin `resource_exhausted`, a builder throw): still unread. This iteration read only builders, never the failure path.",
+      "text": "Mid-run executor failure (removed-cli `resource_exhausted`, a builder throw): still unread. This iteration read only builders, never the failure path.",
       "addedAtIteration": 26,
       "source": "iteration-markdown"
     },
@@ -876,18 +876,18 @@
     }
   ],
   "uncoveredQuestions": [
-    "Executor failure handling (v4.0.0.3, v4.0.0.16): when a CLI executor returns a quota error (devin resource_exhausted) or a builder throws, what does the single-executor workflow record, and can a run change executor without archiving its research tree?"
+    "Executor failure handling (v4.0.0.3, v4.0.0.16): when a CLI executor returns a quota error (removed-cli resource_exhausted) or a builder throws, what does the single-executor workflow record, and can a run change executor without archiving its research tree?"
   ],
   "keyFindings": [
     {
-      "id": "finding-1-1-f-iter001-001-cli-deepseek-harness-has-no-single-executor-branch-and-a-note-clai",
-      "text": "f-iter001-001 — `cli-deepseek-harness` has no single-executor branch, and a note claims it does",
+      "id": "finding-1-1-f-iter001-001-removed-cli-has-no-single-executor-branch-and-a-note-clai",
+      "text": "f-iter001-001 — `removed-cli` has no single-executor branch, and a note claims it does",
       "addedAtIteration": 1,
       "sources": []
     },
     {
-      "id": "finding-1-2-f-iter001-002-the-drift-test-that-guards-runner-vs-packet-fallbacks-skips-dsh",
-      "text": "f-iter001-002 — the drift test that guards runner-vs-packet fallbacks skips DSH",
+      "id": "finding-1-2-f-iter001-002-the-drift-test-that-guards-runner-vs-packet-fallbacks-skips-removed-cli",
+      "text": "f-iter001-002 — the drift test that guards runner-vs-packet fallbacks skips removed-cli",
       "addedAtIteration": 1,
       "sources": []
     },
@@ -1595,7 +1595,7 @@
     },
     {
       "id": "finding-14-6-v4-0-0-4-names-create-sh-series-parents-the-settled-conclusion-rule-bundled-lock",
-      "text": "**v4.0.0.4** — names `create.sh` series parents, the settled-conclusion rule, bundled lockfiles, Devin rule loading and removed healer/upgrade flags. No path under the four cluster trees; `git log v4.0.0.3..v4.0.0.10` shows only doc/version/path maintenance inside them, matching none of the note's headlines. Verified-empty.",
+      "text": "**v4.0.0.4** — names `create.sh` series parents, the settled-conclusion rule, bundled lockfiles, removed-cli rule loading and removed healer/upgrade flags. No path under the four cluster trees; `git log v4.0.0.3..v4.0.0.10` shows only doc/version/path maintenance inside them, matching none of the note's headlines. Verified-empty.",
       "addedAtIteration": 14,
       "sources": []
     },
@@ -1804,8 +1804,8 @@
       "sources": []
     },
     {
-      "id": "finding-17-9-the-cli-hub-does-match-but-its-compiledroute-selects-packet-cli-deepseek-harness",
-      "text": "The CLI hub does match — but its `compiledRoute` selects packet **`cli-deepseek-harness`** for a",
+      "id": "finding-17-9-the-cli-hub-does-match-but-its-compiledroute-selects-packet-removed-cli",
+      "text": "The CLI hub does match — but its `compiledRoute` selects packet **`removed-cli`** for a",
       "addedAtIteration": 17,
       "sources": []
     },

@@ -1,7 +1,7 @@
 {
   "openQuestions": [
     "Can each runtime be pointed at a root other than its own directory name? Settles with version-specific loader documentation or source.",
-    "Does OpenCode's flat plugin glob and Devin's native skill scan follow a symlinked directory? Settles with per-runtime probes.",
+    "Does OpenCode's flat plugin glob and removed-cli's native skill scan follow a symlinked directory? Settles with per-runtime probes.",
     "Does a dangling hook under core.hooksPath fail loudly or skip silently? Settles with a one-line probe.",
     "With .opencode as a consumer, do gate scripts run while their staged-path filters miss .skilled changes? Settles with a probe commit.",
     "Which .opencode subpaths will the compatibility surface cover? Phase 003 layout decision; both answers are in the map.",
@@ -21,9 +21,9 @@
   "keyFindings": [
     {"id":"map-a-dual-answer","surface":"Map A","finding":"With an .opencode compatibility link no raw target changes; without it the .opencode segment swaps to .skilled at unchanged relative depth. 147 regenerate, 231 mechanical, 28 none, 29 freeze.","classification":"mechanical","citations":["iterations/iteration-001.md","iterations/iteration-002.md","iterations/iteration-003.md"]},
     {"id":"map-a-generator-cascade","surface":"Map A generators","finding":"One generator, sync-runtime-mirrors.cjs, owns 168 links; it hardcodes .opencode/commands and matches .opencode hook paths in configs, so link regeneration must follow generator retargeting.","classification":"regenerate","citations":[".opencode/skills/system-spec-kit/runtime/cli/runtime-mirrors/sync-runtime-mirrors.cjs:41,110,126-140"]},
-    {"id":"map-a-agent-mirrors","surface":"Map A cursor/devin","finding":"24 Cursor/Devin agent mirrors target .claude/agents and need no change under either compatibility assumption.","classification":"none","citations":[".cursor/agents/*.md",".devin/agents/*/AGENT.md"]},
+    {"id":"map-a-agent-mirrors","surface":"Map A cursor/removed-cli","finding":"24 Cursor/removed-cli agent mirrors target .claude/agents and need no change under either compatibility assumption.","classification":"none","citations":[".cursor/agents/*.md",".removed-cli/agents/*/AGENT.md"]},
     {"id":"map-b-generated","surface":"Map B","finding":"197 of 231 runtime files are generator output; hook-registry.json is the single edit point for the four hook registration files; pi extensions and browsability links are hand-made and have no regenerator.","classification":"regenerate","citations":[".opencode/skills/system-spec-kit/runtime/cli/runtime-mirrors/hook-registry.json",".pi/extensions/README.md:19-32"]},
-    {"id":"map-b-mcp","surface":"Map B MCP","finding":"Five hand-authored MCP registrations plus ~/.hermes/config.yaml name .opencode/bin/mcp-code-mode-launcher.cjs; .cursor/mcp.json is a real file though its manifest says symlink.","classification":"mechanical","citations":[".claude/mcp.json",".cursor/mcp.json:6",".devin/mcp_config.json:6",".pi/mcp.json:5",".codex/config.toml:13"]},
+    {"id":"map-b-mcp","surface":"Map B MCP","finding":"Five hand-authored MCP registrations plus ~/.hermes/config.yaml name .opencode/bin/mcp-code-mode-launcher.cjs; .cursor/mcp.json is a real file though its manifest says symlink.","classification":"mechanical","citations":[".claude/mcp.json",".cursor/mcp.json:6",".removed-cli/mcp_config.json:6",".pi/mcp.json:5",".codex/config.toml:13"]},
     {"id":"map-b-home-blocker","surface":"Map B home","finding":"Seven absolute git-hook symlinks under ~/.config/git/hooks plus codex/hermes/pi/claude home configuration; no repository validator covers this class.","classification":"blocker","citations":["home-refs.tsv","~/.config/git/hooks/"]},
     {"id":"map-c-freeze-mass","surface":"Map C","finding":"1,008 files are historical records (changelogs, benchmarks, recorded runs, specs history) that must not be rewritten; the freeze class makes a blanket sed unsafe.","classification":"freeze","citations":["iterations/iteration-005.md","iterations/iteration-006.md","iterations/iteration-007.md"]},
     {"id":"map-c-root-sentinel","surface":"Map C blocker","finding":"repo-root.mjs keeps the .opencode/skills/system-spec-kit/SKILL.md sentinel and a literal .opencode segment match; PUBLIC-RELEASE.md publishes the consumer symlink contract; the launcher builds paths from a literal .opencode segment.","classification":"blocker","citations":[".opencode/skills/system-spec-kit/shared/workspace/repo-root.mjs:26-45","PUBLIC-RELEASE.md:10-36",".opencode/bin/mcp-code-mode-launcher.cjs:22"]},
@@ -55,7 +55,7 @@
     "saturatedDirections": ["seed inventory", "runtime manifests as census", "blanket rewrite"],
     "remainingFrontier": [
       "runtime root-configurability probes",
-      "symlink-following loader probes (plugins/devin/pi)",
+      "symlink-following loader probes (plugins/removed-cli/pi)",
       "dangling-hook behavior probe",
       "gate-filter probe under a .skilled change",
       "machine-level bootstrap-owner search"

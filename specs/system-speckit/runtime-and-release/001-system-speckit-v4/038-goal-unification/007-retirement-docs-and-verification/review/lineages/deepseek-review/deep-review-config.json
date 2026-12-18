@@ -19,7 +19,7 @@
     ".opencode/hooks/goal/bin/goal.cjs",
     ".opencode/hooks/goal/pi/goal-context.ts",
     ".opencode/hooks/goal/cursor/goal-inject.mjs",
-    ".opencode/hooks/goal/devin/goal-inject.mjs",
+    ".opencode/hooks/goal/removed-cli/goal-inject.mjs",
     ".opencode/plugins/opencode-goal.js",
     ".opencode/skills/system-spec-kit/runtime/lib/validation/spec-doc-structure.ts",
     ".opencode/skills/system-spec-kit/runtime/lib/templates/level-contract-resolver.ts",

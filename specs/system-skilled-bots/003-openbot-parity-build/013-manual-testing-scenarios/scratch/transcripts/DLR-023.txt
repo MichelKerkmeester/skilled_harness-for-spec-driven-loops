@@ -252,7 +252,7 @@ FAN-OUT TEST NAMES, THE THREE FAN-OUT DESCRIBE BLOCKS
     590  defaults the cumulative churn threshold and rejects values that are not non-negative integers
     614  rejects an unknown containment key by name instead of silently dropping it
     630  accepts cli-codex as a fan-out lineage
-    637  accepts cli-cursor as a fan-out lineage
+    637  accepts removed-cli as a fan-out lineage
     644  accepts per-lineage cli-claude-code configDir in fan-out config
     653  accepts reserved wave assignment metadata without changing defaults
     672  accepts wave as a guarded schema value for fan-out and lineages

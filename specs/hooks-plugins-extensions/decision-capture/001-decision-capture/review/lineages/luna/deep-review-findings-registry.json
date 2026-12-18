@@ -107,7 +107,7 @@
       "affectedSurfaceHints": [
         ".skilled/hooks/decision-capture/lib/capture-core.mjs",
         ".skilled/hooks/decision-capture/claude/ask-capture-posttooluse.mjs",
-        ".skilled/hooks/decision-capture/devin/ask-capture-posttooluse.mjs",
+        ".skilled/hooks/decision-capture/removed-cli/ask-capture-posttooluse.mjs",
         ".skilled/hooks/decision-capture/pi/decision-capture.ts",
         ".opencode/plugins/decision-capture.js",
         ".skilled/skills/system-spec-kit/runtime/lib/continuity/decision-record-writer.ts",
@@ -134,7 +134,7 @@
     {
       "findingId": "LUNA-R3-P2-005",
       "severity": "P2",
-      "title": "The transcript-sweeps playbook incorrectly says OpenCode and Devin have no live hook",
+      "title": "The transcript-sweeps playbook incorrectly says OpenCode and removed-cli have no live hook",
       "file": ".skilled/skills/system-spec-kit/manual-testing-playbook/plugins-and-hooks/decision-capture-transcript-sweeps.md",
       "line": 25,
       "description": "",
@@ -432,7 +432,7 @@
       "targetRefs": [
         ".skilled/skills/system-spec-kit/manual-testing-playbook/plugins-and-hooks/decision-capture-live-conversation.md",
         ".skilled/hooks/decision-capture/claude/ask-capture-posttooluse.mjs",
-        ".skilled/hooks/decision-capture/devin/ask-capture-posttooluse.mjs",
+        ".skilled/hooks/decision-capture/removed-cli/ask-capture-posttooluse.mjs",
         ".skilled/hooks/decision-capture/pi/decision-capture.ts",
         ".opencode/plugins/decision-capture.js",
         ".skilled/hooks/decision-capture/bin/sweep-codex.mjs"
@@ -443,7 +443,7 @@
       "evidenceRefs": [
         ".skilled/skills/system-spec-kit/manual-testing-playbook/plugins-and-hooks/decision-capture-live-conversation.md:351-384",
         ".opencode/plugins/decision-capture.js:51-79",
-        ".devin/hooks.v1.json:161-166",
+        ".removed-cli/hooks.v1.json:161-166",
         ".skilled/hooks/decision-capture/pi/decision-capture.ts:48-117"
       ],
       "reason": "The runtime matrix and capability summaries align; only transcript-sweeps prose is stale."
@@ -473,7 +473,7 @@
       "targetRefs": [
         ".skilled/hooks/decision-capture/bin/sweep-transcript.mjs",
         ".skilled/hooks/decision-capture/bin/sweep-codex.mjs",
-        ".skilled/hooks/decision-capture/bin/sweep-devin.mjs",
+        ".skilled/hooks/decision-capture/bin/sweep-removed-cli.mjs",
         ".skilled/hooks/decision-capture/bin/sweep-opencode.mjs",
         ".skilled/hooks/decision-capture/bin/sweep-pi.mjs"
       ],
@@ -514,7 +514,7 @@
         ".skilled/hooks/decision-capture/lib/capture-core.test.mjs",
         ".skilled/hooks/decision-capture/bin/sweep-transcript.test.mjs",
         ".skilled/hooks/decision-capture/bin/sweep-codex.test.mjs",
-        ".skilled/hooks/decision-capture/bin/sweep-devin.test.mjs",
+        ".skilled/hooks/decision-capture/bin/sweep-removed-cli.test.mjs",
         ".skilled/hooks/decision-capture/bin/sweep-opencode.test.mjs",
         ".skilled/hooks/decision-capture/bin/sweep-pi.test.mjs",
         ".skilled/skills/system-spec-kit/runtime/cli/tests/decision-table-matcher.vitest.ts",
@@ -616,7 +616,7 @@
       "targetRefs": [
         ".skilled/skills/system-spec-kit/manual-testing-playbook/plugins-and-hooks/decision-capture-live-conversation.md",
         ".skilled/hooks/decision-capture/claude/ask-capture-posttooluse.mjs",
-        ".skilled/hooks/decision-capture/devin/ask-capture-posttooluse.mjs",
+        ".skilled/hooks/decision-capture/removed-cli/ask-capture-posttooluse.mjs",
         ".skilled/hooks/decision-capture/pi/decision-capture.ts",
         ".opencode/plugins/decision-capture.js",
         ".skilled/hooks/decision-capture/bin/sweep-codex.mjs"
@@ -627,7 +627,7 @@
       "evidenceRefs": [
         ".skilled/skills/system-spec-kit/manual-testing-playbook/plugins-and-hooks/decision-capture-live-conversation.md:351-384",
         ".opencode/plugins/decision-capture.js:51-79",
-        ".devin/hooks.v1.json:161-166",
+        ".removed-cli/hooks.v1.json:161-166",
         ".skilled/hooks/decision-capture/pi/decision-capture.ts:48-117"
       ],
       "proof": "The runtime matrix and capability summaries align; only transcript-sweeps prose is stale."
@@ -657,7 +657,7 @@
       "targetRefs": [
         ".skilled/hooks/decision-capture/bin/sweep-transcript.mjs",
         ".skilled/hooks/decision-capture/bin/sweep-codex.mjs",
-        ".skilled/hooks/decision-capture/bin/sweep-devin.mjs",
+        ".skilled/hooks/decision-capture/bin/sweep-removed-cli.mjs",
         ".skilled/hooks/decision-capture/bin/sweep-opencode.mjs",
         ".skilled/hooks/decision-capture/bin/sweep-pi.mjs"
       ],
@@ -698,7 +698,7 @@
         ".skilled/hooks/decision-capture/lib/capture-core.test.mjs",
         ".skilled/hooks/decision-capture/bin/sweep-transcript.test.mjs",
         ".skilled/hooks/decision-capture/bin/sweep-codex.test.mjs",
-        ".skilled/hooks/decision-capture/bin/sweep-devin.test.mjs",
+        ".skilled/hooks/decision-capture/bin/sweep-removed-cli.test.mjs",
         ".skilled/hooks/decision-capture/bin/sweep-opencode.test.mjs",
         ".skilled/hooks/decision-capture/bin/sweep-pi.test.mjs",
         ".skilled/skills/system-spec-kit/runtime/cli/tests/decision-table-matcher.vitest.ts",

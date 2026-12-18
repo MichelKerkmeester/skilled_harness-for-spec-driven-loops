@@ -39,7 +39,7 @@
         "iterations": 15
       },
       {
-        "kind": "cli-devin",
+        "kind": "removed-cli",
         "model": "swe-2-max",
         "timeoutSeconds": 1800,
         "label": "swe2-max",

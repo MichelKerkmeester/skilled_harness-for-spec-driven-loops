@@ -184,26 +184,26 @@
       "sources": []
     },
     {
-      "id": "finding-2-12-reference-doc-exists-at-cli-devin-references-confidence-scoring-md",
-      "text": "[ ] Reference doc exists at `cli-devin/references/confidence-scoring.md`",
+      "id": "finding-2-12-reference-doc-exists-at-removed-cli-references-confidence-scoring-md",
+      "text": "[ ] Reference doc exists at `removed-cli/references/confidence-scoring.md`",
       "addedAtIteration": 2,
       "sources": []
     },
     {
-      "id": "finding-2-17-reference-doc-exists-at-cli-devin-references-hard-fail-policy-md",
-      "text": "[ ] Reference doc exists at `cli-devin/references/hard-fail-policy.md`",
+      "id": "finding-2-17-reference-doc-exists-at-removed-cli-references-hard-fail-policy-md",
+      "text": "[ ] Reference doc exists at `removed-cli/references/hard-fail-policy.md`",
       "addedAtIteration": 2,
       "sources": []
     },
     {
-      "id": "finding-2-23-reference-doc-exists-at-cli-devin-references-language-commands-md",
-      "text": "[ ] Reference doc exists at `cli-devin/references/language-commands.md`",
+      "id": "finding-2-23-reference-doc-exists-at-removed-cli-references-language-commands-md",
+      "text": "[ ] Reference doc exists at `removed-cli/references/language-commands.md`",
       "addedAtIteration": 2,
       "sources": []
     },
     {
-      "id": "finding-2-1-reference-doc-exists-at-cli-devin-references-verification-pipeline-md",
-      "text": "[ ] Reference doc exists at `cli-devin/references/verification-pipeline.md`",
+      "id": "finding-2-1-reference-doc-exists-at-removed-cli-references-verification-pipeline-md",
+      "text": "[ ] Reference doc exists at `removed-cli/references/verification-pipeline.md`",
       "addedAtIteration": 2,
       "sources": []
     },
@@ -298,8 +298,8 @@
       "sources": []
     },
     {
-      "id": "finding-3-3-maps-tool-format-enum-to-devin-s-tool-calling-modes",
-      "text": "Maps tool_format enum to Devin's tool-calling modes",
+      "id": "finding-3-3-maps-tool-format-enum-to-removed-cli-s-tool-calling-modes",
+      "text": "Maps tool_format enum to removed-cli's tool-calling modes",
       "addedAtIteration": 3,
       "sources": []
     },
@@ -358,86 +358,86 @@
       "sources": []
     },
     {
-      "id": "finding-5-29-opencode-skills-cli-devin-assets-escalation-providers-json-new-shared-escalation",
-      "text": "`.opencode/skills/cli-devin/assets/escalation-providers.json` (new) — shared escalation provider config",
+      "id": "finding-5-29-opencode-skills-removed-cli-assets-escalation-providers-json-new-shared-escalation",
+      "text": "`.opencode/skills/removed-cli/assets/escalation-providers.json` (new) — shared escalation provider config",
       "addedAtIteration": 5,
       "sources": []
     },
     {
-      "id": "finding-5-28-opencode-skills-cli-devin-assets-model-profiles-json-new-shared-model-profile-re",
-      "text": "`.opencode/skills/cli-devin/assets/model-profiles.json` (new) — shared model profile registry",
+      "id": "finding-5-28-opencode-skills-removed-cli-assets-model-profiles-json-new-shared-model-profile-re",
+      "text": "`.opencode/skills/removed-cli/assets/model-profiles.json` (new) — shared model profile registry",
       "addedAtIteration": 5,
       "sources": []
     },
     {
-      "id": "finding-5-15-opencode-skills-cli-devin-references-confidence-scoring-md-new",
-      "text": "`.opencode/skills/cli-devin/references/confidence-scoring.md` (new)",
+      "id": "finding-5-15-opencode-skills-removed-cli-references-confidence-scoring-md-new",
+      "text": "`.opencode/skills/removed-cli/references/confidence-scoring.md` (new)",
       "addedAtIteration": 5,
       "sources": []
     },
     {
-      "id": "finding-5-8-opencode-skills-cli-devin-references-context-budget-md-new",
-      "text": "`.opencode/skills/cli-devin/references/context-budget.md` (new)",
+      "id": "finding-5-8-opencode-skills-removed-cli-references-context-budget-md-new",
+      "text": "`.opencode/skills/removed-cli/references/context-budget.md` (new)",
       "addedAtIteration": 5,
       "sources": []
     },
     {
-      "id": "finding-5-22-opencode-skills-cli-devin-references-escalation-engine-md-new-primary-target",
-      "text": "`.opencode/skills/cli-devin/references/escalation-engine.md` (new) — primary target",
+      "id": "finding-5-22-opencode-skills-removed-cli-references-escalation-engine-md-new-primary-target",
+      "text": "`.opencode/skills/removed-cli/references/escalation-engine.md` (new) — primary target",
       "addedAtIteration": 5,
       "sources": []
     },
     {
-      "id": "finding-5-11-opencode-skills-cli-devin-references-file-summarization-md-new",
-      "text": "`.opencode/skills/cli-devin/references/file-summarization.md` (new)",
+      "id": "finding-5-11-opencode-skills-removed-cli-references-file-summarization-md-new",
+      "text": "`.opencode/skills/removed-cli/references/file-summarization.md` (new)",
       "addedAtIteration": 5,
       "sources": []
     },
     {
-      "id": "finding-5-16-opencode-skills-cli-devin-references-hard-fail-policy-md-new",
-      "text": "`.opencode/skills/cli-devin/references/hard-fail-policy.md` (new)",
+      "id": "finding-5-16-opencode-skills-removed-cli-references-hard-fail-policy-md-new",
+      "text": "`.opencode/skills/removed-cli/references/hard-fail-policy.md` (new)",
       "addedAtIteration": 5,
       "sources": []
     },
     {
-      "id": "finding-5-17-opencode-skills-cli-devin-references-language-commands-md-new",
-      "text": "`.opencode/skills/cli-devin/references/language-commands.md` (new)",
+      "id": "finding-5-17-opencode-skills-removed-cli-references-language-commands-md-new",
+      "text": "`.opencode/skills/removed-cli/references/language-commands.md` (new)",
       "addedAtIteration": 5,
       "sources": []
     },
     {
-      "id": "finding-5-18-opencode-skills-cli-devin-references-model-profile-schema-md-new-primary-target",
-      "text": "`.opencode/skills/cli-devin/references/model-profile-schema.md` (new) — primary target",
+      "id": "finding-5-18-opencode-skills-removed-cli-references-model-profile-schema-md-new-primary-target",
+      "text": "`.opencode/skills/removed-cli/references/model-profile-schema.md` (new) — primary target",
       "addedAtIteration": 5,
       "sources": []
     },
     {
-      "id": "finding-5-12-opencode-skills-cli-devin-references-token-usage-display-md-new",
-      "text": "`.opencode/skills/cli-devin/references/token-usage-display.md` (new)",
+      "id": "finding-5-12-opencode-skills-removed-cli-references-token-usage-display-md-new",
+      "text": "`.opencode/skills/removed-cli/references/token-usage-display.md` (new)",
       "addedAtIteration": 5,
       "sources": []
     },
     {
-      "id": "finding-5-21-opencode-skills-cli-devin-references-tool-demotion-md-new",
-      "text": "`.opencode/skills/cli-devin/references/tool-demotion.md` (new)",
+      "id": "finding-5-21-opencode-skills-removed-cli-references-tool-demotion-md-new",
+      "text": "`.opencode/skills/removed-cli/references/tool-demotion.md` (new)",
       "addedAtIteration": 5,
       "sources": []
     },
     {
-      "id": "finding-5-20-opencode-skills-cli-devin-references-tool-scoring-md-new-primary-target",
-      "text": "`.opencode/skills/cli-devin/references/tool-scoring.md` (new) — primary target",
+      "id": "finding-5-20-opencode-skills-removed-cli-references-tool-scoring-md-new-primary-target",
+      "text": "`.opencode/skills/removed-cli/references/tool-scoring.md` (new) — primary target",
       "addedAtIteration": 5,
       "sources": []
     },
     {
-      "id": "finding-5-9-opencode-skills-cli-devin-references-truncation-strategy-md-new",
-      "text": "`.opencode/skills/cli-devin/references/truncation-strategy.md` (new)",
+      "id": "finding-5-9-opencode-skills-removed-cli-references-truncation-strategy-md-new",
+      "text": "`.opencode/skills/removed-cli/references/truncation-strategy.md` (new)",
       "addedAtIteration": 5,
       "sources": []
     },
     {
-      "id": "finding-5-13-opencode-skills-cli-devin-references-verification-pipeline-md-new",
-      "text": "`.opencode/skills/cli-devin/references/verification-pipeline.md` (new)",
+      "id": "finding-5-13-opencode-skills-removed-cli-references-verification-pipeline-md-new",
+      "text": "`.opencode/skills/removed-cli/references/verification-pipeline.md` (new)",
       "addedAtIteration": 5,
       "sources": []
     },
@@ -490,20 +490,20 @@
       "sources": []
     },
     {
-      "id": "finding-5-30-add-to-cli-devin-skill-md-trigger-phrases-small-model-context-budget-token-optim",
-      "text": "Add to cli-devin SKILL.md `trigger_phrases`: \"small model\", \"context budget\", \"token optimization\", \"SWE-1.6 budget\", \"verification pipeline\", \"model profile\", \"escalation\", \"tool scoring\"",
+      "id": "finding-5-30-add-to-removed-cli-skill-md-trigger-phrases-small-model-context-budget-token-optim",
+      "text": "Add to removed-cli SKILL.md `trigger_phrases`: \"small model\", \"context budget\", \"token optimization\", \"SWE-1.6 budget\", \"verification pipeline\", \"model profile\", \"escalation\", \"tool scoring\"",
       "addedAtIteration": 5,
       "sources": []
     },
     {
-      "id": "finding-5-32-add-to-cli-devin-graph-metadata-json-enhances-edge-to-cli-opencode-weight-0-3-co",
-      "text": "Add to cli-devin/graph-metadata.json `enhances` edge to cli-opencode (weight 0.3, context: \"shared model profiles and escalation config\")",
+      "id": "finding-5-32-add-to-removed-cli-graph-metadata-json-enhances-edge-to-cli-opencode-weight-0-3-co",
+      "text": "Add to removed-cli/graph-metadata.json `enhances` edge to cli-opencode (weight 0.3, context: \"shared model profiles and escalation config\")",
       "addedAtIteration": 5,
       "sources": []
     },
     {
-      "id": "finding-5-34-add-to-cli-devin-graph-metadata-json-enhances-edge-to-mcp-code-mode-weight-0-3-c",
-      "text": "Add to cli-devin/graph-metadata.json `enhances` edge to mcp-code-mode (weight 0.3, context: \"tool scoring and provider config\")",
+      "id": "finding-5-34-add-to-removed-cli-graph-metadata-json-enhances-edge-to-mcp-code-mode-weight-0-3-c",
+      "text": "Add to removed-cli/graph-metadata.json `enhances` edge to mcp-code-mode (weight 0.3, context: \"tool scoring and provider config\")",
       "addedAtIteration": 5,
       "sources": []
     },
@@ -514,14 +514,14 @@
       "sources": []
     },
     {
-      "id": "finding-5-33-add-to-cli-opencode-graph-metadata-json-enhances-edge-to-cli-devin-weight-0-3-co",
-      "text": "Add to cli-opencode/graph-metadata.json `enhances` edge to cli-devin (weight 0.3, context: \"verification pipeline patterns\")",
+      "id": "finding-5-33-add-to-cli-opencode-graph-metadata-json-enhances-edge-to-removed-cli-weight-0-3-co",
+      "text": "Add to cli-opencode/graph-metadata.json `enhances` edge to removed-cli (weight 0.3, context: \"verification pipeline patterns\")",
       "addedAtIteration": 5,
       "sources": []
     },
     {
-      "id": "finding-5-38-advisor-behavior-surface-cli-devin-as-top-candidate-with-0-70-score-request-oper",
-      "text": "Advisor behavior: Surface cli-devin as top candidate with ~0.70 score, request operator confirmation",
+      "id": "finding-5-38-advisor-behavior-surface-removed-cli-as-top-candidate-with-0-70-score-request-oper",
+      "text": "Advisor behavior: Surface removed-cli as top candidate with ~0.70 score, request operator confirmation",
       "addedAtIteration": 5,
       "sources": []
     },
@@ -544,14 +544,14 @@
       "sources": []
     },
     {
-      "id": "finding-5-1-iter-001-md-lines-34-66-104-129-161-cli-devin-references-target-paths",
-      "text": "iter-001.md lines 34, 66, 104, 129, 161 (cli-devin/references/ target paths)",
+      "id": "finding-5-1-iter-001-md-lines-34-66-104-129-161-removed-cli-references-target-paths",
+      "text": "iter-001.md lines 34, 66, 104, 129, 161 (removed-cli/references/ target paths)",
       "addedAtIteration": 5,
       "sources": []
     },
     {
-      "id": "finding-5-2-iter-002-md-lines-86-131-161-257-321-cli-devin-cli-opencode-references-target-pa",
-      "text": "iter-002.md lines 86, 131, 161, 257, 321 (cli-devin/cli-opencode/references/ target paths)",
+      "id": "finding-5-2-iter-002-md-lines-86-131-161-257-321-removed-cli-cli-opencode-references-target-pa",
+      "text": "iter-002.md lines 86, 131, 161, 257, 321 (removed-cli/cli-opencode/references/ target paths)",
       "addedAtIteration": 5,
       "sources": []
     },
@@ -628,14 +628,14 @@
       "sources": []
     },
     {
-      "id": "finding-6-25-cross-cli-relevance-this-guidance-applies-to-all-cli-orchestrators-cli-devin-cli",
-      "text": "**Cross-CLI relevance**: This guidance applies to all CLI orchestrators (cli-devin, cli-opencode, cli-codex, cli-gemini), not just cli-devin, making it appropriate for the shared cli_prompt_quality_card.md mirror.",
+      "id": "finding-6-25-cross-cli-relevance-this-guidance-applies-to-all-cli-orchestrators-removed-cli-cli",
+      "text": "**Cross-CLI relevance**: This guidance applies to all CLI orchestrators (removed-cli, cli-opencode, cli-codex, cli-gemini), not just removed-cli, making it appropriate for the shared cli_prompt_quality_card.md mirror.",
       "addedAtIteration": 6,
       "sources": []
     },
     {
       "id": "finding-6-19-estimate-context-size-for-file-heavy-tasks-count-approximate-tokens-4-chars-1-to",
-      "text": "**Estimate context size**: For file-heavy tasks, count approximate tokens (4 chars ≈ 1 token) and ensure total input fits within the model's 70% budget threshold (see cli-devin/references/context-budget.md for per-model defaults).",
+      "text": "**Estimate context size**: For file-heavy tasks, count approximate tokens (4 chars ≈ 1 token) and ensure total input fits within the model's 70% budget threshold (see removed-cli/references/context-budget.md for per-model defaults).",
       "addedAtIteration": 6,
       "sources": []
     },
@@ -749,7 +749,7 @@
     },
     {
       "id": "finding-6-21-use-truncation-markers-if-you-must-include-large-outputs-that-risk-overflow-appl",
-      "text": "**Use truncation markers**: If you must include large outputs that risk overflow, apply the truncation suffix `[... truncated ${deficit} tokens to fit context budget]` to signal explicit budget management (see cli-devin/references/truncation-strategy.md).",
+      "text": "**Use truncation markers**: If you must include large outputs that risk overflow, apply the truncation suffix `[... truncated ${deficit} tokens to fit context budget]` to signal explicit budget management (see removed-cli/references/truncation-strategy.md).",
       "addedAtIteration": 6,
       "sources": []
     },
@@ -881,7 +881,7 @@
     },
     {
       "id": "finding-8-32-historical-state-belongs-in-the-skill-tree-tool-success-failure-tracking-require",
-      "text": "**Historical state belongs in the skill tree**: Tool success/failure tracking requires persistent state across sessions. The natural location for this state is within the skill tree (e.g., `.opencode/skills/cli-devin/state/tool_scores.json`), not in the mcp-code-mode layer which is focused on external tool execution.",
+      "text": "**Historical state belongs in the skill tree**: Tool success/failure tracking requires persistent state across sessions. The natural location for this state is within the skill tree (e.g., `.opencode/skills/removed-cli/state/tool_scores.json`), not in the mcp-code-mode layer which is focused on external tool execution.",
       "addedAtIteration": 8,
       "sources": []
     },
@@ -911,7 +911,7 @@
     },
     {
       "id": "finding-8-30-per-iteration-model-selection-is-a-cli-orchestrator-concern-bayesian-tool-scorin",
-      "text": "**Per-iteration model selection is a CLI orchestrator concern**: Bayesian tool scoring informs which model to select for a specific dispatch based on historical performance. This is a routing decision made by the CLI skill (cli-devin, cli-opencode, etc.) before composing the dispatch prompt. It is NOT an external MCP tool concern.",
+      "text": "**Per-iteration model selection is a CLI orchestrator concern**: Bayesian tool scoring informs which model to select for a specific dispatch based on historical performance. This is a routing decision made by the CLI skill (removed-cli, cli-opencode, etc.) before composing the dispatch prompt. It is NOT an external MCP tool concern.",
       "addedAtIteration": 8,
       "sources": []
     },
@@ -941,7 +941,7 @@
     },
     {
       "id": "finding-8-28-add-mirror-sync-entries-to-cli-prompt-quality-card-md-mirror-section-for-cli-dev",
-      "text": "Add mirror sync entries to cli_prompt_quality_card.md mirror section for cli-devin, cli-opencode, cli-codex, cli-gemini, cli-claude-code",
+      "text": "Add mirror sync entries to cli_prompt_quality_card.md mirror section for removed-cli, cli-opencode, cli-codex, cli-gemini, cli-claude-code",
       "addedAtIteration": 8,
       "sources": []
     },
@@ -958,8 +958,8 @@
       "sources": []
     },
     {
-      "id": "finding-8-34-cli-devin-score-swe-1-6-vs-deepseek-v4-for-coding-tasks",
-      "text": "cli-devin: score SWE-1.6 vs DeepSeek v4 for coding tasks",
+      "id": "finding-8-34-removed-cli-score-swe-1-6-vs-deepseek-v4-for-coding-tasks",
+      "text": "removed-cli: score SWE-1.6 vs DeepSeek v4 for coding tasks",
       "addedAtIteration": 8,
       "sources": []
     },
@@ -1072,8 +1072,8 @@
       "sources": []
     },
     {
-      "id": "finding-8-39-each-cli-skill-cli-devin-cli-opencode-cli-codex-cli-gemini-cli-claude-code-imple",
-      "text": "Each CLI skill (cli-devin, cli-opencode, cli-codex, cli-gemini, cli-claude-code) implements its own tool scoring state file at `<skill>/state/tool_scores.json`",
+      "id": "finding-8-39-each-cli-skill-removed-cli-cli-opencode-cli-codex-cli-gemini-cli-claude-code-imple",
+      "text": "Each CLI skill (removed-cli, cli-opencode, cli-codex, cli-gemini, cli-claude-code) implements its own tool scoring state file at `<skill>/state/tool_scores.json`",
       "addedAtIteration": 8,
       "sources": []
     },
@@ -1192,8 +1192,8 @@
       "sources": []
     },
     {
-      "id": "finding-9-42-enables-skill-specific-customization-different-cli-skills-cli-devin-cli-opencode",
-      "text": "**Enables skill-specific customization** — Different CLI skills (cli-devin, cli-opencode, cli-codex) may need different permission profiles based on their runtime environments and use cases. Per-skill assets/ directories allow skill-specific schema variants without a monolithic global schema.",
+      "id": "finding-9-42-enables-skill-specific-customization-different-cli-skills-removed-cli-cli-opencode",
+      "text": "**Enables skill-specific customization** — Different CLI skills (removed-cli, cli-opencode, cli-codex) may need different permission profiles based on their runtime environments and use cases. Per-skill assets/ directories allow skill-specific schema variants without a monolithic global schema.",
       "addedAtIteration": 9,
       "sources": []
     },
@@ -1222,14 +1222,14 @@
       "sources": []
     },
     {
-      "id": "finding-9-40-extends-cli-devin-agent-config-recipe-pattern-the-cli-devin-assets-agent-config-",
-      "text": "**Extends cli-devin agent-config recipe pattern** — The `cli-devin/assets/agent-config-deep-research-iter.json` file establishes the precedent for structured permissions as JSON assets under CLI skill assets/ directories. The permissions-matrix.schema.json follows this pattern for cli-opencode.",
+      "id": "finding-9-40-extends-removed-cli-agent-config-recipe-pattern-the-removed-cli-assets-agent-config-",
+      "text": "**Extends removed-cli agent-config recipe pattern** — The `removed-cli/assets/agent-config-deep-research-iter.json` file establishes the precedent for structured permissions as JSON assets under CLI skill assets/ directories. The permissions-matrix.schema.json follows this pattern for cli-opencode.",
       "addedAtIteration": 9,
       "sources": []
     },
     {
       "id": "finding-9-45-global-opencode-assets-permissions-matrix-schema-json-rejected-because-different",
-      "text": "**Global `.opencode/assets/permissions-matrix.schema.json`** — Rejected because different CLI skills have different permission needs (cli-devin needs SWE-1.6 budget defaults, cli-opencode needs DeepSeek-specific permissions).",
+      "text": "**Global `.opencode/assets/permissions-matrix.schema.json`** — Rejected because different CLI skills have different permission needs (removed-cli needs SWE-1.6 budget defaults, cli-opencode needs DeepSeek-specific permissions).",
       "addedAtIteration": 9,
       "sources": []
     },
@@ -1390,20 +1390,20 @@
       "sources": []
     },
     {
-      "id": "finding-9-49-cli-devin-assets-agent-config-deep-research-iter-json-1-47-agent-config-recipe-p",
-      "text": "`cli-devin/assets/agent-config-deep-research-iter.json:1-47` — Agent-config recipe pattern precedent",
+      "id": "finding-9-49-removed-cli-assets-agent-config-deep-research-iter-json-1-47-agent-config-recipe-p",
+      "text": "`removed-cli/assets/agent-config-deep-research-iter.json:1-47` — Agent-config recipe pattern precedent",
       "addedAtIteration": 9,
       "sources": []
     },
     {
-      "id": "finding-9-66-cli-devin-assets-agent-config-deep-research-iter-json-17-46-agent-config-precede",
-      "text": "`cli-devin/assets/agent-config-deep-research-iter.json:17-46` — Agent-config precedent (structured permissions loaded at dispatch time)",
+      "id": "finding-9-66-removed-cli-assets-agent-config-deep-research-iter-json-17-46-agent-config-precede",
+      "text": "`removed-cli/assets/agent-config-deep-research-iter.json:17-46` — Agent-config precedent (structured permissions loaded at dispatch time)",
       "addedAtIteration": 9,
       "sources": []
     },
     {
-      "id": "finding-9-37-cli-devin-assets-agent-config-deep-research-iter-json-17-46-structured-permissio",
-      "text": "`cli-devin/assets/agent-config-deep-research-iter.json:17-46` — Structured permissions analog (allow/deny arrays with Exec(rm) in deny list)",
+      "id": "finding-9-37-removed-cli-assets-agent-config-deep-research-iter-json-17-46-structured-permissio",
+      "text": "`removed-cli/assets/agent-config-deep-research-iter.json:17-46` — Structured permissions analog (allow/deny arrays with Exec(rm) in deny list)",
       "addedAtIteration": 9,
       "sources": []
     },
@@ -1486,8 +1486,8 @@
       "sources": []
     },
     {
-      "id": "finding-9-1-extends-the-cli-opencode-agent-config-recipe-pattern-established-by-cli-devin-s-",
-      "text": "Extends the cli-opencode agent-config recipe pattern established by cli-devin's `agent-config-deep-research-iter.json`",
+      "id": "finding-9-1-extends-the-cli-opencode-agent-config-recipe-pattern-established-by-removed-cli-s-",
+      "text": "Extends the cli-opencode agent-config recipe pattern established by removed-cli's `agent-config-deep-research-iter.json`",
       "addedAtIteration": 9,
       "sources": []
     },
@@ -1774,32 +1774,32 @@
       "sources": []
     },
     {
-      "id": "finding-10-10-cli-devin-cli-opencode",
-      "text": "**cli-devin → cli-opencode**",
+      "id": "finding-10-10-removed-cli-cli-opencode",
+      "text": "**removed-cli → cli-opencode**",
       "addedAtIteration": 10,
       "sources": []
     },
     {
-      "id": "finding-10-18-cli-devin-mcp-code-mode",
-      "text": "**cli-devin → mcp-code-mode**",
+      "id": "finding-10-18-removed-cli-mcp-code-mode",
+      "text": "**removed-cli → mcp-code-mode**",
       "addedAtIteration": 10,
       "sources": []
     },
     {
-      "id": "finding-10-2-cli-devin-sk-prompt",
-      "text": "**cli-devin → sk-prompt**",
+      "id": "finding-10-2-removed-cli-sk-prompt",
+      "text": "**removed-cli → sk-prompt**",
       "addedAtIteration": 10,
       "sources": []
     },
     {
-      "id": "finding-10-29-cli-devin-graph-metadata-json-add-to-derived-trigger-phrases-array-line-66-83",
-      "text": "**cli-devin/graph-metadata.json** — Add to `derived.trigger_phrases` array (line 66-83):",
+      "id": "finding-10-29-removed-cli-graph-metadata-json-add-to-derived-trigger-phrases-array-line-66-83",
+      "text": "**removed-cli/graph-metadata.json** — Add to `derived.trigger_phrases` array (line 66-83):",
       "addedAtIteration": 10,
       "sources": []
     },
     {
-      "id": "finding-10-6-cli-opencode-cli-devin",
-      "text": "**cli-opencode → cli-devin**",
+      "id": "finding-10-6-cli-opencode-removed-cli",
+      "text": "**cli-opencode → removed-cli**",
       "addedAtIteration": 10,
       "sources": []
     },
@@ -1870,26 +1870,26 @@
       "sources": []
     },
     {
-      "id": "finding-10-83-explicit-author-0-90-explicit-skill-name-cli-devin-in-prompt",
-      "text": "**explicit_author:** 0.90 (explicit skill name \"cli-devin\" in prompt)",
+      "id": "finding-10-83-explicit-author-0-90-explicit-skill-name-removed-cli-in-prompt",
+      "text": "**explicit_author:** 0.90 (explicit skill name \"removed-cli\" in prompt)",
       "addedAtIteration": 10,
       "sources": []
     },
     {
-      "id": "finding-10-92-graph-causal-0-35-enhances-edges-cli-opencode-cli-devin-at-0-5-cli-devin-cli-ope",
-      "text": "**graph_causal:** 0.35 (enhances edges: cli-opencode→cli-devin at 0.5, cli-devin→cli-opencode at 0.5)",
+      "id": "finding-10-92-graph-causal-0-35-enhances-edges-cli-opencode-removed-cli-at-0-5-removed-cli-cli-ope",
+      "text": "**graph_causal:** 0.35 (enhances edges: cli-opencode→removed-cli at 0.5, removed-cli→cli-opencode at 0.5)",
       "addedAtIteration": 10,
       "sources": []
     },
     {
-      "id": "finding-10-82-graph-causal-0-40-enhances-edges-cli-devin-sk-prompt-at-0-4-cli-opencode-cli-dev",
-      "text": "**graph_causal:** 0.40 (enhances edges: cli-devin→sk-prompt at 0.4, cli-opencode→cli-devin at 0.5, sk-code→cli-devin at 0.4 — combined boost)",
+      "id": "finding-10-82-graph-causal-0-40-enhances-edges-removed-cli-sk-prompt-at-0-4-cli-opencode-cli-dev",
+      "text": "**graph_causal:** 0.40 (enhances edges: removed-cli→sk-prompt at 0.4, cli-opencode→removed-cli at 0.5, sk-code→removed-cli at 0.4 — combined boost)",
       "addedAtIteration": 10,
       "sources": []
     },
     {
-      "id": "finding-10-87-graph-causal-0-45-enhances-edges-cli-devin-sk-prompt-at-0-4-cli-devin-mcp-code-m",
-      "text": "**graph_causal:** 0.45 (enhances edges: cli-devin→sk-prompt at 0.4, cli-devin→mcp-code-mode at 0.3, cli-opencode→cli-devin at 0.5)",
+      "id": "finding-10-87-graph-causal-0-45-enhances-edges-removed-cli-sk-prompt-at-0-4-removed-cli-mcp-code-m",
+      "text": "**graph_causal:** 0.45 (enhances edges: removed-cli→sk-prompt at 0.4, removed-cli→mcp-code-mode at 0.3, cli-opencode→removed-cli at 0.5)",
       "addedAtIteration": 10,
       "sources": []
     },
@@ -1900,14 +1900,14 @@
       "sources": []
     },
     {
-      "id": "finding-10-79-lexical-0-75-matches-dispatch-swe-1-6-context-budget-optimization-in-cli-devin-t",
-      "text": "**lexical:** 0.75 (matches \"dispatch\", \"SWE-1.6\", \"context budget\", \"optimization\" in cli-devin trigger_phrases and derived.key_topics)",
+      "id": "finding-10-79-lexical-0-75-matches-dispatch-swe-1-6-context-budget-optimization-in-removed-cli-t",
+      "text": "**lexical:** 0.75 (matches \"dispatch\", \"SWE-1.6\", \"context budget\", \"optimization\" in removed-cli trigger_phrases and derived.key_topics)",
       "addedAtIteration": 10,
       "sources": []
     },
     {
-      "id": "finding-10-84-lexical-0-80-matches-cli-devin-code-review-output-verification-structured-permis",
-      "text": "**lexical:** 0.80 (matches \"cli-devin\", \"code review\", \"output verification\", \"structured permissions\" in cli-devin trigger_phrases)",
+      "id": "finding-10-84-lexical-0-80-matches-removed-cli-code-review-output-verification-structured-permis",
+      "text": "**lexical:** 0.80 (matches \"removed-cli\", \"code review\", \"output verification\", \"structured permissions\" in removed-cli trigger_phrases)",
       "addedAtIteration": 10,
       "sources": []
     },
@@ -1918,32 +1918,32 @@
       "sources": []
     },
     {
-      "id": "finding-10-21-rationale-cli-devin-s-tool-scoring-cli-devin-references-tool-scoring-md-and-prov",
-      "text": "**Rationale:** cli-devin's tool scoring (cli-devin/references/tool-scoring.md) and provider config (cli-devin/assets/escalation-providers.json) inform mcp-code-mode's tool-chain orchestration for small models. Small models benefit from pre-scored tool affordances to avoid tool-selection errors. Weight 0.3 reflects moderate dependency — mcp-code-mode can function without this, but small-model dispatch quality improves with tool-scoring context.",
+      "id": "finding-10-21-rationale-removed-cli-s-tool-scoring-removed-cli-references-tool-scoring-md-and-prov",
+      "text": "**Rationale:** removed-cli's tool scoring (removed-cli/references/tool-scoring.md) and provider config (removed-cli/assets/escalation-providers.json) inform mcp-code-mode's tool-chain orchestration for small models. Small models benefit from pre-scored tool affordances to avoid tool-selection errors. Weight 0.3 reflects moderate dependency — mcp-code-mode can function without this, but small-model dispatch quality improves with tool-scoring context.",
       "addedAtIteration": 10,
       "sources": []
     },
     {
-      "id": "finding-10-13-rationale-cli-devin-s-verification-pipeline-cli-devin-references-verification-pi",
-      "text": "**Rationale:** cli-devin's verification pipeline (cli-devin/references/verification-pipeline.md) includes structural validation, confidence scoring, and hard-fail policies that apply equally to cli-opencode's small-model dispatch. Bidirectional edge ensures both CLI orchestrators surface each other's verification patterns on small-model prompts. Weight 0.5 reflects mutual dependency for consistent verification behavior.",
+      "id": "finding-10-13-rationale-removed-cli-s-verification-pipeline-removed-cli-references-verification-pi",
+      "text": "**Rationale:** removed-cli's verification pipeline (removed-cli/references/verification-pipeline.md) includes structural validation, confidence scoring, and hard-fail policies that apply equally to cli-opencode's small-model dispatch. Bidirectional edge ensures both CLI orchestrators surface each other's verification patterns on small-model prompts. Weight 0.5 reflects mutual dependency for consistent verification behavior.",
       "addedAtIteration": 10,
       "sources": []
     },
     {
       "id": "finding-10-9-rationale-cli-opencode-dispatches-to-deepseek-v4-pro-default-and-other-small-mod",
-      "text": "**Rationale:** cli-opencode dispatches to DeepSeek-V4-Pro (default) and other small models via the opencode-go provider. It needs access to cli-devin's shared model profiles (cli-devin/assets/model-profiles.json) and escalation provider config (cli-devin/assets/escalation-providers.json) for consistent small-model behavior across both CLI orchestrators. Weight 0.5 reflects strong dependency — cli-opencode cannot implement small-model optimization without these shared assets.",
+      "text": "**Rationale:** cli-opencode dispatches to DeepSeek-V4-Pro (default) and other small models via the opencode-go provider. It needs access to removed-cli's shared model profiles (removed-cli/assets/model-profiles.json) and escalation provider config (removed-cli/assets/escalation-providers.json) for consistent small-model behavior across both CLI orchestrators. Weight 0.5 reflects strong dependency — cli-opencode cannot implement small-model optimization without these shared assets.",
       "addedAtIteration": 10,
       "sources": []
     },
     {
       "id": "finding-10-17-rationale-sk-code-provides-surface-aware-coding-standards-and-verification-recip",
-      "text": "**Rationale:** sk-code provides surface-aware coding standards and verification recipes. When small models perform code work via cli-devin, they need sk-code's patterns for Webflow frontend, OpenCode system code, and language-specific verification. Small models have reduced capacity to infer standards from context, so explicit sk-code guidance via enhances edge improves code quality. Weight 0.4 matches the sk-prompt precedent for utility-to-CLI edges.",
+      "text": "**Rationale:** sk-code provides surface-aware coding standards and verification recipes. When small models perform code work via removed-cli, they need sk-code's patterns for Webflow frontend, OpenCode system code, and language-specific verification. Small models have reduced capacity to infer standards from context, so explicit sk-code guidance via enhances edge improves code quality. Weight 0.4 matches the sk-prompt precedent for utility-to-CLI edges.",
       "addedAtIteration": 10,
       "sources": []
     },
     {
       "id": "finding-10-5-rationale-small-model-dispatch-swe-1-6-deepseek-v4-glm-5-1-kimi-k2-6-requires-st",
-      "text": "**Rationale:** Small-model dispatch (SWE-1.6, DeepSeek-V4, GLM-5.1, Kimi-K2.6) requires structured prompts with explicit framework choice, scoring, and output formatting guidance. sk-prompt's DEPTH thinking and CLEAR scoring frameworks improve small-model prompt quality, which is critical given small models' reduced reasoning capacity. This extends the sk-prompt precedent (already enhances cli-devin at 0.4, line 25-28) with explicit context for small-model use.",
+      "text": "**Rationale:** Small-model dispatch (SWE-1.6, DeepSeek-V4, GLM-5.1, Kimi-K2.6) requires structured prompts with explicit framework choice, scoring, and output formatting guidance. sk-prompt's DEPTH thinking and CLEAR scoring frameworks improve small-model prompt quality, which is critical given small models' reduced reasoning capacity. This extends the sk-prompt precedent (already enhances removed-cli at 0.4, line 25-28) with explicit context for small-model use.",
       "addedAtIteration": 10,
       "sources": []
     },
@@ -1954,20 +1954,20 @@
       "sources": []
     },
     {
-      "id": "finding-10-81-semantic-shadow-0-65-semantic-similarity-to-cli-devin-s-causal-summary-devin-cli",
-      "text": "**semantic_shadow:** 0.65 (semantic similarity to cli-devin's causal_summary: \"Devin CLI orchestrator... SWE-1.6 routing\")",
+      "id": "finding-10-81-semantic-shadow-0-65-semantic-similarity-to-removed-cli-s-causal-summary-removed-cli-cli",
+      "text": "**semantic_shadow:** 0.65 (semantic similarity to removed-cli's causal_summary: \"removed-cli CLI orchestrator... SWE-1.6 routing\")",
       "addedAtIteration": 10,
       "sources": []
     },
     {
-      "id": "finding-10-86-semantic-shadow-0-70-semantic-similarity-to-cli-devin-s-causal-summary-and-verif",
-      "text": "**semantic_shadow:** 0.70 (semantic similarity to cli-devin's causal_summary and verification pipeline patterns)",
+      "id": "finding-10-86-semantic-shadow-0-70-semantic-similarity-to-removed-cli-s-causal-summary-and-verif",
+      "text": "**semantic_shadow:** 0.70 (semantic similarity to removed-cli's causal_summary and verification pipeline patterns)",
       "addedAtIteration": 10,
       "sources": []
     },
     {
-      "id": "finding-10-14-sk-code-cli-devin",
-      "text": "**sk-code → cli-devin**",
+      "id": "finding-10-14-sk-code-removed-cli",
+      "text": "**sk-code → removed-cli**",
       "addedAtIteration": 10,
       "sources": []
     },
@@ -2014,14 +2014,14 @@
       "sources": []
     },
     {
-      "id": "finding-10-25-cli-devin-graph-metadata-json-lines-6-33-no-current-enhances-edges",
-      "text": "cli-devin/graph-metadata.json lines 6-33 (no current enhances edges)",
+      "id": "finding-10-25-removed-cli-graph-metadata-json-lines-6-33-no-current-enhances-edges",
+      "text": "removed-cli/graph-metadata.json lines 6-33 (no current enhances edges)",
       "addedAtIteration": 10,
       "sources": []
     },
     {
-      "id": "finding-10-73-cli-devin-graph-metadata-json-lines-66-83-current-trigger-phrases",
-      "text": "cli-devin/graph-metadata.json lines 66-83 (current trigger_phrases)",
+      "id": "finding-10-73-removed-cli-graph-metadata-json-lines-66-83-current-trigger-phrases",
+      "text": "removed-cli/graph-metadata.json lines 66-83 (current trigger_phrases)",
       "addedAtIteration": 10,
       "sources": []
     },
@@ -2086,8 +2086,8 @@
       "sources": []
     },
     {
-      "id": "finding-10-22-sk-prompt-already-has-enhances-edge-to-cli-devin-at-weight-0-4-line-25-28-we-kee",
-      "text": "sk-prompt already has enhances edge to cli-devin at weight 0.4 (line 25-28) — we keep this and add explicit context \"prompt quality for small-model dispatch\" to the context_string.",
+      "id": "finding-10-22-sk-prompt-already-has-enhances-edge-to-removed-cli-at-weight-0-4-line-25-28-we-kee",
+      "text": "sk-prompt already has enhances edge to removed-cli at weight 0.4 (line 25-28) — we keep this and add explicit context \"prompt quality for small-model dispatch\" to the context_string.",
       "addedAtIteration": 10,
       "sources": []
     },
@@ -2260,8 +2260,8 @@
       "sources": []
     },
     {
-      "id": "finding-11-32-p1-cli-devin-references-for-swe-1-6-budget-highest-impact-small-model-optimizati",
-      "text": "P1: cli-devin references/ for SWE-1.6 budget (highest-impact small-model optimization)",
+      "id": "finding-11-32-p1-removed-cli-references-for-swe-1-6-budget-highest-impact-small-model-optimizati",
+      "text": "P1: removed-cli references/ for SWE-1.6 budget (highest-impact small-model optimization)",
       "addedAtIteration": 11,
       "sources": []
     },
@@ -2272,8 +2272,8 @@
       "sources": []
     },
     {
-      "id": "finding-11-34-p3-shared-assets-in-cli-devin-assets-model-profiles-escalation-config",
-      "text": "P3: Shared assets in cli-devin/assets/ (model profiles, escalation config)",
+      "id": "finding-11-34-p3-shared-assets-in-removed-cli-assets-model-profiles-escalation-config",
+      "text": "P3: Shared assets in removed-cli/assets/ (model profiles, escalation config)",
       "addedAtIteration": 11,
       "sources": []
     },
@@ -2284,8 +2284,8 @@
       "sources": []
     },
     {
-      "id": "finding-11-17-primary-target-paths-cli-devin-references-cli-opencode-references-cli-devin-asse",
-      "text": "Primary target paths: cli-devin/references/, cli-opencode/references/, cli-devin/assets/, cli-opencode/assets/, AGENTS.md, graph-metadata.json",
+      "id": "finding-11-17-primary-target-paths-removed-cli-references-cli-opencode-references-removed-cli-asse",
+      "text": "Primary target paths: removed-cli/references/, cli-opencode/references/, removed-cli/assets/, cli-opencode/assets/, AGENTS.md, graph-metadata.json",
       "addedAtIteration": 11,
       "sources": []
     },
@@ -2350,8 +2350,8 @@
       "sources": []
     },
     {
-      "id": "finding-11-27-target-path-distribution-table-20-patterns-mapped-to-cli-devin-cli-opencode",
-      "text": "Target path distribution table (20 patterns mapped to cli-devin/cli-opencode)",
+      "id": "finding-11-27-target-path-distribution-table-20-patterns-mapped-to-removed-cli-cli-opencode",
+      "text": "Target path distribution table (20 patterns mapped to removed-cli/cli-opencode)",
       "addedAtIteration": 11,
       "sources": []
     },
@@ -2422,8 +2422,8 @@
       "sources": []
     },
     {
-      "id": "finding-13-9-002-cli-devin-context-budget-6-artifacts-patterns-1-2-4-5-artifacts-1a-1b",
-      "text": "002-cli-devin-context-budget: 6 artifacts (Patterns 1,2,4,5 + Artifacts 1a,1b)",
+      "id": "finding-13-9-002-removed-cli-context-budget-6-artifacts-patterns-1-2-4-5-artifacts-1a-1b",
+      "text": "002-removed-cli-context-budget: 6 artifacts (Patterns 1,2,4,5 + Artifacts 1a,1b)",
       "addedAtIteration": 13,
       "sources": []
     },
@@ -2440,14 +2440,14 @@
       "sources": []
     },
     {
-      "id": "finding-13-12-005-cli-devin-verification-pipeline-5-artifacts-patterns-1-5",
-      "text": "005-cli-devin-verification-pipeline: 5 artifacts (Patterns 1-5)",
+      "id": "finding-13-12-005-removed-cli-verification-pipeline-5-artifacts-patterns-1-5",
+      "text": "005-removed-cli-verification-pipeline: 5 artifacts (Patterns 1-5)",
       "addedAtIteration": 13,
       "sources": []
     },
     {
-      "id": "finding-13-13-006-cli-devin-output-verification-4-artifacts-artifacts-2a-2d",
-      "text": "006-cli-devin-output-verification: 4 artifacts (Artifacts 2a-2d)",
+      "id": "finding-13-13-006-removed-cli-output-verification-4-artifacts-artifacts-2a-2d",
+      "text": "006-removed-cli-output-verification: 4 artifacts (Artifacts 2a-2d)",
       "addedAtIteration": 13,
       "sources": []
     },
@@ -2458,14 +2458,14 @@
       "sources": []
     },
     {
-      "id": "finding-13-15-008-cli-devin-tool-scoring-3-artifacts-patterns-3-4-artifact-3d",
-      "text": "008-cli-devin-tool-scoring: 3 artifacts (Patterns 3,4 + Artifact 3d)",
+      "id": "finding-13-15-008-removed-cli-tool-scoring-3-artifacts-patterns-3-4-artifact-3d",
+      "text": "008-removed-cli-tool-scoring: 3 artifacts (Patterns 3,4 + Artifact 3d)",
       "addedAtIteration": 13,
       "sources": []
     },
     {
-      "id": "finding-13-16-009-cli-devin-escalation-engine-2-artifacts-pattern-5-artifact-3b",
-      "text": "009-cli-devin-escalation-engine: 2 artifacts (Pattern 5 + Artifact 3b)",
+      "id": "finding-13-16-009-removed-cli-escalation-engine-2-artifacts-pattern-5-artifact-3b",
+      "text": "009-removed-cli-escalation-engine: 2 artifacts (Pattern 5 + Artifact 3b)",
       "addedAtIteration": 13,
       "sources": []
     },
@@ -2488,14 +2488,14 @@
       "sources": []
     },
     {
-      "id": "finding-13-24-integrates-with-cli-devin-s-prompt-file-generation-to-inject-budget-aware-contex",
-      "text": "Integrates with cli-devin's prompt-file generation to inject budget-aware context sizing hints",
+      "id": "finding-13-24-integrates-with-removed-cli-s-prompt-file-generation-to-inject-budget-aware-contex",
+      "text": "Integrates with removed-cli's prompt-file generation to inject budget-aware context sizing hints",
       "addedAtIteration": 13,
       "sources": []
     },
     {
-      "id": "finding-13-20-line-899-002-cli-devin-context-budget-rq1-9-artifacts-should-be-rq1-6-artifacts",
-      "text": "Line 899: `002-cli-devin-context-budget | RQ1 (9 artifacts)` → Should be `RQ1 (6 artifacts)`",
+      "id": "finding-13-20-line-899-002-removed-cli-context-budget-rq1-9-artifacts-should-be-rq1-6-artifacts",
+      "text": "Line 899: `002-removed-cli-context-budget | RQ1 (9 artifacts)` → Should be `RQ1 (6 artifacts)`",
       "addedAtIteration": 13,
       "sources": []
     },
@@ -2591,31 +2591,31 @@
     },
     {
       "id": "finding-14-3-bayesian-tool-scoring-with-laplace-smoothing-rq3-pattern-3-the-bayesian-tool-sco",
-      "text": "**Bayesian Tool Scoring with Laplace Smoothing (RQ3 Pattern 3)**: The Bayesian tool scorer (smallcode src/governor/tool_scorer.ms) is a sophisticated algorithm that applies equally to all small models regardless of CLI orchestrator. As a centralized reference in `sk-small-model/references/bayesian-tool-scoring.md`, it provides a single implementation reference. Distributed across cli-devin/references/ and cli-opencode/references/, it risks divergent interpretations or duplicate implementation work.",
+      "text": "**Bayesian Tool Scoring with Laplace Smoothing (RQ3 Pattern 3)**: The Bayesian tool scorer (smallcode src/governor/tool_scorer.ms) is a sophisticated algorithm that applies equally to all small models regardless of CLI orchestrator. As a centralized reference in `sk-small-model/references/bayesian-tool-scoring.md`, it provides a single implementation reference. Distributed across removed-cli/references/ and cli-opencode/references/, it risks divergent interpretations or duplicate implementation work.",
       "addedAtIteration": 14,
       "sources": []
     },
     {
-      "id": "finding-14-15-enhances-edge-co-surfacing-iter-010-lines-44-86-when-cli-devin-is-dispatched-for",
-      "text": "**Enhances-edge co-surfacing** (iter-010 lines 44-86): When cli-devin is dispatched for SWE-1.6, the advisor's graph_causal lane boosts cli-opencode (via bidirectional enhances at 0.5) and sk-prompt (via enhances at 0.4), surfacing the relevant small-model patterns as co-skills.",
+      "id": "finding-14-15-enhances-edge-co-surfacing-iter-010-lines-44-86-when-removed-cli-is-dispatched-for",
+      "text": "**Enhances-edge co-surfacing** (iter-010 lines 44-86): When removed-cli is dispatched for SWE-1.6, the advisor's graph_causal lane boosts cli-opencode (via bidirectional enhances at 0.5) and sk-prompt (via enhances at 0.4), surfacing the relevant small-model patterns as co-skills.",
       "addedAtIteration": 14,
       "sources": []
     },
     {
       "id": "finding-14-2-escalation-decision-matrix-rq3-artifact-2b-a-unified-escalation-matrix-defining-",
-      "text": "**Escalation Decision Matrix (RQ3 Artifact 2b)**: A unified escalation matrix defining when_to_downgrade, when_to_escalate, and quota_aware rules across all small models. This matrix applies equally to cli-devin and cli-opencode dispatches. As a centralized asset in `sk-small-model/assets/escalation-matrix.json`, it ensures consistent escalation behavior. Distributed across cli-devin/assets/ and cli-opencode/assets/, it risks inconsistent escalation policies.",
+      "text": "**Escalation Decision Matrix (RQ3 Artifact 2b)**: A unified escalation matrix defining when_to_downgrade, when_to_escalate, and quota_aware rules across all small models. This matrix applies equally to removed-cli and cli-opencode dispatches. As a centralized asset in `sk-small-model/assets/escalation-matrix.json`, it ensures consistent escalation behavior. Distributed across removed-cli/assets/ and cli-opencode/assets/, it risks inconsistent escalation policies.",
       "addedAtIteration": 14,
       "sources": []
     },
     {
       "id": "finding-14-17-minimizes-maintenance-burden-the-sentinel-skill-holds-minimal-state-enhances-edg",
-      "text": "**Minimizes maintenance burden:** The sentinel skill holds minimal state (enhances edges to cli-devin/cli-opencode, AGENTS.md rule pointer, 1-2 paragraph philosophy). All actual patterns (context budget, verification pipeline, model profiles, permissions matrix) stay distributed in cli-devin/references/, cli-opencode/references/, and shared assets in cli-devin/assets/.",
+      "text": "**Minimizes maintenance burden:** The sentinel skill holds minimal state (enhances edges to removed-cli/cli-opencode, AGENTS.md rule pointer, 1-2 paragraph philosophy). All actual patterns (context budget, verification pipeline, model profiles, permissions matrix) stay distributed in removed-cli/references/, cli-opencode/references/, and shared assets in removed-cli/assets/.",
       "addedAtIteration": 14,
       "sources": []
     },
     {
       "id": "finding-14-1-model-profile-registry-rq3-artifact-1a-a-unified-model-profile-json-schema-cover",
-      "text": "**Model Profile Registry (RQ3 Artifact 1a)**: A unified model-profile.json schema covering 8 models (SWE-1.6, DeepSeek-v4-pro, Kimi-k2.6, Qwen3.6, GLM-5.1, gpt-5.5, Claude Opus, Claude Sonnet) with context windows, tool calling support, and escalation thresholds. As a centralized asset in `sk-small-model/assets/`, this provides a single source of truth for model-specific defaults. Distributed across cli-devin/assets/ and cli-opencode/assets/, it risks divergence (e.g., cli-devin adds a new model profile that cli-opencode doesn't mirror).",
+      "text": "**Model Profile Registry (RQ3 Artifact 1a)**: A unified model-profile.json schema covering 8 models (SWE-1.6, DeepSeek-v4-pro, Kimi-k2.6, Qwen3.6, GLM-5.1, gpt-5.5, Claude Opus, Claude Sonnet) with context windows, tool calling support, and escalation thresholds. As a centralized asset in `sk-small-model/assets/`, this provides a single source of truth for model-specific defaults. Distributed across removed-cli/assets/ and cli-opencode/assets/, it risks divergence (e.g., removed-cli adds a new model profile that cli-opencode doesn't mirror).",
       "addedAtIteration": 14,
       "sources": []
     },
@@ -2627,7 +2627,7 @@
     },
     {
       "id": "finding-14-19-reduces-discovery-friction-the-sentinel-skill-provides-a-single-routing-target-w",
-      "text": "**Reduces discovery friction:** The sentinel skill provides a single routing target with 10-15 trigger_phrases. Enhances edges from the sentinel skill to cli-devin/cli-opencode ensure co-surfacing of distributed patterns.",
+      "text": "**Reduces discovery friction:** The sentinel skill provides a single routing target with 10-15 trigger_phrases. Enhances edges from the sentinel skill to removed-cli/cli-opencode ensure co-surfacing of distributed patterns.",
       "addedAtIteration": 14,
       "sources": []
     },
@@ -2662,32 +2662,32 @@
       "sources": []
     },
     {
-      "id": "finding-14-4-cli-devin-needs-swe-1-6-budget-defaults-128k-context-window-file-summarization-t",
-      "text": "cli-devin needs SWE-1.6 budget defaults (128K context window, file-summarization truncation at 200 lines)",
+      "id": "finding-14-4-removed-cli-needs-swe-1-6-budget-defaults-128k-context-window-file-summarization-t",
+      "text": "removed-cli needs SWE-1.6 budget defaults (128K context window, file-summarization truncation at 200 lines)",
       "addedAtIteration": 14,
       "sources": []
     },
     {
-      "id": "finding-14-6-cli-devin-s-deep-loop-iter-contract-differs-from-cli-opencode-s-opencode-go-prov",
-      "text": "cli-devin's deep-loop iter contract differs from cli-opencode's opencode-go provider contract",
+      "id": "finding-14-6-removed-cli-s-deep-loop-iter-contract-differs-from-cli-opencode-s-opencode-go-prov",
+      "text": "removed-cli's deep-loop iter contract differs from cli-opencode's opencode-go provider contract",
       "addedAtIteration": 14,
       "sources": []
     },
     {
-      "id": "finding-14-10-cli-devin-mcp-code-mode-at-0-3-tool-scoring-and-provider-config",
-      "text": "cli-devin→mcp-code-mode at 0.3 (tool scoring and provider config)",
+      "id": "finding-14-10-removed-cli-mcp-code-mode-at-0-3-tool-scoring-and-provider-config",
+      "text": "removed-cli→mcp-code-mode at 0.3 (tool scoring and provider config)",
       "addedAtIteration": 14,
       "sources": []
     },
     {
-      "id": "finding-14-8-cli-devin-sk-prompt-at-0-4-prompt-quality-for-small-model-dispatch",
-      "text": "cli-devin→sk-prompt at 0.4 (prompt quality for small-model dispatch)",
+      "id": "finding-14-8-removed-cli-sk-prompt-at-0-4-prompt-quality-for-small-model-dispatch",
+      "text": "removed-cli→sk-prompt at 0.4 (prompt quality for small-model dispatch)",
       "addedAtIteration": 14,
       "sources": []
     },
     {
-      "id": "finding-14-7-cli-devin-cli-opencode-bidirectional-enhances-at-0-5-shared-model-profiles-and-v",
-      "text": "cli-devin↔cli-opencode bidirectional enhances at 0.5 (shared model profiles and verification pipeline)",
+      "id": "finding-14-7-removed-cli-cli-opencode-bidirectional-enhances-at-0-5-shared-model-profiles-and-v",
+      "text": "removed-cli↔cli-opencode bidirectional enhances at 0.5 (shared model profiles and verification pipeline)",
       "addedAtIteration": 14,
       "sources": []
     },
@@ -2698,14 +2698,14 @@
       "sources": []
     },
     {
-      "id": "finding-14-11-context-budget-patterns-live-in-cli-devin-references-because-cli-devin-owns-swe-",
-      "text": "Context budget patterns live in cli-devin/references/ because cli-devin owns SWE-1.6 dispatch",
+      "id": "finding-14-11-context-budget-patterns-live-in-removed-cli-references-because-removed-cli-owns-swe-",
+      "text": "Context budget patterns live in removed-cli/references/ because removed-cli owns SWE-1.6 dispatch",
       "addedAtIteration": 14,
       "sources": []
     },
     {
-      "id": "finding-14-38-enhances-edges-from-sentinel-skill-to-cli-devin-cli-opencode",
-      "text": "Enhances edges from sentinel skill to cli-devin/cli-opencode",
+      "id": "finding-14-38-enhances-edges-from-sentinel-skill-to-removed-cli-cli-opencode",
+      "text": "Enhances edges from sentinel skill to removed-cli/cli-opencode",
       "addedAtIteration": 14,
       "sources": []
     },
@@ -2734,8 +2734,8 @@
       "sources": []
     },
     {
-      "id": "finding-14-13-model-profiles-live-in-cli-devin-assets-as-a-shared-asset-that-both-cli-skills-r",
-      "text": "Model profiles live in cli-devin/assets/ as a shared asset that both CLI skills reference via enhances edges",
+      "id": "finding-14-13-model-profiles-live-in-removed-cli-assets-as-a-shared-asset-that-both-cli-skills-r",
+      "text": "Model profiles live in removed-cli/assets/ as a shared asset that both CLI skills reference via enhances edges",
       "addedAtIteration": 14,
       "sources": []
     },
@@ -2752,20 +2752,20 @@
       "sources": []
     },
     {
-      "id": "finding-14-33-rq1-patterns-cli-devin-references-context-budget-md-truncation-strategy-md-file-",
-      "text": "RQ1 patterns → cli-devin/references/context-budget.md, truncation-strategy.md, file-summarization.md, token-usage-display.md; cli-opencode/references/context-eviction.md",
+      "id": "finding-14-33-rq1-patterns-removed-cli-references-context-budget-md-truncation-strategy-md-file-",
+      "text": "RQ1 patterns → removed-cli/references/context-budget.md, truncation-strategy.md, file-summarization.md, token-usage-display.md; cli-opencode/references/context-eviction.md",
       "addedAtIteration": 14,
       "sources": []
     },
     {
-      "id": "finding-14-34-rq2-patterns-cli-devin-references-verification-pipeline-md-confidence-scoring-md",
-      "text": "RQ2 patterns → cli-devin/references/verification-pipeline.md, confidence-scoring.md, hard-fail-policy.md, language-commands.md; cli-opencode/references/structural-validation.md",
+      "id": "finding-14-34-rq2-patterns-removed-cli-references-verification-pipeline-md-confidence-scoring-md",
+      "text": "RQ2 patterns → removed-cli/references/verification-pipeline.md, confidence-scoring.md, hard-fail-policy.md, language-commands.md; cli-opencode/references/structural-validation.md",
       "addedAtIteration": 14,
       "sources": []
     },
     {
-      "id": "finding-14-35-rq3-patterns-cli-devin-references-model-profile-schema-md-tool-scoring-md-tool-d",
-      "text": "RQ3 patterns → cli-devin/references/model-profile-schema.md, tool-scoring.md, tool-demotion.md, escalation-engine.md; cli-opencode/references/model-detection.md; cli-devin/assets/model-profiles.json, escalation-providers.json",
+      "id": "finding-14-35-rq3-patterns-removed-cli-references-model-profile-schema-md-tool-scoring-md-tool-d",
+      "text": "RQ3 patterns → removed-cli/references/model-profile-schema.md, tool-scoring.md, tool-demotion.md, escalation-engine.md; cli-opencode/references/model-detection.md; removed-cli/assets/model-profiles.json, escalation-providers.json",
       "addedAtIteration": 14,
       "sources": []
     },
@@ -2782,8 +2782,8 @@
       "sources": []
     },
     {
-      "id": "finding-14-9-sk-code-cli-devin-at-0-4-code-standards-for-small-model-work",
-      "text": "sk-code→cli-devin at 0.4 (code standards for small-model work)",
+      "id": "finding-14-9-sk-code-removed-cli-at-0-4-code-standards-for-small-model-work",
+      "text": "sk-code→removed-cli at 0.4 (code standards for small-model work)",
       "addedAtIteration": 14,
       "sources": []
     },
@@ -2794,8 +2794,8 @@
       "sources": []
     },
     {
-      "id": "finding-14-20-sk-small-model-cli-devin-weight-0-5-context-swe-1-6-budget-defaults-verification",
-      "text": "sk-small-model → cli-devin (weight 0.5, context: \"SWE-1.6 budget defaults, verification pipeline patterns\")",
+      "id": "finding-14-20-sk-small-model-removed-cli-weight-0-5-context-swe-1-6-budget-defaults-verification",
+      "text": "sk-small-model → removed-cli (weight 0.5, context: \"SWE-1.6 budget defaults, verification pipeline patterns\")",
       "addedAtIteration": 14,
       "sources": []
     },
@@ -2818,8 +2818,8 @@
       "sources": []
     },
     {
-      "id": "finding-15-13-001-cli-devin-context-budget-p1-foundational-context-budget-for-swe-1-6",
-      "text": "001-cli-devin-context-budget (P1) — Foundational context budget for SWE-1.6",
+      "id": "finding-15-13-001-removed-cli-context-budget-p1-foundational-context-budget-for-swe-1-6",
+      "text": "001-removed-cli-context-budget (P1) — Foundational context budget for SWE-1.6",
       "addedAtIteration": 15,
       "sources": []
     },
@@ -2836,14 +2836,14 @@
       "sources": []
     },
     {
-      "id": "finding-15-14-005-cli-devin-verification-pipeline-p1-baseline-verification-pipeline",
-      "text": "005-cli-devin-verification-pipeline (P1) — Baseline verification pipeline",
+      "id": "finding-15-14-005-removed-cli-verification-pipeline-p1-baseline-verification-pipeline",
+      "text": "005-removed-cli-verification-pipeline (P1) — Baseline verification pipeline",
       "addedAtIteration": 15,
       "sources": []
     },
     {
-      "id": "finding-15-15-006-cli-devin-output-verification-p1-verification-deepening",
-      "text": "006-cli-devin-output-verification (P1) — Verification deepening",
+      "id": "finding-15-15-006-removed-cli-output-verification-p1-verification-deepening",
+      "text": "006-removed-cli-output-verification (P1) — Verification deepening",
       "addedAtIteration": 15,
       "sources": []
     },
@@ -2854,14 +2854,14 @@
       "sources": []
     },
     {
-      "id": "finding-15-18-008-cli-devin-tool-scoring-p2-cli-specific-bayesian-tool-scoring",
-      "text": "008-cli-devin-tool-scoring (P2) — CLI-specific Bayesian tool scoring",
+      "id": "finding-15-18-008-removed-cli-tool-scoring-p2-cli-specific-bayesian-tool-scoring",
+      "text": "008-removed-cli-tool-scoring (P2) — CLI-specific Bayesian tool scoring",
       "addedAtIteration": 15,
       "sources": []
     },
     {
-      "id": "finding-15-20-009-cli-devin-escalation-engine-p3-pro-tier-escalation-optimization",
-      "text": "009-cli-devin-escalation-engine (P3) — Pro-tier escalation optimization",
+      "id": "finding-15-20-009-removed-cli-escalation-engine-p3-pro-tier-escalation-optimization",
+      "text": "009-removed-cli-escalation-engine (P3) — Pro-tier escalation optimization",
       "addedAtIteration": 15,
       "sources": []
     },
@@ -2920,14 +2920,14 @@
       "sources": []
     },
     {
-      "id": "finding-15-1-enhances-edges-to-cli-devin-and-cli-opencode",
-      "text": "Enhances edges to cli-devin and cli-opencode",
+      "id": "finding-15-1-enhances-edges-to-removed-cli-and-cli-opencode",
+      "text": "Enhances edges to removed-cli and cli-opencode",
       "addedAtIteration": 15,
       "sources": []
     },
     {
-      "id": "finding-15-9-graph-metadata-json-enhances-edges-cli-devin-cli-opencode-bidirectional-at-0-5-c",
-      "text": "graph-metadata.json enhances edges (cli-devin↔cli-opencode bidirectional at 0.5, cli-devin→sk-prompt at 0.4, sk-code→cli-devin at 0.4, cli-devin→mcp-code-mode at 0.3)",
+      "id": "finding-15-9-graph-metadata-json-enhances-edges-removed-cli-cli-opencode-bidirectional-at-0-5-c",
+      "text": "graph-metadata.json enhances edges (removed-cli↔cli-opencode bidirectional at 0.5, removed-cli→sk-prompt at 0.4, sk-code→removed-cli at 0.4, removed-cli→mcp-code-mode at 0.3)",
       "addedAtIteration": 15,
       "sources": []
     },

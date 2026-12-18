@@ -3283,7 +3283,7 @@ exec
 .opencode/specs/system-skill-advisor/z_archive/008-skill-advisor-documentation/006-skill-readme-refinement-survey/research/prompts/render_remediation.sh
 .opencode/specs/system-skill-advisor/z_archive/008-skill-advisor-documentation/006-skill-readme-refinement-survey/research/prompts/remediation-mcp-coco-index.md
 .opencode/specs/system-skill-advisor/z_archive/008-skill-advisor-documentation/006-skill-readme-refinement-survey/research/prompts/remediation-deep-ai-council.md
-.opencode/specs/system-skill-advisor/z_archive/008-skill-advisor-documentation/006-skill-readme-refinement-survey/research/prompts/remediation-cli-devin.md
+.opencode/specs/system-skill-advisor/z_archive/008-skill-advisor-documentation/006-skill-readme-refinement-survey/research/prompts/remediation-removed-cli.md
 .opencode/specs/system-skill-advisor/z_archive/008-skill-advisor-documentation/006-skill-readme-refinement-survey/research/prompts/remediation-mcp-coco-index-v2.md
 .opencode/specs/system-skill-advisor/z_archive/008-skill-advisor-documentation/006-skill-readme-refinement-survey/research/prompts/remediation-cli-opencode.md
 .opencode/specs/system-skill-advisor/z_archive/008-skill-advisor-documentation/006-skill-readme-refinement-survey/research/prompts/remediation-sk-prompt-v2.md
@@ -3304,7 +3304,7 @@ exec
 .opencode/specs/system-skill-advisor/z_archive/008-skill-advisor-documentation/006-skill-readme-refinement-survey/research/prompts/remediation-deep-research.md
 .opencode/specs/system-skill-advisor/z_archive/008-skill-advisor-documentation/006-skill-readme-refinement-survey/research/prompts/agent-config-remediation-sk-git.json
 .opencode/specs/system-skill-advisor/z_archive/008-skill-advisor-documentation/006-skill-readme-refinement-survey/research/prompts/agent-config-audit.json
-.opencode/specs/system-skill-advisor/z_archive/008-skill-advisor-documentation/006-skill-readme-refinement-survey/research/prompts/agent-config-remediation-cli-devin.json
+.opencode/specs/system-skill-advisor/z_archive/008-skill-advisor-documentation/006-skill-readme-refinement-survey/research/prompts/agent-config-remediation-removed-cli.json
 .opencode/specs/system-skill-advisor/z_archive/008-skill-advisor-documentation/006-skill-readme-refinement-survey/research/prompts/agent-config-remediation-sk-code-review.json
 .opencode/specs/system-skill-advisor/z_archive/008-skill-advisor-documentation/006-skill-readme-refinement-survey/research/prompts/remediation-mcp-code-mode.md
 .opencode/specs/system-skill-advisor/z_archive/008-skill-advisor-documentation/006-skill-readme-refinement-survey/research/prompts/remediation-cli-claude-code.md
@@ -5342,16 +5342,16 @@ exec
 .opencode/specs/system-skill-advisor/z_archive/016-skill-advisor-tuning/007-eval-hardening/description.json
 .opencode/specs/system-skill-advisor/z_archive/016-skill-advisor-tuning/007-eval-hardening/implementation-summary.md
 .opencode/specs/system-skill-advisor/z_archive/016-skill-advisor-tuning/007-eval-hardening/graph-metadata.json
-.opencode/specs/system-code-graph/z_archive/018-cli-devin-code-graph-hook/handover.md
-.opencode/specs/system-code-graph/z_archive/018-cli-devin-code-graph-hook/resource-map.md
-.opencode/specs/system-code-graph/z_archive/018-cli-devin-code-graph-hook/decision-record.md
-.opencode/specs/system-code-graph/z_archive/018-cli-devin-code-graph-hook/spec.md
-.opencode/specs/system-code-graph/z_archive/018-cli-devin-code-graph-hook/plan.md
-.opencode/specs/system-code-graph/z_archive/018-cli-devin-code-graph-hook/checklist.md
-.opencode/specs/system-code-graph/z_archive/018-cli-devin-code-graph-hook/tasks.md
-.opencode/specs/system-code-graph/z_archive/018-cli-devin-code-graph-hook/description.json
-.opencode/specs/system-code-graph/z_archive/018-cli-devin-code-graph-hook/implementation-summary.md
-.opencode/specs/system-code-graph/z_archive/018-cli-devin-code-graph-hook/graph-metadata.json
+.opencode/specs/system-code-graph/z_archive/018-removed-cli-code-graph-hook/handover.md
+.opencode/specs/system-code-graph/z_archive/018-removed-cli-code-graph-hook/resource-map.md
+.opencode/specs/system-code-graph/z_archive/018-removed-cli-code-graph-hook/decision-record.md
+.opencode/specs/system-code-graph/z_archive/018-removed-cli-code-graph-hook/spec.md
+.opencode/specs/system-code-graph/z_archive/018-removed-cli-code-graph-hook/plan.md
+.opencode/specs/system-code-graph/z_archive/018-removed-cli-code-graph-hook/checklist.md
+.opencode/specs/system-code-graph/z_archive/018-removed-cli-code-graph-hook/tasks.md
+.opencode/specs/system-code-graph/z_archive/018-removed-cli-code-graph-hook/description.json
+.opencode/specs/system-code-graph/z_archive/018-removed-cli-code-graph-hook/implementation-summary.md
+.opencode/specs/system-code-graph/z_archive/018-removed-cli-code-graph-hook/graph-metadata.json
 .opencode/specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/017-fix-sidecar-investigation-remaining-p1s-and-p2s-for-resource-bounds-and-deadcode/003-fix-investigation-p1s-for-sidecar-client-constructor-and-helpers/decision-record.md
 .opencode/specs/system-skill-advisor/z_archive/016-skill-advisor-tuning/004-advisor-penalty-contract/spec.md
 .opencode/specs/system-skill-advisor/z_archive/016-skill-advisor-tuning/004-advisor-penalty-contract/plan.md
@@ -5431,19 +5431,19 @@ exec
 .opencode/specs/system-skill-advisor/z_archive/016-skill-advisor-tuning/research/lineages/gpt55-1/deep-research-state.jsonl
 .opencode/specs/system-skill-advisor/z_archive/016-skill-advisor-tuning/research/lineages/gpt55-1/deep-research-findings-registry.json
 .opencode/specs/system-skill-advisor/z_archive/006-skill-advisor-routing-engine/004-advisor-hook-surface-integration/review-archive-r01-copilot/deep-review-config.json
-.opencode/specs/system-code-graph/z_archive/018-cli-devin-code-graph-hook/research/iterations/iteration-06.md
-.opencode/specs/system-code-graph/z_archive/018-cli-devin-code-graph-hook/research/iterations/iteration-02.md
-.opencode/specs/system-code-graph/z_archive/018-cli-devin-code-graph-hook/research/iterations/iteration-03.md
-.opencode/specs/system-code-graph/z_archive/018-cli-devin-code-graph-hook/research/iterations/iteration-07.md
-.opencode/specs/system-code-graph/z_archive/018-cli-devin-code-graph-hook/research/iterations/iteration-08.md
-.opencode/specs/system-code-graph/z_archive/018-cli-devin-code-graph-hook/research/iterations/iteration-09.md
-.opencode/specs/system-code-graph/z_archive/018-cli-devin-code-graph-hook/research/iterations/iteration-10.md
-.opencode/specs/system-code-graph/z_archive/018-cli-devin-code-graph-hook/research/iterations/iteration-04.md
-.opencode/specs/system-code-graph/z_archive/018-cli-devin-code-graph-hook/research/iterations/iteration-05.md
-.opencode/specs/system-code-graph/z_archive/018-cli-devin-code-graph-hook/research/iterations/iteration-01.md
-.opencode/specs/system-code-graph/z_archive/018-cli-devin-code-graph-hook/research/research.md
-.opencode/specs/system-code-graph/z_archive/018-cli-devin-code-graph-hook/research/findings.json
-.opencode/specs/system-code-graph/z_archive/018-cli-devin-code-graph-hook/research/deep-research-state.jsonl
+.opencode/specs/system-code-graph/z_archive/018-removed-cli-code-graph-hook/research/iterations/iteration-06.md
+.opencode/specs/system-code-graph/z_archive/018-removed-cli-code-graph-hook/research/iterations/iteration-02.md
+.opencode/specs/system-code-graph/z_archive/018-removed-cli-code-graph-hook/research/iterations/iteration-03.md
+.opencode/specs/system-code-graph/z_archive/018-removed-cli-code-graph-hook/research/iterations/iteration-07.md
+.opencode/specs/system-code-graph/z_archive/018-removed-cli-code-graph-hook/research/iterations/iteration-08.md
+.opencode/specs/system-code-graph/z_archive/018-removed-cli-code-graph-hook/research/iterations/iteration-09.md
+.opencode/specs/system-code-graph/z_archive/018-removed-cli-code-graph-hook/research/iterations/iteration-10.md
+.opencode/specs/system-code-graph/z_archive/018-removed-cli-code-graph-hook/research/iterations/iteration-04.md
+.opencode/specs/system-code-graph/z_archive/018-removed-cli-code-graph-hook/research/iterations/iteration-05.md
+.opencode/specs/system-code-graph/z_archive/018-removed-cli-code-graph-hook/research/iterations/iteration-01.md
+.opencode/specs/system-code-graph/z_archive/018-removed-cli-code-graph-hook/research/research.md
+.opencode/specs/system-code-graph/z_archive/018-removed-cli-code-graph-hook/research/findings.json
+.opencode/specs/system-code-graph/z_archive/018-removed-cli-code-graph-hook/research/deep-research-state.jsonl
 .opencode/specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/scratch/topology-migration-backup/identity-backups/001-speckit-memory/031-fix-deep-dive-p0-p2-findings-for-mk-spec-memory/008-causal-graph-hygiene-and-entity-linker-noise/decision-record.md
 .opencode/specs/system-skill-advisor/z_archive/016-skill-advisor-tuning/research/lineages/gpt55-2/deep-research-strategy.md
 .opencode/specs/system-skill-advisor/z_archive/016-skill-advisor-tuning/research/lineages/gpt55-2/resource-map.md
@@ -6273,16 +6273,16 @@ exec
 .opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/006-codex-native-startup-advisor-hooks/description.json
 .opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/006-codex-native-startup-advisor-hooks/implementation-summary.md
 .opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/006-codex-native-startup-advisor-hooks/graph-metadata.json
-.opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-devin-advisor-hook-integration/handover.md
-.opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-devin-advisor-hook-integration/resource-map.md
-.opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-devin-advisor-hook-integration/decision-record.md
-.opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-devin-advisor-hook-integration/spec.md
-.opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-devin-advisor-hook-integration/plan.md
-.opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-devin-advisor-hook-integration/checklist.md
-.opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-devin-advisor-hook-integration/tasks.md
-.opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-devin-advisor-hook-integration/description.json
-.opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-devin-advisor-hook-integration/implementation-summary.md
-.opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-devin-advisor-hook-integration/graph-metadata.json
+.opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-removed-cli-advisor-hook-integration/handover.md
+.opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-removed-cli-advisor-hook-integration/resource-map.md
+.opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-removed-cli-advisor-hook-integration/decision-record.md
+.opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-removed-cli-advisor-hook-integration/spec.md
+.opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-removed-cli-advisor-hook-integration/plan.md
+.opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-removed-cli-advisor-hook-integration/checklist.md
+.opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-removed-cli-advisor-hook-integration/tasks.md
+.opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-removed-cli-advisor-hook-integration/description.json
+.opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-removed-cli-advisor-hook-integration/implementation-summary.md
+.opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-removed-cli-advisor-hook-integration/graph-metadata.json
 .opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/006-codex-native-startup-advisor-hooks/research/deep-research-strategy.md
 .opencode/specs/system-skill-advisor/z_archive/004-skill-graph/006-system-skill-advisor-package-extraction/008-skill-graph-tools-advisor-migration/decision-record.md
 .opencode/specs/system-skill-advisor/z_archive/004-skill-graph/006-system-skill-advisor-package-extraction/008-skill-graph-tools-advisor-migration/spec.md
@@ -6333,19 +6333,19 @@ exec
 .opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/006-codex-native-startup-advisor-hooks/research/deep-research-config.json
 .opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/006-codex-native-startup-advisor-hooks/research/findings-registry.json
 .opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/006-codex-native-startup-advisor-hooks/research/deep-research-state.jsonl
-.opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-devin-advisor-hook-integration/research/iterations/iteration-06.md
-.opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-devin-advisor-hook-integration/research/iterations/iteration-02.md
-.opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-devin-advisor-hook-integration/research/iterations/iteration-03.md
-.opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-devin-advisor-hook-integration/research/iterations/iteration-07.md
-.opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-devin-advisor-hook-integration/research/iterations/iteration-08.md
-.opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-devin-advisor-hook-integration/research/iterations/iteration-09.md
-.opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-devin-advisor-hook-integration/research/iterations/iteration-10.md
-.opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-devin-advisor-hook-integration/research/iterations/iteration-04.md
-.opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-devin-advisor-hook-integration/research/iterations/iteration-05.md
-.opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-devin-advisor-hook-integration/research/iterations/iteration-01.md
-.opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-devin-advisor-hook-integration/research/research.md
-.opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-devin-advisor-hook-integration/research/findings.json
-.opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-devin-advisor-hook-integration/research/deep-research-state.jsonl
+.opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-removed-cli-advisor-hook-integration/research/iterations/iteration-06.md
+.opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-removed-cli-advisor-hook-integration/research/iterations/iteration-02.md
+.opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-removed-cli-advisor-hook-integration/research/iterations/iteration-03.md
+.opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-removed-cli-advisor-hook-integration/research/iterations/iteration-07.md
+.opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-removed-cli-advisor-hook-integration/research/iterations/iteration-08.md
+.opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-removed-cli-advisor-hook-integration/research/iterations/iteration-09.md
+.opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-removed-cli-advisor-hook-integration/research/iterations/iteration-10.md
+.opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-removed-cli-advisor-hook-integration/research/iterations/iteration-04.md
+.opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-removed-cli-advisor-hook-integration/research/iterations/iteration-05.md
+.opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-removed-cli-advisor-hook-integration/research/iterations/iteration-01.md
+.opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-removed-cli-advisor-hook-integration/research/research.md
+.opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-removed-cli-advisor-hook-integration/research/findings.json
+.opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/004-removed-cli-advisor-hook-integration/research/deep-research-state.jsonl
 .opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/graph-metadata.json
 .opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/007-skill-advisor-freshness-audit/spec.md
 .opencode/specs/system-skill-advisor/z_archive/007-skill-advisor-production-hardening/007-skill-advisor-freshness-audit/plan.md
@@ -6927,7 +6927,7 @@ exec
 .opencode/specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/002-spec-kit-internals/changelog-006-003-cli-hooks-and-plugin.md
 .opencode/specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/002-spec-kit-internals/changelog-006-003-advisor-source-db-tests-migration.md
 .opencode/specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/002-spec-kit-internals/changelog-008-review-008-skill-graph-daemon-and-advisor-unification-pt-01.md
-.opencode/specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/002-spec-kit-internals/changelog-004-004-devin-advisor-hook-integration.md
+.opencode/specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/002-spec-kit-internals/changelog-004-004-removed-cli-advisor-hook-integration.md
 .opencode/specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/002-spec-kit-internals/changelog-009-skill-advisor-plugin-hardening.md
 .opencode/specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/002-spec-kit-internals/changelog-007-review-007-skill-advisor-hook-surface-tier2-pt-01.md
 .opencode/specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/002-spec-kit-internals/changelog-006-002-system-skill-advisor-package-scaffold.md
@@ -9455,8 +9455,8 @@ exec
 .opencode/specs/system-code-graph/z_archive/031-code-graph-buildout/010-playbook-validation-and-hardening/003-release-readiness-synthesis/release-readiness-matrix.md:90:| **F-019-1** legacy DB / suspected misbinding | FAIL (019) | Phase 005 — root cause corrected (empty-DB size coincidence; runtime was on canonical all along), stale legacy DB removed | RESOLVED — legacy absent, canonical (68 MB) active |
 .opencode/specs/system-code-graph/z_archive/031-code-graph-buildout/005-resilience-and-advisor/002-code-graph-resilience-research/research/prompts/iteration-008.md:14:- Q11E: What is the fallback behavior when content_hash is missing for legacy rows?
 .opencode/specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/scratch/topology-migration-backup/identity-backups/001-speckit-memory/031-fix-deep-dive-p0-p2-findings-for-mk-spec-memory/006-rescue-layer-ranking-authority-decision/spec.md:52:The rescue layer currently rewrites every final search score as `0.03*base + 0.78*lexicalOverlap` (default ON, deliberate 026 lexical-grounding-floor lineage), which caps 13 upstream ranking steps at <=3.7% of score mass while stage2's own architecture doc still presents that stack as the ranking authority. Before any ranking work is measurable, the eval harness must first stop exercising the legacy `hybridSearch()` monolith (its own co-activation and truncation) and route through the production `executePipeline`. This phase lands eval-production parity (Part 1), then makes the one architecture decision that gates all downstream ranking phases (Part 2): keep lexical dominance as the documented contract (Option A), demote rescue to a bounded additive delta or injected-rows-only (Option B), or keep rescue as a floor below a base-score threshold (Option C), decided by A/B/C benchmark on the parity harness using prod-mode completeRecall@3.
-.opencode/specs/system-code-graph/z_archive/031-code-graph-buildout/010-playbook-validation-and-hardening/002-devin-static-scenarios/scratch/devin-prompt-F-016-019.md:16:4. SCENARIO 019 (db path): `ls -la .opencode/.spec-kit/code-graph/database/code-graph.sqlite`. Acceptance: file exists, size > 0. Then confirm no legacy DB is active: check `.opencode/skills/system-code-graph/mcp_server/database/code-graph.sqlite` and `.opencode/system-code-graph/database/` are absent. 019 PASS if canonical DB exists non-empty and legacy paths absent.
-.opencode/specs/system-code-graph/z_archive/031-code-graph-buildout/010-playbook-validation-and-hardening/002-devin-static-scenarios/scratch/devin-prompt-F-016-019.md:47:legacy_paths_absent: true|false
+.opencode/specs/system-code-graph/z_archive/031-code-graph-buildout/010-playbook-validation-and-hardening/002-removed-cli-static-scenarios/scratch/removed-cli-prompt-F-016-019.md:16:4. SCENARIO 019 (db path): `ls -la .opencode/.spec-kit/code-graph/database/code-graph.sqlite`. Acceptance: file exists, size > 0. Then confirm no legacy DB is active: check `.opencode/skills/system-code-graph/mcp_server/database/code-graph.sqlite` and `.opencode/system-code-graph/database/` are absent. 019 PASS if canonical DB exists non-empty and legacy paths absent.
+.opencode/specs/system-code-graph/z_archive/031-code-graph-buildout/010-playbook-validation-and-hardening/002-removed-cli-static-scenarios/scratch/removed-cli-prompt-F-016-019.md:47:legacy_paths_absent: true|false
 .opencode/specs/system-code-graph/z_archive/031-code-graph-buildout/010-playbook-validation-and-hardening/005-db-binding-cleanup/spec.md:88:| REQ-001 | Legacy DB removed | `test -f <legacy>` → absent |
 .opencode/specs/system-code-graph/z_archive/031-code-graph-buildout/010-playbook-validation-and-hardening/005-db-binding-cleanup/spec.md:103:- **SC-001**: Legacy DB path absent; canonical DB present and active.
 .opencode/specs/system-skill-advisor/z_archive/011-skill-advisor-cli/003-runtime-integration/spec.md:97:- Allowlists + docs: transport-down fallback guidance; Gate-2 caller guidance (when skill_advisor.py legacy facade vs new CLI)

@@ -795,8 +795,8 @@
       "agreement": 1
     },
     {
-      "from": ".opencode/specs/system-cli-orchestration/018-cli-devin-prompt-quality/",
-      "to": ".opencode/specs/system-cli-orchestration/z_archive/018-cli-devin-prompt-quality/",
+      "from": ".opencode/specs/system-cli-orchestration/018-removed-cli-prompt-quality/",
+      "to": ".opencode/specs/system-cli-orchestration/z_archive/018-removed-cli-prompt-quality/",
       "records": 224,
       "agreement": 1
     },
@@ -807,8 +807,8 @@
       "agreement": 1
     },
     {
-      "from": ".opencode/specs/system-cli-orchestration/022-cli-devin-deprecation/",
-      "to": ".opencode/specs/system-cli-orchestration/z_archive/022-cli-devin-deprecation/",
+      "from": ".opencode/specs/system-cli-orchestration/022-removed-cli-deprecation/",
+      "to": ".opencode/specs/system-cli-orchestration/z_archive/022-removed-cli-deprecation/",
       "records": 102,
       "agreement": 1
     },
@@ -819,8 +819,8 @@
       "agreement": 1
     },
     {
-      "from": ".opencode/specs/system-cli-orchestration/092-cli-devin-prompt-quality/",
-      "to": ".opencode/specs/system-cli-orchestration/018-cli-devin-prompt-quality/",
+      "from": ".opencode/specs/system-cli-orchestration/092-removed-cli-prompt-quality/",
+      "to": ".opencode/specs/system-cli-orchestration/018-removed-cli-prompt-quality/",
       "records": 224,
       "agreement": 1
     },
@@ -831,8 +831,8 @@
       "agreement": 1
     },
     {
-      "from": ".opencode/specs/system-cli-orchestration/111-cli-devin-deprecation/",
-      "to": ".opencode/specs/system-cli-orchestration/022-cli-devin-deprecation/",
+      "from": ".opencode/specs/system-cli-orchestration/111-removed-cli-deprecation/",
+      "to": ".opencode/specs/system-cli-orchestration/022-removed-cli-deprecation/",
       "records": 102,
       "agreement": 1
     },
@@ -1353,20 +1353,20 @@
       "agreement": 0.9744
     },
     {
-      "from": ".opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality-arc/",
-      "to": ".opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/",
+      "from": ".opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality-arc/",
+      "to": ".opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/",
       "records": 329,
       "agreement": 1
     },
     {
-      "from": ".opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/005-extraction-rerun/state/",
+      "from": ".opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/005-extraction-rerun/state/",
       "to": ".opencode/skills/sk-prompt-small-model/benchmarks/113-005-swe-1.6-extraction-rerun/state/",
       "records": 53,
       "agreement": 1
     },
     {
-      "from": ".opencode/specs/skilled-agent-orchestration/114-cli-devin-swe16-prompt-optimization/",
-      "to": ".opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality-arc/",
+      "from": ".opencode/specs/skilled-agent-orchestration/114-removed-cli-swe16-prompt-optimization/",
+      "to": ".opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality-arc/",
       "records": 107,
       "agreement": 1
     },
@@ -1377,8 +1377,8 @@
       "agreement": 1
     },
     {
-      "from": ".opencode/specs/skilled-agent-orchestration/116-cli-devin-extraction-rerun/",
-      "to": ".opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality-arc/005-extraction-rerun/",
+      "from": ".opencode/specs/skilled-agent-orchestration/116-removed-cli-extraction-rerun/",
+      "to": ".opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality-arc/005-extraction-rerun/",
       "records": 82,
       "agreement": 1
     },
@@ -1402,7 +1402,7 @@
     },
     {
       "from": ".opencode/specs/skilled-agent-orchestration/118-cross-model-validation/",
-      "to": ".opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality-arc/007-cross-model-validation/",
+      "to": ".opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality-arc/007-cross-model-validation/",
       "records": 125,
       "agreement": 1
     },
@@ -1491,8 +1491,8 @@
       "agreement": 1
     },
     {
-      "from": ".opencode/specs/skilled-agent-orchestration/142-cli-devin-deprecation/",
-      "to": ".opencode/specs/skilled-agent-orchestration/z_archive/138-cli-devin-deprecation/",
+      "from": ".opencode/specs/skilled-agent-orchestration/142-removed-cli-deprecation/",
+      "to": ".opencode/specs/skilled-agent-orchestration/z_archive/138-removed-cli-deprecation/",
       "records": 96,
       "agreement": 1
     },
@@ -1695,8 +1695,8 @@
       "agreement": 1
     },
     {
-      "from": ".opencode/specs/skilled-agent-orchestration/z_archive/092-cli-devin-prompt-quality/",
-      "to": ".opencode/specs/system-cli-orchestration/092-cli-devin-prompt-quality/",
+      "from": ".opencode/specs/skilled-agent-orchestration/z_archive/092-removed-cli-prompt-quality/",
+      "to": ".opencode/specs/system-cli-orchestration/092-removed-cli-prompt-quality/",
       "records": 220,
       "agreement": 1
     },
@@ -1713,8 +1713,8 @@
       "agreement": 1
     },
     {
-      "from": ".opencode/specs/skilled-agent-orchestration/z_archive/111-cli-devin-deprecation/",
-      "to": ".opencode/specs/system-cli-orchestration/111-cli-devin-deprecation/",
+      "from": ".opencode/specs/skilled-agent-orchestration/z_archive/111-removed-cli-deprecation/",
+      "to": ".opencode/specs/system-cli-orchestration/111-removed-cli-deprecation/",
       "records": 96,
       "agreement": 1
     },
@@ -1725,8 +1725,8 @@
       "agreement": 1
     },
     {
-      "from": ".opencode/specs/skilled-agent-orchestration/z_archive/113-cli-devin-prompt-quality/",
-      "to": ".opencode/specs/skilled-agent-orchestration/z_archive/092-cli-devin-prompt-quality/",
+      "from": ".opencode/specs/skilled-agent-orchestration/z_archive/113-removed-cli-prompt-quality/",
+      "to": ".opencode/specs/skilled-agent-orchestration/z_archive/092-removed-cli-prompt-quality/",
       "records": 216,
       "agreement": 1
     },
@@ -1815,8 +1815,8 @@
       "agreement": 1
     },
     {
-      "from": ".opencode/specs/skilled-agent-orchestration/z_archive/138-cli-devin-deprecation/",
-      "to": ".opencode/specs/skilled-agent-orchestration/z_archive/111-cli-devin-deprecation/",
+      "from": ".opencode/specs/skilled-agent-orchestration/z_archive/138-removed-cli-deprecation/",
+      "to": ".opencode/specs/skilled-agent-orchestration/z_archive/111-removed-cli-deprecation/",
       "records": 96,
       "agreement": 1
     },

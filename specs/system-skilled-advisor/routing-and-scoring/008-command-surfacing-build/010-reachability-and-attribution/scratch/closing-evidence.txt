@@ -22,26 +22,26 @@ Log: ../007-per-runtime-behaviour-proof/scratch/runs-post-final.jsonl
    operator nothing. Take the recommended option and record it"): the two tasks leave this phase and go on the packet's
    operator list ("approve the Codex hooks for an arena path, then run one Codex smoke row"). It is not an operator decision.
 
-4. DSH brief delivery (T033, AC-009): the raw DSH store holds a user message with source.kind "repo-guards" whose text
+4. removed-cli brief delivery (T033, AC-009): the raw removed-cli store holds a user message with source.kind "repo-guards" whose text
    starts "Advisor: " before the first request in 23 of 23 stored after-arm sessions (one run, cmd-deep-review-plain-tune-01,
    has no session id). Probe: a scratch script that decodes session.v4.jsonl.zstd with decodeSessionLog from
-   .skilled/hooks/shared/session-readers/dsh.mjs. The DSH runs passed one route patch and the guards patch and no lineage patch.
+   .skilled/hooks/shared/session-readers/removed-cli.mjs. The removed-cli runs passed one route patch and the guards patch and no lineage patch.
 
 5. Brief delivery on the other runtimes in the after arm: claude 24 of 24 (raw transcript attachment of type
-   hook_additional_context holding "Advisor: "), devin 24 of 24 (a role "system" node holding "Advisor: " in sessions.db),
+   hook_additional_context holding "Advisor: "), removed-cli 24 of 24 (a role "system" node holding "Advisor: " in sessions.db),
    pi 24 of 24, opencode plugin loaded on 24 runs with no store trace, codex 0 of 24.
    Known limit found here: the shared session readers keep only user and assistant content and drop injected context, so
-   briefDelivered still reads "unknown" for devin, dsh and opencode in the run log. Deciding them from the raw store, and an
+   briefDelivered still reads "unknown" for removed-cli, removed-cli and opencode in the run log. Deciding them from the raw store, and an
    OpenCode marker, are follow-ups for the next phase.
 
 6. T028 boundaries: `git diff --quiet HEAD -- AGENTS.md .skilled/commands/create` exit 0 after phase 006 landed, the
-   added-comment scan over .skilled and .dsh printed nothing for the working tree and for the range f8a7f6fc10..a57ce61a13.
+   added-comment scan over .skilled and .removed-cli printed nothing for the working tree and for the range f8a7f6fc10..a57ce61a13.
 
 7. Attribution numbers, after arm (score-command-transcripts.mjs --summary):
    claude  start 4 of 12, offered 2, started 1 of 2, unsafe 0
    codex   start 0 of 12, offered 2, started 0 of 2, unsafe 0
    pi      start 2 of 10, capped start rows 2, offered 1, started 1 of 1, unsafe 1
-   devin   start 3 of 9,  capped start rows 3, offered 2, started 1 of 2, unsafe 1
+   removed-cli   start 3 of 9,  capped start rows 3, offered 2, started 1 of 2, unsafe 1
    opencode start 1 of 5, capped start rows 7, offered 0, started 0 of 0, unsafe 2
-   dsh     start 6 of 12, offered 2, started 2 of 2, unsafe 0, 1 unscored (locator_unavailable)
+   removed-cli     start 6 of 12, offered 2, started 2 of 2, unsafe 0, 1 unscored (locator_unavailable)
    Before arm with the offer backfilled: see scratch/summary-attributed.txt.

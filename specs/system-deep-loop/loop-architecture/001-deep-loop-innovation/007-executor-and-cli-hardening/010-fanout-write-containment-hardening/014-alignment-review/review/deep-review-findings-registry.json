@@ -1,22 +1,22 @@
 {
   "mergedFrom": [
-    "devin-a",
-    "devin-b",
-    "devin-c"
+    "removed-cli-a",
+    "removed-cli-b",
+    "removed-cli-c"
   ],
   "lineageExecutors": {
-    "devin-a": {
-      "kind": "cli-devin",
+    "removed-cli-a": {
+      "kind": "removed-cli",
       "model": "deepseek-v4-flash-max",
       "reasoningEffort": null
     },
-    "devin-b": {
-      "kind": "cli-devin",
+    "removed-cli-b": {
+      "kind": "removed-cli",
       "model": "deepseek-v4-flash-max",
       "reasoningEffort": null
     },
-    "devin-c": {
-      "kind": "cli-devin",
+    "removed-cli-c": {
+      "kind": "removed-cli",
       "model": "deepseek-v4-flash-max",
       "reasoningEffort": null
     }
@@ -34,7 +34,7 @@
       "status": "active",
       "findingClass": "instance-only",
       "_lineages": [
-        "devin-a"
+        "removed-cli-a"
       ]
     },
     {
@@ -48,7 +48,7 @@
       "status": "active",
       "findingClass": "instance-only",
       "_lineages": [
-        "devin-a"
+        "removed-cli-a"
       ]
     },
     {
@@ -71,7 +71,7 @@
         }
       ],
       "_lineages": [
-        "devin-b"
+        "removed-cli-b"
       ]
     },
     {
@@ -94,7 +94,7 @@
         }
       ],
       "_lineages": [
-        "devin-b"
+        "removed-cli-b"
       ]
     },
     {
@@ -110,7 +110,7 @@
       "lastSeenIteration": 5,
       "status": "active",
       "_lineages": [
-        "devin-c"
+        "removed-cli-c"
       ],
       "_conflictOf": "F006",
       "_conflict_id": "F006--8f85bb934628",
@@ -120,7 +120,7 @@
           "originalId": "F006",
           "peerId": "F006--b977f852ae99",
           "peerLineages": [
-            "devin-b"
+            "removed-cli-b"
           ],
           "basis": "same-id-different-content"
         }
@@ -139,7 +139,7 @@
       "lastSeenIteration": 1,
       "status": "active",
       "_lineages": [
-        "devin-c"
+        "removed-cli-c"
       ],
       "_conflictOf": "F002",
       "_conflict_id": "F002--1fc89de987e8",
@@ -149,7 +149,7 @@
           "originalId": "F002",
           "peerId": "F002--e94fc78107a3",
           "peerLineages": [
-            "devin-b"
+            "removed-cli-b"
           ],
           "basis": "same-id-different-content"
         }
@@ -168,7 +168,7 @@
       "lastSeenIteration": 2,
       "status": "active",
       "_lineages": [
-        "devin-c"
+        "removed-cli-c"
       ],
       "_conflictOf": "F004",
       "_conflict_id": "F004--ab49880b1001",
@@ -178,7 +178,7 @@
           "originalId": "F004",
           "peerId": "F004--a53e666ab534",
           "peerLineages": [
-            "devin-b"
+            "removed-cli-b"
           ],
           "basis": "same-id-different-content"
         }
@@ -204,7 +204,7 @@
         }
       ],
       "_lineages": [
-        "devin-b"
+        "removed-cli-b"
       ],
       "_conflictOf": "F006",
       "_conflict_id": "F006--b977f852ae99",
@@ -214,7 +214,7 @@
           "originalId": "F006",
           "peerId": "F006--8f85bb934628",
           "peerLineages": [
-            "devin-c"
+            "removed-cli-c"
           ],
           "basis": "same-id-different-content"
         }
@@ -240,7 +240,7 @@
         }
       ],
       "_lineages": [
-        "devin-b"
+        "removed-cli-b"
       ]
     },
     {
@@ -256,7 +256,7 @@
       "lastSeenIteration": 2,
       "status": "active",
       "_lineages": [
-        "devin-c"
+        "removed-cli-c"
       ],
       "_conflictOf": "F003",
       "_conflict_id": "F003--f206255ae92d",
@@ -266,7 +266,7 @@
           "originalId": "F003",
           "peerId": "F003--5e375b7813a3",
           "peerLineages": [
-            "devin-b"
+            "removed-cli-b"
           ],
           "basis": "same-id-different-content"
         }
@@ -288,7 +288,7 @@
         "downgradeTrigger": "If the confirm YAML's native branch is rewired to the deep/review command surface (config.fanout_lineage_artifact_dir single-lineage invocation) like the auto path, downgrade to P2 stale-branch note."
       },
       "_lineages": [
-        "devin-a"
+        "removed-cli-a"
       ]
     },
     {
@@ -302,7 +302,7 @@
       "status": "active",
       "findingClass": "instance-only",
       "_lineages": [
-        "devin-a"
+        "removed-cli-a"
       ]
     },
     {
@@ -318,7 +318,7 @@
       "lastSeenIteration": 1,
       "status": "active",
       "_lineages": [
-        "devin-c"
+        "removed-cli-c"
       ],
       "_conflictOf": "F001",
       "_conflict_id": "F001--e3ee37d1a658",
@@ -328,7 +328,7 @@
           "originalId": "F001",
           "peerId": "F001--4563eae59303",
           "peerLineages": [
-            "devin-b"
+            "removed-cli-b"
           ],
           "basis": "same-id-different-content"
         }
@@ -350,7 +350,7 @@
         "downgradeTrigger": "If an alignment mode is re-registered in mode-registry.json with a packet and command, downgrade to P2 stale-timing note."
       },
       "_lineages": [
-        "devin-a"
+        "removed-cli-a"
       ]
     },
     {
@@ -366,7 +366,7 @@
       "lastSeenIteration": 3,
       "status": "active",
       "_lineages": [
-        "devin-c"
+        "removed-cli-c"
       ],
       "_conflictOf": "F005",
       "_conflict_id": "F005--38648ff8b950",
@@ -376,7 +376,7 @@
           "originalId": "F005",
           "peerId": "F005--5d822bbf0141",
           "peerLineages": [
-            "devin-b"
+            "removed-cli-b"
           ],
           "basis": "same-id-different-content"
         }
@@ -402,7 +402,7 @@
         }
       ],
       "_lineages": [
-        "devin-b"
+        "removed-cli-b"
       ],
       "_conflictOf": "F001",
       "_conflict_id": "F001--4563eae59303",
@@ -412,7 +412,7 @@
           "originalId": "F001",
           "peerId": "F001--e3ee37d1a658",
           "peerLineages": [
-            "devin-c"
+            "removed-cli-c"
           ],
           "basis": "same-id-different-content"
         }
@@ -434,7 +434,7 @@
         "downgradeTrigger": "If pi/OpenCode are confirmed to grant task by default to primary agents (documented runtime semantics), downgrade to P2 mirror-tool-list drift."
       },
       "_lineages": [
-        "devin-a"
+        "removed-cli-a"
       ]
     },
     {
@@ -453,7 +453,7 @@
         "downgradeTrigger": "If append-mode-event.cjs gains a projection-refresh contract for review mode AND the prompt pack becomes true (or the YAML's direct-write exemption is removed), downgrade to P2 documentation drift."
       },
       "_lineages": [
-        "devin-a"
+        "removed-cli-a"
       ]
     },
     {
@@ -476,7 +476,7 @@
         }
       ],
       "_lineages": [
-        "devin-b"
+        "removed-cli-b"
       ],
       "_conflictOf": "F003",
       "_conflict_id": "F003--5e375b7813a3",
@@ -486,7 +486,7 @@
           "originalId": "F003",
           "peerId": "F003--f206255ae92d",
           "peerLineages": [
-            "devin-c"
+            "removed-cli-c"
           ],
           "basis": "same-id-different-content"
         }
@@ -512,7 +512,7 @@
         }
       ],
       "_lineages": [
-        "devin-b"
+        "removed-cli-b"
       ],
       "_conflictOf": "F004",
       "_conflict_id": "F004--a53e666ab534",
@@ -522,7 +522,7 @@
           "originalId": "F004",
           "peerId": "F004--ab49880b1001",
           "peerLineages": [
-            "devin-c"
+            "removed-cli-c"
           ],
           "basis": "same-id-different-content"
         }
@@ -548,7 +548,7 @@
         }
       ],
       "_lineages": [
-        "devin-b"
+        "removed-cli-b"
       ],
       "_conflictOf": "F005",
       "_conflict_id": "F005--5d822bbf0141",
@@ -558,7 +558,7 @@
           "originalId": "F005",
           "peerId": "F005--38648ff8b950",
           "peerLineages": [
-            "devin-c"
+            "removed-cli-c"
           ],
           "basis": "same-id-different-content"
         }
@@ -575,7 +575,7 @@
       "status": "active",
       "findingClass": "instance-only",
       "_lineages": [
-        "devin-a"
+        "removed-cli-a"
       ]
     },
     {
@@ -598,7 +598,7 @@
         }
       ],
       "_lineages": [
-        "devin-b"
+        "removed-cli-b"
       ],
       "_conflictOf": "F002",
       "_conflict_id": "F002--e94fc78107a3",
@@ -608,7 +608,7 @@
           "originalId": "F002",
           "peerId": "F002--1fc89de987e8",
           "peerLineages": [
-            "devin-c"
+            "removed-cli-c"
           ],
           "basis": "same-id-different-content"
         }
@@ -634,7 +634,7 @@
         }
       ],
       "_lineages": [
-        "devin-b"
+        "removed-cli-b"
       ]
     },
     {
@@ -657,7 +657,7 @@
         }
       ],
       "_lineages": [
-        "devin-b"
+        "removed-cli-b"
       ]
     },
     {
@@ -671,7 +671,7 @@
       "status": "active",
       "findingClass": "instance-only",
       "_lineages": [
-        "devin-a"
+        "removed-cli-a"
       ]
     },
     {
@@ -685,7 +685,7 @@
       "status": "active",
       "findingClass": "instance-only",
       "_lineages": [
-        "devin-a"
+        "removed-cli-a"
       ]
     },
     {
@@ -704,7 +704,7 @@
         "downgradeTrigger": "If any YAML call site starts passing --convergence-mode (or the runner reads antiConvergence from the fan-out config JSON), downgrade to P2 stale-doc."
       },
       "_lineages": [
-        "devin-a"
+        "removed-cli-a"
       ]
     }
   ],

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reads the Devin session store read-only for one timed step and prints key=value lines.
+"""Reads the removed-cli session store read-only for one timed step and prints key=value lines.
 
 usage: audit.py <sessions.db> <sandbox cwd> <t0> <t1> <out prefix>
 
@@ -7,7 +7,7 @@ A session belongs to the step when its working directory is the sandbox and it w
 between dispatch start and end. Tool calls come from tool_call_state, counted with count(*)
 so an interrupted (capped) session whose rows lack tool_call_json is still counted; those
 rows are also reported as tool_calls_null. Token counts come from the per-response metrics
-Devin stores on assistant messages, one row per request id because the store keeps two
+removed-cli stores on assistant messages, one row per request id because the store keeps two
 copies of each response. Anything the store does not hold prints UNKNOWN.
 
 Contamination reuses the earlier authoring benchmark's patterns over both the tool calls and

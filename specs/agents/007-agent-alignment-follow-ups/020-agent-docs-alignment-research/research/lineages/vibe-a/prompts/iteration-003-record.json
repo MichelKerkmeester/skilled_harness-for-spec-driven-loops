@@ -24,7 +24,7 @@
   ],
   "ruledOut": [
     "Treating the feature catalogs as a misdescription surface",
-    "Treating the .cursor and .devin symlink claim as wrong",
+    "Treating the .cursor and .removed-cli symlink claim as wrong",
     "Treating pause-sentinel-halt.md:110 citation as stale"
   ],
   "focusTrack": "playbooks-and-doctor",
@@ -43,8 +43,8 @@
     ".skilled/skills/system-deep-loop/deep-research/feature-catalog/loop-lifecycle/iteration-dispatch.md",
     ".skilled/agents/deep-research.md:424",
     ".cursor/agents/",
-    ".devin/agents/",
-    ".dsh/agents/",
+    ".removed-cli/agents/",
+    ".removed-cli/agents/",
     ".vibe/agents/"
   ],
   "graphEvents": [

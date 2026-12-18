@@ -38,7 +38,7 @@ def rule(path):
                 "rewrite: the manifest describes `.opencode`-as-source; post-move it must describe `.skilled` as source and `.opencode` as consumer", "manual")
     if path == ".claude/settings.json":
         return ("executes hooks — every `.opencode` ref sits in the generated `hooks` key command strings", f"authored file, generated `hooks` key — `sync-hook-registrations.cjs` from `hook-registry.json` `script` fields", "regenerate the hooks key after the registry's script paths change (or keep `.opencode` via compat)", "regenerate")
-    if path in (".codex/hooks.json", ".cursor/hooks.json", ".devin/hooks.v1.json"):
+    if path in (".codex/hooks.json", ".cursor/hooks.json", ".removed-cli/hooks.v1.json"):
         return ("registers runtime hooks — `.opencode` refs are generated command strings", f"generated — `sync-hook-registrations.cjs` from `hook-registry.json`", "regenerate after registry `script` paths change (or compat)", "regenerate")
     if re.match(r"\.codex/agents/.*\.toml$", path):
         return ("generated TOML agent dialect; `.opencode` refs embed canonical paths as data", "generated — `sync-agents.cjs`", "regenerate from the moved source (or compat)", "regenerate")

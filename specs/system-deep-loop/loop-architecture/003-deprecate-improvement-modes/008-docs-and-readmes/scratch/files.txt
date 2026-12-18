@@ -2,7 +2,7 @@
 .skilled/hooks/hook-flags.env.example
 .skilled/skills/system-cli-orchestration/benchmark/README.md
 .skilled/skills/system-cli-orchestration/cli-claude-code/benchmark/README.md
-.skilled/skills/system-cli-orchestration/cli-cursor/benchmark/README.md
+.skilled/skills/system-cli-orchestration/removed-cli/benchmark/README.md
 .skilled/skills/system-cli-orchestration/cli-hermes/benchmark/README.md
 .skilled/skills/system-cli-orchestration/cli-opencode/benchmark/README.md
 .skilled/skills/system-cli-orchestration/cli-pi/benchmark/README.md

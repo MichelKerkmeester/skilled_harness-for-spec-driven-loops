@@ -20,4 +20,4 @@ RISK: <what this could break and how you checked>
 
 FINDING compiledG
 FILES YOU OWN: .opencode/commands/deep/assets/compiled/README.md (ONLY)
-TASK: devin-03:F7 — this README describes deep-alignment.contract.md as a non-authoritative placeholder, but that contract file is live and authoritative (verify: read the contract header and check whether the alignment command loads it). Correct the README so it describes the contract as it actually is.
+TASK: removed-cli-03:F7 — this README describes deep-alignment.contract.md as a non-authoritative placeholder, but that contract file is live and authoritative (verify: read the contract header and check whether the alignment command loads it). Correct the README so it describes the contract as it actually is.

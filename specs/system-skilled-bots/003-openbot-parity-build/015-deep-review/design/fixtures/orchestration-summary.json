@@ -8,7 +8,7 @@
     "vibe": ["fn-001", "fn-006"],
     "pi": ["fn-002", "fn-007"],
     "opencode": ["fn-003", "fn-008"],
-    "devin": ["fn-004", "fn-009"],
+    "removed-cli": ["fn-004", "fn-009"],
     "codex": ["fn-005", "fn-010"]
   },
   "orphaned_lineages": [],
@@ -41,7 +41,7 @@
       "rerun_command": null
     },
     {
-      "label": "devin",
+      "label": "removed-cli",
       "status": "succeeded",
       "failure_class": null,
       "exit_code": 0,
@@ -59,7 +59,7 @@
     "vibe": 0.41,
     "pi": 0.38,
     "opencode": 0.22,
-    "devin": 0.35,
+    "removed-cli": 0.35,
     "codex": 1.14
   }
 }

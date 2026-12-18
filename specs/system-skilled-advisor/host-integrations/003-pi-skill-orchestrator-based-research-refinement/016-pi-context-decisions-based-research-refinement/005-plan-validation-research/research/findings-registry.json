@@ -292,7 +292,7 @@
     },
     {
       "id": "finding-2-6-no-cut-item-comes-back-keep-the-cut-list-confirmed-for-the-advisor-side-n4-stays",
-      "text": "**No cut item comes back. KEEP the cut list.** Confirmed for the advisor side. N4 stays deferred on phase 003's over-suppression outcome, which this check does not change [SOURCE: specs/system-skill-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/016-pi-context-decisions-based-research-refinement/spec.md:108]. N6's reason, that the fixed detail string already makes the crash path countable, still holds, because phase 004 keeps `emitDiagnostic` with that string and counts it [SOURCE: specs/system-skill-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/016-pi-context-decisions-based-research-refinement/004-crash-path-fallback/spec.md:74]. Phase 003 already names the OpenCode gap for the guard [SOURCE: specs/system-skill-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/016-pi-context-decisions-based-research-refinement/003-follow-up-routing-benchmark/spec.md:99], and rg agrees: the plugin calls neither `handleClaudeUserPromptSubmit` nor the flag, while Pi, DSH and Vibe call the shared handler [SOURCE: .skilled/skills/system-skill-advisor/hooks/pi/prompt-advisor.ts:289] [SOURCE: .skilled/skills/system-skill-advisor/hooks/dsh/prompt-advisor.mjs:124] [SOURCE: .skilled/skills/system-skill-advisor/hooks/vibe/prompt-advisor.mjs:192]. That gap is known and accepted, so it is not new evidence. Nothing in this iteration's advisor reads touches R1, R6, R7, R8, N5 or N7.",
+      "text": "**No cut item comes back. KEEP the cut list.** Confirmed for the advisor side. N4 stays deferred on phase 003's over-suppression outcome, which this check does not change [SOURCE: specs/system-skill-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/016-pi-context-decisions-based-research-refinement/spec.md:108]. N6's reason, that the fixed detail string already makes the crash path countable, still holds, because phase 004 keeps `emitDiagnostic` with that string and counts it [SOURCE: specs/system-skill-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/016-pi-context-decisions-based-research-refinement/004-crash-path-fallback/spec.md:74]. Phase 003 already names the OpenCode gap for the guard [SOURCE: specs/system-skill-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/016-pi-context-decisions-based-research-refinement/003-follow-up-routing-benchmark/spec.md:99], and rg agrees: the plugin calls neither `handleClaudeUserPromptSubmit` nor the flag, while Pi, removed-cli and Vibe call the shared handler [SOURCE: .skilled/skills/system-skill-advisor/hooks/pi/prompt-advisor.ts:289] [SOURCE: .skilled/skills/system-skill-advisor/hooks/removed-cli/prompt-advisor.mjs:124] [SOURCE: .skilled/skills/system-skill-advisor/hooks/vibe/prompt-advisor.mjs:192]. That gap is known and accepted, so it is not new evidence. Nothing in this iteration's advisor reads touches R1, R6, R7, R8, N5 or N7.",
       "addedAtIteration": 2,
       "sources": [
         "`specs/.../016-.../spec.md:98-150` (cut list, phase map, handoffs)",
@@ -301,7 +301,7 @@
         "`specs/.../016-.../004-crash-path-fallback/spec.md:61`, `:74`, `:100-102`, `:117`",
         "`.skilled/skills/system-skill-advisor/runtime/schemas/advisor-tool-schemas.ts:305-332`",
         "`.skilled/skills/system-skill-advisor/runtime/lib/prompt-policy.ts:105-109`, `:156-191`",
-        "`.skilled/skills/system-skill-advisor/hooks/{pi,dsh,vibe}/prompt-advisor.*` and `.opencode/plugins/system-skill-advisor.js` (rg)"
+        "`.skilled/skills/system-skill-advisor/hooks/{pi,removed-cli,vibe}/prompt-advisor.*` and `.opencode/plugins/system-skill-advisor.js` (rg)"
       ]
     },
     {
@@ -315,7 +315,7 @@
         "`specs/.../016-.../004-crash-path-fallback/spec.md:61`, `:74`, `:100-102`, `:117`",
         "`.skilled/skills/system-skill-advisor/runtime/schemas/advisor-tool-schemas.ts:305-332`",
         "`.skilled/skills/system-skill-advisor/runtime/lib/prompt-policy.ts:105-109`, `:156-191`",
-        "`.skilled/skills/system-skill-advisor/hooks/{pi,dsh,vibe}/prompt-advisor.*` and `.opencode/plugins/system-skill-advisor.js` (rg)"
+        "`.skilled/skills/system-skill-advisor/hooks/{pi,removed-cli,vibe}/prompt-advisor.*` and `.opencode/plugins/system-skill-advisor.js` (rg)"
       ]
     },
     {
@@ -329,7 +329,7 @@
         "`specs/.../016-.../004-crash-path-fallback/spec.md:61`, `:74`, `:100-102`, `:117`",
         "`.skilled/skills/system-skill-advisor/runtime/schemas/advisor-tool-schemas.ts:305-332`",
         "`.skilled/skills/system-skill-advisor/runtime/lib/prompt-policy.ts:105-109`, `:156-191`",
-        "`.skilled/skills/system-skill-advisor/hooks/{pi,dsh,vibe}/prompt-advisor.*` and `.opencode/plugins/system-skill-advisor.js` (rg)"
+        "`.skilled/skills/system-skill-advisor/hooks/{pi,removed-cli,vibe}/prompt-advisor.*` and `.opencode/plugins/system-skill-advisor.js` (rg)"
       ]
     },
     {
@@ -343,7 +343,7 @@
         "`specs/.../016-.../004-crash-path-fallback/spec.md:61`, `:74`, `:100-102`, `:117`",
         "`.skilled/skills/system-skill-advisor/runtime/schemas/advisor-tool-schemas.ts:305-332`",
         "`.skilled/skills/system-skill-advisor/runtime/lib/prompt-policy.ts:105-109`, `:156-191`",
-        "`.skilled/skills/system-skill-advisor/hooks/{pi,dsh,vibe}/prompt-advisor.*` and `.opencode/plugins/system-skill-advisor.js` (rg)"
+        "`.skilled/skills/system-skill-advisor/hooks/{pi,removed-cli,vibe}/prompt-advisor.*` and `.opencode/plugins/system-skill-advisor.js` (rg)"
       ]
     },
     {
@@ -357,7 +357,7 @@
         "`specs/.../016-.../004-crash-path-fallback/spec.md:61`, `:74`, `:100-102`, `:117`",
         "`.skilled/skills/system-skill-advisor/runtime/schemas/advisor-tool-schemas.ts:305-332`",
         "`.skilled/skills/system-skill-advisor/runtime/lib/prompt-policy.ts:105-109`, `:156-191`",
-        "`.skilled/skills/system-skill-advisor/hooks/{pi,dsh,vibe}/prompt-advisor.*` and `.opencode/plugins/system-skill-advisor.js` (rg)"
+        "`.skilled/skills/system-skill-advisor/hooks/{pi,removed-cli,vibe}/prompt-advisor.*` and `.opencode/plugins/system-skill-advisor.js` (rg)"
       ]
     },
     {
@@ -371,7 +371,7 @@
         "`specs/.../016-.../004-crash-path-fallback/spec.md:61`, `:74`, `:100-102`, `:117`",
         "`.skilled/skills/system-skill-advisor/runtime/schemas/advisor-tool-schemas.ts:305-332`",
         "`.skilled/skills/system-skill-advisor/runtime/lib/prompt-policy.ts:105-109`, `:156-191`",
-        "`.skilled/skills/system-skill-advisor/hooks/{pi,dsh,vibe}/prompt-advisor.*` and `.opencode/plugins/system-skill-advisor.js` (rg)"
+        "`.skilled/skills/system-skill-advisor/hooks/{pi,removed-cli,vibe}/prompt-advisor.*` and `.opencode/plugins/system-skill-advisor.js` (rg)"
       ]
     },
     {
@@ -385,7 +385,7 @@
         "`specs/.../016-.../004-crash-path-fallback/spec.md:61`, `:74`, `:100-102`, `:117`",
         "`.skilled/skills/system-skill-advisor/runtime/schemas/advisor-tool-schemas.ts:305-332`",
         "`.skilled/skills/system-skill-advisor/runtime/lib/prompt-policy.ts:105-109`, `:156-191`",
-        "`.skilled/skills/system-skill-advisor/hooks/{pi,dsh,vibe}/prompt-advisor.*` and `.opencode/plugins/system-skill-advisor.js` (rg)"
+        "`.skilled/skills/system-skill-advisor/hooks/{pi,removed-cli,vibe}/prompt-advisor.*` and `.opencode/plugins/system-skill-advisor.js` (rg)"
       ]
     },
     {

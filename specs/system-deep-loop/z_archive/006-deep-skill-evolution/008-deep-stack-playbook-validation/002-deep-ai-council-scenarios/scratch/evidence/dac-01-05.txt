@@ -1,5 +1,5 @@
 ORCHESTRATOR SPOT-VERIFICATION — deep-ai-council / 01-05 (DAC-001..012)
-Date 2026-05-27 | Executor cli-devin SWE-1.6 | Raw log scratch/logs/dac-01-05.log
+Date 2026-05-27 | Executor removed-cli SWE-1.6 | Raw log scratch/logs/dac-01-05.log
 Method §6: advisor CLI run + grep/anchor re-confirmation. Executor reported 9 PASS/2 PARTIAL/1 SKIP.
 Orchestrator revision: DAC-002 SKIP -> PASS. Final: 11 PASS / 2 PARTIAL / 0 FAIL / 0 SKIP.
 

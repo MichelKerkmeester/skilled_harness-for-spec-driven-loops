@@ -16,5 +16,5 @@ $ REACH
 {"rt":"claude","lines":80,"loaded":80,"failed":0,"only":0,"rows":[]}
 {"rt":"opencode","lines":80,"loaded":80,"failed":0,"only":0,"rows":[]}
 {"rt":"pi","lines":80,"loaded":80,"failed":0,"only":0,"rows":[]}
-{"rt":"devin","lines":81,"loaded":81,"failed":0,"only":0,"rows":[]}
-{"rt":"dsh","lines":80,"loaded":80,"failed":0,"only":0,"rows":[]}
+{"rt":"removed-cli","lines":81,"loaded":81,"failed":0,"only":0,"rows":[]}
+{"rt":"removed-cli","lines":80,"loaded":80,"failed":0,"only":0,"rows":[]}

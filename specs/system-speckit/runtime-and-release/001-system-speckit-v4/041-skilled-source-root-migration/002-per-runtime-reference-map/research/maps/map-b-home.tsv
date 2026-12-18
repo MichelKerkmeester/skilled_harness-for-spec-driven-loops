@@ -10,10 +10,10 @@ path	exists	is_symlink	link_target	opencode_occurrences	names_main_checkout	need
 ~/.zshenv	yes	no		0	no	no `.opencode` reference — unaffected	none	swe2 only	
 ~/.gitconfig	yes	no		0	no	no `.opencode` reference — unaffected	none	swe2 only	
 ~/.config/git/config	no	no				no `.opencode` reference — unaffected	none	swe2 only	
-~/.config/devin/config.json	yes	no		0	no	no `.opencode` reference — unaffected	none	swe2 only	
-~/.config/devin/config.json.bak	yes	no		0	no	no `.opencode` reference — unaffected	none	swe2 only	
-~/.config/devin/config.json.pre-deepresearch.bak	yes	no		0	no	no `.opencode` reference — unaffected	none	swe2 only	
-~/.config/devin/mcp_config.json	yes	no		0	no	no `.opencode` reference — unaffected	none	swe2 only	
+~/.config/removed-cli/config.json	yes	no		0	no	no `.opencode` reference — unaffected	none	swe2 only	
+~/.config/removed-cli/config.json.bak	yes	no		0	no	no `.opencode` reference — unaffected	none	swe2 only	
+~/.config/removed-cli/config.json.pre-deepresearch.bak	yes	no		0	no	no `.opencode` reference — unaffected	none	swe2 only	
+~/.config/removed-cli/mcp_config.json	yes	no		0	no	no `.opencode` reference — unaffected	none	swe2 only	
 ~/.pi/agent/SYNC.md	yes	no		2	no	home config naming `.opencode` — update on the machine; outside git	manual	swe2 only	
 ~/.pi/agent/auth.json	yes	no		0	no	no `.opencode` reference — unaffected	none	swe2 only	
 ~/.pi/agent/models-store.json	yes	no		0	no	no `.opencode` reference — unaffected	none	swe2 only	

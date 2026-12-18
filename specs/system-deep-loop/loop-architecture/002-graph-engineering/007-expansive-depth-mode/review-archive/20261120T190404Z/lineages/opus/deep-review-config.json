@@ -1,5 +1,5 @@
 {
-  "topic": "Review: 21c4b325b5a..de32abbb74d -- .skilled/skills/system-deep-loop .skilled/commands/deep .skilled/agents .claude/agents .codex/agents .pi/agents .dsh/agents .vibe/agents (the expansive-depth program: runtime code and tests, command YAML and presentation, agents and their runtime mirrors, skill docs, playbooks and catalogs; specs/ evidence and spec-packet artifacts excluded)",
+  "topic": "Review: 21c4b325b5a..de32abbb74d -- .skilled/skills/system-deep-loop .skilled/commands/deep .skilled/agents .claude/agents .codex/agents .pi/agents .removed-cli/agents .vibe/agents (the expansive-depth program: runtime code and tests, command YAML and presentation, agents and their runtime mirrors, skill docs, playbooks and catalogs; specs/ evidence and spec-packet artifacts excluded)",
   "sessionId": "fanout-opus-1795113418367-pvzn7z",
   "parentSessionId": null,
   "lineageMode": "new",
@@ -44,7 +44,7 @@
     "timeoutSeconds": 900
   },
   "mode": "review",
-  "reviewTarget": "21c4b325b5a..de32abbb74d -- .skilled/skills/system-deep-loop .skilled/commands/deep .skilled/agents .claude/agents .codex/agents .pi/agents .dsh/agents .vibe/agents (the expansive-depth program: runtime code and tests, command YAML and presentation, agents and their runtime mirrors, skill docs, playbooks and catalogs; specs/ evidence and spec-packet artifacts excluded)",
+  "reviewTarget": "21c4b325b5a..de32abbb74d -- .skilled/skills/system-deep-loop .skilled/commands/deep .skilled/agents .claude/agents .codex/agents .pi/agents .removed-cli/agents .vibe/agents (the expansive-depth program: runtime code and tests, command YAML and presentation, agents and their runtime mirrors, skill docs, playbooks and catalogs; specs/ evidence and spec-packet artifacts excluded)",
   "reviewTargetType": "files",
   "reviewDimensions": [
     "correctness",
@@ -52,7 +52,7 @@
     "traceability",
     "maintainability"
   ],
-  "reviewFocus": "Every iteration also covers three angles, read through the range diff (git diff 21c4b325b5a..de32abbb74d -- <file>). 1) Overengineering, per .skilled/repo-rules/prevent-overengineering.md: abstractions, options, flags, layers, fallbacks or files no current requirement earns, and duplicated logic or prose (one rule restated across YAML, presentation, review.md, references and playbooks); name what to delete or collapse. 2) Operator UX: flag ergonomics, error and warning text, setup prompts, dashboard and report clarity, and the cost of discovering how to use --extend, --depth-mode=expansive and the --frontier-max-depth/--frontier-max-nodes flags. 3) Cross-CLI runtime parity: the same behavior across the claude, opencode, codex, pi, devin, cursor, dsh and vibe executors and their agent and command mirrors (.claude .codex .pi .dsh .vibe against .skilled), plus Node and OS portability of the scripts (paths, shells, BSD vs GNU tools). Cite file:line for every finding.",
+  "reviewFocus": "Every iteration also covers three angles, read through the range diff (git diff 21c4b325b5a..de32abbb74d -- <file>). 1) Overengineering, per .skilled/repo-rules/prevent-overengineering.md: abstractions, options, flags, layers, fallbacks or files no current requirement earns, and duplicated logic or prose (one rule restated across YAML, presentation, review.md, references and playbooks); name what to delete or collapse. 2) Operator UX: flag ergonomics, error and warning text, setup prompts, dashboard and report clarity, and the cost of discovering how to use --extend, --depth-mode=expansive and the --frontier-max-depth/--frontier-max-nodes flags. 3) Cross-CLI runtime parity: the same behavior across the claude, opencode, codex, pi, removed-cli, cursor, removed-cli and vibe executors and their agent and command mirrors (.claude .codex .pi .removed-cli .vibe against .skilled), plus Node and OS portability of the scripts (paths, shells, BSD vs GNU tools). Cite file:line for every finding.",
   "severityThreshold": "P2",
   "crossReference": {
     "core": [
@@ -127,8 +127,8 @@
     ".claude/agents/deep-review.md",
     ".codex/agents/deep-research.toml",
     ".codex/agents/deep-review.toml",
-    ".dsh/agents/deep-research.patch.yml",
-    ".dsh/agents/deep-review.patch.yml",
+    ".removed-cli/agents/deep-research.patch.yml",
+    ".removed-cli/agents/deep-review.patch.yml",
     ".pi/agents/deep-research.md",
     ".pi/agents/deep-review.md",
     ".skilled/agents/deep-research.md",

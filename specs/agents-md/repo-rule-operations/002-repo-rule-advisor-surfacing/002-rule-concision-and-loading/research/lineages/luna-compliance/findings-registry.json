@@ -16,13 +16,13 @@
     "A two-rule card plus self-check pilot measures 4,757 bytes against 18,340 full bytes, a conditional 13,583-byte reduction.",
     "Bare rule cards omit operative norms in six of thirteen files; retain self-checks in compression experiments.",
     "The current completion Stop sentinel is asynchronous and advisory-only; it does not block or rewrite replies.",
-    "Devin AGENTS.md truncation removes the §8 pointer and is a separate runtime issue from Claude Code measurements."
+    "removed-cli AGENTS.md truncation removes the §8 pointer and is a separate runtime issue from Claude Code measurements."
   ],
   "ruledOutDirections": [
     "Treat observational before/after/never groups as causal estimates.",
     "Use plain Fires when and The rule cards without self-checks as safe compression.",
     "Treat the current completion-evidence Stop sentinel as a reply linter or rewrite hook.",
-    "Attribute the Claude Code compliance pattern to Devin AGENTS.md truncation.",
+    "Attribute the Claude Code compliance pattern to removed-cli AGENTS.md truncation.",
     "Load all thirteen rule files on every response as the default cost strategy."
   ],
   "metrics": {

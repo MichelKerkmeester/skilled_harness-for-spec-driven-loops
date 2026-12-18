@@ -1,6 +1,6 @@
 ✔ resolveGoalPacket reads the opencode goal record (7.864667ms)
 ✔ resolveGoalPacket reads the pi goal record (4.034792ms)
-✔ resolveGoalPacket reads the devin goal record (3.014459ms)
+✔ resolveGoalPacket reads the removed-cli goal record (3.014459ms)
 ✔ resolveGoalPacket reads the cursor goal record (2.796292ms)
 ✔ resolveGoalPacket keys a record by the session, so another session finds nothing (2.407ms)
 ✔ resolveGoalPacket gives a Codex sender no packet, whatever the spec folder holds (1.411667ms)

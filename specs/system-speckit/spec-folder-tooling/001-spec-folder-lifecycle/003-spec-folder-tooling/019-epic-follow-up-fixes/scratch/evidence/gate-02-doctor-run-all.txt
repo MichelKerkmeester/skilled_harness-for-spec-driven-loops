@@ -8,7 +8,7 @@ START: 2026-10-09T19:51:35Z
 ✔ a real file where a symlink belongs is drift (37.105458ms)
 ✔ a missing canonical directory is a checker error, exit 2 (35.402709ms)
 ✔ an unknown argument is a checker error with usage (27.756ms)
-✔ a broken symlink directly under the devin tree is reported, not a crash (35.290958ms)
+✔ a broken symlink directly under the removed-cli tree is reported, not a crash (35.290958ms)
 ✔ a README beside the authored agents is not an orphan (34.969334ms)
 ✔ an unexpected throw is a checker error with exit 2 and a STATUS line (36.063959ms)
 ✔ a tree whose catalog and metadata cover every command passes (138.008667ms)

@@ -97,7 +97,7 @@
   "V20": {
     "luna": "CHANGED",
     "final_severity": "P1",
-    "note": "advisor returns only sk-code; compiled route misroutes to cli-deepseek-harness"
+    "note": "advisor returns only sk-code; compiled route misroutes to removed-cli"
   },
   "V21": {
     "luna": "CONFIRMED",

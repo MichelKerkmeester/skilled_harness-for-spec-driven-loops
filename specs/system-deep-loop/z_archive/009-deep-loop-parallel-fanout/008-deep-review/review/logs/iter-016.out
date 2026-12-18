@@ -812,7 +812,7 @@ exec
 .opencode/skills/sk-git/manual_testing_playbook/04--integration-and-pr/004-branch-cleanup-after-merge.md
 .opencode/skills/sk-git/manual_testing_playbook/05--recovery-and-edge-cases/001-merge-conflict-resolution.md
 .opencode/skills/sk-git/manual_testing_playbook/05--recovery-and-edge-cases/004-rebase-vs-merge-decision.md
-.opencode/skills/cli-devin/assets/deep-loop-iter-template.md
+.opencode/skills/removed-cli/assets/deep-loop-iter-template.md
 .opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/006-command-surface-docs-parity/spec.md
 .opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/006-command-surface-docs-parity/description.json
 .opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/006-command-surface-docs-parity/graph-metadata.json
@@ -882,7 +882,7 @@ exec
 .opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/008-deep-review/review/iterations/iteration-007.md
 .opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/008-deep-review/review/iterations/iteration-008.md
 .opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/008-deep-review/review/iterations/iteration-009.md
-.opencode/skills/cli-devin/references/deep-loop-iter-contract.md
+.opencode/skills/removed-cli/references/deep-loop-iter-contract.md
 .opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/008-deep-review/review/logs/iter-008.out
 .opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/008-deep-review/review/logs/iter-009.out
 .opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/008-deep-review/review/logs/iter-001.out
@@ -1467,8 +1467,8 @@ exec
 .opencode/specs/skilled-agent-orchestration/z_archive/055-cli-skill-removal-sk-code-merger-deprecated/tasks.md
 .opencode/specs/skilled-agent-orchestration/z_archive/055-cli-skill-removal-sk-code-merger-deprecated/description.json
 .opencode/skills/deep-ai-council/feature_catalog/08--council-graph-integration/08-council-graph-tools-registered-separately-from-deep-loop.md
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/005-extraction-rerun/state/mutation-coverage-v2.json
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/005-extraction-rerun/state/mutation-coverage-v3.json
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/005-extraction-rerun/state/mutation-coverage-v2.json
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/005-extraction-rerun/state/mutation-coverage-v3.json
 .opencode/specs/skilled-agent-orchestration/z_archive/019-cmd-create-skill-merger/spec.md
 .opencode/specs/skilled-agent-orchestration/z_archive/019-cmd-create-skill-merger/plan.md
 .opencode/specs/skilled-agent-orchestration/z_archive/019-cmd-create-skill-merger/checklist.md
@@ -1530,7 +1530,7 @@ exec
 .opencode/specs/skilled-agent-orchestration/z_archive/020-cmd-create-readme-install-merger/description.json
 .opencode/specs/skilled-agent-orchestration/z_archive/020-cmd-create-readme-install-merger/implementation-summary.md
 .opencode/specs/skilled-agent-orchestration/z_archive/020-cmd-create-readme-install-merger/graph-metadata.json
-.opencode/specs/skilled-agent-orchestration/113-cli-devin-prompt-quality/003-eval-loop/state/mutation-coverage.json
+.opencode/specs/skilled-agent-orchestration/113-removed-cli-prompt-quality/003-eval-loop/state/mutation-coverage.json
 .opencode/specs/skilled-agent-orchestration/z_archive/024-sk-deep-research-refinement/scratch/wave1-cross-runtime-audit.md
 .opencode/skills/cli-claude-code/manual_testing_playbook/04--agent-routing/003-review-agent-security-audit.md
 .opencode/specs/skilled-agent-orchestration/116-deep-skill-evolution/007-deep-stack-playbook-validation/001-deep-loop-runtime-scenarios/spec.md
@@ -2229,9 +2229,9 @@ exec
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-merges/014-local-embeddings-migration-055-root-readme-realignment/description.json
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-merges/014-local-embeddings-migration-055-root-readme-realignment/implementation-summary.md
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-merges/014-local-embeddings-migration-055-root-readme-realignment/graph-metadata.json
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-cli-devin-deep-loop-alignment/resource-map.md
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-cli-devin-deep-loop-alignment/spec.md
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-cli-devin-deep-loop-alignment/plan.md
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-removed-cli-deep-loop-alignment/resource-map.md
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-removed-cli-deep-loop-alignment/spec.md
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-removed-cli-deep-loop-alignment/plan.md
 .opencode/specs/system-spec-kit/z_archive/022-hybrid-rag-fusion/007-code-audit-per-feature-catalog/018-ux-hooks/spec.md
 .opencode/specs/system-spec-kit/z_archive/022-hybrid-rag-fusion/007-code-audit-per-feature-catalog/018-ux-hooks/plan.md
 .opencode/specs/system-spec-kit/z_archive/022-hybrid-rag-fusion/007-code-audit-per-feature-catalog/018-ux-hooks/checklist.md
@@ -2244,24 +2244,24 @@ exec
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-merges/014-local-embeddings-migration-055-root-readme-realignment/research/root-readme-edit-evidence.md
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-merges/014-local-embeddings-migration-055-root-readme-realignment/research/root-readme-context-bundle.json
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-merges/014-local-embeddings-migration-055-root-readme-realignment/research/root-readme-delta-verified.md
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-cli-devin-deep-loop-alignment/tasks.md
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-cli-devin-deep-loop-alignment/description.json
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-cli-devin-deep-loop-alignment/implementation-summary.md
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-cli-devin-deep-loop-alignment/graph-metadata.json
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-removed-cli-deep-loop-alignment/tasks.md
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-removed-cli-deep-loop-alignment/description.json
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-removed-cli-deep-loop-alignment/implementation-summary.md
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-removed-cli-deep-loop-alignment/graph-metadata.json
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-merges/004-runtime-executor-hardening/resource-map.md
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-merges/004-runtime-executor-hardening/spec.md
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-merges/004-runtime-executor-hardening/description.json
 .opencode/specs/system-spec-kit/z_archive/022-hybrid-rag-fusion/007-code-audit-per-feature-catalog/018-ux-hooks/scratch/reaudit-2026-03-23/codex53-verifier.md
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-cli-devin-deep-loop-alignment/research/gpt-5.5-phase4-review.md
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-removed-cli-deep-loop-alignment/research/gpt-5.5-phase4-review.md
 .opencode/specs/system-spec-kit/z_archive/022-hybrid-rag-fusion/007-code-audit-per-feature-catalog/018-ux-hooks/scratch/reaudit-2026-03-23/opus-review.md
 .opencode/specs/system-spec-kit/z_archive/022-hybrid-rag-fusion/007-code-audit-per-feature-catalog/018-ux-hooks/scratch/reaudit-2026-03-23/gpt54-analyst.md
 .opencode/specs/system-spec-kit/z_archive/022-hybrid-rag-fusion/007-code-audit-per-feature-catalog/018-ux-hooks/tasks.md
 .opencode/specs/system-spec-kit/z_archive/022-hybrid-rag-fusion/007-code-audit-per-feature-catalog/018-ux-hooks/description.json
 .opencode/specs/system-spec-kit/z_archive/022-hybrid-rag-fusion/007-code-audit-per-feature-catalog/018-ux-hooks/implementation-summary.md
 .opencode/specs/system-spec-kit/z_archive/022-hybrid-rag-fusion/007-code-audit-per-feature-catalog/018-ux-hooks/graph-metadata.json
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-cli-devin-deep-loop-alignment/research/gpt-5.5-review.md
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-cli-devin-deep-loop-alignment/research/edit-evidence-phase3.md
-.opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-cli-devin-deep-loop-alignment/research/edit-evidence-phase2.md
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-removed-cli-deep-loop-alignment/research/gpt-5.5-review.md
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-removed-cli-deep-loop-alignment/research/edit-evidence-phase3.md
+.opencode/specs/system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/055-removed-cli-deep-loop-alignment/research/edit-evidence-phase2.md
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-merges/004-runtime-executor-hardening/changelog/changelog-001-foundational-runtime-review-pt-02.md
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-merges/004-runtime-executor-hardening/changelog/changelog-001-foundational-runtime.md
 .opencode/specs/system-spec-kit/026-graph-and-context-optimization/z_archive/wave-2-merges/004-runtime-executor-hardening/changelog/changelog-002-sk-deep-cli-runtime-execution.md
@@ -3526,7 +3526,7 @@ exec
 .opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/003-per-lineage-spawn-isolation/decision-record.md:59:**Each executor kind dispatches fan-out lineages via its own native mechanism:**
 .opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/003-per-lineage-spawn-isolation/decision-record.md:63:| `cli-codex` | `fanout-run.cjs` spawns N headless `codex exec` subprocesses, each running the full loop with `--artifact-dir-override` | True parallel (pool-capped) |
 .opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/003-per-lineage-spawn-isolation/decision-record.md:64:| `cli-claude-code` | `fanout-run.cjs` spawns N headless `claude -p` subprocesses, each running the full loop | True parallel (pool-capped) |
-.opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/003-per-lineage-spawn-isolation/decision-record.md:65:| `cli-opencode` / `cli-gemini` / `cli-devin` | Same pattern — pool-spawned subprocess per lineage | True parallel (pool-capped) |
+.opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/003-per-lineage-spawn-isolation/decision-record.md:65:| `cli-opencode` / `cli-gemini` / `removed-cli` | Same pattern — pool-spawned subprocess per lineage | True parallel (pool-capped) |
 .opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/003-per-lineage-spawn-isolation/decision-record.md:66:| `native` | YAML `step_fanout_spawn_native` dispatches N sequential `agent: deep-research/deep-review` runs with isolated dirs | Sequential (in-context, expected for count 1–3) |
 .opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/003-per-lineage-spawn-isolation/decision-record.md:68:Mixed configs: CLI lineages run via `fanout-run.cjs` pool (background, headless); native
 .opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/003-per-lineage-spawn-isolation/decision-record.md:69:lineages run as sequential YAML agent dispatches. The YAML `step_fanout_spawn` coordinates
@@ -4064,7 +4064,7 @@ exec
 .opencode/skills/deep-loop-runtime/scripts/fanout-run.cjs:319:      const resolvedGeminiSandbox = resolveGeminiSandboxMode(lineage.sandboxMode);
 .opencode/skills/deep-loop-runtime/scripts/fanout-run.cjs:320:      const resolvedDevinPermission = resolveDevinPermissionMode(lineage.sandboxMode);
 .opencode/skills/deep-loop-runtime/scripts/fanout-run.cjs:322:      const effectiveSandbox = lineage.kind === 'cli-gemini' ? resolvedGeminiSandbox : resolvedSandbox;
-.opencode/skills/deep-loop-runtime/scripts/fanout-run.cjs:323:      const effectivePermission = lineage.kind === 'cli-devin' ? resolvedDevinPermission : resolvedPermission;
+.opencode/skills/deep-loop-runtime/scripts/fanout-run.cjs:323:      const effectivePermission = lineage.kind === 'removed-cli' ? resolvedDevinPermission : resolvedPermission;
 .opencode/skills/deep-loop-runtime/scripts/fanout-run.cjs:326:        lineage,
 .opencode/skills/deep-loop-runtime/scripts/fanout-run.cjs:333:      const stateEnvKey = SPECKIT_STATE_ENV_BY_KIND[lineage.kind];
 .opencode/skills/deep-loop-runtime/scripts/fanout-run.cjs:335:        SPECKIT_FANOUT_LINEAGE_ID: lineage.label,
@@ -4134,7 +4134,7 @@ exec
 .opencode/commands/deep/start-model-benchmark-loop.md:3:argument-hint: "<profile_path> [:auto|:confirm] [--spec-folder=PATH] [--scorer=pattern|5dim] [--grader=noop|mock|llm] [--iterations=N] [--executor=NAME --model=NAME] (:auto supports PRE-BOUND SETUP ANSWERS: prompt-body block for non-interactive setup)"
 .opencode/commands/deep/start-model-benchmark-loop.md:76:1. **Tier 1 - Resolve confidently** (contract §1): parse `$ARGUMENTS` flags + `PRE-BOUND SETUP ANSWERS:` block (§2) + the Default Resolution Table below (§3). When every required field is resolved, persist a config record under `{spec_folder}/improvement/model-benchmark-config.json` (shape: `lane: "model-benchmark"`, `profilePath`, `specFolder`, `outputsDir`, `executionMode: "auto"`, `scoringMethod`, `grader`, optional `executor`, optional `model`, and when `grader = llm` also thread `executor`/`model` into `modelBenchmarkConfig.target_model` so `dispatch-model.cjs` reads them), bind runtime YAML placeholders, set `STATUS: PASSED`, load `.opencode/commands/deep/assets/deep_start-model-benchmark-loop_auto.yaml`. End §0.
 .opencode/commands/deep/start-model-benchmark-loop.md:78:2. **Tier 2 - Targeted ask** (contract §1): when 1-2 required fields are genuinely ambiguous AND no default exists, emit ONE narrow question per ambiguous field. Command-specific Tier-2-eligible fields (per the Default Resolution Table below): `spec_folder`. **Ordering rule**: none needed. `profile_path` absence is not ambiguity because it has a default, and `executor`/`model` are only required when `grader = llm`.
-.opencode/commands/deep/start-model-benchmark-loop.md:96:  executor: cli-codex  # required only when grader = llm; one of cli-opencode | cli-claude-code | cli-codex | cli-gemini | cli-devin
+.opencode/commands/deep/start-model-benchmark-loop.md:96:  executor: cli-codex  # required only when grader = llm; one of cli-opencode | cli-claude-code | cli-codex | cli-gemini | removed-cli
 .opencode/commands/deep/start-model-benchmark-loop.md:97:  model: gpt-5.5  # required only when grader = llm; model id for the chosen executor
 .opencode/commands/deep/start-model-benchmark-loop.md:100:Rules: see `auto_mode_contract.md` §2 (unspecified fields fall back to default, marker fields take precedence over $ARGUMENTS flags, unknown fields warn, malformed lines parse-error). When `grader != llm`, any `executor`/`model` marker fields are ignored with a warning.
 .opencode/commands/deep/start-model-benchmark-loop.md:114:| `executor` | Conditional | flag `--executor`, marker `executor`, required only when `grader = llm` | none | N |
@@ -4148,7 +4148,7 @@ exec
 .opencode/commands/deep/start-model-benchmark-loop.md:297:**Inputs:** `$ARGUMENTS` - optional profile path, optional mode suffix, optional spec folder, optional scorer/grader flags, optional executor+model (only with `--grader=llm`)
 .opencode/commands/deep/start-model-benchmark-loop.md:317:- **Threading executor/model when `grader = llm`:** the gathered `executor` and `model` values are NOT loop-host flags. Setup MUST persist them into `modelBenchmarkConfig.target_model` (executor + model) inside the runtime config that `dispatch-model.cjs` reads, so the dispatcher resolves the requested executor and model. Setup persists `executor` and `model` into the Lane B config record (see Step 3) and the config record threads `modelBenchmarkConfig.target_model`. Without that thread, `dispatch-model.cjs` falls back to its built-in defaults and the gathered values are silently dropped.
 .opencode/commands/deep/start-model-benchmark-loop.md:348:| llm | `--grader llm` | Real model dispatch via `dispatch-model.cjs`, requires an executor + model |
-.opencode/commands/deep/start-model-benchmark-loop.md:352:`dispatch-model.cjs` is the executor router. It is loaded only on the model-benchmark path and only when `grader = llm`. Supported executors: `cli-opencode`, `cli-claude-code`, `cli-codex`, `cli-gemini`, `cli-devin`.
+.opencode/commands/deep/start-model-benchmark-loop.md:352:`dispatch-model.cjs` is the executor router. It is loaded only on the model-benchmark path and only when `grader = llm`. Supported executors: `cli-opencode`, `cli-claude-code`, `cli-codex`, `cli-gemini`, `removed-cli`.
 .opencode/commands/deep/start-model-benchmark-loop.md:385:Persist the config record to `{spec_folder}/improvement/model-benchmark-config.json` (`lane`, `profilePath`, `specFolder`, `outputsDir`, `executionMode`, `scoringMethod`, `grader`, optional `executor`, optional `model`). When `grader = llm`, also thread the gathered `executor` and `model` into `modelBenchmarkConfig.target_model` (shape: `{ "modelBenchmarkConfig": { "target_model": { "executor": "<executor>", "model": "<model>" } } }`) so `dispatch-model.cjs` resolves the requested executor and model instead of its built-in defaults.
 .opencode/commands/deep/start-model-benchmark-loop.md:446:/deep:start-model-benchmark-loop :auto --spec-folder=specs/121/008 --scorer=5dim --grader=llm --executor=cli-codex --model=gpt-5.5
 .opencode/commands/deep/start-model-benchmark-loop.md:448:Routes graded scoring through `dispatch-model.cjs` to the named executor and model.
@@ -4179,10 +4179,10 @@ exec
 .opencode/commands/deep/start-agent-improvement-loop.md:209:     the Lane B set (profile, outputs/spec_folder, exec, scoring_method, grader, executor+model)
 .opencode/commands/deep/start-agent-improvement-loop.md:338:Review the integration report: mirror sync status, command coverage, skill references.
 .opencode/commands/deep/start-agent-improvement-loop.md:416:Do **not** document or attempt journal replay, iteration carry-forward, or `resume`/`restart`/`fork`/`completed-continue` behavior here. Those lineage modes were described in earlier drafts but have no shipped runtime wiring; see `.opencode/skills/deep-improvement/SKILL.md §Resume/Continuation Semantics (current release)` for the canonical retraction.
-.opencode/commands/deep/start-agent-improvement-loop.md:509:- **Dispatcher**: `scripts/model-benchmark/dispatch-model.cjs` is the model-agnostic dispatcher (executor routing across cli-opencode, cli-claude-code, cli-codex, cli-gemini, cli-devin). It loads only on the model-benchmark path, never in agent-improvement mode.
+.opencode/commands/deep/start-agent-improvement-loop.md:509:- **Dispatcher**: `scripts/model-benchmark/dispatch-model.cjs` is the model-agnostic dispatcher (executor routing across cli-opencode, cli-claude-code, cli-codex, cli-gemini, removed-cli). It loads only on the model-benchmark path, never in agent-improvement mode.
 .opencode/commands/deep/start-review-loop.md:3:argument-hint: "<target> [:auto|:confirm] [--max-iterations=N] [--convergence=N] [--spec-folder=PATH] [--executor=<type> --count=N --label=X ...] [--executors=<json>] [--concurrency=N] (:auto supports PRE-BOUND SETUP ANSWERS: prompt-body block for non-interactive setup)"
 .opencode/commands/deep/start-review-loop.md:58:1. **Tier 1 — Resolve confidently** (contract §1): parse `$ARGUMENTS` flags + `PRE-BOUND SETUP ANSWERS:` block (§2) + the Default Resolution Table below (§3). When every required field is resolved, persist to `{spec_folder}/review/deep-review-config.json` (shape: `reviewTarget`, `reviewTargetType`, `reviewDimensions`, `specFolder`, `maxIterations`, `convergenceThreshold`, `executionMode: "auto"`, `resource_map.emit`, `config.executor.*`), bind runtime YAML placeholders, set `STATUS: PASSED`, load `.opencode/commands/deep/assets/deep_start-review-loop_auto.yaml`. End §0.
-.opencode/commands/deep/start-review-loop.md:79:  executor: native  # one of: native | cli-codex | cli-gemini | cli-claude-code | cli-opencode | cli-devin
+.opencode/commands/deep/start-review-loop.md:79:  executor: native  # one of: native | cli-codex | cli-gemini | cli-claude-code | cli-opencode | removed-cli
 .opencode/commands/deep/start-review-loop.md:80:  executor_model: ""  # optional, executor-specific
 .opencode/commands/deep/start-review-loop.md:81:  executor_reasoning: ""  # optional
 .opencode/commands/deep/start-review-loop.md:82:  executor_service_tier: ""  # optional
@@ -4195,7 +4195,7 @@ exec
 .opencode/commands/deep/start-review-loop.md:113:| `fanout_executors` | N | repeatable `--executor=<type>` flags or `--executors=<json>`; each group accepts `--model`, `--reasoning-effort`, `--service-tier`, `--executor-timeout`, `--iters`, `--label`, `--count` | none (single-executor when absent) | N |
 .opencode/commands/deep/start-review-loop.md:114:| `fanout_concurrency` | N | flag `--concurrency=N` | `2` | N |
 .opencode/commands/deep/start-review-loop.md:116:**Fan-out default policy:** 0–1 `--executor` flags and no `--executors` → `config.executor` (single-executor, default, unchanged). 2+ `--executor` flags, `--executors`, or any `--count > 1` → `config.fanout`. Review fan-out uses strongest-restriction: any lineage active P0 → merged FAIL. Native fan-out (count N for `native` executor) runs N sequential `@deep-review` sub-agents; CLI fan-out runs N headless subprocesses in the capped pool.
-.opencode/commands/deep/start-review-loop.md:141:   |-- --executor=<type> -> config.executor.type (`native` | `cli-codex` | `cli-gemini` | `cli-claude-code` | `cli-opencode` | `cli-devin`)
+.opencode/commands/deep/start-review-loop.md:141:   |-- --executor=<type> -> config.executor.type (`native` | `cli-codex` | `cli-gemini` | `cli-claude-code` | `cli-opencode` | `removed-cli`)
 .opencode/commands/deep/start-review-loop.md:142:   |-- --model=<id> -> config.executor.model (for example `gpt-5.4`)
 .opencode/commands/deep/start-review-loop.md:143:   |-- --reasoning-effort=<level> -> config.executor.reasoningEffort (`none` | `minimal` | `low` | `medium` | `high` | `xhigh`)
 .opencode/commands/deep/start-review-loop.md:144:   |-- --service-tier=<tier> -> config.executor.serviceTier (`priority` | `standard` | `fast`)
@@ -4278,7 +4278,7 @@ exec
 .opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/007-native-per-iteration-model-schedule/spec.md:45:- Any code edits to fan-out scripts, `executor-config.ts`, the auto/confirm YAML, or the deep-review / deep-research / deep-loop-runtime SKILL.md files in this phase.
 .opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/007-native-per-iteration-model-schedule/spec.md:46:- Inventing a new parallel orchestration system, worker-pool runtime, or state machine that competes with `step_fanout_spawn` and `fanout-pool.cjs`.
 .opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/007-native-per-iteration-model-schedule/spec.md:47:- True intra-lineage per-iteration executor rotation inside one continuous loop with cross-lineage iteration interleaving or band-synchronization barriers (rejected in favor of ordered homogeneous lineages unless desugaring proves insufficient).
-.opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/007-native-per-iteration-model-schedule/spec.md:49:- New executor kinds/providers/models beyond those registered (minimax, codex, claude, opencode, gemini, devin, native) and changes to the single-executor default path or existing homogeneous fan-out merge semantics.
+.opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/007-native-per-iteration-model-schedule/spec.md:49:- New executor kinds/providers/models beyond those registered (minimax, codex, claude, opencode, gemini, removed-cli, native) and changes to the single-executor default path or existing homogeneous fan-out merge semantics.
 .opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/007-native-per-iteration-model-schedule/spec.md:50:- Re-litigating or modifying packet 122 hand-rolled artifacts.
 .opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/007-native-per-iteration-model-schedule/spec.md:53:- Command surface and one-to-one desugaring into existing fan-out lineages specified; desugaring pinned to real fan-out and `executor-config` entry points.
 .opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/007-native-per-iteration-model-schedule/spec.md:56:- Merge precedence keeps the severity-rollup invariant (any active P0 from any band forces merged FAIL).
@@ -4575,7 +4575,7 @@ exec
 .opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/001-schema-config-plumbing/graph-metadata.json:193:    "save_lineage": "graph_only",
 .opencode/commands/deep/start-research-loop.md:3:argument-hint: "<topic> [:auto|:confirm] [--max-iterations=N] [--convergence=N] [--executor=<type> [--model=X] [--count=N] [--label=X] ...] [--executors=<json>] [--concurrency=N] (:auto supports PRE-BOUND SETUP ANSWERS: prompt-body block for non-interactive setup)"
 .opencode/commands/deep/start-research-loop.md:60:1. **Tier 1 — Resolve confidently** (contract §1): parse `$ARGUMENTS` flags + `PRE-BOUND SETUP ANSWERS:` block (§2) + the Default Resolution Table below (§3). When every required field is resolved, persist to `{artifact_dir}/deep-research-config.json` (shape: `researchTopic`, `specFolder`, `maxIterations`, `convergenceThreshold`, `executionMode: "auto"`, `resource_map.emit`, `config.executor.*`), bind runtime YAML placeholders, set `STATUS: PASSED`, load `.opencode/commands/deep/assets/deep_start-research-loop_auto.yaml`. End §0.
-.opencode/commands/deep/start-research-loop.md:79:  executor: native  # native | cli-codex | cli-gemini | cli-claude-code | cli-opencode | cli-devin
+.opencode/commands/deep/start-research-loop.md:79:  executor: native  # native | cli-codex | cli-gemini | cli-claude-code | cli-opencode | removed-cli
 .opencode/commands/deep/start-research-loop.md:80:  executor_model: ""  # optional executor-specific model id
 .opencode/commands/deep/start-research-loop.md:81:  executor_reasoning: ""  # optional reasoning effort
 .opencode/commands/deep/start-research-loop.md:82:  executor_service_tier: ""  # optional service tier
@@ -4588,7 +4588,7 @@ exec
 .opencode/commands/deep/start-research-loop.md:104:| `fanout_executors` | N | repeatable `--executor=<type>` flags or `--executors=<json>`; each `--executor` group accepts `--model`, `--reasoning-effort`, `--service-tier`, `--executor-timeout`, `--iters`, `--label`, `--count` | none (single-executor when absent) | N |
 .opencode/commands/deep/start-research-loop.md:105:| `fanout_concurrency` | N | flag `--concurrency=N` | `2` | N |
 .opencode/commands/deep/start-research-loop.md:107:**Fan-out default policy:** 0–1 `--executor` flags and no `--executors` → `config.executor` (single-executor, default, unchanged). 2+ `--executor` flags, `--executors`, or any `--count > 1` → `config.fanout`. Native fan-out (count N for `native` executor) runs N sequential `@deep-research` agent dispatches with isolated dirs. CLI fan-out runs N headless subprocesses concurrently in the capped pool.
-.opencode/commands/deep/start-research-loop.md:128:   |-- --executor=<type> -> config.executor.type (`native` | `cli-codex` | `cli-gemini` | `cli-claude-code` | `cli-opencode` | `cli-devin`)
+.opencode/commands/deep/start-research-loop.md:128:   |-- --executor=<type> -> config.executor.type (`native` | `cli-codex` | `cli-gemini` | `cli-claude-code` | `cli-opencode` | `removed-cli`)
 .opencode/commands/deep/start-research-loop.md:129:   |-- --model=<id> -> config.executor.model (for example `gpt-5.4`)
 .opencode/commands/deep/start-research-loop.md:130:   |-- --reasoning-effort=<level> -> config.executor.reasoningEffort (`none` | `minimal` | `low` | `medium` | `high` | `xhigh`)
 .opencode/commands/deep/start-research-loop.md:131:   |-- --service-tier=<tier> -> config.executor.serviceTier (`priority` | `standard` | `fast`)
@@ -5154,10 +5154,10 @@ exec
 .opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/changelog.md:7:  - "parallel fanout changelog"
 .opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/changelog.md:19:> Spec folder: `skilled-agent-orchestration/123-deep-loop-parallel-fanout`
 .opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/changelog.md:20:> Sessions: §4.A design resolution → Phase 3 spawn + isolation → Phase 4 salvage → Phase 5 merges → Phase 6 docs + parity
-.opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/changelog.md:24:The §4.A architectural blocker was resolved with a new design: **every executor kind uses its own native dispatch mechanism** for fan-out. CLI executor kinds (codex, claude-code, opencode, gemini, devin) run N headless subprocesses via a worker pool; `native` runs N sequential `@deep-research`/`@deep-review` YAML agent dispatches. Mixed configs are supported. This resolved the core problem that the loop has no headless binary — each CLI subprocess is told to run the full loop autonomously in its own isolated sub-packet.
+.opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/changelog.md:24:The §4.A architectural blocker was resolved with a new design: **every executor kind uses its own native dispatch mechanism** for fan-out. CLI executor kinds (codex, claude-code, opencode, gemini, removed-cli) run N headless subprocesses via a worker pool; `native` runs N sequential `@deep-research`/`@deep-review` YAML agent dispatches. Mixed configs are supported. This resolved the core problem that the loop has no headless binary — each CLI subprocess is told to run the full loop autonomously in its own isolated sub-packet.
 .opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/changelog.md:26:Phases 3–6 were then built straight through: the spawn/isolation layer, a write-failure salvage mechanism, cross-lineage merges with strongest-restriction review rollup, and the full command surface. Single-executor mode is byte-identical to pre-change `main` — verified structurally via `skip_when` guards and the `if_absent` resolver branch.
 .opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/changelog.md:34:**Phase 3 — Per-lineage spawn + sub-packet isolation**
-.opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/changelog.md:36:- **`scripts/fanout-run.cjs`** — CLI lineage pool driver. TSX-bootstrapped; uses `parseFanoutConfig` / `expandLineages` from `executor-config.ts` and `runCappedPool` from `fanout-pool.cjs`. Filters to CLI lineages only (`kind !== 'native'`); native lineages are dispatched by the YAML. For each CLI lineage: creates `{base}/lineages/{label}/` + `{label}/.executor-state/` dirs; builds a "run the full loop" prompt; constructs the per-kind CLI command (`codex exec`, `claude -p`, `opencode run`, `gemini`, `devin --print`); sets `SPECKIT_FANOUT_LINEAGE_ID={label}` + `SPECKIT_<KIND>_STATE_DIR` per-lineage to prevent same-kind replica lockfile collisions; runs via `spawnSync` with a generous timeout derived from `lineage.iterations * lineage.timeoutSeconds * 2` (capped at 4 hours); saves stdout to `{lineageDir}/logs/fanout-lineage.out`; calls `runSalvageSweep` after each subprocess exits. Exit codes: 0=all ok, 2=some failed, 3=all failed.
+.opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/changelog.md:36:- **`scripts/fanout-run.cjs`** — CLI lineage pool driver. TSX-bootstrapped; uses `parseFanoutConfig` / `expandLineages` from `executor-config.ts` and `runCappedPool` from `fanout-pool.cjs`. Filters to CLI lineages only (`kind !== 'native'`); native lineages are dispatched by the YAML. For each CLI lineage: creates `{base}/lineages/{label}/` + `{label}/.executor-state/` dirs; builds a "run the full loop" prompt; constructs the per-kind CLI command (`codex exec`, `claude -p`, `opencode run`, `gemini`, `removed-cli --print`); sets `SPECKIT_FANOUT_LINEAGE_ID={label}` + `SPECKIT_<KIND>_STATE_DIR` per-lineage to prevent same-kind replica lockfile collisions; runs via `spawnSync` with a generous timeout derived from `lineage.iterations * lineage.timeoutSeconds * 2` (capped at 4 hours); saves stdout to `{lineageDir}/logs/fanout-lineage.out`; calls `runSalvageSweep` after each subprocess exits. Exit codes: 0=all ok, 2=some failed, 3=all failed.
 .opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/changelog.md:38:- **`003/decision-record.md`** — §4.A locked with an ADR documenting the executor-class dispatch strategy, constraints, alternatives considered, and consequences. Alternatives: Option A (native = single only) rejected because user requires native fan-out; Option B-JS-loop (re-implement loop control in JS) rejected in favour of invoking the full loop command per lineage; Option C (orchestrating agent dispatches all) rejected for CLI kinds.
 .opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/changelog.md:40:- **`step_resolve_artifact_root` updated in all 4 YAMLs** — Added `branch_on: "config.fanout_lineage_artifact_dir"`. When the override is present (a lineage subprocess received it), `artifact_dir` is bound directly — no `resolveArtifactRoot` node call. When absent (single-executor mode), the `if_absent` branch runs the byte-identical original command. Affects `deep_start-{research,review}-loop_{auto,confirm}.yaml`.
 .opencode/specs/skilled-agent-orchestration/123-deep-loop-parallel-fanout/changelog.md:42:- **`step_fanout_spawn` added to all 4 YAMLs** — New top-level workflow step with `skip_when: "config.fanout is absent"`. When config.fanout is present: spawns CLI lineages via `fanout-run.cjs` (`step_fanout_spawn_cli`); dispatches native lineages as sequential `agent: deep-research`/`deep-review` runs (`step_fanout_spawn_native`); after all lineages converge, jumps to `phase_synthesis` skipping `phase_init` and `phase_main_loop`.
@@ -5424,7 +5424,7 @@ exec
    111	  'cli-gemini': 'SPECKIT_GEMINI_STATE_DIR',
    112	  'cli-claude-code': 'SPECKIT_CLAUDE_CODE_STATE_DIR',
    113	  'cli-opencode': 'SPECKIT_OPENCODE_STATE_DIR',
-   114	  'cli-devin': 'SPECKIT_DEVIN_STATE_DIR',
+   114	  'removed-cli': 'SPECKIT_DEVIN_STATE_DIR',
    115	};
    116	
    117	/**
@@ -5541,9 +5541,9 @@ exec
    228	    return { command: 'opencode', args, input: '' };
    229	  }
    230	
-   231	  if (kind === 'cli-devin') {
+   231	  if (kind === 'removed-cli') {
    232	    return {
-   233	      command: 'devin',
+   233	      command: 'removed-cli',
    234	      args: [
    235	        '--print',
    236	        '--model',
@@ -6413,7 +6413,7 @@ exec
    320	      const resolvedDevinPermission = resolveDevinPermissionMode(lineage.sandboxMode);
    321	
    322	      const effectiveSandbox = lineage.kind === 'cli-gemini' ? resolvedGeminiSandbox : resolvedSandbox;
-   323	      const effectivePermission = lineage.kind === 'cli-devin' ? resolvedDevinPermission : resolvedPermission;
+   323	      const effectivePermission = lineage.kind === 'removed-cli' ? resolvedDevinPermission : resolvedPermission;
    324	
    325	      const { command, args: cmdArgs, input } = buildLineageCommand(
    326	        lineage,
@@ -6490,7 +6490,7 @@ exec
      4	
      5	// ───── TYPE DEFINITIONS ─────
      6	
-     7	export const EXECUTOR_KINDS = ['native', 'cli-codex', 'cli-gemini', 'cli-claude-code', 'cli-opencode', 'cli-devin'] as const;
+     7	export const EXECUTOR_KINDS = ['native', 'cli-codex', 'cli-gemini', 'cli-claude-code', 'cli-opencode', 'removed-cli'] as const;
      8	export type ExecutorKind = typeof EXECUTOR_KINDS[number];
      9	
     10	export const REASONING_EFFORTS = ['none', 'minimal', 'low', 'medium', 'high', 'xhigh'] as const;
@@ -6523,7 +6523,7 @@ exec
     37	  'cli-gemini': ['model', 'sandboxMode', 'timeoutSeconds'],
     38	  'cli-claude-code': ['model', 'reasoningEffort', 'sandboxMode', 'timeoutSeconds'],
     39	  'cli-opencode': ['model', 'reasoningEffort', 'timeoutSeconds'],
-    40	  'cli-devin': ['model', 'sandboxMode', 'timeoutSeconds'],
+    40	  'removed-cli': ['model', 'sandboxMode', 'timeoutSeconds'],
     41	};
     42	
     43	export const GEMINI_SUPPORTED_MODELS = ['gemini-3.1-pro-preview'] as const;
@@ -6644,7 +6644,7 @@ exec
    158	}
    159	
    160	/**
-   161	 * Map a generic sandbox mode to the Devin CLI permission mode.
+   161	 * Map a generic sandbox mode to the removed-cli CLI permission mode.
    162	 *
    163	 * @param mode - Generic sandbox mode or undefined.
    164	 * @returns 'auto' for workspace-write/read-only, 'dangerous' for danger-full-access.
@@ -6677,9 +6677,9 @@ exec
    191	      issues: [{ path: ['model'], message: 'model is required when kind is cli-codex' }],
    192	    });
    193	  }
-   194	  if (config.kind === 'cli-devin' && config.model === null) {
+   194	  if (config.kind === 'removed-cli' && config.model === null) {
    195	    throw new ExecutorConfigError({
-   196	      issues: [{ path: ['model'], message: 'model is required when kind is cli-devin' }],
+   196	      issues: [{ path: ['model'], message: 'model is required when kind is removed-cli' }],
    197	    });
    198	  }
    199	
@@ -6726,7 +6726,7 @@ exec
    240	  }
    241	
    242	  if (
-   243	    config.kind === 'cli-devin' &&
+   243	    config.kind === 'removed-cli' &&
    244	    config.model !== null &&
    245	    !DEVIN_SUPPORTED_MODELS.some((model) => model === config.model)
    246	  ) {
@@ -6734,7 +6734,7 @@ exec
    248	      issues: [
    249	        {
    250	          path: ['model'],
-   251	          message: `model '${config.model}' is not a supported cli-devin model. Supported: ${DEVIN_SUPPORTED_MODELS.join(', ')}.`,
+   251	          message: `model '${config.model}' is not a supported removed-cli model. Supported: ${DEVIN_SUPPORTED_MODELS.join(', ')}.`,
    252	        },
    253	      ],
    254	    });
@@ -6798,7 +6798,7 @@ exec
    312	 * Parse and validate a raw fan-out configuration.
    313	 *
    314	 * Each entry's executor subset is routed through {@link parseExecutorConfig} so
-   315	 * ALL existing kind/model/flag rules (cli-codex needs model, gemini/devin model
+   315	 * ALL existing kind/model/flag rules (cli-codex needs model, gemini/removed-cli model
    316	 * whitelists, per-kind flag support) apply per lineage with zero duplication.
    317	 * Labels must be unique and base-label (count>1) expansion must not collide.
    318	 *
@@ -7142,7 +7142,7 @@ exec
     48	  'cli-gemini': 'gemini',
     49	  'cli-claude-code': 'claude',
     50	  'cli-opencode': 'opencode',
-    51	  'cli-devin': 'devin',
+    51	  'removed-cli': 'removed-cli',
     52	};
     53	
     54	const EXECUTOR_SESSION_ENV_BY_KIND: Partial<Record<ExecutorKind, string>> = {
@@ -7150,7 +7150,7 @@ exec
     56	  'cli-gemini': 'GEMINI_SESSION_ID',
     57	  'cli-claude-code': 'CLAUDE_CODE_SESSION_ID',
     58	  'cli-opencode': 'OPENCODE_SESSION_ID',
-    59	  'cli-devin': 'DEVIN_SESSION_ID',
+    59	  'removed-cli': 'DEVIN_SESSION_ID',
     60	};
     61	
     62	const EXECUTOR_STATE_ENV_BY_KIND: Partial<Record<ExecutorKind, string[]>> = {
@@ -7158,7 +7158,7 @@ exec
     64	  'cli-gemini': ['SPECKIT_GEMINI_STATE_DIR', 'GEMINI_HOME'],
     65	  'cli-claude-code': ['SPECKIT_CLAUDE_CODE_STATE_DIR', 'CLAUDE_CODE_HOME', 'CLAUDE_HOME'],
     66	  'cli-opencode': ['SPECKIT_OPENCODE_STATE_DIR', 'OPENCODE_HOME'],
-    67	  'cli-devin': ['SPECKIT_DEVIN_STATE_DIR', 'DEVIN_HOME'],
+    67	  'removed-cli': ['SPECKIT_DEVIN_STATE_DIR', 'DEVIN_HOME'],
     68	};
     69	
     70	const EXECUTOR_DEFAULT_HOME_DIR_BY_KIND: Partial<Record<ExecutorKind, string>> = {
@@ -7166,7 +7166,7 @@ exec
     72	  'cli-gemini': '.gemini',
     73	  'cli-claude-code': '.claude',
     74	  'cli-opencode': '.opencode',
-    75	  'cli-devin': '.devin',
+    75	  'removed-cli': '.removed-cli',
     76	};
     77	
     78	const EXECUTOR_COMMON_ENV_ALLOWLIST = new Set([
@@ -7183,7 +7183,7 @@ exec
     89	  'cli-gemini': ['GEMINI_', 'GOOGLE_'],
     90	  'cli-claude-code': ['CLAUDE_', 'CLAUDE_CODE_', 'ANTHROPIC_'],
     91	  'cli-opencode': ['OPENCODE_'],
-    92	  'cli-devin': ['DEVIN_'],
+    92	  'removed-cli': ['DEVIN_'],
     93	};
     94	
     95	type RunAuditedExecutorCommandInput = {
@@ -8474,7 +8474,7 @@ exec
 472:          1. if iteration_count >= max_iterations: STOP (maxIterationsReached). This terminal cap bypasses quality-guard overrides; record failed guards/blockers as synthesis evidence instead of continuing.
 545:          skip_to: phase_synthesis
 608:              state_paths_registry: "{state_paths.registry}"
-856:            - "v1.0.4.0: stdout captured to {state_paths.prompt_dir}/devin-stdout-iter-NNN.log and scanned for stdout-fallback boilerplate ('I cannot write', 'read-only mode', 'permission errors when attempting to write'); ITER_OUTCOME=degraded_stdout_fallback flagged so the JSONL row can be tagged dispatch_quality=degraded for the synthesis phase"
+856:            - "v1.0.4.0: stdout captured to {state_paths.prompt_dir}/removed-cli-stdout-iter-NNN.log and scanned for stdout-fallback boilerplate ('I cannot write', 'read-only mode', 'permission errors when attempting to write'); ITER_OUTCOME=degraded_stdout_fallback flagged so the JSONL row can be tagged dispatch_quality=degraded for the synthesis phase"
 883:        action: "Run the reducer to synchronize registry, dashboard, and strategy"
 888:          priorReducedState: "{state_paths.registry}"
 890:          - "{state_paths.registry}"
@@ -8565,7 +8565,7 @@ exec
 530:               i) graphlessFallbackGate: skip when `reviewDepthSchemaVersion` is not 2 OR the reducer registry's last-iteration `searchCoverage.graphCoverageMode` is `graph`. Applies when graphCoverageMode is `graphless_fallback` or `unavailable_blocked`. Pass when graphCoverageMode is `graphless_fallback` AND at least one `searchLedger` row exists for each entry in `searchCoverage.requiredBugClasses` with `searchActions[].method` in {"direct_read","exact_grep","semantic_search","code_graph_status_check","producer_consumer_trace","negative_test_inspection"} AND non-empty `evidenceRefs`. Fail automatically when graphCoverageMode is `unavailable_blocked`; record the explicit unavailability reason. Otherwise pass = false; blocker name = "graphlessFallbackGate"; recovery_strategy = "Add cited fallback ledger rows (direct read, exact search, producer/consumer trace, negative-test inspection) or set graphCoverageMode to 'graph' once graph data is available."
 627:          skip_to: phase_synthesis
 730:              state_paths_findings_registry: "{state_paths.findings_registry}"
-971:            - "v1.0.4.0: stdout captured to {state_paths.prompt_dir}/devin-stdout-iter-NNN.log and scanned for stdout-fallback boilerplate ('I cannot write', 'read-only mode', 'permission errors when attempting to write'); ITER_OUTCOME=degraded_stdout_fallback flagged so the JSONL row can be tagged dispatch_quality=degraded for the synthesis phase"
+971:            - "v1.0.4.0: stdout captured to {state_paths.prompt_dir}/removed-cli-stdout-iter-NNN.log and scanned for stdout-fallback boilerplate ('I cannot write', 'read-only mode', 'permission errors when attempting to write'); ITER_OUTCOME=degraded_stdout_fallback flagged so the JSONL row can be tagged dispatch_quality=degraded for the synthesis phase"
 1059:        action: "Run reducer to refresh the canonical findings registry before dashboard generation"
 1064:          - "{state_paths.findings_registry}"
 1067:          - "{state_paths.findings_registry}"
@@ -8615,7 +8615,7 @@ exec
 39:- Per-iteration/per-band executor audit and tracing (band and model attribution) in the JSONL state log, deltas, and findings registry; plus merge-precedence as an ordered band-priority list in `fanout-merge.cjs` preserving review severity rollup and research dedup/attribution.
 46:- Inventing a new parallel orchestration system, worker-pool runtime, or state machine that competes with `step_fanout_spawn` and `fanout-pool.cjs`.
 47:- True intra-lineage per-iteration executor rotation inside one continuous loop with cross-lineage iteration interleaving or band-synchronization barriers (rejected in favor of ordered homogeneous lineages unless desugaring proves insufficient).
-49:- New executor kinds/providers/models beyond those registered (minimax, codex, claude, opencode, gemini, devin, native) and changes to the single-executor default path or existing homogeneous fan-out merge semantics.
+49:- New executor kinds/providers/models beyond those registered (minimax, codex, claude, opencode, gemini, removed-cli, native) and changes to the single-executor default path or existing homogeneous fan-out merge semantics.
 50:- Re-litigating or modifying packet 122 hand-rolled artifacts.
 53:- Command surface and one-to-one desugaring into existing fan-out lineages specified; desugaring pinned to real fan-out and `executor-config` entry points.
 56:- Merge precedence keeps the severity-rollup invariant (any active P0 from any band forces merged FAIL).
@@ -8964,7 +8964,7 @@ exec
     76	  execution_mode: AUTONOMOUS  # from :auto suffix
     77	  maxIterations: 10
     78	  convergenceThreshold: 0.10
-    79	  executor: native  # one of: native | cli-codex | cli-gemini | cli-claude-code | cli-opencode | cli-devin
+    79	  executor: native  # one of: native | cli-codex | cli-gemini | cli-claude-code | cli-opencode | removed-cli
     80	  executor_model: ""  # optional, executor-specific
     81	  executor_reasoning: ""  # optional
     82	  executor_service_tier: ""  # optional
@@ -9026,7 +9026,7 @@ exec
    138	   |-- --max-iterations=N -> maxIterations = N
    139	   |-- --convergence=N -> convergenceThreshold = N
    140	   |-- --spec-folder=PATH -> spec_path = PATH, omit Q1
-   141	   |-- --executor=<type> -> config.executor.type (`native` | `cli-codex` | `cli-gemini` | `cli-claude-code` | `cli-opencode` | `cli-devin`)
+   141	   |-- --executor=<type> -> config.executor.type (`native` | `cli-codex` | `cli-gemini` | `cli-claude-code` | `cli-opencode` | `removed-cli`)
    142	   |-- --model=<id> -> config.executor.model (for example `gpt-5.4`)
    143	   |-- --reasoning-effort=<level> -> config.executor.reasoningEffort (`none` | `minimal` | `low` | `medium` | `high` | `xhigh`)
    144	   |-- --service-tier=<tier> -> config.executor.serviceTier (`priority` | `standard` | `fast`)
@@ -9148,7 +9148,7 @@ exec
     76	  execution_mode: AUTONOMOUS  # from :auto suffix
     77	  maxIterations: 10  # positive integer
     78	  convergenceThreshold: 0.05  # decimal 0..1
-    79	  executor: native  # native | cli-codex | cli-gemini | cli-claude-code | cli-opencode | cli-devin
+    79	  executor: native  # native | cli-codex | cli-gemini | cli-claude-code | cli-opencode | removed-cli
     80	  executor_model: ""  # optional executor-specific model id
     81	  executor_reasoning: ""  # optional reasoning effort
     82	  executor_service_tier: ""  # optional service tier
@@ -9197,7 +9197,7 @@ exec
    125	   |-- --max-iterations=N -> maxIterations = N
    126	   |-- --convergence=N -> convergenceThreshold = N
    127	   |-- --spec-folder=PATH -> spec_path = PATH, omit Q1
-   128	   |-- --executor=<type> -> config.executor.type (`native` | `cli-codex` | `cli-gemini` | `cli-claude-code` | `cli-opencode` | `cli-devin`)
+   128	   |-- --executor=<type> -> config.executor.type (`native` | `cli-codex` | `cli-gemini` | `cli-claude-code` | `cli-opencode` | `removed-cli`)
    129	   |-- --model=<id> -> config.executor.model (for example `gpt-5.4`)
    130	   |-- --reasoning-effort=<level> -> config.executor.reasoningEffort (`none` | `minimal` | `low` | `medium` | `high` | `xhigh`)
    131	   |-- --service-tier=<tier> -> config.executor.serviceTier (`priority` | `standard` | `fast`)
@@ -9640,7 +9640,7 @@ exec
    320	      const resolvedDevinPermission = resolveDevinPermissionMode(lineage.sandboxMode);
    321	
    322	      const effectiveSandbox = lineage.kind === 'cli-gemini' ? resolvedGeminiSandbox : resolvedSandbox;
-   323	      const effectivePermission = lineage.kind === 'cli-devin' ? resolvedDevinPermission : resolvedPermission;
+   323	      const effectivePermission = lineage.kind === 'removed-cli' ? resolvedDevinPermission : resolvedPermission;
    324	
    325	      const { command, args: cmdArgs, input } = buildLineageCommand(
    326	        lineage,

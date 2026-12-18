@@ -21,5 +21,5 @@ RISK: <what this could break and how you checked>
 FINDING scriptsH
 FILES YOU OWN: .opencode/commands/scripts/README.md and .opencode/skills/sk-git/changelog/v1.3.2.0.md (ONLY)
 TASK: Two items:
-(1) devin-03:F8 — commands/scripts/README.md documents a stale command-family list (create, deep, design) that no longer matches the real families under .opencode/commands/. List the real directories and correct the family list.
-(2) devin-01:F18 (routed in) — sk-git changelog v1.3.2.0 line ~16 says four code READMEs were added for scripts/, scripts/tests/, .github/workflows/ and .github/hooks/scripts/. The last two live at the REPOSITORY ROOT .github/, not under sk-git/.github (which does not exist). The claim is imprecise about location, not false. Reword that line to name the correct locations. Do not delete the entry — it records real work.
+(1) removed-cli-03:F8 — commands/scripts/README.md documents a stale command-family list (create, deep, design) that no longer matches the real families under .opencode/commands/. List the real directories and correct the family list.
+(2) removed-cli-01:F18 (routed in) — sk-git changelog v1.3.2.0 line ~16 says four code READMEs were added for scripts/, scripts/tests/, .github/workflows/ and .github/hooks/scripts/. The last two live at the REPOSITORY ROOT .github/, not under sk-git/.github (which does not exist). The claim is imprecise about location, not false. Reword that line to name the correct locations. Do not delete the entry — it records real work.

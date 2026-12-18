@@ -43,7 +43,7 @@
     "count": 1
    },
    {
-    "kind": "cli-devin",
+    "kind": "removed-cli",
     "model": "deepseek-v4-1-flash-max",
     "iterations": 5,
     "label": "deepseek",

@@ -39,7 +39,7 @@ Probe note: the prescribed form `printf '%s' '<prompt>' | … --json -` exits 64
   - 023: T007's Wilson values are correct.
 
 **3. Operator decisions: PASS**
-- No task builds an arm, edits `AGENTS.md`, rewords the head, changes the degraded brief or touches Devin and OpenCode write discipline.
+- No task builds an arm, edits `AGENTS.md`, rewords the head, changes the degraded brief or touches removed-cli and OpenCode write discipline.
 - 023 T004 writes sealed rows and nothing reads them back.
 - The seven operator-decision items in WAITING ON OPERATOR each carry options and a recommendation; item 8 (arena deletion) is a sequencing note.
 - One deviation is recorded, not hidden: P001 raises the level to 2 where the authoring card says not to.

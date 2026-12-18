@@ -69,11 +69,11 @@
       "files": 33,
       "sample": [
         ".skilled/skills/system-skill-advisor/hooks/claude/user-prompt-submit.ts",
-        ".skilled/skills/system-skill-advisor/hooks/dsh/prompt-advisor.mjs",
+        ".skilled/skills/system-skill-advisor/hooks/removed-cli/prompt-advisor.mjs",
         ".skilled/skills/system-skill-advisor/hooks/lib/route-receipt.ts",
         ".skilled/skills/system-skill-advisor/hooks/lib/skill-advisor-cli-fallback.ts",
         ".skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md",
-        ".skilled/skills/system-skill-advisor/hooks/tests/dsh-prompt-advisor.test.mjs",
+        ".skilled/skills/system-skill-advisor/hooks/tests/removed-cli-prompt-advisor.test.mjs",
         ".skilled/skills/system-skill-advisor/runtime/bench/scorer-calibration-baseline.json",
         ".skilled/skills/system-skill-advisor/runtime/bench/scorer-calibration.bench.ts",
         ".skilled/skills/system-skill-advisor/runtime/handlers/advisor-recommend.ts",

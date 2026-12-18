@@ -1397,7 +1397,7 @@ index 3e0e52058b2..95cb2890dfb 100644
 +      "flag '--claude-config-dir' is only valid with --executor cli-claude-code",
      );
    }
-   const harness = values.executor === 'cli-deepseek-harness';
+   const harness = values.executor === 'removed-cli';
 @@ -350,9 +352,9 @@ function dispatchWithContainment({
  // ───────────────────────────────────────────────────────────────────
  

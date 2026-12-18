@@ -30,8 +30,8 @@
       "pinOk": true
     },
     {
-      "label": "cli-devin",
-      "binary": "devin",
+      "label": "removed-cli",
+      "binary": "removed-cli",
       "present": false,
       "path": null,
       "version": null,
@@ -50,7 +50,7 @@
   ],
   "presentCount": 4,
   "fallbackUsed": true,
-  "fallbackOrder": ["vibe", "pi", "opencode", "devin", "codex"],
+  "fallbackOrder": ["vibe", "pi", "opencode", "removed-cli", "codex"],
   "suiteBaseline": {
     "testFiles": 35,
     "tests": 381,

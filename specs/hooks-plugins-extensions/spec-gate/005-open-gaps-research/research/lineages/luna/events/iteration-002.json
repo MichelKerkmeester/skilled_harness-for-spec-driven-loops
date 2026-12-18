@@ -10,15 +10,15 @@
   "agent_definition_loaded": true,
   "resolved_route": "Resolved route: mode=research target_agent=deep-research",
   "status": "complete",
-  "focus": "Trace Gap 2 through the runtime capability checks and the detection call sites for DSH, OpenCode, Vibe, and Pi without a dialog.",
+  "focus": "Trace Gap 2 through the runtime capability checks and the detection call sites for removed-cli, OpenCode, Vibe, and Pi without a dialog.",
   "findingsCount": 1,
   "newInfoRatio": 1.0,
   "noveltyJustification": "The shared detection guard and four no-dialog adapters confirm a delivery-marker collision that explains the documented runtime gap.",
   "keyQuestions": [
-    "Gap 2: Which capability or runtime condition prevents DSH, OpenCode, Vibe, and Pi without a dialog from auto-binding a detected packet?"
+    "Gap 2: Which capability or runtime condition prevents removed-cli, OpenCode, Vibe, and Pi without a dialog from auto-binding a detected packet?"
   ],
   "answeredQuestions": [
-    "Gap 2: Which capability or runtime condition prevents DSH, OpenCode, Vibe, and Pi without a dialog from auto-binding a detected packet?"
+    "Gap 2: Which capability or runtime condition prevents removed-cli, OpenCode, Vibe, and Pi without a dialog from auto-binding a detected packet?"
   ],
   "ruledOut": [],
   "focusTrack": "runtime-integration",
@@ -27,7 +27,7 @@
   "sourcesQueried": [
     ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:427",
     ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:2524",
-    ".skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-classify.mjs:91",
+    ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-classify.mjs:91",
     ".opencode/plugins/system-spec-gate.js:249",
     ".vibe/plugins/repo-guards/spec-gate-classify.mjs:70",
     ".skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-classify.ts:49",

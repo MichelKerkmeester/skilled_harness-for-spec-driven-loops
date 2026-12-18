@@ -1,4 +1,4 @@
-# child: cli-cursor
+# child: removed-cli
 # command: pi -p --offline --model llmgateway/glm-5.3-flash --thinking max <prompt>
 # model: glm-5.3-flash  effort: high  sandbox: workspace-write
 # invocationFingerprint: inv:eac419e48e34a5ee7351faf13dc79b40377a1ec1db5482fc9bdf21e519c41cc9
@@ -9,16 +9,16 @@
 # stdoutBytes: 1994  stderrBytes: 0
 
 ────── STDOUT ──────
-All verification commands ran and read. The `cli-claude-code/README.md` modification predates this dispatch (not mine; I touched exactly one file — confirmed by `git diff`, which shows only `cli-cursor/README.md`).
+All verification commands ran and read. The `cli-claude-code/README.md` modification predates this dispatch (not mine; I touched exactly one file — confirmed by `git diff`, which shows only `removed-cli/README.md`).
 
 ```text
 BINDING: command=/create:readme
-BINDING: target=.skilled/skills/system-cli-orchestration/cli-cursor/README.md
-BINDING: output=.skilled/skills/system-cli-orchestration/cli-cursor/README.md
+BINDING: target=.skilled/skills/system-cli-orchestration/removed-cli/README.md
+BINDING: output=.skilled/skills/system-cli-orchestration/removed-cli/README.md
 BINDING: template=.skilled/skills/sk-doc/sk-create-readme/assets/readme-template.md
 BINDING: mode=AUTONOMOUS
 BINDING: specFolder=specs/system-cli-orchestration/075-cli-runtime-readme-refresh
-STATUS=OK PATH=.skilled/skills/system-cli-orchestration/cli-cursor/README.md
+STATUS=OK PATH=.skilled/skills/system-cli-orchestration/removed-cli/README.md
 DQI=100
 TEMPLATE=.skilled/skills/sk-doc/sk-create-readme/assets/readme-template.md
 CHECKS=validate_document.py(VALID,0-issues,exit=0),grep-^##-(1..10-sequential-no-gaps),git-diff-read(additive-plus-required-renumber),git-status-scope-check

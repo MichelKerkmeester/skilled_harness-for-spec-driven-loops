@@ -52,7 +52,7 @@
     "traceability",
     "maintainability"
   ],
-  "reviewFocus": "The merged change is commit 297c26caba5 on main (git show 297c26caba5). Review its code: spec-gate-core.mjs worktree binding, single-packet detection, edit sizing and trivial skip, the eight enforce adapters' toolInput pass-through and bound-notice delivery (DSH tools/post-execute, OpenCode tool.execute.after, Pi sendMessage), and the AGENTS.md and system-spec-kit SKILL.md Gate 3 text, against spec.md REQ-001 to REQ-008. Limitations already recorded in implementation-summary.md are known; report them only with new evidence.",
+  "reviewFocus": "The merged change is commit 297c26caba5 on main (git show 297c26caba5). Review its code: spec-gate-core.mjs worktree binding, single-packet detection, edit sizing and trivial skip, the eight enforce adapters' toolInput pass-through and bound-notice delivery (removed-cli tools/post-execute, OpenCode tool.execute.after, Pi sendMessage), and the AGENTS.md and system-spec-kit SKILL.md Gate 3 text, against spec.md REQ-001 to REQ-008. Limitations already recorded in implementation-summary.md are known; report them only with new evidence.",
   "severityThreshold": "P2",
   "crossReference": {
     "core": [
@@ -130,8 +130,8 @@
     ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-enforce.mjs",
     ".skilled/skills/system-spec-kit/runtime/hooks/codex/spec-gate-enforce.mjs",
     ".skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-enforce.mjs",
-    ".skilled/skills/system-spec-kit/runtime/hooks/devin/spec-gate-enforce.mjs",
-    ".skilled/skills/system-spec-kit/runtime/hooks/dsh/spec-gate-enforce.mjs",
+    ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-enforce.mjs",
+    ".skilled/skills/system-spec-kit/runtime/hooks/removed-cli/spec-gate-enforce.mjs",
     ".skilled/skills/system-spec-kit/runtime/hooks/pi/spec-gate-enforce.ts",
     ".opencode/plugins/system-spec-gate.js",
     ".vibe/plugins/repo-guards/spec-gate.mjs",
@@ -141,7 +141,7 @@
     ".skilled/skills/system-spec-kit/runtime/tests/spec-gate-pi-extension.vitest.ts",
     ".opencode/plugins/tests/system-spec-gate.test.cjs",
     ".vibe/plugins/repo-guards/tests/spec-gate.test.mjs",
-    ".skilled/hooks/spec-gate/tests/dsh-spec-gate.test.mjs",
+    ".skilled/hooks/spec-gate/tests/removed-cli-spec-gate.test.mjs",
     "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/spec.md",
     "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/plan.md",
     "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/tasks.md",

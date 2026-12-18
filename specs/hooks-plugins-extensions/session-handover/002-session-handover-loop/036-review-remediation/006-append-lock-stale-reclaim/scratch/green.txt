@@ -136,7 +136,7 @@
 ✔ goalSwitchOn is on unless the operator turns it off (0.085084ms)
 ✔ resolveGoalPacket reads the opencode goal record (3.875292ms)
 ✔ resolveGoalPacket reads the pi goal record (3.255709ms)
-✔ resolveGoalPacket reads the devin goal record (2.725375ms)
+✔ resolveGoalPacket reads the removed-cli goal record (2.725375ms)
 ✔ resolveGoalPacket reads the cursor goal record (2.379542ms)
 ✔ resolveGoalPacket keys a record by the session, so another session finds nothing (1.936834ms)
 ✔ resolveGoalPacket gives a Codex sender no packet, whatever the spec folder holds (1.3765ms)

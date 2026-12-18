@@ -16,7 +16,7 @@
     "emit": true
   },
   "executor": {
-    "kind": "cli-devin",
+    "kind": "removed-cli",
     "model": "swe-2-max",
     "sandboxMode": "workspace-write",
     "timeoutSeconds": 3600

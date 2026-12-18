@@ -23,5 +23,5 @@ v4-flash	v4.1-flash	doc
 1	0	.skilled/skills/system-cli-orchestration/cli-opencode/manual-testing-playbook/parallel-detached/ablation-suite.md
 1	0	.skilled/skills/system-cli-orchestration/cli-opencode/manual-testing-playbook/parallel-detached/worker-farm-loop.md
 1	0	.skilled/skills/system-cli-orchestration/cli-opencode/manual-testing-playbook/agent-routing/orchestrate-agent-multi-agent.md
-4	0	.skilled/skills/system-cli-orchestration/cli-devin/references/providers-and-models.md
+4	0	.skilled/skills/system-cli-orchestration/removed-cli/references/providers-and-models.md
 1	0	.skilled/skills/system-cli-orchestration/cli-claude-code/references/claude-tools.md

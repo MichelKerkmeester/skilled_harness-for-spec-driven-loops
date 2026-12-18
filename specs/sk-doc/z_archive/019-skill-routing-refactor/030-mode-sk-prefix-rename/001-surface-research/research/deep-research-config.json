@@ -16,7 +16,7 @@
       "executors": [
         {
           "label": "grok-4-5-high",
-          "kind": "cli-cursor",
+          "kind": "removed-cli",
           "model": "cursor-grok-4.5-high",
           "sandboxMode": "workspace-write",
           "timeoutSeconds": 3600,
@@ -24,7 +24,7 @@
         },
         {
           "label": "glm-5-2",
-          "kind": "cli-devin",
+          "kind": "removed-cli",
           "model": "glm-5-2",
           "sandboxMode": "workspace-write",
           "timeoutSeconds": 3600,

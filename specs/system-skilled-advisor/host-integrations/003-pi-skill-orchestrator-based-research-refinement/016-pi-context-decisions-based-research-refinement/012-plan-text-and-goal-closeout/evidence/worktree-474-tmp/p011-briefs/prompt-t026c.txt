@@ -18,11 +18,11 @@ A failed edit match means a stale anchor: re-read the file and retry; halt only 
 failures on the same file.
 Your task is complete only when files exist on disk and the verification command in ACCEPT has been run.
 
-TASK (1 file: .skilled/skills/system-skill-advisor/hooks/tests/dsh-prompt-advisor.test.mjs)
+TASK (1 file: .skilled/skills/system-skill-advisor/hooks/tests/removed-cli-prompt-advisor.test.mjs)
 Replace this file's whole content with the prepared file by running exactly:
-cp tmp/p011-briefs/dsh-tests.v2.mjs .skilled/skills/system-skill-advisor/hooks/tests/dsh-prompt-advisor.test.mjs
+cp tmp/p011-briefs/removed-cli-tests.v2.mjs .skilled/skills/system-skill-advisor/hooks/tests/removed-cli-prompt-advisor.test.mjs
 The prepared file adds a test that runs advanceBoundary against the real file lifecycle store and checks only the named session's clock moves. Read the resulting diff and report in HANDBACK anything in it that does not match that description. Do not edit the file in any other way.
-ACCEPT: `cmp tmp/p011-briefs/dsh-tests.v2.mjs .skilled/skills/system-skill-advisor/hooks/tests/dsh-prompt-advisor.test.mjs` exits 0.
+ACCEPT: `cmp tmp/p011-briefs/removed-cli-tests.v2.mjs .skilled/skills/system-skill-advisor/hooks/tests/removed-cli-prompt-advisor.test.mjs` exits 0.
 
 RUN CONTEXT
 You are a code leaf. Repository root: the current directory. Work only on the file(s) named in TASK.

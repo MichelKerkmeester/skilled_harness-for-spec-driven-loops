@@ -23,7 +23,7 @@
   fix: Drop the leading comma in each affected cell (lines 265-278) so the cell starts with its marker.
 
 [b11-hooks-shared-and-small-004] P2 .skilled/hooks/README.md:290 | EXPECTED-FIXED
-  finding: The "Additional centralized hooks" table gives the runtimes for `git-worktree-guard` (290) and `git-hooks-check` (291) as "claude, codex, cursor, devin + hermes plugin", omitting OpenCode. `.skilled/plugins/session-cleanup.js:32-34` runs both scripts (`GUARD_SCRIPTS` = `worktree-guard.sh`, `check-git-hooks.sh`, `git-live-follow.sh --start`) on `session.created`, and `coverage-rationale.md:47` and `session-cleanup/README.md:31` both say so.
+  finding: The "Additional centralized hooks" table gives the runtimes for `git-worktree-guard` (290) and `git-hooks-check` (291) as "claude, codex, cursor, removed-cli + hermes plugin", omitting OpenCode. `.skilled/plugins/session-cleanup.js:32-34` runs both scripts (`GUARD_SCRIPTS` = `worktree-guard.sh`, `check-git-hooks.sh`, `git-live-follow.sh --start`) on `session.created`, and `coverage-rationale.md:47` and `session-cleanup/README.md:31` both say so.
   fix: Append "+ opencode plugin" to both Runtimes cells.
 
 [b11-hooks-shared-and-small-005] P2 .skilled/hooks/git-hooks-check/README.md:61 | EXPECTED-FIXED

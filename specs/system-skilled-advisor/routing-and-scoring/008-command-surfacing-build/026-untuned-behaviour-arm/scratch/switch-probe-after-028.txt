@@ -12,12 +12,12 @@ spec-kit codex [fresh, off first] off Advisor count: none
 spec-kit codex [fresh, off first] on Advisor count: 1
 spec-kit codex [fresh, on first] on Advisor count: 1
 spec-kit codex [fresh, on first] off Advisor count: none
-spec-kit devin [warm, off first] off Advisor count: none
-spec-kit devin [warm, off first] on Advisor count: 1
-spec-kit devin [fresh, off first] off Advisor count: none
-spec-kit devin [fresh, off first] on Advisor count: 1
-spec-kit devin [fresh, on first] on Advisor count: 1
-spec-kit devin [fresh, on first] off Advisor count: none
+spec-kit removed-cli [warm, off first] off Advisor count: none
+spec-kit removed-cli [warm, off first] on Advisor count: 1
+spec-kit removed-cli [fresh, off first] off Advisor count: none
+spec-kit removed-cli [fresh, off first] on Advisor count: 1
+spec-kit removed-cli [fresh, on first] on Advisor count: 1
+spec-kit removed-cli [fresh, on first] off Advisor count: none
 advisor claude (Pi imports) [warm, off first] off Advisor count: none
 advisor claude (Pi imports) [warm, off first] on Advisor count: 1
 advisor claude (Pi imports) [fresh, off first] off Advisor count: none
@@ -40,5 +40,5 @@ warm, stdin form       off disabledCount=1 {"degraded":null,"source":null,"fresh
 lease after  {"pid":34407,"childPid":34413,"startedAt":"2026-11-14T23:21:55.087Z"}
 opencode argv: ["run","--standalone","--model","llmgateway/deepseek-v4.1-flash-1017#max","--format","json","--auto","sample prompt for argv inspection"] 
 opencode plugin switch line: return !isHookEnabled('skill-advisor');
-dsh adapter switch line: isEnabled = isHookEnabled,
+removed-cli adapter switch line: isEnabled = isHookEnabled,
 pi import line: export const ADVISOR_HOOK_MODULE =

@@ -4,9 +4,9 @@
 .skilled/hooks/goal/cursor/goal-inject.mjs:49:  for await (const chunk of process.stdin) chunks.push(chunk);
 .skilled/hooks/dispatch/codex/dispatch-audit-posttooluse.mjs:46:  for await (const chunk of process.stdin) chunks.push(chunk);
 .skilled/hooks/dispatch/codex/dispatch-preflight-lint.mjs:40:  for await (const chunk of process.stdin) chunks.push(chunk);
-.skilled/hooks/goal/devin/goal-inject.mjs:38:  for await (const chunk of process.stdin) chunks.push(chunk);
-.skilled/hooks/dispatch/devin/dispatch-audit-posttooluse.mjs:42:  for await (const chunk of process.stdin) chunks.push(chunk);
-.skilled/hooks/dispatch/devin/dispatch-preflight-lint.mjs:36:  for await (const chunk of process.stdin) chunks.push(chunk);
+.skilled/hooks/goal/removed-cli/goal-inject.mjs:38:  for await (const chunk of process.stdin) chunks.push(chunk);
+.skilled/hooks/dispatch/removed-cli/dispatch-audit-posttooluse.mjs:42:  for await (const chunk of process.stdin) chunks.push(chunk);
+.skilled/hooks/dispatch/removed-cli/dispatch-preflight-lint.mjs:36:  for await (const chunk of process.stdin) chunks.push(chunk);
 .skilled/hooks/dispatch/claude/dispatch-preflight-lint.mjs:45:  for await (const chunk of process.stdin) chunks.push(chunk);
 .skilled/hooks/dispatch/claude/dispatch-audit-posttooluse.mjs:36:  for await (const chunk of process.stdin) chunks.push(chunk);
 .skilled/hooks/dispatch/cursor/dispatch-preflight-lint.mjs:44:  for await (const chunk of process.stdin) chunks.push(chunk);

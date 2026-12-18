@@ -33,14 +33,14 @@ $ git status --short -- .skilled
  M .skilled/hooks/shared/session-readers/README.md
  M .skilled/hooks/shared/session-readers/claude.d.mts.map
  M .skilled/hooks/shared/session-readers/claude.mjs
- M .skilled/hooks/shared/session-readers/devin.d.mts.map
- M .skilled/hooks/shared/session-readers/devin.mjs
- M .skilled/hooks/shared/session-readers/dsh.d.mts.map
- M .skilled/hooks/shared/session-readers/dsh.mjs
+ M .skilled/hooks/shared/session-readers/removed-cli.d.mts.map
+ M .skilled/hooks/shared/session-readers/removed-cli.mjs
+ M .skilled/hooks/shared/session-readers/removed-cli.d.mts.map
+ M .skilled/hooks/shared/session-readers/removed-cli.mjs
  M .skilled/hooks/shared/session-readers/pi.d.mts.map
  M .skilled/hooks/shared/session-readers/pi.mjs
- M .skilled/hooks/shared/tests/session-readers/devin.test.mjs
- M .skilled/hooks/shared/tests/session-readers/dsh.test.mjs
+ M .skilled/hooks/shared/tests/session-readers/removed-cli.test.mjs
+ M .skilled/hooks/shared/tests/session-readers/removed-cli.test.mjs
  M .skilled/hooks/shared/tests/session-readers/pi.test.mjs
  M .skilled/skills/system-skill-advisor/ARCHITECTURE.md
  M .skilled/skills/system-skill-advisor/README.md

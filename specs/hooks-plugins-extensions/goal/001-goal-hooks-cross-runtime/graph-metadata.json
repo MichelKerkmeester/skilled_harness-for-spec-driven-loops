@@ -6,8 +6,6 @@
   "children_ids": [
     "hooks-plugins-extensions/goal/001-goal-hooks-cross-runtime/001-goal-core-and-state",
     "hooks-plugins-extensions/goal/001-goal-hooks-cross-runtime/002-capability-probes",
-    "hooks-plugins-extensions/goal/001-goal-hooks-cross-runtime/003-devin-goal-hooks",
-    "hooks-plugins-extensions/goal/001-goal-hooks-cross-runtime/004-cursor-goal-hooks",
     "hooks-plugins-extensions/goal/001-goal-hooks-cross-runtime/005-pi-goal-hooks",
     "hooks-plugins-extensions/goal/001-goal-hooks-cross-runtime/006-dispatch-shape-coverage",
     "hooks-plugins-extensions/goal/001-goal-hooks-cross-runtime/007-opencode-plugin-symlinks",
@@ -43,8 +41,6 @@
     "status": "complete",
     "key_files": [
       "spec.md",
-      ".devin/hooks.v1.json",
-      ".cursor/hooks.json",
       ".opencode/hooks/README.md"
     ],
     "entities": [
@@ -52,18 +48,6 @@
         "name": "spec.md",
         "kind": "doc",
         "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "hooks.v1.json",
-        "kind": "config",
-        "path": ".devin/hooks.v1.json",
-        "source": "derived"
-      },
-      {
-        "name": "hooks.json",
-        "kind": "config",
-        "path": ".cursor/hooks.json",
         "source": "derived"
       },
       {
@@ -111,16 +95,16 @@
     ],
     "causal_summary": "Port the OpenCode passive session-goal system to cli-devin, cli-cursor and cli-pi via a runtime-neutral goal hook concern, activate the dormant hard_rules for those CLIs in the dispatch hook, and mirror the OpenCode plugins into the unified hooks tree.",
     "created_at": "2026-07-28T17:29:36.478Z",
-    "last_save_at": "2026-12-11T15:08:50.035Z",
+    "last_save_at": "2026-12-18T10:19:36.242Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md"
     ],
-    "source_fingerprint": "sha256:d0be9a45ab0c754a9b197f2b9d93022921e35587f5b9c0a5b56d7f1714b6947a",
+    "source_fingerprint": "sha256:924460320b3f5302a7ab0b5e2dabc4d82ec504e1a301020c535a1baec2bcd09c",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "2c138df1cd71768ee5fe7a84c120a11705d1d0d7a96ffe8ed9f5555487297c7d"
+      "spec.md": "ac77c06b6d80b7d505e210b8bcce0f16700d38ee360cd1d46850ed5d2c017b9c"
     },
     "last_active_child_id": "hooks/003-goal-hooks-cross-runtime/008-goal-docs-hygiene",
     "last_active_at": null

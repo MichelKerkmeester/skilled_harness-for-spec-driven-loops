@@ -107,7 +107,7 @@
       "source": "iteration-markdown"
     },
     {
-      "text": "Whether the plugin-shaped runtimes (OpenCode, Pi, DSH) can carry any health signal at all, and what the brief costs per runtime rather than per Claude prompt.",
+      "text": "Whether the plugin-shaped runtimes (OpenCode, Pi, removed-cli) can carry any health signal at all, and what the brief costs per runtime rather than per Claude prompt.",
       "addedAtIteration": 4,
       "source": "iteration-markdown"
     },
@@ -166,7 +166,7 @@
     },
     {
       "id": "finding-1-8-only-the-claude-hook-adapter-writes-these-records-no-opencode-plugin-pi-extensio",
-      "text": "**Only the Claude hook adapter writes these records.** No OpenCode plugin, Pi extension or DSH plugin path references the diagnostic writer, so a default flip covers the hook-shaped runtimes (Claude, Codex, Cursor, Devin through the shared adapter) and leaves 2 of the 6 measured runtimes with no health at all. [COMMAND: `grep -rln \"createAdvisorHookDiagnosticRecord|emitDiagnostic\" .skilled/skills/system-skill-advisor/hooks` → only `claude/user-prompt-submit.ts`]",
+      "text": "**Only the Claude hook adapter writes these records.** No OpenCode plugin, Pi extension or removed-cli plugin path references the diagnostic writer, so a default flip covers the hook-shaped runtimes (Claude, Codex, Cursor, removed-cli through the shared adapter) and leaves 2 of the 6 measured runtimes with no health at all. [COMMAND: `grep -rln \"createAdvisorHookDiagnosticRecord|emitDiagnostic\" .skilled/skills/system-skill-advisor/hooks` → only `claude/user-prompt-submit.ts`]",
       "addedAtIteration": 1,
       "sources": [
         "`.skilled/skills/system-skill-advisor/runtime/lib/metrics.ts:175-194, 281-334, 420-489, 524-530`",
@@ -580,13 +580,13 @@
     },
     {
       "id": "finding-5-6-change-1-s-coverage-is-four-of-six-runtimes-and-the-limitation-belongs-in-its-ow",
-      "text": "**Change 1's coverage is four of six runtimes, and the limitation belongs in its own description.** Claude, Codex, Cursor and Devin share the hook adapter that emits diagnostics; OpenCode, Pi and DSH do not. An OpenCode-only user would still see no hook health after change 1, so the change removes the silent-empty case for the hook-shaped majority and not for everyone. [SOURCE: .skilled/skills/system-skill-advisor/hooks/claude/user-prompt-submit.ts:292-296]",
+      "text": "**Change 1's coverage is four of six runtimes, and the limitation belongs in its own description.** Claude, Codex, Cursor and removed-cli share the hook adapter that emits diagnostics; OpenCode, Pi and removed-cli do not. An OpenCode-only user would still see no hook health after change 1, so the change removes the silent-empty case for the hook-shaped majority and not for everyone. [SOURCE: .skilled/skills/system-skill-advisor/hooks/claude/user-prompt-submit.ts:292-296]",
       "addedAtIteration": 5,
       "sources": [
         "`.opencode/plugins/system-skill-advisor.js:47-56, 73-80, 388-395, 638-685`",
         "`.pi/extensions/prompt-advisor.ts:1`",
         "`.skilled/skills/system-skill-advisor/hooks/claude/user-prompt-submit.ts:292-296, 415-427`",
-        "`.dsh/plugins/repo-guards/index.mjs` (no renderer match)"
+        "`.removed-cli/plugins/repo-guards/index.mjs` (no renderer match)"
       ]
     },
     {
@@ -597,7 +597,7 @@
         "`.opencode/plugins/system-skill-advisor.js:47-56, 73-80, 388-395, 638-685`",
         "`.pi/extensions/prompt-advisor.ts:1`",
         "`.skilled/skills/system-skill-advisor/hooks/claude/user-prompt-submit.ts:292-296, 415-427`",
-        "`.dsh/plugins/repo-guards/index.mjs` (no renderer match)"
+        "`.removed-cli/plugins/repo-guards/index.mjs` (no renderer match)"
       ]
     },
     {
@@ -608,7 +608,7 @@
         "`.opencode/plugins/system-skill-advisor.js:47-56, 73-80, 388-395, 638-685`",
         "`.pi/extensions/prompt-advisor.ts:1`",
         "`.skilled/skills/system-skill-advisor/hooks/claude/user-prompt-submit.ts:292-296, 415-427`",
-        "`.dsh/plugins/repo-guards/index.mjs` (no renderer match)"
+        "`.removed-cli/plugins/repo-guards/index.mjs` (no renderer match)"
       ]
     },
     {
@@ -619,7 +619,7 @@
         "`.opencode/plugins/system-skill-advisor.js:47-56, 73-80, 388-395, 638-685`",
         "`.pi/extensions/prompt-advisor.ts:1`",
         "`.skilled/skills/system-skill-advisor/hooks/claude/user-prompt-submit.ts:292-296, 415-427`",
-        "`.dsh/plugins/repo-guards/index.mjs` (no renderer match)"
+        "`.removed-cli/plugins/repo-guards/index.mjs` (no renderer match)"
       ]
     },
     {
@@ -630,7 +630,7 @@
         "`.opencode/plugins/system-skill-advisor.js:47-56, 73-80, 388-395, 638-685`",
         "`.pi/extensions/prompt-advisor.ts:1`",
         "`.skilled/skills/system-skill-advisor/hooks/claude/user-prompt-submit.ts:292-296, 415-427`",
-        "`.dsh/plugins/repo-guards/index.mjs` (no renderer match)"
+        "`.removed-cli/plugins/repo-guards/index.mjs` (no renderer match)"
       ]
     },
     {
@@ -641,7 +641,7 @@
         "`.opencode/plugins/system-skill-advisor.js:47-56, 73-80, 388-395, 638-685`",
         "`.pi/extensions/prompt-advisor.ts:1`",
         "`.skilled/skills/system-skill-advisor/hooks/claude/user-prompt-submit.ts:292-296, 415-427`",
-        "`.dsh/plugins/repo-guards/index.mjs` (no renderer match)"
+        "`.removed-cli/plugins/repo-guards/index.mjs` (no renderer match)"
       ]
     }
   ],
@@ -768,7 +768,7 @@
     },
     {
       "id": "ruled-out-be605329c1b3",
-      "text": "Looking for a DSH renderer or an `Advisor:` emitter in `.dsh/plugins/repo-guards/index.mjs` printed nothing, so DSH's brief arrives through the shared CLI path rather than a local renderer. That is consistent with the plugin finding and adds no separate cost.",
+      "text": "Looking for a removed-cli renderer or an `Advisor:` emitter in `.removed-cli/plugins/repo-guards/index.mjs` printed nothing, so removed-cli's brief arrives through the shared CLI path rather than a local renderer. That is consistent with the plugin finding and adds no separate cost.",
       "contentHash": "be605329c1b3",
       "addedAtIteration": 5
     }

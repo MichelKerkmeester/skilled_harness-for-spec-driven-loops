@@ -2,7 +2,7 @@
   "status": "insight",
   "findingsCount": 11,
   "newInfoRatio": 0.85,
-  "noveltyJustification": "7 of 11 findings are new code facts (the run-folder path and its two refusals, the 200-run retention, the three-kind preventive-sandbox map, the opencode and devin comments, the worktree link rule) and 4 restate prior evidence or draw the design conclusion; a 0.10 simplicity bonus applies because the answer collapses the container question to a working directory and a documented command.",
+  "noveltyJustification": "7 of 11 findings are new code facts (the run-folder path and its two refusals, the 200-run retention, the three-kind preventive-sandbox map, the opencode and removed-cli comments, the worktree link rule) and 4 restate prior evidence or draw the design conclusion; a 0.10 simplicity bonus applies because the answer collapses the container question to a working directory and a documented command.",
   "keyQuestions": [],
   "answeredQuestions": [],
   "ruledOut": [

@@ -1,11 +1,11 @@
 {
   "mergedFrom": [
-    "devin",
+    "removed-cli",
     "fable"
   ],
   "lineageExecutors": {
-    "devin": {
-      "kind": "cli-devin",
+    "removed-cli": {
+      "kind": "removed-cli",
       "model": "deepseek-v4-1-flash-1017-max",
       "reasoningEffort": null
     },
@@ -44,7 +44,7 @@
       "resolvedAtIteration": 1,
       "frontierStatus": "answered",
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -59,7 +59,7 @@
       "resolvedAtIteration": 2,
       "frontierStatus": "answered",
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -89,7 +89,7 @@
       "resolvedAtIteration": 3,
       "frontierStatus": "answered",
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -151,7 +151,7 @@
         "specs/system-skilled-bots/context/repositories/OpenGhost-main/chat.js"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -196,7 +196,7 @@
         "specs/system-skilled-bots/context/repositories/OpenGhost-main/chat.js"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -241,7 +241,7 @@
         "specs/system-skilled-bots/context/repositories/OpenGhost-main/chat.js"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -286,7 +286,7 @@
         "specs/system-skilled-bots/context/repositories/OpenGhost-main/chat.js"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -331,7 +331,7 @@
         "specs/system-skilled-bots/context/repositories/OpenGhost-main/chat.js"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -428,7 +428,7 @@
         "specs/system-skilled-bots/context/repositories/OpenGhost-main/chat.js"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -473,7 +473,7 @@
         "specs/system-skilled-bots/context/repositories/OpenGhost-main/chat.js"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -492,7 +492,7 @@
         "specs/system-skilled-bots/context/repositories/OpenGhost-main/chat.js"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -563,7 +563,7 @@
         "specs/system-skilled-bots/context/repositories/OpenGhost-main/chat.js"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -608,7 +608,7 @@
         "specs/system-skilled-bots/context/repositories/OpenGhost-main/chat.js"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -653,7 +653,7 @@
         "specs/system-skilled-bots/context/repositories/OpenGhost-main/chat.js"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -698,7 +698,7 @@
         "specs/system-skilled-bots/context/repositories/OpenGhost-main/chat.js"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -743,7 +743,7 @@
         "specs/system-skilled-bots/context/repositories/OpenGhost-main/chat.js"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -761,7 +761,7 @@
         "specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/tools/memory.json"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -825,7 +825,7 @@
         "specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/tools/memory.json"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -889,7 +889,7 @@
         "specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/tools/memory.json"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -999,7 +999,7 @@
         "specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/tools/memory.json"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1063,7 +1063,7 @@
         "specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/tools/memory.json"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1127,7 +1127,7 @@
         "specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/tools/memory.json"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1191,7 +1191,7 @@
         "specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/tools/memory.json"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1393,7 +1393,7 @@
         "specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/tools/memory.json"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1503,7 +1503,7 @@
         "specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/tools/memory.json"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1567,7 +1567,7 @@
         "specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/tools/memory.json"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1631,7 +1631,7 @@
         "specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/tools/memory.json"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1695,7 +1695,7 @@
         "specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/tools/memory.json"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1759,7 +1759,7 @@
         "specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/tools/memory.json"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1823,7 +1823,7 @@
         "specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/tools/memory.json"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1887,7 +1887,7 @@
         "specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/tools/memory.json"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1984,7 +1984,7 @@
         "specs/system-skilled-bots/context/repositories/hermes-muse-main/skills/companion/references/memory.md"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -2035,7 +2035,7 @@
         "specs/system-skilled-bots/context/repositories/hermes-muse-main/skills/companion/references/memory.md"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -2086,7 +2086,7 @@
         "specs/system-skilled-bots/context/repositories/hermes-muse-main/skills/companion/references/memory.md"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -2137,7 +2137,7 @@
         "specs/system-skilled-bots/context/repositories/hermes-muse-main/skills/companion/references/memory.md"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -2188,7 +2188,7 @@
         "specs/system-skilled-bots/context/repositories/hermes-muse-main/skills/companion/references/memory.md"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -2208,7 +2208,7 @@
         "specs/system-skilled-bots/context/repositories/hermes-muse-main/skills/companion/references/memory.md"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -2259,7 +2259,7 @@
         "specs/system-skilled-bots/context/repositories/hermes-muse-main/skills/companion/references/memory.md"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -2310,7 +2310,7 @@
         "specs/system-skilled-bots/context/repositories/hermes-muse-main/skills/companion/references/memory.md"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -2361,7 +2361,7 @@
         "specs/system-skilled-bots/context/repositories/hermes-muse-main/skills/companion/references/memory.md"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -2381,7 +2381,7 @@
         "specs/system-skilled-bots/context/repositories/hermes-muse-main/skills/companion/references/memory.md"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -2463,7 +2463,7 @@
         "specs/system-skilled-bots/context/repositories/hermes-muse-main/skills/companion/references/memory.md"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -2514,7 +2514,7 @@
         "specs/system-skilled-bots/context/repositories/hermes-muse-main/skills/companion/references/memory.md"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -2534,7 +2534,7 @@
         "specs/system-skilled-bots/context/repositories/hermes-muse-main/skills/companion/references/memory.md"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -2585,7 +2585,7 @@
         "specs/system-skilled-bots/context/repositories/hermes-muse-main/skills/companion/references/memory.md"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -2667,7 +2667,7 @@
         "specs/system-skilled-bots/context/repositories/hermes-muse-main/skills/companion/references/memory.md"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     }
   ],
@@ -2687,7 +2687,7 @@
       "contentHash": "8327674fa19f",
       "addedAtIteration": 1,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -2696,7 +2696,7 @@
       "contentHash": "c8cae6fdbee2",
       "addedAtIteration": 1,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -2723,7 +2723,7 @@
       "contentHash": "f8816839d5e1",
       "addedAtIteration": 1,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -2732,7 +2732,7 @@
       "contentHash": "28603c6457ac",
       "addedAtIteration": 2,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -2750,7 +2750,7 @@
       "contentHash": "623b3e773bb9",
       "addedAtIteration": 2,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -2777,7 +2777,7 @@
       "contentHash": "ef4028645b65",
       "addedAtIteration": 2,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -2795,7 +2795,7 @@
       "contentHash": "0572d522a1c1",
       "addedAtIteration": 3,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -2822,7 +2822,7 @@
       "contentHash": "8610f344fa9d",
       "addedAtIteration": 3,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -2849,7 +2849,7 @@
       "contentHash": "e575dc206fdf",
       "addedAtIteration": 3,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -2875,7 +2875,7 @@
   "frontier": {
     "nodes": [
       {
-        "nodeId": "devin:F-1-002",
+        "nodeId": "removed-cli:F-1-002",
         "parentId": "root",
         "depth": 1,
         "scope": "specs/system-skilled-bots/context/repositories/openhuman-main, specs/system-skilled-bots/context/repositories/openhuman-full",
@@ -2884,10 +2884,10 @@
         "reason": null,
         "iteration": 1,
         "lineageNodeId": "F-1-002",
-        "lineage": "devin"
+        "lineage": "removed-cli"
       },
       {
-        "nodeId": "devin:F-1-004",
+        "nodeId": "removed-cli:F-1-004",
         "parentId": "root",
         "depth": 1,
         "scope": "specs/system-skilled-bots/context/repositories/rakazo-main, specs/system-skilled-bots/context/repositories/buzz-main",
@@ -2896,10 +2896,10 @@
         "reason": null,
         "iteration": 2,
         "lineageNodeId": "F-1-004",
-        "lineage": "devin"
+        "lineage": "removed-cli"
       },
       {
-        "nodeId": "devin:F-1-006",
+        "nodeId": "removed-cli:F-1-006",
         "parentId": "root",
         "depth": 1,
         "scope": "specs/system-skilled-bots/context/repositories/OpenMausBot-main, specs/system-skilled-bots/context/repositories/tinychannels-main",
@@ -2908,7 +2908,7 @@
         "reason": null,
         "iteration": 3,
         "lineageNodeId": "F-1-006",
-        "lineage": "devin"
+        "lineage": "removed-cli"
       },
       {
         "nodeId": "fable:F-1-001",

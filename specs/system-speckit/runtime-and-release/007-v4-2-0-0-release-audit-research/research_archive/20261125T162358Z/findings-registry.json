@@ -1,7 +1,7 @@
 {
   "mergedFrom": [
     "codex",
-    "devin"
+    "removed-cli"
   ],
   "lineageExecutors": {
     "codex": {
@@ -9,8 +9,8 @@
       "model": "gpt-6-luna",
       "reasoningEffort": "xhigh"
     },
-    "devin": {
-      "kind": "cli-devin",
+    "removed-cli": {
+      "kind": "removed-cli",
       "model": "deepseek-v4-1-flash-max",
       "reasoningEffort": null
     }
@@ -85,7 +85,7 @@
       "addedAtIteration": 0,
       "resolvedAtIteration": 9,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -99,7 +99,7 @@
       "addedAtIteration": 0,
       "resolvedAtIteration": 3,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -113,7 +113,7 @@
       "addedAtIteration": 0,
       "resolvedAtIteration": 9,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -127,7 +127,7 @@
       "addedAtIteration": 0,
       "resolvedAtIteration": 9,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     }
   ],
@@ -158,7 +158,7 @@
         "`git show --stat` for `d57563b175a`, `b0b3c8d9bf1`, `413d3268b8a`, `c06a73d348e`, `6dc1960f945`, `a5f104ca9ae`, `76f5e2dd36a`, `527fc5f9d43`, `957f47570f3`, `991fe6d127a`, `73d98332fff`"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -206,7 +206,7 @@
         "`git show --stat` for `d57563b175a`, `b0b3c8d9bf1`, `413d3268b8a`, `c06a73d348e`, `6dc1960f945`, `a5f104ca9ae`, `76f5e2dd36a`, `527fc5f9d43`, `957f47570f3`, `991fe6d127a`, `73d98332fff`"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -254,7 +254,7 @@
         "`git show --stat` for `d57563b175a`, `b0b3c8d9bf1`, `413d3268b8a`, `c06a73d348e`, `6dc1960f945`, `a5f104ca9ae`, `76f5e2dd36a`, `527fc5f9d43`, `957f47570f3`, `991fe6d127a`, `73d98332fff`"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -283,7 +283,7 @@
         "`git show --stat` for `d57563b175a`, `b0b3c8d9bf1`, `413d3268b8a`, `c06a73d348e`, `6dc1960f945`, `a5f104ca9ae`, `76f5e2dd36a`, `527fc5f9d43`, `957f47570f3`, `991fe6d127a`, `73d98332fff`"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -312,7 +312,7 @@
         "`git show --stat` for `d57563b175a`, `b0b3c8d9bf1`, `413d3268b8a`, `c06a73d348e`, `6dc1960f945`, `a5f104ca9ae`, `76f5e2dd36a`, `527fc5f9d43`, `957f47570f3`, `991fe6d127a`, `73d98332fff`"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -341,7 +341,7 @@
         "`git show --stat` for `d57563b175a`, `b0b3c8d9bf1`, `413d3268b8a`, `c06a73d348e`, `6dc1960f945`, `a5f104ca9ae`, `76f5e2dd36a`, `527fc5f9d43`, `957f47570f3`, `991fe6d127a`, `73d98332fff`"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -370,7 +370,7 @@
         "`git show --stat` for `d57563b175a`, `b0b3c8d9bf1`, `413d3268b8a`, `c06a73d348e`, `6dc1960f945`, `a5f104ca9ae`, `76f5e2dd36a`, `527fc5f9d43`, `957f47570f3`, `991fe6d127a`, `73d98332fff`"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -474,7 +474,7 @@
         "`.skilled/commands/doctor/scripts/release-update.cjs:283`"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -507,13 +507,13 @@
         "`specs/system-skilled-bots/001-headless-bots-first-build/008-hub-wiring/implementation-summary.md`",
         "`specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/056-worktree-goal-carry/spec.md`",
         "`specs/mcp/mcp-code-mode/003-code-mode-js-yaml-override/spec.md`",
-        "`specs/commands/007-alignment-lane-runner/002-devin-lane/spec.md`",
+        "`specs/commands/007-alignment-lane-runner/002-removed-cli-lane/spec.md`",
         "`.skilled/skills/system-skill-advisor/runtime/lib/scorer/projection.ts:116,135,154,173`",
         "`.skilled/skills/sk-git/changelog/v1.11.13.0.md`, `v1.11.14.0.md`, `v1.11.15.0.md`",
         "`git log --format=\"%s\" v4.1.0.0..HEAD -- <packet path>` for all 21 packets"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -528,11 +528,11 @@
         "`.skilled/skills/system-deep-loop/runtime/scripts/convergence.cjs:902-954,1090-1300`",
         "`.skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs:380-390,451`",
         "`.skilled/skills/system-spec-kit/runtime/cli/retrieval/sweep-lane-residue.mjs`",
-        "Runtime mirror trees under `.opencode`, `.claude`, `.codex`, `.pi`, `.vibe`, `.dsh`",
+        "Runtime mirror trees under `.opencode`, `.claude`, `.codex`, `.pi`, `.vibe`, `.removed-cli`",
         "`git show 73d98332fff`"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -565,7 +565,7 @@
         "`.skilled/changelog/skilled/v4.2.0.0.md:799-825`"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -651,12 +651,12 @@
         "`git show --stat` for `613fe6e5d57`, `80c008bc851`, `dfbf0f0745f`, `260f50e9916`, `e643bdf44e3`, `385f43c6019`, `31ef87dfc7b`, `571575632a4`"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
       "id": "finding-6-2-missing-p2-the-pi-default-model-ordering-fix-is-unmentioned-31ef87dfc7b-reorders",
-      "text": "**MISSING (P2) — the Pi default-model ordering fix is unmentioned.** `31ef87dfc7b` reorders `.pi/settings.json` so the project default model sits first in `enabledModels`, because Pi takes the first enabled model when no `defaultModel` is set; the fix restores `llmgateway/deepseek-v4.1-flash-1017` as the default after a family regroup moved `openai/gpt-6-luna` to the front. The notes mention pi only for its sandbox mode (\"Devin and pi have no separate write mode\", line 332); `enabledModels` appears 0 times. [SOURCE: .pi/settings.json] [SOURCE: .skilled/changelog/skilled/v4.2.0.0.md:332]",
+      "text": "**MISSING (P2) — the Pi default-model ordering fix is unmentioned.** `31ef87dfc7b` reorders `.pi/settings.json` so the project default model sits first in `enabledModels`, because Pi takes the first enabled model when no `defaultModel` is set; the fix restores `llmgateway/deepseek-v4.1-flash-1017` as the default after a family regroup moved `openai/gpt-6-luna` to the front. The notes mention pi only for its sandbox mode (\"removed-cli and pi have no separate write mode\", line 332); `enabledModels` appears 0 times. [SOURCE: .pi/settings.json] [SOURCE: .skilled/changelog/skilled/v4.2.0.0.md:332]",
       "addedAtIteration": 6,
       "sources": [
         "`specs/system-speckit/runtime-and-release/007-v4-2-0-0-release-audit-research/scratch/window-commits.txt` (fix/refactor subjects)",
@@ -667,7 +667,7 @@
         "`git show --stat` for `613fe6e5d57`, `80c008bc851`, `dfbf0f0745f`, `260f50e9916`, `e643bdf44e3`, `385f43c6019`, `31ef87dfc7b`, `571575632a4`"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -683,7 +683,7 @@
         "`git show --stat` for `613fe6e5d57`, `80c008bc851`, `dfbf0f0745f`, `260f50e9916`, `e643bdf44e3`, `385f43c6019`, `31ef87dfc7b`, `571575632a4`"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -703,7 +703,7 @@
         "`.skilled/skills/sk-code/changelog/`, `.skilled/skills/sk-doc/changelog/`, `.skilled/skills/sk-git/changelog/v1.11.13.0.md`, `.skilled/skills/mcp-tooling/changelog/v1.10.1.0.md`"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -791,7 +791,7 @@
         "`specs/system-speckit/runtime-and-release/007-v4-2-0-0-release-audit-research/scratch/window-commits.txt`, `recent-packets.txt`"
       ],
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -822,7 +822,7 @@
       "contentHash": "01c95c71bec1",
       "addedAtIteration": 1,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -831,7 +831,7 @@
       "contentHash": "08ed3aebf992",
       "addedAtIteration": 1,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -840,7 +840,7 @@
       "contentHash": "0c043d251447",
       "addedAtIteration": 1,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -849,7 +849,7 @@
       "contentHash": "154b45668859",
       "addedAtIteration": 1,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -858,7 +858,7 @@
       "contentHash": "2c61d654551a",
       "addedAtIteration": 1,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -867,7 +867,7 @@
       "contentHash": "5339b32ab2bd",
       "addedAtIteration": 1,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -894,7 +894,7 @@
       "contentHash": "bf71e574a219",
       "addedAtIteration": 1,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -921,7 +921,7 @@
       "contentHash": "864cc469c30f",
       "addedAtIteration": 10,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -930,7 +930,7 @@
       "contentHash": "9fdeec149998",
       "addedAtIteration": 10,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -957,7 +957,7 @@
       "contentHash": "34071d13fcdc",
       "addedAtIteration": 2,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -966,7 +966,7 @@
       "contentHash": "8669e535515b",
       "addedAtIteration": 2,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -984,7 +984,7 @@
       "contentHash": "9e473b47ac31",
       "addedAtIteration": 2,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1002,7 +1002,7 @@
       "contentHash": "b640a3e5e26c",
       "addedAtIteration": 2,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1011,7 +1011,7 @@
       "contentHash": "c012aaf1adee",
       "addedAtIteration": 2,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1029,7 +1029,7 @@
       "contentHash": "c6464c01b0b7",
       "addedAtIteration": 2,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1038,7 +1038,7 @@
       "contentHash": "e7136dfc15e6",
       "addedAtIteration": 2,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1056,7 +1056,7 @@
       "contentHash": "463e9a7a3393",
       "addedAtIteration": 3,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1065,7 +1065,7 @@
       "contentHash": "753934baea72",
       "addedAtIteration": 3,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1074,7 +1074,7 @@
       "contentHash": "78e675c32c4a",
       "addedAtIteration": 3,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1083,7 +1083,7 @@
       "contentHash": "b076e8cfc920",
       "addedAtIteration": 3,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1092,7 +1092,7 @@
       "contentHash": "085a955cb9aa",
       "addedAtIteration": 4,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1101,7 +1101,7 @@
       "contentHash": "6eaca5e4c63f",
       "addedAtIteration": 4,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1110,7 +1110,7 @@
       "contentHash": "8d6f793479f0",
       "addedAtIteration": 4,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1119,7 +1119,7 @@
       "contentHash": "ac38e218eb29",
       "addedAtIteration": 4,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1128,7 +1128,7 @@
       "contentHash": "b7a8cee69ca7",
       "addedAtIteration": 4,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1137,7 +1137,7 @@
       "contentHash": "d2dd019c54ef",
       "addedAtIteration": 4,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1146,7 +1146,7 @@
       "contentHash": "7d300f08758c",
       "addedAtIteration": 5,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1155,7 +1155,7 @@
       "contentHash": "886399c40603",
       "addedAtIteration": 5,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1164,7 +1164,7 @@
       "contentHash": "8b584995bb91",
       "addedAtIteration": 5,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1173,7 +1173,7 @@
       "contentHash": "8caffc4278a3",
       "addedAtIteration": 5,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1182,7 +1182,7 @@
       "contentHash": "95630110886f",
       "addedAtIteration": 5,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1191,7 +1191,7 @@
       "contentHash": "a641a7d55b0b",
       "addedAtIteration": 5,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1200,7 +1200,7 @@
       "contentHash": "32088f0f9199",
       "addedAtIteration": 6,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1209,7 +1209,7 @@
       "contentHash": "823b7282750e",
       "addedAtIteration": 6,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1218,7 +1218,7 @@
       "contentHash": "83687aef0136",
       "addedAtIteration": 6,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1227,7 +1227,7 @@
       "contentHash": "8c0b04d4cb48",
       "addedAtIteration": 6,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1236,7 +1236,7 @@
       "contentHash": "0ede99af0dab",
       "addedAtIteration": 7,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1245,7 +1245,7 @@
       "contentHash": "18fb0ca845c9",
       "addedAtIteration": 7,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1254,7 +1254,7 @@
       "contentHash": "4255f3c85b4b",
       "addedAtIteration": 7,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1263,7 +1263,7 @@
       "contentHash": "d323b7deb0f8",
       "addedAtIteration": 7,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1272,7 +1272,7 @@
       "contentHash": "0c31eb1e601b",
       "addedAtIteration": 8,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1290,7 +1290,7 @@
       "contentHash": "195ea6c44466",
       "addedAtIteration": 8,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1308,7 +1308,7 @@
       "contentHash": "4453553ad446",
       "addedAtIteration": 8,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1317,7 +1317,7 @@
       "contentHash": "55d332d9cce2",
       "addedAtIteration": 8,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1335,7 +1335,7 @@
       "contentHash": "fb78dea36876",
       "addedAtIteration": 8,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1353,7 +1353,7 @@
       "contentHash": "24d37446aef5",
       "addedAtIteration": 9,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {
@@ -1371,7 +1371,7 @@
       "contentHash": "7d38c8efe5c0",
       "addedAtIteration": 9,
       "_lineages": [
-        "devin"
+        "removed-cli"
       ]
     },
     {

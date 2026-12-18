@@ -414,7 +414,7 @@ def route_loop_resources(task):
 ./specs/hooks-plugins-extensions/decision-capture/001-decision-capture/010-decision-routing-vocabulary/goal.md:38:### Decisions
 ./specs/hooks-plugins-extensions/hook-platform/008-hook-library-cleanup-and-readme-rewrite/003-literal-hook-renames/goal.md:39:### Decisions
 ./specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/004-headless-fallback-status-and-dedup/goal.md:41:### Decisions
-./specs/hooks-plugins-extensions/decision-capture/001-decision-capture/004-opencode-devin-live-capture/goal.md:38:### Decisions
+./specs/hooks-plugins-extensions/decision-capture/001-decision-capture/004-opencode-removed-cli-live-capture/goal.md:38:### Decisions
 ./specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/016-pi-context-decisions-based-research-refinement/018-ollama-lane-off-and-daemon-liveness/goal.md:39:### Decisions
 ./specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/016-pi-context-decisions-based-research-refinement/007-python-scorer-strip-parity/goal.md:41:### Decisions
 ./specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/016-pi-context-decisions-based-research-refinement/016-doc-alignment-check/goal.md:41:### Decisions
@@ -741,7 +741,7 @@ next [
 Let me run `check` against the existing real trial packets to see whether realistic inputs pass.
 [0m$ [0mfor d in specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/006-live-trials/scratch/trials/*/; do if [ -f "$d/loop.md" ]; then echo "== $d"; node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs check --packet "$d" | head -c 400; echo; fi; done
 == specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/006-live-trials/scratch/trials/bots-004-rotation/
-{"ok":true,"shape":"rotation","cap":3,"items":[{"id":"review-area","after":[],"executor":"fanout-run.cjs with cli-pi DeepSeek V4.1 Flash max, cli-pi GLM 5.3 Flash max, cli-codex Luna xhigh fast and cli-devin SWE-2 max","mutates":true,"evidenceBar":"The cycle report records ranked P0/P1/P2 findings and each confirmed finding has code-read or failing-test evidence.","verify":"Review state is under r
+{"ok":true,"shape":"rotation","cap":3,"items":[{"id":"review-area","after":[],"executor":"fanout-run.cjs with cli-pi DeepSeek V4.1 Flash max, cli-pi GLM 5.3 Flash max, cli-codex Luna xhigh fast and removed-cli SWE-2 max","mutates":true,"evidenceBar":"The cycle report records ranked P0/P1/P2 findings and each confirmed finding has code-read or failing-test evidence.","verify":"Review state is under r
 == specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/006-live-trials/scratch/trials/bots-005-011-list/
 {"ok":true,"shape":"list","cap":3,"items":[{"id":"t001","after":[],"executor":"Operator","mutates":false,"evidenceBar":"Observed source outcome: worktrees/671-bots-refinement-research; the named command exits 0","verify":"git branch --show-current prints worktrees/671-bots-refinement-research and git merge-base --is-ancestor 03be0cd9913 HEAD exits 0."},{"id":"t002","after":[],"executor":"Orchestra
 == specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/006-live-trials/scratch/trials/bots-005-graph/
@@ -1122,14 +1122,14 @@ rotation-stop-status.md
 single-writer-next.md
 verified-record-guard.md
 > build · deepseek-v4.1-flash
-[0m$ [0mfind . -path '*system-deep-loop*' -name 'loop.cjs' -not -path './.git/*' 2>/dev/null | head; echo '--- skills roots'; ls -d .claude .opencode .codex .cursor .pi .devin .dsh .vibe 2>/dev/null
+[0m$ [0mfind . -path '*system-deep-loop*' -name 'loop.cjs' -not -path './.git/*' 2>/dev/null | head; echo '--- skills roots'; ls -d .claude .opencode .codex .cursor .pi .removed-cli .removed-cli .vibe 2>/dev/null
 ./.skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs
 --- skills roots
 .claude
 .codex
 .cursor
-.devin
-.dsh
+.removed-cli
+.removed-cli
 .opencode
 .pi
 .vibe

@@ -1,6 +1,6 @@
 #!/bin/bash
 # usage: run-fresh.sh <N> dispatch|measure
-# Runs the frozen Level 3 brief on cli-devin deepseek-v4-1-flash-1017-max inside the disposable worktree FWT,
+# Runs the frozen Level 3 brief on removed-cli deepseek-v4-1-flash-1017-max inside the disposable worktree FWT,
 # keeps every evidence file in the build worktree under scratch/amend3/fresh, and scores the packet with the anchor rule script.
 export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.fsmonitor GIT_CONFIG_VALUE_0=false
 BWT=/Users/michelkerkmeester/MEGA/Development/Code_Environment/Public/.worktrees/217-weak-model-spec-authoring
@@ -13,7 +13,7 @@ B=$P9/scratch/amend3/fresh; RN=$B/runs; BR=$B/briefs; mkdir -p "$RN" "$BR"
 S=.skilled/skills/system-spec-kit
 PK=specs/zz-bench-authoring/001-recommend-level-quiet-flag
 OUTPKT="$SCR/bench-packets/deepseek-final3-l3"
-DB=$HOME/.local/share/devin/cli/sessions.db
+DB=$HOME/.local/share/removed-cli/cli/sessions.db
 GREP=/usr/bin/grep
 N=$1; MODE=$2
 cd "$FWT" || exit 1
@@ -31,7 +31,7 @@ if [ "$MODE" = dispatch ]; then
   cp "$BL/brief-1.txt" "$BR/T005-$N.txt"
   cmp "$BL/brief-1.txt" "$BR/T005-$N.txt" || { echo "BRIEF_COPY_DIFFERS"; exit 4; }
   date +%s > "$RN/T005-$N.t0"
-  AI_SESSION_CHILD=1 SYSTEM_SPEC_GATE_ENFORCE=0 perl -e 'alarm shift; exec @ARGV' 2700 devin -p --model deepseek-v4-1-flash-1017-max --permission-mode dangerous -- "$(cat "$BR/T005-$N.txt")" </dev/null > "$RN/T005-$N.txt" 2> "$RN/T005-$N.err"
+  AI_SESSION_CHILD=1 SYSTEM_SPEC_GATE_ENFORCE=0 perl -e 'alarm shift; exec @ARGV' 2700 removed-cli -p --model deepseek-v4-1-flash-1017-max --permission-mode dangerous -- "$(cat "$BR/T005-$N.txt")" </dev/null > "$RN/T005-$N.txt" 2> "$RN/T005-$N.err"
   RC=$?
   date +%s > "$RN/T005-$N.t1"
   echo "$RC" > "$RN/T005-$N.rc"

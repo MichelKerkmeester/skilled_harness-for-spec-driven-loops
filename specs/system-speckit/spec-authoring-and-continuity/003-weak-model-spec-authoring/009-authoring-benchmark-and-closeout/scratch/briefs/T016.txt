@@ -32,7 +32,7 @@ READ THESE FILES (all under specs/system-speckit/054-weak-model-spec-authoring/0
 4. delta.json, delta.md, baseline.json, runs.jsonl, runs-meta.jsonl (final side) and baseline/baseline.json, baseline/runs.jsonl (baseline side).
 5. criteria.txt - the seven parent criterion lines, C1 to C7.
 6. diagnostic.txt, contract-3-tasks.json, packet-1-tasks.md, packet-3/spec.md, packet-3/plan.md, packet-3/tasks.md and run-3-reply.txt - the evidence for the C5 record and its diagnostic.
-7. audit-run-1.txt, audit-run-2.txt, audit-run-3.txt - the Devin session audits.
+7. audit-run-1.txt, audit-run-2.txt, audit-run-3.txt - the removed-cli session audits.
 8. parent-docs.diff - the diff of the parent spec.md, the parent goal.md and the 041 phase map.
 9. p009-implementation-summary.md, p009-acceptance-criteria.md and p009-goal.md.
 10. .skilled/skills/system-spec-kit/templates/core/tasks.md.tmpl - the Level 3 tasks template, for the fill notes only.

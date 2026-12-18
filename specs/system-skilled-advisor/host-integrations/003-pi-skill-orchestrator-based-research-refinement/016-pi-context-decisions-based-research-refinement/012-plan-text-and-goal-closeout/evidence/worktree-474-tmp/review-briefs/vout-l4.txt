@@ -68,7 +68,7 @@ FILES READ:
 - `.skilled/skills/system-skill-advisor/hooks/lib/skill-advisor-cli-fallback.ts`
 - `.skilled/skills/system-skill-advisor/hooks/lib/directive-lifecycle-file-store.ts` (grep)
 - `.skilled/skills/system-skill-advisor/hooks/lib/directive-lifecycle-contract.ts` (grep)
-- `.skilled/skills/system-skill-advisor/hooks/dsh/prompt-advisor.mjs`
+- `.skilled/skills/system-skill-advisor/hooks/removed-cli/prompt-advisor.mjs`
 - `.skilled/skills/system-skill-advisor/hooks/skill-advisor-hook.md` (grep)
 - `.skilled/skills/system-skill-advisor/runtime/bench/scorer-calibration.bench.ts` (grep)
 - `.skilled/skills/system-skill-advisor/runtime/bench/scorer-calibration-baseline.json` (grep)

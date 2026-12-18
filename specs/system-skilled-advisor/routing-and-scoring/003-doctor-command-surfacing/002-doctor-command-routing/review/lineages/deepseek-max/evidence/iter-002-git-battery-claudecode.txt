@@ -42,7 +42,7 @@ PASS     ai-tool-hooks
       source: six adapter files, active claude via CLAUDECODE
       claude (active): registered (.claude/settings.json)
       codex: registered (.codex/hooks.json)
-      devin: registered (.devin/hooks.v1.json)
+      removed-cli: registered (.removed-cli/hooks.v1.json)
       cursor: registered (.cursor/hooks.json)
       opencode: registered (.opencode/plugins/sk-git-preflight-advisory.js)
       pi: registered (.pi/extensions/git-preflight-advisory.ts)

@@ -49,7 +49,7 @@
   "R3:entry:mcp-code-mode": 1,
   "R3:entry:config.json": 1,
   "R3:entry:package.json": 1,
-  "R3:segment-entry:cli-cursor": 1,
+  "R3:segment-entry:removed-cli": 1,
   "R3:entry:Adversarial-Case.md": 1,
   "R3:entry:adversarial-case.md": 1,
   "R3:entry:ComboCaseSlash-Caf": 1,

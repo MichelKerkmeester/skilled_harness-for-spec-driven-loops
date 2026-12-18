@@ -19,8 +19,8 @@ The new plugin case is load-bearing, not a tautology: under `CLI_DISPATCH_AUDIT_
 ### `grep -rn "isHookEnabled(.dispatch" .skilled/hooks/dispatch .opencode/plugins/cli-dispatch-audit.js` (exit 0)
 
 ```
-.skilled/hooks/dispatch/devin/dispatch-preflight-lint.mjs:40:  if (!isHookEnabled('dispatch-guard')) return approve();
-.skilled/hooks/dispatch/devin/dispatch-audit-posttooluse.mjs:46:  if (!isHookEnabled('dispatch')) return done();
+.skilled/hooks/dispatch/removed-cli/dispatch-preflight-lint.mjs:40:  if (!isHookEnabled('dispatch-guard')) return approve();
+.skilled/hooks/dispatch/removed-cli/dispatch-audit-posttooluse.mjs:46:  if (!isHookEnabled('dispatch')) return done();
 .skilled/hooks/dispatch/cursor/dispatch-preflight-lint.mjs:57:  if (!isHookEnabled('dispatch-guard')) return approve();
 .skilled/hooks/dispatch/claude/dispatch-preflight-lint.mjs:49:  if (!isHookEnabled('dispatch-guard')) return approve();
 .skilled/hooks/dispatch/claude/dispatch-audit-posttooluse.mjs:40:  if (!isHookEnabled('dispatch')) return done();

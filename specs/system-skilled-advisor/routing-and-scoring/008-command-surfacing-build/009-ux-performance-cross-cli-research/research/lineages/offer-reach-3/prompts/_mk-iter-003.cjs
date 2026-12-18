@@ -85,7 +85,7 @@ const findings = [
   ],
   [
     'f-iter003-005',
-    'Runtimes that reach it are those whose hook runs the CLI fallback (Claude, Pi, Devin, DSH); Codex gets no brief at all because its hooks are unapproved, and OpenCode delivery is unknown so its degraded behaviour is unmeasured.',
+    'Runtimes that reach it are those whose hook runs the CLI fallback (Claude, Pi, removed-cli, removed-cli); Codex gets no brief at all because its hooks are unapproved, and OpenCode delivery is unknown so its degraded behaviour is unmeasured.',
     [`${S13}:117`],
   ],
   [

@@ -30,14 +30,14 @@ install-codex-hooks: OK /Users/michelkerkmeester/.codex/hooks.json
   OK   opencode  11/11 present
   OK   codex     11/11 present
   OK   pi        11/11 present
-  OK   dsh       11/11 present
+  OK   removed-cli       11/11 present
   OK   vibe      11/11 present
   OK   cursor    11/11 symlinked
-  OK   devin     11/11 symlinked
+  OK   removed-cli     11/11 symlinked
 STATUS=OK agent-roster-mirror: every runtime covers the canonical roster
-[dsh-prompt-sync] PASS: 46 prompt stubs are in sync.
-[dsh-skill-sync] PASS: 55 skill links are in sync.
-[dsh-agent-sync] PASS: 11 agent patches are in sync.
+[removed-cli-prompt-sync] PASS: 46 prompt stubs are in sync.
+[removed-cli-skill-sync] PASS: 55 skill links are in sync.
+[removed-cli-agent-sync] PASS: 11 agent patches are in sync.
 [vibe-prompt-sync] PASS: 46 prompt stubs are in sync.
 [vibe-agent-sync] PASS: 11 agent profiles are in sync.
 [pi-prompt-sync] PASS: 46 prompts are in sync.

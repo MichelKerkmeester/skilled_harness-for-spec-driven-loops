@@ -15,11 +15,11 @@
  M .opencode/plugins/tests/mk-goal-state.test.cjs
  M .opencode/skills/system-cli-orchestration/cli-claude-code/manual-testing-playbook/goal-hook/goal-hook.md
  M .opencode/skills/system-cli-orchestration/cli-claude-code/manual-testing-playbook/manual-testing-playbook.md
- M .opencode/skills/system-cli-orchestration/cli-cursor/benchmark/README.md
+ M .opencode/skills/system-cli-orchestration/removed-cli/benchmark/README.md
  M .opencode/skills/system-cli-orchestration/cli-opencode/benchmark/README.md
  M .opencode/skills/system-cli-orchestration/cli-opencode/manual-testing-playbook/goal-hook/goal-hook.md
  M .opencode/skills/system-cli-orchestration/cli-pi/benchmark/README.md
- M .opencode/skills/system-cli-orchestration/feature-catalog/cursor-hooks-and-spec-gate/cursor-hooks-and-spec-gate.md
+ M .opencode/skills/system-cli-orchestration/feature-catalog/removed-cli-and-spec-gate/removed-cli-and-spec-gate.md
  M .opencode/skills/system-cli-orchestration/feature-catalog/feature-catalog.md
  M .opencode/skills/system-cli-orchestration/manual-testing-playbook/plugins-and-hooks/goal-manage-cli.md
  M .opencode/skills/mcp-tooling/mcp-aside-devtools/references/discovery-fixture-2026-07-16.json
@@ -57,13 +57,13 @@
  D specs/system-cli-orchestration/032-goal-hooks-cross-runtime/002-capability-probes/plan.md
  D specs/system-cli-orchestration/032-goal-hooks-cross-runtime/002-capability-probes/spec.md
  D specs/system-cli-orchestration/032-goal-hooks-cross-runtime/002-capability-probes/tasks.md
- D specs/system-cli-orchestration/032-goal-hooks-cross-runtime/003-devin-goal-hooks/checklist.md
- D specs/system-cli-orchestration/032-goal-hooks-cross-runtime/003-devin-goal-hooks/description.json
- D specs/system-cli-orchestration/032-goal-hooks-cross-runtime/003-devin-goal-hooks/graph-metadata.json
- D specs/system-cli-orchestration/032-goal-hooks-cross-runtime/003-devin-goal-hooks/implementation-summary.md
- D specs/system-cli-orchestration/032-goal-hooks-cross-runtime/003-devin-goal-hooks/plan.md
- D specs/system-cli-orchestration/032-goal-hooks-cross-runtime/003-devin-goal-hooks/spec.md
- D specs/system-cli-orchestration/032-goal-hooks-cross-runtime/003-devin-goal-hooks/tasks.md
+ D specs/system-cli-orchestration/032-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/checklist.md
+ D specs/system-cli-orchestration/032-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/description.json
+ D specs/system-cli-orchestration/032-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/graph-metadata.json
+ D specs/system-cli-orchestration/032-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/implementation-summary.md
+ D specs/system-cli-orchestration/032-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/plan.md
+ D specs/system-cli-orchestration/032-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/spec.md
+ D specs/system-cli-orchestration/032-goal-hooks-cross-runtime/003-removed-cli-goal-hooks/tasks.md
  D specs/system-cli-orchestration/032-goal-hooks-cross-runtime/004-cursor-goal-hooks/checklist.md
  D specs/system-cli-orchestration/032-goal-hooks-cross-runtime/004-cursor-goal-hooks/description.json
  D specs/system-cli-orchestration/032-goal-hooks-cross-runtime/004-cursor-goal-hooks/graph-metadata.json
@@ -134,8 +134,8 @@
  D specs/system-cli-orchestration/034-goal-hook-playbooks-and-validation/checklist.md
  D specs/system-cli-orchestration/034-goal-hook-playbooks-and-validation/description.json
  D specs/system-cli-orchestration/034-goal-hook-playbooks-and-validation/evidence/cursor-recorded-evidence.txt
- D specs/system-cli-orchestration/034-goal-hook-playbooks-and-validation/evidence/devin-injection-excerpt.txt
- D specs/system-cli-orchestration/034-goal-hook-playbooks-and-validation/evidence/devin-model-reply.txt
+ D specs/system-cli-orchestration/034-goal-hook-playbooks-and-validation/evidence/removed-cli-injection-excerpt.txt
+ D specs/system-cli-orchestration/034-goal-hook-playbooks-and-validation/evidence/removed-cli-model-reply.txt
  D specs/system-cli-orchestration/034-goal-hook-playbooks-and-validation/evidence/opencode-mkgoal-finding.txt
  D specs/system-cli-orchestration/034-goal-hook-playbooks-and-validation/evidence/pi-injection-excerpt.txt
  D specs/system-cli-orchestration/034-goal-hook-playbooks-and-validation/graph-metadata.json
@@ -765,15 +765,15 @@
  D specs/system-cli-orchestration/042-goal-isolation/005-verification-and-validation/scratch/.gitkeep
  D specs/system-cli-orchestration/042-goal-isolation/005-verification-and-validation/spec.md
  D specs/system-cli-orchestration/042-goal-isolation/005-verification-and-validation/tasks.md
- D specs/system-cli-orchestration/042-goal-isolation/006-opencode-goal-optimization-and-devin-removal/checklist.md
- D specs/system-cli-orchestration/042-goal-isolation/006-opencode-goal-optimization-and-devin-removal/description.json
- D specs/system-cli-orchestration/042-goal-isolation/006-opencode-goal-optimization-and-devin-removal/graph-metadata.json
- D specs/system-cli-orchestration/042-goal-isolation/006-opencode-goal-optimization-and-devin-removal/handover.md
- D specs/system-cli-orchestration/042-goal-isolation/006-opencode-goal-optimization-and-devin-removal/implementation-summary.md
- D specs/system-cli-orchestration/042-goal-isolation/006-opencode-goal-optimization-and-devin-removal/plan.md
- D specs/system-cli-orchestration/042-goal-isolation/006-opencode-goal-optimization-and-devin-removal/scratch/.gitkeep
- D specs/system-cli-orchestration/042-goal-isolation/006-opencode-goal-optimization-and-devin-removal/spec.md
- D specs/system-cli-orchestration/042-goal-isolation/006-opencode-goal-optimization-and-devin-removal/tasks.md
+ D specs/system-cli-orchestration/042-goal-isolation/006-opencode-goal-optimization-and-removed-cli-removal/checklist.md
+ D specs/system-cli-orchestration/042-goal-isolation/006-opencode-goal-optimization-and-removed-cli-removal/description.json
+ D specs/system-cli-orchestration/042-goal-isolation/006-opencode-goal-optimization-and-removed-cli-removal/graph-metadata.json
+ D specs/system-cli-orchestration/042-goal-isolation/006-opencode-goal-optimization-and-removed-cli-removal/handover.md
+ D specs/system-cli-orchestration/042-goal-isolation/006-opencode-goal-optimization-and-removed-cli-removal/implementation-summary.md
+ D specs/system-cli-orchestration/042-goal-isolation/006-opencode-goal-optimization-and-removed-cli-removal/plan.md
+ D specs/system-cli-orchestration/042-goal-isolation/006-opencode-goal-optimization-and-removed-cli-removal/scratch/.gitkeep
+ D specs/system-cli-orchestration/042-goal-isolation/006-opencode-goal-optimization-and-removed-cli-removal/spec.md
+ D specs/system-cli-orchestration/042-goal-isolation/006-opencode-goal-optimization-and-removed-cli-removal/tasks.md
  D specs/system-cli-orchestration/042-goal-isolation/checklist.md
  D specs/system-cli-orchestration/042-goal-isolation/decision-record.md
  D specs/system-cli-orchestration/042-goal-isolation/description.json
@@ -860,13 +860,13 @@
  M specs/system-deep-loop/036-deep-loop-innovation/047-executor-wiring-and-parity/001-cli-codex-read-only-audit-leaf/plan.md
  M specs/system-deep-loop/036-deep-loop-innovation/047-executor-wiring-and-parity/001-cli-codex-read-only-audit-leaf/spec.md
  M specs/system-deep-loop/036-deep-loop-innovation/047-executor-wiring-and-parity/001-cli-codex-read-only-audit-leaf/tasks.md
- M specs/system-deep-loop/036-deep-loop-innovation/047-executor-wiring-and-parity/002-cli-devin-executor-wiring/description.json
- M specs/system-deep-loop/036-deep-loop-innovation/047-executor-wiring-and-parity/002-cli-devin-executor-wiring/graph-metadata.json
- M specs/system-deep-loop/036-deep-loop-innovation/047-executor-wiring-and-parity/002-cli-devin-executor-wiring/implementation-summary.md
- M specs/system-deep-loop/036-deep-loop-innovation/047-executor-wiring-and-parity/002-cli-devin-executor-wiring/spec.md
+ M specs/system-deep-loop/036-deep-loop-innovation/047-executor-wiring-and-parity/002-removed-cli-executor-wiring/description.json
+ M specs/system-deep-loop/036-deep-loop-innovation/047-executor-wiring-and-parity/002-removed-cli-executor-wiring/graph-metadata.json
+ M specs/system-deep-loop/036-deep-loop-innovation/047-executor-wiring-and-parity/002-removed-cli-executor-wiring/implementation-summary.md
+ M specs/system-deep-loop/036-deep-loop-innovation/047-executor-wiring-and-parity/002-removed-cli-executor-wiring/spec.md
  M specs/system-deep-loop/036-deep-loop-innovation/047-executor-wiring-and-parity/003-cli-executor-fanout-parity/001-executor-matrix-audit/description.json
  M specs/system-deep-loop/036-deep-loop-innovation/047-executor-wiring-and-parity/003-cli-executor-fanout-parity/002-cli-pi-fanout-wiring/description.json
- M specs/system-deep-loop/036-deep-loop-innovation/047-executor-wiring-and-parity/003-cli-executor-fanout-parity/003-devin-cursor-exec-hardening/description.json
+ M specs/system-deep-loop/036-deep-loop-innovation/047-executor-wiring-and-parity/003-cli-executor-fanout-parity/003-removed-removed-cli-exec-hardening/description.json
  M specs/system-deep-loop/036-deep-loop-innovation/047-executor-wiring-and-parity/003-cli-executor-fanout-parity/004-per-mode-executor-parity/description.json
  M specs/system-deep-loop/036-deep-loop-innovation/047-executor-wiring-and-parity/003-cli-executor-fanout-parity/005-combo-test-matrix/checklist.md
  M specs/system-deep-loop/036-deep-loop-innovation/047-executor-wiring-and-parity/003-cli-executor-fanout-parity/005-combo-test-matrix/description.json
@@ -879,14 +879,14 @@
  M specs/system-deep-loop/036-deep-loop-innovation/047-executor-wiring-and-parity/003-cli-executor-fanout-parity/description.json
  M specs/system-deep-loop/036-deep-loop-innovation/047-executor-wiring-and-parity/003-cli-executor-fanout-parity/graph-metadata.json
  M specs/system-deep-loop/036-deep-loop-innovation/047-executor-wiring-and-parity/003-cli-executor-fanout-parity/spec.md
- M specs/system-deep-loop/036-deep-loop-innovation/047-executor-wiring-and-parity/004-devin-fanout-allowlist-parity/description.json
- M specs/system-deep-loop/036-deep-loop-innovation/047-executor-wiring-and-parity/004-devin-fanout-allowlist-parity/graph-metadata.json
- M specs/system-deep-loop/036-deep-loop-innovation/047-executor-wiring-and-parity/004-devin-fanout-allowlist-parity/implementation-summary.md
- M specs/system-deep-loop/036-deep-loop-innovation/047-executor-wiring-and-parity/004-devin-fanout-allowlist-parity/spec.md
- M specs/system-deep-loop/036-deep-loop-innovation/047-executor-wiring-and-parity/005-devin-allowlist-prune-and-deepseek/description.json
- M specs/system-deep-loop/036-deep-loop-innovation/047-executor-wiring-and-parity/005-devin-allowlist-prune-and-deepseek/graph-metadata.json
- M specs/system-deep-loop/036-deep-loop-innovation/047-executor-wiring-and-parity/005-devin-allowlist-prune-and-deepseek/implementation-summary.md
- M specs/system-deep-loop/036-deep-loop-innovation/047-executor-wiring-and-parity/005-devin-allowlist-prune-and-deepseek/spec.md
+ M specs/system-deep-loop/036-deep-loop-innovation/047-executor-wiring-and-parity/004-removed-cli-fanout-allowlist-parity/description.json
+ M specs/system-deep-loop/036-deep-loop-innovation/047-executor-wiring-and-parity/004-removed-cli-fanout-allowlist-parity/graph-metadata.json
+ M specs/system-deep-loop/036-deep-loop-innovation/047-executor-wiring-and-parity/004-removed-cli-fanout-allowlist-parity/implementation-summary.md
+ M specs/system-deep-loop/036-deep-loop-innovation/047-executor-wiring-and-parity/004-removed-cli-fanout-allowlist-parity/spec.md
+ M specs/system-deep-loop/036-deep-loop-innovation/047-executor-wiring-and-parity/005-removed-cli-allowlist-prune-and-deepseek/description.json
+ M specs/system-deep-loop/036-deep-loop-innovation/047-executor-wiring-and-parity/005-removed-cli-allowlist-prune-and-deepseek/graph-metadata.json
+ M specs/system-deep-loop/036-deep-loop-innovation/047-executor-wiring-and-parity/005-removed-cli-allowlist-prune-and-deepseek/implementation-summary.md
+ M specs/system-deep-loop/036-deep-loop-innovation/047-executor-wiring-and-parity/005-removed-cli-allowlist-prune-and-deepseek/spec.md
  M specs/system-deep-loop/036-deep-loop-innovation/047-executor-wiring-and-parity/description.json
  M specs/system-deep-loop/036-deep-loop-innovation/047-executor-wiring-and-parity/graph-metadata.json
  M specs/system-deep-loop/036-deep-loop-innovation/047-executor-wiring-and-parity/spec.md

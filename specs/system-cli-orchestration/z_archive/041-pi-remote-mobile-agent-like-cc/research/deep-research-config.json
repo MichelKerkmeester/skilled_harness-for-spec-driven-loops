@@ -14,8 +14,8 @@
   "executionMode": "auto",
   "executor": { "kind": "rotating-batch", "model": null, "reasoningEffort": null, "serviceTier": null, "sandboxMode": null, "timeoutSeconds": 900 },
   "batchPlan": [
-    { "iterations": "001-004", "executor": "cli-devin", "model": "glm-5-2-max", "permissionMode": "accept-edits", "note": "GLM 5.2 MAX via CLI DEVIN" },
-    { "iterations": "005-008", "executor": "cli-cursor", "model": "cursor-grok-4.5-high", "note": "Grok 4.5 MAX tier via CLI CURSOR" },
+    { "iterations": "001-004", "executor": "removed-cli", "model": "glm-5-2-max", "permissionMode": "accept-edits", "note": "GLM 5.2 MAX via CLI removed-cli" },
+    { "iterations": "005-008", "executor": "removed-cli", "model": "cursor-grok-4.5-high", "note": "Grok 4.5 MAX tier via CLI CURSOR" },
     { "iterations": "009-014", "executor": "cli-pi", "model": "openai-codex/gpt-5.6-sol", "thinking": "high", "note": "GPT 5.6 SOL HIGH via cli-pi" },
     { "iterations": "015-020", "executor": "cli-pi", "model": "opencode-go/deepseek-v4-flash", "note": "DeepSeek V4 Flash via cli-pi native subagents, opencode-go provider" }
   ],

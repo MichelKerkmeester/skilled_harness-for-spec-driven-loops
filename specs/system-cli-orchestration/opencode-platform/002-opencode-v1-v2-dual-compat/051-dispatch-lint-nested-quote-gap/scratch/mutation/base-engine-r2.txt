@@ -3,57 +3,57 @@
 
  ❯ .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts (239 tests | 19 failed) 512ms
    ❯ Pi refusal phrasings (152)
-     × $(echo "`printf ")"`" cli-devin) 3ms
-     × $(echo "`printf ")"`" "x" cli-devin) 0ms
-     × $(echo "`printf ")" "x"`" cli-devin) 0ms
-     × $(echo "\"`printf ")"`" cli-devin) 0ms
-     × $(echo '"' "`printf ")"`" cli-devin) 0ms
-     × $(echo "`printf ")"`" `true` cli-devin) 0ms
-     × $(echo "`a`" ")" "`printf ")"`" cli-devin) 0ms
-     × `echo "`" cli-devin` 0ms
-     × `echo "$(printf "`")" cli-devin` 0ms
-     × $(echo "`printf ")"`" cli-devin 0ms
-     × $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x ))))))))))))))))))))))))))))))))) use cli-devin 0ms
+     × $(echo "`printf ")"`" removed-cli) 3ms
+     × $(echo "`printf ")"`" "x" removed-cli) 0ms
+     × $(echo "`printf ")" "x"`" removed-cli) 0ms
+     × $(echo "\"`printf ")"`" removed-cli) 0ms
+     × $(echo '"' "`printf ")"`" removed-cli) 0ms
+     × $(echo "`printf ")"`" `true` removed-cli) 0ms
+     × $(echo "`a`" ")" "`printf ")"`" removed-cli) 0ms
+     × `echo "`" removed-cli` 0ms
+     × `echo "$(printf "`")" removed-cli` 0ms
+     × $(echo "`printf ")"`" removed-cli 0ms
+     × $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x ))))))))))))))))))))))))))))))))) use removed-cli 0ms
      × echo # "
-" cli-devin "
+" removed-cli "
 # " 0ms
      × echo # `
-` cli-devin `
+` removed-cli `
 # ` 0ms
      × $(echo hi # ignored )
-cli-devin) 0ms
-     × $(case x in x) cli-devin;; esac) 0ms
-     × foo'cli-devin' 0ms
-     × use “x" cli-devin "” 0ms
-     × use ‘x' cli-devin '’ 0ms
-     × "${x:-"} cli-devin 0ms
+removed-cli) 0ms
+     × $(case x in x) removed-cli;; esac) 0ms
+     × foo'removed-cli' 0ms
+     × use “x" removed-cli "” 0ms
+     × use ‘x' removed-cli '’ 0ms
+     × "${x:-"} removed-cli 0ms
 
 ⎯⎯⎯⎯⎯⎯ Failed Tests 19 ⎯⎯⎯⎯⎯⎯⎯
 
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > $(echo "`printf ")"`" cli-devin)
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > $(echo "`printf ")"`" "x" cli-devin)
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > $(echo "`printf ")" "x"`" cli-devin)
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > $(echo "\"`printf ")"`" cli-devin)
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > $(echo '"' "`printf ")"`" cli-devin)
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > $(echo "`printf ")"`" `true` cli-devin)
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > $(echo "`a`" ")" "`printf ")"`" cli-devin)
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > `echo "`" cli-devin`
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > `echo "$(printf "`")" cli-devin`
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > $(echo "`printf ")"`" cli-devin
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x ))))))))))))))))))))))))))))))))) use cli-devin
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > $(echo "`printf ")"`" removed-cli)
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > $(echo "`printf ")"`" "x" removed-cli)
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > $(echo "`printf ")" "x"`" removed-cli)
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > $(echo "\"`printf ")"`" removed-cli)
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > $(echo '"' "`printf ")"`" removed-cli)
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > $(echo "`printf ")"`" `true` removed-cli)
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > $(echo "`a`" ")" "`printf ")"`" removed-cli)
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > `echo "`" removed-cli`
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > `echo "$(printf "`")" removed-cli`
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > $(echo "`printf ")"`" removed-cli
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x $(x ))))))))))))))))))))))))))))))))) use removed-cli
  FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > echo # "
-" cli-devin "
+" removed-cli "
 # "
  FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > echo # `
-` cli-devin `
+` removed-cli `
 # `
  FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > $(echo hi # ignored )
-cli-devin)
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > $(case x in x) cli-devin;; esac)
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > foo'cli-devin'
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > use “x" cli-devin "”
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > use ‘x' cli-devin '’
- FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > "${x:-"} cli-devin
+removed-cli)
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > $(case x in x) removed-cli;; esac)
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > foo'removed-cli'
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > use “x" removed-cli "”
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > use ‘x' removed-cli '’
+ FAIL  .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts > Pi refusal phrasings > "${x:-"} removed-cli
 AssertionError: expected false to be true // Object.is equality
 
 - Expected
@@ -63,9 +63,9 @@ AssertionError: expected false to be true // Object.is equality
 + false
 
  ❯ .skilled/hooks/dispatch/pi/dispatch-preflight-lint.test.ts:375:49
-    373|     ['Use cli-devin. Then report back.', false],
+    373|     ['Use removed-cli. Then report back.', false],
     374|   ])('%s', (userText, expected) => {
-    375|     expect(denied('devin -p "task"', userText)).toBe(expected);
+    375|     expect(denied('removed-cli -p "task"', userText)).toBe(expected);
        |                                                 ^
     376|   });
     377| });
