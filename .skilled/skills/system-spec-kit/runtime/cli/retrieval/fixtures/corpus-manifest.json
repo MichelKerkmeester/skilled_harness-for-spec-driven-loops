@@ -1,5 +1,5 @@
 {
-  "corpusHash": "ca0bad88eece92be488b32eb4253f6c5bc4fe387706aa6156635654958dd04db",
+  "corpusHash": "fb9562a4297abe38ed4ad2ed0fd0929d5244ca2a5a1190938079206651eb0dc6",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31458,
+  "includedPathCount": 31465,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -6325,6 +6325,7 @@
     ".skilled/skills/system-cli-orchestration/cli-mistral-vibe/changelog/v1.0.0.0.md",
     ".skilled/skills/system-cli-orchestration/cli-mistral-vibe/changelog/v1.0.1.0.md",
     ".skilled/skills/system-cli-orchestration/cli-mistral-vibe/changelog/v1.0.2.0.md",
+    ".skilled/skills/system-cli-orchestration/cli-mistral-vibe/changelog/v1.0.3.0.md",
     ".skilled/skills/system-cli-orchestration/cli-mistral-vibe/manual-testing-playbook/cli-invocation/first-turn-print-mode.md",
     ".skilled/skills/system-cli-orchestration/cli-mistral-vibe/manual-testing-playbook/fanout/adapter-stress-cells.md",
     ".skilled/skills/system-cli-orchestration/cli-mistral-vibe/manual-testing-playbook/goal-hook/first-turn-goal-injection.md",
@@ -7153,6 +7154,7 @@
     ".skilled/skills/system-deep-loop/changelog/v2.3.2.0.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.3.0.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.4.0.md",
+    ".skilled/skills/system-deep-loop/changelog/v2.3.5.0.md",
     ".skilled/skills/system-deep-loop/deep-loop/README.md",
     ".skilled/skills/system-deep-loop/deep-loop/ROUTER.md",
     ".skilled/skills/system-deep-loop/deep-loop/SKILL.md",
@@ -16371,6 +16373,11 @@
     "specs/system-cli-orchestration/model-rosters/013-muse-ember-1-1-roster/plan.md",
     "specs/system-cli-orchestration/model-rosters/013-muse-ember-1-1-roster/spec.md",
     "specs/system-cli-orchestration/model-rosters/013-muse-ember-1-1-roster/tasks.md",
+    "specs/system-cli-orchestration/model-rosters/014-mistral-5-flash-vibe-roster/acceptance-criteria.md",
+    "specs/system-cli-orchestration/model-rosters/014-mistral-5-flash-vibe-roster/implementation-summary.md",
+    "specs/system-cli-orchestration/model-rosters/014-mistral-5-flash-vibe-roster/plan.md",
+    "specs/system-cli-orchestration/model-rosters/014-mistral-5-flash-vibe-roster/spec.md",
+    "specs/system-cli-orchestration/model-rosters/014-mistral-5-flash-vibe-roster/tasks.md",
     "specs/system-cli-orchestration/opencode-platform/001-layer-3-own-paths-baseline/implementation-summary.md",
     "specs/system-cli-orchestration/opencode-platform/001-layer-3-own-paths-baseline/plan.md",
     "specs/system-cli-orchestration/opencode-platform/001-layer-3-own-paths-baseline/spec.md",
@@ -31482,7 +31489,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "5c90a4c7cadeeb78d59584a5d51744a57932524ddae0998e079b7b3f55bda5ce",
+  "manifestHash": "91e8443d8e9be05f5856ff8c59e6e035ad8b75df625154ffd00f2de1991691c1",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -37806,6 +37813,10 @@
     },
     {
       "path": "specs/system-cli-orchestration/model-rosters/013-muse-ember-1-1-roster/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-cli-orchestration/model-rosters/014-mistral-5-flash-vibe-roster/scratch",
       "reason": "excluded directory"
     },
     {

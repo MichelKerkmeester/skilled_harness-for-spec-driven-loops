@@ -1,5 +1,5 @@
 {
-  "manifestHash": "5c90a4c7cadeeb78d59584a5d51744a57932524ddae0998e079b7b3f55bda5ce",
+  "manifestHash": "91e8443d8e9be05f5856ff8c59e6e035ad8b75df625154ffd00f2de1991691c1",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -9046,6 +9046,9 @@
     ],
     "add manual testing scenarios checkpoint enrichment frontproxy worktree": [
       "add manual testing scenarios checkpoint enrichment frontproxy worktree"
+    ],
+    "add mistral 5 flash to the cli mistral": [
+      "add mistral 5 flash to the cli mistral"
     ],
     "add muse ember to cli pi": [
       "add muse ember to cli pi"
@@ -26168,6 +26171,9 @@
     "cli mistral vibe 1 0 2 0": [
       "cli-mistral-vibe 1.0.2.0"
     ],
+    "cli mistral vibe 1 0 3 0": [
+      "cli-mistral-vibe 1.0.3.0"
+    ],
     "cli mistral vibe creation phase parent spec": [
       "cli mistral vibe creation phase parent spec"
     ],
@@ -26215,6 +26221,9 @@
     ],
     "cli mistral vibe v1 0 2 0": [
       "cli-mistral-vibe v1.0.2.0"
+    ],
+    "cli mistral vibe v1 0 3 0": [
+      "cli-mistral-vibe v1.0.3.0"
     ],
     "cli opencode": [
       "cli opencode"
@@ -39382,6 +39391,9 @@
     ],
     "deep loop migration tasks": [
       "deep-loop migration tasks"
+    ],
+    "deep loop mistral 5 flash": [
+      "deep loop mistral 5 flash"
     ],
     "deep loop mode classification": [
       "deep-loop mode classification"
@@ -77873,6 +77885,21 @@
     ],
     "missrate": [
       "missRate"
+    ],
+    "mistral 5 flash vibe roster": [
+      "mistral 5 flash vibe roster"
+    ],
+    "mistral 5 flash vibe roster acceptance criteria": [
+      "mistral 5 flash vibe roster acceptance criteria"
+    ],
+    "mistral 5 flash vibe roster implementation summary": [
+      "mistral 5 flash vibe roster implementation summary"
+    ],
+    "mistral 5 flash vibe roster plan": [
+      "mistral 5 flash vibe roster plan"
+    ],
+    "mistral 5 flash vibe roster tasks": [
+      "mistral 5 flash vibe roster tasks"
     ],
     "mistral deepseek v4 1 flash 1017 route": [
       "mistral deepseek v4 1 flash 1017 route"
@@ -133542,6 +133569,9 @@
     "system deep loop 2 3 4 0": [
       "system-deep-loop 2.3.4.0"
     ],
+    "system deep loop 2 3 5 0": [
+      "system-deep-loop 2.3.5.0"
+    ],
     "system deep loop advisor": [
       "system-deep-loop advisor"
     ],
@@ -133844,6 +133874,9 @@
     ],
     "system deep loop v2 3 4 0": [
       "system-deep-loop v2.3.4.0"
+    ],
+    "system deep loop v2 3 5 0": [
+      "system-deep-loop v2.3.5.0"
     ],
     "system deep research bugs": [
       "system deep research bugs"
@@ -143904,6 +143937,12 @@
     ],
     "vibe mirror ci check": [
       "vibe mirror ci check"
+    ],
+    "vibe mistral 5 flash alias": [
+      "vibe mistral-5-flash alias"
+    ],
+    "vibe mistral 5 flash roster": [
+      "vibe mistral 5 flash roster"
     ],
     "vibe mistral provider": [
       "vibe mistral provider"

@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 51,
     "missing-frontmatter": 7491,
-    "ok": 22333,
+    "ok": 22340,
     "valid-empty-list": 1583
   },
-  "documentsScanned": 31458,
+  "documentsScanned": 31465,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "5c90a4c7cadeeb78d59584a5d51744a57932524ddae0998e079b7b3f55bda5ce",
+  "manifestHash": "91e8443d8e9be05f5856ff8c59e6e035ad8b75df625154ffd00f2de1991691c1",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 48632,
+      "ok": 48645,
       "prose-sentence": 24,
       "single-token": 152,
       "stop-word-only": 1,
@@ -62743,6 +62743,10 @@
     },
     {
       "path": "specs/system-cli-orchestration/model-rosters/013-muse-ember-1-1-roster/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-cli-orchestration/model-rosters/014-mistral-5-flash-vibe-roster/scratch",
       "reason": "excluded directory"
     },
     {
