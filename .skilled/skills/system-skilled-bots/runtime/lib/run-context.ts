@@ -75,6 +75,7 @@ export const REFUSAL_CAUSES = Object.freeze({
   'approval-nonce-invalid': { reason: 'approval-nonce-invalid', class: 'operator' },
   'item-busy': { reason: 'item-busy', class: 'operator' },
   'lease-held': { reason: 'lease-held', class: null },
+  'state-service-unavailable': { reason: 'state-service-unavailable', class: 'environment' },
   paused: { reason: STOP.userPaused as string, class: null },
   'precheck-failed': { reason: 'precheck-failed', class: null },
   'precheck-silent': { reason: 'precheck-silent', class: null },

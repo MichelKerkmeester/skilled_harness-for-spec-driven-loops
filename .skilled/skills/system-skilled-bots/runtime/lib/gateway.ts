@@ -639,18 +639,20 @@ type Reserved = { ok: true; id: string; usd: number } | { ok: false; held: numbe
  * Take one call's hold on its request's cap, in a single read, decide and write.
  *
  * Everything here is synchronous, so two calls that arrive together cannot both read the same
- * figure and both pass: the second one already sees the first one's hold. A hold never exceeds
- * the cap itself, so a call that could cost more than the whole cap still runs one at a time
- * instead of being refused before its run has spent anything.
+ * figure and both pass: the second one already sees the first one's hold. The room is what the
+ * cap leaves after the spend already settled, so settled spend and every hold together never
+ * pass the cap. A hold never exceeds that room, so a call that could cost more than the room
+ * still runs alone instead of being refused before its run has spent anything.
  *
  * @returns The hold's id, or the room the calls in flight had already taken.
  */
 function reserveCall(paths: GatewayPaths, token: TokenRecord, cap: number, estimateUsd: number, now: Date): Reserved {
   const ledger = readLedger(paths, token.ledgerKey);
   const holds = liveHolds(ledger, now);
-  const usd = roundUsd(Math.min(estimateUsd, cap));
+  const room = roundUsd(cap - ledger.spentUsd);
+  const usd = roundUsd(Math.min(estimateUsd, room));
   const held = heldUsd(holds);
-  if (roundUsd(held + usd) > cap) {
+  if (room <= 0 || roundUsd(held + usd) > room) {
     // The pruned table is written back, which is what drops the hold of a call that died.
     writeLedger(paths, { ...ledger, inflight: holds }, now);
     return { ok: false, held, holds: Object.keys(holds).length };
@@ -672,18 +674,23 @@ function releaseRunHolds(paths: GatewayPaths, ledgerKey: string, runId: string, 
 /**
  * Add one settled call to its run and request, and release the room it held, in one read and one
  * write, so two calls never lose a figure.
+ *
+ * A capped call that reached the provider and ended with no usage figure, because it was cut off,
+ * closed early or answered without one, is charged the room it held. The provider may have billed
+ * it, and charging nothing would let a child that abandons every answer run past the cap.
  */
-function recordCall(paths: GatewayPaths, token: TokenRecord, call: { usd: number | null; unpriced: string | null; unreported: boolean; upstreamError: boolean; reservation: string | null }, now: Date): void {
+function recordCall(paths: GatewayPaths, token: TokenRecord, call: { usd: number | null; unpriced: string | null; unreported: boolean; upstreamError: boolean; reservation: string | null; heldUsd: number | null }, now: Date): void {
   const ledger = readLedger(paths, token.ledgerKey);
   const inflight = liveHolds(ledger, now);
   if (call.reservation !== null) delete inflight[call.reservation];
+  const charged = call.usd ?? (call.unreported && call.heldUsd !== null ? call.heldUsd : null);
   const run = { ...emptySpend(), ...(ledger.runs[token.runId] ?? {}) };
   run.calls += 1;
-  if (call.usd !== null) run.spentUsd = roundUsd(run.spentUsd + call.usd);
+  if (charged !== null) run.spentUsd = roundUsd(run.spentUsd + charged);
   if (call.unpriced !== null) run.unpriced = call.unpriced;
   if (call.unreported) run.unreported += 1;
   if (call.upstreamError) run.upstreamErrors += 1;
-  const spentUsd = call.usd === null ? ledger.spentUsd : roundUsd(ledger.spentUsd + call.usd);
+  const spentUsd = charged === null ? ledger.spentUsd : roundUsd(ledger.spentUsd + charged);
   writeLedger(paths, { ...ledger, inflight, spentUsd, runs: { ...ledger.runs, [token.runId]: run } }, now);
 }
 
@@ -1007,6 +1014,7 @@ export async function startGateway(options: GatewayOptions): Promise<Result<Runn
     }
     const model = requestModel(body);
     let reservation: string | null = null;
+    let heldUsd: number | null = null;
     if (token.maxCostUsd !== null) {
       const ledger = readLedger(paths, token.ledgerKey);
       // The run's pinned model was priced at dispatch, but a call may name another, which is checked on its own.
@@ -1027,8 +1035,9 @@ export async function startGateway(options: GatewayOptions): Promise<Result<Runn
         return;
       }
       reservation = reserved.id;
+      heldUsd = reserved.usd;
     }
-    forward({ req, res, body, provider: providerName, key, target: `${upstreams[providerName].replace(/\/$/, '')}${rest}${query}`, token, model, paths, now, reservation });
+    forward({ req, res, body, provider: providerName, key, target: `${upstreams[providerName].replace(/\/$/, '')}${rest}${query}`, token, model, paths, now, reservation, heldUsd });
   };
 
   const server: Server = createServer((req, res) => {
@@ -1097,8 +1106,10 @@ function forward(input: {
   now: () => Date;
   /** The hold this call took on its cap, released by whichever of its endings arrives first. */
   reservation: string | null;
+  /** What that hold reserved, charged when the call ends without a usage figure; null when uncapped. */
+  heldUsd: number | null;
 }): void {
-  const { res, provider, token, paths, now, reservation } = input;
+  const { res, provider, token, paths, now, reservation, heldUsd } = input;
   const headers = forwardedHeaders(input.req.headers);
   if (provider === 'anthropic') headers['x-api-key'] = input.key;
   else headers.authorization = `Bearer ${input.key}`;
@@ -1112,7 +1123,7 @@ function forward(input: {
   const settle = (call: { usd: number | null; unpriced: string | null; unreported: boolean; upstreamError: boolean }): boolean => {
     if (settled) return false;
     settled = true;
-    recordCall(paths, token, { ...call, reservation }, now());
+    recordCall(paths, token, { ...call, reservation, heldUsd }, now());
     return true;
   };
   const target = new URL(input.target);

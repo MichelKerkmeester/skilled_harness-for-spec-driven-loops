@@ -18,13 +18,15 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { installSchedule, enableSchedule, readInstallRecord, uninstallSchedule } from '../lib/installer.js';
 import { resolveSecret, setSecret } from '../lib/secrets.js';
+import { approveDefinition, digestOf } from '../lib/approval.js';
 import { BRIDGE_TOKEN_SECRET, BridgeClient, bridgeRegistrationPath, readBridgeRegistration, readRunOn, registerBridge, renderBridgePlist, runBridge, runBridgeOnce, runOnFile } from '../lib/bridge.js';
+import { readRunRecord } from '../lib/run-record.js';
 import { SharedLeaseClient } from '../lib/shared-lease.js';
-import { writeHost } from '../lib/state-root.js';
+import { approvalFile, writeHost } from '../lib/state-root.js';
 import { parsePlistXml, renderSystemdUnits } from '../lib/systemd-render.js';
 import { systemdSeams } from '../lib/systemd-seams.js';
 import { createStateService, SHARED_LEASE_TERM_MS } from '../state-service/server.js';
-import { BOTS_CLI, approveBots, botWorld, IDENTITY, stubRunCount } from './runner-support.js';
+import { BOTS_CLI, approveBots, botWorld, IDENTITY, stubRunCount, waitFor } from './runner-support.js';
 import { cleanupTemp, isolatedEnv, tempDir, tempRepo, tempSkilledTree, writeConfig } from './support.js';
 
 import type { CommandResult, InstallerSeams, InstallInput } from '../lib/installer.js';
@@ -230,7 +232,7 @@ describe('executor bridge pairing', () => {
     await registerMac(mac, service, 'host-mac');
     mkdirSync(dirname(runOnFile(mac.checkoutRoot, 'nosuch')), { recursive: true });
     writeFileSync(runOnFile(mac.checkoutRoot, 'nosuch'), JSON.stringify({ runOn: 'any' }));
-    expect((await vm.enqueue({ identity: IDENTITY, botId: 'nosuch', specFolder: null, request: { kind: 'manual' }, runOn: 'any' })).ok).toBe(true);
+    expect((await vm.enqueue({ identity: IDENTITY, botId: 'nosuch', specFolder: null, request: { kind: 'scheduled', scheduleIndex: 0 }, runOn: 'any' })).ok).toBe(true);
     expect(await runBridgeOnce({ checkoutRoot: mac.checkoutRoot, skilledTree: mac.skilledTree, stateRoot: mac.stateRoot, identity: IDENTITY, env: mac.env, waitMs: 0 })).toMatchObject({
       ok: false,
       reason: 'bridge-run-unrecorded',
@@ -248,10 +250,26 @@ describe('executor bridge pairing', () => {
       host: 'host-mac-2',
     }));
     writeFileSync(runOnFile(mac2.checkoutRoot, 'manual-ok'), JSON.stringify({ runOn: 'any' }));
+    // The bridge checks the approval recorded in the state root it was given, so that root needs the approval even though the runner records elsewhere.
+    approveDefinition({
+      stateRoot: authRoot,
+      identity: IDENTITY,
+      checkoutRoot: mac2.checkoutRoot,
+      botId: 'manual-ok',
+      definitionDigest: digestOf(readFileSync(join(mac2.checkoutRoot, 'bots', 'manual-ok', 'BOT.md'))),
+      by: 'enable',
+    });
     expect((await vm.enqueue({ identity: IDENTITY, botId: 'manual-ok', specFolder: null, request: { kind: 'manual' }, runOn: 'any' })).ok).toBe(true);
     expect(await runBridgeOnce({ checkoutRoot: mac2.checkoutRoot, skilledTree: mac2.skilledTree, stateRoot: authRoot, identity: IDENTITY, env: mac2.env, waitMs: 0 })).toMatchObject({
       ok: false,
       reason: 'bridge-record-missing',
+    });
+
+    // A manual claim is checked against the recorded approval before the runner starts, so it stops earlier than a scheduled one.
+    expect((await vm.enqueue({ identity: IDENTITY, botId: 'nosuch', specFolder: null, request: { kind: 'manual' }, runOn: 'any' })).ok).toBe(true);
+    expect(await runBridgeOnce({ checkoutRoot: mac.checkoutRoot, skilledTree: mac.skilledTree, stateRoot: mac.stateRoot, identity: IDENTITY, env: mac.env, waitMs: 0 })).toMatchObject({
+      ok: false,
+      reason: 'definition-missing',
     });
   });
 });
@@ -352,6 +370,35 @@ describe('ready queue and bridge claim loop', () => {
     if (ran.ok && ran.value.kind === 'ran') expect(ran.value.botId).toBe('manual-ok');
     expect(stubRunCount(mac)).toBe(1);
     expect(await client.claim(IDENTITY, 0)).toEqual({ ok: true, value: null });
+  });
+
+  it('refuses a bridged manual run on a drifted checkout before the runner starts and writes no approval', async () => {
+    const service = await startService({ databasePath: join(tempDir('bots-bridge-drifted-'), 'state.sqlite'), hosts: HOSTS });
+    const vm = new BridgeClient({ url: service.url, host: 'host-vm', token: 'tok-vm' });
+    const mac = botWorld();
+    approveBots(mac);
+    writeFileSync(runOnFile(mac.checkoutRoot, 'manual-ok'), JSON.stringify({ runOn: 'any' }));
+    await registerMac(mac, service);
+
+    const definition = join(mac.checkoutRoot, 'bots', 'manual-ok', 'BOT.md');
+    const approvedDefinition = readFileSync(definition, 'utf8');
+    const approval = approvalFile(mac.stateRoot, IDENTITY, 'manual-ok');
+    const approvalBefore = readFileSync(approval);
+
+    writeFileSync(definition, `${approvedDefinition}Changed after approval.\n`);
+    expect((await vm.enqueue({ identity: IDENTITY, botId: 'manual-ok', specFolder: null, request: { kind: 'manual' }, runOn: 'any' })).ok).toBe(true);
+    const input = { checkoutRoot: mac.checkoutRoot, skilledTree: mac.skilledTree, stateRoot: mac.stateRoot, identity: IDENTITY, env: mac.env, waitMs: 0 };
+    expect(await runBridgeOnce(input)).toMatchObject({ ok: false, reason: 'definition-drifted' });
+    expect(stubRunCount(mac)).toBe(0);
+    // A manual runner run would approve the changed bytes anew, so the bridged refusal must leave the recorded approval untouched.
+    expect(readFileSync(approval).equals(approvalBefore)).toBe(true);
+
+    // The refusal released its claim, so restoring the approved bytes makes the same ready run claimable at once.
+    writeFileSync(definition, approvedDefinition);
+    const ran = await runBridgeOnce(input);
+    expect(ran.ok, ran.ok ? '' : `${ran.reason}: ${ran.detail ?? ''}`).toBe(true);
+    if (ran.ok && ran.value.kind === 'ran') expect(ran.value.botId).toBe('manual-ok');
+    expect(stubRunCount(mac)).toBe(1);
   });
 
   it('polls once through the CLI and names that no ready run is waiting', async () => {
@@ -507,6 +554,49 @@ describe('lost bridge fencing', () => {
     const stored = await shared.getState(taken.value.lease.key, 'records/run-ok.json');
     expect(stored.ok && stored.value?.value).toMatchObject({ identity: { runId: 'run-ok', botId: 'manual-ok' } });
     expect(await bridgeA.claim(IDENTITY, 0)).toEqual({ ok: true, value: null });
+  });
+
+  it('aborts a bridged run lease-fenced when its claim renewal is fenced', async () => {
+    const clock = fakeClock();
+    const service = await startService({ databasePath: join(tempDir('bots-bridge-fenced-'), 'state.sqlite'), hosts: HOSTS, now: clock.now });
+    const vm = new BridgeClient({ url: service.url, host: 'host-vm', token: 'tok-vm' });
+    const bridgeB = new BridgeClient({ url: service.url, host: 'host-b', token: 'tok-b' });
+    const mac = botWorld();
+    approveBots(mac);
+    writeFileSync(runOnFile(mac.checkoutRoot, 'slow'), JSON.stringify({ runOn: 'any' }));
+    await registerMac(mac, service);
+    const sent = await vm.enqueue({ identity: IDENTITY, botId: 'slow', specFolder: null, request: { kind: 'manual' }, runOn: 'any' });
+    expect(sent.ok).toBe(true);
+    if (!sent.ok) return;
+
+    // The fixture child sleeps until it is told to hurry, so only the lost claim can end this run soon.
+    const running = runBridgeOnce({
+      checkoutRoot: mac.checkoutRoot,
+      skilledTree: mac.skilledTree,
+      stateRoot: mac.stateRoot,
+      identity: IDENTITY,
+      env: mac.env,
+      waitMs: 0,
+      leaseHeartbeatMs: 50,
+    });
+    await waitFor(() => stubRunCount(mac) >= 1, 20_000);
+
+    clock.advance(SHARED_LEASE_TERM_MS + 1);
+    const taken = await bridgeB.claim(IDENTITY, 0);
+    expect(taken.ok).toBe(true);
+    if (!taken.ok || taken.value === null) return;
+    expect(taken.value.run.id).toBe(sent.value.readyId);
+
+    const fencedAt = Date.now();
+    const bridged = await running;
+    expect(Date.now() - fencedAt).toBeLessThan(15_000);
+    expect(bridged).toMatchObject({ ok: false, reason: 'lease-fenced' });
+
+    // The runner records its own end locally before the bridge tries to report under the lost claim.
+    const receipts = readdirSync(join(mac.home, 'stub-receipts'));
+    expect(receipts).toHaveLength(1);
+    const local = readRunRecord(mac.stateRoot, IDENTITY, receipts[0].replace(/\.json$/, ''));
+    expect(local.ok && local.value.record.exit.reason).toBe('lease-fenced');
   });
 });
 

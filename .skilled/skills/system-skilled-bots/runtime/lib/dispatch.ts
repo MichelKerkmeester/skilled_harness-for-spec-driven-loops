@@ -52,7 +52,7 @@ import type { DelegateKind } from './definition.js';
 import type { DelegateResult } from './delegate.js';
 import type { EgressProxyEnvironment } from './egress.js';
 import type { GatewayRoute } from './gateway.js';
-import type { Result } from './repo-config.js';
+import type { RepoConfig, Result } from './repo-config.js';
 import type { RunCost } from './run-cost.js';
 import type { FailureClass } from './run-record.js';
 import type { SecretStoreOptions } from './secrets.js';
@@ -243,6 +243,14 @@ export interface DispatchInput {
   delegateMaxMs?: number;
   /** The run's local branch, kept as the delegated record's branch fallback. */
   delegateBranch?: string | null;
+  /**
+   * The repository config the runner read from the checkout it approved. A run's own tree can
+   * hold another copy of bots/config.json, or none, so the sandbox choice comes from this one.
+   * Absent only for a caller with no approved checkout, which then reads the config in cwd.
+   */
+  repoConfig?: RepoConfig;
+  /** Called once just before a sandboxed executor command is sent, so a remote start counts as a start. */
+  onCommitted?: () => void;
 }
 
 /** Whether a run starts a harness session of its own or reopens the one an earlier run left. */
@@ -1116,8 +1124,13 @@ export async function dispatchHeadless(input: DispatchInput): Promise<DispatchOu
   const fromExecutor = (input.executor as unknown as { delegate?: unknown }).delegate;
   const delegateKind = isDelegateKind(input.delegate) ? input.delegate : isDelegateKind(fromExecutor) ? fromExecutor : null;
   if (delegateKind !== null) return dispatchDelegate(input, delegateKind);
-  const repoConfig = readRepoConfig(input.cwd);
-  if (repoConfig.ok && repoConfig.value.sandbox !== undefined && repoConfig.value.sandbox.provider !== 'off') {
+  const repoConfig: Result<RepoConfig> = input.repoConfig !== undefined ? { ok: true, value: input.repoConfig } : readRepoConfig(input.cwd);
+  // A config that cannot be read cannot say the run must stay off the host, so the run is refused
+  // rather than started on the host as though no sandbox were asked for.
+  if (!repoConfig.ok) {
+    return { clean: false, reason: repoConfig.reason, detail: repoConfig.detail ?? null, class: 'environment', runnerExit: 0, stdout: '', stderr: '', elapsedMs: 0, dispatched: false };
+  }
+  if (repoConfig.value.sandbox !== undefined && repoConfig.value.sandbox.provider !== 'off') {
     // A sandboxed child runs in another machine or namespace, so the host proxy cannot bound
     // its egress. Enforce the same switch here and refuse rather than silently drop the allowlist.
     const egress = egressEnvFor(input.egress);
@@ -1154,6 +1167,7 @@ export async function dispatchHeadless(input: DispatchInput): Promise<DispatchOu
       receiptDir: input.receiptDir,
       stdoutLogPath: input.stdoutLogPath,
       ...(input.onSpawn !== undefined ? { onSpawn: input.onSpawn } : {}),
+      ...(input.onCommitted !== undefined ? { onCommitted: input.onCommitted } : {}),
       ...(input.onActivity !== undefined ? { onActivity: input.onActivity } : {}),
     });
   }

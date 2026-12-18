@@ -109,7 +109,7 @@ import { openResultLedger, resultEventKey, sendResultEvent } from './result-ledg
 import { checkShellIdentity, EXIT_CODES, REFUSAL_CAUSES as BASE_REFUSAL_CAUSES, resolveBotContext } from './run-context.js';
 import { disabledCause, evaluateFatigue, failureStreak, raiseFailureNotice, readRoutineState, recordLastRun, recordUntilOutcome, streakWasTold } from './routine-state.js';
 import { cronExpressions } from './routine.js';
-import { readRunCost } from './run-cost.js';
+import { costSourceBasis, readRunCost } from './run-cost.js';
 import { AWAITING_DECISION, COST_CAPPED, GATEWAY_UNAVAILABLE, OUTPUT_CAPPED, POSTCHECK_FAILED, PROVIDER_UNAVAILABLE, readRunRecord, RESULT_EVENT_UNRECORDED, RUNNER_KILLED, STALLED, STOPPED_BY_OPERATOR, streakExempt, STUCK_REPEATING_ERROR, writeRunRecord } from './run-record.js';
 import { childGroupAlive, endChildGroup, readStopRequest, settleRunChild, stopFile } from './run-control.js';
 import { SEATBELT_NESTED, SEATBELT_UNAVAILABLE } from './seatbelt.js';
@@ -117,7 +117,7 @@ import { createSecretMatcher, encodedSecretForms, unwrapEncodedRuns } from './se
 import { resolveSecret, secretEnvKey } from './secrets.js';
 import { SharedLeaseClient, startSharedLeaseRenewal } from './shared-lease.js';
 import { loadSkillReferences, loadSkills, renderSkillsPrompt, resolveSkillPins } from './skills.js';
-import { evaluateSpendWindow } from './spend-window.js';
+import { DEFAULT_WINDOW_HOURS, evaluateSpendWindow, nextSharedSpend, parseSharedSpend } from './spend-window.js';
 import { HELD_SLOT_REASON, misfireDetail, recordScheduledFire } from './slot-accounting.js';
 import { createStuckJudge } from './stuck-judge.js';
 import {
@@ -157,6 +157,7 @@ import type { BotContext, RefusalCause } from './run-context.js';
 import type { RunCost } from './run-cost.js';
 import type { ContentScan, EvidenceLocations, FailureClass, HarnessSession, HeldSlot, HonoredPosture, PostRunCause, PullRequestEvidence, RequestGrant, RunRecord, SkippedSlotSummary, UntilObservation, WorktreeEvidence } from './run-record.js';
 import type { LoadedSkill, ResolvedSkillReference } from './skills.js';
+import type { SharedSpendEntry } from './spend-window.js';
 
 // ───────────────────────────────────────────────────────────────────
 // 1. TYPES & CONSTANTS
@@ -211,6 +212,8 @@ const WORKFLOW = 'system-skilled-bots';
 const DETAILED_EXITS: ReadonlySet<string> = new Set([PROVIDER_UNAVAILABLE, STOPPED_BY_OPERATOR, STALLED, RUNNER_KILLED, STUCK_REPEATING_ERROR, OUTPUT_CAPPED, COST_CAPPED, GATEWAY_UNAVAILABLE]);
 /** How often a run's control timer reads its stop request and its output log. */
 const CONTROL_POLL_MS = 1_000;
+/** The shared state path of the per-bot spend list hosts append to in shared mode. */
+const SHARED_SPEND_PATH = 'spend-window.json';
 
 /**
  * The signals a run ends on as killed. A schedule reinstall, a job bootout and a service stop
@@ -317,6 +320,12 @@ export interface RunBotInput {
   leaseHeartbeatMs?: number;
   /** How often the run reads its stop request and its output log; only tests shorten it. */
   controlPollMs?: number;
+  /**
+   * Fires when the caller no longer holds the right to this run, such as a bridge whose claim was
+   * fenced. The run then ends lease-fenced, as it does when its own shared lease is lost, and opens
+   * no pull request, because another machine may now be doing the same work.
+   */
+  fencedSignal?: AbortSignal;
   /** Replaces sk-git's worktree numbering script; only tests point it at a stub. */
   namingScript?: string;
   /** Replaces the real delivery channel senders; tests always pass stubs. */
@@ -708,15 +717,20 @@ function enqueueFenceWrite(fence: SharedLeaseFence, path: string, value: unknown
  * Write a lease side file, and in shared mode send the same snapshot through the fenced
  * service write first. A refused fence answers false so the run closes lease-fenced.
  */
-async function writeRunStateFile(fence: SharedLeaseFence | null, localPath: string, value: LeaseSideFile): Promise<boolean> {
+async function writeRunStateFile(
+  fence: SharedLeaseFence | null,
+  localPath: string,
+  value: LeaseSideFile,
+): Promise<'written' | 'fenced' | { failed: string; detail: string | null }> {
   if (fence === null) {
     writeStateAtomic(localPath, value);
-    return true;
+    return 'written';
   }
   const fenced = await enqueueFenceWrite(fence, 'lease-side.json', value);
-  if (!fenced.ok && fenced.reason === 'lease-fenced') return false;
+  if (!fenced.ok && fenced.reason === 'lease-fenced') return 'fenced';
+  if (!fenced.ok) return { failed: fenced.reason, detail: fenced.detail ?? null };
   writeStateAtomic(localPath, value);
-  return true;
+  return 'written';
 }
 
 interface TerminalWrite {
@@ -2218,6 +2232,16 @@ async function runSeeded(
   // handler for a signalled run that cannot close in time.
   let heartbeat: ReturnType<typeof setInterval> | null = null;
   let stopSharedRenew: (() => void) | null = null;
+  // Set once the run has lost the right to keep going: its shared lease was refused, or its caller's claim was.
+  let fencedAway: string | null = null;
+  const fencedSignal = input.fencedSignal;
+  const noteCallerFenced = (): void => {
+    fencedAway ??= 'the claim this run was started under was fenced';
+  };
+  if (fencedSignal !== undefined) {
+    if (fencedSignal.aborted) noteCallerFenced();
+    else fencedSignal.addEventListener('abort', noteCallerFenced, { once: true });
+  }
   const heldClient = sharedClient;
   const heldToken = sharedToken;
   watch.hold({
@@ -2242,18 +2266,23 @@ async function runSeeded(
       const closed = await closeKilledRun(context.stateRoot, lease, reclaimedLocal.ownerPid, reclaimedLocal.ownerStartToken, env);
       deliverTerminal(input, context.stateRoot, context.identity, closed);
     }
-    const sideAccepted = await writeRunStateFile(sharedFence, sidePath, { ownerPid: process.pid, acquireNonce: nonce, seed } satisfies LeaseSideFile);
-    if (!sideAccepted) return await closeLeaseFenced(context.stateRoot, seed, nonce);
+    const sideWrite = await writeRunStateFile(sharedFence, sidePath, { ownerPid: process.pid, acquireNonce: nonce, seed } satisfies LeaseSideFile);
+    if (sideWrite === 'fenced') return await closeLeaseFenced(context.stateRoot, seed, nonce);
+    // A service that cannot take the run's first write cannot record it either, so the run is
+    // refused before anything starts rather than run with only a local record no other host sees.
+    if (sideWrite !== 'written') return await refusalRecord(context.stateRoot, seed, 'state-service-unavailable', `${sideWrite.failed}${sideWrite.detail !== null ? `: ${sideWrite.detail}` : ''}`, null, nonce);
     if (heldClient !== null && heldToken !== null) {
-      // The shared lease renews through the service on the same interval; a refused token
-      // says so once on stderr and ends the renewal, while the run carries on to close.
+      // The shared lease renews through the service on the same interval. A refused token says so
+      // once on stderr and ends the renewal, and the run is ended lease-fenced, because another
+      // host may now hold the lease and run the bot beside it.
       const renewal = startSharedLeaseRenewal({
         client: heldClient,
         key,
         token: heldToken,
         intervalMs: input.leaseHeartbeatMs ?? LEASE_HEARTBEAT_INTERVAL_MS,
         onLost: () => {
-          process.stderr.write(`bots: ${input.botId} run ${seed.runId} lost its lease; another run of the bot may start beside it\n`);
+          process.stderr.write(`bots: ${input.botId} run ${seed.runId} lost its lease; the run ends and opens no pull request\n`);
+          fencedAway ??= 'the shared lease renewal was refused';
         },
       });
       stopSharedRenew = renewal.stop;
@@ -2482,8 +2511,8 @@ async function runSeeded(
         branch: tree.branch,
         worktree: { ...activeTreeEvidence(tree, parkedTree.value.postureSource), detail: `resumed the tree kept by run ${resumeItem?.runId ?? 'unknown'}` },
       };
-      const resumedSideAccepted = await writeRunStateFile(sharedFence, sidePath, { ownerPid: process.pid, acquireNonce: nonce, seed } satisfies LeaseSideFile);
-      if (!resumedSideAccepted) {
+      const resumedSideWrite = await writeRunStateFile(sharedFence, sidePath, { ownerPid: process.pid, acquireNonce: nonce, seed } satisfies LeaseSideFile);
+      if (resumedSideWrite === 'fenced') {
         settleUnusedTree(seed, tree, true, context.checkoutRoot, env);
         return await closeLeaseFenced(context.stateRoot, seed, nonce);
       }
@@ -2522,8 +2551,8 @@ async function runSeeded(
       }
       seed.evidence = { ...seed.evidence, worktreePath: tree.path, branch: tree.branch, worktree: activeTreeEvidence(tree, postureSource) };
       // A run killed from here on is closed by whoever reclaims the lease, so the side file must name the tree.
-      const treeSideAccepted = await writeRunStateFile(sharedFence, sidePath, { ownerPid: process.pid, acquireNonce: nonce, seed } satisfies LeaseSideFile);
-      if (!treeSideAccepted) {
+      const treeSideWrite = await writeRunStateFile(sharedFence, sidePath, { ownerPid: process.pid, acquireNonce: nonce, seed } satisfies LeaseSideFile);
+      if (treeSideWrite === 'fenced') {
         settleUnusedTree(seed, tree, false, context.checkoutRoot, env);
         return await closeLeaseFenced(context.stateRoot, seed, nonce);
       }
@@ -2638,6 +2667,7 @@ async function runSeeded(
     let ended: { reason: string; class: FailureClass; detail: string } | null = null;
     const asked = readStopRequest(lease, runId);
     if (asked !== null) ended = { reason: STOPPED_BY_OPERATOR, class: 'operator', detail: `by ${asked.by}` };
+    if (ended === null && fencedAway !== null) ended = { reason: 'lease-fenced', class: 'environment', detail: fencedAway };
     // A signal to the run's own process ends the child the same way, and the run is recorded as
     // killed. A stop already asked for keeps its own reason, because the child was ending for it.
     const onSignalled = (): void => {
@@ -2660,6 +2690,11 @@ async function runSeeded(
     let lastGrowth = Date.now();
     const controlTimer = setInterval(() => {
       if (ended !== null) return;
+      if (fencedAway !== null) {
+        ended = { reason: 'lease-fenced', class: 'environment', detail: fencedAway };
+        control.abort();
+        return;
+      }
       const stop = readStopRequest(lease, runId);
       if (stop !== null) {
         ended = { reason: STOPPED_BY_OPERATOR, class: 'operator', detail: `by ${stop.by}` };
@@ -2792,10 +2827,16 @@ async function runSeeded(
         ...(input.buildCommand !== undefined ? { buildCommand: input.buildCommand } : {}),
         ...(input.guard !== undefined ? { guard: input.guard } : {}),
         ...(session !== undefined ? { session } : {}),
+        // The sandbox choice comes from the config this run's approval checked, never the copy in its own tree.
+        repoConfig: context.config,
         abortSignal: control.signal,
         // A child that reports on stderr is working even while its stdout log stands still.
         onActivity: () => {
           lastGrowth = Date.now();
+        },
+        // A remote sandbox reports no pid, so the command being sent is what keeps a spent approval spent.
+        onCommitted: () => {
+          childSpawned = true;
         },
         // The child outlives this process if it dies, so the side file names it for the drain that comes next.
         // The child is named before its start token is read, because that read runs `ps` and can
@@ -3304,6 +3345,9 @@ async function runSeeded(
         pull = { state: 'none', reason: 'run-not-completed', detail: null, branch: tree?.branch ?? null, base, pushed: false, number: null, url: null };
       } else if (tree === null) {
         pull = { state: 'refused', reason: 'deliver-needs-worktree', detail: 'the run had no tree of its own to push from', branch: null, base, pushed: false, number: null, url: null };
+      } else if (fencedAway !== null) {
+        // Another host may now hold the run, so nothing is pushed.
+        pull = { state: 'skipped', reason: 'lease-fenced', detail: fencedAway, branch: tree.branch, base, pushed: false, number: null, url: null };
       } else if (stoppingAfterEvent || processStopping() !== null) {
         // A process told to end starts no new work, and a push is new work that would hold the signal up.
         pull = { state: 'skipped', reason: 'stopping', detail: 'the process is ending, so no token was minted', branch: tree.branch, base, pushed: false, number: null, url: null };
@@ -3425,6 +3469,10 @@ async function runSeeded(
       duration_ms: outcome.elapsedMs,
       ...(exit.detail !== undefined && exit.detail !== null ? { detail: exit.detail } : {}),
     });
+    // A routed run's spend is the gateway's count, which saw every call; any other run's is read from its output.
+    const runCost = outcome.gatewayCost ?? (outcome.dispatched
+      ? readRunCost({ kind, stdout: outcome.stdout, stdoutBytes: statSync(stdoutLog, { throwIfNoEntry: false })?.size ?? null, model: outcome.model ?? posture.value.posture.model, receiptDir: evidence.receiptDir, env })
+      : null);
     const terminal = await writeTerminal(
       context.stateRoot,
       buildRecord(context.stateRoot, seed, exit, {
@@ -3434,10 +3482,7 @@ async function runSeeded(
         elapsedMs: outcome.elapsedMs,
         until,
         postRunCauses,
-        // A routed run's spend is the gateway's count, which saw every call; any other run's is read from its output.
-        cost: outcome.gatewayCost ?? (outcome.dispatched
-          ? readRunCost({ kind, stdout: outcome.stdout, stdoutBytes: statSync(stdoutLog, { throwIfNoEntry: false })?.size ?? null, model: outcome.model ?? posture.value.posture.model, receiptDir: evidence.receiptDir, env })
-          : null),
+        cost: runCost,
       }),
     );
     const recordPath = terminal.recordPath;
@@ -3445,6 +3490,26 @@ async function runSeeded(
       result = { kind: 'failed', reason: 'lease-fenced', class: 'environment', runId, recordPath: null, recursionGuard: false };
     }
     // A completed run spends too, so the rolling window is checked after the record lands, outside the failure-streak block.
+    // In shared mode another host may run this bot too, so each run adds its spend to a list the
+    // service keeps under the run's own fence, and the window counts the entries other hosts wrote.
+    // A list that cannot be read pauses the bot closed rather than counting this host alone.
+    let otherHosts: SharedSpendEntry[] | null | undefined;
+    if (sharedFence !== null && !terminal.leaseFenced && definition.budget.maxWindowCostUsd !== undefined) {
+      const hostName = hostRecord?.name ?? '';
+      const stored = await sharedFence.client.getState(sharedFence.key, SHARED_SPEND_PATH);
+      const entries = stored.ok ? parseSharedSpend(stored.value?.value ?? null) : null;
+      if (entries === null) {
+        otherHosts = null;
+      } else {
+        otherHosts = entries.filter((entry) => entry.host !== hostName);
+        const basis = costSourceBasis(runCost?.costSource);
+        const usd = runCost !== null && runCost !== undefined && runCost.costUsd !== null && (basis === 'metered' || basis === 'gateway') ? runCost.costUsd : null;
+        const add = usd !== null ? { host: hostName, runId, at: seed.dispatchedAt, usd } : null;
+        const next = nextSharedSpend(entries, add, definition.budget.windowHours ?? DEFAULT_WINDOW_HOURS, new Date());
+        // A write the service refuses leaves this run's entry out; the window this host sums still holds it locally.
+        await enqueueFenceWrite(sharedFence, SHARED_SPEND_PATH, { schemaVersion: 1, entries: next });
+      }
+    }
     const spendWindow = evaluateSpendWindow({
       stateRoot: context.stateRoot,
       identity: context.identity,
@@ -3454,6 +3519,7 @@ async function runSeeded(
       runId,
       dispatchedAt: new Date(seed.dispatchedAt),
       now: new Date(),
+      ...(otherHosts !== undefined ? { otherHosts } : {}),
     });
     if (spendWindow.ok && spendWindow.value.paused) {
       writeGenerationStamp(context.stateRoot, context.identity);

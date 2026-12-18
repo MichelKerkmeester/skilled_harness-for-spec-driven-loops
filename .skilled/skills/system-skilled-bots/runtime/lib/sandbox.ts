@@ -148,6 +148,11 @@ export interface SandboxDispatchInput {
   receiptDir?: string;
   stdoutLogPath?: string;
   onSpawn?: (pid: number) => void;
+  /**
+   * Called once, just before the executor command is sent to the sandbox. A remote provider
+   * has no local pid to report through onSpawn, so this is the only sign the command may have run.
+   */
+  onCommitted?: () => void;
   onActivity?: () => void;
 }
 
@@ -400,17 +405,35 @@ function hostHead(cwd: string, env: NodeJS.ProcessEnv): { ok: true; baseCommit: 
   return { ok: true, baseCommit, branch: raw !== '' && raw !== 'HEAD' ? raw : null };
 }
 
+/**
+ * Bring a sandbox's commits onto the host, only as a fast-forward of the commit the run started
+ * from. The sandbox is untrusted, so a returned history that rewrote or replaced that commit, a
+ * ref that is not the tip the sandbox reported, or a host that moved while the run worked leaves
+ * the host untouched, and a merge that would overwrite local edits is refused by git itself.
+ */
 function applyHostBundle(
   cwd: string,
   bundlePath: string,
-  branch: string | null,
+  expected: { branch: string | null; baseCommit: string; tip: string },
   env: NodeJS.ProcessEnv,
 ): { ok: true } | { ok: false; detail: string } {
-  const ref = branch !== null ? `refs/heads/${branch}` : 'HEAD';
+  const current = hostGit(cwd, ['rev-parse', '--verify', 'HEAD^{commit}'], env);
+  if (current.status !== 0 || current.stdout.trim() !== expected.baseCommit) {
+    return { ok: false, detail: `sandbox commit apply refused: the host moved from ${expected.baseCommit} while the run worked` };
+  }
+  const ref = expected.branch !== null ? `refs/heads/${expected.branch}` : 'HEAD';
   const fetched = hostGit(cwd, ['fetch', '--quiet', bundlePath, ref], env);
   if (fetched.status !== 0) return { ok: false, detail: `sandbox commit fetch failed: ${clip(fetched.stderr || fetched.stdout)}` };
-  const reset = hostGit(cwd, ['reset', '--hard', '--quiet', 'FETCH_HEAD'], env);
-  if (reset.status !== 0) return { ok: false, detail: `sandbox commit apply failed: ${clip(reset.stderr || reset.stdout)}` };
+  const fetchedTip = hostGit(cwd, ['rev-parse', '--verify', 'FETCH_HEAD^{commit}'], env);
+  if (fetchedTip.status !== 0 || fetchedTip.stdout.trim() !== expected.tip) {
+    return { ok: false, detail: `sandbox commit apply refused: the bundle's ${ref} is not the tip ${expected.tip} the sandbox reported` };
+  }
+  const descends = hostGit(cwd, ['merge-base', '--is-ancestor', expected.baseCommit, 'FETCH_HEAD'], env);
+  if (descends.status !== 0) {
+    return { ok: false, detail: `sandbox commit apply refused: ${expected.tip} does not descend from ${expected.baseCommit}` };
+  }
+  const merged = hostGit(cwd, ['merge', '--ff-only', '--quiet', 'FETCH_HEAD'], env);
+  if (merged.status !== 0) return { ok: false, detail: `sandbox commit apply failed: ${clip(merged.stderr || merged.stdout)}` };
   return { ok: true };
 }
 
@@ -792,6 +815,7 @@ export async function runSandboxedDispatch(input: SandboxDispatchInput): Promise
             if (timedOut) return timeoutOutcome(false);
 
             dispatched = true;
+            input.onCommitted?.();
             if (input.stdoutLogPath !== undefined) {
               mkdirSync(dirname(input.stdoutLogPath), { recursive: true });
               writeFileSync(input.stdoutLogPath, '');
@@ -863,7 +887,7 @@ export async function runSandboxedDispatch(input: SandboxDispatchInput): Promise
               const outBytes = await provider.download(createdId, SANDBOX_BUNDLE_OUT);
               const outBundlePath = join(scratchDir as string, 'out.bundle');
               writeFileSync(outBundlePath, outBytes);
-              const applied = applyHostBundle(input.cwd, outBundlePath, head.branch, input.parentEnv);
+              const applied = applyHostBundle(input.cwd, outBundlePath, { branch: head.branch, baseCommit: head.baseCommit, tip }, input.parentEnv);
               if (!applied.ok) {
                 return makeFailure('error', applied.detail, 'environment', true, {
                   stdout: ran.stdout,
