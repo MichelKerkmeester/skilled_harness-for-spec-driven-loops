@@ -3,6 +3,7 @@
 // ───────────────────────────────────────────────────────────────────
 
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { spawn } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
@@ -147,6 +148,26 @@ describe('quota-pool-registry', () => {
 
   it('accepts a data home whose login is a credential row in opencode.db', () => {
     const pools = buildQuotaPoolRegistry([{ id: 'go-b', model: MODEL, dataHome: dbDataHome(1) }]);
+
+    expect(pools.pools.map((pool: { id: string }) => pool.id)).toEqual(['go-b']);
+  });
+
+  it('waits out a brief lock on opencode.db instead of reading it as no login', async () => {
+    const home = dbDataHome(1);
+    const dbPath = join(home, 'opencode', 'opencode.db');
+    const marker = join(home, 'locked');
+    const holder = spawn(process.execPath, ['-e', `
+      const { DatabaseSync } = require('node:sqlite');
+      const db = new DatabaseSync(${JSON.stringify(dbPath)});
+      db.exec('BEGIN EXCLUSIVE');
+      require('node:fs').writeFileSync(${JSON.stringify(marker)}, '');
+      setTimeout(() => { db.exec('COMMIT'); db.close(); }, 400);
+    `]);
+    const exited = new Promise((resolve) => holder.on('exit', resolve));
+    while (!existsSync(marker)) await new Promise((resolve) => setTimeout(resolve, 10));
+
+    const pools = buildQuotaPoolRegistry([{ id: 'go-b', model: MODEL, dataHome: home }]);
+    await exited;
 
     expect(pools.pools.map((pool: { id: string }) => pool.id)).toEqual(['go-b']);
   });

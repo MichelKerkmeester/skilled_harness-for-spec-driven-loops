@@ -29,6 +29,9 @@ const PROFILE_SEPARATOR = '@';
 const OPENCODE_DATA_SUBDIR = 'opencode';
 const OPENCODE_AUTH_FILE = 'auth.json';
 const OPENCODE_DB_FILE = 'opencode.db';
+// Runs that start together read the same opencode.db, and a client may hold a write lock
+// on it. A locked read waits up to this long, so a lock is never mistaken for no login.
+const OPENCODE_DB_BUSY_TIMEOUT_MS = 5000;
 // A data home switches the account of an OpenCode client. Pi keeps its provider keys in
 // its agent folder's auth.json and ignores an env key, so an account serves pi only when
 // its data home also holds a pi agent folder with that account's key. Other kinds reach
@@ -73,7 +76,7 @@ function dataHomeHasDbLogin(dbPath) {
   let db = null;
   try {
     const { DatabaseSync } = require('node:sqlite');
-    db = new DatabaseSync(dbPath, { readOnly: true });
+    db = new DatabaseSync(dbPath, { readOnly: true, timeout: OPENCODE_DB_BUSY_TIMEOUT_MS });
     const row = db.prepare('SELECT COUNT(*) AS n FROM credential').get();
     return Number(row && row.n) > 0;
   } catch {
