@@ -30,7 +30,8 @@
     "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build",
     "system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research",
     "system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build",
-    "system-skilled-bots/005-bots-refinement-research/027-safety-layer-fixes"
+    "system-skilled-bots/005-bots-refinement-research/027-safety-layer-fixes",
+    "system-skilled-bots/005-bots-refinement-research/028-test-suite-slimming"
   ],
   "manual": {
     "depends_on": [],
@@ -224,7 +225,7 @@
     ],
     "causal_summary": "The `system-skilled-bots` skill grew through a nine-phase first build, an OpenBot parity build and six overnight fix cycles, and each of those reviewed its own units against its own plan",
     "created_at": "2026-12-09T21:31:14Z",
-    "last_save_at": "2026-12-18T07:22:41.213Z",
+    "last_save_at": "2026-12-18T11:31:48.568Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -235,10 +236,10 @@
       "implementation-summary.md",
       "research/research.md"
     ],
-    "source_fingerprint": "sha256:15466eef845b14fa327e608b48284e895c5f0bd3bab4451edd067b1760d68d2c",
+    "source_fingerprint": "sha256:6d3e35cadf2d31b0ca3258d32f6ced514718787272c5bd433dcc672a13bd72d3",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "07ed38fc1b95164294afdd8c77478e7f1fb2997363fe63bca617e6b658d5725b",
+      "spec.md": "f70a99cd878dd57685df4290a9fde50fc7c8c8cea32febb6fded3a2ffe90e623",
       "plan.md": "2201390e0bf8e16747eefdc686f577f6d651e2c5d2be411efd4c0cd2d077cb4f",
       "tasks.md": "f75243341a0237d4f6805766db76ccb0271e87ff81618e499786e0aea04b4b89",
       "decision-record.md": "51800e34fafc26ea59d34c711182e05d29a8713fb6a7e9dbdf49857c73deccdd",

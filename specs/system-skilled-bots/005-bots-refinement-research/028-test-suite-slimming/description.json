@@ -1,0 +1,18 @@
+{
+  "specFolder": "system-skilled-bots/005-bots-refinement-research/028-test-suite-slimming",
+  "description": "Phase 28: test-suite-slimming",
+  "keywords": [
+    "phase",
+    "test-suite-slimming"
+  ],
+  "lastUpdated": "2026-12-18T11:28:09.706Z",
+  "specId": "028",
+  "folderSlug": "test-suite-slimming",
+  "parentChain": [
+    "system-skilled-bots",
+    "005-bots-refinement-research"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

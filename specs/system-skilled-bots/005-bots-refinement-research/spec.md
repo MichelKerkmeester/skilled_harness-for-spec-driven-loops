@@ -171,6 +171,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | 24 | 024-omega-recs-build/ | The 15 Omega recommendations not amended into 022/010, built in 12 phases by a /deep:loop graph, each gated on the merge it builds on | Planned |
 | 25 | 025-hapimatic-core-research/ | A cli-codex gpt-6.3-astra medium deep research on what bots can take from SolidPD/hapimatic-core; seven iterations until a codex usage limit, five recommendations | Complete |
 | 27 | 027-safety-layer-fixes/ | Fixes the eleven confirmed safety-layer defects from three Codex review rounds, each pinned by a regression test | Complete |
+| 28 | 028-test-suite-slimming/ | A measured first slimming pass over the bots test suite from six Astra test-architecture review findings | Planned |
 
 ### Phase Transition Rules
 
@@ -208,4 +209,5 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | 023-omega-research | 024-omega-recs-build | The operator asked to build the recommendations, and the verified re-synthesis is the source | Each phase passes its review with no P0 or P1 open, merges here with its suites passing, and the loop runner reports done |
 | 023-omega-research | 025-hapimatic-core-research | None: independent research on a different subject, checked against the 021, 022 and 024 decision records | The child passes `validate.sh --strict` on its own |
 | 026-hapimatic-recs-build | 027-safety-layer-fixes | None: the fixes change the gateway and sandbox the earlier builds shipped, verified against main `ddd6fd7ae19` | The child passes `validate.sh --strict` and the bots and deep-loop suites pass |
+| 027-safety-layer-fixes | 028-test-suite-slimming | None: the review it plans from is committed with 027 | The child passes `validate.sh --strict`, and each landed finding keeps the bots suite passing |
 <!-- /ANCHOR:phase-map -->
