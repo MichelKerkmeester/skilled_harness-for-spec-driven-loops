@@ -1,5 +1,5 @@
 {
-  "manifestHash": "8ece58dbfcfd204377b0e72b6d8d134be29dc6f1a33e518ccd5591744d507a7c",
+  "manifestHash": "3d4f8bf9d238130be8e7e91c3b6aca508fca94f02f141a897b68388192037541",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -88237,6 +88237,9 @@
     "phase 28 surface setup hardening research": [
       "phase 28 surface setup hardening research"
     ],
+    "phase 28 test suite slimming": [
+      "phase 28 test suite slimming"
+    ],
     "phase 29 direct call kill switch": [
       "phase 29 direct call kill switch"
     ],
@@ -136236,6 +136239,15 @@
     "test suite coverage": [
       "test suite coverage"
     ],
+    "test suite slimming": [
+      "test suite slimming"
+    ],
+    "test suite slimming plan": [
+      "test suite slimming plan"
+    ],
+    "test suite slimming tasks": [
+      "test suite slimming tasks"
+    ],
     "test support": [
       "test support"
     ],
@@ -138573,6 +138585,9 @@
     ],
     "two version proof and closeout tasks": [
       "two version proof and closeout tasks"
+    ],
+    "two vibe accounts failover": [
+      "two vibe accounts failover"
     ],
     "two writers hold the lock": [
       "two writers hold the lock"
@@ -142074,6 +142089,21 @@
     "vibe 3 2 1 repin tasks": [
       "vibe 3 2 1 repin tasks"
     ],
+    "vibe account pools": [
+      "vibe account pools"
+    ],
+    "vibe account pools acceptance criteria": [
+      "vibe account pools acceptance criteria"
+    ],
+    "vibe account pools implementation summary": [
+      "vibe account pools implementation summary"
+    ],
+    "vibe account pools plan": [
+      "vibe account pools plan"
+    ],
+    "vibe account pools tasks": [
+      "vibe account pools tasks"
+    ],
     "vibe advisor adapter": [
       "vibe advisor adapter"
     ],
@@ -142470,6 +142500,9 @@
     "vibe model roster": [
       "vibe model roster"
     ],
+    "vibe multi account oauth pools": [
+      "vibe multi-account oauth pools"
+    ],
     "vibe opencode feature parity research": [
       "vibe opencode feature parity research"
     ],
@@ -142532,6 +142565,9 @@
     ],
     "vibe provider row": [
       "vibe provider row"
+    ],
+    "vibe quota failover": [
+      "vibe quota failover"
     ],
     "vibe readme": [
       "vibe readme"
@@ -142749,6 +142785,9 @@
     ],
     "vibe unified session folder": [
       "vibe unified session folder"
+    ],
+    "vibehome quota pool": [
+      "vibeHome quota pool"
     ],
     "viewport emulation": [
       "viewport emulation"

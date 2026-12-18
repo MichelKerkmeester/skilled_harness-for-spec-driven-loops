@@ -1,5 +1,5 @@
 {
-  "corpusHash": "4c90f5bdb647c0a4768235315b219ddf4ea918f0637b70fddc535b68b7001281",
+  "corpusHash": "64924cbf866010510185de5f3169d00fd926e4a58a985963056807e8f695f52a",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31053,
+  "includedPathCount": 31062,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -18828,6 +18828,11 @@
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/005-account-failover-dispatch/plan.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/005-account-failover-dispatch/spec.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/005-account-failover-dispatch/tasks.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/006-vibe-account-pools/acceptance-criteria.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/006-vibe-account-pools/implementation-summary.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/006-vibe-account-pools/plan.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/006-vibe-account-pools/spec.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/006-vibe-account-pools/tasks.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/decision-record.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/spec.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/decision-record.md",
@@ -21994,8 +21999,12 @@
     "specs/system-skilled-bots/005-bots-refinement-research/027-safety-layer-fixes/acceptance-criteria.md",
     "specs/system-skilled-bots/005-bots-refinement-research/027-safety-layer-fixes/implementation-summary.md",
     "specs/system-skilled-bots/005-bots-refinement-research/027-safety-layer-fixes/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/027-safety-layer-fixes/review/astra-test-architecture.md",
     "specs/system-skilled-bots/005-bots-refinement-research/027-safety-layer-fixes/spec.md",
     "specs/system-skilled-bots/005-bots-refinement-research/027-safety-layer-fixes/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/028-test-suite-slimming/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/028-test-suite-slimming/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/028-test-suite-slimming/tasks.md",
     "specs/system-skilled-bots/005-bots-refinement-research/decision-record.md",
     "specs/system-skilled-bots/005-bots-refinement-research/implementation-summary.md",
     "specs/system-skilled-bots/005-bots-refinement-research/plan.md",
@@ -31077,7 +31086,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "8ece58dbfcfd204377b0e72b6d8d134be29dc6f1a33e518ccd5591744d507a7c",
+  "manifestHash": "3d4f8bf9d238130be8e7e91c3b6aca508fca94f02f141a897b68388192037541",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -38812,6 +38821,10 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/006-vibe-account-pools/scratch",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/scratch",
       "reason": "excluded directory"
     },
@@ -41229,6 +41242,10 @@
     },
     {
       "path": "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/005-open-ends/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/028-test-suite-slimming/scratch",
       "reason": "excluded directory"
     },
     {
