@@ -155,7 +155,7 @@ Run from the repository root.
 node --test .opencode/plugins/tests/v2-registration.test.cjs .opencode/plugins/tests/plugin-inventory.test.cjs
 ```
 
-Expected result: `ℹ pass 75`, `ℹ fail 0` and exit status 0. The first suite proves that every bridged entry returns a cleanup function and at least one OpenCode 2 registration. The second proves that every `.js` file in the folder is bridged or listed, and that every event name an entry compares against resolves through the bridge or appears in `tests/plugin-inventory.json`.
+Expected result: `ℹ pass 76`, `ℹ fail 0` and exit status 0. The first suite proves that every bridged entry returns a cleanup function and at least one OpenCode 2 registration. The second proves that every `.js` file in the folder is bridged or listed, and that every event name an entry compares against resolves through the bridge or appears in `tests/plugin-inventory.json`.
 
 ```bash
 rc=0

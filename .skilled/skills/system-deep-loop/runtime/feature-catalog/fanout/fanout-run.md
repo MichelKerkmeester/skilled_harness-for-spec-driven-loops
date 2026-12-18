@@ -1,13 +1,13 @@
 ---
 title: "Fan-out CLI lineage driver"
-description: "TSX-bootstrapped entry point that spawns N headless CLI subprocesses (opencode, claude, opencode), each running the full loop in an isolated `lineages/{label}/` sub-packet, with per-kind state-dir isolation and a post-subprocess salvage sweep."
+description: "TSX-bootstrapped entry point that spawns N headless CLI subprocesses (codex, claude, opencode, pi, vibe), each running the full loop in an isolated `lineages/{label}/` sub-packet, with per-kind state-dir isolation and a post-subprocess salvage sweep."
 trigger_phrases:
   - "fan-out cli lineage driver"
   - "fanout-run.cjs"
   - "spawn fanout lineages"
   - "per-kind state-dir isolation"
   - "cli subprocess fanout dispatch"
-version: 1.4.39.0
+version: 1.4.40.0
 ---
 
 # Fan-out CLI lineage driver
@@ -20,8 +20,8 @@ version: 1.4.39.0
 parses the fanout config JSON, refuses any lineage whose kind is `native` before the pool
 starts, creates `{base}/lineages/{label}/` and
 `{label}/.executor-state/` directories per lineage, builds a "run the full loop" prompt,
-constructs the per-kind CLI command (`opencode run` + stdin, `claude -p`, `opencode run` +
-`</dev/null`), sets
+constructs the per-kind CLI command (`codex exec` + stdin, `claude -p`, `opencode run` +
+`</dev/null`, `pi -p --offline` and `vibe --prompt-file`), sets
 `SPECKIT_FANOUT_LINEAGE_ID={label}` and `SPECKIT_<KIND>_STATE_DIR={stateDir}` environment
 variables to prevent same-kind replica lockfile collisions, runs via `spawnSync` with a
 generous timeout, saves subprocess stdout to `{lineageDir}/logs/fanout-lineage.out`, then
@@ -267,9 +267,11 @@ reset up to six hours out is waited out with the lineage's pool slot freed. A `q
 the lineage's OpenCode Go account in the shared `exhausted.json` file, writes a
 `quota_account_exhausted` row and moves the lineage once to a separate pool on the same model,
 writing a `quota_reroute` row. Pools come from the config's `quotaPools` or the operator's
-`quota-pools.json`, and a new lineage starts past any marked account. The pool rules, the pi
-account folder and the single-dispatch helper are in
-[fallback-router.md](../executor/fallback-router.md).
+`quota-pools.json`, and a new lineage starts past any marked account. The retry ladder, the
+hourly cap and the six-hour wait cap are `QUOTA_RETRY_LADDER_MS`, `QUOTA_RECOVERIES_PER_HOUR` and
+`QUOTA_WAIT_CAP_MS` in `scripts/lib/quota-recovery.cjs`, which `scripts/fanout-pool.cjs` calls
+through `decideQuotaAction`. The pool rules, the pi account folder and the single-dispatch helper
+are in [fallback-router.md](../executor/fallback-router.md).
 
 ### Completion, Preview and Diagnostics
 
@@ -321,7 +323,8 @@ Those two carriers also hold `concurrency`, the width block `{configured, observ
 | `scripts/frontier-admit.cjs` | `readNodeStore`, `expansiveBudget` and `LOOP_DEFAULT_MAX_ITERATIONS` used for the frontier partition and lineage budgets, and the node counts on each progress row |
 | `scripts/fanout-salvage.cjs` | Called post-subprocess for write-failure recovery; `readLineagePassSummary` for the progress-row iterations, last commit and flagged passes |
 | `scripts/lib/cli-guards.cjs` | `readClaudeStreamFinalText`, which the pending-question and quota checks read a claude stream-json log through |
-| `scripts/fanout-pool.cjs` | `runCappedPool` for concurrency cap + ledger; reads a `stopped` row as a closed lineage |
+| `scripts/fanout-pool.cjs` | `runCappedPool` for concurrency cap + ledger; reads a `stopped` row as a closed lineage; routes a quota-family failure through `decideQuotaAction` |
+| `scripts/lib/quota-recovery.cjs` | `decideQuotaAction` and the recovery constants `QUOTA_RETRY_LADDER_MS`, `QUOTA_RECOVERIES_PER_HOUR` and `QUOTA_WAIT_CAP_MS` |
 | `lib/deep-loop/executor-config.ts` | `parseFanoutConfig`, `expandLineages` imported via TSX |
 | `lib/deep-loop/lineage-timestamp-window.ts` | Post-attempt completion check, including the research stop-reason evidence |
 | `lib/deep-loop/executor-audit.ts` | `EXECUTOR_STATE_ENV_BY_KIND` constants for per-kind state dir naming |

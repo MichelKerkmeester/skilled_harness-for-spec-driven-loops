@@ -13,7 +13,7 @@ trigger_phrases:
 
 ## 1. OVERVIEW
 
-`.codex/hooks/` holds 27 links and this README. Codex finds its hooks by reading `.codex/hooks.json` in a trusted checkout. Every command in that file names a real path under `.skilled/`, so nothing in this folder runs on its own.
+`.codex/hooks/` holds 29 links and this README. Codex finds its hooks by reading `.codex/hooks.json` in a trusted checkout. Every command in that file names a real path under `.skilled/`, so nothing in this folder runs on its own.
 
 Each link exists so you can find an entry and compare it with another runtime. Most point at a script that holds the work. Some point at a thin adapter that turns a Codex event into a call on a shared core. A few point at a compiled runtime adapter or at a one-line re-export. [The hook library](../../.skilled/hooks/README.md) holds the cores and the coverage matrix.
 
@@ -66,12 +66,14 @@ One row per link. The event and matcher come from `.codex/hooks.json`, and the f
 | `handover-context-nudge.mjs` | `PostToolUse` (no matcher) | thin adapter | `.skilled/hooks/session-handover/codex/handover-context-nudge.mjs` | A handoff note request once the transcript fills past the threshold. |
 | `handover-prompt-seed.mjs` | `UserPromptSubmit` | thin adapter | `.skilled/hooks/session-handover/codex/handover-prompt-seed.mjs` | The seed instructions for a relaunch prompt. An operator prompt withdraws a pending hop. |
 | `handover-stop-arm.mjs` | `Stop` | full script | `.skilled/hooks/session-handover/codex/handover-stop-arm.mjs` | Arms the relaunch record and starts the killer. Without `SKILLED_LOOP_ID` it does nothing. |
+| `native-mcp-advisory.cjs` | `SessionStart` | full script | `.skilled/hooks/native-mcp-advisory/cli/native-mcp-advisory.cjs` | The native MCP routing advisory in the session context. Fails open. |
 | `mcp-route-guard.cjs` | `PreToolUse` (`mcp__.*`) | thin adapter | `.skilled/hooks/mcp-route-guard/codex/mcp-route-guard.cjs` | An advisory note for a misrouted MCP tool. Never a refusal. |
 | `overlay-guard.cjs` | `PreToolUse` (`apply_patch\|edit`) | thin adapter | `.skilled/hooks/overlay-guard/codex/overlay-guard.cjs` | A refusal when an overlay manifest owns any file in the call. |
 | `post-edit-quality.cjs` | `PostToolUse` (`apply_patch\|edit`) | full script | `.skilled/hooks/post-edit-quality/codex/post-edit-quality.cjs` | Checker warnings for the edited file and one dist-staleness banner per patch. |
 | `session-cleanup.sh` | `Stop` | full script | `.skilled/scripts/session-cleanup.sh` | Kills the MCP helper processes owned by `SESSION_CLEANUP_PID`. Without that pid it logs a skip unless the orphan sweep is enabled. |
 | `session-start.js` | `SessionStart` | compiled adapter | `.skilled/skills/system-spec-kit/runtime/dist/hooks/codex/session-start.js` | A primed context brief. |
 | `session-stop.js` | `Stop` | compiled adapter | `.skilled/skills/system-spec-kit/runtime/dist/hooks/codex/session-stop.js` | A token-usage snapshot and updated session state. No message. |
+| `spec-gate-answer.mjs` | `PostToolUse` (`request_user_input`) | thin adapter | `.skilled/skills/system-spec-kit/runtime/hooks/codex/spec-gate-answer.mjs` | Binds, rebinds or skips the session's spec folder from an answered folder question. It prints nothing. |
 | `spec-gate-classify.mjs` | `UserPromptSubmit` | thin adapter | `.skilled/skills/system-spec-kit/runtime/hooks/codex/spec-gate-classify.mjs` | Gate state for the turn. It emits no question. |
 | `spec-gate-enforce.mjs` | `PreToolUse` (`exec\|Bash\|apply_patch\|edit`) | thin adapter | `.skilled/skills/system-spec-kit/runtime/hooks/codex/spec-gate-enforce.mjs` | A refusal until the spec folder is named when `SYSTEM_SPEC_GATE_ENFORCE=1`. Otherwise a notice on the first mutation. |
 | `user-prompt-submit.js` | `UserPromptSubmit` | compiled adapter | `.skilled/skills/system-spec-kit/runtime/dist/hooks/codex/user-prompt-submit.js` | An advisor brief in the envelope. |

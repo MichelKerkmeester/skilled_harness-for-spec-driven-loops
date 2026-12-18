@@ -63,8 +63,8 @@ pi ignores an env key and reads the key in its agent folder, so a per-account ag
 
 ### In Scope
 - Add a shared exhausted-account file that every fan-out run and single dispatch reads and writes, holding each spent account until the stated reset, a printed `resets in` time or six hours.
-- Start a fan-out lineage on the first pool whose account is not marked, mark the account on a `quota` failure and never reroute onto a marked account.
-- Add `scripts/quota-failover-run.cjs`, which runs one `opencode` or `pi` call on the first unmarked account and retries on the next after a usage-limit reply.
+- Start a fan-out lineage on the first pool whose account is not marked, or on the first pool when every account is marked, mark the account on a `quota` failure and never reroute onto a marked account.
+- Add `scripts/quota-failover-run.cjs`, which runs one `opencode` or `pi` call on the first unmarked account and retries on the next after a usage-limit reply. When every account is marked, the one whose hold ends first gets a single try, because a mark can be stale.
 - Serve `cli-pi` lineages and pi calls from a `pi-agent/auth.json` in each account's data home, with the operator's other pi files linked in.
 - Point the cli-opencode and cli-pi dispatch docs at the helper, and amend `cli-opencode/SKILL.md` §3, which forbids a packet-local wrapper, to name the shared helper.
 

@@ -15,7 +15,7 @@ trigger_phrases:
 
 `.pi/extensions/` is where Pi finds the hook adapters this repository registers. Pi scans the top-level `*.ts` files in the folder and calls each file's default export with an `ExtensionAPI` handle. Nothing here needs a line in the `extensions` list of [`.pi/settings.json`](../settings.json).
 
-All 21 entries are plain files that `sync-hook-registrations.cjs` renders from one template. Each imports its adapter inside an async factory and hands Pi to it. The adapter holds the handlers, so a behavior change belongs in the adapter or in the core it calls, and a change to the entry belongs in the template. When the import fails, because the Skilled checkout is missing or out of date, the entry turns its hook off. Pi then shows one notice for the session that names every such entry and the first error, in place of one load error per entry. An adapter that throws while it registers is not caught, so Pi still reports it as a load error. The folder holds one symlink, `lib/claude-hook-adapter.ts`, and Pi never loads it as an entry. The two session bridges import the same adapter at its real path under `.skilled/`, so the link is there for browsing only.
+All 23 entries are plain files that `sync-hook-registrations.cjs` renders from one template. Each imports its adapter inside an async factory and hands Pi to it. The adapter holds the handlers, so a behavior change belongs in the adapter or in the core it calls, and a change to the entry belongs in the template. When the import fails, because the Skilled checkout is missing or out of date, the entry turns its hook off. Pi then shows one notice for the session that names every such entry and the first error, in place of one load error per entry. An adapter that throws while it registers is not caught, so Pi still reports it as a load error. The folder holds one symlink, `lib/claude-hook-adapter.ts`, and Pi never loads it as an entry. The two session bridges import the same adapter at its real path under `.skilled/`, so the link is there for browsing only.
 
 The adapters live with the concern that owns them. The guard adapters sit under `.skilled/hooks/<concern>/pi/`, and the rest sit in a `pi/` folder under the skill that owns them. The shared cores and the link folders are indexed in the [hook library README](../../.skilled/hooks/README.md).
 
@@ -198,7 +198,7 @@ The third command proves that every entry still resolves. It reads the hook regi
 node .skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/sync-hook-registrations.cjs --check
 ```
 
-Expected result: `[hook-registration-sync] PASS: 4 registration files match the 35-hook registry; 21 Pi extensions resolve.` with exit code 0.
+Expected result: `[hook-registration-sync] PASS: 2 registration files match the 35-hook registry; 23 Pi extensions resolve.` with exit code 0.
 
 ---
 

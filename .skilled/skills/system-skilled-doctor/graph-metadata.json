@@ -99,7 +99,12 @@
     "mcp doctor",
     "run the mcp doctor",
     "doctor mcp",
-    "doctor:mcp"
+    "doctor:mcp",
+    "retry-loop-stall hook",
+    "retry loop stall advisory never fired",
+    "agent kept retrying the same failing tool",
+    "diagnose a hook that never fired",
+    "same tool failed three times"
   ],
   "derived": {
     "trigger_phrases": [

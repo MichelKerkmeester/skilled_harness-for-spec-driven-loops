@@ -60,7 +60,7 @@ The link in `.claude/hooks/` points at the same adapter. It sits beside that pat
 One row per link. The Event column names the Claude Code event and matcher that carries the entry. The core column is the file the link resolves to, written from the repository root.
 
 <details>
-<summary>All 32 entries</summary>
+<summary>All 35 entries</summary>
 
 | Entry | Event | Real file or core | Effect |
 |---|---|---|---|
@@ -73,6 +73,7 @@ One row per link. The Event column names the Claude Code event and matcher that 
 | `install-codex-hooks.mjs` | SessionStart | `.skilled/bin/install-codex-hooks.mjs` | Runs `--check` and reports Codex hook drift as a warning. |
 | `handover-compact-pointer.mjs` | SessionStart | `.skilled/hooks/session-handover/claude/handover-compact-pointer.mjs` | Adds a pointer to the handoff note after a compaction. |
 | `sync-claude-user-hooks.mjs` | SessionStart | `.skilled/bin/sync-claude-user-hooks.mjs` | Copies this registration into the user settings, silently. |
+| `native-mcp-advisory.cjs` | SessionStart | `.skilled/hooks/native-mcp-advisory/cli/native-mcp-advisory.cjs` | Adds the native MCP routing advisory to the session context, and fails open. |
 | `user-prompt-submit.js` | UserPromptSubmit | `.skilled/skills/system-spec-kit/runtime/dist/hooks/claude/user-prompt-submit.js` | Spawns the advisor build and relays its JSON. |
 | `spec-gate-classify.mjs` | UserPromptSubmit | `.skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-classify.mjs` | Records the prompt's gate state, with no output on the turn. |
 | `handover-context-nudge.mjs` | UserPromptSubmit, PostToolUse | `.skilled/hooks/session-handover/claude/handover-context-nudge.mjs` | Adds the handoff text when the context window fills. |
@@ -89,6 +90,7 @@ One row per link. The Event column names the Claude Code event and matcher that 
 | `post-edit-quality.cjs` | PostToolUse Write, Edit | `.skilled/hooks/post-edit-quality/claude/post-edit-quality.cjs` | Adds the quality warning for the edited file. |
 | `dispatch-audit-posttooluse.mjs` | PostToolUse Bash | `.skilled/hooks/cli-dispatch/claude/dispatch-audit-posttooluse.mjs` | Appends a redacted audit line for a completed dispatch. |
 | `decision-capture-posttooluse.mjs` | PostToolUse AskUserQuestion | `.skilled/hooks/decision-capture/claude/decision-capture-posttooluse.mjs` | Queues the answered question for the capture log. |
+| `spec-gate-answer.mjs` | PostToolUse AskUserQuestion | `.skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-answer.mjs` | Binds, rebinds or skips the session's spec folder from an answered folder question, with no output. |
 | `retry-loop-stall.cjs` | PostToolUse, PostToolUseFailure (every tool) | `.skilled/hooks/retry-loop-stall/claude/retry-loop-stall.cjs` | Adds one advisory when the same tool fails three times in a row, and clears the count on a success. |
 | `env-secret-guard-after.cjs` | PostToolUse Bash | `.skilled/hooks/env-secret-guard/command-hook/env-secret-guard-after.cjs` | Runs the after-call branch of the guard, undoing a dotenv write and reporting a leaked value. |
 | `session-stop.js` | Stop | `.skilled/skills/system-spec-kit/runtime/dist/hooks/claude/session-stop.js` | Stores the token snapshot and updates session state. |
@@ -150,13 +152,13 @@ Expected: `✅ VALID` with zero issues, exit 0.
 find .claude/hooks -maxdepth 1 -type l | wc -l
 ```
 
-Expected: `33`. That is the number of links in the folder.
+Expected: `35`. That is the number of links in the folder.
 
 ```bash
 grep -oE '(node|bash|python3) \.skilled/[^ ]+' .claude/settings.json | sort -u | wc -l
 ```
 
-Expected: `33`. The two numbers agree when every link has a registration and every registration has a link.
+Expected: `35`. The two numbers agree when every link has a registration and every registration has a link.
 
 ```bash
 find .claude/hooks -maxdepth 1 -type l ! -exec test -e {} \; -print
