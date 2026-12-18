@@ -1,5 +1,5 @@
 {
-  "manifestHash": "75676fe427d4bbc47627ebd993294dda6eef3464e8b04be5352ab56cd410f752",
+  "manifestHash": "a1048f786cd6eef148ba6fddb8f1b2b7c836105af43094ff7de42a456093c314",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -2073,6 +2073,9 @@
     ],
     "006 verification operator decisions": [
       "006-verification operator decisions"
+    ],
+    "006 vibe account pools operator decisions": [
+      "006-vibe-account-pools operator decisions"
     ],
     "007 advisor routing and recipes review": [
       "007-advisor-routing-and-recipes review"
