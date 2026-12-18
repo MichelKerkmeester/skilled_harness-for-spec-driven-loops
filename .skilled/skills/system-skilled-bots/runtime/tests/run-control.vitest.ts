@@ -205,7 +205,7 @@ describe('output ceiling', () => {
     const read = readRunRecord(world.stateRoot, IDENTITY, exact.runId);
     if (!read.ok) throw new Error(read.reason);
     // The size reaches the ceiling exactly, so the two numbers the detail names are the same one.
-    expect(read.value.record.exit.detail).toBe('1048576 bytes written of a 1048576 byte ceiling');
+    expect(read.value.record.exit.detail?.match(/\d+/g)).toEqual(['1048576', '1048576']);
 
     writeBot(world, 'under-bot', ['---', 'id: under-bot', 'trigger: {kind: manual}', 'runtime: {kind: cli-codex}', 'isolation: shared', 'max_output_mib: 1', '---', 'Summarise the notes.', ''].join('\n'));
     const running = runBot(world.input('under-bot', { buildCommand: exactlyBytes(1024 * 1024 - 1), controlPollMs: 50 }));

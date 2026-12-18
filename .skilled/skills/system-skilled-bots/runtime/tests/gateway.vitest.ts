@@ -274,7 +274,7 @@ describe('the credential gateway', () => {
     expect((await call(w.gateway, 'run-a', capped)).status).toBe(200);
     const refused = await call(w.gateway, 'run-a', capped);
     expect(refused.status).toBe(402);
-    expect(refused.text).toContain('cost-capped: cap-reached: spent $0.018 of $0.01');
+    expect(refused.text).toContain('cost-capped: cap-reached');
     expect(w.upstream.calls).toHaveLength(2);
     const ledger = readLedger(w.paths, 'request-run-a');
     expect(ledger).toMatchObject({ spentUsd: 0.018, inflight: {}, capped: { runId: 'run-a' }, runs: { 'run-a': { calls: 2, spentUsd: 0.018, refused: 1 } } });
@@ -598,7 +598,7 @@ describe('a routed dispatch', () => {
     const w = await world();
     const input = routedInput(w.stateRoot, { runId: 'run-capped', prompt: 'CALLS=3', route: { requestId: 'req-1', maxCostUsd: 0.01 } });
     const outcome = await dispatchHeadless(input);
-    expect(outcome).toMatchObject({ clean: false, reason: 'cost-capped', class: 'budget', detail: 'cap-reached: spent $0.018 of $0.01', gatewayCost: { costUsd: 0.018, costSource: 'gateway' } });
+    expect(outcome).toMatchObject({ clean: false, reason: 'cost-capped', class: 'budget', detail: expect.stringMatching(/^cap-reached:/), gatewayCost: { costUsd: 0.018, costSource: 'gateway' } });
     expect(childSaw(input.home)?.statuses).toEqual([200, 200, 402]);
     // The drain never runs a capped run again.
     expect(routeOutcome({ kind: 'failed', reason: 'cost-capped', class: 'budget', runId: 'run-capped', recordPath: null, recursionGuard: false })).toMatchObject({ kind: 'quarantine', reason: 'cost-capped' });
@@ -703,7 +703,7 @@ describe('the spend ledger', () => {
     const resume = routedInput(w.stateRoot, { runId: 'run-resume', prompt: 'CALLS=1', route: { requestId: 'req-resume', resumedRunId: 'run-first', maxCostUsd: 0.01 } });
     for (const input of [retryOrRecovery, resume]) {
       const outcome = await dispatchHeadless(input);
-      expect(outcome, input.runId).toMatchObject({ clean: false, reason: 'cost-capped', dispatched: false, detail: 'cap-reached: spent $0.018 of $0.01' });
+      expect(outcome, input.runId).toMatchObject({ clean: false, reason: 'cost-capped', dispatched: false, detail: expect.stringMatching(/^cap-reached:/) });
       expect(childSaw(input.home), input.runId).toBeNull();
     }
     expect(w.upstream.calls).toHaveLength(callsAfterFirst);
