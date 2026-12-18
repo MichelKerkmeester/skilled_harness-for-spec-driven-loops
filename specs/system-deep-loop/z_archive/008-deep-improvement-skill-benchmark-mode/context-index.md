@@ -1,3 +1,12 @@
+---
+title: "Context Index: 008-deep-improvement-skill-benchmark-mode (Phase Restructure Note)"
+description: "Migration bridge that maps the two removed placeholder phases of the deep-improvement skill-benchmark packet to the real phase children."
+trigger_phrases:
+  - "deep improvement context index"
+  - "skill benchmark phase restructure"
+importance_tier: "normal"
+contextType: "general"
+---
 # Context index — 122 phase restructure
 
 Migration bridge for the phase-parent `122-deep-improvement-skill-benchmark-mode`.

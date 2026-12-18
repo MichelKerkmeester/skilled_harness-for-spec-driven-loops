@@ -36,7 +36,7 @@ _memory:
 <!-- ANCHOR:directive -->
 ## 1. DURABLE DIRECTIVE
 
-**Objective:** Review the 40 commits `ba56b03412..5d9c970447` on main in ten deep-review iterations, confirm the 092 epic's work and its merge resolution are intact, record every confirmed error and open end with a ranked fix, then fix confirmed P2s 1 to 10 except P2 4 in five children, review them in a sixth and fix that review's findings in a seventh.
+**Objective:** Review the 40 commits `ba56b03412..5d9c970447` on main in ten review iterations, confirm the 092 epic's work and merge resolution are intact, record every confirmed error and open end with a ranked fix, then fix confirmed P2s 1 to 10 except P2 4 in five children, review them in a sixth and fix that review's findings in a seventh.
 
 ### Decisions
 
@@ -44,12 +44,12 @@ Frozen choices. Changing one is an amendment.
 
 | ID | Decision |
 |----|----------|
-| D1 | `/deep:review:auto` with `--max-iterations=10 --stop-policy=max-iterations`, executor cli-pi `deepseek-v4.1-flash` at `max` on the DevPass route; the cline route only if DevPass fails |
-| D2 | The review changes no product file; fixes land only through the phase children, which own disjoint files |
-| D5 | Each phase is planned by the orchestrator and built by DeepSeek V4.1 Flash at `max` through cli-pi, one change per brief; the orchestrator verifies every builder report |
+| D1 | `/deep:review:auto`, 10 iterations, max-iterations stop policy, cli-pi `deepseek-v4.1-flash` at `max` on DevPass, cline only if DevPass fails |
+| D2 | The review changes no product file; fixes land only in the phase children, on disjoint files |
+| D5 | The orchestrator plans each phase and checks each builder report; DeepSeek V4.1 Flash at `max` builds it via cli-pi, one change per brief |
 | D6 | P2 4 is the master orchestrator's at merge; P2 11 and P2 12 are build nothing |
-| D3 | A finding stays only when a rerun or a read line proves it, marked CONFIRMED with that evidence |
-| D4 | Every recommendation kept passes `.skilled/repo-rules/prevent-overengineering.md` |
+| D3 | A finding stays only with rerun or read-line proof, marked CONFIRMED with it |
+| D4 | Kept recommendations pass `.skilled/repo-rules/prevent-overengineering.md` |
 
 <!-- /ANCHOR:directive -->
 

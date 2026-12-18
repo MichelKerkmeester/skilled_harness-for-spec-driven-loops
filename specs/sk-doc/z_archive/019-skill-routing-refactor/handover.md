@@ -13,8 +13,8 @@ _memory:
     packet_pointer: "sk-doc/z_archive/019-skill-routing-refactor"
     last_updated_at: "2026-07-25T07:50:37Z"
     last_updated_by: "opencode"
-    recent_action: "Corrected both reducers, synthesized the existing alignment and research evidence, and strictly validated phases 017 and 018"
-    next_safe_action: "Review the two dirty worktrees, then decide how to integrate them without weakening the recorded findings"
+    recent_action: "Corrected both reducers and validated phases 017 and 018"
+    next_safe_action: "Review the two dirty worktrees, then plan their integration"
     blockers: []
     completion_pct: 90
 ---

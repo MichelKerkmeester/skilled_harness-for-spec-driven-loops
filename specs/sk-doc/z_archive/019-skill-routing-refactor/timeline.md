@@ -13,8 +13,9 @@ _memory:
   continuity:
     packet_pointer: "sk-doc/019-skill-routing-refactor"
     last_updated_at: "2026-07-24T13:55:19Z"
-    recent_action: "Traced the complete 162-commit chronology across the current packet and its renamed source paths, then recorded the five structural epochs."
-    next_safe_action: "Use the current phase map and child metadata as the operational source of truth for the remaining packet work."
+    last_updated_by: "claude"
+    recent_action: "Recorded the 162-commit chronology in five epochs"
+    next_safe_action: "Use the phase map and child metadata as the source of truth"
     completion_pct: 100
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: timeline | v2.2 -->
@@ -42,6 +43,18 @@ _memory:
 > grouping are in [spec.md](./spec.md). The verify-first audit register and remediation
 > wave outcomes are in [research/remediation-plan.md](./research/remediation-plan.md).
 
+<!-- ANCHOR:metadata -->
+## METADATA
+**Subject:** Skill-routing refactor chronology
+**Status:** Complete
+**Started:** 2026-07-12
+**Last updated:** 2026-07-24
+**Owner:** recovered from git log over the packet's current and former paths
+<!-- /ANCHOR:metadata -->
+
+---
+
+<!-- ANCHOR:timeline -->
 ## 0. The five epochs
 
 ~~~
@@ -332,3 +345,19 @@ children's internal evidence while changing their parentage and direct numbering
 shared research from implementation phases while keeping the fleet router-unification
 program flat and chronologically legible. This is the newest structural state on
 skilled/v4.0.0.0 and the endpoint of the timeline recorded here.
+<!-- /ANCHOR:timeline -->
+
+---
+
+<!-- ANCHOR:milestones -->
+## MILESTONES
+**Epoch one, origin and rename:** Status: Done. Evidence: section A.
+
+**Epoch two, the A–F workstream builds:** Status: Done. Evidence: section B.
+
+**Epoch three, the luna+sol second-pass audit and remediation:** Status: Done. Evidence: section C.
+
+**Epoch four, research consolidation and renumbering:** Status: Done. Evidence: section D.
+
+**Epoch five, ungroup 015 and extract the sk-code research:** Status: Done, last commit 2026-07-24. Evidence: section E.
+<!-- /ANCHOR:milestones -->
