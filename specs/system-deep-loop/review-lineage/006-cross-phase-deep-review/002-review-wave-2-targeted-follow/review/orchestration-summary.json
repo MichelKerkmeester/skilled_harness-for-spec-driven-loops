@@ -1,0 +1,104 @@
+{
+  "run_id": "1797618329102-bhj1qw",
+  "loop_type": "review",
+  "spec_folder": "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/002-review-wave-2-targeted-follow",
+  "base_artifact_dir": "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/002-review-wave-2-targeted-follow/review",
+  "total_cli_lineages": 4,
+  "frontier_partition": {
+    "w2-1": [
+      "F-1-001"
+    ],
+    "w2-2": [
+      "F-1-002"
+    ],
+    "w2-3": [
+      "F-1-003"
+    ],
+    "w2-4": [
+      "F-1-004"
+    ]
+  },
+  "orphaned_lineages": [],
+  "total": 4,
+  "succeeded": 4,
+  "failed": 0,
+  "all_failed": false,
+  "completed_with_containment_advisory": 0,
+  "concurrency": {
+    "configured": 4,
+    "observed_peak": 4,
+    "mean_in_flight": 2.8
+  },
+  "preempted": 0,
+  "gauges": {
+    "lag": 0,
+    "pending": 0,
+    "failed": 0
+  },
+  "failure_classes": {
+    "timeout": 0,
+    "exit": 0,
+    "salvage_miss": 0,
+    "artifact_miss": 0,
+    "projection_refusal": 0,
+    "unattributed_state_log": 0,
+    "needs_input": 0,
+    "quota": 0,
+    "rate_limit": 0
+  },
+  "lineages": [
+    {
+      "label": "w2-1",
+      "status": "succeeded",
+      "failure_class": null,
+      "exit_code": 0,
+      "rerun_command": null
+    },
+    {
+      "label": "w2-2",
+      "status": "succeeded",
+      "failure_class": null,
+      "exit_code": 0,
+      "rerun_command": null
+    },
+    {
+      "label": "w2-3",
+      "status": "succeeded",
+      "failure_class": null,
+      "exit_code": 0,
+      "rerun_command": null
+    },
+    {
+      "label": "w2-4",
+      "status": "succeeded",
+      "failure_class": null,
+      "exit_code": 0,
+      "rerun_command": null
+    }
+  ],
+  "timestamp_anomalies": [
+    {
+      "label": "w2-1",
+      "state_log": "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/002-review-wave-2-targeted-follow/review/lineages/w2-1/deep-review-state.jsonl",
+      "window": {
+        "start_at_iso": "2026-12-18T18:25:29.126Z",
+        "end_at_iso": "2026-12-18T18:50:07.262Z",
+        "tolerance_ms": 120000
+      },
+      "counts": {
+        "anomalous": 1,
+        "untimestamped": 0,
+        "unparseable": 0,
+        "total": 22
+      },
+      "sample": [
+        {
+          "index": 16,
+          "reason": "after_window",
+          "timestamp": "2026-12-18T19:00:00.000Z",
+          "deltaMs": 472738
+        }
+      ]
+    }
+  ]
+}

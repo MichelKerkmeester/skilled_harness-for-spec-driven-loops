@@ -1,0 +1,19 @@
+{
+  "specFolder": "system-deep-loop/review-lineage/006-cross-phase-deep-review/002-review-wave-2-targeted-follow",
+  "description": "Phase 2: review-wave-2-targeted-follow",
+  "keywords": [
+    "phase",
+    "review-wave-2-targeted-follow"
+  ],
+  "lastUpdated": "2026-12-18T18:24:07.463Z",
+  "specId": "002",
+  "folderSlug": "review-wave-2-targeted-follow",
+  "parentChain": [
+    "system-deep-loop",
+    "review-lineage",
+    "006-cross-phase-deep-review"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

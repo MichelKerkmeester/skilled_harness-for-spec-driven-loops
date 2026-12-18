@@ -1,0 +1,1 @@
+{"executors":[{"kind":"cli-mistral-vibe","model":"mistral-5-flash","label":"w3","count":3,"timeoutSeconds":900}],"concurrency":3}

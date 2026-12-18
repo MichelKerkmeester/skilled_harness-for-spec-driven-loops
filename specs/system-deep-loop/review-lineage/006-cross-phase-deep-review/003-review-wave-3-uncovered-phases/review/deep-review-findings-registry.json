@@ -1,0 +1,1300 @@
+{
+  "mergedFrom": [
+    "w3-1",
+    "w3-2",
+    "w3-3"
+  ],
+  "lineageExecutors": {
+    "w3-1": {
+      "kind": "cli-mistral-vibe",
+      "model": "mistral-5-flash",
+      "reasoningEffort": null
+    },
+    "w3-2": {
+      "kind": "cli-mistral-vibe",
+      "model": "mistral-5-flash",
+      "reasoningEffort": null
+    },
+    "w3-3": {
+      "kind": "cli-mistral-vibe",
+      "model": "mistral-5-flash",
+      "reasoningEffort": null
+    }
+  },
+  "mergedVerdict": "FAIL",
+  "failedRequiredGateIds": [
+    "coverage"
+  ],
+  "openFindings": [
+    {
+      "findingId": "w3-2-F-4-001",
+      "severity": "P1",
+      "title": "019/008 review.md summary declares the packet clean (p1=0) while its own F-09 finding verifiably remains open in the shipped playbook",
+      "file": "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/008-docs-and-pictures/review/review.md",
+      "line": 297,
+      "description": "review.md:296-297 state 'Review status: clean' and 'COUNTS p0=0 p1=0 p2=8' while review.md:280 states 'F-09 is not fixed and stays a P1', and the shipped playbook verifiably still teaches the removed Chat/Activity/Inbox tabs (manual-testing-playbook.md:1287,1471,1493,1776,1789,2367; conversations/chat-multi-turn-and-history.md:15,89,90; chat-first-send-and-reply.md:15,86,87; chat-failed-send.md:15,92,93; chat-long-markdown-reply.md:218; chat-fixture-transcripts-render.md:622; chat-failed-line-stays-with-its-conversation.md:15), so the summary understates the packet's open severity",
+      "findingClass": "maintainability - closure-record integrity (summary contradicts its own findings and the verified shipped state)",
+      "deltaStatus": "active",
+      "scopeProof": "Every cited path sits inside frontier node F-1-002's scope (.skilled/skills/system-skilled-bots and specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/008-docs-and-pictures)",
+      "affectedSurfaceHints": [],
+      "contentHash": null,
+      "refines": null,
+      "dimension": "correctness",
+      "firstSeen": 4,
+      "lastSeen": 4,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 4,
+          "from": null,
+          "to": "P1",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "correctness"
+      ],
+      "mergedFindingIds": [],
+      "_lineages": [
+        "w3-2"
+      ],
+      "_severity_by_lineage": {
+        "w3-2": "P1"
+      },
+      "_cluster_id": "fcl-dba7276c819f",
+      "_corroboration": 1,
+      "_uncorroborated": true
+    },
+    {
+      "findingId": "W3-3-P2-001",
+      "severity": "P2",
+      "title": "frameSessionMismatch returns null for frames whose scope lacks identity fields",
+      "file": ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
+      "line": 2334,
+      "description": "",
+      "findingClass": null,
+      "deltaStatus": null,
+      "scopeProof": null,
+      "affectedSurfaceHints": [],
+      "contentHash": null,
+      "refines": null,
+      "dimension": "correctness",
+      "firstSeen": 1,
+      "lastSeen": 1,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 1,
+          "from": null,
+          "to": "P2",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "correctness"
+      ],
+      "mergedFindingIds": [],
+      "_lineages": [
+        "w3-3"
+      ],
+      "_severity_by_lineage": {
+        "w3-3": "P2"
+      },
+      "_cluster_id": "fcl-b9b02159acfd",
+      "_corroboration": 1,
+      "_uncorroborated": true
+    },
+    {
+      "findingId": "W3-3-P1-001",
+      "severity": "P1",
+      "title": "Ledger frame hash chain not verified on the admission read path",
+      "file": ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
+      "line": 2304,
+      "description": "",
+      "findingClass": null,
+      "deltaStatus": null,
+      "scopeProof": null,
+      "affectedSurfaceHints": [],
+      "contentHash": null,
+      "refines": null,
+      "dimension": "correctness",
+      "firstSeen": 1,
+      "lastSeen": 1,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 1,
+          "from": null,
+          "to": "P1",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "correctness"
+      ],
+      "mergedFindingIds": [],
+      "_lineages": [
+        "w3-3"
+      ],
+      "_severity_by_lineage": {
+        "w3-3": "P1"
+      },
+      "_cluster_id": "fcl-b42244b13334",
+      "_corroboration": 1,
+      "_uncorroborated": true
+    },
+    {
+      "findingId": "W3-3-P2-002",
+      "severity": "P2",
+      "title": "Non-iteration state-log rows are never checked for ledger frame backing",
+      "file": ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
+      "line": 2428,
+      "description": "",
+      "findingClass": null,
+      "deltaStatus": null,
+      "scopeProof": null,
+      "affectedSurfaceHints": [],
+      "contentHash": null,
+      "refines": null,
+      "dimension": "correctness",
+      "firstSeen": 1,
+      "lastSeen": 1,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 1,
+          "from": null,
+          "to": "P2",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "correctness"
+      ],
+      "mergedFindingIds": [],
+      "_lineages": [
+        "w3-3"
+      ],
+      "_severity_by_lineage": {
+        "w3-3": "P2"
+      },
+      "_cluster_id": "fcl-9d436b398575",
+      "_corroboration": 1,
+      "_uncorroborated": true
+    },
+    {
+      "findingId": "W3-3-P2-003",
+      "severity": "P2",
+      "title": "plan.md inventory citations are stale and do not open to the named symbols in the current code",
+      "file": "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/003-cli-fanout-output-audit/plan.md",
+      "line": null,
+      "description": "",
+      "findingClass": null,
+      "deltaStatus": null,
+      "scopeProof": null,
+      "affectedSurfaceHints": [],
+      "contentHash": null,
+      "refines": null,
+      "dimension": "correctness",
+      "firstSeen": 3,
+      "lastSeen": 3,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 3,
+          "from": null,
+          "to": "P2",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "correctness"
+      ],
+      "mergedFindingIds": [],
+      "_lineages": [
+        "w3-3"
+      ],
+      "_severity_by_lineage": {
+        "w3-3": "P2"
+      },
+      "_cluster_id": "fcl-953a01fd7505",
+      "_corroboration": 1,
+      "_uncorroborated": true
+    },
+    {
+      "findingId": "R1-P2-002--a74a4b64cafc",
+      "severity": "P2",
+      "title": "Probe exits for kinds secret, unreachable and failed write no listener health record, so status shows a reasonless down",
+      "file": ".skilled/bin/bots.cjs",
+      "line": 3056,
+      "description": "",
+      "findingClass": null,
+      "deltaStatus": null,
+      "scopeProof": null,
+      "affectedSurfaceHints": [],
+      "contentHash": null,
+      "refines": null,
+      "dimension": "correctness",
+      "firstSeen": 1,
+      "lastSeen": 1,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 1,
+          "from": null,
+          "to": "P2",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "correctness"
+      ],
+      "mergedFindingIds": [],
+      "_lineages": [
+        "w3-1"
+      ],
+      "_severity_by_lineage": {
+        "w3-1": "P2"
+      },
+      "_conflictOf": "R1-P2-002",
+      "_conflict_id": "R1-P2-002--a74a4b64cafc",
+      "_conflicts": [
+        {
+          "relation": "CONTRADICTS",
+          "originalId": "R1-P2-002",
+          "peerId": "R1-P2-002--988b98d92f09",
+          "peerLineages": [
+            "w3-1"
+          ],
+          "basis": "same-id-different-content"
+        }
+      ],
+      "_cluster_id": "fcl-edd7a6149895",
+      "_corroboration": 1,
+      "_uncorroborated": true
+    },
+    {
+      "findingId": "R1-P2-002--988b98d92f09",
+      "severity": "P2",
+      "title": "Probe exits for unmapped kinds -- secret in all seven in-scope adapters, failed in five, open in ntfy -- write no listener health record, so status shows a reasonless down; unreachable is produced by no in-scope adapter",
+      "file": ".skilled/bin/bots.cjs",
+      "line": 3056,
+      "description": "",
+      "findingClass": null,
+      "deltaStatus": null,
+      "scopeProof": null,
+      "affectedSurfaceHints": [],
+      "contentHash": null,
+      "refines": null,
+      "dimension": "correctness",
+      "firstSeen": 5,
+      "lastSeen": 5,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 5,
+          "from": null,
+          "to": "P2",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "correctness"
+      ],
+      "mergedFindingIds": [],
+      "_lineages": [
+        "w3-1"
+      ],
+      "_severity_by_lineage": {
+        "w3-1": "P2"
+      },
+      "_conflictOf": "R1-P2-002",
+      "_conflict_id": "R1-P2-002--988b98d92f09",
+      "_conflicts": [
+        {
+          "relation": "CONTRADICTS",
+          "originalId": "R1-P2-002",
+          "peerId": "R1-P2-002--a74a4b64cafc",
+          "peerLineages": [
+            "w3-1"
+          ],
+          "basis": "same-id-different-content"
+        }
+      ],
+      "_cluster_id": "fcl-edd7a6149895",
+      "_corroboration": 1,
+      "_uncorroborated": true
+    },
+    {
+      "findingId": "R3-P2-001",
+      "severity": "P2",
+      "title": "REQ-008 text names three derivation sources, but installer.vitest.ts derives from CONFIGURED_CHANNELS, a fourth the text does not name",
+      "file": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/018-channel-list-alignment/spec.md",
+      "line": 154,
+      "description": "",
+      "findingClass": null,
+      "deltaStatus": null,
+      "scopeProof": null,
+      "affectedSurfaceHints": [],
+      "contentHash": null,
+      "refines": null,
+      "dimension": "correctness",
+      "firstSeen": 3,
+      "lastSeen": 3,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 3,
+          "from": null,
+          "to": "P2",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "correctness"
+      ],
+      "mergedFindingIds": [],
+      "_lineages": [
+        "w3-1"
+      ],
+      "_severity_by_lineage": {
+        "w3-1": "P2"
+      },
+      "_cluster_id": "fcl-4e623f154ecf",
+      "_corroboration": 1,
+      "_uncorroborated": true
+    },
+    {
+      "findingId": "R4-P2-001",
+      "severity": "P2",
+      "title": "Spec planning text still describes the listener-backoff comment as naming channels, but the commit dropped the hand list for a rule statement the guard pins",
+      "file": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/018-channel-list-alignment/spec.md",
+      "line": 124,
+      "description": "",
+      "findingClass": null,
+      "deltaStatus": null,
+      "scopeProof": null,
+      "affectedSurfaceHints": [],
+      "contentHash": null,
+      "refines": null,
+      "dimension": "correctness",
+      "firstSeen": 4,
+      "lastSeen": 4,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 4,
+          "from": null,
+          "to": "P2",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "correctness"
+      ],
+      "mergedFindingIds": [],
+      "_lineages": [
+        "w3-1"
+      ],
+      "_severity_by_lineage": {
+        "w3-1": "P2"
+      },
+      "_cluster_id": "fcl-bcbd4b11cc1e",
+      "_corroboration": 1,
+      "_uncorroborated": true
+    },
+    {
+      "findingId": "w3-2-F-2-001",
+      "severity": "P1",
+      "title": "spec.md REQ-001 marker-target clause contradicts the shipped README.md marker; AC-001 marked Met with no waiver or ADR",
+      "file": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/011-eval-labels-and-doc-markers/spec.md",
+      "line": 132,
+      "description": "spec.md REQ-001 (line 132) and its Scope list (line 93) still pin parent-skill-check-invariants.test.cjs as the README.md marker target while the shipped marker at .skilled/skills/system-skilled-bots/README.md:104 names doc-truth-markers.vitest.ts; the fix commit d08381b4d42 repointed the marker without amending spec.md, AC-001 (acceptance-criteria.md:55) is marked Met with Waiver '-' and no ADR, and 011 has no decision-record.md.",
+      "findingClass": "traceability",
+      "deltaStatus": "active",
+      "scopeProof": "All cited paths sit inside frontier node F-1-002 scope (specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build and .skilled/skills/system-skilled-bots); check-documentation-drift.cjs is outside the node scope and cited as context only.",
+      "affectedSurfaceHints": [
+        "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/011-eval-labels-and-doc-markers/spec.md",
+        "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/011-eval-labels-and-doc-markers/acceptance-criteria.md",
+        "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/011-eval-labels-and-doc-markers/plan.md",
+        ".skilled/skills/system-skilled-bots/README.md"
+      ],
+      "contentHash": null,
+      "refines": null,
+      "dimension": "correctness",
+      "firstSeen": 2,
+      "lastSeen": 2,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 2,
+          "from": null,
+          "to": "P1",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "correctness"
+      ],
+      "mergedFindingIds": [],
+      "_lineages": [
+        "w3-2"
+      ],
+      "_severity_by_lineage": {
+        "w3-2": "P1"
+      },
+      "_cluster_id": "fcl-34d0d3fe9485",
+      "_corroboration": 1,
+      "_uncorroborated": true
+    },
+    {
+      "findingId": "R1-P2-001",
+      "severity": "P2",
+      "title": "The channelLists() comment claims a lazy read that the module-level USAGE makes unconditional",
+      "file": ".skilled/bin/bots.cjs",
+      "line": 30,
+      "description": "",
+      "findingClass": null,
+      "deltaStatus": null,
+      "scopeProof": null,
+      "affectedSurfaceHints": [],
+      "contentHash": null,
+      "refines": null,
+      "dimension": "correctness",
+      "firstSeen": 1,
+      "lastSeen": 1,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 1,
+          "from": null,
+          "to": "P2",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "correctness"
+      ],
+      "mergedFindingIds": [],
+      "_lineages": [
+        "w3-1"
+      ],
+      "_severity_by_lineage": {
+        "w3-1": "P2"
+      },
+      "_cluster_id": "fcl-1ddf42958b80",
+      "_corroboration": 1,
+      "_uncorroborated": true
+    }
+  ],
+  "findingClusters": [
+    {
+      "clusterKey": "fcl-1ddf42958b80",
+      "lineageCount": 1,
+      "lineages": [
+        "w3-1"
+      ],
+      "findingKeys": [
+        "R1-P2-001"
+      ]
+    },
+    {
+      "clusterKey": "fcl-34d0d3fe9485",
+      "lineageCount": 1,
+      "lineages": [
+        "w3-2"
+      ],
+      "findingKeys": [
+        "w3-2-F-2-001"
+      ]
+    },
+    {
+      "clusterKey": "fcl-4e623f154ecf",
+      "lineageCount": 1,
+      "lineages": [
+        "w3-1"
+      ],
+      "findingKeys": [
+        "R3-P2-001"
+      ]
+    },
+    {
+      "clusterKey": "fcl-953a01fd7505",
+      "lineageCount": 1,
+      "lineages": [
+        "w3-3"
+      ],
+      "findingKeys": [
+        "W3-3-P2-003"
+      ]
+    },
+    {
+      "clusterKey": "fcl-9d436b398575",
+      "lineageCount": 1,
+      "lineages": [
+        "w3-3"
+      ],
+      "findingKeys": [
+        "W3-3-P2-002"
+      ]
+    },
+    {
+      "clusterKey": "fcl-b42244b13334",
+      "lineageCount": 1,
+      "lineages": [
+        "w3-3"
+      ],
+      "findingKeys": [
+        "W3-3-P1-001"
+      ]
+    },
+    {
+      "clusterKey": "fcl-b9b02159acfd",
+      "lineageCount": 1,
+      "lineages": [
+        "w3-3"
+      ],
+      "findingKeys": [
+        "W3-3-P2-001"
+      ]
+    },
+    {
+      "clusterKey": "fcl-bcbd4b11cc1e",
+      "lineageCount": 1,
+      "lineages": [
+        "w3-1"
+      ],
+      "findingKeys": [
+        "R4-P2-001"
+      ]
+    },
+    {
+      "clusterKey": "fcl-dba7276c819f",
+      "lineageCount": 1,
+      "lineages": [
+        "w3-2"
+      ],
+      "findingKeys": [
+        "w3-2-F-4-001"
+      ]
+    },
+    {
+      "clusterKey": "fcl-edd7a6149895",
+      "lineageCount": 1,
+      "lineages": [
+        "w3-1"
+      ],
+      "findingKeys": [
+        "R1-P2-002"
+      ]
+    }
+  ],
+  "clusterCandidates": [],
+  "resolvedFindings": [],
+  "findingsBySeverity": {
+    "P0": 0,
+    "P1": 3,
+    "P2": 8
+  },
+  "openFindingsCount": 11,
+  "resolvedFindingsCount": 0,
+  "activeP0": 0,
+  "activeP1": 3,
+  "activeP2": 8,
+  "distinctActiveP0": 0,
+  "distinctActiveP1": 3,
+  "distinctActiveP2": 7,
+  "findingIdentities": [
+    {
+      "identityKey": "fid-046534481946",
+      "file": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/018-channel-list-alignment/spec.md",
+      "severity": "P2",
+      "findingIds": [
+        "R3-P2-001"
+      ]
+    },
+    {
+      "identityKey": "fid-1505790089eb",
+      "file": ".skilled/bin/bots.cjs",
+      "severity": "P2",
+      "findingIds": [
+        "R1-P2-002--a74a4b64cafc",
+        "R1-P2-002--988b98d92f09"
+      ]
+    },
+    {
+      "identityKey": "fid-2ab65cdf1c0f",
+      "file": ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
+      "severity": "P1",
+      "findingIds": [
+        "W3-3-P1-001"
+      ]
+    },
+    {
+      "identityKey": "fid-5cf90bf24400",
+      "file": "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/008-docs-and-pictures/review/review.md",
+      "severity": "P1",
+      "findingIds": [
+        "w3-2-F-4-001"
+      ]
+    },
+    {
+      "identityKey": "fid-616bf959decc",
+      "file": ".skilled/bin/bots.cjs",
+      "severity": "P2",
+      "findingIds": [
+        "R1-P2-001"
+      ]
+    },
+    {
+      "identityKey": "fid-749bffa4ec7c",
+      "file": "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/003-cli-fanout-output-audit/plan.md",
+      "severity": "P2",
+      "findingIds": [
+        "W3-3-P2-003"
+      ]
+    },
+    {
+      "identityKey": "fid-d4879ebabf51",
+      "file": ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
+      "severity": "P2",
+      "findingIds": [
+        "W3-3-P2-001"
+      ]
+    },
+    {
+      "identityKey": "fid-df67bea84608",
+      "file": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/018-channel-list-alignment/spec.md",
+      "severity": "P2",
+      "findingIds": [
+        "R4-P2-001"
+      ]
+    },
+    {
+      "identityKey": "fid-ebf12b8f2f28",
+      "file": ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
+      "severity": "P2",
+      "findingIds": [
+        "W3-3-P2-002"
+      ]
+    },
+    {
+      "identityKey": "fid-f6b014e86ab5",
+      "file": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/011-eval-labels-and-doc-markers/spec.md",
+      "severity": "P1",
+      "findingIds": [
+        "w3-2-F-2-001"
+      ]
+    }
+  ],
+  "severityDisagreements": [],
+  "searchDebt": [
+    {
+      "id": "frontier-F-2-002",
+      "iteration": 7,
+      "targetRefs": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/channel-email.ts",
+        ".skilled/skills/system-skilled-bots/runtime/lib/channel-imessage.ts",
+        ".skilled/skills/system-skilled-bots/runtime/lib/channel-matrix.ts",
+        ".skilled/skills/system-skilled-bots/runtime/lib/channel-ntfy.ts",
+        ".skilled/skills/system-skilled-bots/runtime/lib/channel-sms.ts",
+        ".skilled/skills/system-skilled-bots/runtime/lib/channel-webpush.ts",
+        ".skilled/skills/system-skilled-bots/runtime/lib/channel-whatsapp.ts"
+      ],
+      "bugClass": "frontier:F-2-002",
+      "disposition": "blocked",
+      "rationale": "Frontier node F-2-002 closed exhausted with maintainability unreviewed: Do the seven in-scope channel adapters probe implementations return only the kinds listenVerb maps to a health record (ok, rejected, refused), or do secret, unreachable and failed probe exits leave status showing a reasonless down?",
+      "evidenceRefs": [
+        "frontier-nodes.jsonl#F-2-002"
+      ],
+      "reason": "frontier node closed exhausted (stuck) short of its dimensions",
+      "frontier": true
+    }
+  ],
+  "dimensionCoverage": {
+    "correctness": true,
+    "maintainability": true,
+    "security": true,
+    "traceability": true
+  },
+  "traceability": {
+    "summary": {
+      "required": 6,
+      "executed": 6,
+      "pass": 3,
+      "partial": 3,
+      "fail": 0,
+      "blocked": 0,
+      "notApplicable": 0,
+      "gatingFailures": 2
+    },
+    "results": [
+      {
+        "applicable": true,
+        "evidenceRefs": [
+          ".skilled/skills/system-skilled-bots/runtime/tests/channel-list-alignment.vitest.ts:185"
+        ],
+        "protocolId": "agent_cross_runtime",
+        "status": "partial",
+        "gateClass": "advisory"
+      },
+      {
+        "applicable": true,
+        "evidenceRefs": [
+          "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/018-channel-list-alignment/goal.md:75",
+          "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/018-channel-list-alignment/goal.md:76",
+          "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/018-channel-list-alignment/tasks.md:36",
+          "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/018-channel-list-alignment/tasks.md:113",
+          "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/018-channel-list-alignment/spec.md:112",
+          "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/018-channel-list-alignment/plan.md:98",
+          ".skilled/commands/bots/schedule.md:17",
+          ".skilled/skills/system-skilled-bots/manual-testing-playbook/channels/queue-unknown-not-retried.md:85",
+          ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md:31",
+          ".skilled/skills/system-skilled-bots/runtime/tests/listener-health-channels.vitest.ts:590",
+          ".skilled/skills/system-skilled-bots/runtime/tests/channel-transports.vitest.ts:4050",
+          ".skilled/skills/system-skilled-bots/runtime/tests/fixtures/golden/cli-plain-output.txt:185",
+          ".skilled/skills/system-skilled-bots/assets/architecture-map.html:619"
+        ],
+        "protocolId": "checklist_evidence",
+        "status": "partial",
+        "summary": "Walked every checked mark in the 018 checklist: most resolve with file:line evidence read this iteration; suite-execution claims and diff-scoped Verify clauses remain record-only (vitest cache outside the lineage write surface; repo-wide diff since BASE mixes unrelated later phases), so the protocol stays partial.",
+        "gateClass": "hard"
+      },
+      {
+        "applicable": true,
+        "evidenceRefs": [
+          ".skilled/skills/system-skilled-bots/runtime/tests/channel-list-alignment.vitest.ts:426"
+        ],
+        "protocolId": "feature_catalog_code",
+        "status": "pass",
+        "gateClass": "advisory"
+      },
+      {
+        "applicable": true,
+        "evidenceRefs": [
+          ".skilled/skills/system-skilled-bots/manual-testing-playbook/channels/queue-unknown-not-retried.md"
+        ],
+        "protocolId": "playbook_capability",
+        "status": "pass",
+        "gateClass": "advisory"
+      },
+      {
+        "applicable": true,
+        "evidenceRefs": [
+          ".skilled/skills/system-skilled-bots/runtime/tests/channel-list-alignment.vitest.ts:238"
+        ],
+        "protocolId": "skill_agent",
+        "status": "pass",
+        "gateClass": "advisory"
+      },
+      {
+        "applicable": true,
+        "evidenceRefs": [
+          "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/011-eval-labels-and-doc-markers/spec.md:93",
+          ".skilled/skills/system-skilled-bots/README.md:104",
+          "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/008-docs-and-pictures/review/review.md:280",
+          "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/008-docs-and-pictures/review/review.md:297",
+          ".skilled/skills/system-skilled-bots/manual-testing-playbook/manual-testing-playbook.md"
+        ],
+        "notes": "Final HEAD re-verification before the cap: both carried contradictions stand unamended — 011 spec.md:93 still pins parent-skill-check-invariants.test.cjs against shipped README.md:104's doc-truth-markers.vitest.ts marker (no commit since d08381b4d42 touched the packet), and 019/008 review.md:280 still contradicts :296-297 with the playbook tab claims persisting (rg -c: manual-testing-playbook.md 6 matches plus multiple conversations files; only version-bump 093035a4724 since ed460e9c9c3, which touches no body text and not 008-docs-and-pictures). Both carried P1s active; protocol stays partial — the honest state for synthesis.",
+        "protocolId": "spec_code",
+        "status": "partial",
+        "gateClass": "hard"
+      }
+    ],
+    "unfinishedCoreProtocols": [
+      "checklist_evidence",
+      "spec_code"
+    ]
+  },
+  "searchCoverage": {
+    "requiredBugClasses": [
+      "code_clarity",
+      "documentation_quality",
+      "pattern_compliance"
+    ],
+    "covered": [
+      "code_clarity",
+      "documentation_quality",
+      "pattern_compliance"
+    ],
+    "ruledOut": [],
+    "deferred": [],
+    "blocked": [],
+    "graphCoverageMode": "graphless_fallback"
+  },
+  "candidateCoverage": {
+    "covered": [
+      "code_clarity",
+      "documentation_quality",
+      "false_completion_claim",
+      "frontier:F-1-001",
+      "frontier:F-1-002",
+      "frontier:F-1-003",
+      "input_validation",
+      "path_traversal",
+      "pattern_compliance",
+      "secret_exposure",
+      "spec_code_mismatch",
+      "stale_citation",
+      "trust_boundary"
+    ],
+    "ruledOut": [
+      "code_clarity",
+      "frontier:F-2-003",
+      "frontier:F-2-004",
+      "input_validation",
+      "path_traversal",
+      "state_transition"
+    ],
+    "deferred": [],
+    "blocked": [
+      "frontier:F-2-002"
+    ],
+    "byBugClass": {
+      "code_clarity": {
+        "covered": true,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          4
+        ],
+        "lineages": [
+          "w3-3"
+        ]
+      },
+      "documentation_quality": {
+        "covered": true,
+        "ruledOut": false,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          4
+        ],
+        "lineages": [
+          "w3-3"
+        ]
+      },
+      "false_completion_claim": {
+        "covered": true,
+        "ruledOut": false,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          3
+        ],
+        "lineages": [
+          "w3-3"
+        ]
+      },
+      "frontier:F-1-001": {
+        "covered": true,
+        "ruledOut": false,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          0
+        ],
+        "lineages": [
+          "w3-1"
+        ]
+      },
+      "frontier:F-1-002": {
+        "covered": true,
+        "ruledOut": false,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          0
+        ],
+        "lineages": [
+          "w3-2"
+        ]
+      },
+      "frontier:F-1-003": {
+        "covered": true,
+        "ruledOut": false,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          0
+        ],
+        "lineages": [
+          "w3-3"
+        ]
+      },
+      "frontier:F-2-002": {
+        "covered": false,
+        "ruledOut": false,
+        "deferred": false,
+        "blocked": true,
+        "iterations": [
+          7
+        ],
+        "lineages": [
+          "w3-1"
+        ]
+      },
+      "frontier:F-2-003": {
+        "covered": false,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          2
+        ],
+        "lineages": [
+          "w3-1"
+        ]
+      },
+      "frontier:F-2-004": {
+        "covered": false,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          2
+        ],
+        "lineages": [
+          "w3-1"
+        ]
+      },
+      "input_validation": {
+        "covered": true,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          1,
+          2
+        ],
+        "lineages": [
+          "w3-3"
+        ]
+      },
+      "path_traversal": {
+        "covered": true,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          2
+        ],
+        "lineages": [
+          "w3-3"
+        ]
+      },
+      "pattern_compliance": {
+        "covered": true,
+        "ruledOut": false,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          4
+        ],
+        "lineages": [
+          "w3-3"
+        ]
+      },
+      "secret_exposure": {
+        "covered": true,
+        "ruledOut": false,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          2
+        ],
+        "lineages": [
+          "w3-3"
+        ]
+      },
+      "spec_code_mismatch": {
+        "covered": true,
+        "ruledOut": false,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          3
+        ],
+        "lineages": [
+          "w3-3"
+        ]
+      },
+      "stale_citation": {
+        "covered": true,
+        "ruledOut": false,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          3
+        ],
+        "lineages": [
+          "w3-3"
+        ]
+      },
+      "state_transition": {
+        "covered": false,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          1
+        ],
+        "lineages": [
+          "w3-3"
+        ]
+      },
+      "trust_boundary": {
+        "covered": true,
+        "ruledOut": false,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          1,
+          2
+        ],
+        "lineages": [
+          "w3-3"
+        ]
+      }
+    }
+  },
+  "divergenceByLineage": {
+    "w3-1": {
+      "started": [],
+      "completed": [],
+      "failed": [],
+      "overrides": [],
+      "saturatedDirections": [],
+      "remainingFrontier": [],
+      "currentFocus": ""
+    },
+    "w3-2": {
+      "started": [],
+      "completed": [],
+      "failed": [],
+      "overrides": [],
+      "saturatedDirections": [],
+      "remainingFrontier": [],
+      "currentFocus": ""
+    },
+    "w3-3": {
+      "started": [],
+      "completed": [],
+      "failed": [],
+      "overrides": [],
+      "saturatedDirections": [],
+      "remainingFrontier": [],
+      "currentFocus": ""
+    }
+  },
+  "ruledOutCandidates": [
+    {
+      "iteration": 2,
+      "id": "SL-005",
+      "dimension": "security",
+      "targetRefs": [
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-review-ledger-schema/deep-review-ledger-schema.ts"
+      ],
+      "bugClass": "input_validation",
+      "disposition": "ruled_out",
+      "rationale": "Schema validation catches frames with missing scope identity via hasExactFields; P2-001 is mitigated",
+      "evidenceRefs": [
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-review-ledger-schema/deep-review-ledger-schema.ts:727-732",
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-review-ledger-schema/deep-review-ledger-schema.ts:866-877",
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-review-ledger-schema/deep-review-ledger-schema.ts:626"
+      ],
+      "reason": "hasExactFields requires exact scope fields; frameFieldFailure catches the validation error",
+      "lineage": "w3-3"
+    },
+    {
+      "iteration": 2,
+      "id": "SL-006",
+      "dimension": "security",
+      "targetRefs": [
+        ".skilled/skills/system-deep-loop/runtime/scripts/fanout-merge.cjs",
+        ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs"
+      ],
+      "bugClass": "path_traversal",
+      "disposition": "ruled_out",
+      "rationale": "Path containment is enforced; no record content selects a path",
+      "evidenceRefs": [
+        ".skilled/skills/system-deep-loop/runtime/scripts/fanout-merge.cjs:150-200",
+        ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:2305-2307"
+      ],
+      "reason": "isWithinRoot checks on all merge file reads; runner constructs paths from fixed maps",
+      "lineage": "w3-3"
+    },
+    {
+      "iteration": 4,
+      "id": "SL-009",
+      "dimension": "maintainability",
+      "targetRefs": [
+        ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs"
+      ],
+      "bugClass": "code_clarity",
+      "disposition": "ruled_out",
+      "rationale": "Code is well-documented and clearly structured",
+      "evidenceRefs": [
+        ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:2293-2302"
+      ],
+      "reason": "JSDoc present on all functions; named constants; single-responsibility functions",
+      "lineage": "w3-3"
+    }
+  ],
+  "frontier": {
+    "nodes": [
+      {
+        "nodeId": "w3-1:F-1-001",
+        "parentId": "root",
+        "depth": 1,
+        "scope": [
+          ".skilled/bin/bots.cjs",
+          ".skilled/skills/system-skilled-bots",
+          "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/018-channel-list-alignment"
+        ],
+        "question": "Bots channel-list alignment (021/018, commit 035acaad751): does every channel list in bots.cjs, the channel adapters, the registry and the docs now agree, does the change match the phase's spec and acceptance criteria, and did it break any channel's send, parse or setup path?",
+        "status": "answered",
+        "reason": null,
+        "iteration": 0,
+        "coveredDimensions": [
+          "correctness",
+          "security",
+          "traceability",
+          "maintainability"
+        ],
+        "nextDimension": null,
+        "visits": 4,
+        "lineageNodeId": "F-1-001",
+        "lineage": "w3-1"
+      },
+      {
+        "nodeId": "w3-1:F-2-002",
+        "parentId": "w3-1:F-1-001",
+        "depth": 2,
+        "scope": [
+          ".skilled/skills/system-skilled-bots/runtime/lib/channel-email.ts",
+          ".skilled/skills/system-skilled-bots/runtime/lib/channel-imessage.ts",
+          ".skilled/skills/system-skilled-bots/runtime/lib/channel-matrix.ts",
+          ".skilled/skills/system-skilled-bots/runtime/lib/channel-ntfy.ts",
+          ".skilled/skills/system-skilled-bots/runtime/lib/channel-sms.ts",
+          ".skilled/skills/system-skilled-bots/runtime/lib/channel-webpush.ts",
+          ".skilled/skills/system-skilled-bots/runtime/lib/channel-whatsapp.ts"
+        ],
+        "question": "Do the seven in-scope channel adapters probe implementations return only the kinds listenVerb maps to a health record (ok, rejected, refused), or do secret, unreachable and failed probe exits leave status showing a reasonless down?",
+        "status": "exhausted",
+        "reason": "stuck",
+        "iteration": 7,
+        "coveredDimensions": [
+          "correctness",
+          "security",
+          "traceability"
+        ],
+        "nextDimension": "maintainability",
+        "visits": 3,
+        "lineageNodeId": "F-2-002",
+        "lineage": "w3-1"
+      },
+      {
+        "nodeId": "w3-1:F-2-003",
+        "parentId": "w3-1:F-1-001",
+        "depth": 2,
+        "scope": [
+          ".skilled/bin/bots.cjs",
+          ".skilled/skills/system-skilled-bots/runtime/lib/channel-imessage.ts"
+        ],
+        "question": "Should the listener health record apply the same token redaction the log lines apply, so a future probe or poll detail that carries credential material cannot persist it unredacted in a halted reason?",
+        "status": "pruned",
+        "reason": "dedupe",
+        "iteration": 2,
+        "coveredDimensions": [],
+        "nextDimension": "correctness",
+        "visits": 0,
+        "lineageNodeId": "F-2-003",
+        "lineage": "w3-1"
+      },
+      {
+        "nodeId": "w3-1:F-2-004",
+        "parentId": "w3-1:F-1-001",
+        "depth": 2,
+        "scope": [
+          ".skilled/bin/bots.cjs",
+          ".skilled/skills/system-skilled-bots/runtime/lib/channel-imessage.ts"
+        ],
+        "question": "Should the listener health record apply the same token redaction the log lines apply, so a future probe or poll detail that carries credential material cannot persist it unredacted in a halted reason?",
+        "status": "pruned",
+        "reason": "dedupe",
+        "iteration": 2,
+        "coveredDimensions": [],
+        "nextDimension": "correctness",
+        "visits": 0,
+        "lineageNodeId": "F-2-004",
+        "lineage": "w3-1"
+      },
+      {
+        "nodeId": "w3-2:F-1-002",
+        "parentId": "root",
+        "depth": 1,
+        "scope": [
+          ".skilled/skills/system-skilled-bots",
+          "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build",
+          "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/008-docs-and-pictures"
+        ],
+        "question": "Omega children 024/007 (withdrawn items and success line, commits 7bd7c657a8e and 84a03b873de), 011 (eval labels and doc markers, f1da6532495 and d08381b4d42), 012 (regression fixture candidates, 6c236aa9b60) and the one-screen docs 019/008 (24dab98c706, ed460e9c9c3): does shipped code match each spec and acceptance table, and are the doc claims true?",
+        "status": "answered",
+        "reason": null,
+        "iteration": 0,
+        "coveredDimensions": [
+          "correctness",
+          "security",
+          "traceability",
+          "maintainability"
+        ],
+        "nextDimension": null,
+        "visits": 8,
+        "lineageNodeId": "F-1-002",
+        "lineage": "w3-2"
+      },
+      {
+        "nodeId": "w3-3:F-1-003",
+        "parentId": "root",
+        "depth": 1,
+        "scope": [
+          ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
+          ".skilled/skills/system-deep-loop/runtime/scripts/fanout-merge.cjs",
+          ".skilled/skills/system-deep-loop/runtime/tests",
+          "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/003-cli-fanout-output-audit"
+        ],
+        "question": "Spec-kit fan-out output audit (010/003, commit af4338c0f28): does admitting fan-out lane records only with a session-scoped ledger frame in fanout-run.cjs and fanout-merge.cjs refuse forged or stale records without dropping a real lineage's results, as the phase's spec and acceptance criteria claim?",
+        "status": "answered",
+        "reason": null,
+        "iteration": 0,
+        "coveredDimensions": [
+          "correctness",
+          "security",
+          "traceability",
+          "maintainability"
+        ],
+        "nextDimension": null,
+        "visits": 4,
+        "lineageNodeId": "F-1-003",
+        "lineage": "w3-3"
+      }
+    ],
+    "stats": {
+      "total": 6,
+      "open": 0,
+      "active": 0,
+      "answered": 3,
+      "blocked": 0,
+      "exhausted": 1,
+      "abstained": 0,
+      "pruned": 2
+    },
+    "partitionGuard": {
+      "passed": true,
+      "missing": []
+    }
+  }
+}

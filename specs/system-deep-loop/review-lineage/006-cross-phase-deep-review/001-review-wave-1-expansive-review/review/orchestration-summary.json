@@ -1,0 +1,132 @@
+{
+  "run_id": "1797617453949-w5i3by",
+  "loop_type": "review",
+  "spec_folder": "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/001-review-wave-1-expansive-review",
+  "base_artifact_dir": "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/001-review-wave-1-expansive-review/review",
+  "total_cli_lineages": 4,
+  "frontier_partition": {
+    "m5-1": [
+      "F-1-001",
+      "F-1-005"
+    ],
+    "m5-2": [
+      "F-1-002",
+      "F-1-006"
+    ],
+    "m5-3": [
+      "F-1-003",
+      "F-1-007"
+    ],
+    "m5-4": [
+      "F-1-004",
+      "F-1-008"
+    ]
+  },
+  "orphaned_lineages": [],
+  "total": 4,
+  "succeeded": 4,
+  "failed": 0,
+  "all_failed": false,
+  "completed_with_containment_advisory": 0,
+  "concurrency": {
+    "configured": 4,
+    "observed_peak": 4,
+    "mean_in_flight": 1.4
+  },
+  "preempted": 0,
+  "gauges": {
+    "lag": 0,
+    "pending": 0,
+    "failed": 0
+  },
+  "failure_classes": {
+    "timeout": 0,
+    "exit": 0,
+    "salvage_miss": 0,
+    "artifact_miss": 0,
+    "projection_refusal": 0,
+    "unattributed_state_log": 0,
+    "needs_input": 0,
+    "quota": 0,
+    "rate_limit": 0
+  },
+  "lineages": [
+    {
+      "label": "m5-1",
+      "status": "succeeded",
+      "failure_class": null,
+      "exit_code": 0,
+      "rerun_command": null
+    },
+    {
+      "label": "m5-2",
+      "status": "succeeded",
+      "failure_class": null,
+      "exit_code": 0,
+      "rerun_command": null
+    },
+    {
+      "label": "m5-3",
+      "status": "succeeded",
+      "failure_class": null,
+      "exit_code": 0,
+      "rerun_command": null
+    },
+    {
+      "label": "m5-4",
+      "status": "succeeded",
+      "failure_class": null,
+      "exit_code": 0,
+      "rerun_command": null
+    }
+  ],
+  "timestamp_anomalies": [
+    {
+      "label": "m5-1",
+      "state_log": "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/001-review-wave-1-expansive-review/review/lineages/m5-1/deep-review-state.jsonl",
+      "window": {
+        "start_at_iso": "2026-12-18T18:10:53.973Z",
+        "end_at_iso": "2026-12-18T18:18:23.364Z",
+        "tolerance_ms": 120000
+      },
+      "counts": {
+        "anomalous": 11,
+        "untimestamped": 0,
+        "unparseable": 0,
+        "total": 16
+      },
+      "sample": [
+        {
+          "index": 1,
+          "reason": "after_window",
+          "timestamp": "2026-12-18T19:30:00Z",
+          "deltaMs": 4176636
+        },
+        {
+          "index": 2,
+          "reason": "after_window",
+          "timestamp": "2026-12-18T19:45:00Z",
+          "deltaMs": 5076636
+        },
+        {
+          "index": 3,
+          "reason": "after_window",
+          "timestamp": "2026-12-18T20:00:00Z",
+          "deltaMs": 5976636
+        },
+        {
+          "index": 4,
+          "reason": "after_window",
+          "timestamp": "2026-12-18T20:15:00Z",
+          "deltaMs": 6876636
+        },
+        {
+          "index": 5,
+          "reason": "after_window",
+          "timestamp": "2026-12-18T20:30:00Z",
+          "deltaMs": 7776636
+        }
+      ]
+    }
+  ]
+}

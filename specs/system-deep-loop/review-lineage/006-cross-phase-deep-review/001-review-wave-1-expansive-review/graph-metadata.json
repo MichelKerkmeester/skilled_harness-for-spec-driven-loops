@@ -1,0 +1,217 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-deep-loop/review-lineage/006-cross-phase-deep-review/001-review-wave-1-expansive-review",
+  "spec_folder": "system-deep-loop/review-lineage/006-cross-phase-deep-review/001-review-wave-1-expansive-review",
+  "parent_id": "system-deep-loop/review-lineage/006-cross-phase-deep-review",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "review wave 1 expansive review",
+      "cross phase deep review wave 1",
+      "review wave 1 expansive review plan",
+      "review wave 1 expansive review tasks",
+      "review wave 1 expansive review implementation summary"
+    ],
+    "key_topics": [
+      "review",
+      "wave",
+      "expansive",
+      "cross",
+      "phase",
+      "deep",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary",
+      "about",
+      "thirty"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
+      "review/review-report.md",
+      "review/frontier-seed.json",
+      "review/fanout-review-scope.txt",
+      "review/fanout-config.json",
+      "review/deep-review-config.json",
+      "review/deep-review-findings-registry.json"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "fanout-run.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "review-report.md",
+        "kind": "doc",
+        "path": "review/review-report.md",
+        "source": "derived"
+      },
+      {
+        "name": "frontier-seed.json",
+        "kind": "config",
+        "path": "review/frontier-seed.json",
+        "source": "derived"
+      },
+      {
+        "name": "fanout-review-scope.txt",
+        "kind": "file",
+        "path": "review/fanout-review-scope.txt",
+        "source": "derived"
+      },
+      {
+        "name": "fanout-config.json",
+        "kind": "config",
+        "path": "review/fanout-config.json",
+        "source": "derived"
+      },
+      {
+        "name": "deep-review-config.json",
+        "kind": "config",
+        "path": "review/deep-review-config.json",
+        "source": "derived"
+      },
+      {
+        "name": "deep-review-findings-registry.json",
+        "kind": "config",
+        "path": "review/deep-review-findings-registry.json",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement About",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Eight",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Steered",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Data Flow Seed",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "About thirty phases across bots, spec-kit, session handover, the deep-loop runtime, CLI rosters and the skill advisor shipped on `main` in one day",
+    "created_at": "2026-12-18T18:06:59Z",
+    "last_save_at": "2026-12-18T21:40:35.001Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:5d7ff67bd98d43ae8413c6a4c46d65f1a26f016c7b3f5e2203e1d3fa6db1dfe8",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "0e46af7dfaecb5d1c75068acaa171d7297a663be5bab7378b564cc14f5f38388",
+      "plan.md": "89d098d14d2a61bafcc69a479c1f749ffc7c77838eb4e8a0742a7b1bbef04205",
+      "tasks.md": "c532f1c2a43711c521632d69d077cf69505b7ae62641b088fca821fc8dfd13c1",
+      "implementation-summary.md": "5bc1e147ed351f85f38837540d42880f9a86723eab388041f5fc8e033db27f6b"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

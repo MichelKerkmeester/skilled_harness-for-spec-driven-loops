@@ -1,0 +1,42 @@
+[
+  {
+    "question": "Bots hapimatic phases 025 and 026 (001-005): does the shipped chain step-loss notice, provider reset delay, wrapped chat-search rows, cost pricing model and open-ends work match each child's spec, tasks and acceptance criteria, and did the change introduce correctness or regression bugs in the bots runtime?",
+    "scope": ["specs/system-skilled-bots/005-bots-refinement-research/025-hapimatic-core-research", "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build", ".skilled/skills/system-skilled-bots/runtime"],
+    "evidence": "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/spec.md"
+  },
+  {
+    "question": "Bots safety-layer fixes 027 and test-suite slimming 028 and 029: do the safety fixes close what 027 claims without opening a bypass, and did the slimming passes delete or weaken any test that guarded real behavior?",
+    "scope": ["specs/system-skilled-bots/005-bots-refinement-research/027-safety-layer-fixes", "specs/system-skilled-bots/005-bots-refinement-research/028-test-suite-slimming", "specs/system-skilled-bots/005-bots-refinement-research/029-test-suite-slimming-pass-2", ".skilled/skills/system-skilled-bots/runtime"],
+    "evidence": "specs/system-skilled-bots/005-bots-refinement-research/027-safety-layer-fixes/spec.md"
+  },
+  {
+    "question": "Bots cloud hosting 022 (013 shared-state lease, 014 executor bridge, 015 own-run sandboxes), omega 024 (007, 011, 012), one-screen 019/008 docs and channels 021/018 channel-list alignment: does shipped code match each spec, and are the lease, bridge and sandbox paths safe under concurrent or hostile input?",
+    "scope": ["specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build", "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build", "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/008-docs-and-pictures", "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/018-channel-list-alignment", ".skilled/skills/system-skilled-bots"],
+    "evidence": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/014-executor-bridge/spec.md"
+  },
+  {
+    "question": "Spec-kit hapimatic learnings 010 (001 phase-map status drift, 002 evidence-state fingerprint, 003 cli fan-out output audit, 004 parallel task overlap check, 005 retry-loop-stall hook): does each validator, command change and hook behave as its spec and acceptance criteria claim, including false positives and false negatives?",
+    "scope": ["specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings", ".skilled/skills/system-spec-kit/runtime", ".skilled/hooks/retry-loop-stall", ".skilled/commands/speckit"],
+    "evidence": "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/spec.md"
+  },
+  {
+    "question": "Deep-loop phased-folder placement (009/008), the v4.2.2.0 release notes packet (runtime-and-release/008) with its changelog and README edits, and the moved-packet pointer fix: does phased-folder.cjs place and refuse folders as the command docs claim, and are the release-note claims true of the shipped defaults?",
+    "scope": ["specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/008-deep-loop-phased-folder", "specs/system-speckit/runtime-and-release/008-v4-2-2-0-release-notes-priority", ".skilled/skills/system-deep-loop/runtime/scripts/phased-folder.cjs", ".skilled/commands/deep", ".skilled/changelog"],
+    "evidence": "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/008-deep-loop-phased-folder/spec.md"
+  },
+  {
+    "question": "Session handover hapimatic lessons 061 (001 carry operator instruction, 002 decide-arm truth table, 003 and 004 research verdicts): does the carried first message survive every hop without leaking or duplicating, and does the pure decide-arm function preserve the old arming behavior row for row?",
+    "scope": ["specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons", ".skilled/hooks/session-handover"],
+    "evidence": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/spec.md"
+  },
+  {
+    "question": "Deep-loop quota and stall recovery 017 (001-006): are quota error classes, reset parsing, the retry ladder, the quota pool registry, the stall watchdog, OpenCode account failover and Vibe account pools correct, including token-file handling for concurrent runs on one account and misclassified provider errors?",
+    "scope": ["specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery", ".skilled/skills/system-deep-loop/runtime"],
+    "evidence": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/spec.md"
+  },
+  {
+    "question": "CLI rosters 012 (GPT-6.3 Astra, GPT-6.2 Sol), 013 (Muse Ember 1.1), 014 (Mistral 5 Flash on Vibe), Hermes residue cleanup 003/004, the retired Devin, Cursor and DSH removal (z_other/011) and the advisor vitest and alignment fixes (002/004): are roster rows, pricing, routing and removals consistent across every surface, with no dangling live reference or broken test?",
+    "scope": ["specs/system-cli-orchestration/model-rosters", "specs/system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/004-residue-and-machine-cleanup", "specs/z_other/011-deprecated-cli-remnant-removal", "specs/system-skilled-advisor/codebase-conformance/002-advisor-test-drift/004-vitest-suites-green-on-main", ".skilled/skills/system-cli-orchestration", ".skilled/skills/system-skilled-advisor"],
+    "evidence": "specs/system-cli-orchestration/model-rosters/014-mistral-5-flash-vibe-roster/spec.md"
+  }
+]

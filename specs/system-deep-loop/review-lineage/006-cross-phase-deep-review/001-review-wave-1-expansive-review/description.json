@@ -1,0 +1,19 @@
+{
+  "specFolder": "system-deep-loop/review-lineage/006-cross-phase-deep-review/001-review-wave-1-expansive-review",
+  "description": "Phase 1: review-wave-1-expansive-review",
+  "keywords": [
+    "phase",
+    "review-wave-1-expansive-review"
+  ],
+  "lastUpdated": "2026-12-18T18:07:00.444Z",
+  "specId": "001",
+  "folderSlug": "review-wave-1-expansive-review",
+  "parentChain": [
+    "system-deep-loop",
+    "review-lineage",
+    "006-cross-phase-deep-review"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

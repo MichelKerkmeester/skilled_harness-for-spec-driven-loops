@@ -1,0 +1,19 @@
+{
+  "specFolder": "system-deep-loop/review-lineage/006-cross-phase-deep-review/003-review-wave-3-uncovered-phases",
+  "description": "Phase 3: review-wave-3-uncovered-phases",
+  "keywords": [
+    "phase",
+    "review-wave-3-uncovered-phases"
+  ],
+  "lastUpdated": "2026-12-18T19:03:21.451Z",
+  "specId": "003",
+  "folderSlug": "review-wave-3-uncovered-phases",
+  "parentChain": [
+    "system-deep-loop",
+    "review-lineage",
+    "006-cross-phase-deep-review"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

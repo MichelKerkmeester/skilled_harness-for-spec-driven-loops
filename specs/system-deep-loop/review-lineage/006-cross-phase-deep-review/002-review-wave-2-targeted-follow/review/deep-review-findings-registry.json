@@ -1,0 +1,2351 @@
+{
+  "mergedFrom": [
+    "w2-1",
+    "w2-2",
+    "w2-3",
+    "w2-4"
+  ],
+  "lineageExecutors": {
+    "w2-1": {
+      "kind": "cli-mistral-vibe",
+      "model": "mistral-5-flash",
+      "reasoningEffort": null
+    },
+    "w2-2": {
+      "kind": "cli-mistral-vibe",
+      "model": "mistral-5-flash",
+      "reasoningEffort": null
+    },
+    "w2-3": {
+      "kind": "cli-mistral-vibe",
+      "model": "mistral-5-flash",
+      "reasoningEffort": null
+    },
+    "w2-4": {
+      "kind": "cli-mistral-vibe",
+      "model": "mistral-5-flash",
+      "reasoningEffort": null
+    }
+  },
+  "mergedVerdict": "FAIL",
+  "failedRequiredGateIds": [
+    "coverage",
+    "scope"
+  ],
+  "openFindings": [
+    {
+      "findingId": "R3-P2-001--1cd6e6d53003",
+      "severity": "P2",
+      "title": "029 Known Limitation 1 claims the bots prefix is asserted nowhere",
+      "file": "specs/system-skilled-bots/005-bots-refinement-research/029-test-suite-slimming-pass-2/implementation-summary.md",
+      "line": 146,
+      "description": "",
+      "findingClass": null,
+      "deltaStatus": null,
+      "scopeProof": null,
+      "affectedSurfaceHints": [],
+      "contentHash": null,
+      "refines": null,
+      "dimension": "correctness",
+      "firstSeen": 3,
+      "lastSeen": 3,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 3,
+          "from": null,
+          "to": "P2",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "correctness"
+      ],
+      "mergedFindingIds": [],
+      "_lineages": [
+        "w2-2"
+      ],
+      "_severity_by_lineage": {
+        "w2-2": "P2"
+      },
+      "_conflictOf": "R3-P2-001",
+      "_conflict_id": "R3-P2-001--1cd6e6d53003",
+      "_conflicts": [
+        {
+          "relation": "CONTRADICTS",
+          "originalId": "R3-P2-001",
+          "peerId": "R3-P2-001--dc3f61646110",
+          "peerLineages": [
+            "w2-3"
+          ],
+          "basis": "same-id-different-content"
+        }
+      ],
+      "_cluster_id": "fcl-c3f50c33ea60",
+      "_corroboration": 2
+    },
+    {
+      "findingId": "R3-P2-002--003e1a974de9",
+      "severity": "P2",
+      "title": "029 T019 keep-check sentence is unscoped and false against the current tree",
+      "file": "specs/system-skilled-bots/005-bots-refinement-research/029-test-suite-slimming-pass-2/implementation-summary.md",
+      "line": 88,
+      "description": "",
+      "findingClass": null,
+      "deltaStatus": null,
+      "scopeProof": null,
+      "affectedSurfaceHints": [],
+      "contentHash": null,
+      "refines": null,
+      "dimension": "correctness",
+      "firstSeen": 3,
+      "lastSeen": 3,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 3,
+          "from": null,
+          "to": "P2",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "correctness"
+      ],
+      "mergedFindingIds": [],
+      "_lineages": [
+        "w2-2"
+      ],
+      "_severity_by_lineage": {
+        "w2-2": "P2"
+      },
+      "_conflictOf": "R3-P2-002",
+      "_conflict_id": "R3-P2-002--003e1a974de9",
+      "_conflicts": [
+        {
+          "relation": "CONTRADICTS",
+          "originalId": "R3-P2-002",
+          "peerId": "R3-P2-002--36453372417e",
+          "peerLineages": [
+            "w2-3"
+          ],
+          "basis": "same-id-different-content"
+        }
+      ],
+      "_cluster_id": "fcl-ad784b476377",
+      "_corroboration": 2
+    },
+    {
+      "findingId": "R3-P1-001",
+      "severity": "P1",
+      "title": "AC-001 verification cell misstates the truth-table test its closure rests on",
+      "file": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/002-decide-arm-truth-table/acceptance-criteria.md",
+      "line": 54,
+      "description": "",
+      "findingClass": null,
+      "deltaStatus": null,
+      "scopeProof": null,
+      "affectedSurfaceHints": [],
+      "contentHash": null,
+      "refines": null,
+      "dimension": "traceability",
+      "checkStatus": "confirmed",
+      "producer": {
+        "executor": "cli-mistral-vibe",
+        "model": "mistral-5-flash"
+      },
+      "verifier": {
+        "executor": "cli-mistral-vibe",
+        "model": "mistral-5-flash"
+      },
+      "verifierRelation": "same-model",
+      "firstSeen": 3,
+      "lastSeen": 3,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 3,
+          "from": null,
+          "to": "P1",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "traceability"
+      ],
+      "mergedFindingIds": [],
+      "_lineages": [
+        "w2-3"
+      ],
+      "_severity_by_lineage": {
+        "w2-3": "P1"
+      },
+      "_cluster_id": "fcl-b80a1f39a682",
+      "_corroboration": 1,
+      "_uncorroborated": true
+    },
+    {
+      "findingId": "R3-P2-001--dc3f61646110",
+      "severity": "P2",
+      "title": "AC-002 line citations point at the wrong lines in the CLI",
+      "file": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/002-decide-arm-truth-table/acceptance-criteria.md",
+      "line": 55,
+      "description": "",
+      "findingClass": null,
+      "deltaStatus": null,
+      "scopeProof": null,
+      "affectedSurfaceHints": [],
+      "contentHash": null,
+      "refines": null,
+      "dimension": "traceability",
+      "firstSeen": 3,
+      "lastSeen": 3,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 3,
+          "from": null,
+          "to": "P2",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "traceability"
+      ],
+      "mergedFindingIds": [],
+      "_lineages": [
+        "w2-3"
+      ],
+      "_severity_by_lineage": {
+        "w2-3": "P2"
+      },
+      "_conflictOf": "R3-P2-001",
+      "_conflict_id": "R3-P2-001--dc3f61646110",
+      "_conflicts": [
+        {
+          "relation": "CONTRADICTS",
+          "originalId": "R3-P2-001",
+          "peerId": "R3-P2-001--1cd6e6d53003",
+          "peerLineages": [
+            "w2-2"
+          ],
+          "basis": "same-id-different-content"
+        }
+      ],
+      "_cluster_id": "fcl-c3f50c33ea60",
+      "_corroboration": 2
+    },
+    {
+      "findingId": "F004-MANT-001",
+      "severity": "P2",
+      "title": "cli-pi ceiling-cross-map pointer understates its target section",
+      "file": ".skilled/skills/system-cli-orchestration/cli-pi/references/cli-reference.md",
+      "line": 243,
+      "description": "",
+      "findingClass": "maintainability",
+      "deltaStatus": null,
+      "scopeProof": "Both files sit inside the node declared scope .skilled/skills/system-cli-orchestration; no file outside the review target is implicated.",
+      "affectedSurfaceHints": [
+        ".skilled/skills/system-cli-orchestration/cli-pi/references/cli-reference.md:243",
+        ".skilled/skills/system-cli-orchestration/cli-pi/references/providers-and-models.md:150-159"
+      ],
+      "contentHash": null,
+      "refines": null,
+      "dimension": "correctness",
+      "firstSeen": 4,
+      "lastSeen": 4,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 4,
+          "from": null,
+          "to": "P2",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "correctness"
+      ],
+      "mergedFindingIds": [],
+      "_lineages": [
+        "w2-4"
+      ],
+      "_severity_by_lineage": {
+        "w2-4": "P2"
+      },
+      "_cluster_id": "fcl-4ba635ad5cae",
+      "_corroboration": 1,
+      "_uncorroborated": true
+    },
+    {
+      "findingId": "R1-P2-001",
+      "severity": "P2",
+      "title": "copyBackIfNewer performs an unlocked check-then-act on the shared pool token file",
+      "file": ".skilled/skills/system-deep-loop/runtime/scripts/lib/vibe-account-home.cjs",
+      "line": 126,
+      "description": "",
+      "findingClass": null,
+      "deltaStatus": null,
+      "scopeProof": null,
+      "affectedSurfaceHints": [],
+      "contentHash": null,
+      "refines": null,
+      "dimension": "correctness",
+      "firstSeen": 1,
+      "lastSeen": 1,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 1,
+          "from": null,
+          "to": "P2",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "correctness"
+      ],
+      "mergedFindingIds": [],
+      "_lineages": [
+        "w2-1"
+      ],
+      "_severity_by_lineage": {
+        "w2-1": "P2"
+      },
+      "_cluster_id": "fcl-8654f5cd8dfa",
+      "_corroboration": 1,
+      "_uncorroborated": true
+    },
+    {
+      "findingId": "R2-P2-001--ce85e4699376",
+      "severity": "P2",
+      "title": "Fan-out lineage directories retain the seeded pool sign-in token after the run; the single-executor path removes it",
+      "file": ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
+      "line": 5079,
+      "description": "",
+      "findingClass": null,
+      "deltaStatus": null,
+      "scopeProof": null,
+      "affectedSurfaceHints": [],
+      "contentHash": null,
+      "refines": null,
+      "dimension": "correctness",
+      "firstSeen": 2,
+      "lastSeen": 2,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 2,
+          "from": null,
+          "to": "P2",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "correctness"
+      ],
+      "mergedFindingIds": [],
+      "_lineages": [
+        "w2-1"
+      ],
+      "_severity_by_lineage": {
+        "w2-1": "P2"
+      },
+      "_conflictOf": "R2-P2-001",
+      "_conflict_id": "R2-P2-001--ce85e4699376",
+      "_conflicts": [
+        {
+          "relation": "CONTRADICTS",
+          "originalId": "R2-P2-001",
+          "peerId": "R2-P2-001--90e72a75b4fb",
+          "peerLineages": [
+            "w2-3"
+          ],
+          "basis": "same-id-different-content"
+        },
+        {
+          "relation": "CONTRADICTS",
+          "originalId": "R2-P2-001",
+          "peerId": "R2-P2-001--b616d07a955a",
+          "peerLineages": [
+            "w2-2"
+          ],
+          "basis": "same-id-different-content"
+        }
+      ],
+      "_cluster_id": "fcl-e0dbf1e0509f",
+      "_corroboration": 3
+    },
+    {
+      "findingId": "R2-P2-001--90e72a75b4fb",
+      "severity": "P2",
+      "title": "hops=0 capture diversion trusts one exact seed prefix while a second seed vocabulary exists",
+      "file": ".skilled/hooks/session-handover/lib/relaunch-core.cjs",
+      "line": 1706,
+      "description": "",
+      "findingClass": null,
+      "deltaStatus": null,
+      "scopeProof": null,
+      "affectedSurfaceHints": [],
+      "contentHash": null,
+      "refines": null,
+      "dimension": "security",
+      "firstSeen": 2,
+      "lastSeen": 2,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 2,
+          "from": null,
+          "to": "P2",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "security"
+      ],
+      "mergedFindingIds": [],
+      "_lineages": [
+        "w2-3"
+      ],
+      "_severity_by_lineage": {
+        "w2-3": "P2"
+      },
+      "_conflictOf": "R2-P2-001",
+      "_conflict_id": "R2-P2-001--90e72a75b4fb",
+      "_conflicts": [
+        {
+          "relation": "CONTRADICTS",
+          "originalId": "R2-P2-001",
+          "peerId": "R2-P2-001--ce85e4699376",
+          "peerLineages": [
+            "w2-1"
+          ],
+          "basis": "same-id-different-content"
+        },
+        {
+          "relation": "CONTRADICTS",
+          "originalId": "R2-P2-001",
+          "peerId": "R2-P2-001--b616d07a955a",
+          "peerLineages": [
+            "w2-2"
+          ],
+          "basis": "same-id-different-content"
+        }
+      ],
+      "_cluster_id": "fcl-e0dbf1e0509f",
+      "_corroboration": 3
+    },
+    {
+      "findingId": "R3-P2-003",
+      "severity": "P2",
+      "title": "NFR-P01 names the relaunch record as the claim render source while the code renders from the note",
+      "file": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/001-carry-operator-instruction/spec.md",
+      "line": 172,
+      "description": "",
+      "findingClass": null,
+      "deltaStatus": null,
+      "scopeProof": null,
+      "affectedSurfaceHints": [],
+      "contentHash": null,
+      "refines": null,
+      "dimension": "traceability",
+      "firstSeen": 3,
+      "lastSeen": 3,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 3,
+          "from": null,
+          "to": "P2",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "traceability"
+      ],
+      "mergedFindingIds": [],
+      "_lineages": [
+        "w2-3"
+      ],
+      "_severity_by_lineage": {
+        "w2-3": "P2"
+      },
+      "_cluster_id": "fcl-53c2ab02be64",
+      "_corroboration": 1,
+      "_uncorroborated": true
+    },
+    {
+      "findingId": "R6-P1-001",
+      "severity": "P1",
+      "title": "Per-request gateway cap resets when a ready request is re-claimed on another host",
+      "file": ".skilled/skills/system-skilled-bots/runtime/lib/gateway.ts",
+      "line": 405,
+      "description": "",
+      "findingClass": null,
+      "deltaStatus": null,
+      "scopeProof": null,
+      "affectedSurfaceHints": [],
+      "contentHash": null,
+      "refines": null,
+      "dimension": "correctness",
+      "firstSeen": 6,
+      "lastSeen": 6,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 6,
+          "from": null,
+          "to": "P1",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "correctness"
+      ],
+      "mergedFindingIds": [],
+      "_lineages": [
+        "w2-2"
+      ],
+      "_severity_by_lineage": {
+        "w2-2": "P1"
+      },
+      "_cluster_id": "fcl-7e849d569f3a",
+      "_corroboration": 1,
+      "_uncorroborated": true
+    },
+    {
+      "findingId": "R1-P2-002",
+      "severity": "P2",
+      "title": "quota-failover-run.cjs calls copyBackIfNewer without a try/catch, unlike the fanout-run.cjs call site",
+      "file": ".skilled/skills/system-deep-loop/runtime/scripts/quota-failover-run.cjs",
+      "line": 228,
+      "description": "",
+      "findingClass": null,
+      "deltaStatus": null,
+      "scopeProof": null,
+      "affectedSurfaceHints": [],
+      "contentHash": null,
+      "refines": null,
+      "dimension": "correctness",
+      "firstSeen": 1,
+      "lastSeen": 1,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 1,
+          "from": null,
+          "to": "P2",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "correctness"
+      ],
+      "mergedFindingIds": [],
+      "_lineages": [
+        "w2-1"
+      ],
+      "_severity_by_lineage": {
+        "w2-1": "P2"
+      },
+      "_cluster_id": "fcl-c43b0845c9e7",
+      "_corroboration": 1,
+      "_uncorroborated": true
+    },
+    {
+      "findingId": "R1-P1-001",
+      "severity": "P1",
+      "title": "quota-failover-run.cjs trusts Vibe process exit 0 and never reads the export record on a clean exit, so a quota refusal Vibe records in export.json while exiting 0 is missed",
+      "file": ".skilled/skills/system-deep-loop/runtime/scripts/quota-failover-run.cjs",
+      "line": 235,
+      "description": "",
+      "findingClass": null,
+      "deltaStatus": null,
+      "scopeProof": null,
+      "affectedSurfaceHints": [],
+      "contentHash": null,
+      "refines": null,
+      "dimension": "correctness",
+      "checkStatus": "confirmed",
+      "producer": {
+        "executor": "cli-mistral-vibe",
+        "model": "mistral-5-flash"
+      },
+      "verifier": {
+        "executor": "cli-mistral-vibe",
+        "model": "mistral-5-flash"
+      },
+      "verifierRelation": "same-model",
+      "firstSeen": 1,
+      "lastSeen": 1,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 1,
+          "from": null,
+          "to": "P1",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "correctness"
+      ],
+      "mergedFindingIds": [],
+      "_lineages": [
+        "w2-1"
+      ],
+      "_severity_by_lineage": {
+        "w2-1": "P1"
+      },
+      "_cluster_id": "fcl-bcdcd3582296",
+      "_corroboration": 1,
+      "_uncorroborated": true
+    },
+    {
+      "findingId": "R3-P2-002--36453372417e",
+      "severity": "P2",
+      "title": "REQ-001's contract wording undernames the fifth refusal reason decideArm returns",
+      "file": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/002-decide-arm-truth-table/spec.md",
+      "line": 122,
+      "description": "",
+      "findingClass": null,
+      "deltaStatus": null,
+      "scopeProof": null,
+      "affectedSurfaceHints": [],
+      "contentHash": null,
+      "refines": null,
+      "dimension": "traceability",
+      "firstSeen": 3,
+      "lastSeen": 3,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 3,
+          "from": null,
+          "to": "P2",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "traceability"
+      ],
+      "mergedFindingIds": [],
+      "_lineages": [
+        "w2-3"
+      ],
+      "_severity_by_lineage": {
+        "w2-3": "P2"
+      },
+      "_conflictOf": "R3-P2-002",
+      "_conflict_id": "R3-P2-002--36453372417e",
+      "_conflicts": [
+        {
+          "relation": "CONTRADICTS",
+          "originalId": "R3-P2-002",
+          "peerId": "R3-P2-002--003e1a974de9",
+          "peerLineages": [
+            "w2-2"
+          ],
+          "basis": "same-id-different-content"
+        }
+      ],
+      "_cluster_id": "fcl-ad784b476377",
+      "_corroboration": 2
+    },
+    {
+      "findingId": "R2-P2-001--b616d07a955a",
+      "severity": "P2",
+      "title": "Shared spend write-back ignores a refused fenced write",
+      "file": ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
+      "line": 3510,
+      "description": "",
+      "findingClass": null,
+      "deltaStatus": null,
+      "scopeProof": null,
+      "affectedSurfaceHints": [],
+      "contentHash": null,
+      "refines": null,
+      "dimension": "correctness",
+      "firstSeen": 2,
+      "lastSeen": 2,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 2,
+          "from": null,
+          "to": "P2",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "correctness"
+      ],
+      "mergedFindingIds": [],
+      "_lineages": [
+        "w2-2"
+      ],
+      "_severity_by_lineage": {
+        "w2-2": "P2"
+      },
+      "_conflictOf": "R2-P2-001",
+      "_conflict_id": "R2-P2-001--b616d07a955a",
+      "_conflicts": [
+        {
+          "relation": "CONTRADICTS",
+          "originalId": "R2-P2-001",
+          "peerId": "R2-P2-001--ce85e4699376",
+          "peerLineages": [
+            "w2-1"
+          ],
+          "basis": "same-id-different-content"
+        },
+        {
+          "relation": "CONTRADICTS",
+          "originalId": "R2-P2-001",
+          "peerId": "R2-P2-001--90e72a75b4fb",
+          "peerLineages": [
+            "w2-3"
+          ],
+          "basis": "same-id-different-content"
+        }
+      ],
+      "_cluster_id": "fcl-e0dbf1e0509f",
+      "_corroboration": 3
+    }
+  ],
+  "findingClusters": [
+    {
+      "clusterKey": "fcl-e0dbf1e0509f",
+      "lineageCount": 3,
+      "lineages": [
+        "w2-1",
+        "w2-2",
+        "w2-3"
+      ],
+      "findingKeys": [
+        "R2-P2-001"
+      ]
+    },
+    {
+      "clusterKey": "fcl-ad784b476377",
+      "lineageCount": 2,
+      "lineages": [
+        "w2-2",
+        "w2-3"
+      ],
+      "findingKeys": [
+        "R3-P2-002"
+      ]
+    },
+    {
+      "clusterKey": "fcl-c3f50c33ea60",
+      "lineageCount": 2,
+      "lineages": [
+        "w2-2",
+        "w2-3"
+      ],
+      "findingKeys": [
+        "R3-P2-001"
+      ]
+    },
+    {
+      "clusterKey": "fcl-4ba635ad5cae",
+      "lineageCount": 1,
+      "lineages": [
+        "w2-4"
+      ],
+      "findingKeys": [
+        "F004-MANT-001"
+      ]
+    },
+    {
+      "clusterKey": "fcl-53c2ab02be64",
+      "lineageCount": 1,
+      "lineages": [
+        "w2-3"
+      ],
+      "findingKeys": [
+        "R3-P2-003"
+      ]
+    },
+    {
+      "clusterKey": "fcl-7e849d569f3a",
+      "lineageCount": 1,
+      "lineages": [
+        "w2-2"
+      ],
+      "findingKeys": [
+        "R6-P1-001"
+      ]
+    },
+    {
+      "clusterKey": "fcl-8654f5cd8dfa",
+      "lineageCount": 1,
+      "lineages": [
+        "w2-1"
+      ],
+      "findingKeys": [
+        "R1-P2-001"
+      ]
+    },
+    {
+      "clusterKey": "fcl-b80a1f39a682",
+      "lineageCount": 1,
+      "lineages": [
+        "w2-3"
+      ],
+      "findingKeys": [
+        "R3-P1-001"
+      ]
+    },
+    {
+      "clusterKey": "fcl-bcdcd3582296",
+      "lineageCount": 1,
+      "lineages": [
+        "w2-1"
+      ],
+      "findingKeys": [
+        "R1-P1-001"
+      ]
+    },
+    {
+      "clusterKey": "fcl-c43b0845c9e7",
+      "lineageCount": 1,
+      "lineages": [
+        "w2-1"
+      ],
+      "findingKeys": [
+        "R1-P2-002"
+      ]
+    }
+  ],
+  "clusterCandidates": [],
+  "resolvedFindings": [],
+  "findingsBySeverity": {
+    "P0": 0,
+    "P1": 3,
+    "P2": 11
+  },
+  "openFindingsCount": 14,
+  "resolvedFindingsCount": 0,
+  "activeP0": 0,
+  "activeP1": 3,
+  "activeP2": 11,
+  "distinctActiveP0": 0,
+  "distinctActiveP1": 3,
+  "distinctActiveP2": 11,
+  "findingIdentities": [
+    {
+      "identityKey": "fid-0a56ee76ecf2",
+      "file": ".skilled/skills/system-skilled-bots/runtime/lib/gateway.ts",
+      "severity": "P1",
+      "findingIds": [
+        "R6-P1-001"
+      ]
+    },
+    {
+      "identityKey": "fid-0d96bf35ec59",
+      "file": ".skilled/skills/system-deep-loop/runtime/scripts/quota-failover-run.cjs",
+      "severity": "P1",
+      "findingIds": [
+        "R1-P1-001"
+      ]
+    },
+    {
+      "identityKey": "fid-144da74d3086",
+      "file": ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
+      "severity": "P2",
+      "findingIds": [
+        "R2-P2-001--ce85e4699376"
+      ]
+    },
+    {
+      "identityKey": "fid-28c05bc5b9c6",
+      "file": ".skilled/skills/system-deep-loop/runtime/scripts/quota-failover-run.cjs",
+      "severity": "P2",
+      "findingIds": [
+        "R1-P2-002"
+      ]
+    },
+    {
+      "identityKey": "fid-2b56a9afffef",
+      "file": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/002-decide-arm-truth-table/spec.md",
+      "severity": "P2",
+      "findingIds": [
+        "R3-P2-002--36453372417e"
+      ]
+    },
+    {
+      "identityKey": "fid-2ba3b5cfc1f8",
+      "file": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/002-decide-arm-truth-table/acceptance-criteria.md",
+      "severity": "P1",
+      "findingIds": [
+        "R3-P1-001"
+      ]
+    },
+    {
+      "identityKey": "fid-456c23cf4d61",
+      "file": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/001-carry-operator-instruction/spec.md",
+      "severity": "P2",
+      "findingIds": [
+        "R3-P2-003"
+      ]
+    },
+    {
+      "identityKey": "fid-6184fb73e819",
+      "file": ".skilled/skills/system-cli-orchestration/cli-pi/references/cli-reference.md",
+      "severity": "P2",
+      "findingIds": [
+        "F004-MANT-001"
+      ]
+    },
+    {
+      "identityKey": "fid-7a7bc06b7aa5",
+      "file": ".skilled/skills/system-deep-loop/runtime/scripts/lib/vibe-account-home.cjs",
+      "severity": "P2",
+      "findingIds": [
+        "R1-P2-001"
+      ]
+    },
+    {
+      "identityKey": "fid-b6c9bab7030c",
+      "file": ".skilled/hooks/session-handover/lib/relaunch-core.cjs",
+      "severity": "P2",
+      "findingIds": [
+        "R2-P2-001--90e72a75b4fb"
+      ]
+    },
+    {
+      "identityKey": "fid-dfa0f4b5f2ed",
+      "file": "specs/system-skilled-bots/005-bots-refinement-research/029-test-suite-slimming-pass-2/implementation-summary.md",
+      "severity": "P2",
+      "findingIds": [
+        "R3-P2-002--003e1a974de9"
+      ]
+    },
+    {
+      "identityKey": "fid-eabb61db2c61",
+      "file": ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
+      "severity": "P2",
+      "findingIds": [
+        "R2-P2-001--b616d07a955a"
+      ]
+    },
+    {
+      "identityKey": "fid-f21ffac46238",
+      "file": "specs/system-skilled-bots/005-bots-refinement-research/029-test-suite-slimming-pass-2/implementation-summary.md",
+      "severity": "P2",
+      "findingIds": [
+        "R3-P2-001--1cd6e6d53003"
+      ]
+    },
+    {
+      "identityKey": "fid-f3ad828bf401",
+      "file": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/002-decide-arm-truth-table/acceptance-criteria.md",
+      "severity": "P2",
+      "findingIds": [
+        "R3-P2-001--dc3f61646110"
+      ]
+    }
+  ],
+  "severityDisagreements": [],
+  "searchDebt": [
+    {
+      "iteration": 8,
+      "id": "SL-001",
+      "dimension": "security",
+      "targetRefs": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/shared-lease.ts",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts"
+      ],
+      "bugClass": "adversarial_lapse_trigger",
+      "disposition": "deferred",
+      "rationale": "The environmental half is confirmed; the deliberate half is named as follow-up for the merge rather than converted into a finding or a pass.",
+      "evidenceRefs": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/shared-lease.ts:225-250",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:2278-2285"
+      ],
+      "reason": "The environmental half is confirmed; the deliberate half is named as follow-up for the merge rather than converted into a finding or a pass."
+    },
+    {
+      "id": "frontier-F-2-003",
+      "iteration": 2,
+      "targetRefs": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/gateway.ts",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts"
+      ],
+      "bugClass": "frontier:F-2-003",
+      "disposition": "blocked",
+      "rationale": "Frontier node F-2-003 closed exhausted with traceability unreviewed: In shared mode, does the per-request gateway cap aggregate spend across hosts when the same request is resumed on a different host? reserveCall reads its ledger from local paths (gateway.ts:651) while the spend window needed a shared list (REQ-011) for the same cross-host visibility, and the runner comment at runner.ts:2799 claims a resume counts against the run it continues.",
+      "evidenceRefs": [
+        "frontier-nodes.jsonl#F-2-003"
+      ],
+      "reason": "frontier node closed exhausted (budget) short of its dimensions",
+      "frontier": true
+    },
+    {
+      "id": "frontier-F-2-004",
+      "iteration": 3,
+      "targetRefs": [
+        "specs/system-skilled-bots/005-bots-refinement-research/027-safety-layer-fixes",
+        "specs/system-skilled-bots/005-bots-refinement-research/028-test-suite-slimming"
+      ],
+      "bugClass": "frontier:F-2-004",
+      "disposition": "blocked",
+      "rationale": "Frontier node F-2-004 closed exhausted with security unreviewed: Do the remaining 027 packet docs (spec.md, plan.md, tasks.md) and the 028 plan/tasks docs carry file:line citations or coverage claims that the 028/029 slimming commits moved or contradicted? The acceptance-criteria and implementation-summary docs were swept in iteration 3; the plan, tasks and 027 spec docs were not.",
+      "evidenceRefs": [
+        "frontier-nodes.jsonl#F-2-004"
+      ],
+      "reason": "frontier node closed exhausted (budget) short of its dimensions",
+      "frontier": true
+    },
+    {
+      "id": "frontier-F-3-005",
+      "iteration": 5,
+      "targetRefs": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/bridge.ts",
+        ".skilled/skills/system-skilled-bots/runtime/lib/gateway.ts"
+      ],
+      "bugClass": "frontier:F-3-005",
+      "disposition": "deferred",
+      "rationale": "Frontier node F-3-005 is still open: Does a request whose finish report is refused under a lapsed claim (bridge.ts:421-429, POST /v1/ready/report answers lease-fenced) return to the claimable pool so a second host can serve it? If yes, the host-local gateway ledger (gateway.ts:258-261,400-407) means the second host draws a fresh cap; if no, the F-2-003 question closes with no finding.",
+      "evidenceRefs": [
+        "frontier-nodes.jsonl#F-3-005"
+      ],
+      "reason": "frontier node open",
+      "frontier": true
+    },
+    {
+      "iteration": 7,
+      "id": "SL-002",
+      "dimension": "correctness",
+      "targetRefs": [
+        "specs/system-skilled-bots/005-bots-refinement-research/028-test-suite-slimming/tasks.md"
+      ],
+      "bugClass": "unverifiable_measurement",
+      "disposition": "deferred",
+      "rationale": "Unverifiable under the read-only constraint; not converted into a pass.",
+      "evidenceRefs": [
+        "specs/system-skilled-bots/005-bots-refinement-research/028-test-suite-slimming/tasks.md:36-50"
+      ],
+      "reason": "Unverifiable under the read-only constraint; not converted into a pass."
+    }
+  ],
+  "dimensionCoverage": {
+    "correctness": true,
+    "maintainability": true,
+    "security": true,
+    "traceability": true
+  },
+  "traceability": {
+    "summary": {
+      "required": 2,
+      "executed": 2,
+      "pass": 0,
+      "partial": 0,
+      "fail": 2,
+      "blocked": 0,
+      "notApplicable": 0,
+      "gatingFailures": 2
+    },
+    "results": [
+      {
+        "applicable": true,
+        "evidence": [
+          "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/002-decide-arm-truth-table/acceptance-criteria.md:54",
+          "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/002-decide-arm-truth-table/acceptance-criteria.md:55",
+          ".skilled/hooks/session-handover/tests/relaunch-core.test.cjs:1178"
+        ],
+        "gateClass": "hard",
+        "protocolId": "checklist_evidence",
+        "status": "fail",
+        "summary": "Checked and not satisfied: two acceptance-criteria evidence cells do not match the evidence they cite, recorded as findings R3-P1-001 and R3-P2-001. Test-count claims marked not re-verified (execution writes outside the lineage write surface)."
+      },
+      {
+        "applicable": true,
+        "evidence": [
+          "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/002-decide-arm-truth-table/acceptance-criteria.md:54",
+          "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/002-decide-arm-truth-table/spec.md:122",
+          "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/001-carry-operator-instruction/spec.md:172",
+          ".skilled/hooks/session-handover/lib/relaunch-core.cjs:2157"
+        ],
+        "gateClass": "hard",
+        "protocolId": "spec_code",
+        "status": "fail",
+        "summary": "Checked and not satisfied: three spec-text versus code or evidence mismatches recorded as findings R3-P1-001, R3-P2-002, R3-P2-003."
+      }
+    ],
+    "unfinishedCoreProtocols": [
+      "checklist_evidence",
+      "spec_code"
+    ]
+  },
+  "searchCoverage": {
+    "requiredBugClasses": [
+      "adversarial_lapse_trigger",
+      "dropped_fact",
+      "guard_mismatch",
+      "mis_shaped_fact",
+      "unbounded_blast_radius"
+    ],
+    "covered": [
+      "adversarial_lapse_trigger",
+      "dropped_fact",
+      "guard_mismatch",
+      "mis_shaped_fact",
+      "unbounded_blast_radius"
+    ],
+    "ruledOut": [],
+    "deferred": [],
+    "blocked": [],
+    "graphCoverageMode": null
+  },
+  "candidateCoverage": {
+    "covered": [
+      "adversarial_lapse_trigger",
+      "assertion_weakening",
+      "cap_reset_across_hosts",
+      "change_cost",
+      "clarity",
+      "contradicted_doc_claim",
+      "coverage_loss",
+      "drift_since_finding",
+      "dropped_fact",
+      "duplication",
+      "fail_open_sibling",
+      "false_evidence",
+      "follow_on_change_hazard",
+      "frontier:F-1-002",
+      "frontier:F-1-003",
+      "frontier:F-1-004",
+      "guard_mismatch",
+      "information_disclosure",
+      "local_only_state",
+      "mis_shaped_fact",
+      "pattern_drift",
+      "request_reclaim_after_fence",
+      "silent_skip",
+      "spec_code_drift",
+      "spec_code_mismatch",
+      "stale_citation",
+      "stale_evidence",
+      "state_transition",
+      "trust_boundary",
+      "unbounded_blast_radius",
+      "unreachable_guard",
+      "untested_closed_branch",
+      "unverifiable_measurement"
+    ],
+    "ruledOut": [
+      "change_cost",
+      "coverage_loss",
+      "dropped_fact",
+      "duplication",
+      "error_handling",
+      "fail_open_sibling",
+      "follow_on_change_hazard",
+      "guard_mismatch",
+      "information_disclosure",
+      "input_validation",
+      "mis_shaped_fact",
+      "pattern_drift",
+      "silent_skip",
+      "stale_citation",
+      "state_transition",
+      "trust_boundary",
+      "unbounded_blast_radius",
+      "untested_closed_branch"
+    ],
+    "deferred": [
+      "adversarial_lapse_trigger",
+      "frontier:F-3-005",
+      "unverifiable_measurement"
+    ],
+    "blocked": [
+      "frontier:F-2-003",
+      "frontier:F-2-004"
+    ],
+    "byBugClass": {
+      "adversarial_lapse_trigger": {
+        "covered": true,
+        "ruledOut": false,
+        "deferred": true,
+        "blocked": false,
+        "iterations": [
+          8
+        ],
+        "lineages": [
+          "w2-2"
+        ]
+      },
+      "assertion_weakening": {
+        "covered": true,
+        "ruledOut": false,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          1
+        ],
+        "lineages": [
+          "w2-2"
+        ]
+      },
+      "cap_reset_across_hosts": {
+        "covered": true,
+        "ruledOut": false,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          5,
+          6
+        ],
+        "lineages": [
+          "w2-2"
+        ]
+      },
+      "change_cost": {
+        "covered": true,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          4
+        ],
+        "lineages": [
+          "w2-3"
+        ]
+      },
+      "clarity": {
+        "covered": true,
+        "ruledOut": false,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          4
+        ],
+        "lineages": [
+          "w2-3"
+        ]
+      },
+      "contradicted_doc_claim": {
+        "covered": true,
+        "ruledOut": false,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          3,
+          7
+        ],
+        "lineages": [
+          "w2-2"
+        ]
+      },
+      "coverage_loss": {
+        "covered": true,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          1
+        ],
+        "lineages": [
+          "w2-2"
+        ]
+      },
+      "drift_since_finding": {
+        "covered": true,
+        "ruledOut": false,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          5
+        ],
+        "lineages": [
+          "w2-3"
+        ]
+      },
+      "dropped_fact": {
+        "covered": true,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          6
+        ],
+        "lineages": [
+          "w2-3"
+        ]
+      },
+      "duplication": {
+        "covered": true,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          4
+        ],
+        "lineages": [
+          "w2-3"
+        ]
+      },
+      "error_handling": {
+        "covered": false,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          1
+        ],
+        "lineages": [
+          "w2-3"
+        ]
+      },
+      "fail_open_sibling": {
+        "covered": true,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          2
+        ],
+        "lineages": [
+          "w2-2"
+        ]
+      },
+      "false_evidence": {
+        "covered": true,
+        "ruledOut": false,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          3
+        ],
+        "lineages": [
+          "w2-3"
+        ]
+      },
+      "follow_on_change_hazard": {
+        "covered": true,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          4
+        ],
+        "lineages": [
+          "w2-2"
+        ]
+      },
+      "frontier:F-1-002": {
+        "covered": true,
+        "ruledOut": false,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          0
+        ],
+        "lineages": [
+          "w2-2"
+        ]
+      },
+      "frontier:F-1-003": {
+        "covered": true,
+        "ruledOut": false,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          4
+        ],
+        "lineages": [
+          "w2-3"
+        ]
+      },
+      "frontier:F-1-004": {
+        "covered": true,
+        "ruledOut": false,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          5
+        ],
+        "lineages": [
+          "w2-4"
+        ]
+      },
+      "frontier:F-2-003": {
+        "covered": false,
+        "ruledOut": false,
+        "deferred": false,
+        "blocked": true,
+        "iterations": [
+          2
+        ],
+        "lineages": [
+          "w2-2"
+        ]
+      },
+      "frontier:F-2-004": {
+        "covered": false,
+        "ruledOut": false,
+        "deferred": false,
+        "blocked": true,
+        "iterations": [
+          3
+        ],
+        "lineages": [
+          "w2-2"
+        ]
+      },
+      "frontier:F-3-005": {
+        "covered": false,
+        "ruledOut": false,
+        "deferred": true,
+        "blocked": false,
+        "iterations": [
+          5
+        ],
+        "lineages": [
+          "w2-2"
+        ]
+      },
+      "guard_mismatch": {
+        "covered": true,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          6
+        ],
+        "lineages": [
+          "w2-3"
+        ]
+      },
+      "information_disclosure": {
+        "covered": true,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          2
+        ],
+        "lineages": [
+          "w2-3"
+        ]
+      },
+      "input_validation": {
+        "covered": false,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          1,
+          2
+        ],
+        "lineages": [
+          "w2-3"
+        ]
+      },
+      "local_only_state": {
+        "covered": true,
+        "ruledOut": false,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          5
+        ],
+        "lineages": [
+          "w2-2"
+        ]
+      },
+      "mis_shaped_fact": {
+        "covered": true,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          6
+        ],
+        "lineages": [
+          "w2-3"
+        ]
+      },
+      "pattern_drift": {
+        "covered": true,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          4
+        ],
+        "lineages": [
+          "w2-2"
+        ]
+      },
+      "request_reclaim_after_fence": {
+        "covered": true,
+        "ruledOut": false,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          6
+        ],
+        "lineages": [
+          "w2-2"
+        ]
+      },
+      "silent_skip": {
+        "covered": true,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          1,
+          4
+        ],
+        "lineages": [
+          "w2-2"
+        ]
+      },
+      "spec_code_drift": {
+        "covered": true,
+        "ruledOut": false,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          3
+        ],
+        "lineages": [
+          "w2-3"
+        ]
+      },
+      "spec_code_mismatch": {
+        "covered": true,
+        "ruledOut": false,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          5
+        ],
+        "lineages": [
+          "w2-3"
+        ]
+      },
+      "stale_citation": {
+        "covered": true,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          3,
+          7
+        ],
+        "lineages": [
+          "w2-2",
+          "w2-3"
+        ]
+      },
+      "stale_evidence": {
+        "covered": true,
+        "ruledOut": false,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          5
+        ],
+        "lineages": [
+          "w2-3"
+        ]
+      },
+      "state_transition": {
+        "covered": true,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          1
+        ],
+        "lineages": [
+          "w2-3"
+        ]
+      },
+      "trust_boundary": {
+        "covered": true,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          2
+        ],
+        "lineages": [
+          "w2-3"
+        ]
+      },
+      "unbounded_blast_radius": {
+        "covered": true,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          8
+        ],
+        "lineages": [
+          "w2-2"
+        ]
+      },
+      "unreachable_guard": {
+        "covered": true,
+        "ruledOut": false,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          2
+        ],
+        "lineages": [
+          "w2-2"
+        ]
+      },
+      "untested_closed_branch": {
+        "covered": true,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          2
+        ],
+        "lineages": [
+          "w2-2"
+        ]
+      },
+      "unverifiable_measurement": {
+        "covered": true,
+        "ruledOut": false,
+        "deferred": true,
+        "blocked": false,
+        "iterations": [
+          3,
+          7
+        ],
+        "lineages": [
+          "w2-2"
+        ]
+      }
+    }
+  },
+  "divergenceByLineage": {
+    "w2-1": {
+      "started": [],
+      "completed": [],
+      "failed": [],
+      "overrides": [],
+      "saturatedDirections": [],
+      "remainingFrontier": [],
+      "currentFocus": ""
+    },
+    "w2-2": {
+      "started": [],
+      "completed": [],
+      "failed": [],
+      "overrides": [],
+      "saturatedDirections": [],
+      "remainingFrontier": [],
+      "currentFocus": ""
+    },
+    "w2-3": {
+      "started": [],
+      "completed": [],
+      "failed": [],
+      "overrides": [],
+      "saturatedDirections": [],
+      "remainingFrontier": [],
+      "currentFocus": ""
+    },
+    "w2-4": {
+      "started": [],
+      "completed": [],
+      "failed": [],
+      "overrides": [],
+      "saturatedDirections": [],
+      "remainingFrontier": [],
+      "currentFocus": ""
+    }
+  },
+  "ruledOutCandidates": [
+    {
+      "iteration": 1,
+      "id": "SL-001",
+      "dimension": "correctness",
+      "targetRefs": [
+        ".skilled/skills/system-skilled-bots/runtime/tests/"
+      ],
+      "bugClass": "coverage_loss",
+      "disposition": "ruled_out",
+      "rationale": "All ten removed/merged case families traced to surviving asserters; the two derived-count and clamped-hold gaps the slimming introduced were closed by aae9c49f3c4 literal re-pins.",
+      "evidenceRefs": [
+        ".skilled/skills/system-skilled-bots/runtime/tests/sandbox.vitest.ts:386,421,496",
+        ".skilled/skills/system-skilled-bots/runtime/tests/spend-window.vitest.ts:410-429,658",
+        ".skilled/skills/system-skilled-bots/runtime/tests/cli-json-error.vitest.ts:86-94",
+        ".skilled/skills/system-skilled-bots/runtime/tests/approval-narrowing.vitest.ts:175,239",
+        ".skilled/skills/system-skilled-bots/runtime/tests/cli-logic.vitest.ts:257",
+        ".skilled/skills/system-skilled-bots/runtime/tests/cli-golden-output.vitest.ts:46",
+        ".skilled/skills/system-skilled-bots/runtime/tests/gateway.vitest.ts:278,281,392,663",
+        ".skilled/skills/system-skilled-bots/runtime/tests/channel-conformance.vitest.ts:122-124",
+        ".skilled/skills/system-skilled-bots/runtime/tests/seatbelt.vitest.ts:434-445,576",
+        ".skilled/skills/system-skilled-bots/runtime/vitest.config.ts:56"
+      ],
+      "reason": "verified by direct read of every cited file:line",
+      "lineage": "w2-2"
+    },
+    {
+      "iteration": 1,
+      "id": "SL-002",
+      "dimension": "correctness",
+      "targetRefs": [
+        ".skilled/skills/system-skilled-bots/runtime/tests/stress-support.ts",
+        ".skilled/skills/system-skilled-bots/runtime/package.json"
+      ],
+      "bugClass": "silent_skip",
+      "disposition": "ruled_out",
+      "rationale": "The stress gate is wired end to end and the moved tests asserted timing only; behavior checks stay in the default run.",
+      "evidenceRefs": [
+        ".skilled/skills/system-skilled-bots/runtime/tests/stress-support.ts:16-24",
+        ".skilled/skills/system-skilled-bots/runtime/tests/seatbelt.vitest.ts:576"
+      ],
+      "reason": "verified by direct read",
+      "lineage": "w2-2"
+    },
+    {
+      "iteration": 2,
+      "id": "SL-003",
+      "dimension": "security",
+      "targetRefs": [
+        ".skilled/bin/bots.cjs"
+      ],
+      "bugClass": "fail_open_sibling",
+      "disposition": "ruled_out",
+      "rationale": "No inline copy of any guarded helper exists in the CLI; the runtime lib is the shipped behavior.",
+      "evidenceRefs": [
+        ".skilled/bin/bots.cjs:14-17,1202-1211"
+      ],
+      "reason": "verified by direct read of the launcher and its import mechanism",
+      "lineage": "w2-2"
+    },
+    {
+      "iteration": 1,
+      "id": "SL-001",
+      "dimension": "correctness",
+      "targetRefs": [
+        ".skilled/hooks/session-handover/lib/relaunch-core.cjs:2143",
+        ".skilled/hooks/session-handover/bin/session-handover.cjs:615"
+      ],
+      "bugClass": "state_transition",
+      "disposition": "ruled_out",
+      "rationale": "Exhaustive cross-product of decideArm inputs shows identical outcomes old vs new.",
+      "evidenceRefs": [
+        ".skilled/hooks/session-handover/bin/session-handover.cjs:593",
+        ".skilled/hooks/session-handover/lib/relaunch-core.cjs:2143"
+      ],
+      "reason": "verified by exhaustive matrix plus direct read of both implementations",
+      "lineage": "w2-3"
+    },
+    {
+      "iteration": 1,
+      "id": "SL-002",
+      "dimension": "correctness",
+      "targetRefs": [
+        ".skilled/hooks/session-handover/bin/session-handover.cjs:148"
+      ],
+      "bugClass": "input_validation",
+      "disposition": "ruled_out",
+      "rationale": "numericSwitch falls back on unparseable input, so it cannot alter the arm decision.",
+      "evidenceRefs": [
+        ".skilled/hooks/session-handover/bin/session-handover.cjs:148"
+      ],
+      "reason": "verified by direct read",
+      "lineage": "w2-3"
+    },
+    {
+      "iteration": 1,
+      "id": "SL-003",
+      "dimension": "correctness",
+      "targetRefs": [
+        ".skilled/hooks/session-handover/bin/session-handover.cjs:525",
+        ".skilled/hooks/session-handover/bin/session-handover.cjs:734"
+      ],
+      "bugClass": "error_handling",
+      "disposition": "ruled_out",
+      "rationale": "Ordering identical to the pre-refactor inline flow.",
+      "evidenceRefs": [
+        ".skilled/hooks/session-handover/bin/session-handover.cjs:525",
+        ".skilled/hooks/session-handover/bin/session-handover.cjs:734"
+      ],
+      "reason": "verified by direct read of current file and git show of the parent commit",
+      "lineage": "w2-3"
+    },
+    {
+      "iteration": 2,
+      "id": "SL-201",
+      "dimension": "security",
+      "targetRefs": [
+        ".skilled/hooks/session-handover/lib/relaunch-core.cjs:1656",
+        ".skilled/hooks/shared/session-readers/pi.mjs:224",
+        ".skilled/hooks/shared/session-readers/opencode.mjs:181"
+      ],
+      "bugClass": "information_disclosure",
+      "disposition": "ruled_out",
+      "rationale": "Every reader selects the exact named session; folder-keyed locators only narrow the search space.",
+      "evidenceRefs": [
+        ".skilled/hooks/shared/session-readers/index.mjs:75",
+        ".skilled/hooks/shared/session-readers/pi.mjs:224",
+        ".skilled/hooks/shared/session-readers/pi.mjs:245",
+        ".skilled/hooks/shared/session-readers/opencode.mjs:181"
+      ],
+      "reason": "verified by direct read of all three readers",
+      "lineage": "w2-3"
+    },
+    {
+      "iteration": 2,
+      "id": "SL-202",
+      "dimension": "security",
+      "targetRefs": [
+        ".skilled/hooks/session-handover/lib/relaunch-core.cjs:1573",
+        ".skilled/hooks/session-handover/lib/relaunch-core.cjs:2285",
+        ".skilled/hooks/session-handover/lib/relaunch-core.cjs:2362"
+      ],
+      "bugClass": "trust_boundary",
+      "disposition": "ruled_out",
+      "rationale": "One copy per note, no-op on identical value, seed carries no instruction text, hops>0 always takes the carried branch.",
+      "evidenceRefs": [
+        ".skilled/hooks/session-handover/lib/relaunch-core.cjs:1580",
+        ".skilled/hooks/session-handover/lib/relaunch-core.cjs:2316",
+        ".skilled/hooks/session-handover/lib/relaunch-core.cjs:2362"
+      ],
+      "reason": "verified by direct read of store, supersede, and seed paths",
+      "lineage": "w2-3"
+    },
+    {
+      "iteration": 2,
+      "id": "SL-203",
+      "dimension": "security",
+      "targetRefs": [
+        ".skilled/hooks/session-handover/lib/relaunch-core.cjs:64",
+        ".skilled/hooks/session-handover/lib/relaunch-core.cjs:1542"
+      ],
+      "bugClass": "input_validation",
+      "disposition": "ruled_out",
+      "rationale": "Every store and render path passes through boundedOperatorInstruction; the spec documents bounding as intended (REQ-004, SC-003).",
+      "evidenceRefs": [
+        ".skilled/hooks/session-handover/lib/relaunch-core.cjs:1542",
+        ".skilled/hooks/session-handover/lib/relaunch-core.cjs:1747"
+      ],
+      "reason": "verified by direct read of all four call sites",
+      "lineage": "w2-3"
+    },
+    {
+      "iteration": 4,
+      "id": "SL-401",
+      "dimension": "maintainability",
+      "targetRefs": [
+        ".skilled/hooks/session-handover/bin/session-handover.cjs:548",
+        ".skilled/hooks/session-handover/lib/killer.cjs:743"
+      ],
+      "bugClass": "duplication",
+      "disposition": "ruled_out",
+      "rationale": "No second implementation of the prepare-time arming decision exists; consumers only switch on the reason.",
+      "evidenceRefs": [
+        ".skilled/hooks/session-handover/bin/session-handover.cjs:548",
+        ".skilled/hooks/session-handover/lib/killer.cjs:743",
+        ".skilled/hooks/session-handover/lib/killer.cjs:709"
+      ],
+      "reason": "verified by exact search plus direct read of every hit",
+      "lineage": "w2-3"
+    },
+    {
+      "iteration": 4,
+      "id": "SL-402",
+      "dimension": "maintainability",
+      "targetRefs": [
+        ".skilled/hooks/session-handover/lib/relaunch-core.cjs:2181",
+        ".skilled/hooks/session-handover/lib/nudge.cjs:569"
+      ],
+      "bugClass": "change_cost",
+      "disposition": "ruled_out",
+      "rationale": "The split is documented design (002 spec.md:3 names shouldRelaunch as claim-time owner), the comparisons agree, and the divergent edge is unreachable from prepare. Recorded as an observation in the narrative, not an active finding.",
+      "evidenceRefs": [
+        ".skilled/hooks/session-handover/lib/nudge.cjs:569",
+        ".skilled/hooks/session-handover/lib/relaunch-core.cjs:2181",
+        ".skilled/hooks/session-handover/bin/session-handover.cjs:644"
+      ],
+      "reason": "verified by side-by-side read of both implementations plus the call-site guarantee",
+      "lineage": "w2-3"
+    },
+    {
+      "iteration": 4,
+      "id": "SL-403",
+      "dimension": "maintainability",
+      "targetRefs": [
+        ".skilled/hooks/session-handover/lib/relaunch-core.cjs:1764",
+        ".skilled/hooks/session-handover/bin/session-handover.cjs:692"
+      ],
+      "bugClass": "change_cost",
+      "disposition": "ruled_out",
+      "rationale": "Designed, documented, and fail-open with benign consequence; the spec-wording side is already recorded as R3-P2-003 and is not re-reported.",
+      "evidenceRefs": [
+        ".skilled/hooks/session-handover/lib/relaunch-core.cjs:1568",
+        ".skilled/hooks/session-handover/bin/session-handover.cjs:692"
+      ],
+      "reason": "verified by direct read of the carrier comment and the fail-open call site",
+      "lineage": "w2-3"
+    },
+    {
+      "iteration": 6,
+      "id": "SL-601",
+      "dimension": "correctness",
+      "targetRefs": [
+        ".skilled/hooks/session-handover/lib/relaunch-core.cjs:2143",
+        ".skilled/hooks/session-handover/bin/session-handover.cjs:614",
+        ".skilled/hooks/session-handover/bin/session-handover.cjs:627",
+        ".skilled/hooks/session-handover/bin/session-handover.cjs:635"
+      ],
+      "bugClass": "dropped_fact",
+      "disposition": "ruled_out",
+      "rationale": "Every destructured fact is gathered at the call site where it becomes known; the guards that skip absent facts match the documented design and iteration 1 verified gate ordering.",
+      "evidenceRefs": [
+        ".skilled/hooks/session-handover/lib/relaunch-core.cjs:2143",
+        ".skilled/hooks/session-handover/bin/session-handover.cjs:614",
+        ".skilled/hooks/session-handover/bin/session-handover.cjs:627",
+        ".skilled/hooks/session-handover/bin/session-handover.cjs:635"
+      ],
+      "reason": "verified by side-by-side line-level read of the function body and all three call sites",
+      "lineage": "w2-3"
+    },
+    {
+      "iteration": 6,
+      "id": "SL-602",
+      "dimension": "correctness",
+      "targetRefs": [
+        ".skilled/hooks/session-handover/bin/session-handover.cjs:636",
+        ".skilled/hooks/session-handover/bin/session-handover.cjs:644",
+        ".skilled/hooks/session-handover/lib/relaunch-core.cjs:2173"
+      ],
+      "bugClass": "mis_shaped_fact",
+      "disposition": "ruled_out",
+      "rationale": "Unusable hop counts refuse as hop-count-invalid and maxHops is always a finite integer from prepare, so no mis-shaped fact can arm or silently disable a gate.",
+      "evidenceRefs": [
+        ".skilled/hooks/session-handover/bin/session-handover.cjs:636",
+        ".skilled/hooks/session-handover/lib/relaunch-core.cjs:2177",
+        ".skilled/hooks/session-handover/bin/session-handover.cjs:644"
+      ],
+      "reason": "verified by tracing each parse path into the receiving guard",
+      "lineage": "w2-3"
+    },
+    {
+      "iteration": 6,
+      "id": "SL-603",
+      "dimension": "correctness",
+      "targetRefs": [
+        ".skilled/hooks/session-handover/bin/session-handover.cjs:635",
+        ".skilled/hooks/session-handover/lib/relaunch-core.cjs:2153",
+        ".skilled/hooks/session-handover/lib/relaunch-core.cjs:2173"
+      ],
+      "bugClass": "guard_mismatch",
+      "disposition": "ruled_out",
+      "rationale": "The call-site guards and the function guards compose exactly as the old inline structure did; the executed matrix covers the same input dimensions.",
+      "evidenceRefs": [
+        ".skilled/hooks/session-handover/bin/session-handover.cjs:635",
+        ".skilled/hooks/session-handover/lib/relaunch-core.cjs:2173",
+        ".skilled/hooks/session-handover/lib/relaunch-core.cjs:2143"
+      ],
+      "reason": "verified by guard-by-guard comparison plus the iteration 1 executed matrix",
+      "lineage": "w2-3"
+    }
+  ],
+  "evidenceIntegrity": {
+    "findings": [
+      {
+        "findingId": "R2-P2-001",
+        "iteration": 2,
+        "oracleKind": "unspecified",
+        "trustTier": "weak",
+        "lineage": "w2-2"
+      },
+      {
+        "findingId": "R3-P2-001",
+        "iteration": 3,
+        "oracleKind": "unspecified",
+        "trustTier": "weak",
+        "lineage": "w2-2"
+      },
+      {
+        "findingId": "R3-P2-002",
+        "iteration": 3,
+        "oracleKind": "unspecified",
+        "trustTier": "weak",
+        "lineage": "w2-2"
+      },
+      {
+        "findingId": "R6-P1-001",
+        "iteration": 6,
+        "oracleKind": "unspecified",
+        "trustTier": "weak",
+        "lineage": "w2-2"
+      },
+      {
+        "findingId": "R2-P2-001",
+        "iteration": 2,
+        "oracleKind": "unspecified",
+        "trustTier": "weak",
+        "lineage": "w2-3"
+      },
+      {
+        "findingId": "R3-P1-001",
+        "iteration": 3,
+        "oracleKind": "unspecified",
+        "trustTier": "weak",
+        "lineage": "w2-3"
+      },
+      {
+        "findingId": "R3-P2-001",
+        "iteration": 3,
+        "oracleKind": "unspecified",
+        "trustTier": "weak",
+        "lineage": "w2-3"
+      },
+      {
+        "findingId": "R3-P2-002",
+        "iteration": 3,
+        "oracleKind": "unspecified",
+        "trustTier": "weak",
+        "lineage": "w2-3"
+      },
+      {
+        "findingId": "R3-P2-003",
+        "iteration": 3,
+        "oracleKind": "unspecified",
+        "trustTier": "weak",
+        "lineage": "w2-3"
+      },
+      {
+        "findingId": "F004-MANT-001",
+        "iteration": 4,
+        "oracleKind": "unspecified",
+        "trustTier": "weak",
+        "lineage": "w2-4"
+      }
+    ]
+  },
+  "untrustedLineages": [
+    {
+      "lineage": "w2-1",
+      "runnerStatus": "succeeded",
+      "failureClass": null,
+      "unexaminedPasses": [
+        5,
+        6,
+        7
+      ]
+    }
+  ],
+  "readCoverage": [
+    {
+      "lineage": "w2-2",
+      "iteration": 1,
+      "status": "unsupported",
+      "logFormat": "text"
+    },
+    {
+      "lineage": "w2-2",
+      "iteration": 2,
+      "status": "unsupported",
+      "logFormat": "text"
+    },
+    {
+      "lineage": "w2-2",
+      "iteration": 3,
+      "status": "unsupported",
+      "logFormat": "text"
+    },
+    {
+      "lineage": "w2-2",
+      "iteration": 4,
+      "status": "unsupported",
+      "logFormat": "text"
+    },
+    {
+      "lineage": "w2-2",
+      "iteration": 5,
+      "status": "unsupported",
+      "logFormat": "text"
+    },
+    {
+      "lineage": "w2-2",
+      "iteration": 6,
+      "status": "unsupported",
+      "logFormat": "text"
+    },
+    {
+      "lineage": "w2-2",
+      "iteration": 7,
+      "status": "unsupported",
+      "logFormat": "text"
+    },
+    {
+      "lineage": "w2-2",
+      "iteration": 8,
+      "status": "unsupported",
+      "logFormat": "text"
+    },
+    {
+      "lineage": "w2-3",
+      "iteration": 1,
+      "status": "unsupported",
+      "logFormat": "text"
+    },
+    {
+      "lineage": "w2-3",
+      "iteration": 2,
+      "status": "unsupported",
+      "logFormat": "text"
+    },
+    {
+      "lineage": "w2-3",
+      "iteration": 3,
+      "status": "unsupported",
+      "logFormat": "text"
+    },
+    {
+      "lineage": "w2-3",
+      "iteration": 4,
+      "status": "unsupported",
+      "logFormat": "text"
+    },
+    {
+      "lineage": "w2-3",
+      "iteration": 5,
+      "status": "unsupported",
+      "logFormat": "text"
+    },
+    {
+      "lineage": "w2-3",
+      "iteration": 6,
+      "status": "unsupported",
+      "logFormat": "text"
+    },
+    {
+      "lineage": "w2-4",
+      "iteration": 1,
+      "status": "unsupported",
+      "logFormat": "text"
+    },
+    {
+      "lineage": "w2-4",
+      "iteration": 2,
+      "status": "unsupported",
+      "logFormat": "text"
+    },
+    {
+      "lineage": "w2-4",
+      "iteration": 3,
+      "status": "unsupported",
+      "logFormat": "text"
+    },
+    {
+      "lineage": "w2-4",
+      "iteration": 4,
+      "status": "unsupported",
+      "logFormat": "text"
+    },
+    {
+      "lineage": "w2-4",
+      "iteration": 5,
+      "status": "unsupported",
+      "logFormat": "text"
+    }
+  ],
+  "frontier": {
+    "nodes": [
+      {
+        "nodeId": "w2-1:F-1-001",
+        "parentId": "root",
+        "depth": 1,
+        "scope": [
+          ".skilled/skills/system-deep-loop/runtime/scripts/lib/vibe-account-home.cjs",
+          ".skilled/skills/system-deep-loop/runtime/scripts/quota-failover-run.cjs",
+          ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
+          ".skilled/skills/system-deep-loop/runtime/scripts/lib/quota-account-state.cjs",
+          ".skilled/skills/system-deep-loop/runtime/scripts/lib/quota-pool-registry.cjs",
+          "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery"
+        ],
+        "question": "Vibe account pools and failover: are seedVibeHome and copyBackIfNewer safe when several lineages share one pool home and refresh tokens, are concurrent writes to the exhausted-account state file safe, which quota-failover-run.cjs failures move to the next account, and is the locked opencode.db wait bounded?",
+        "status": "answered",
+        "reason": "node question answered across all four canonical dimensions (iterations 1-4): seed/copy-back safety, state-file concurrency, failover routing, opencode.db lock bound",
+        "iteration": 4,
+        "coveredDimensions": [
+          "correctness",
+          "security",
+          "traceability",
+          "maintainability"
+        ],
+        "nextDimension": null,
+        "visits": 7,
+        "lineageNodeId": "F-1-001",
+        "lineage": "w2-1",
+        "_untrusted": true
+      },
+      {
+        "nodeId": "w2-2:F-1-002",
+        "parentId": "root",
+        "depth": 1,
+        "scope": [
+          ".skilled/skills/system-skilled-bots/runtime",
+          "specs/system-skilled-bots/005-bots-refinement-research/027-safety-layer-fixes",
+          "specs/system-skilled-bots/005-bots-refinement-research/028-test-suite-slimming",
+          "specs/system-skilled-bots/005-bots-refinement-research/029-test-suite-slimming-pass-2"
+        ],
+        "question": "Bots test slimming and fail-closed sweep: for each test case removed or merged by the 028 and 029 commits, which surviving test still asserts the same behavior? For each of the eleven fail-closed paths in commit 46e4e824de3, is the closed branch reachable and tested, and does any sibling call site of the same helper still fail open?",
+        "status": "answered",
+        "reason": null,
+        "iteration": 0,
+        "coveredDimensions": [
+          "correctness",
+          "security",
+          "traceability",
+          "maintainability"
+        ],
+        "nextDimension": null,
+        "visits": 4,
+        "lineageNodeId": "F-1-002",
+        "lineage": "w2-2"
+      },
+      {
+        "nodeId": "w2-2:F-2-003",
+        "parentId": "w2-2:F-1-002",
+        "depth": 2,
+        "scope": [
+          ".skilled/skills/system-skilled-bots/runtime/lib/gateway.ts",
+          ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts"
+        ],
+        "question": "In shared mode, does the per-request gateway cap aggregate spend across hosts when the same request is resumed on a different host? reserveCall reads its ledger from local paths (gateway.ts:651) while the spend window needed a shared list (REQ-011) for the same cross-host visibility, and the runner comment at runner.ts:2799 claims a resume counts against the run it continues.",
+        "status": "exhausted",
+        "reason": "budget",
+        "iteration": 2,
+        "coveredDimensions": [
+          "correctness",
+          "security"
+        ],
+        "nextDimension": "traceability",
+        "visits": 2,
+        "closedAtIteration": 8,
+        "lineageNodeId": "F-2-003",
+        "lineage": "w2-2"
+      },
+      {
+        "nodeId": "w2-2:F-2-004",
+        "parentId": "w2-2:F-1-002",
+        "depth": 2,
+        "scope": [
+          "specs/system-skilled-bots/005-bots-refinement-research/027-safety-layer-fixes",
+          "specs/system-skilled-bots/005-bots-refinement-research/028-test-suite-slimming"
+        ],
+        "question": "Do the remaining 027 packet docs (spec.md, plan.md, tasks.md) and the 028 plan/tasks docs carry file:line citations or coverage claims that the 028/029 slimming commits moved or contradicted? The acceptance-criteria and implementation-summary docs were swept in iteration 3; the plan, tasks and 027 spec docs were not.",
+        "status": "exhausted",
+        "reason": "budget",
+        "iteration": 3,
+        "coveredDimensions": [
+          "correctness"
+        ],
+        "nextDimension": "security",
+        "visits": 1,
+        "closedAtIteration": 8,
+        "lineageNodeId": "F-2-004",
+        "lineage": "w2-2"
+      },
+      {
+        "nodeId": "w2-2:F-3-005",
+        "parentId": "w2-2:F-2-003",
+        "depth": 3,
+        "scope": [
+          ".skilled/skills/system-skilled-bots/runtime/lib/bridge.ts",
+          ".skilled/skills/system-skilled-bots/runtime/lib/gateway.ts"
+        ],
+        "question": "Does a request whose finish report is refused under a lapsed claim (bridge.ts:421-429, POST /v1/ready/report answers lease-fenced) return to the claimable pool so a second host can serve it? If yes, the host-local gateway ledger (gateway.ts:258-261,400-407) means the second host draws a fresh cap; if no, the F-2-003 question closes with no finding.",
+        "status": "open",
+        "reason": null,
+        "iteration": 5,
+        "coveredDimensions": [
+          "correctness"
+        ],
+        "nextDimension": "security",
+        "visits": 1,
+        "lineageNodeId": "F-3-005",
+        "lineage": "w2-2"
+      },
+      {
+        "nodeId": "w2-3:F-1-003",
+        "parentId": "root",
+        "depth": 1,
+        "scope": [
+          ".skilled/hooks/session-handover",
+          "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons"
+        ],
+        "question": "Session handover arming refactor: rebuilt from the removed lines of commit cbd3687cc6b, does the old inline arming decision in session-handover.cjs give the same outcome as the new pure function in relaunch-core.cjs for every input, and is every changed outcome named in 061/002's spec? Does the carried operator instruction of commit 48b783b0096 survive every hop without duplication, truncation surprises or leaking another session's text?",
+        "status": "answered",
+        "reason": null,
+        "iteration": 4,
+        "coveredDimensions": [
+          "correctness",
+          "security",
+          "traceability",
+          "maintainability"
+        ],
+        "nextDimension": null,
+        "visits": 4,
+        "lineageNodeId": "F-1-003",
+        "lineage": "w2-3"
+      },
+      {
+        "nodeId": "w2-4:F-1-004",
+        "parentId": "root",
+        "depth": 1,
+        "scope": [
+          ".skilled/skills/system-cli-orchestration",
+          ".skilled/skills/system-skilled-advisor",
+          ".skilled/skills/system-skilled-bots/runtime/lib/run-cost.ts",
+          "specs/system-cli-orchestration/model-rosters",
+          "specs/z_other/011-deprecated-cli-remnant-removal",
+          "specs/system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/004-residue-and-machine-cleanup"
+        ],
+        "question": "CLI rosters, retired CLIs and advisor: do the GPT-6.3 Astra, GPT-6.2 Sol, Muse Ember 1.1 and Mistral 5 Flash rows agree on id, alias and price across .pi, .vibe, the cli-* providers-and-models and cli-reference docs and bots run-cost.ts? Does any live code (outside specs, changelogs and archives) still execute or route to cli-devin, cli-cursor or the DeepSeek Harness? Do the native scorer and the Python fallback agree on the routing cases commits b818b6137e2 and cad1f2273b2 changed?",
+        "status": "answered",
+        "reason": null,
+        "iteration": 5,
+        "coveredDimensions": [
+          "correctness",
+          "security",
+          "traceability",
+          "maintainability"
+        ],
+        "nextDimension": null,
+        "visits": 5,
+        "lineageNodeId": "F-1-004",
+        "lineage": "w2-4"
+      }
+    ],
+    "stats": {
+      "total": 6,
+      "open": 1,
+      "active": 0,
+      "answered": 3,
+      "blocked": 0,
+      "exhausted": 2,
+      "abstained": 0,
+      "pruned": 0
+    },
+    "partitionGuard": {
+      "passed": false,
+      "missing": [
+        "F-1-001"
+      ]
+    }
+  }
+}

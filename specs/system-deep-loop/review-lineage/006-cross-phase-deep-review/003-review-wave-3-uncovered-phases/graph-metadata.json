@@ -1,0 +1,217 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-deep-loop/review-lineage/006-cross-phase-deep-review/003-review-wave-3-uncovered-phases",
+  "spec_folder": "system-deep-loop/review-lineage/006-cross-phase-deep-review/003-review-wave-3-uncovered-phases",
+  "parent_id": "system-deep-loop/review-lineage/006-cross-phase-deep-review",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "review wave 3 uncovered phases",
+      "cross phase deep review wave 3",
+      "review wave 3 uncovered phases plan",
+      "review wave 3 uncovered phases tasks",
+      "review wave 3 uncovered phases implementation summary"
+    ],
+    "key_topics": [
+      "review",
+      "wave",
+      "uncovered",
+      "phases",
+      "cross",
+      "phase",
+      "deep",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary",
+      "two"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      "review/review-report.md",
+      ".skilled/bin/bots.cjs",
+      "review/frontier-seed.json",
+      "review/fanout-review-scope.txt",
+      "review/fanout-config.json",
+      "review/deep-review-config.json",
+      "review/deep-review-findings-registry.json"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "review-report.md",
+        "kind": "doc",
+        "path": "review/review-report.md",
+        "source": "derived"
+      },
+      {
+        "name": "bots.cjs",
+        "kind": "file",
+        "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "frontier-seed.json",
+        "kind": "config",
+        "path": "review/frontier-seed.json",
+        "source": "derived"
+      },
+      {
+        "name": "fanout-review-scope.txt",
+        "kind": "file",
+        "path": "review/fanout-review-scope.txt",
+        "source": "derived"
+      },
+      {
+        "name": "fanout-config.json",
+        "kind": "config",
+        "path": "review/fanout-config.json",
+        "source": "derived"
+      },
+      {
+        "name": "deep-review-config.json",
+        "kind": "config",
+        "path": "review/deep-review-config.json",
+        "source": "derived"
+      },
+      {
+        "name": "deep-review-findings-registry.json",
+        "kind": "config",
+        "path": "review/deep-review-findings-registry.json",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement Two",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Steered",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Data Flow Seed",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "1. SUMMARY",
+        "kind": "heading",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "Two review waves left four phases with no iteration at all and a fifth with one passing mention, including the 47-file channel-list alignment commit `035acaad751`",
+    "created_at": "2026-12-18T19:03:20Z",
+    "last_save_at": "2026-12-18T21:40:34.996Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:e51334787db1127396a0d66efa936e4993180bd2f4db454e1c8b2d0af4c2ac6a",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "896df63e055e71b42eb05a2f97e4f92b388ed80f7132f9cf72aba4c9906c7dd1",
+      "plan.md": "6f6483744ad06a36bded2e9bbe96aa930de0b742ec0b8f041ea31ea3579a9f2d",
+      "tasks.md": "cbb372ea42b28096dcf9773fba19d3eedaababaf031c3d0dc60a968528dd7167",
+      "implementation-summary.md": "86d95e98ffd5d48c716de1fbe4b1905c69a71c309005c5cdcf6daae577d75cdd"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

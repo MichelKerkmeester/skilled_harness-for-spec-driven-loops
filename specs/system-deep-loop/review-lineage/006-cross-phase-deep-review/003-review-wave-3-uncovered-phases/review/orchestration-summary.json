@@ -1,0 +1,69 @@
+{
+  "run_id": "1797620651070-isd7au",
+  "loop_type": "review",
+  "spec_folder": "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/003-review-wave-3-uncovered-phases",
+  "base_artifact_dir": "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/003-review-wave-3-uncovered-phases/review",
+  "total_cli_lineages": 3,
+  "frontier_partition": {
+    "w3-1": [
+      "F-1-001"
+    ],
+    "w3-2": [
+      "F-1-002"
+    ],
+    "w3-3": [
+      "F-1-003"
+    ]
+  },
+  "orphaned_lineages": [],
+  "total": 3,
+  "succeeded": 3,
+  "failed": 0,
+  "all_failed": false,
+  "completed_with_containment_advisory": 0,
+  "concurrency": {
+    "configured": 3,
+    "observed_peak": 3,
+    "mean_in_flight": 2.1
+  },
+  "preempted": 0,
+  "gauges": {
+    "lag": 0,
+    "pending": 0,
+    "failed": 0
+  },
+  "failure_classes": {
+    "timeout": 0,
+    "exit": 0,
+    "salvage_miss": 0,
+    "artifact_miss": 0,
+    "projection_refusal": 0,
+    "unattributed_state_log": 0,
+    "needs_input": 0,
+    "quota": 0,
+    "rate_limit": 0
+  },
+  "lineages": [
+    {
+      "label": "w3-1",
+      "status": "succeeded",
+      "failure_class": null,
+      "exit_code": 0,
+      "rerun_command": null
+    },
+    {
+      "label": "w3-2",
+      "status": "succeeded",
+      "failure_class": null,
+      "exit_code": 0,
+      "rerun_command": null
+    },
+    {
+      "label": "w3-3",
+      "status": "succeeded",
+      "failure_class": null,
+      "exit_code": 0,
+      "rerun_command": null
+    }
+  ]
+}

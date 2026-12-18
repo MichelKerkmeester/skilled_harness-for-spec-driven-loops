@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "head": "ce5a8ddbe9d3ea8f0e355c75c573179ea303527f",
+  "dirty": {},
+  "excludes": [
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/002-review-wave-2-targeted-follow/review",
+    "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/002-review-wave-2-targeted-follow/review-archive"
+  ]
+}

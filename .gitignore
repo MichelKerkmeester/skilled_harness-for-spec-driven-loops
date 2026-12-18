@@ -404,6 +404,9 @@ specs/**/lineages/*/.codex-home/
 # both hold the full session journal and the home's cached connector state.
 specs/**/lineages/*/vibe-home/
 specs/**/lineages/*/vibe-output/
+# The cross-phase review keeps its per-lineage run folders local by operator choice; its
+# synthesis and each wave's review report carry the findings.
+specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/*/review/lineages/
 
 # Write-containment captures: the baseline copies a fan-out takes of files outside a lane, and
 # the quarantine copies of a lane's stray writes. Per-run machine output. Tracked, they were

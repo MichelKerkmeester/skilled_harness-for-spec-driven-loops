@@ -1,0 +1,21 @@
+{
+  "specFolder": "system-deep-loop/review-lineage/006-cross-phase-deep-review",
+  "description": "About thirty phases across bots, spec-kit, session handover, the deep-loop runtime",
+  "keywords": [
+    "cross-phase",
+    "deep",
+    "review",
+    "work",
+    "since"
+  ],
+  "lastUpdated": "2026-12-18T18:06:59.857Z",
+  "specId": "006",
+  "folderSlug": "cross-phase-deep-review",
+  "parentChain": [
+    "system-deep-loop",
+    "review-lineage"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

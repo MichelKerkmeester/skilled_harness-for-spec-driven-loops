@@ -8,7 +8,8 @@
     "system-deep-loop/review-lineage/002-fanout-review-focus",
     "system-deep-loop/review-lineage/003-fanout-resume-and-containment",
     "system-deep-loop/review-lineage/004-reducer-traceability-and-refines",
-    "system-deep-loop/review-lineage/005-vibe-review-terminal-gates"
+    "system-deep-loop/review-lineage/005-vibe-review-terminal-gates",
+    "system-deep-loop/review-lineage/006-cross-phase-deep-review"
   ],
   "manual": {
     "depends_on": [],

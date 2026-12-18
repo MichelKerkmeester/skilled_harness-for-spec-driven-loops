@@ -1,0 +1,17 @@
+[
+  {
+    "question": "Bots channel-list alignment (021/018, commit 035acaad751): does every channel list in bots.cjs, the channel adapters, the registry and the docs now agree, does the change match the phase's spec and acceptance criteria, and did it break any channel's send, parse or setup path?",
+    "scope": [".skilled/bin/bots.cjs", ".skilled/skills/system-skilled-bots", "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/018-channel-list-alignment"],
+    "evidence": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/018-channel-list-alignment/spec.md"
+  },
+  {
+    "question": "Omega children 024/007 (withdrawn items and success line, commits 7bd7c657a8e and 84a03b873de), 011 (eval labels and doc markers, f1da6532495 and d08381b4d42), 012 (regression fixture candidates, 6c236aa9b60) and the one-screen docs 019/008 (24dab98c706, ed460e9c9c3): does shipped code match each spec and acceptance table, and are the doc claims true?",
+    "scope": [".skilled/skills/system-skilled-bots", "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build", "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/008-docs-and-pictures"],
+    "evidence": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/007-withdrawn-and-success-line/spec.md"
+  },
+  {
+    "question": "Spec-kit fan-out output audit (010/003, commit af4338c0f28): does admitting fan-out lane records only with a session-scoped ledger frame in fanout-run.cjs and fanout-merge.cjs refuse forged or stale records without dropping a real lineage's results, as the phase's spec and acceptance criteria claim?",
+    "scope": [".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs", ".skilled/skills/system-deep-loop/runtime/scripts/fanout-merge.cjs", ".skilled/skills/system-deep-loop/runtime/tests", "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/003-cli-fanout-output-audit"],
+    "evidence": "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/003-cli-fanout-output-audit/spec.md"
+  }
+]

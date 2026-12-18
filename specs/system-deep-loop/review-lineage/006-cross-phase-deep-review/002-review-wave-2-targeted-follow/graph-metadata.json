@@ -1,0 +1,216 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-deep-loop/review-lineage/006-cross-phase-deep-review/002-review-wave-2-targeted-follow",
+  "spec_folder": "system-deep-loop/review-lineage/006-cross-phase-deep-review/002-review-wave-2-targeted-follow",
+  "parent_id": "system-deep-loop/review-lineage/006-cross-phase-deep-review",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "review wave 2 targeted follow",
+      "cross phase deep review wave 2",
+      "review wave 2 targeted follow plan",
+      "review wave 2 targeted follow tasks",
+      "review wave 2 targeted follow implementation summary"
+    ],
+    "key_topics": [
+      "review",
+      "wave",
+      "targeted",
+      "follow",
+      "cross",
+      "phase",
+      "deep",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary",
+      "gave"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      "review/review-report.md",
+      "review/frontier-seed.json",
+      "review/fanout-review-scope.txt",
+      "review/fanout-config.json",
+      "review/deep-review-config.json",
+      "review/deep-review-findings-registry.json"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "review-report.md",
+        "kind": "doc",
+        "path": "review/review-report.md",
+        "source": "derived"
+      },
+      {
+        "name": "frontier-seed.json",
+        "kind": "config",
+        "path": "review/frontier-seed.json",
+        "source": "derived"
+      },
+      {
+        "name": "fanout-review-scope.txt",
+        "kind": "file",
+        "path": "review/fanout-review-scope.txt",
+        "source": "derived"
+      },
+      {
+        "name": "fanout-config.json",
+        "kind": "config",
+        "path": "review/fanout-config.json",
+        "source": "derived"
+      },
+      {
+        "name": "deep-review-config.json",
+        "kind": "config",
+        "path": "review/deep-review-config.json",
+        "source": "derived"
+      },
+      {
+        "name": "deep-review-findings-registry.json",
+        "kind": "config",
+        "path": "review/deep-review-findings-registry.json",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement Wave",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Four",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Steered",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Data Flow Seed",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "Wave 1 gave the deep-loop quota and stall recovery work about four passes that never examined the Vibe account pools under concurrent lineages or the single-dispatch failover helper",
+    "created_at": "2026-12-18T18:24:06Z",
+    "last_save_at": "2026-12-18T21:40:34.997Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:27f098b83c4fef7236352423648a3c207bb7a14ead9d29213e83177d005be2b2",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "047eb9e799c784b80aca537156da750f276ae1ce08647780621f86375bd49ffe",
+      "plan.md": "cede2b37f37f7eb3cc11f6e84fee3f8fab6d5c73b3648dc1cf1c5c1c5ae1c9fe",
+      "tasks.md": "aa424fa670e1d80730eb674abeb986152280f22e6eb1c296e563eb81cbbeab53",
+      "implementation-summary.md": "c46c95946fa35b9387165445ac504be033afe5013df21fc5488f104740ae0dfb"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}
