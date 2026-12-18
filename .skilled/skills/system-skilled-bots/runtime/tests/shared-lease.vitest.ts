@@ -351,7 +351,7 @@ describe('service restart and client renewal', () => {
     // garbage collector can stretch a single loopback call, while a slow service shifts them all.
     const sorted = [...durations].sort((left, right) => left - right);
     expect(sorted[Math.ceil(sorted.length * 0.99) - 1]).toBeLessThan(50);
-  }, 120_000);
+  });
 });
 
 describe('runner state mode', () => {

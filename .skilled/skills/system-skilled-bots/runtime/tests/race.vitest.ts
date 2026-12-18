@@ -162,7 +162,7 @@ describe('orphaned claims', () => {
       { requestId, reason: 'claim-orphaned', detail: expect.stringContaining('pid') },
     ]);
     expect(stubRunCount(world)).toBe(0);
-  }, 120_000);
+  });
 
   it('leaves a claimed request whose owner is still running in the claimed folder', async () => {
     const world = botWorld();
@@ -175,7 +175,7 @@ describe('orphaned claims', () => {
     expect(report.value.claimedAtStart).toEqual([`${requestId}.json`]);
     expect(entries(queueOf(world).claimed)).toEqual([`${requestId}.json`, `${requestId}.json.owner.json`]);
     expect(entries(queueOf(world).quarantine)).toEqual([]);
-  }, 120_000);
+  });
 
   it('leaves a claim it recovered for a retry out of the claims it reports as not redispatched', async () => {
     const world = botWorld();
@@ -200,7 +200,7 @@ describe('orphaned claims', () => {
     expect(stubRunCount(world)).toBe(1);
     expect(report.value.claimedAtStart).toEqual([]);
     expect(entries(queueOf(world).claimed)).toEqual([]);
-  }, 120_000);
+  });
 });
 
 describe('a stale owner sidecar', () => {
@@ -238,7 +238,7 @@ describe('a stale owner sidecar', () => {
     // The claim's drain is alive, so no pass may recover it and run it a second time.
     expect(orphanedClaimDetail(folders, name)).toBeNull();
     expect(entries(folders.inbox)).toEqual([]);
-  }, 120_000);
+  });
 
   it('ages a claim with no sidecar from when it was claimed, not from when it was enqueued', () => {
     const world = botWorld();
@@ -250,5 +250,5 @@ describe('a stale owner sidecar', () => {
 
     expect(orphanedClaimDetail(folders, name)).toBeNull();
     expect(orphanedClaimDetail(folders, name, new Date(Date.now() + 6 * 60_000))).toBe('no owner');
-  }, 120_000);
+  });
 });
