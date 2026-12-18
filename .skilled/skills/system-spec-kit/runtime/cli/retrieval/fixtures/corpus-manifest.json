@@ -1,5 +1,5 @@
 {
-  "corpusHash": "cf38a404898122408ccc44353f883959741788a08ebfd727980fe30a8a720a49",
+  "corpusHash": "ca0bad88eece92be488b32eb4253f6c5bc4fe387706aa6156635654958dd04db",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31454,
+  "includedPathCount": 31458,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -22368,6 +22368,10 @@
     "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/004-cost-pricing-model/plan.md",
     "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/004-cost-pricing-model/spec.md",
     "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/004-cost-pricing-model/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/005-open-ends/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/005-open-ends/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/005-open-ends/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/005-open-ends/tasks.md",
     "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/decision-record.md",
     "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/goal.md",
     "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/spec.md",
@@ -31478,7 +31482,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "6dcc5de298d558e8017f45474655dc5bfcd07fcd2245a03f5bc5233665e778ef",
+  "manifestHash": "5c90a4c7cadeeb78d59584a5d51744a57932524ddae0998e079b7b3f55bda5ce",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -41882,6 +41886,10 @@
     },
     {
       "path": "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/004-cost-pricing-model/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/005-open-ends/scratch",
       "reason": "excluded directory"
     },
     {

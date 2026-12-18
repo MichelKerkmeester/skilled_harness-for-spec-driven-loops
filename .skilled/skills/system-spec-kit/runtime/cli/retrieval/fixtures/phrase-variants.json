@@ -1,5 +1,5 @@
 {
-  "manifestHash": "6dcc5de298d558e8017f45474655dc5bfcd07fcd2245a03f5bc5233665e778ef",
+  "manifestHash": "5c90a4c7cadeeb78d59584a5d51744a57932524ddae0998e079b7b3f55bda5ce",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -62104,6 +62104,9 @@
     "hapimatic lessons phase parent spec": [
       "hapimatic lessons phase parent spec"
     ],
+    "hapimatic open ends": [
+      "hapimatic open ends"
+    ],
     "hapimatic r4 chat search": [
       "hapimatic r4 chat search"
     ],
@@ -90541,6 +90544,9 @@
     ],
     "phase 5 memory": [
       "phase 5 memory"
+    ],
+    "phase 5 open ends": [
+      "phase 5 open ends"
     ],
     "phase 5 opencode and guards": [
       "phase 5 opencode and guards"

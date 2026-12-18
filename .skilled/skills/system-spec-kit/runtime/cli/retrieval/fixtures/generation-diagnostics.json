@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 51,
     "missing-frontmatter": 7491,
-    "ok": 22329,
+    "ok": 22333,
     "valid-empty-list": 1583
   },
-  "documentsScanned": 31454,
+  "documentsScanned": 31458,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "6dcc5de298d558e8017f45474655dc5bfcd07fcd2245a03f5bc5233665e778ef",
+  "manifestHash": "5c90a4c7cadeeb78d59584a5d51744a57932524ddae0998e079b7b3f55bda5ce",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 48630,
+      "ok": 48632,
       "prose-sentence": 24,
       "single-token": 152,
       "stop-word-only": 1,
@@ -66823,6 +66823,10 @@
     },
     {
       "path": "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/004-cost-pricing-model/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/005-open-ends/scratch",
       "reason": "excluded directory"
     },
     {
