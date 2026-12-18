@@ -36,6 +36,10 @@ _memory:
 |----|------|-------|----------|---------|--------|
 | Q001 | 2026-12-17 | Final push | Once all four 026 phases are built, reviewed, merged into 679 and the whole gate is green, may I run sk-git's finish flow to merge 679 into main and push origin main without stopping to ask? | Ask me before main (Recommended); Pre-approve main + push | Pre-approve main + push |
 | Q002 | 2026-12-17 | Overnight autonomy | How should the build proceed while the operator sleeps? | Stop on each question; Continue on the recommended path | "continue autonomously and finish all phases dont stop and wait for me to answer stuff, do as reccomended according to plans / goals" |
+| Q003 | 2026-12-18 | Open ends | Which of the open items from the hapimatic build should I fix? | fanout-pool type errors; Two review P2s; Worktree cleanup; Answers + keychain sweep | All four picked |
+| Q004 | 2026-12-18 | Push main | Once the post-merge gate on main is fully green, may I push main to origin? | Push if green (Recommended); Don't push | Push if green |
+| Q005 | 2026-12-18 | Sweep | Delete the four skilled-bots keychain test items, and what of the 439 orphaned pending answers? | Delete all four / Keep; Leave them / Delete orphan queues | Delete all four; Leave them |
+| Q006 | 2026-12-18 | Worktrees | Worktrees 679 and 726 hold only untracked mirrors and 763 holds one report: what should happen? | Remove, save report (Recommended); Remove all, drop report; Keep all three | Remove, save report |
 
 ---
 

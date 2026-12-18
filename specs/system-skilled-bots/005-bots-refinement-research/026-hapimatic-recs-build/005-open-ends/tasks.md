@@ -54,7 +54,7 @@ contextType: "implementation"
 
 - [x] T007 Run `cargo fmt --check` and `cargo clippy --locked --all-targets -- -D warnings` in `$C`. Verify: both exit 0.
 - [x] T008 Update the catalog sentence and the sibling records (`$D/feature-catalog/executor/executor-audit.md`, `../001-chain-step-loss-notice/tasks.md`, `../002-provider-reset-delay/tasks.md`, `../decision-record.md`). Verify: `rg -n 'first one still ahead' $D/feature-catalog/executor/executor-audit.md` prints one line.
-- [ ] T009 Run the post-merge gate on main: bots vitest and typecheck, deep-loop vitest and `typecheck:tests`, cargo test, clippy. Verify: each prints 0 failed or exits 0.
+- [x] T009 Run the post-merge gate on main: bots vitest and typecheck, deep-loop vitest and `typecheck:tests`, cargo test, clippy. Verify: each prints 0 failed or exits 0. Observed on merge `7e78430b62a`: bots 3521 passed, deep-loop 4580 passed, cargo 1199 passed, 0 failed, and both typechecks, clippy and fmt exit 0.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -62,7 +62,7 @@ contextType: "implementation"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
+- [x] All tasks marked `[x]`
 - [x] No `[B]` blocked tasks remaining
 - [x] Manual verification passed
 <!-- /ANCHOR:completion -->

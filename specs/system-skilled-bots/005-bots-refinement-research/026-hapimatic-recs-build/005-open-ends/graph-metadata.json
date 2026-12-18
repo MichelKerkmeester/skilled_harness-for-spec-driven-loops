@@ -33,7 +33,7 @@
       "typecheck"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -194,7 +194,7 @@
     ],
     "causal_summary": "Deep-loop `npm run typecheck:tests` exits 2 on main because one quota-recovery test passes items with a `pool` field the test's `PoolItem` type does not declare",
     "created_at": "2026-12-18T05:47:28Z",
-    "last_save_at": "2026-12-18T05:53:03.078Z",
+    "last_save_at": "2026-12-18T06:12:52.558Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -203,13 +203,13 @@
       "tasks.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:5cb25b79d15a619c8cb0f96f24de5e204e01460fcaedac5b09ef0d347b2bad96",
+    "source_fingerprint": "sha256:ec1cbd2c225203515c72670a20232b203cfd6b5681580c355be9e24f72cc9678",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "95501dbb396c9f1b43377c6734f0752018727e90bc87a44e835cf46b2e106653",
       "plan.md": "aef1041abdeb086794454c84defa769ac1a6172b316ca6aab65c42936b007e76",
-      "tasks.md": "dbca717abe17c5f667fbc306a53d717306f9ac31d692247cc0efbc93719cd218",
-      "implementation-summary.md": "2c6d78bd524abfc51a611b2f51b228864b40834cb206c48ba2de165dbbeae3b5"
+      "tasks.md": "2fbf0f617fe21a4312aef93b9868e2c2e908cede35b8311917c5f947eeae398d",
+      "implementation-summary.md": "5d50e6c9ee1357eaa1216b2e6bbc4902d3025b33d292dd3f5f8dd085e5ef946a"
     },
     "last_active_at": null
   }
