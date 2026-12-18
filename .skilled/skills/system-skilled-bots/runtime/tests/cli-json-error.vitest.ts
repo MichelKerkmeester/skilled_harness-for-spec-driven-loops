@@ -82,59 +82,33 @@ describe('IO-26 json refusal object', () => {
     expect(object.class).toBeNull();
   }, 60_000);
 
-  it('writes the object for activity', () => {
-    const world = botWorld();
+  // Each verb stays a row because each CLI path can fail to reach the JSON formatter on its own.
+  const rows = [
     // A config that does not parse is refused before the activity index is read.
-    writeFileSync(join(world.checkoutRoot, 'bots', 'config.json'), '{bad\n');
-
-    const prose = runCli(world, ['activity']);
-    const json = runCli(world, ['activity', '--json']);
-    const reason = proseReason(prose.stderr);
-
-    expect(prose.status).toBe(4);
-    expect(json.status).toBe(prose.status);
-    expect(reason).toBe('config-invalid');
-    expect(json.stdout).toBe('');
-
-    const object = refusalObject(json.stderr, 'activity');
-    expect(object.reason).toBe(reason);
-    expect(object.class).toBeNull();
-  }, 60_000);
-
-  it('writes the object for channel list', () => {
-    const world = botWorld();
+    { verb: 'activity', argv: ['activity'], config: '{bad\n', reason: 'config-invalid', klass: null },
     // An empty config declares no identity, and the temp checkout has no origin remote to fall back on.
-    writeFileSync(join(world.checkoutRoot, 'bots', 'config.json'), '{}\n');
+    { verb: 'channel list', argv: ['channel', 'list'], config: '{}\n', reason: 'identity-unknown', klass: REFUSAL_CAUSES['identity-unknown'].class },
+    { verb: 'a chat transcript', argv: ['chat', 'nobody', '--transcript'], config: null, reason: 'bot-unknown', klass: null },
+  ];
 
-    const prose = runCli(world, ['channel', 'list']);
-    const json = runCli(world, ['channel', 'list', '--json']);
-    const reason = proseReason(prose.stderr);
-
-    expect(prose.status).toBe(4);
-    expect(json.status).toBe(prose.status);
-    expect(reason).toBe('identity-unknown');
-    expect(json.stdout).toBe('');
-
-    const object = refusalObject(json.stderr, 'channel list');
-    expect(object.reason).toBe(reason);
-    expect(object.class).toBe(REFUSAL_CAUSES['identity-unknown'].class);
-  }, 60_000);
-
-  it('writes the object for a chat transcript', () => {
+  it.each(rows.map((row) => [row.verb, row] as const))('writes the object for %s', (_verb, { verb, argv, config, reason, klass }) => {
     const world = botWorld();
+    if (config !== null) {
+      writeFileSync(join(world.checkoutRoot, 'bots', 'config.json'), config);
+    }
 
-    const prose = runCli(world, ['chat', 'nobody', '--transcript']);
-    const json = runCli(world, ['chat', 'nobody', '--transcript', '--json']);
-    const reason = proseReason(prose.stderr);
+    const prose = runCli(world, argv);
+    const json = runCli(world, [...argv, '--json']);
+    const proseNamed = proseReason(prose.stderr);
 
     expect(prose.status).toBe(4);
     expect(json.status).toBe(prose.status);
-    expect(reason).toBe('bot-unknown');
+    expect(proseNamed).toBe(reason);
     expect(json.stdout).toBe('');
 
-    const object = refusalObject(json.stderr, 'chat transcript');
-    expect(object.reason).toBe(reason);
-    expect(object.class).toBeNull();
+    const object = refusalObject(json.stderr, verb);
+    expect(object.reason).toBe(proseNamed);
+    expect(object.class).toBe(klass);
   }, 60_000);
 });
 
