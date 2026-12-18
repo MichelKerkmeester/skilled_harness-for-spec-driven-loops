@@ -77,8 +77,6 @@ This parent coordinates one child phase per mode skill across every hub in the r
 |-------|-------------------------------|
 | `001-cli-claude-code` | `.opencode/skills/system-cli-orchestration/cli-claude-code/README.md` |
 | `002-cli-codex` | `.opencode/skills/system-cli-orchestration/cli-codex/README.md` |
-| `003-cli-cursor` | `.opencode/skills/system-cli-orchestration/cli-cursor/README.md` |
-| `004-cli-devin` | `.opencode/skills/system-cli-orchestration/cli-devin/README.md` |
 | `005-cli-opencode` | `.opencode/skills/system-cli-orchestration/cli-opencode/README.md` |
 | `006-cli-pi` | `.opencode/skills/system-cli-orchestration/cli-pi/README.md` |
 | `007-mcp-aside-devtools` | `.opencode/skills/mcp-tooling/mcp-aside-devtools/README.md` |

@@ -62,7 +62,6 @@ Frozen choices. Changing one is an amendment.
 | 001-decision-capture-build | `001-decision-capture-build/goal.md` |
 | 002-table-row-matching | `002-table-row-matching/goal.md` |
 | 003-codex-and-pi-capture | `003-codex-and-pi-capture/goal.md` |
-| 004-opencode-devin-live-capture | `004-opencode-devin-live-capture/goal.md` |
 | 005-chat-question-detection | `005-chat-question-detection/goal.md` |
 | 006-live-conversation-test | `006-live-conversation-test/goal.md` |
 | 007-gap-closure | `007-gap-closure/goal.md` |

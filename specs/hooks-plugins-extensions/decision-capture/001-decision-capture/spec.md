@@ -111,7 +111,6 @@ Close the four gaps and prove the whole pipeline in a live, multi-turn conversat
 | 1 | 001-decision-capture-build/ | The capture core, Claude hook, transcript, OpenCode and Devin sweeps, decision-record writer, save wiring and Stop-hook nudge | Complete |
 | 2 | 002-table-row-matching/ | Map captured answers onto rows of a hand-written decision table so they stop counting as pending, with no duplicate rows | Complete |
 | 3 | 003-codex-and-pi-capture/ | Find the Codex and Pi answer surfaces and capture from them, or record a tested reason none exists | Complete |
-| 4 | 004-opencode-devin-live-capture/ | Capture OpenCode and Devin answers live or near-live, and test OpenCode's newest layout on a real sample | Complete |
 | 5 | 005-chat-question-detection/ | Detect a plain chat question anywhere in an assistant message, capped per message, in every runtime's sweep | Complete |
 | 6 | 006-live-conversation-test/ | Run the decision-capture conversation scenario in every runtime on the shared runner from sk-doc/065, and keep the results matrix | Complete |
 | 7 | 007-gap-closure/ | Close the gaps the 2026-11-02 research ranked: report unreadable Codex and Pi transcripts, offer orphaned answers at save, nudge on Pi, and drop two duplicated code paths | Complete |
@@ -121,8 +120,6 @@ Close the four gaps and prove the whole pipeline in a live, multi-turn conversat
 | 11 | 011-level-match-operator-record/ | Stop the level check, and the upgrade-level fallback, from reading a decision record the save step wrote as a Level 3 signal, while a hand-written ADR record still counts | Complete |
 | 12 | 012-session-scoped-sweep-and-consume/ | Make the Claude sweep read only the calling session's transcript, and make a linked worktree share its primary checkout's decision-capture state | Complete |
 | 13 | 013-session-signal-sweeps/ | Make the Codex, DSH, OpenCode and Pi sweeps read the session their runtime names, and make the Vibe sweep read its unified folder | Complete |
-| 14 | 014-devin-vibe-lock-probe/ | Make the Devin and Vibe sweeps prefer the session whose lock a calling process holds, and make the Devin sweep print queued answers when Devin wrote no transcript | Complete |
-| 15 | 015-devin-database-reader/ | Make the Devin sweep read a session from Devin's message store when no transcript file exists, under the hook's own keys | Complete |
 | 16 | 016-stop-hook-auto-record/ | Make the Claude Stop hook record this session's queued tool answers itself when the transcript names exactly one packet, and keep the nudge otherwise | Complete |
 | 17 | 017-orphan-session-adopt/ | Let the operator adopt an ended session's answers into a named packet through `/speckit:save`, and make the matcher consume an answer by the source key a written record names | Complete |
 | 18 | 018-auto-record-bound-packet/ | Make the Claude Stop hook record queued answers only into the packet the spec gate bound the session to, and leave them for a save otherwise | Complete |
@@ -142,8 +139,7 @@ Close the four gaps and prove the whole pipeline in a live, multi-turn conversat
 |------|-----|----------|--------------|
 | 001-decision-capture-build | 002-table-row-matching | 001 is committed and its Known Limitations name the open gaps | `git log --oneline -1 23b4f3d2e7` resolves and 001's `implementation-summary.md` lists four limitations |
 | 002-table-row-matching | 003-codex-and-pi-capture | The session's 27 Barter answers resolve to Q67 to Q93 with no new row, and every other record of the session is consumed or a counted refusal with its reason | 002's acceptance criteria are Met and the 006 matrix records the re-proof |
-| 003-codex-and-pi-capture | 004-opencode-devin-live-capture | Codex and Pi each capture or carry a probe file and a test that pin the absence | 003's acceptance criteria are Met |
-| 004-opencode-devin-live-capture | 005-chat-question-detection | OpenCode and Devin answers queue during the conversation, once each | 004's acceptance criteria are Met and the 006 matrix records it |
+| 003-codex-and-pi-capture | 005-chat-question-detection | Codex and Pi each capture or carry a probe file and a test that pin the absence | 003's acceptance criteria are Met |
 | 005-chat-question-detection | 006-live-conversation-test | A mid-message chat question becomes one candidate within the per-message cap | 005's acceptance criteria are Met and the 006 matrix records it |
 | 006-live-conversation-test | 007-gap-closure | Every runtime row of the 006 matrix passes and the research run has ranked the remaining gaps | `research/research.md` exists with its verification addendum, and the 006 matrix has five passing rows |
 | 007-gap-closure | 008-project-scoped-state | The gap research and its synthesis review are in `research/` | `research/research.md` and `research/synthesis-review.md` exist |
@@ -152,9 +148,7 @@ Close the four gaps and prove the whole pipeline in a live, multi-turn conversat
 | 010-decision-routing-vocabulary | 011-level-match-operator-record | A writer-only record on a Level 1 packet passes LEVEL_MATCH and an ADR record still warns | The extended suite rows for fixtures 081 to 083 pass |
 | 011-level-match-operator-record | 012-session-scoped-sweep-and-consume | Fixtures 081 to 083 pass in the extended suite | The sweep picks the calling session and a worktree save clears the primary checkout's pending answer in the scratch probe |
 | 012-session-scoped-sweep-and-consume | 013-session-signal-sweeps | The Claude sweep reads its own session and a worktree save clears the primary checkout's pending answer | A live two-session probe per runtime shows the new sweep reading session A |
-| 013-session-signal-sweeps | 014-devin-vibe-lock-probe | Four sweeps read the session their runtime names | A live probe shows the calling session's lock in its own process ancestry on Devin and Vibe |
-| 014-devin-vibe-lock-probe | 015-devin-database-reader | The Devin and Vibe sweeps prefer the caller's locked session | A real Devin session recovers a missed answer under the hook's key and adds nothing when the hook queued it |
-| 015-devin-database-reader | 016-stop-hook-auto-record | The Devin sweep reads Devin's message store | A Claude session bound to one packet ends with its answers in that packet's decision record and no nudge |
+| 013-session-signal-sweeps | 016-stop-hook-auto-record | Four sweeps read the session their runtime names | A live probe shows the calling session's lock in its own process ancestry on Devin and Vibe |
 | 016-stop-hook-auto-record | 017-orphan-session-adopt | The Claude Stop hook records a bound session's answers itself | An adopted ended session's answers land in the named packet and leave the orphan scan of the project that holds their queue |
 | 017-orphan-session-adopt | 018-auto-record-bound-packet | Ended sessions' answers can be adopted into a named packet | A session whose transcript ends in a packet it is not bound to leaves its answers queued, and a bound one still records them |
 <!-- /ANCHOR:phase-map -->

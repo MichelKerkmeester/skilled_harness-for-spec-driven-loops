@@ -101,8 +101,6 @@ Build those scenarios as `json conversation` scenarios the shared runner replays
 | `.skilled/skills/system-cli-orchestration/cli-claude-code/manual-testing-playbook/session-continuity/resume-specific-session-by-id-conversation.md` | Create | 015-cli-claude-code | CC-016 |
 | `.skilled/skills/system-cli-orchestration/cli-claude-code/manual-testing-playbook/session-continuity/continue-previous-conversation-conversation.md` | Create | 015-cli-claude-code | CC-015 |
 | `.skilled/skills/system-cli-orchestration/cli-codex/manual-testing-playbook/session-continuity/session-resume-fork-conversation.md` | Create | 016-cli-codex | CX-017 |
-| `.skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/session-continuity/resume-continue-conversation.md` | Create | 017-cli-devin | resume-continue |
-| `.skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/goal-hook/goal-hook-conversation.md` | Create | 017-cli-devin | Devin goal hook |
 <!-- /ANCHOR:scope -->
 
 ---
@@ -130,7 +128,6 @@ Build those scenarios as `json conversation` scenarios the shared runner replays
 | 14 | 014-system-skill-advisor/ | P3: CL-007 on opencode | Complete |
 | 15 | 015-cli-claude-code/ | P3: CC-016, CC-015 on claude-code | Built; live run waits for the Claude weekly reset |
 | 16 | 016-cli-codex/ | P3: CX-017 on codex | Complete |
-| 17 | 017-cli-devin/ | P3: resume-continue, Devin goal hook on devin | Complete |
 | 18 | 018-runner-gaps/ | P3: decide adapters for Cursor, Hermes and Aside, a fork action and a product-restart action | Pending |
 
 ### Phase Transition Rules
@@ -160,8 +157,7 @@ Build those scenarios as `json conversation` scenarios the shared runner replays
 | 013-system-cli-orchestration | 014-system-skill-advisor | Independent: the next phase does not need this one. Each needs only the conversation snippet template | The finishing phase's `validate.sh --strict` prints `RESULT: PASSED` |
 | 014-system-skill-advisor | 015-cli-claude-code | Independent: the next phase does not need this one. Each needs only the conversation snippet template | The finishing phase's `validate.sh --strict` prints `RESULT: PASSED` |
 | 015-cli-claude-code | 016-cli-codex | Independent: the next phase does not need this one. Each needs only the conversation snippet template | The finishing phase's `validate.sh --strict` prints `RESULT: PASSED` |
-| 016-cli-codex | 017-cli-devin | Independent: the next phase does not need this one. Each needs only the conversation snippet template | The finishing phase's `validate.sh --strict` prints `RESULT: PASSED` |
-| 017-cli-devin | 018-runner-gaps | Independent: the next phase does not need this one. Each needs only the conversation snippet template | The finishing phase's `validate.sh --strict` prints `RESULT: PASSED` |
+| 016-cli-codex | 018-runner-gaps | Independent: the next phase does not need this one. Each needs only the conversation snippet template | The finishing phase's `validate.sh --strict` prints `RESULT: PASSED` |
 <!-- /ANCHOR:phase-map -->
 
 ---

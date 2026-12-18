@@ -154,7 +154,6 @@ Summary of aggregate file scope. Per-phase detail lives in child plans.
 | `052-mk-spec-memory-rename/` | Rename MCP namespace to mk-spec-memory | Shipped |
 | `053-mk-spec-memory-rename-remediation/` | Remediate 052 Deep-Review Findings | Complete |
 | `054-root-readme-deep-research/` | 056: Root README deep-research realignment | Planned |
-| `055-cli-devin-deep-loop-alignment/` | 059: cli-devin deep-loop alignment across 6 surfaces | Planned |
 <!-- /ANCHOR:phase-map -->
 
 ---

@@ -62,8 +62,6 @@ phase and binds as if written here.
 | 001-hub-and-shared | `001-hub-and-shared/goal.md` |
 | 002-cli-claude-code | `002-cli-claude-code/goal.md` |
 | 003-cli-codex | `003-cli-codex/goal.md` |
-| 004-cli-cursor | `004-cli-cursor/goal.md` |
-| 005-cli-devin | `005-cli-devin/goal.md` |
 | 006-cli-hermes | `006-cli-hermes/goal.md` |
 | 007-cli-opencode | `007-cli-opencode/goal.md` |
 | 008-cli-pi | `008-cli-pi/goal.md` |

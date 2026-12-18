@@ -7,7 +7,6 @@
     "hooks-plugins-extensions/decision-capture/001-decision-capture/001-decision-capture-build",
     "hooks-plugins-extensions/decision-capture/001-decision-capture/002-table-row-matching",
     "hooks-plugins-extensions/decision-capture/001-decision-capture/003-codex-and-pi-capture",
-    "hooks-plugins-extensions/decision-capture/001-decision-capture/004-opencode-devin-live-capture",
     "hooks-plugins-extensions/decision-capture/001-decision-capture/005-chat-question-detection",
     "hooks-plugins-extensions/decision-capture/001-decision-capture/006-live-conversation-test",
     "hooks-plugins-extensions/decision-capture/001-decision-capture/007-gap-closure",
@@ -17,8 +16,6 @@
     "hooks-plugins-extensions/decision-capture/001-decision-capture/011-level-match-operator-record",
     "hooks-plugins-extensions/decision-capture/001-decision-capture/012-session-scoped-sweep-and-consume",
     "hooks-plugins-extensions/decision-capture/001-decision-capture/013-session-signal-sweeps",
-    "hooks-plugins-extensions/decision-capture/001-decision-capture/014-devin-vibe-lock-probe",
-    "hooks-plugins-extensions/decision-capture/001-decision-capture/015-devin-database-reader",
     "hooks-plugins-extensions/decision-capture/001-decision-capture/016-stop-hook-auto-record",
     "hooks-plugins-extensions/decision-capture/001-decision-capture/017-orphan-session-adopt",
     "hooks-plugins-extensions/decision-capture/001-decision-capture/018-auto-record-bound-packet"
@@ -74,12 +71,12 @@
       "001-decision-capture-build/goal.md",
       "002-table-row-matching/goal.md",
       "003-codex-and-pi-capture/goal.md",
-      "004-opencode-devin-live-capture/goal.md",
       "005-chat-question-detection/goal.md",
       "006-live-conversation-test/goal.md",
       "007-gap-closure/goal.md",
       "008-project-scoped-state/goal.md",
-      "009-chat-answer-evidence/goal.md"
+      "009-chat-answer-evidence/goal.md",
+      "010-decision-routing-vocabulary/goal.md"
     ],
     "entities": [
       {
@@ -229,7 +226,7 @@
     ],
     "causal_summary": "The artifact this series changes is the automatic operator decision capture pipeline: the capture core and runtime adapters under `.skilled/hooks/decision-capture/`, the save-time sweeps in its `bin/`, and the decision-record writer at `.skilled/skills/system-spec-kit/runtime/lib/continuity/decision-record-writer.ts` that a full-auto `/speckit:save` calls",
     "created_at": "2026-11-01T20:52:24Z",
-    "last_save_at": "2026-12-13T08:57:49.883Z",
+    "last_save_at": "2026-12-18T10:19:38.272Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -239,10 +236,10 @@
       "research/research.md",
       "handover.md"
     ],
-    "source_fingerprint": "sha256:b23ee7d877bec360eb2982b921f9b24138c66a5d38cd03fca256930e75006826",
+    "source_fingerprint": "sha256:f5cb7d48e9ebf6430ab819faa4e09a2fc5571f39d623d6cd2b17476203b93b5b",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "3762a74cc0599090778ee9ad8ea72deb4d747de2f7dd9506ca8575be11ff9b16",
+      "spec.md": "21825f3ef7c2e3464bc33d3ad345551e7827b377257d6d8e2d23d810dd225e89",
       "decision-record.md": "371ee92c629dd1fe1f86260ef393f52443474afa67d6efb9006b61c4956b628f",
       "research/research.md": "c789a080cd66aa0572f8fc6d3a9ddfea993c904562fd432b6e576b074e489dd1",
       "handover.md": "a048e0811121b71d67896b5e5a4a205ca23c9d8c65642afd151755146b4ff367"

@@ -12,7 +12,7 @@ _memory:
     last_updated_at: "2026-11-23T18:20:00Z"
     last_updated_by: "claude-code"
     recent_action: "Series parent created with the result parser as child 001 and the cli-devin lane as child 002"
-    next_safe_action: "Work child 002-devin-lane"
+    next_safe_action: "None: child 001 is complete"
     blockers: []
     key_files: []
     session_dedup:
@@ -92,7 +92,6 @@ Keep every change to `run-lanes.cjs` in one place, one child per change, so a re
 | Phase | Folder | Focus | Status |
 |-------|--------|-------|--------|
 | 1 | 001-alignment-lane-result-parser/ | Recover the last top-level findings object from lane output | Complete |
-| 2 | 002-devin-lane/ | Run lanes on cli-devin through the deep-loop runtime's shared Devin builder | Complete |
 
 ### Phase Transition Rules
 
@@ -105,7 +104,6 @@ Keep every change to `run-lanes.cjs` in one place, one child per change, so a re
 
 | From | To | Criteria | Verification |
 |------|-----|----------|--------------|
-| 001-alignment-lane-result-parser | 002-devin-lane | The runner recovers a lane's findings object from noisy output, so a new kind's output is read the same way | `node --test .skilled/commands/assets/local-skilled-alignment/tests/` passes |
 <!-- /ANCHOR:phase-map -->
 
 ---

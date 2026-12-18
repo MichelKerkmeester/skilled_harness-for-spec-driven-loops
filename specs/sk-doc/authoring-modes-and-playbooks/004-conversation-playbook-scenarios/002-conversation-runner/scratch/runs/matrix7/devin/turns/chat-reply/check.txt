@@ -1,3 +1,0 @@
-$ sed -n '4p' answers.txt | grep -qix yes && echo yes
-yes
-[exit 0]

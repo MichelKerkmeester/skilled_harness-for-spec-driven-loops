@@ -1,7 +1,0 @@
-{
-  "suite": "bots",
-  "passed": 2820,
-  "failed": [
-    "tests/action-kind.vitest.ts :: the ACTION line reads a line of many unclosed declarations in linear time"
-  ]
-}

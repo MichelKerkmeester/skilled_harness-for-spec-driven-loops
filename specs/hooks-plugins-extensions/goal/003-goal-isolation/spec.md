@@ -290,7 +290,6 @@ Make goal ownership explicit and session-scoped so each AI session sees and muta
 | 3 | `003-pi-and-runtime-bindings/` | Bind Pi and supported sibling adapters and management surfaces to native session identity; reconcile Devin support truth | Complete |
 | 4 | `004-legacy-cutover-and-docs/` | Quarantine the singleton, complete explicit migration/diagnostics, update registrations, commands, docs, and runtime matrices | Complete |
 | 5 | `005-verification-and-validation/` | Run the two-session/cross-runtime matrix, live canaries, regression suites, configuration checks, recursive packet validation, and acceptance sign-off | Complete |
-| 6 | `006-opencode-goal-optimization-and-devin-removal/` | Replace OpenCode's reversible session filenames with fixed opaque keys, repair cross-runtime persistence and Claude discovery findings, remove active Devin goal-version remnants, and align manual playbooks | Repair verified; delivery pending |
 ### Phase Transition Rules
 
 - Each phase MUST pass `validate.sh` independently before the next phase begins
@@ -306,5 +305,4 @@ Make goal ownership explicit and session-scoped so each AI session sees and muta
 | 002-session-scoped-core | 003-pi-and-runtime-bindings | Core operations require explicit scope and the two-session lifecycle matrix passes without singleton fallback | Focused core tests pass and session B remains byte-equivalent during session A mutations |
 | 003-pi-and-runtime-bindings | 004-legacy-cutover-and-docs | Pi and every retained runtime use native identity for injection and management; unsupported claims are removed | Adapter tests and runtime registration probes match tracked files; Pi canaries remain isolated |
 | 004-legacy-cutover-and-docs | 005-verification-and-validation | Legacy state cannot inject automatically and all commands, diagnostics, docs, and matrices describe the scoped contract | Legacy-only negative control passes; stale singleton and unsupported-runtime claim scans are clean |
-| 005-verification-and-validation | 006-opencode-goal-optimization-and-devin-removal | Prior isolation and OpenCode regression controls pass, and the OpenCode storage-key limitation is reproduced without reopening Pi/Cursor behavior | 119/119 focused OpenCode tests pass; 140-character session-id negative control fails at the legacy 285-character filename |
 <!-- /ANCHOR:phase-map -->

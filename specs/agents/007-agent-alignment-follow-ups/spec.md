@@ -126,7 +126,6 @@ Each of the predecessor's four findings and each of the 62 review findings ends 
 | Phase | Folder | Focus | Status |
 |-------|--------|-------|--------|
 | 1 | 001-fanout-persona-tool-mapping/ | Probe a Codex child with the persona the fan-out runner inlines, and add a tool-mapping line to the runner only when a run reads nothing | Complete |
-| 2 | 002-deepseek-harness-persona-probe/ | Run one read-only harness dispatch with the `context` persona, with and without a tool-mapping line, and record which one reads its file | Complete |
 | 3 | 003-orchestrate-task-package-agent-names/ | Replace the eight hand-typed agent names in the orchestrator's task template with a pointer to the generated routing table | Complete |
 | 4 | 004-agent-authoring-registry-step/ | Add the registry record to the agent authoring workflow so a new agent file passes the roster check | Complete |
 | 5 | 005-alignment-report-fixes/ | Fix the ten distinct findings of the alignment check on phases 1 to 4, in the skill, the command, the playbook, the READMEs, the routing vocabulary and the release notes | Complete |
@@ -171,8 +170,7 @@ Each of the predecessor's four findings and each of the 62 review findings ends 
 
 | From | To | Criteria | Verification |
 |------|-----|----------|--------------|
-| 001-fanout-persona-tool-mapping | 002-deepseek-harness-persona-probe | The decision for the fan-out runner is recorded with its three probe reports | `rg -c '^decision: ' specs/agents/007-agent-alignment-follow-ups/001-fanout-persona-tool-mapping/scratch/decision.md` prints 1 |
-| 002-deepseek-harness-persona-probe | 003-orchestrate-task-package-agent-names | The harness verdict is recorded with both report files | `rg -c '^verdict: ' specs/agents/007-agent-alignment-follow-ups/002-deepseek-harness-persona-probe/scratch/verdict.md` prints 1 |
+| 001-fanout-persona-tool-mapping | 003-orchestrate-task-package-agent-names | The decision for the fan-out runner is recorded with its three probe reports | `rg -c '^decision: ' specs/agents/007-agent-alignment-follow-ups/001-fanout-persona-tool-mapping/scratch/decision.md` prints 1 |
 | 003-orchestrate-task-package-agent-names | 004-agent-authoring-registry-step | The task template holds no hand-typed agent list and the runtime copies match | `rg -c '^├─ Agent: @code . @context' .skilled/agents/orchestrate.md` prints no line, and `node .skilled/bin/check-agent-mirror-sync.cjs` exits 0 |
 | 004-agent-authoring-registry-step | 005-alignment-report-fixes | The creation workflow names the registry record and the packet version has its changelog entry | `rg -c 'agent-registry' .skilled/skills/sk-doc/sk-create-agent/SKILL.md` prints 1 or more |
 | 005-alignment-report-fixes | 006-shared-agent-contract | The agent file review is copied into the packet and every finding has one owning phase | `wc -l < specs/agents/007-agent-alignment-follow-ups/scratch/agent-review/finding-to-phase.tsv` prints 63, a header and 62 rows |

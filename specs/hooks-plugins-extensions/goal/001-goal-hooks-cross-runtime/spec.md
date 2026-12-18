@@ -81,8 +81,6 @@ Out of scope: Codex goal support (operator-excluded), any change to `mk-goal.js`
 |-------|--------|--------|----------|
 | 001 | `001-goal-core-and-state/` | Complete | Runtime-neutral goal core, shared state file, manage CLI, tests |
 | 002 | `002-capability-probes/` | Complete | Live per-runtime probes; the capability matrix that fixes 003-005's scope |
-| 003 | `003-devin-goal-hooks/` | Complete | Devin adapters (UserPromptSubmit inject, SessionStart restore, Stop verify/continue per 002) |
-| 004 | `004-cursor-goal-hooks/` | Complete | Cursor adapters (sessionStart inject, optional preToolUse refresh, sessionEnd verify) |
 | 005 | `005-pi-goal-hooks/` | Complete | Pi extension (input-transform inject, session_start restore, turn-end verify per 002) |
 | 006 | `006-dispatch-shape-coverage/` | Complete | Shared DISPATCH_SHAPES for devin/cursor/pi + Codex fold-in + severity-mapping resolution + tests |
 | 007 | `007-opencode-plugin-symlinks/` | Complete | opencode/ symlink rows in hooks-tree concern folders + README/tree updates |

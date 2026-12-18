@@ -20,7 +20,6 @@
     "sk-doc/authoring-modes-and-playbooks/004-conversation-playbook-scenarios/004-conversation-adoption-build/014-system-skill-advisor",
     "sk-doc/authoring-modes-and-playbooks/004-conversation-playbook-scenarios/004-conversation-adoption-build/015-cli-claude-code",
     "sk-doc/authoring-modes-and-playbooks/004-conversation-playbook-scenarios/004-conversation-adoption-build/016-cli-codex",
-    "sk-doc/authoring-modes-and-playbooks/004-conversation-playbook-scenarios/004-conversation-adoption-build/017-cli-devin",
     "sk-doc/authoring-modes-and-playbooks/004-conversation-playbook-scenarios/004-conversation-adoption-build/018-runner-gaps"
   ],
   "manual": {
@@ -68,9 +67,7 @@
       ".skilled/skills/system-cli-orchestration/manual-testing-playbook/plugins-and-hooks/cli-dispatch-preflight-authorization-conversation.md",
       ".skilled/skills/system-cli-orchestration/cli-claude-code/manual-testing-playbook/session-continuity/resume-specific-session-by-id-conversation.md",
       ".skilled/skills/system-cli-orchestration/cli-claude-code/manual-testing-playbook/session-continuity/continue-previous-conversation-conversation.md",
-      ".skilled/skills/system-cli-orchestration/cli-codex/manual-testing-playbook/session-continuity/session-resume-fork-conversation.md",
-      ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/session-continuity/resume-continue-conversation.md",
-      ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/goal-hook/goal-hook-conversation.md"
+      ".skilled/skills/system-cli-orchestration/cli-codex/manual-testing-playbook/session-continuity/session-resume-fork-conversation.md"
     ],
     "entities": [
       {
@@ -176,12 +173,6 @@
         "source": "derived"
       },
       {
-        "name": "resume-continue-conversation.md",
-        "kind": "doc",
-        "path": ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/session-continuity/resume-continue-conversation.md",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -220,16 +211,16 @@
     ],
     "causal_summary": "The adoption research in `../003-conversation-adoption-research/research/research.md` found 30 playbook scenarios across 17 skills and modes whose behavior shows on a later turn, depends on the user's answer or must survive a restart or compaction, yet each is checked by one prompt or not at all",
     "created_at": "2026-11-02T18:33:34Z",
-    "last_save_at": "2026-12-11T15:08:54.223Z",
+    "last_save_at": "2026-12-18T10:19:36.857Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md"
     ],
-    "source_fingerprint": "sha256:a6f906c3d7cbb3932f04fa30ca16158d96ebcc37600a539a549ea8ebfc2c29b0",
+    "source_fingerprint": "sha256:bed39d556ac4d1ce50dc858d75348554a41a40f1b184b52dc3b6063d8897423f",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "b1a2d124002177d9135d888659a63adec30d4fccda31977dbac0687e2070c757"
+      "spec.md": "e02d433ac72c14d4ff5acea95b2df6cc08b7bfc4af2e977f071d33bfe44c5f91"
     },
     "last_active_child_id": "sk-doc/authoring-modes-and-playbooks/004-conversation-playbook-scenarios/004-conversation-adoption-build/002-cli-opencode",
     "last_active_at": "2026-11-03T11:16:13.807Z"

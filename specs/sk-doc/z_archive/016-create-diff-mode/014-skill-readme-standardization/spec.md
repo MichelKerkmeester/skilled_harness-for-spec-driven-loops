@@ -113,7 +113,6 @@ Rewrite all 22 skill READMEs and the `.opencode/skills/README.md` index into the
 | 001 | `001-readme-template-and-standard/` | Rewrite the sk-doc skill-README template to the narrative voice; ship the sk-git golden-example README as the concrete exemplar | Complete |
 | 002 | `002-cli-claude-code-readme/` | Rewrite `cli-claude-code` README | Complete |
 | 003 | `003-cli-codex-readme/` | Rewrite `cli-codex` README | Complete |
-| 004 | `004-cli-devin-readme/` | Rewrite `cli-devin` README | Complete |
 | 005 | `005-cli-opencode-readme/` | Rewrite `cli-opencode` README | Complete |
 | 012 | `012-mcp-chrome-devtools-readme/` | Rewrite `mcp-chrome-devtools` README | Complete |
 | 013 | `013-mcp-click-up-readme/` | Rewrite `mcp-click-up` README | Complete |

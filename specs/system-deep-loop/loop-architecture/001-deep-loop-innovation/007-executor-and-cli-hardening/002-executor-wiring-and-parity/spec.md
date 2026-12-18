@@ -62,8 +62,5 @@ This phase parent groups that executor-focused work under one root: making a `cl
 | Phase | Folder | Focus | Status |
 |-------|--------|-------|--------|
 | 001 | `001-cli-codex-read-only-audit-leaf/` | Run the `cli-codex` deep-alignment leaf under `--sandbox read-only` and move iteration-artifact writing to the dispatch wrapper, so the leaf can never reach for `apply_patch`. | In Progress |
-| 002 | `002-cli-devin-executor-wiring/` | Add `cli-devin` as a wired deep-loop executor kind with an enforced model allowlist and a live-verified flag mapping. | Planned |
 | 003 | `003-cli-executor-fanout-parity/` | The six-phase parity program (own phase parent): audit the full executor/provider/model matrix, wire the gaps, and prove every combination dispatches through the fan-out. | Complete |
-| 004 | `004-devin-fanout-allowlist-parity/` | Bring the runtime `cli-devin` allowlist and default model into parity with the curated catalog. | Planned |
-| 005 | `005-devin-allowlist-prune-and-deepseek/` | Prune curated-out `cli-devin` aliases, add the missing DeepSeek ids, and add a CJS-mirror parity guard. | Complete |
 <!-- /ANCHOR:phase-map -->

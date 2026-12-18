@@ -12,7 +12,7 @@ _memory:
     recent_action: "All 15 phases landed; 015 closed the devin/cursor hook-coverage gap the operator flagged"
     next_safe_action: "None -- packet complete"
     blockers: []
-    key_files: ["001-pi-contract-pin/implementation-summary.md", "007-pi-mcp-host-integration/implementation-summary.md", "012-pi-runtime-compatibility/implementation-summary.md", "013-pi-manual-testing-playbook-authoring/implementation-summary.md", "014-pi-devin-cursor-parity-alignment/implementation-summary.md", "015-pi-hook-coverage-parity/implementation-summary.md"]
+    key_files: ["001-pi-contract-pin/implementation-summary.md", "007-pi-mcp-host-integration/implementation-summary.md", "012-pi-runtime-compatibility/implementation-summary.md", "013-pi-manual-testing-playbook-authoring/implementation-summary.md", "015-pi-hook-coverage-parity/implementation-summary.md"]
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "cli-pi-creation-scaffold"
@@ -121,7 +121,6 @@ Mirror the `029`/`030` phased-decomposition pattern — contract-pin first, then
 | 11 | `011-docs-agents-governance-and-closeout/` | Extend roster/governance/sibling mentions to include Pi wherever the other 5 CLIs already appear; full recursive `validate.sh --strict` closeout across the whole packet. | Complete — `cli-pi` (+ opportunistic `cli-devin` backfill) added across 5 doc/roster surfaces; GLM-5.2 APPROVE |
 | 12 | `012-pi-runtime-compatibility/` | *(added post-hoc, operator request)* Build the real `.pi/prompts/*.md`, `.pi/agents/*.md`, and `.pi/extensions/*.ts` artifacts phases 005/006/008 designed but deferred. | Complete — 36 prompts + 13 agents + 7 extensions built and live-verified; GLM-5.2 APPROVE WITH MINOR NOTES, all fixed |
 | 13 | `013-pi-manual-testing-playbook-authoring/` | *(added post-hoc, operator request)* Author the real playbook (root + 19 `PI-NNN` scenarios) phase 010 planned but deferred, exercising phase 012's artifacts. | Complete — root + 19 scenarios authored, 9 live-executed with real evidence; GLM-5.2 APPROVE WITH MINOR NOTES, all fixed |
-| 14 | `014-pi-devin-cursor-parity-alignment/` | *(added post-hoc, operator request)* Align `cli-pi`'s references, assets, and general setup closer to `cli-devin`/`cli-cursor`: new `pi-tools.md` reference, confidence upgrades citing phases 007/012/013, cross-validation/anti-patterns/overview sections. | Complete — built directly, GLM-5.2 found 1 blocking + 3 minor factual issues (all about sibling-CLI claims), all fixed |
 | 15 | `015-pi-hook-coverage-parity/` | *(added post-hoc, operator request)* Close the confirmed gap between `.pi/extensions/` (6 files) and `.devin/hooks/`/`.cursor/hooks/` (13 real adapters each): bridge 8 buildable session-lifecycle hooks, document 2 confirmed non-gaps. | Complete — 6 new files (1 shared lib + 5 extensions) built and live-verified; a real output-shape bug caught and fixed during verification; GLM-5.2 reviewed |
 
 ### Phase Transition Rules
@@ -166,7 +165,7 @@ Mirror the `029`/`030` phased-decomposition pattern — contract-pin first, then
 ---
 
 ## RELATED DOCUMENTS
-- `001-pi-contract-pin/spec.md` through `014-pi-devin-cursor-parity-alignment/spec.md` (full phase detail; `012`/`013`/`014` added post-hoc at operator request)
+- `001-pi-contract-pin/spec.md` through `013-pi-manual-testing-playbook-authoring/spec.md` (full phase detail; `012`/`013` added post-hoc at operator request)
 - `../029-cli-devin-revival/spec.md` (structural precedent — hook-adapter-layer/MCP-host-integration/model-registry phase shapes)
 - `../030-cli-cursor-creation/spec.md` (structural precedent — contract-pin/executor-support/skill-packet/model-allowlist-hardening phase shapes; closest analog for a CLI installed fresh during this packet's own lifetime)
 - `../026-cli-external-parent/spec.md` (origin of the `system-cli-orchestration` hub `cli-pi` is joining as a 6th mode)
