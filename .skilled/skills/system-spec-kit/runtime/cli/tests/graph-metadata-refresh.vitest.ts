@@ -101,6 +101,32 @@ afterEach(() => {
 });
 
 describe('graph metadata refresh path', () => {
+  it('rebases a last-active-child pointer that still names the folder before a move', () => {
+    const specFolder = createLeanPhaseParent({
+      status: 'in_progress',
+      lastActiveChildId: 'system-spec-kit/z_old/903-lean-parent/001-child',
+      lastActiveAt: '2026-01-01T00:00:00.000Z',
+    });
+
+    refreshGraphMetadata(specFolder);
+
+    expect(loadGraphMetadata(path.join(specFolder, 'graph-metadata.json'))?.derived.last_active_child_id)
+      .toBe('system-spec-kit/903-lean-parent/001-child');
+  });
+
+  it('keeps a moved pointer whose child is not under the parent', () => {
+    const specFolder = createLeanPhaseParent({
+      status: 'in_progress',
+      lastActiveChildId: 'system-spec-kit/z_old/903-lean-parent/002-gone',
+      lastActiveAt: '2026-01-01T00:00:00.000Z',
+    });
+
+    refreshGraphMetadata(specFolder);
+
+    expect(loadGraphMetadata(path.join(specFolder, 'graph-metadata.json'))?.derived.last_active_child_id)
+      .toBe('system-spec-kit/z_old/903-lean-parent/002-gone');
+  });
+
   it('derives a declared sub-track parent and keeps a phase child parent', () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'graph-metadata-subtrack-'));
     createdRoots.add(root);

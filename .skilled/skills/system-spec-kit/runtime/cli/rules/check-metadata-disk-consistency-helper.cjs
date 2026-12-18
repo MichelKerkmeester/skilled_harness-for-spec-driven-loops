@@ -104,6 +104,13 @@ try {
   checkField(mismatches, 'graph-metadata.packet_id', graph?.packet_id, actualPacketId);
   checkField(mismatches, 'continuity.packet_pointer', readContinuityPacketPointer(folder), actualPacketId);
 
+  // Resume follows this pointer only when it is a bare child name or sits under the
+  // packet, so a move that left it naming the old folder breaks resume silently.
+  const childPointer = normalizePacketId(graph?.derived?.last_active_child_id);
+  if (childPointer && childPointer.includes('/') && !childPointer.startsWith(`${actualPacketId}/`)) {
+    mismatches.push(`graph-metadata.derived.last_active_child_id=${childPointer} expected=${actualPacketId}/<child>`);
+  }
+
   const graphParent = normalizePacketId(graph?.parent_id);
   if (graphParent && expectedParent && graphParent !== expectedParent) {
     mismatches.push(`graph-metadata.parent_id=${JSON.stringify(graphParent)} expected=${expectedParent}`);

@@ -1502,6 +1502,61 @@ interface PhaseParentRollup {
   lastActiveChildId: string | null;
 }
 
+/**
+ * Point a stored last-active-child id at the folder the parent lives in now.
+ *
+ * An archive or relocation move leaves the pointer naming the folder the parent
+ * left, and resume refuses a pointer outside the parent. The child moved with the
+ * parent, so the part of the pointer below the parent's own name still names it.
+ * A pointer whose child is not on disk under the parent is returned unchanged.
+ *
+ * @param pointer - The stored pointer, a bare child name, a full id or null
+ * @param specFolder - The parent's id as it lives now
+ * @param specFolderPath - Absolute path to the parent folder
+ * @returns The pointer rebased onto specFolder, or the input when it needs no change
+ */
+export function rebaseMovedChildPointer(
+  pointer: string | null,
+  specFolder: string,
+  specFolderPath: string,
+): string | null {
+  if (typeof pointer !== 'string' || !pointer.includes('/') || pointer.startsWith(`${specFolder}/`)) {
+    return pointer;
+  }
+  const parentName = specFolder.slice(specFolder.lastIndexOf('/') + 1);
+  const marker = `/${parentName}/`;
+  const markerIndex = `/${pointer}`.indexOf(marker);
+  // A renamed parent keeps no segment to cut at, so only a direct child is followed.
+  const below = markerIndex >= 0
+    ? `/${pointer}`.slice(markerIndex + marker.length)
+    : pointer.slice(pointer.lastIndexOf('/') + 1);
+  if (!below || below.split('/').some((segment) => !PHASE_CHILD_DIRECTORY_RE.test(segment))) {
+    return pointer;
+  }
+  try {
+    if (!fs.statSync(path.join(specFolderPath, below)).isDirectory()) return pointer;
+  } catch {
+    return pointer;
+  }
+  return `${specFolder}/${below}`;
+}
+
+/**
+ * Keep a stored last-active-child id across a re-derive, taking the re-derived
+ * value only when it is the same child rebased after a move.
+ *
+ * @param stored - The pointer the existing metadata holds
+ * @param refreshed - The freshly derived metadata
+ * @returns The pointer the merged metadata keeps
+ */
+function carriedChildPointer(stored: string | null, refreshed: GraphMetadata): string | null {
+  const rebased = refreshed.derived.last_active_child_id ?? null;
+  if (typeof stored !== 'string' || typeof rebased !== 'string' || stored === rebased) return stored;
+  if (stored.startsWith(`${refreshed.spec_folder}/`) || !rebased.startsWith(`${refreshed.spec_folder}/`)) return stored;
+  const below = rebased.slice(refreshed.spec_folder.length + 1);
+  return stored.endsWith(`/${below}`) ? rebased : stored;
+}
+
 function derivePhaseParentRollup(
   specFolderPath: string,
   specFolder: string,
@@ -1509,6 +1564,7 @@ function derivePhaseParentRollup(
   existingLastActiveChildId: string | null,
   statusOverride?: string | null,
 ): PhaseParentRollup {
+  const carriedChildId = rebaseMovedChildPointer(existingLastActiveChildId, specFolder, specFolderPath);
   const childEntries = listPhaseChildren(specFolderPath)
     .filter((child) => PHASE_CHILD_DIRECTORY_RE.test(child.name))
     .map((child) => ({
@@ -1524,7 +1580,7 @@ function derivePhaseParentRollup(
   if (children.length === 0) {
     return {
       status: derivedStatus,
-      lastActiveChildId: existingLastActiveChildId,
+      lastActiveChildId: carriedChildId,
     };
   }
 
@@ -1540,7 +1596,7 @@ function derivePhaseParentRollup(
     }
   }
 
-  let lastActiveChildId = existingLastActiveChildId;
+  let lastActiveChildId = carriedChildId;
   if (lastActiveChildId === null) {
     const latestSavedChild = children
       .map((child) => ({
@@ -1778,8 +1834,10 @@ export function mergeGraphMetadata(
       // made any later re-derive of a phase parent rewrite the pointer (and the
       // file) even when nothing else changed, so a prune prediction could never
       // agree with what apply actually writes.
+      // The one change a re-derive makes to a stored pointer is the move rebase,
+      // which it can tell apart because only the leading folder path differs.
       last_active_child_id: existing
-        ? existing.derived.last_active_child_id
+        ? carriedChildPointer(existing.derived.last_active_child_id ?? null, refreshed)
         : refreshed.derived.last_active_child_id ?? null,
       last_active_at: existing?.derived.last_active_at ?? refreshed.derived.last_active_at ?? null,
     },
