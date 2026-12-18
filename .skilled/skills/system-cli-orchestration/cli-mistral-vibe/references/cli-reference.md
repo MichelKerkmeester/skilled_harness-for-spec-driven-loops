@@ -9,7 +9,7 @@ trigger_phrases:
   - "vibe prompt sources"
 importance_tier: important
 contextType: implementation
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # Mistral Vibe CLI - Print-Mode Command Reference
@@ -110,7 +110,7 @@ The export echoes the effective configuration, so a caller confirms what a tool 
 
 `--model` takes an alias, and an alias resolves only against a model row in the run's config. With a fresh empty `VIBE_HOME` and no `config.toml`, an alias exits 1 with `Error: Unknown model: <id>. Available: deepseek-v4-1-flash-1017, mistral-large-4-0, zai-glm-5-3, zai-glm-5-3-flash` on vibe 3.2.4, where vibe 3.1.2 listed only `mistral-medium-3.5` (`catalog.md`, `025-vibe-3-2-1-repin/evidence/capture-notes.md`).
 
-So the selectable set is the hand-written alias plus the catalog rows, and closing it to the roster takes `allowed_models`. A dispatch names `deepseek-flash`, and the roster detail lives in [providers-and-models.md](./providers-and-models.md).
+So the selectable set is the hand-written aliases plus the catalog rows, and closing it to the roster takes `allowed_models`. A dispatch names `deepseek-flash` or `mistral-5-flash`, and the roster detail lives in [providers-and-models.md](./providers-and-models.md).
 
 ### Budgets
 
@@ -131,7 +131,7 @@ The model row's `thinking` field is the effort, and the `deepseek-flash` row car
 
 Vibe 3.2.4 added `--thinking <LEVEL>`, which overrides the row. A run with `--thinking low` recorded the `deepseek-flash` row at `thinking` `low` in its `export.json` (`export-thinking-low.json`), and a run with `--thinking max` recorded `max` (`export-thinking-max-explicit.json`). The 3.1.2 statement that no reasoning flag exists is therefore false on 3.2.4.
 
-A dispatch passes no `--thinking`, so the row's `max` stands. The `vibe-closed-roster` rule refuses any `--thinking` value other than `max`, and a caller confirms the effective level from `config.models["deepseek-flash"].thinking` in `export.json`.
+A dispatch passes no `--thinking`, so the row's `max` stands. The `vibe-closed-roster` rule refuses any `--thinking` value other than `max`, and a caller confirms the effective level from `config.models["<alias>"].thinking` in `export.json`, for example `config.models["deepseek-flash"].thinking`.
 
 ---
 
@@ -151,7 +151,7 @@ cd "$RUN_DIR" && node "$REPO/.vibe/plugins/repo-guards/render-home-hooks.cjs" "$
 | `VIBE_SPEC_FOLDER="$REPO/$SPEC_FOLDER"` | Names the packet whose goal slice the session-start hook injects; drop it when the task has no packet | none |
 | `VIBE_HOME="$RUN_DIR/.vibe-home"` | Logs, `vibehistory` and `trusted_folders.toml` land in the disposable home instead of the operator's `~/.vibe`, and the rendered `hooks.toml` loads from it | `isolated-vibe-home` |
 | `vibe -p "$PROMPT"` | Print mode is the only dispatch surface; interactive `vibe` and `vibe-acp` are refused | `print-mode-only` |
-| `--model deepseek-flash` | A roster alias whose row carries `thinking = "max"` | `vibe-closed-roster` |
+| `--model deepseek-flash` | A roster alias whose row carries `thinking = "max"`. `mistral-5-flash` is the other one | `vibe-closed-roster` |
 | `--output-dir "$RUN_DIR/out"` | The caller reads `out/export.json`, never stdout | `output-dir-required` |
 | `</dev/null` | An inherited stdin cannot hang the run | `stdin-redirect-required` |
 

@@ -1771,7 +1771,7 @@ describe('fanout-run.cjs — cli-mistral-vibe adapter', () => {
           repoRoot: makeVibeRepo(),
           lineageDir: makeTempDir('fanout-run-vibe-off-roster-lineage-'),
         },
-      )).toThrow(/not in the enforced allowlist: deepseek-flash$/);
+      )).toThrow(/not in the enforced allowlist: deepseek-flash, mistral-5-flash$/);
     }
   });
 

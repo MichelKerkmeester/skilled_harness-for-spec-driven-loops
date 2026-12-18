@@ -8,7 +8,7 @@ trigger_phrases:
   - "cli dispatch resource map"
 importance_tier: important
 contextType: general
-version: 1.7.25.0
+version: 1.7.26.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -72,7 +72,7 @@ per-mode references, it is not part of the first slice.
   budgets) and the packet's prompt-quality card a request to dispatch a one-task
   `vibe -p` run loads. The packet carries no integration-pattern guide, and it
   loads this card on every run, so the card takes that slot. The mode remains
-  experimental: the roster is closed at `deepseek-flash`, ACP (`vibe-acp`) is deferred,
+  experimental: the roster is closed at `deepseek-flash` and `mistral-5-flash`, ACP (`vibe-acp`) is deferred,
   and behavior outside the saved captures stays UNKNOWN.
 
 A DeepSeek model named on another runtime is a request for that runtime. "Use

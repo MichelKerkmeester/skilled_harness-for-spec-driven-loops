@@ -1,12 +1,12 @@
 ---
 title: cli-mistral-vibe
-description: "Give one bounded task a fixed dispatch route and a written verdict from the export.json record, for Mistral Vibe print-mode runs under a pinned version, a closed single-alias roster and seven fail-closed rules."
+description: "Give one bounded task a fixed dispatch route and a written verdict from the export.json record, for Mistral Vibe print-mode runs under a pinned version, a closed two-alias roster and seven fail-closed rules."
 trigger_phrases:
   - "mistral vibe in print mode"
   - "vibe print mode"
   - "delegate to vibe"
   - "vibe cli"
-version: 1.0.13.0
+version: 1.0.14.0
 ---
 
 # cli-mistral-vibe
@@ -28,7 +28,7 @@ version: 1.0.13.0
 
 ### What It Does
 
-This packet gives you a fixed route for one bounded task through Mistral Vibe (`vibe`) in print mode, plus a written verdict you can check. It fixes the command shape, names the one alias that may carry `--model`, says where Vibe state may land and states how to judge the result. The [runtime instructions](./SKILL.md) hold the contract, and the [machine router](./ROUTER.md) maps a request to the file that answers it.
+This packet gives you a fixed route for one bounded task through Mistral Vibe (`vibe`) in print mode, plus a written verdict you can check. It fixes the command shape, names the two aliases that may carry `--model`, says where Vibe state may land and states how to judge the result. The [runtime instructions](./SKILL.md) hold the contract, and the [machine router](./ROUTER.md) maps a request to the file that answers it.
 
 A Vibe run can look clean and still be wrong. `--output` carries no exit code, and a tool call that Vibe denied returns to the model as a tool error while the turn continues. The verdict is the pair `exit_code` and `outcome` in the `export.json` record that `--output-dir` writes on every exit. The [CLI reference](./references/cli-reference.md) holds the record fields and the exit codes, with the payload shapes beside them.
 
@@ -64,7 +64,7 @@ Expected output: the first line prints the path of the `vibe` executable on PATH
 cd "$RUN_DIR" && node "$REPO/.vibe/plugins/repo-guards/render-home-hooks.cjs" "$RUN_DIR/.vibe-home" && AI_SESSION_CHILD=1 VIBE_SPEC_FOLDER="$REPO/$SPEC_FOLDER" VIBE_HOME="$RUN_DIR/.vibe-home" vibe -p "$PROMPT" --model deepseek-flash --output-dir "$RUN_DIR/out" </dev/null
 ```
 
-`SPEC_FOLDER` is the task's packet path inside the checkout. `deepseek-flash` is the roster alias, and no other alias is allowed; drop `VIBE_SPEC_FOLDER` when the task is bound to no packet. Expected output: Vibe prints its answer on stdout, and the run writes `out/export.json` plus the session journal into the output folder. The printed text is not the verdict.
+`SPEC_FOLDER` is the task's packet path inside the checkout. `deepseek-flash` is the default roster alias, `mistral-5-flash` is the other one, and no other alias is allowed; drop `VIBE_SPEC_FOLDER` when the task is bound to no packet. Expected output: Vibe prints its answer on stdout, and the run writes `out/export.json` plus the session journal into the output folder. The printed text is not the verdict.
 
 **Step 4: Read the outcome record.**
 
@@ -146,7 +146,7 @@ Every part of the line carries a rule. `cd "$RUN_DIR"` keeps the checkout's root
 
 Reach for this packet when a request names Mistral Vibe or `vibe -p` and the work is one bounded task. A read-only review fits. So does a single scoped implementation, where the brief names the file to change and the check that proves it. An independent second opinion fits when you want an answer from outside the calling runtime. A roster check fits as well, where you prove an alias resolves before a model call.
 
-Stay out when the work needs an interactive session, because an unattended run has no terminal. Stay out when it needs ACP or a persistent client, which print mode does not provide. Stay out when it needs a model outside the roster alias, because the roster is closed. A run whose only working directory is the repository root is refused, so create a scratch directory instead.
+Stay out when the work needs an interactive session, because an unattended run has no terminal. Stay out when it needs ACP or a persistent client, which print mode does not provide. Stay out when it needs a model outside the roster aliases, because the roster is closed. A run whose only working directory is the repository root is refused, so create a scratch directory instead.
 
 ### Related Skills
 
@@ -183,7 +183,7 @@ Effort is the model row's `thinking` field, and `max` is a property of that row.
 
 ### Why copy `config.toml` into the run's home?
 
-A fresh home with no config offers only catalog rows, so `--model deepseek-flash` exits 1 with `usage_error` and lists `Available: deepseek-v4-1-flash-1017, mistral-large-4-0, zai-glm-5-3, zai-glm-5-3-flash`. The copy adds the roster row and the `allowed_models` list of its model name.
+A fresh home with no config offers only catalog rows, so `--model deepseek-flash` exits 1 with `usage_error` and lists `Available: deepseek-v4-1-flash-1017, mistral-large-4-0, zai-glm-5-3, zai-glm-5-3-flash`. The copy adds the roster rows and the `allowed_models` list of their model names.
 
 ### Does a clean stdout mean the run worked?
 

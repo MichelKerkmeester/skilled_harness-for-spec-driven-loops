@@ -869,6 +869,7 @@ test('vibe-closed-roster refuses a model that is not a roster alias', () => {
     `VIBE_HOME=/tmp/h vibe -p hi --model=${retiredAlias} </dev/null`,
     'VIBE_HOME=/tmp/h vibe -p hi --model=glm-flash </dev/null',
     'VIBE_HOME=/tmp/h vibe -p hi --model "$M" </dev/null',
+    'VIBE_HOME=/tmp/h vibe -p hi --model mistral-5-0-flash </dev/null',
   ]) {
     assert.equal(check(command), false, `accepted a model outside the roster: ${command}`);
   }
@@ -878,6 +879,7 @@ test('vibe-closed-roster refuses a model that is not a roster alias', () => {
     'VIBE_HOME=/tmp/h vibe -p hi --model deepseek-flash --thinking=high </dev/null',
     'VIBE_HOME=/tmp/h vibe -p hi --model deepseek-flash --thinking </dev/null',
     'VIBE_HOME=/tmp/h vibe -p hi --model deepseek-flash --thinking "$T" </dev/null',
+    'VIBE_HOME=/tmp/h vibe -p hi --model mistral-5-flash --thinking high </dev/null',
   ]) {
     assert.equal(check(command), false, `accepted a thinking level below the roster's max: ${command}`);
   }
@@ -886,6 +888,7 @@ test('vibe-closed-roster refuses a model that is not a roster alias', () => {
     'VIBE_HOME=/tmp/h vibe -p hi --model deepseek-flash </dev/null',
     'VIBE_HOME=/tmp/h vibe -p hi --model deepseek-flash --thinking max </dev/null',
     'VIBE_HOME=/tmp/h vibe -p hi --model=deepseek-flash --thinking=max </dev/null',
+    'VIBE_HOME=/tmp/h vibe -p hi --model mistral-5-flash </dev/null',
     'vibe --version',
   ]) {
     assert.equal(check(command), true, `refused a roster alias or a non-dispatch: ${command}`);
