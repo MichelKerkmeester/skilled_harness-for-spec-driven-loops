@@ -1,5 +1,5 @@
 {
-  "manifestHash": "91e8443d8e9be05f5856ff8c59e6e035ad8b75df625154ffd00f2de1991691c1",
+  "manifestHash": "149ccd019c045e5c64bbbfa1a408a0700c72cec2e84df32ba76ea5e9a65c971e",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -58440,6 +58440,9 @@
     "gateway only mutation ledger": [
       "gateway only mutation ledger"
     ],
+    "gateway spend hold fix": [
+      "gateway spend hold fix"
+    ],
     "gauge lag implementation plan": [
       "gauge lag implementation plan"
     ],
@@ -89528,6 +89531,9 @@
     "phase 27 review traceability recording": [
       "phase 27 review traceability recording"
     ],
+    "phase 27 safety layer fixes": [
+      "phase 27 safety layer fixes"
+    ],
     "phase 28 changelog release extension": [
       "phase 28 changelog release extension"
     ],
@@ -111646,6 +111652,21 @@
     "safety invariant inv 1 inv 2": [
       "safety invariant inv-1 inv-2"
     ],
+    "safety layer fixes": [
+      "safety layer fixes"
+    ],
+    "safety layer fixes acceptance criteria": [
+      "safety layer fixes acceptance criteria"
+    ],
+    "safety layer fixes implementation summary": [
+      "safety layer fixes implementation summary"
+    ],
+    "safety layer fixes plan": [
+      "safety layer fixes plan"
+    ],
+    "safety layer fixes tasks": [
+      "safety layer fixes tasks"
+    ],
     "salience inversion": [
       "salience inversion"
     ],
@@ -111723,6 +111744,9 @@
     ],
     "sandbox and barter rollout tasks": [
       "sandbox and barter rollout tasks"
+    ],
+    "sandbox approval reuse": [
+      "sandbox approval reuse"
     ],
     "sandbox clean flag": [
       "sandbox clean flag"

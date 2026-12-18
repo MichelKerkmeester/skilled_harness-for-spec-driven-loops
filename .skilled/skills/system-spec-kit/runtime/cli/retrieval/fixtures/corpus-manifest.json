@@ -1,5 +1,5 @@
 {
-  "corpusHash": "fb9562a4297abe38ed4ad2ed0fd0929d5244ca2a5a1190938079206651eb0dc6",
+  "corpusHash": "95db4c64a1fe9d52b22695a3b3b3f7c5592bc09edd1fe84827e155bb826701f5",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31465,
+  "includedPathCount": 31470,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -22382,6 +22382,11 @@
     "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/decision-record.md",
     "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/goal.md",
     "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/027-safety-layer-fixes/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/027-safety-layer-fixes/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/027-safety-layer-fixes/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/027-safety-layer-fixes/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/027-safety-layer-fixes/tasks.md",
     "specs/system-skilled-bots/005-bots-refinement-research/decision-record.md",
     "specs/system-skilled-bots/005-bots-refinement-research/implementation-summary.md",
     "specs/system-skilled-bots/005-bots-refinement-research/plan.md",
@@ -31489,7 +31494,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "91e8443d8e9be05f5856ff8c59e6e035ad8b75df625154ffd00f2de1991691c1",
+  "manifestHash": "149ccd019c045e5c64bbbfa1a408a0700c72cec2e84df32ba76ea5e9a65c971e",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
