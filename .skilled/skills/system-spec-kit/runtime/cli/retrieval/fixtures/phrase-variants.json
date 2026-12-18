@@ -1,5 +1,5 @@
 {
-  "manifestHash": "149ccd019c045e5c64bbbfa1a408a0700c72cec2e84df32ba76ea5e9a65c971e",
+  "manifestHash": "641b46d3091c55ea998e7dc3561f7b0176c58be8ee089d139cabbce0c4e897c8",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -39675,6 +39675,9 @@
     "deep loop run index": [
       "deep loop run index"
     ],
+    "deep loop run placement": [
+      "deep-loop run placement"
+    ],
     "deep loop runs three modes": [
       "deep loop runs three modes"
     ],
@@ -56287,6 +56290,9 @@
     "follow up fixes tasks": [
       "follow up fixes tasks",
       "follow-up fixes tasks"
+    ],
+    "follow up phases at completion": [
+      "follow-up phases at completion"
     ],
     "follow up quality pass": [
       "follow-up quality pass"
@@ -92275,6 +92281,9 @@
     "phased folder cjs": [
       "phased-folder.cjs"
     ],
+    "phased folder resolver": [
+      "phased folder resolver"
+    ],
     "phased spec documentation": [
       "phased spec documentation"
     ],
@@ -110424,6 +110433,9 @@
     ],
     "run mcp direct runner": [
       "run-mcp-direct runner"
+    ],
+    "run must live in a child phase": [
+      "run must live in a child phase"
     ],
     "run node orchestrator fix outcome": [
       "run_node_orchestrator fix outcome"
@@ -133596,6 +133608,9 @@
     "system deep loop 2 3 5 0": [
       "system-deep-loop 2.3.5.0"
     ],
+    "system deep loop 2 3 6 0": [
+      "system-deep-loop 2.3.6.0"
+    ],
     "system deep loop advisor": [
       "system-deep-loop advisor"
     ],
@@ -133901,6 +133916,9 @@
     ],
     "system deep loop v2 3 5 0": [
       "system-deep-loop v2.3.5.0"
+    ],
+    "system deep loop v2 3 6 0": [
+      "system-deep-loop v2.3.6.0"
     ],
     "system deep research bugs": [
       "system deep research bugs"

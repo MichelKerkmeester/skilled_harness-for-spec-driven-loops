@@ -1,5 +1,5 @@
 {
-  "corpusHash": "95db4c64a1fe9d52b22695a3b3b3f7c5592bc09edd1fe84827e155bb826701f5",
+  "corpusHash": "8bc48193acba03c7d9690ac75bef5c15b656aa152b68b6d9ed66c414caad5dbb",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31470,
+  "includedPathCount": 31473,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -7155,6 +7155,7 @@
     ".skilled/skills/system-deep-loop/changelog/v2.3.3.0.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.4.0.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.5.0.md",
+    ".skilled/skills/system-deep-loop/changelog/v2.3.6.0.md",
     ".skilled/skills/system-deep-loop/deep-loop/README.md",
     ".skilled/skills/system-deep-loop/deep-loop/ROUTER.md",
     ".skilled/skills/system-deep-loop/deep-loop/SKILL.md",
@@ -7684,6 +7685,7 @@
     ".skilled/skills/system-deep-loop/runtime/feature-catalog/script-entry-points/append-mode-event-script.md",
     ".skilled/skills/system-deep-loop/runtime/feature-catalog/script-entry-points/convergence-script.md",
     ".skilled/skills/system-deep-loop/runtime/feature-catalog/script-entry-points/frontier-admit-script.md",
+    ".skilled/skills/system-deep-loop/runtime/feature-catalog/script-entry-points/phased-folder-script.md",
     ".skilled/skills/system-deep-loop/runtime/feature-catalog/script-entry-points/query-script.md",
     ".skilled/skills/system-deep-loop/runtime/feature-catalog/script-entry-points/status-script.md",
     ".skilled/skills/system-deep-loop/runtime/feature-catalog/script-entry-points/upsert-script.md",
@@ -7788,6 +7790,7 @@
     ".skilled/skills/system-deep-loop/runtime/manual-testing-playbook/script-entry-points/append-mode-event-script.md",
     ".skilled/skills/system-deep-loop/runtime/manual-testing-playbook/script-entry-points/convergence-script.md",
     ".skilled/skills/system-deep-loop/runtime/manual-testing-playbook/script-entry-points/frontier-admit-script.md",
+    ".skilled/skills/system-deep-loop/runtime/manual-testing-playbook/script-entry-points/phased-folder-script.md",
     ".skilled/skills/system-deep-loop/runtime/manual-testing-playbook/script-entry-points/query-script.md",
     ".skilled/skills/system-deep-loop/runtime/manual-testing-playbook/script-entry-points/status-script.md",
     ".skilled/skills/system-deep-loop/runtime/manual-testing-playbook/script-entry-points/upsert-script.md",
@@ -31494,7 +31497,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "149ccd019c045e5c64bbbfa1a408a0700c72cec2e84df32ba76ea5e9a65c971e",
+  "manifestHash": "641b46d3091c55ea998e7dc3561f7b0176c58be8ee089d139cabbce0c4e897c8",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
