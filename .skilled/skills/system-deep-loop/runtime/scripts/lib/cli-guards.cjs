@@ -260,6 +260,10 @@ const QUOTA_EXHAUSTION_PATTERNS = Object.freeze([
   /(?:exceeded|exhausted|reached)[^\n]{0,60}quota/i,
   /insufficient[\s_-]+(?:credits?|quota|balance)/i,
   /budget[\s_-]+exhausted/i,
+  // A payment-required reply refuses on spent credit, whatever the body calls it; Mistral
+  // names its spent budgets billing_<scope>_exhausted.
+  /\b(?:status|http)["']?[\s:=_-]{0,3}402\b/i,
+  /billing_[a-z_]*(?:exhausted|denied)/i,
 ]);
 // Provider wording for a throttled request rate. These are checked only after
 // every line failed the exhaustion list, so output that says both stays a quota.

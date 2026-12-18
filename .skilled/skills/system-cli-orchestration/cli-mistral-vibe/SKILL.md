@@ -100,6 +100,8 @@ cd "$RUN_DIR" && node "$REPO/.vibe/plugins/repo-guards/render-home-hooks.cjs" "$
 Use the key the Vibe browser sign-in (`vibe --setup`) stores in the macOS keychain, item `ai.mistral.vibe`, account `MISTRAL_API_KEY`. Mistral bills that key to the plan's Vibe budget and any other Mistral key to the separate API budget, and a `MISTRAL_API_KEY` in the environment overrides the keychain. Export `MISTRAL_API_KEY="$(/usr/bin/security find-generic-password -s ai.mistral.vibe -a MISTRAL_API_KEY -w)"` before launch, and fall back to another key only when the keychain has none. The deep-loop runner makes this swap itself for a `cli-mistral-vibe` lineage. With no key and no sign-in, the provider falls back to browser sign-in, which an unattended run cannot complete, and a keyless run has exited 1 with `Missing MISTRAL_API_KEY`.
 Fail closed — do not build a command — when neither key is available, when `command -v vibe` fails, or when `vibe --version` does not print `vibe 3.2.4`. Surface the missing item and stop. Never pass a key in a prompt or write one into the checkout.
 
+**Account pools, when set up on this machine.** When `~/.local/share/opencode-pools/quota-pools.json` declares a `vibeHome` pool for the model and that home holds `oidc_tokens.json`, offer the pooled route: the deep-loop helper `../../system-deep-loop/runtime/scripts/quota-failover-run.cjs vibe` runs the dispatch on the first signed-in account and moves it to the second when the first reports its usage limit. A pooled run carries no `MISTRAL_API_KEY`. Setup, the command and the limits are in [providers-and-models.md](./references/providers-and-models.md) §8. Without the pools, use the key above.
+
 ---
 
 ## 4. RULES
@@ -150,7 +152,7 @@ The seven fail-closed rules live in [hard-rules.json](./hard-rules.json): `print
 ### Core References
 
 - [cli-reference.md](./references/cli-reference.md) - The version pin, the three prompt sources, the flag set, the four budgets, the dispatch shape, the output payloads, the `export.json` fields, the exit taxonomy and the process names
-- [providers-and-models.md](./references/providers-and-models.md) - The `mistral` provider row, the roster aliases, the `allowed_models` close, the catalog result, the default route and the two billing budgets
+- [providers-and-models.md](./references/providers-and-models.md) - The `mistral` provider row, the roster aliases, the `allowed_models` close, the catalog result, the default route, the two billing budgets and the optional two-account pools with their setup guide
 - [runtime-folder-and-sync.md](./references/runtime-folder-and-sync.md) - The `.vibe/` folder, the trust gate, the generators and `VIBE_HOME` isolation, built by the runtime-folder packet
 - [guards-and-hooks.md](./references/guards-and-hooks.md) - The seven hook types, the per-plugin seam that phases 014 to 019 built, and the captured wire format
 

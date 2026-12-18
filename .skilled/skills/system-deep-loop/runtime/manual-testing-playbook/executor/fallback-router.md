@@ -1,7 +1,7 @@
 ---
 title: "DLR-003 -- Fallback router"
 description: "Manual validation scenario for Fallback router in the runtime/ skill."
-version: 1.4.1.0
+version: 1.4.2.0
 ---
 
 # DLR-003 -- Fallback router
@@ -12,7 +12,7 @@ This document captures the realistic user-testing contract, execution flow, and 
 
 ## 1. OVERVIEW
 
-Resolves the fallback route when a model exhausts its quota pool. Returns fallback (to a configured target in a different pool) or fail-fast based on the model registry. The scenario also covers the account switch built on it: the quota pool registry, the shared exhausted-account marks and the `quota-failover-run.cjs` helper for single `opencode` and `pi` calls.
+Resolves the fallback route when a model exhausts its quota pool. Returns fallback (to a configured target in a different pool) or fail-fast based on the model registry. The scenario also covers the account switch built on it: the quota pool registry, the shared exhausted-account marks and the `quota-failover-run.cjs` helper for single `opencode`, `pi` and `vibe` calls.
 
 ### Why This Matters
 
@@ -48,7 +48,7 @@ This feature is a shared runtime primitive. If it drifts, both deep-review and d
 2. Inspect `tests/unit/fallback-router.vitest.ts` for the primary regression coverage.
 3. Run or inspect the matching test assertions for this feature.
 4. Run `npx vitest run tests/unit/quota-pool-registry.vitest.ts tests/unit/quota-account-state.vitest.ts tests/unit/quota-failover-run.vitest.ts` from `runtime/` and confirm it exits 0.
-5. Optional live check, only on a machine with two OpenCode Go accounts in `~/.local/share/opencode-pools/`: write a scratch pools file that lists the spent account first, then run `DEEP_LOOP_QUOTA_POOLS_FILE=<scratch file> DEEP_LOOP_QUOTA_STATE_FILE=<scratch state> node scripts/quota-failover-run.cjs opencode run -m opencode-go/deepseek-v4.1-flash "Reply with exactly: ok" </dev/null`. Expect a `[quota-failover] <pool> hit its usage limit` line, then `ok` and exit 0. Repeat with `pi -p ... --model opencode-go/deepseek-v4.1-flash --mode text --offline` when each data home holds `pi-agent/auth.json`.
+5. Optional live check, only on a machine with two OpenCode Go accounts in `~/.local/share/opencode-pools/`: write a scratch pools file that lists the spent account first, then run `DEEP_LOOP_QUOTA_POOLS_FILE=<scratch file> DEEP_LOOP_QUOTA_STATE_FILE=<scratch state> node scripts/quota-failover-run.cjs opencode run -m opencode-go/deepseek-v4.1-flash "Reply with exactly: ok" </dev/null`. Expect a `[quota-failover] <pool> hit its usage limit` line, then `ok` and exit 0. Repeat with `pi -p ... --model opencode-go/deepseek-v4.1-flash --mode text --offline` when each data home holds `pi-agent/auth.json`. On a machine with two signed-in Vibe pool homes, run `VIBE_HOME=<scratch home with the repo .vibe/config.toml> DEEP_LOOP_QUOTA_POOLS_FILE=<scratch file> node scripts/quota-failover-run.cjs vibe -p "Reply with exactly: ok" --model deepseek-flash --output-dir <scratch out> --trust </dev/null` and expect `ok`, exit 0 and a later `expires_at` in the serving pool home's `oidc_tokens.json`.
 6. Capture the source lines, command output, or test assertions that prove the expected signals.
 7. Record PASS or FAIL with rationale; record SKIP only when a named sandbox blocker — an unavailable native module, a missing runtime dependency, or an unavailable external CLI credential — prevents the command from running.
 
@@ -81,7 +81,7 @@ Fallback router matches the documented current reality, the source anchors are a
 | `lib/deep-loop/fallback-router.ts` | Model registry lookup, fallback target selection, disabled fallback, and fail-fast reasons. |
 | `scripts/lib/quota-pool-registry.cjs` | Pools, grants, marked-account skipping and the reroute. |
 | `scripts/lib/quota-account-state.cjs` | Shared exhausted-account marks and holds. |
-| `scripts/quota-failover-run.cjs` | Single-dispatch account failover for `opencode` and `pi`. |
+| `scripts/quota-failover-run.cjs` | Single-dispatch account failover for `opencode`, `pi` and `vibe`. |
 
 ### Validation
 
@@ -90,7 +90,7 @@ Fallback router matches the documented current reality, the source anchors are a
 | `tests/unit/fallback-router.vitest.ts` | Primary regression coverage for Fallback router. |
 | `tests/unit/quota-pool-registry.vitest.ts` | Registry, grants, pi folder and marked-account cases. |
 | `tests/unit/quota-account-state.vitest.ts` | Shared marks, holds and reset reading. |
-| `tests/unit/quota-failover-run.vitest.ts` | Helper failover with stub `opencode` and `pi` binaries. |
+| `tests/unit/quota-failover-run.vitest.ts` | Helper failover with stub `opencode`, `pi` and `vibe` binaries. |
 
 ---
 

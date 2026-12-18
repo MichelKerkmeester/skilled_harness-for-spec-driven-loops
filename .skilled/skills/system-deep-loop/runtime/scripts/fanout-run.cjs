@@ -31,6 +31,12 @@ const {
 } = require('./lib/cli-guards.cjs');
 const { buildQuotaPoolRegistry, resolveQuotaPoolsSource } = require('./lib/quota-pool-registry.cjs');
 const {
+  VIBE_SHELL_KEY,
+  copyBackIfNewer,
+  seedVibeHome,
+  vibeExportErrorText,
+} = require('./lib/vibe-account-home.cjs');
+const {
   createQuotaAccountState,
   exhaustedUntilMs,
   resolveQuotaStateFile,
@@ -4945,10 +4951,12 @@ function isVibeBinaryAvailable(env = process.env) {
   return result.status === 0;
 }
 
-function readVibeExportRecord(lineageDir) {
+function readVibeExportRecord(lineageDir, sinceMs = null) {
   if (typeof lineageDir !== 'string' || lineageDir.trim() === '') return null;
   try {
-    const parsed = JSON.parse(fs.readFileSync(path.join(lineageDir, 'vibe-output', 'export.json'), 'utf8'));
+    const exportPath = path.join(lineageDir, 'vibe-output', 'export.json');
+    if (sinceMs !== null && fs.statSync(exportPath).mtimeMs < sinceMs) return null;
+    const parsed = JSON.parse(fs.readFileSync(exportPath, 'utf8'));
     return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null;
   } catch {
     return null;
@@ -6148,6 +6156,20 @@ async function main() {
         : Object.fromEntries(Object.entries(kindFilteredEnv)
           .filter(([key]) => !admittedCredentials.has(key) || effectiveGrant.includes(key)));
       const dispatchEnv = { ...grantedEnv, ...(poolGrant ? poolGrant.extraEnv : {}), ...extraEnv };
+      // A Vibe account is its sign-in, copied into the lineage's own home on every attempt,
+      // so an attempt moved to another account starts with that account's sign-in. The grant
+      // already keeps the provider key out; deleting it again keeps that true whatever the
+      // kind filter admits later.
+      const vibeSeed = poolGrant && poolGrant.vibeHome && commandEnv && commandEnv.VIBE_HOME
+        ? { poolHome: poolGrant.vibeHome, runHome: commandEnv.VIBE_HOME }
+        : null;
+      if (vibeSeed) {
+        seedVibeHome(vibeSeed.poolHome, vibeSeed.runHome);
+        delete dispatchEnv[VIBE_SHELL_KEY];
+      }
+      // A retry writes into the same output folder, so an export older than this attempt
+      // belongs to an earlier one and never names this attempt's refusal.
+      const attemptStartedAtMs = Date.now();
       // The row names what the child was handed, read from the env the spawn uses. A fan-out
       // lineage keeps no executor-audit receipt, so the grant id is never written.
       const envGrantKeys = describeDispatchEnvGrant(lineage.kind, dispatchEnv, envGrantKey).keys;
@@ -6387,6 +6409,15 @@ async function main() {
         stopArtifactProgressPoller();
         stopProgressHeartbeat();
         stopStallWatchdog();
+        // A refresh during the run hands out a new refresh token, so the pool keeps the newest
+        // sign-in whatever the attempt's outcome.
+        if (vibeSeed) {
+          try {
+            copyBackIfNewer(vibeSeed.runHome, vibeSeed.poolHome);
+          } catch (error) {
+            process.stderr.write(`[fanout-run] ${lineage.label}: vibe sign-in not copied back to its pool: ${error.message}\n`);
+          }
+        }
       }
 
       // Write-containment observes the tree once the lane process has ended and BEFORE any
@@ -6571,8 +6602,13 @@ async function main() {
         // A provider that refuses the run on an exhausted allowance exits like any crash.
         // Name it and keep its own words, so the roll-up shows an outage the operator can
         // act on instead of an anonymous exit.
+        // Vibe names its refusal in the export record, so that error joins stderr here.
+        const vibeErrorText = lineage.kind === 'cli-mistral-vibe'
+          ? vibeExportErrorText(readVibeExportRecord(lineageDir, attemptStartedAtMs))
+          : '';
+        const refusalStderr = vibeErrorText ? `${savedStderr}\n${vibeErrorText}` : savedStderr;
         const quotaExhaustion = !outputOverflow && !timedOut && !killedBySignal
-          ? detectQuotaExhaustion(savedStderr, savedStdout)
+          ? detectQuotaExhaustion(refusalStderr, savedStdout)
           : null;
         const failure = new Error(
           quotaExhaustion
@@ -6586,7 +6622,7 @@ async function main() {
         if (quotaExhaustion) {
           failure.quotaExhausted = true;
           failure.quotaKind = quotaExhaustion.kind;
-          failure.quotaResetAt = parseQuotaResetAt(savedStderr, savedStdout);
+          failure.quotaResetAt = parseQuotaResetAt(refusalStderr, savedStdout);
           failure.reason = quotaExhaustion.kind;
         }
         if (
