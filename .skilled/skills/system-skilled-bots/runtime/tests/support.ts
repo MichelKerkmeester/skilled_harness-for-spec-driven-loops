@@ -8,9 +8,11 @@
 // GITHUB_REPOSITORY never change what a test resolves.
 
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+
+import { afterAll } from 'vitest';
 
 const made: string[] = [];
 
@@ -49,10 +51,28 @@ function git(cwd: string, args: string[]): void {
   execFileSync('git', ['-C', cwd, ...args], { env: isolatedEnv(), stdio: 'ignore' });
 }
 
+// A git init per call costs a git process and the result never differs, so each
+// repository copies one template built once per test file, outside cleanupTemp.
+let emptyRepoTemplate: string | null = null;
+
+function emptyRepo(): string {
+  if (emptyRepoTemplate !== null) return emptyRepoTemplate;
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), 'bots-repo-template-')));
+  git(dir, ['init', '-q']);
+  emptyRepoTemplate = dir;
+  return emptyRepoTemplate;
+}
+
+afterAll(() => {
+  if (emptyRepoTemplate === null) return;
+  rmSync(emptyRepoTemplate, { recursive: true, force: true });
+  emptyRepoTemplate = null;
+});
+
 /** A temp git repository, with an origin remote when one is given. */
 export function tempRepo(origin?: string): string {
   const dir = tempDir('bots-repo-');
-  git(dir, ['init', '-q']);
+  cpSync(emptyRepo(), dir, { recursive: true });
   if (origin !== undefined) git(dir, ['remote', 'add', 'origin', origin]);
   return dir;
 }
