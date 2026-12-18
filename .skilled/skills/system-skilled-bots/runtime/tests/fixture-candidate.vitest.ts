@@ -32,6 +32,7 @@ import { ITEM_KINDS, readNeedsYouItem, writeNeedsYouItem } from '../lib/needs-yo
 import { writeRunRecord } from '../lib/run-record.js';
 import { identityStatePaths, writeStateFile } from '../lib/state-root.js';
 import { botWorld, filesUnder, IDENTITY, runCli } from './runner-support.js';
+import { STRESS } from './stress-support.js';
 import { cleanupTemp, isolatedEnv, tempDir, tempRepo } from './support.js';
 
 import type { FixtureCandidate } from '../lib/fixture-candidate.js';
@@ -399,7 +400,8 @@ describe('fixture pairing rule', () => {
     const elapsed = performance.now() - started;
     expect(result.verdict).toBe('lost-pass');
     expect(result.c).toBe(1);
-    expect(elapsed).toBeLessThan(50);
+    // The wall-clock bound runs only in the stress run; the default run keeps the behaviour check.
+    if (STRESS) expect(elapsed).toBeLessThan(50);
   });
 
   it('report interval comes from the shared function', () => {

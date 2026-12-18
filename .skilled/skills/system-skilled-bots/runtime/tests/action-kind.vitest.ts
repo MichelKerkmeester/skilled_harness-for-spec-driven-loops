@@ -25,6 +25,7 @@ import {
   stricterKind,
   wordKind,
 } from '../lib/action-kind.js';
+import { STRESS } from './stress-support.js';
 import { REAL_CHECKOUT } from './support.js';
 
 type Kind = (typeof ACTION_KINDS)[number];
@@ -131,7 +132,8 @@ describe('the ACTION line', () => {
     expect(declaredKinds(question)).toEqual([]);
     expect(classifyAction(question)).toEqual({ ok: false, reason: 'action-kind-invalid', detail: 'unclosed' });
     expect(mentionedKinds(question)).toEqual([]);
-    expect(performance.now() - started).toBeLessThan(100);
+    // The wall-clock bound runs only in the stress run; the default run keeps the behaviour check.
+    if (STRESS) expect(performance.now() - started).toBeLessThan(100);
   });
 
   it('reads a line of many unclosed declarations in linear time', () => {
@@ -140,7 +142,7 @@ describe('the ACTION line', () => {
     expect(declaredKinds(question)).toEqual([]);
     expect(classifyAction(question)).toEqual({ ok: false, reason: 'action-kind-invalid', detail: 'unclosed' });
     expect(mentionedKinds(question)).toEqual([]);
-    expect(performance.now() - started).toBeLessThan(100);
+    if (STRESS) expect(performance.now() - started).toBeLessThan(100);
   });
 });
 
