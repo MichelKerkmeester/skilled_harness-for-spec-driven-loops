@@ -52,6 +52,9 @@
   ],
   "intent_signals": [
     "external cli",
+    "send this task to mistral vibe",
+    "mistral vibe",
+    "mistral 5 flash",
     "invoke an external cli",
     "choose an external cli",
     "opencode cli",

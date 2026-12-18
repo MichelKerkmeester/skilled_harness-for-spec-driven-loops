@@ -185,7 +185,9 @@
         "vibe -p",
         "delegate to vibe",
         "vibe print mode",
-        "cli-mistral-vibe"
+        "cli-mistral-vibe",
+        "send this task to mistral vibe",
+        "mistral 5 flash"
       ]
     },
     "mistral-vibe-dispatch": {
