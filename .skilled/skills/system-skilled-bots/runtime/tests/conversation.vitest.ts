@@ -47,6 +47,7 @@ import { verbRefusedReply } from '../lib/channel.js';
 import { buildBotPrompt } from '../lib/dispatch.js';
 import { buildRequest, validateRequest } from '../lib/request-record.js';
 import { identityStatePaths, isSafeSegment } from '../lib/state-root.js';
+import { STRESS } from './stress-support.js';
 import { cleanupTemp, REAL_CHECKOUT, tempDir } from './support.js';
 
 afterEach(cleanupTemp);
@@ -757,7 +758,8 @@ describe('the dispatch render', () => {
     const block = renderDispatchBlock('talk', messages, 'h1998');
     const elapsed = performance.now() - start;
     expect(block).toContain('<human> question 1998');
-    expect(elapsed).toBeLessThan(50);
+    // The wall-clock bound runs only in the stress run; the default run keeps the behaviour check.
+    if (STRESS) expect(elapsed).toBeLessThan(50);
   });
 });
 

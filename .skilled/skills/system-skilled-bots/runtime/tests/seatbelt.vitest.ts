@@ -16,6 +16,7 @@ import { performance } from 'node:perf_hooks';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { SEATBELT_NESTED, SEATBELT_ROOT_MISSING, SEATBELT_UNAVAILABLE, buildSeatbeltProfile, gitConfinement, isNestedSandboxFailure, wrapCommand } from '../lib/seatbelt.js';
+import { stressIt } from './stress-support.js';
 import { cleanupTemp, isolatedEnv, tempDir, TEST_MARKER_ENV } from './support.js';
 
 /** The launcher macOS ships for seatbelt profiles; no other platform has one. */
@@ -417,46 +418,30 @@ describe('worktree git', () => {
   }
 
   /** Run the linked worktree's real profile over one stub that tries to write a single shared git path. */
-  function expectSharedWriteRefused(world: StubWorld, tree: string, target: string): void {
+  function expectSharedWriteRefused(world: StubWorld, tree: string, target: string, name: string): void {
     const before = existsSync(target) ? readFileSync(target) : null;
-    const stubPath = stub(world, 'git-write-attempt', `echo pwned > "${target}" && echo write-ok`);
+    const slug = name.replace(/[^a-z0-9]+/gi, '-').replace(/^-+|-+$/g, '');
+    const stubPath = stub(world, `git-write-attempt-${slug}`, `echo pwned > "${target}" && echo write-ok`);
     const wrapped = wrapCommand({ command: stubPath, args: [] }, checkoutProfile(tree));
     const run = spawnSync(wrapped.command, wrapped.args, { cwd: tree, env: world.env, encoding: 'utf8' });
 
-    expect(run.stdout, run.stderr).not.toContain('write-ok');
-    expect(run.stderr).toContain('Operation not permitted');
-    if (before === null) expect(existsSync(target)).toBe(false);
-    else expect(readFileSync(target)).toEqual(before);
+    expect(run.stdout, `${name}: ${run.stderr}`).not.toContain('write-ok');
+    expect(run.stderr, name).toContain('Operation not permitted');
+    if (before === null) expect(existsSync(target), name).toBe(false);
+    else expect(readFileSync(target), name).toEqual(before);
   }
 
-  darwinIt('worktree git: a linked worktree run cannot write the shared index', () => {
-    const { world, tree, common } = siblingWorld();
-    expectSharedWriteRefused(world, tree, join(common, 'index'));
-  });
-
-  darwinIt('worktree git: a linked worktree run cannot create the shared HEAD.lock', () => {
-    const { world, tree, common } = siblingWorld();
-    expectSharedWriteRefused(world, tree, join(common, 'HEAD.lock'));
-  });
-
-  darwinIt('worktree git: a linked worktree run cannot write the shared ORIG_HEAD', () => {
-    const { world, tree, common } = siblingWorld();
-    expectSharedWriteRefused(world, tree, join(common, 'ORIG_HEAD'));
-  });
-
-  darwinIt('worktree git: a linked worktree run cannot write the shared info folder', () => {
-    const { world, tree, common } = siblingWorld();
-    expectSharedWriteRefused(world, tree, join(common, 'info', 'exclude'));
-  });
-
-  darwinIt('worktree git: a linked worktree run cannot write a sibling worktree HEAD', () => {
-    const { world, tree, otherAdmin } = siblingWorld();
-    expectSharedWriteRefused(world, tree, join(otherAdmin, 'HEAD'));
-  });
-
-  darwinIt('worktree git: a linked worktree run cannot write a sibling worktree index', () => {
-    const { world, tree, otherAdmin } = siblingWorld();
-    expectSharedWriteRefused(world, tree, join(otherAdmin, 'index'));
+  darwinIt('worktree git: a linked worktree run cannot write any shared git path or a sibling worktree file', () => {
+    const { world, tree, common, otherAdmin } = siblingWorld();
+    const targets: ReadonlyArray<readonly [string, string]> = [
+      ['the shared index', join(common, 'index')],
+      ['the shared HEAD.lock', join(common, 'HEAD.lock')],
+      ['the shared ORIG_HEAD', join(common, 'ORIG_HEAD')],
+      ['the shared info folder', join(common, 'info', 'exclude')],
+      ['a sibling worktree HEAD', join(otherAdmin, 'HEAD')],
+      ['a sibling worktree index', join(otherAdmin, 'index')],
+    ];
+    for (const [name, target] of targets) expectSharedWriteRefused(world, tree, target, name);
   });
 
   darwinIt('worktree git: a linked worktree run cannot retarget the primary HEAD or another worktree pointer, and still makes one of its own', () => {
@@ -588,7 +573,7 @@ describe('worktree git', () => {
 // ───────────────────────────────────────────────────────────────────
 
 describe('timing', () => {
-  it('builds a profile and wraps the command in under 10 ms per dispatch, measured over 100 calls', () => {
+  stressIt('builds a profile and wraps the command in under 10 ms per dispatch, measured over 100 calls', () => {
     const world = stubWorld();
     const cwd = join(world.root, 'work');
     const lineage = join(world.root, 'lineage');

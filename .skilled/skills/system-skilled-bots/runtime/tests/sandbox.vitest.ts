@@ -473,6 +473,7 @@ describe('the sandboxed dispatch path through the runner', () => {
     const read = readRepoConfig(world.checkoutRoot);
     if (!read.ok) throw new Error(read.reason);
     let committed = 0;
+    let liveSandboxes = -1;
     const outcome = await dispatchHeadless({
       executor: EXECUTOR,
       prompt: 'Work.\nSTUB:say=sandbox-hello\n',
@@ -487,11 +488,13 @@ describe('the sandboxed dispatch path through the runner', () => {
       repoConfig: { ...read.value, sandbox: { provider: 'fake' as const } },
       onCommitted: () => {
         committed += 1;
+        liveSandboxes = readdirSync(fakeRoot).length;
       },
     });
-    // The start report fires only on the sandbox path, so it proves the approved config sent this run there instead of to the host.
+    // The fake provider held exactly one live sandbox when the executor started, and none after, so the approved config sent this run into a sandbox rather than to the host.
     expect(outcome.clean).toBe(true);
     expect(committed).toBe(1);
+    expect(liveSandboxes).toBe(1);
     expect(readdirSync(fakeRoot)).toEqual([]);
 
     writeFileSync(join(world.checkoutRoot, 'bots', 'config.json'), '{ invalid json\n');
@@ -514,6 +517,7 @@ describe('the sandboxed dispatch path through the runner', () => {
     expect(refused.dispatched).toBe(false);
     expect(refused.clean).toBe(false);
     expect(spawns).toBe(0);
+    expect(refused.reason).toBe('config-invalid');
   });
 });
 

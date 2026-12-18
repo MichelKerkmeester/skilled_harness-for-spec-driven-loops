@@ -39,6 +39,7 @@ import { runBot } from '../lib/runner.js';
 import { setSecret } from '../lib/secrets.js';
 import { operatorsFile } from '../lib/state-root.js';
 import { botWorld, IDENTITY, waitFor, writeBot } from './runner-support.js';
+import { stressIt } from './stress-support.js';
 import { cleanupTemp } from './support.js';
 
 import type { IncomingMessage, ServerResponse } from 'node:http';
@@ -278,7 +279,7 @@ describe('the fake Twilio signer', () => {
 });
 
 describe('the signature check cost', () => {
-  it('signature: one check of a full inbound form takes well under 2 ms', () => {
+  stressIt('signature: one check of a full inbound form takes well under 2 ms', () => {
     const params = inboundForm('SMtiming00000000000000000000000001', PHONE, '2');
     const header = twilioSignature(FAKE_AUTH, WEBHOOK_URL, params);
     const runs = 2000;

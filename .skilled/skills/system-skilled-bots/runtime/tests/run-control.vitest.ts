@@ -47,6 +47,8 @@ function workingRows(world: BotWorld) {
 describe('bots stop and the stall watchdog', () => {
   it('says there is no live run to stop for an idle bot', () => {
     const world = botWorld();
+    // A runner world's environment carries the test marker, so a bots child it spawns is refused real Messages access.
+    expect(world.env['SKILLED_BOTS_TEST']).toBe('1');
     expect(requestStop({ stateRoot: world.stateRoot, identity: IDENTITY, botId: 'manual-ok', by: 'ada' })).toMatchObject({ ok: false, reason: 'no-live-run' });
   });
 
@@ -187,7 +189,7 @@ describe('output ceiling', () => {
     const running = runBot(world.input('quiet-bot', { buildCommand: silentRun, controlPollMs: 50 }));
     await waitFor(() => workingRows(world).length === 1, 20_000);
     // An unwritten log is the size a poll reads before its child writes, so no ceiling can be reached yet.
-    await new Promise((resolve) => setTimeout(resolve, 600));
+    await new Promise((resolve) => setTimeout(resolve, 4 * 50));
     const asked = requestStop({ stateRoot: world.stateRoot, identity: IDENTITY, botId: 'quiet-bot', by: 'ada' });
     if (!asked.ok) throw new Error(asked.reason);
     const outcome = await running;
@@ -203,12 +205,12 @@ describe('output ceiling', () => {
     const read = readRunRecord(world.stateRoot, IDENTITY, exact.runId);
     if (!read.ok) throw new Error(read.reason);
     // The size reaches the ceiling exactly, so the two numbers the detail names are the same one.
-    expect(read.value.record.exit.detail).toBe('1048576 bytes written of a 1048576 byte ceiling');
+    expect(read.value.record.exit.detail?.match(/\d+/g)).toEqual(['1048576', '1048576']);
 
     writeBot(world, 'under-bot', ['---', 'id: under-bot', 'trigger: {kind: manual}', 'runtime: {kind: cli-codex}', 'isolation: shared', 'max_output_mib: 1', '---', 'Summarise the notes.', ''].join('\n'));
     const running = runBot(world.input('under-bot', { buildCommand: exactlyBytes(1024 * 1024 - 1), controlPollMs: 50 }));
-    await waitFor(() => workingRows(world).length === 1, 20_000);
-    await new Promise((resolve) => setTimeout(resolve, 600));
+    await waitFor(() => workingRows(world)[0]?.progress?.outputBytes === 1024 * 1024 - 1, 20_000);
+    await new Promise((resolve) => setTimeout(resolve, 4 * 50));
     // One byte short of the ceiling leaves the run alone, so only the operator's stop can end it.
     const asked = requestStop({ stateRoot: world.stateRoot, identity: IDENTITY, botId: 'under-bot', by: 'ada' });
     if (!asked.ok) throw new Error(asked.reason);

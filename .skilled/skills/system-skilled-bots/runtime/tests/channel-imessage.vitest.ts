@@ -44,7 +44,7 @@ import { needsYouExpiry, readNeedsYouItem, writeNeedsYouItem } from '../lib/need
 import { queuePaths } from '../lib/request-queue.js';
 import { newRunId } from '../lib/runner.js';
 import { approveChannelBot, CHANNEL_BOTS_CLI, temporaryStateRoot } from './channel-support.js';
-import { botWorld } from './runner-support.js';
+import { STRESS } from './stress-support.js';
 import { cleanupTemp, isolatedEnv, tempDir, TEST_MARKER_ENV } from './support.js';
 
 import type { ExecFileLike, IMessageDatabase, IMessageSender, IMessageSendOutcome, IMessageTransport, IMessageTransportOptions } from '../lib/channel-imessage.js';
@@ -386,7 +386,6 @@ describe('the real Messages I/O guard', () => {
     expect(TEST_MARKER_ENV).toEqual({ SKILLED_BOTS_TEST: '1' });
     expect(temporaryStateRoot().env['SKILLED_BOTS_TEST']).toBe('1');
     expect(isolatedEnv()['SKILLED_BOTS_TEST']).toBe('1');
-    expect(botWorld().env['SKILLED_BOTS_TEST']).toBe('1');
   });
 
   it('opens only a database inside the system temp folder under a test runner, refusing every other path before the open', async () => {
@@ -545,7 +544,8 @@ describe('the poll', () => {
 
     const started = performance.now();
     expect(transport.pollOnce()).toEqual({ ok: true, rows: 0, taken: 0 });
-    expect(performance.now() - started).toBeLessThan(100);
+    // The wall-clock bound runs only in the stress run; the default run keeps the behaviour check.
+    if (STRESS) expect(performance.now() - started).toBeLessThan(100);
   }, 120_000);
 
   it('takes the next row of a handle that links in the middle of a page, in the same poll', () => {

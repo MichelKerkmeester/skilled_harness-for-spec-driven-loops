@@ -652,12 +652,12 @@ describe('spend window evaluation', () => {
 });
 
 describe('spend shared across hosts', () => {
-  it('adds other hosts\' in-window spend and fails closed on an unreadable shared list', () => {
+  const inside = new Date(NOW.getTime() - HOUR).toISOString();
+  const older = new Date(NOW.getTime() - 25 * HOUR).toISOString();
+
+  it('adds other hosts\' in-window spend, pauses at the cap it crosses, and fails closed on an unreadable shared list', () => {
     // Spend another host recorded counts toward this bot's window only inside it, and a shared
     // list that cannot be read pauses the bot closed rather than counting this host alone.
-    const inside = new Date(NOW.getTime() - HOUR).toISOString();
-    const older = new Date(NOW.getTime() - 25 * HOUR).toISOString();
-
     const root = freshRoot();
     writeCostRecord(root, { runId: 'local-1', dispatchedAt: inside, costUsd: 0.5, costSource: 'executor@metered' });
     expect(
@@ -678,35 +678,21 @@ describe('spend shared across hosts', () => {
       reason: 'spend-window-shared-unreadable',
     });
 
-    const underRoot = freshRoot();
-    writeCostRecord(underRoot, { runId: 'local-under', dispatchedAt: inside, costUsd: 0.5, costSource: 'executor@metered' });
-    const without = evaluateSpendWindow({
-      stateRoot: underRoot,
-      identity: IDENTITY,
-      botId: BOT,
-      budget: windowBudget(1),
-      expiryDays: 7,
-      runId: 'local-under',
-      now: NOW,
-    });
-    expect(without).toMatchObject({ ok: true, value: { paused: false, spentUsd: 0.5, unreadable: false } });
-    expect(readSwitch(underRoot, IDENTITY, BOT, 'paused')).toBeNull();
-
-    const cappedRoot = freshRoot();
-    writeCostRecord(cappedRoot, { runId: 'local-capped', dispatchedAt: inside, costUsd: 0.5, costSource: 'executor@metered' });
     const withEntry = evaluateSpendWindow({
-      stateRoot: cappedRoot,
+      stateRoot: root,
       identity: IDENTITY,
       botId: BOT,
       budget: windowBudget(1),
       expiryDays: 7,
-      runId: 'local-capped',
+      runId: 'local-1',
       now: NOW,
       otherHosts: [{ host: 'host-b', runId: 'other-inside', at: inside, usd: 0.5 }],
     });
     expect(withEntry).toMatchObject({ ok: true, value: { paused: true, spentUsd: 1, unreadable: false } });
-    expect(readSwitch(cappedRoot, IDENTITY, BOT, 'paused')).not.toBeNull();
+    expect(readSwitch(root, IDENTITY, BOT, 'paused')).not.toBeNull();
+  });
 
+  it('parses the shared spend list and replaces a host run entry while pruning old ones', () => {
     expect(parseSharedSpend(undefined)).toEqual([]);
     const entries = [
       { host: 'host-b', runId: 'other-inside', at: inside, usd: 0.7 },

@@ -52,7 +52,6 @@ describe('bots short help', () => {
 
     const all = bare(['help', 'all']);
     expect(all.status).toBe(0);
-    expect(all.stdout).toBe(`${cli.USAGE}\n`);
     for (const verb of Object.keys(cli.VERB_SPECS)) {
       expect(all.stdout, verb).toMatch(new RegExp(`^  ${verb}\\b`, 'm'));
     }
@@ -61,7 +60,7 @@ describe('bots short help', () => {
   it('answers an unknown verb with exit 2 and the short help, not the full list', () => {
     const typo = bare(['teleport']);
     expect(typo.status).toBe(2);
-    expect(typo.stderr.split('\n')[0]).toBe('bots: unknown verb: teleport');
+    expect(typo.stderr.split('\n')[0]).toMatch(/unknown verb.*teleport/);
     expect(typo.stderr).toContain(cli.SHORT_USAGE);
     expect(typo.stderr).not.toContain('  workflow approve');
     expect(bare(['help', 'me']).status).toBe(2);

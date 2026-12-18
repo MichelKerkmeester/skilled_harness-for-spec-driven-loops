@@ -13,6 +13,7 @@ import { describe, expect, it } from 'vitest';
 
 import { parseCron, translateCron } from '../lib/cron-translator.js';
 import { listSlots } from '../lib/slot-lister.js';
+import { STRESS } from './stress-support.js';
 
 import type { CronFields, Translation } from '../lib/cron-translator.js';
 
@@ -114,7 +115,8 @@ describe('lister and translator agree', () => {
     const value = translation('*/5 * * * *');
     const started = performance.now();
     const week = slots(value, new Date('2026-06-01T00:00:00Z'), new Date('2026-06-08T00:00:00Z'));
-    expect(performance.now() - started).toBeLessThan(200);
+    // The wall-clock bound runs only in the stress run; the default run keeps the behaviour check.
+    if (STRESS) expect(performance.now() - started).toBeLessThan(200);
     expect(week).toHaveLength(7 * 24 * 12);
   });
 });

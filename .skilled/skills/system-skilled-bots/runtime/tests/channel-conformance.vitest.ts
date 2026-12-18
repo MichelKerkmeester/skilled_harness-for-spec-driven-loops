@@ -117,9 +117,12 @@ async function runCase(name: string): Promise<void> {
 describe('the capability-matrix driver', () => {
   it('yields one case per transport and operation and matches each transport', async () => {
     const cases = conformanceCases();
+    expect(cases).toHaveLength(CHANNEL_NAMES.length * CONFORMANCE_OPERATIONS.length);
+    // Literal counts, so a channel or an operation dropped from the generator fails here.
     expect(cases).toHaveLength(65);
     expect(cases.filter((entry) => !entry.declared)).toHaveLength(38);
     expect(cases.filter((entry) => entry.declared)).toHaveLength(27);
+    expect(new Set(cases.map((entry) => `${entry.channel}/${entry.operation}`)).size).toBe(cases.length);
     for (const channel of CHANNEL_NAMES) {
       const world = temporaryStateRoot();
       storeConformanceSecrets(world);
@@ -129,78 +132,15 @@ describe('the capability-matrix driver', () => {
         expect(transport.declaredCapabilities()[operation]).toBe(capabilityMatrix()[channel][operation]);
       }
     }
-  }, 120_000);
+  });
 });
 
 describe('R2 undeclared operations return the unsupported result and reach no platform', () => {
-  it('terminal buttons R1 R2', () => runCase('terminal buttons R1 R2'), 120_000);
-  it('terminal edit R1 R2', () => runCase('terminal edit R1 R2'), 120_000);
-  it('terminal react R1 R2', () => runCase('terminal react R1 R2'), 120_000);
-  it('terminal file R1 R2', () => runCase('terminal file R1 R2'), 120_000);
-  it('telegram react R1 R2', () => runCase('telegram react R1 R2'), 120_000);
-  it('slack react R1 R2', () => runCase('slack react R1 R2'), 120_000);
-  it('signal buttons R1 R2', () => runCase('signal buttons R1 R2'), 120_000);
-  it('signal edit R1 R2', () => runCase('signal edit R1 R2'), 120_000);
-  it('signal react R1 R2', () => runCase('signal react R1 R2'), 120_000);
-  it('signal file R1 R2', () => runCase('signal file R1 R2'), 120_000);
-  it('whatsapp buttons R1 R2', () => runCase('whatsapp buttons R1 R2'), 120_000);
-  it('whatsapp edit R1 R2', () => runCase('whatsapp edit R1 R2'), 120_000);
-  it('whatsapp react R1 R2', () => runCase('whatsapp react R1 R2'), 120_000);
-  it('whatsapp file R1 R2', () => runCase('whatsapp file R1 R2'), 120_000);
-  it('ntfy edit R1 R2', () => runCase('ntfy edit R1 R2'), 120_000);
-  it('ntfy react R1 R2', () => runCase('ntfy react R1 R2'), 120_000);
-  it('ntfy file R1 R2', () => runCase('ntfy file R1 R2'), 120_000);
-  it('discord react R1 R2', () => runCase('discord react R1 R2'), 120_000);
-  it('discord file R1 R2', () => runCase('discord file R1 R2'), 120_000);
-  it('teams react R1 R2', () => runCase('teams react R1 R2'), 120_000);
-  it('teams file R1 R2', () => runCase('teams file R1 R2'), 120_000);
-  it('webpush edit R1 R2', () => runCase('webpush edit R1 R2'), 120_000);
-  it('webpush react R1 R2', () => runCase('webpush react R1 R2'), 120_000);
-  it('webpush file R1 R2', () => runCase('webpush file R1 R2'), 120_000);
-  it('imessage buttons R1 R2', () => runCase('imessage buttons R1 R2'), 120_000);
-  it('imessage edit R1 R2', () => runCase('imessage edit R1 R2'), 120_000);
-  it('imessage react R1 R2', () => runCase('imessage react R1 R2'), 120_000);
-  it('imessage file R1 R2', () => runCase('imessage file R1 R2'), 120_000);
-  it('sms buttons R1 R2', () => runCase('sms buttons R1 R2'), 120_000);
-  it('sms edit R1 R2', () => runCase('sms edit R1 R2'), 120_000);
-  it('sms react R1 R2', () => runCase('sms react R1 R2'), 120_000);
-  it('sms file R1 R2', () => runCase('sms file R1 R2'), 120_000);
-  it('email edit R1 R2', () => runCase('email edit R1 R2'), 120_000);
-  it('email react R1 R2', () => runCase('email react R1 R2'), 120_000);
-  it('email file R1 R2', () => runCase('email file R1 R2'), 120_000);
-  it('matrix buttons R1 R2', () => runCase('matrix buttons R1 R2'), 120_000);
-  it('matrix react R1 R2', () => runCase('matrix react R1 R2'), 120_000);
-  it('matrix file R1 R2', () => runCase('matrix file R1 R2'), 120_000);
+  it.each(conformanceCases().filter((entry) => !entry.declared).map((entry) => entry.name))('%s', (name) => runCase(name));
 });
 
 describe('declared operations return a receipt under one key', () => {
-  it('terminal sendText R3 R4 R5', () => runCase('terminal sendText R3 R4 R5'), 120_000);
-  it('telegram sendText R3 R4 R5', () => runCase('telegram sendText R3 R4 R5'), 120_000);
-  it('telegram buttons R3 R4 R5', () => runCase('telegram buttons R3 R4 R5'), 120_000);
-  it('telegram edit R3 R4 R5', () => runCase('telegram edit R3 R4 R5'), 120_000);
-  it('telegram file R3 R4 R5', () => runCase('telegram file R3 R4 R5'), 120_000);
-  it('slack sendText R3 R4 R5', () => runCase('slack sendText R3 R4 R5'), 120_000);
-  it('slack buttons R3 R4 R5', () => runCase('slack buttons R3 R4 R5'), 120_000);
-  it('slack edit R3 R4 R5', () => runCase('slack edit R3 R4 R5'), 120_000);
-  it('slack file R3 R4 R5', () => runCase('slack file R3 R4 R5'), 120_000);
-  it('signal sendText R3 R4 R5', () => runCase('signal sendText R3 R4 R5'), 120_000);
-  it('whatsapp sendText R3 R4 R5', () => runCase('whatsapp sendText R3 R4 R5'), 120_000);
-  it('ntfy sendText R3 R4 R5', () => runCase('ntfy sendText R3 R4 R5'), 120_000);
-  it('ntfy buttons R3 R4 R5', () => runCase('ntfy buttons R3 R4 R5'), 120_000);
-  it('discord sendText R3 R4 R5', () => runCase('discord sendText R3 R4 R5'), 120_000);
-  it('discord buttons R3 R4 R5', () => runCase('discord buttons R3 R4 R5'), 120_000);
-  it('discord edit R3 R4 R5', () => runCase('discord edit R3 R4 R5'), 120_000);
-  it('teams sendText R3 R4 R5', () => runCase('teams sendText R3 R4 R5'), 120_000);
-  it('teams buttons R3 R4 R5', () => runCase('teams buttons R3 R4 R5'), 120_000);
-  it('teams edit R3 R4 R5', () => runCase('teams edit R3 R4 R5'), 120_000);
-  it('webpush sendText R3 R4 R5', () => runCase('webpush sendText R3 R4 R5'), 120_000);
-  it('webpush buttons R3 R4 R5', () => runCase('webpush buttons R3 R4 R5'), 120_000);
-  it('imessage sendText R3 R4 R5', () => runCase('imessage sendText R3 R4 R5'), 120_000);
-  it('sms sendText R3 R4 R5', () => runCase('sms sendText R3 R4 R5'), 120_000);
-  it('email sendText R3 R4 R5', () => runCase('email sendText R3 R4 R5'), 120_000);
-  it('email buttons R3 R4 R5', () => runCase('email buttons R3 R4 R5'), 120_000);
-  it('matrix sendText R3 R4 R5', () => runCase('matrix sendText R3 R4 R5'), 120_000);
-  it('matrix edit R3 R4 R5', () => runCase('matrix edit R3 R4 R5'), 120_000);
+  it.each(conformanceCases().filter((entry) => entry.declared).map((entry) => entry.name))('%s', (name) => runCase(name));
 });
 
 /** The thread model each adapter keeps, copied by hand from the design so the suite checks the code against it. */
