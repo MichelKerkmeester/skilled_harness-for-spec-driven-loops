@@ -135,6 +135,7 @@ The full `npm test` ran once on the final tree: 147 files passed, 1 skipped, 351
 | `git diff --stat main -- runtime/lib` | empty |
 | Stress run on changed files | `SKILLED_BOTS_STRESS=1` over 21 changed files: 482 passed, exit 0 |
 | Mutation checks for T003, T005, T007, T012, T013, T015, T017 | each failed on the fault and passed after the revert |
+| Review gate: one read-only OpenCode Go review in place of the Agent-tool @review, recorded as a deviation | Five P2 findings. Two rejected after checking: the seatbelt profile deny stays asserted at seatbelt.vitest.ts line 124, and signed SMS posts still answer 200 at channel-sms.vitest.ts line 510. Three fixed: each hold pinned to a literal, the 402 body checks the $0.018 amount, and the conformance driver checks the literal 65/38/27 counts again. A 4_096_000 default output budget and a dropped react operation now fail. |
 <!-- /ANCHOR:verification -->
 
 ---

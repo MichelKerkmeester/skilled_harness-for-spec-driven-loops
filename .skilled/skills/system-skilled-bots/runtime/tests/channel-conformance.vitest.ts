@@ -118,6 +118,10 @@ describe('the capability-matrix driver', () => {
   it('yields one case per transport and operation and matches each transport', async () => {
     const cases = conformanceCases();
     expect(cases).toHaveLength(CHANNEL_NAMES.length * CONFORMANCE_OPERATIONS.length);
+    // Literal counts, so a channel or an operation dropped from the generator fails here.
+    expect(cases).toHaveLength(65);
+    expect(cases.filter((entry) => !entry.declared)).toHaveLength(38);
+    expect(cases.filter((entry) => entry.declared)).toHaveLength(27);
     expect(new Set(cases.map((entry) => `${entry.channel}/${entry.operation}`)).size).toBe(cases.length);
     for (const channel of CHANNEL_NAMES) {
       const world = temporaryStateRoot();

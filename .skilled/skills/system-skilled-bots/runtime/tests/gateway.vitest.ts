@@ -275,6 +275,7 @@ describe('the credential gateway', () => {
     const refused = await call(w.gateway, 'run-a', capped);
     expect(refused.status).toBe(402);
     expect(refused.text).toContain('cost-capped: cap-reached');
+    expect(refused.text).toContain('$0.018');
     expect(w.upstream.calls).toHaveLength(2);
     const ledger = readLedger(w.paths, 'request-run-a');
     expect(ledger).toMatchObject({ spentUsd: 0.018, inflight: {}, capped: { runId: 'run-a' }, runs: { 'run-a': { calls: 2, spentUsd: 0.018, refused: 1 } } });
@@ -387,7 +388,8 @@ describe('the credential gateway', () => {
     await until(() => Object.values(readLedger(w.paths, 'request-run-a').inflight).some((hold) => hold.runId === 'run-a'));
     // The hold is read from the ledger while the call is live, so the charge is checked against what the gateway reserved rather than a second run of the pricing.
     const held = Object.values(readLedger(w.paths, 'request-run-a').inflight).find((hold) => hold.runId === 'run-a')?.usd;
-    expect(held).toBeGreaterThan(0);
+    // A literal, so a wrong answer-budget estimate or a hold clamped to the cap fails here.
+    expect(held).toBeCloseTo(0.009032, 6);
     client.destroy();
     // A call nobody reads may still be billed, so it is charged what it held and its hold is cleared.
     await until(() => readLedger(w.paths, 'request-run-a').runs['run-a']?.unreported === 1);
@@ -657,7 +659,8 @@ describe('a routed dispatch', () => {
       && Object.values(readLedger(w.paths, 'run-run-held').inflight).some((hold) => hold.runId === 'run-held'));
     // The hold is read from the ledger while the call is live, so the charge is checked against what the gateway reserved rather than a second run of the pricing.
     const held = Object.values(readLedger(w.paths, 'run-run-held').inflight).find((hold) => hold.runId === 'run-held')?.usd;
-    expect(held).toBeGreaterThan(0);
+    // A literal, so a wrong answer-budget estimate or a hold clamped to the cap fails here.
+    expect(held).toBeCloseTo(0.04098, 6);
     const settled = prepared.settle();
     expect(settled.cost).toEqual({ costUsd: null, costSource: 'unreported' });
 
