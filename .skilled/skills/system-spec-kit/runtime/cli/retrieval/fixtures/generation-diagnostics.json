@@ -1,11 +1,11 @@
 {
   "counts": {
     "duplicate-phrase": 51,
-    "missing-frontmatter": 7436,
-    "ok": 22046,
-    "valid-empty-list": 1582
+    "missing-frontmatter": 7390,
+    "ok": 22038,
+    "valid-empty-list": 1574
   },
-  "documentsScanned": 31115,
+  "documentsScanned": 31053,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "3ac43d9b3d66537491c11577238e4ce2f83a72036c6340a226db7b3e9122e8e4",
+  "manifestHash": "8ece58dbfcfd204377b0e72b6d8d134be29dc6f1a33e518ccd5591744d507a7c",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -26,7 +26,7 @@
       "generic-workflow-word": 71,
       "numeric-only": 38,
       "prose-sentence": 15,
-      "single-token": 346,
+      "single-token": 345,
       "stop-word-only": 9,
       "template-default": 22
     },
@@ -35,9 +35,9 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 48173,
+      "ok": 48152,
       "prose-sentence": 24,
-      "single-token": 152,
+      "single-token": 151,
       "stop-word-only": 1,
       "template-default": 19
     }
@@ -41427,66 +41427,6 @@
     {
       "category": "missing-frontmatter",
       "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/008-cross-cli-manual-testing/evidence/reports/devin-433.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/008-cross-cli-manual-testing/evidence/reports/devin-457.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/008-cross-cli-manual-testing/evidence/reports/devin-CL-001.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/008-cross-cli-manual-testing/evidence/reports/devin-CL-005.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/008-cross-cli-manual-testing/evidence/reports/devin-CL-006.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/008-cross-cli-manual-testing/evidence/reports/devin-CP-003.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/008-cross-cli-manual-testing/evidence/reports/devin-CP-004.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/008-cross-cli-manual-testing/evidence/reports/devin-NC-001.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/008-cross-cli-manual-testing/evidence/reports/devin-NC-004.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/008-cross-cli-manual-testing/evidence/reports/devin-probe.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
       "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/008-cross-cli-manual-testing/evidence/reports/opencode-433.md",
       "reason": "no opening frontmatter delimiter"
     },
@@ -41704,60 +41644,6 @@
       "category": "missing-frontmatter",
       "line": 1,
       "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/009-test-findings-remediation/evidence/reports/cursor-NC-004.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/009-test-findings-remediation/evidence/reports/devin-433.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/009-test-findings-remediation/evidence/reports/devin-457.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/009-test-findings-remediation/evidence/reports/devin-CL-001.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/009-test-findings-remediation/evidence/reports/devin-CL-005.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/009-test-findings-remediation/evidence/reports/devin-CL-006.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/009-test-findings-remediation/evidence/reports/devin-CP-003.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/009-test-findings-remediation/evidence/reports/devin-CP-004.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/009-test-findings-remediation/evidence/reports/devin-NC-001.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/009-test-findings-remediation/evidence/reports/devin-NC-004.md",
       "reason": "no opening frontmatter delimiter"
     },
     {
@@ -42009,60 +41895,6 @@
     {
       "category": "missing-frontmatter",
       "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/011-observation-fixes/evidence/goal-reverify/reports/devin-433.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/011-observation-fixes/evidence/goal-reverify/reports/devin-457.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/011-observation-fixes/evidence/goal-reverify/reports/devin-CL-001.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/011-observation-fixes/evidence/goal-reverify/reports/devin-CL-005.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/011-observation-fixes/evidence/goal-reverify/reports/devin-CL-006.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/011-observation-fixes/evidence/goal-reverify/reports/devin-CP-003.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/011-observation-fixes/evidence/goal-reverify/reports/devin-CP-004.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/011-observation-fixes/evidence/goal-reverify/reports/devin-NC-001.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/011-observation-fixes/evidence/goal-reverify/reports/devin-NC-004.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
       "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/011-observation-fixes/evidence/goal-reverify/reports/opencode-433.md",
       "reason": "no opening frontmatter delimiter"
     },
@@ -42207,18 +42039,6 @@
     {
       "category": "missing-frontmatter",
       "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/012-reverify-follow-ups/evidence/teardown-reruns/reports/devin-CP-003.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/012-reverify-follow-ups/evidence/teardown-reruns/reports/devin-CP-004.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
       "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/012-reverify-follow-ups/evidence/teardown-reruns/reports/opencode-CP-003.md",
       "reason": "no opening frontmatter delimiter"
     },
@@ -42255,12 +42075,6 @@
     {
       "category": "missing-frontmatter",
       "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/012-reverify-follow-ups/evidence/teardown-reruns/round-1/reports/devin-CP-003.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
       "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/012-reverify-follow-ups/evidence/teardown-reruns/round-1/reports/opencode-CP-003.md",
       "reason": "no opening frontmatter delimiter"
     },
@@ -42285,18 +42099,6 @@
     {
       "category": "missing-frontmatter",
       "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/012-reverify-follow-ups/evidence/teardown-reruns/round-2a/reports/devin-CP-003.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/012-reverify-follow-ups/evidence/teardown-reruns/round-2a/reports/devin-CP-004.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
       "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/012-reverify-follow-ups/evidence/teardown-reruns/round-2a/reports/opencode-CP-003.md",
       "reason": "no opening frontmatter delimiter"
     },
@@ -42316,12 +42118,6 @@
       "category": "missing-frontmatter",
       "line": 1,
       "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/012-reverify-follow-ups/evidence/teardown-reruns/round-2a/reports/pi-CP-004.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/013-review-follow-ups/evidence/reruns/quiet-reruns/reports/devin-433.md",
       "reason": "no opening frontmatter delimiter"
     },
     {
@@ -42364,24 +42160,6 @@
       "category": "missing-frontmatter",
       "line": 1,
       "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/013-review-follow-ups/evidence/reruns/reports/cursor-CP-004.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/013-review-follow-ups/evidence/reruns/reports/devin-433.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/013-review-follow-ups/evidence/reruns/reports/devin-CP-003.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/013-review-follow-ups/evidence/reruns/reports/devin-CP-004.md",
       "reason": "no opening frontmatter delimiter"
     },
     {
@@ -42526,60 +42304,6 @@
       "category": "missing-frontmatter",
       "line": 1,
       "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/014-changelog-alignment/evidence/goal-reverify/reports/cursor-NC-004.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/014-changelog-alignment/evidence/goal-reverify/reports/devin-433.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/014-changelog-alignment/evidence/goal-reverify/reports/devin-457.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/014-changelog-alignment/evidence/goal-reverify/reports/devin-CL-001.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/014-changelog-alignment/evidence/goal-reverify/reports/devin-CL-005.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/014-changelog-alignment/evidence/goal-reverify/reports/devin-CL-006.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/014-changelog-alignment/evidence/goal-reverify/reports/devin-CP-003.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/014-changelog-alignment/evidence/goal-reverify/reports/devin-CP-004.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/014-changelog-alignment/evidence/goal-reverify/reports/devin-NC-001.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/014-changelog-alignment/evidence/goal-reverify/reports/devin-NC-004.md",
       "reason": "no opening frontmatter delimiter"
     },
     {
@@ -52832,22 +52556,8 @@
     },
     {
       "category": "valid-empty-list",
-      "line": 3,
-      "path": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/001-release-cleanup/017-findings-remediation/001-findings-triage-and-verification/worklists/devin.md",
-      "rawKey": "trigger_phrases",
-      "reason": "declared empty trigger list"
-    },
-    {
-      "category": "valid-empty-list",
       "line": 2,
       "path": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/001-release-cleanup/017-findings-remediation/001-findings-triage-and-verification/worklists/dispositions-composer.md",
-      "rawKey": "trigger_phrases",
-      "reason": "declared empty trigger list"
-    },
-    {
-      "category": "valid-empty-list",
-      "line": 2,
-      "path": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/001-release-cleanup/017-findings-remediation/001-findings-triage-and-verification/worklists/dispositions-devin.md",
       "rawKey": "trigger_phrases",
       "reason": "declared empty trigger list"
     },
@@ -52882,27 +52592,6 @@
     {
       "category": "valid-empty-list",
       "line": 2,
-      "path": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/001-release-cleanup/017-findings-remediation/002-repo-hygiene-and-residue/workers/devin-02-F5.md",
-      "rawKey": "trigger_phrases",
-      "reason": "declared empty trigger list"
-    },
-    {
-      "category": "valid-empty-list",
-      "line": 2,
-      "path": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/001-release-cleanup/017-findings-remediation/002-repo-hygiene-and-residue/workers/devin-04-F13.md",
-      "rawKey": "trigger_phrases",
-      "reason": "declared empty trigger list"
-    },
-    {
-      "category": "valid-empty-list",
-      "line": 2,
-      "path": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/001-release-cleanup/017-findings-remediation/002-repo-hygiene-and-residue/workers/devin-04-F8.md",
-      "rawKey": "trigger_phrases",
-      "reason": "declared empty trigger list"
-    },
-    {
-      "category": "valid-empty-list",
-      "line": 2,
       "path": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/001-release-cleanup/017-findings-remediation/002-repo-hygiene-and-residue/workers/fanout-SOL-10.md",
       "rawKey": "trigger_phrases",
       "reason": "declared empty trigger list"
@@ -52918,13 +52607,6 @@
       "category": "valid-empty-list",
       "line": 3,
       "path": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/001-release-cleanup/017-findings-remediation/003-dead-code-removal/refutations.md",
-      "rawKey": "trigger_phrases",
-      "reason": "declared empty trigger list"
-    },
-    {
-      "category": "valid-empty-list",
-      "line": 2,
-      "path": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/001-release-cleanup/017-findings-remediation/003-dead-code-removal/workers/devin-04-F14.md",
       "rawKey": "trigger_phrases",
       "reason": "declared empty trigger list"
     },
@@ -52953,20 +52635,6 @@
       "category": "valid-empty-list",
       "line": 3,
       "path": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/001-release-cleanup/017-findings-remediation/005-misplacement-and-layout/refutations.md",
-      "rawKey": "trigger_phrases",
-      "reason": "declared empty trigger list"
-    },
-    {
-      "category": "valid-empty-list",
-      "line": 2,
-      "path": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/001-release-cleanup/017-findings-remediation/005-misplacement-and-layout/workers/devin-01-F13.md",
-      "rawKey": "trigger_phrases",
-      "reason": "declared empty trigger list"
-    },
-    {
-      "category": "valid-empty-list",
-      "line": 2,
-      "path": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/001-release-cleanup/017-findings-remediation/005-misplacement-and-layout/workers/devin-04-F7.md",
       "rawKey": "trigger_phrases",
       "reason": "declared empty trigger list"
     },

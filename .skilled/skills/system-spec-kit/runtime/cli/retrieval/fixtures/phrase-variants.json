@@ -1,5 +1,5 @@
 {
-  "manifestHash": "3ac43d9b3d66537491c11577238e4ce2f83a72036c6340a226db7b3e9122e8e4",
+  "manifestHash": "8ece58dbfcfd204377b0e72b6d8d134be29dc6f1a33e518ccd5591744d507a7c",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -11005,9 +11005,6 @@
     ],
     "agent common mistakes": [
       "agent common mistakes"
-    ],
-    "agent config deep research iter": [
-      "agent-config-deep-research-iter"
     ],
     "agent contract and registry alignment phase parent spec": [
       "agent contract and registry alignment phase parent spec"
@@ -25495,9 +25492,6 @@
     "cli decommission orphan removal": [
       "cli decommission orphan removal"
     ],
-    "cli devin": [
-      "cli-devin"
-    ],
     "cli devin 17 skill audit": [
       "cli-devin 17-skill audit"
     ],
@@ -25509,9 +25503,6 @@
     ],
     "cli devin cli opencode readme pipeline": [
       "cli-devin cli-opencode readme pipeline"
-    ],
-    "cli devin deep loop alignment": [
-      "cli-devin deep-loop alignment"
     ],
     "cli devin glm": [
       "cli-devin glm"
@@ -25593,9 +25584,6 @@
     ],
     "cli executor fanout parity combo test matrix changelog": [
       "cli executor fanout parity combo test matrix changelog"
-    ],
-    "cli executor fanout parity devin cursor exec hardening changelog": [
-      "cli executor fanout parity devin cursor exec hardening changelog"
     ],
     "cli executor fanout parity docs and closeout changelog": [
       "cli executor fanout parity docs and closeout changelog"
@@ -28502,9 +28490,6 @@
     "code graph deprecate coco index changelog": [
       "code graph deprecate coco index changelog"
     ],
-    "code graph devin static scenarios changelog": [
-      "code graph devin static scenarios changelog"
-    ],
     "code graph diagnostic command": [
       "code graph diagnostic command"
     ],
@@ -28690,9 +28675,6 @@
     ],
     "code graph playbook 001": [
       "code graph playbook 001"
-    ],
-    "code graph playbook 002 static": [
-      "code graph playbook 002 static"
     ],
     "code graph playbook matrix": [
       "code graph playbook matrix"
@@ -38800,9 +38782,6 @@
     "deep loop executor adapter coverage": [
       "deep-loop executor adapter coverage"
     ],
-    "deep loop executor cli devin": [
-      "deep-loop executor cli-devin"
-    ],
     "deep loop executor kind": [
       "deep loop executor kind"
     ],
@@ -40178,9 +40157,6 @@
     ],
     "deep research event vocabulary tasks": [
       "deep-research event vocabulary tasks"
-    ],
-    "deep research executor enum": [
-      "deep-research executor enum"
     ],
     "deep research executor switch": [
       "deep research executor switch"
@@ -43484,9 +43460,6 @@
     ],
     "devin sessionstart hook fix": [
       "devin sessionstart hook fix"
-    ],
-    "devin static scenarios": [
-      "devin static scenarios"
     ],
     "devin stop hook blocking probe": [
       "devin stop hook blocking probe"
@@ -50559,9 +50532,6 @@
     "executor and cli hardening cli adapter stress and playbooks changelog": [
       "executor and cli hardening cli adapter stress and playbooks changelog"
     ],
-    "executor and cli hardening cli devin executor repair changelog": [
-      "executor and cli hardening cli devin executor repair changelog"
-    ],
     "executor and cli hardening residual finding closeouts changelog": [
       "executor and cli hardening residual finding closeouts changelog"
     ],
@@ -50729,15 +50699,6 @@
     ],
     "executor wiring and parity changelog": [
       "executor wiring and parity changelog"
-    ],
-    "executor wiring and parity cli devin executor wiring changelog": [
-      "executor wiring and parity cli devin executor wiring changelog"
-    ],
-    "executor wiring and parity devin allowlist prune and deepseek changelog": [
-      "executor wiring and parity devin allowlist prune and deepseek changelog"
-    ],
-    "executor wiring and parity devin fanout allowlist parity changelog": [
-      "executor wiring and parity devin fanout allowlist parity changelog"
     ],
     "executor workflow owner guard": [
       "executor workflow owner guard"
@@ -51495,9 +51456,6 @@
     "f 019 1 db binding": [
       "f-019-1 db binding"
     ],
-    "f 019 1 legacy db binding": [
-      "F-019-1 legacy db binding"
-    ],
     "f 019 d4 02": [
       "F-019-D4-02"
     ],
@@ -51539,9 +51497,6 @@
     ],
     "f 022 1 fix": [
       "f-022-1 fix"
-    ],
-    "f 025 1 devin hook registration broken": [
-      "F-025-1 devin hook registration broken"
     ],
     "f catalog playbook complete": [
       "F-catalog-playbook complete"
@@ -73742,9 +73697,6 @@
     "memory and causal runtime chunking strategy tuning changelog": [
       "memory and causal runtime chunking strategy tuning changelog"
     ],
-    "memory and causal runtime cli devin deep loop alignment changelog": [
-      "memory and causal runtime cli devin deep loop alignment changelog"
-    ],
     "memory and causal runtime cocoindex code only patterns changelog": [
       "memory and causal runtime cocoindex code only patterns changelog"
     ],
@@ -77011,9 +76963,6 @@
     ],
     "mk rename phases": [
       "mk rename phases"
-    ],
-    "mk skill advisor": [
-      "mk-skill-advisor"
     ],
     "mk skill advisor cli verdict changelog": [
       "mk_skill_advisor cli verdict changelog"
@@ -122524,9 +122473,6 @@
     "skill advisor hardening changelog": [
       "skill-advisor hardening changelog"
     ],
-    "skill advisor hook": [
-      "skill-advisor hook"
-    ],
     "skill advisor hook automation": [
       "skill advisor hook automation"
     ],
@@ -126817,9 +126763,6 @@
     ],
     "spec kit internals deferred remediation telemetry run changelog": [
       "spec kit internals deferred remediation telemetry run changelog"
-    ],
-    "spec kit internals devin advisor hook integration changelog": [
-      "spec kit internals devin advisor hook integration changelog"
     ],
     "spec kit internals dfidf cold start cache changelog": [
       "spec kit internals dfidf cold start cache changelog"
@@ -131243,12 +131186,6 @@
     ],
     "swarm review superseded": [
       "swarm review superseded"
-    ],
-    "swe 1 6 iter contract cli devin": [
-      "SWE-1.6 iter contract cli-devin"
-    ],
-    "swe 1 6 static infra scenarios": [
-      "SWE-1.6 static infra scenarios"
     ],
     "swe 2 deep research decommission": [
       "swe-2 deep research decommission"
@@ -139836,9 +139773,6 @@
     ],
     "userpaused event": [
       "userPaused event"
-    ],
-    "userpromptsubmit": [
-      "userpromptsubmit"
     ],
     "utcp cli transport": [
       "utcp cli transport"
