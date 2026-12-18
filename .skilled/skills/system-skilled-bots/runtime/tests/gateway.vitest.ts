@@ -97,13 +97,20 @@ interface SeenCall {
 /**
  * A fake provider on loopback. It answers the OpenAI Responses route and the Anthropic Messages
  * route with the usage it is told, streamed when the call asks for a stream. Its first calls can
- * be made to fail, and an answer can be held back, so a case can break a call mid-flight.
+ * be made to fail, and its answers can be held until the case releases them, so a case can
+ * break a call mid-flight or prove two calls overlapped without waiting on a timer.
  */
 async function fakeUpstream(
   usage = CALL_USAGE,
-  options: { failFirst?: number; delayMs?: number } = {},
-): Promise<{ url: string; calls: SeenCall[]; close: () => Promise<void> }> {
+  options: { failFirst?: number; hold?: boolean } = {},
+): Promise<{ url: string; calls: SeenCall[]; release: () => void; close: () => Promise<void> }> {
   const calls: SeenCall[] = [];
+  const held: Array<() => void> = [];
+  let holding = options.hold === true;
+  const release = (): void => {
+    holding = false;
+    for (const answer of held.splice(0)) answer();
+  };
   const server: Server = createServer((req, res) => {
     const chunks: Buffer[] = [];
     req.on('data', (chunk: Buffer) => chunks.push(chunk));
@@ -142,17 +149,18 @@ async function fakeUpstream(
         res.writeHead(200, { 'content-type': 'application/json' });
         res.end(JSON.stringify({ object: 'response', model, output_text: 'hi', usage: openaiUsage }));
       };
-      if (options.delayMs === undefined) answer();
-      else setTimeout(answer, options.delayMs);
+      if (holding) held.push(answer);
+      else answer();
     });
   });
   await new Promise<void>((resolveListen) => server.listen(0, '127.0.0.1', () => resolveListen()));
   const address = server.address() as { port: number };
   const close = (): Promise<void> => new Promise((resolveClose) => {
+    release();
     server.close(() => resolveClose());
     server.closeAllConnections();
   });
-  return { url: `http://127.0.0.1:${address.port}`, calls, close };
+  return { url: `http://127.0.0.1:${address.port}`, calls, release, close };
 }
 
 function must<T>(result: { ok: true; value: T } | { ok: false; reason: string; detail?: string }): T {
@@ -161,11 +169,11 @@ function must<T>(result: { ok: true; value: T } | { ok: false; reason: string; d
 }
 
 /** A state root with a fake upstream and a running gateway in front of it. */
-async function world(options: { usage?: typeof CALL_USAGE; now?: () => Date; keys?: GatewayKeys; stateRoot?: string; failFirst?: number; delayMs?: number } = {}) {
+async function world(options: { usage?: typeof CALL_USAGE; now?: () => Date; keys?: GatewayKeys; stateRoot?: string; failFirst?: number; hold?: boolean } = {}) {
   const stateRoot = options.stateRoot ?? tempDir('bots-gateway-state-');
   const upstream = await fakeUpstream(options.usage, {
     ...(options.failFirst !== undefined ? { failFirst: options.failFirst } : {}),
-    ...(options.delayMs !== undefined ? { delayMs: options.delayMs } : {}),
+    ...(options.hold !== undefined ? { hold: options.hold } : {}),
   });
   closers.push(upstream.close);
   const gateway = must(await startGateway({
@@ -301,7 +309,7 @@ describe('the credential gateway', () => {
   });
 
   it('counts settled spend in the room a hold may take, so concurrent calls after spend cannot pass the cap', async () => {
-    const w = await world({ delayMs: 400 });
+    const w = await world({ hold: true });
     mkdirSync(w.paths.spend, { recursive: true });
     writeFileSync(join(w.paths.spend, 'request-run-a.json'), JSON.stringify({
       key: 'request-run-a',
@@ -320,14 +328,22 @@ describe('the credential gateway', () => {
     expect(2 * estimate).toBeLessThanOrEqual(0.01);
     expect(2 * estimate).toBeGreaterThan(roomUsd);
     const capped = token(w.paths, 'run-a', { maxCostUsd: 0.01 });
-    const answers = await Promise.all([
-      call(w.gateway, 'run-a', capped, smallBody),
-      call(w.gateway, 'run-a', capped, smallBody),
-    ]);
-    expect(answers.filter((answer) => answer.status === 200)).toHaveLength(1);
-    expect(answers.filter((answer) => answer.status === 402)).toHaveLength(1);
+    // The first call is admitted and held at the provider, so its hold is live when the second arrives.
+    const first = call(w.gateway, 'run-a', capped, smallBody);
+    await until(() => w.upstream.calls.length === 1);
+    // A gateway that wrongly admits the second call holds it at the provider too, so wait for
+    // either its refusal or its arrival there rather than for an answer that never comes.
+    let secondStatus: number | null = null;
+    const second = call(w.gateway, 'run-a', capped, smallBody).then((answer) => {
+      secondStatus = answer.status;
+    });
+    await until(() => secondStatus !== null || w.upstream.calls.length > 1);
     // Only one call reached the provider, so settled spend plus the live hold cannot pass the cap together.
     expect(w.upstream.calls).toHaveLength(1);
+    expect(secondStatus).toBe(402);
+    w.upstream.release();
+    expect((await first).status).toBe(200);
+    await second;
   });
 
   it('releases the room a failed call held, so the next call of the run is forwarded', async () => {
@@ -358,7 +374,7 @@ describe('the credential gateway', () => {
   });
 
   it('charges a cut off call the room it held and releases the hold when its child gives up on the answer', async () => {
-    const w = await world({ delayMs: 400 });
+    const w = await world({ hold: true });
     const capped = token(w.paths, 'run-a', { maxCostUsd: 0.01 });
     const estimate = callEstimateUsd(Buffer.from(JSON.stringify(NEAR_CAP_BODY)), PRICED);
     expect(estimate).not.toBeNull();
@@ -379,6 +395,7 @@ describe('the credential gateway', () => {
     expect(ledger.runs['run-a']?.spentUsd).toBeCloseTo(held, 6);
     expect(ledger.spentUsd).toBeCloseTo(held, 6);
     // The room left is the cap less that charge, and this call alone still takes what is left of it.
+    w.upstream.release();
     expect((await call(w.gateway, 'run-a', capped, NEAR_CAP_BODY)).status).toBe(200);
     expect(w.upstream.calls).toHaveLength(2);
   });
@@ -618,7 +635,7 @@ describe('a routed dispatch', () => {
   }, 30_000);
 
   it('settles a run whose call is still held as unreported, not $0, in agreement with the ledger', async () => {
-    const w = await world({ delayMs: 600 });
+    const w = await world({ hold: true });
     const prepared = await prepareGatewayRun({
       route: { stateRoot: w.stateRoot, identity: IDENTITY, requestId: null, resumedRunId: null, maxCostUsd: 1, model: PRICED },
       kind: 'cli-codex',
