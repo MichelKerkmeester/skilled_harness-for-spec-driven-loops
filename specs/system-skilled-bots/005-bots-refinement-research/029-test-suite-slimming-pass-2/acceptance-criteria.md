@@ -39,7 +39,7 @@ _memory:
 
 **Packet:** 029-test-suite-slimming-pass-2
 **Level:** 2
-**Status:** Draft
+**Status:** Complete
 **Date:** 2026-12-18
 <!-- /ANCHOR:metadata -->
 
@@ -53,14 +53,14 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |-------|-----|---------------------|--------------|--------|--------|-------------|
-| AC-001 | REQ-001 | Given the final tree, When `npm test` runs in `runtime/`, Then it prints 0 failed | `npm test` output and exit status | Unmet | - | - |
-| AC-002 | REQ-002 | Given the final tree, When `npm test` runs, Then the test titles of the ten review KEEP areas appear as passed in its output | `npm test` output searched for each KEEP area's test titles | Unmet | - | - |
-| AC-003 | REQ-003 | Given findings 12, 13 and 18 landed, When their files run, Then every protected target, all 65 channel and operation pairs and every CLI verb still appear as passed cases | `npx vitest run --no-coverage` output for seatbelt, channel-conformance and cli-json-error | Unmet | - | - |
-| AC-004 | REQ-004 | Given a speed finding landed, When its files run after the change, Then their summed test time is below the T001 baseline, or the commit is reverted | Before and after table in `implementation-summary.md` | Unmet | - | - |
-| AC-005 | REQ-005 | Given findings 8, 11, 14 and 22 landed, When the guarded fault is introduced once, Then the changed test fails, and it passes again after the revert with `runtime/lib/` clean | Mutation results in `implementation-summary.md` and `git status` on `runtime/lib/` | Unmet | - | - |
-| AC-006 | REQ-006 | Given the timing sites moved, When `SKILLED_BOTS_STRESS=1 npx vitest run` runs over their files, Then it exits 0, and the default run still executes the scan tests' large-input cases | Stress run output and default run output | Unmet | - | - |
-| AC-007 | REQ-007 | Given T002 recorded project durations, When finding 15 is decided, Then a classification change lands only with a lower project Duration, or the summary records why nothing changed | `scratch/baseline-projects.log` and `implementation-summary.md` | Unmet | - | - |
-| AC-008 | REQ-001 | Given the final tree, When `npm test` runs on the baseline machine, Then its Duration is below 413.24 s | `npm test` Duration line | Unmet | - | - |
+| AC-001 | REQ-001 | Given the final tree, When `npm test` runs in `runtime/`, Then it prints 0 failed | `npm test`: 147 files passed, 0 failed, exit 0 | Met | - | 61e3a37576a |
+| AC-002 | REQ-002 | Given the final tree, When `npm test` runs, Then the test titles of the ten review KEEP areas appear as passed in its output | Every removed title regenerated, renamed, merged into the named seatbelt loop or moved to stressIt; 147 files passed, skips 6 to 9 only from stressIt | Met | - | 61e3a37576a |
+| AC-003 | REQ-003 | Given findings 12, 13 and 18 landed, When their files run, Then every protected target, all 65 channel and operation pairs and every CLI verb still appear as passed cases | seatbelt 18 passed with six named rows; conformance 101 names identical; cli-json-error 13 passed with all three verbs | Met | - | 61e3a37576a |
+| AC-004 | REQ-004 | Given a speed finding landed, When its files run after the change, Then their summed test time is below the T001 baseline, or the commit is reverted | Per-finding table in `implementation-summary.md`: each speed finding measured lower | Met | - | 61e3a37576a |
+| AC-005 | REQ-005 | Given findings 8, 11, 14 and 22 landed, When the guarded fault is introduced once, Then the changed test fails, and it passes again after the revert with `runtime/lib/` clean | T003, T005, T012, T015 mutations failed and passed after revert; `git diff --stat main -- runtime/lib` empty | Met | - | 61e3a37576a |
+| AC-006 | REQ-006 | Given the timing sites moved, When `SKILLED_BOTS_STRESS=1 npx vitest run` runs over their files, Then it exits 0, and the default run still executes the scan tests' large-input cases | Stress run over 21 changed files 482 passed exit 0; default run keeps the large-input behaviour checks | Met | - | 61e3a37576a |
+| AC-007 | REQ-007 | Given T002 recorded project durations, When finding 15 is decided, Then a classification change lands only with a lower project Duration, or the summary records why nothing changed | No change: light 4.45 s vs process 515.73 s, reason in `implementation-summary.md` | Met | - | 61e3a37576a |
+| AC-008 | REQ-001 | Given the final tree, When `npm test` runs on the baseline machine, Then its Duration is below 413.24 s | Duration 394.11 s, below 413.24 s | Met | - | 61e3a37576a |
 
 `Verified-At` stays last because `check-completion.sh` reads Status and Waiver by position. When a row turns `Met`, write the commit its evidence was observed at, plus `:<digest12>` when the rule hands one out, so EVIDENCE_STATE_FINGERPRINT can warn once a watched path moves past it.
 
@@ -88,7 +88,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 ## 3. CLOSURE STATEMENT
 <!-- FILL: Write Yes or No and one sentence. Name a criterion by its id only when it blocks closure. Never write a count of criteria or an id range, because every added row makes it wrong. GOOD: No. AC-002 is unmet. WEAK: All eight criteria AC-001 to AC-008 are met. -->
 
-**Closeable:** No
+**Closeable:** Yes
 
-No. Implementation has not started, so every criterion is still unmet.
+Yes. Every criterion is met on the final tree.
 <!-- /ANCHOR:closure -->
