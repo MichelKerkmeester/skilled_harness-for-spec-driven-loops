@@ -101,7 +101,7 @@ jobs:
                 # Parameter expansion, not basename or dirname: command substitution
                 # would strip a line break from the end of a folder name.
                 case "${file##*/}" in
-                  (spec.md|plan.md|tasks.md|implementation-summary.md|decision-record.md|acceptance-criteria.md|handover.md|description.json|graph-metadata.json)
+                  (spec.md|plan.md|tasks.md|implementation-summary.md|decision-record.md|acceptance-criteria.md|handover.md|description.json|graph-metadata.json|goal.md|timeline.md)
                     dir=${file%/*}
                     # Only the packet that owns the document, never an ancestor:
                     # a doc orphaned by a deleted spec.md must not silently
