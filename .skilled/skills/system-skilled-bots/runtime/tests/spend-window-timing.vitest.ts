@@ -8,17 +8,20 @@
 // while Spotlight indexed the fresh files and other processes held the cores.
 // The bound is therefore on the CPU time the evaluation spends, user plus
 // system, which still grows with the work the code does but not with time
-// spent waiting for another process.
+// spent waiting for another process. It runs only in the stress run, because
+// building the fixture costs the default run seconds and proves no contract the
+// spend-window tests do not.
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, expect, it } from 'vitest';
 
 import { gatewayPaths } from '../lib/gateway.js';
 import { evaluateSpendWindow } from '../lib/spend-window.js';
 import { identityStatePaths } from '../lib/state-root.js';
 import { IDENTITY } from './runner-support.js';
+import { stressDescribe } from './stress-support.js';
 import { cleanupTemp, tempDir } from './support.js';
 
 import type { Budget } from '../lib/definition.js';
@@ -37,7 +40,7 @@ function windowBudget(maxWindowCostUsd: number, windowHours = 24): Pick<Budget, 
   return { maxWindowCostUsd, windowHours };
 }
 
-describe('spend window timing', () => {
+stressDescribe('spend window timing', () => {
   it('timing: one evaluation over 5,000 run records and 1,000 ledger entries spends under 200 ms of CPU time', () => {
     const root = freshRoot();
     const paths = identityStatePaths(root, IDENTITY);

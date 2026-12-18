@@ -28,6 +28,7 @@ import { createE2BProvider } from '../lib/sandbox-e2b.js';
 import { createFakeSandboxProvider } from '../lib/sandbox-fake.js';
 import { runSandboxedDispatch, SANDBOX_LEAKED, SANDBOX_UNAVAILABLE } from '../lib/sandbox.js';
 import { setSecret } from '../lib/secrets.js';
+import { stressIt } from './stress-support.js';
 import { cleanupTemp, isolatedEnv, tempDir, writeConfig } from './support.js';
 import { generateTestKeyPair, startFakeGithub } from './support/fake-github.js';
 import { botWorld, commitAll, filesUnder, IDENTITY, STUB_DIR, writeBot } from './runner-support.js';
@@ -406,7 +407,7 @@ describe('the sandboxed dispatch path through the runner', () => {
     expect(readdirSync(fakeRoot)).toEqual([]);
   });
 
-  it('adds under 3 s over a host run on the fake provider', async () => {
+  stressIt('finishes a whole sandboxed dispatch on the fake provider in under 3 s', async () => {
     const { world, fakeRoot } = await sandboxWorld({ config: { sandbox: { provider: 'fake' } }, withGithub: false });
     const started = Date.now();
     const outcome = await directDispatch(world);

@@ -23,6 +23,7 @@ import { leaseKey, runBot } from '../lib/runner.js';
 import { hostFile, identityStatePaths, readHost, readHostResult, setHostRole, writeHost } from '../lib/state-root.js';
 import { createStateService, SHARED_LEASE_TERM_MS } from '../state-service/server.js';
 import { approveBots, botWorld, IDENTITY, stubRunCount } from './runner-support.js';
+import { stressIt } from './stress-support.js';
 import { cleanupTemp, tempDir } from './support.js';
 
 import type { HostStateConfig, HostRecord } from '../lib/state-root.js';
@@ -324,7 +325,7 @@ describe('service restart and client renewal', () => {
     if (taken.ok) expect(taken.value.token).toBeGreaterThan(acquired.value.token);
   });
 
-  it('answers acquire and renew in under 50 ms at the 99th percentile over 1,000 loopback calls', async () => {
+  stressIt('answers acquire and renew in under 50 ms at the 99th percentile over 1,000 loopback calls', async () => {
     const service = await startService({ databasePath: join(tempDir('bots-timing-'), 'state.sqlite'), hosts: HOSTS });
     const { a } = clientsFor(service.url);
     const durations: number[] = [];

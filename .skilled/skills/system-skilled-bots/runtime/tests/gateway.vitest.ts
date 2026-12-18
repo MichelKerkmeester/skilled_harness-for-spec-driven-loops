@@ -36,6 +36,7 @@ import { runBot } from '../lib/runner.js';
 import { setSecret } from '../lib/secrets.js';
 import { CHANNEL_BOTS_CLI, temporaryStateRoot } from './channel-support.js';
 import { approveBots, botWorld, filesUnder, IDENTITY, writeBot } from './runner-support.js';
+import { stressIt } from './stress-support.js';
 import { cleanupTemp, tempDir, TEST_MARKER_ENV } from './support.js';
 
 import type { IncomingHttpHeaders, Server } from 'node:http';
@@ -424,7 +425,7 @@ describe('the credential gateway', () => {
     expect(readLedger(w.paths, 'request-run-a').runs['run-a']).toMatchObject({ upstreamErrors: 1, spentUsd: 0 });
   });
 
-  it('adds under 20 ms per call against a loopback fake, measured over 100 calls', async () => {
+  stressIt('adds under 20 ms per call against a loopback fake, measured over 100 calls', async () => {
     const w = await world();
     const open = token(w.paths, 'run-a');
     const body = JSON.stringify({ model: PRICED, input: 'hello' });
