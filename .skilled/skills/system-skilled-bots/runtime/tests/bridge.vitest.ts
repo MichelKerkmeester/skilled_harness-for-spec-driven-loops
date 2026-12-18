@@ -584,7 +584,9 @@ describe('lost bridge fencing', () => {
     clock.advance(SHARED_LEASE_TERM_MS + 1);
     const taken = await bridgeB.claim(IDENTITY, 0);
     expect(taken.ok).toBe(true);
-    if (!taken.ok || taken.value === null) return;
+    // An empty claim would skip every fencing assertion below, so the competing bridge must hold the run.
+    expect(taken.ok && taken.value).not.toBeNull();
+    if (!taken.ok || taken.value === null) throw new Error('the competing bridge claimed nothing');
     expect(taken.value.run.id).toBe(sent.value.readyId);
 
     const fencedAt = Date.now();

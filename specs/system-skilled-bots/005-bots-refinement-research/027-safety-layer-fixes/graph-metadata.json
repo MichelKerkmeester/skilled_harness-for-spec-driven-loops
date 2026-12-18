@@ -42,6 +42,7 @@
       "tasks.md",
       "acceptance-criteria.md",
       "implementation-summary.md",
+      "review/astra-test-architecture.md",
       ".skilled/skills/system-skilled-bots/runtime/lib/sandbox.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/gateway.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts",
@@ -79,6 +80,12 @@
         "name": "implementation-summary.md",
         "kind": "doc",
         "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "astra-test-architecture.md",
+        "kind": "doc",
+        "path": "review/astra-test-architecture.md",
         "source": "derived"
       },
       {
@@ -188,17 +195,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Data Flow The",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The bots runtime promises that an approval is spent once, that gateway spend stops at its cap, that a sandboxed bot never runs on the host and that a host which lost its lease or claim stops writing",
     "created_at": "2026-12-18T06:34:54Z",
-    "last_save_at": "2026-12-18T07:20:34.721Z",
+    "last_save_at": "2026-12-18T11:27:38.089Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -208,13 +209,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:0b81d414d7cf856ba026b2d3e35166bcacc7daaf367ff511325f4db5ea8016c4",
+    "source_fingerprint": "sha256:3bd4a53dd3c476554210dd65d94dcd02441bda98406a5385accc80182c41d31b",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "0e4122aba35972c75e0b3ddaf79e901e8a6ac2bcca4e2671fa6bd94134920e45",
       "plan.md": "3ef3e2ccdb58b5b8dca1849dc98c9aa59d094098b20e9ef16276a9aa237e05d3",
-      "tasks.md": "5433104c363d341932796de4d01dee32a042097a2f67e13219e842b56199b745",
-      "implementation-summary.md": "d569ac422592fe0c6b781f4ddf07ec383a2486266a6e8c54ce28e653f7e182dd"
+      "tasks.md": "e602999539a4d2d3d63e6203e8768b5ba7d66d1fd7f0ca8eb30b6068f55fa621",
+      "implementation-summary.md": "524981501c969d0f2ee9727eb36d50bc5681805e8c73b81d2bcafa7f6b08dec8"
     },
     "last_active_at": null
   }

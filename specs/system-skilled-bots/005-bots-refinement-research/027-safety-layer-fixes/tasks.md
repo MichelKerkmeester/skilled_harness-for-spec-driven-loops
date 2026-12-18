@@ -62,6 +62,7 @@ All Verify commands run from `.skilled/skills/system-skilled-bots/runtime`.
 - [x] T013 Rerun the bots suite and typecheck (`runtime/`). Verify: `npm test` prints `0 failed` and `npm run typecheck` exits 0. [VERIFIED_AT:46e4e824de3:ef1f7d43184c]
 - [x] T014 Rerun the deep-loop suite as a guard on the shared executor audit (`.skilled/skills/system-deep-loop`). Verify: its vitest run prints `0 failed`. [VERIFIED_AT:46e4e824de3:b02ac99ccfb8]
 - [x] T015 Validate this packet (`specs/system-skilled-bots/005-bots-refinement-research/027-safety-layer-fixes`). Verify: `validate.sh --strict` prints `RESULT: PASSED`. [VERIFIED_AT:46e4e824de3:b84a9c7cf515]
+- [x] T016 Close the two false-pass paths the Astra review confirmed (`tests/bridge.vitest.ts`, `tests/shared-lease.vitest.ts`). Verify: both named tests pass, and the write-refusal test fails when its proxy refuses acquire instead.
 <!-- /ANCHOR:phase-3 -->
 
 ---

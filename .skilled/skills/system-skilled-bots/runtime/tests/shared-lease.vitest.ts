@@ -531,6 +531,9 @@ describe('runner state mode', () => {
     // A service that cannot take the first fenced write cannot record the run either, so the run
     // is refused before anything starts rather than left with only a local record no other host sees.
     const service = await startService({ databasePath: join(tempDir('bots-runner-unavailable-'), 'state.sqlite'), hosts: HOSTS });
+    // Counted so the refusal is proven to come from the refused write after a granted lease, not an earlier failure.
+    let acquiredOk = 0;
+    let writesRefused = 0;
     const proxy = createHttpServer((req, res) => {
       void (async () => {
         const body = await new Promise<Buffer>((resolve, reject) => {
@@ -541,6 +544,7 @@ describe('runner state mode', () => {
         });
         const url = req.url ?? '/';
         if (req.method === 'POST' && url === '/v1/write') {
+          writesRefused += 1;
           res.writeHead(503, { 'content-type': 'application/json' });
           res.end(JSON.stringify({ error: 'service-unavailable', detail: 'the proxy refuses writes' }));
           return;
@@ -555,6 +559,7 @@ describe('runner state mode', () => {
           headers,
           ...(body.length > 0 ? { body: body.toString('utf8') } : {}),
         });
+        if (req.method === 'POST' && url === '/v1/acquire' && upstream.ok) acquiredOk += 1;
         res.writeHead(upstream.status, { 'content-type': upstream.headers.get('content-type') ?? 'application/json' });
         res.end(await upstream.text());
       })().catch(() => {
@@ -579,6 +584,8 @@ describe('runner state mode', () => {
 
     const outcome = await runBot(world.input('manual-ok'));
     expect(outcome).toMatchObject({ kind: 'refused', cause: 'state-service-unavailable' });
+    expect(acquiredOk).toBeGreaterThanOrEqual(1);
+    expect(writesRefused).toBeGreaterThanOrEqual(1);
     expect(stubRunCount(world)).toBe(0);
   }, 60_000);
 

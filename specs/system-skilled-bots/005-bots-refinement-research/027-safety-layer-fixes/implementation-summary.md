@@ -74,6 +74,8 @@ Three Codex review rounds reported paths that broke the safety promises of the b
 Muse Ember 1.1 at max effort wrote the code and the tests from eight short briefs, four for the fixes and four for the tests. Claude reviewed each result against the code. Every regression test was then run against the old version of its library file to confirm it failed there, and against the fix to confirm it passed.
 
 That check caught two tests that passed without their fix. The gateway settled-spend test used a body whose two estimates already passed the cap, so it now uses a 300-token body. The shared-lease lost test took the lease before the old runner's second fenced write, so it now waits for `lease-side.json` to carry the child's start token. A type error in the shared-lease proxy test was also fixed. After that the bots suite, the deep-loop suite and the typecheck ran from the final tree.
+
+After the merge, an Astra test-architecture review (`review/astra-test-architecture.md`) found two of the new tests could pass without reaching their failure. The bridge fencing test returned early on an empty competing claim, so it now requires a non-null claim. The first-write refusal test now counts a granted lease and a refused write at its proxy. Refusing at acquire instead still gave the same outcome, and only the new counters failed it. The review's slimming findings are left to a separate packet.
 <!-- /ANCHOR:how-delivered -->
 
 ---
