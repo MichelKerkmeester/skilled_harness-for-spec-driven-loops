@@ -9,7 +9,8 @@
 // competes for cores, so those files run with fewer workers, and the files
 // that start none run first. A file that asserts a wall-clock bound runs
 // last and alone, because contention from the other projects can push a
-// correct measurement past its bound.
+// correct measurement past its bound. Wall-clock bounds run only in the stress
+// run, `npm run test:stress`, which tests/stress-support.ts switches on.
 
 import { configDefaults, defineConfig } from 'vitest/config';
 

@@ -9,7 +9,8 @@
   },
   "scripts": {
     "typecheck": "../../system-spec-kit/node_modules/.bin/tsc --noEmit --composite false -p tsconfig.json",
-    "test": "vitest run --no-coverage"
+    "test": "vitest run --no-coverage",
+    "test:stress": "SKILLED_BOTS_STRESS=1 vitest run --no-coverage"
   },
   "dependencies": {
     "better-sqlite3": "^12.11.1",

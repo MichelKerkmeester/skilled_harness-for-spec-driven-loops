@@ -50,6 +50,7 @@ import { skillDigest, skillFile } from '../lib/skills.js';
 import { cursorFile, ensureIdentityState, identityStatePaths, readBotCursor, receiptFolder, recordFile, sharedMemoryFile, sharedStatePaths, writeBotCursor, writeStandingGrant } from '../lib/state-root.js';
 import { enqueueFromCheckout } from '../lib/request-queue.js';
 import { readSwitch, setSwitch } from '../lib/switches.js';
+import { stressIt } from './stress-support.js';
 import { cleanupTemp, isolatedEnv, tempDir } from './support.js';
 import { drain } from './queue-support.js';
 import { approveBots, botWorld, filesUnder, FIXTURE_BOTS, IDENTITY, runCli, STUB_DIR, stubReceipt, stubRunCount, writeBot } from './runner-support.js';
@@ -254,7 +255,7 @@ describe('manual run, happy path', () => {
     }
   });
 
-  it('spends under 2 seconds of its own work before dispatch', async () => {
+  stressIt('spends under 2 seconds of its own work before dispatch', async () => {
     const world = botWorld();
     const outcome = await runBot(world.input('manual-ok'));
     const rows = readFileSync(record(world, outcome).evidence.observabilityStream as string, 'utf8')

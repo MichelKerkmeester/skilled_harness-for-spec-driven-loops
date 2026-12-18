@@ -20,9 +20,9 @@ contextType: "general"
 |-------|-------|
 | **Level** | 1 |
 | **Priority** | P2 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-18 |
-| **Branch** | `main` (not started) |
+| **Branch** | `worktrees/783-bots-test-suite-slimming` |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 28 of 28 |
 | **Predecessor** | 027-safety-layer-fixes |
@@ -87,11 +87,17 @@ $ cd .skilled/skills/system-skilled-bots/runtime && npm test   (main, 2026-12-18
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `.skilled/skills/system-skilled-bots/runtime/tests/race.vitest.ts` | Modify | Lower the default round count |
-| `.skilled/skills/system-skilled-bots/runtime/tests/shared-lease.vitest.ts` | Modify | Bounded contention and fewer load repetitions |
-| `.skilled/skills/system-skilled-bots/runtime/tests/gateway.vitest.ts` | Modify | Synchronize the concurrency case without a delay |
-| `.skilled/skills/system-skilled-bots/runtime/tests/sandbox.vitest.ts` | Modify | Merge the start-report assertions |
-| `.skilled/skills/system-skilled-bots/runtime/vitest.config.ts` | Modify | Gate timing budgets behind an opt-in project |
+| `.skilled/skills/system-skilled-bots/runtime/tests/stress-support.ts` | Create | The `SKILLED_BOTS_STRESS=1` switch, `stressIt`, `stressDescribe` and `repetitions()` (findings 1, 3 and 7) |
+| `.skilled/skills/system-skilled-bots/runtime/tests/race.vitest.ts` | Modify | Lower the default round count (finding 1) |
+| `.skilled/skills/system-skilled-bots/runtime/package.json` | Modify | Add the `test:stress` script (finding 3) |
+| `.skilled/skills/system-skilled-bots/runtime/vitest.config.ts` | Modify | Name the stress run in the header comment (finding 3) |
+| `.skilled/skills/system-skilled-bots/runtime/tests/runner.vitest.ts` | Modify | Move the pre-dispatch budget to the stress run (finding 3) |
+| `.skilled/skills/system-skilled-bots/runtime/tests/spend-window-timing.vitest.ts` | Modify | Run the CPU budget only in the stress run (finding 3) |
+| `.skilled/skills/system-skilled-bots/runtime/tests/shared-lease.vitest.ts` | Modify | Move the p99 budget to the stress run (finding 3) and cut the load repetitions (finding 7) |
+| `.skilled/skills/system-skilled-bots/runtime/tests/lease-refresh-window.vitest.ts` | Modify | Bounded contention in place of the 4 s busy loops (finding 2) |
+| `.skilled/skills/system-skilled-bots/runtime/tests/gateway.vitest.ts` | Modify | Hold and release the fake upstream in place of a delay, and move its budget to the stress run (findings 9 and 3) |
+| `.skilled/skills/system-skilled-bots/runtime/tests/sandbox.vitest.ts` | Modify | Merge the start-report assertions (finding 10) and move its budget to the stress run (finding 3) |
+
 <!-- /ANCHOR:scope -->
 
 ---

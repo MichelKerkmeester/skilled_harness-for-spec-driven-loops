@@ -23,6 +23,7 @@ import { leaseKey, runBot } from '../lib/runner.js';
 import { hostFile, identityStatePaths, readHost, readHostResult, setHostRole, writeHost } from '../lib/state-root.js';
 import { createStateService, SHARED_LEASE_TERM_MS } from '../state-service/server.js';
 import { approveBots, botWorld, IDENTITY, stubRunCount } from './runner-support.js';
+import { repetitions, stressIt } from './stress-support.js';
 import { cleanupTemp, tempDir } from './support.js';
 
 import type { HostStateConfig, HostRecord } from '../lib/state-root.js';
@@ -36,6 +37,11 @@ const Database = requireCjs('better-sqlite3') as new (file: string) => {
 };
 
 const HOSTS: Record<string, string> = { 'host-a': 'tok-a', 'host-b': 'tok-b' };
+
+// A few keys and races prove independent keys and a single winner. The stress
+// run keeps the thousand keys and the hundred races as load.
+const DISTINCT_BOTS = repetitions(5, 1000);
+const HOST_RACES = repetitions(5, 100);
 const FIXTURE_SPEC_FOLDER = 'specs/demo/001-tidy';
 
 const services: StateService[] = [];
@@ -133,15 +139,15 @@ describe('shared lease schema and service', () => {
     }
   });
 
-  it('acquires a lease for each of a thousand distinct bots (maximum input)', async () => {
+  it(`acquires a lease for each of ${DISTINCT_BOTS} distinct bots (maximum input in the stress run)`, async () => {
     const service = await startService({ databasePath: join(tempDir('bots-thousand-'), 'state.sqlite'), hosts: HOSTS });
     const { a } = clientsFor(service.url);
-    for (let i = 0; i < 1000; i += 1) {
+    for (let i = 0; i < DISTINCT_BOTS; i += 1) {
       const acquired = await a.acquire(`acme/tool|bot-${i}`);
       expect(acquired.ok, `bot ${i}`).toBe(true);
       if (acquired.ok) expect(acquired.value.token).toBe(1);
     }
-    const last = await a.getLease('acme/tool|bot-999');
+    const last = await a.getLease(`acme/tool|bot-${DISTINCT_BOTS - 1}`);
     expect(last.ok && last.value !== null && last.value.host).toBe('host-a');
   }, 60_000);
 
@@ -162,10 +168,10 @@ describe('shared lease schema and service', () => {
 });
 
 describe('lease compare-and-swap and fencing', () => {
-  it('lets exactly one of two hosts win each of 100 races and names the holder on lease-held', async () => {
+  it(`lets exactly one of two hosts win each of ${HOST_RACES} races and names the holder on lease-held`, async () => {
     const service = await startService({ databasePath: join(tempDir('bots-race-'), 'state.sqlite'), hosts: HOSTS });
     const { a, b } = clientsFor(service.url);
-    for (let i = 0; i < 100; i += 1) {
+    for (let i = 0; i < HOST_RACES; i += 1) {
       const key = `acme/tool|race-${i}`;
       const [ra, rb] = await Promise.all([a.acquire(key), b.acquire(key)]);
       expect([ra, rb].filter((result) => result.ok), `race ${i}`).toHaveLength(1);
@@ -324,7 +330,7 @@ describe('service restart and client renewal', () => {
     if (taken.ok) expect(taken.value.token).toBeGreaterThan(acquired.value.token);
   });
 
-  it('answers acquire and renew in under 50 ms at the 99th percentile over 1,000 loopback calls', async () => {
+  stressIt('answers acquire and renew in under 50 ms at the 99th percentile over 1,000 loopback calls', async () => {
     const service = await startService({ databasePath: join(tempDir('bots-timing-'), 'state.sqlite'), hosts: HOSTS });
     const { a } = clientsFor(service.url);
     const durations: number[] = [];

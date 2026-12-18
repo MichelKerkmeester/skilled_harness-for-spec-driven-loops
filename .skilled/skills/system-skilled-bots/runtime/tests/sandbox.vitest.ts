@@ -28,6 +28,7 @@ import { createE2BProvider } from '../lib/sandbox-e2b.js';
 import { createFakeSandboxProvider } from '../lib/sandbox-fake.js';
 import { runSandboxedDispatch, SANDBOX_LEAKED, SANDBOX_UNAVAILABLE } from '../lib/sandbox.js';
 import { setSecret } from '../lib/secrets.js';
+import { stressIt } from './stress-support.js';
 import { cleanupTemp, isolatedEnv, tempDir, writeConfig } from './support.js';
 import { generateTestKeyPair, startFakeGithub } from './support/fake-github.js';
 import { botWorld, commitAll, filesUnder, IDENTITY, STUB_DIR, writeBot } from './runner-support.js';
@@ -345,13 +346,15 @@ describe('the sandboxed dispatch path through the runner', () => {
     }
   });
 
-  it('writes the executor stdout log and calls onSpawn and onActivity for a sandboxed run', async () => {
+  it('writes the executor stdout log, calls onSpawn and onActivity, and reports the start once before any activity for a sandboxed run', async () => {
     const { world, fakeRoot } = await sandboxWorld({ config: { sandbox: { provider: 'fake' } }, withGithub: false });
     const outDir = tempDir('sandbox-stdout-log-');
     const stdoutLogPath = join(outDir, 'nested', 'stdout.log');
     let spawns = 0;
     let pid = 0;
     let activities = 0;
+    let committed = 0;
+    let activityAtCommit: boolean | null = null;
     const outcome = await dispatchHeadless({
       executor: EXECUTOR,
       prompt: 'Work.\nSTUB:say=sandbox-hello\nSTUB:stderr=sandbox-note\n',
@@ -370,20 +373,29 @@ describe('the sandboxed dispatch path through the runner', () => {
       onActivity: () => {
         activities += 1;
       },
+      // The start report spends a one-shot approval, so it fires once and before the command does anything.
+      onCommitted: () => {
+        committed += 1;
+        activityAtCommit = activities > 0;
+      },
     });
     expect(outcome.clean).toBe(true);
     expect(spawns).toBe(1);
     expect(pid).toBeGreaterThan(0);
     expect(activities).toBeGreaterThan(0);
+    expect(committed).toBe(1);
+    expect(activityAtCommit).toBe(false);
     const log = readFileSync(stdoutLogPath, 'utf8');
     expect(log).toContain('sandbox-hello');
     expect(log).toContain('stub done');
     expect(readdirSync(fakeRoot)).toEqual([]);
   });
 
-  it('refuses a sandboxed run when egress enforcement is on', async () => {
+  it('refuses a sandboxed run when egress enforcement is on, before the start report', async () => {
     const { world, fakeRoot } = await sandboxWorld({ config: { sandbox: { provider: 'fake' } }, withGithub: false });
     const scratch = tempDir('sandbox-egress-');
+    // A run refused before any sandbox command is sent never reaches the start report, so it does not spend its start.
+    let committed = 0;
     const base = {
       executor: EXECUTOR,
       prompt: 'Work.\n',
@@ -394,6 +406,9 @@ describe('the sandboxed dispatch path through the runner', () => {
       stateLogPath: join(scratch, 'state.jsonl'),
       receiptDir: join(scratch, 'receipts'),
       stdoutLogPath: join(scratch, 'stdout.log'),
+      onCommitted: () => {
+        committed += 1;
+      },
     };
     const noProxy = await dispatchHeadless({ ...base, runId: 'run-egress', egress: { enforce: true } });
     expect(noProxy).toMatchObject({ clean: false, reason: EGRESS_UNAVAILABLE, dispatched: false });
@@ -403,69 +418,16 @@ describe('the sandboxed dispatch path through the runner', () => {
       egress: { enforce: true, proxyUrl: 'http://127.0.0.1:47811' },
     });
     expect(withProxy).toMatchObject({ clean: false, reason: EGRESS_UNAVAILABLE, dispatched: false });
+    expect(committed).toBe(0);
     expect(readdirSync(fakeRoot)).toEqual([]);
   });
 
-  it('adds under 3 s over a host run on the fake provider', async () => {
+  stressIt('finishes a whole sandboxed dispatch on the fake provider in under 3 s', async () => {
     const { world, fakeRoot } = await sandboxWorld({ config: { sandbox: { provider: 'fake' } }, withGithub: false });
     const started = Date.now();
     const outcome = await directDispatch(world);
     expect(outcome.clean).toBe(true);
     expect(Date.now() - started).toBeLessThan(3000);
-    expect(readdirSync(fakeRoot)).toEqual([]);
-  });
-
-  it('reports the start of a sandboxed command once, before it runs, so a spent approval stays spent', async () => {
-    const { world, fakeRoot } = await sandboxWorld({ config: { sandbox: { provider: 'fake' } }, withGithub: false });
-    const outDir = tempDir('sandbox-start-');
-    let committed = 0;
-    let activities = 0;
-    let activityAtCommit: boolean | null = null;
-    const outcome = await dispatchHeadless({
-      executor: EXECUTOR,
-      prompt: 'Work.\nSTUB:say=sandbox-hello\nSTUB:stderr=sandbox-note\n',
-      cwd: world.checkoutRoot,
-      runId: 'run-sandbox-start',
-      parentEnv: world.env,
-      boundSeconds: 10,
-      boundIsBudget: false,
-      stateLogPath: join(outDir, 'state.jsonl'),
-      receiptDir: join(outDir, 'receipts'),
-      stdoutLogPath: join(outDir, 'stdout.log'),
-      onCommitted: () => {
-        committed += 1;
-        activityAtCommit = activities > 0;
-      },
-      onActivity: () => {
-        activities += 1;
-      },
-    });
-    expect(outcome.clean).toBe(true);
-    expect(committed).toBe(1);
-    expect(activityAtCommit).toBe(false);
-    expect(activities).toBeGreaterThan(0);
-
-    // A run refused before any sandbox command is sent never reaches the start report, so a refused run does not spend its start.
-    let refusedCommitted = 0;
-    const refused = await dispatchHeadless({
-      executor: EXECUTOR,
-      prompt: 'Work.\n',
-      cwd: world.checkoutRoot,
-      runId: 'run-sandbox-start-refused',
-      parentEnv: world.env,
-      boundSeconds: 10,
-      boundIsBudget: false,
-      stateLogPath: join(outDir, 'state.jsonl'),
-      receiptDir: join(outDir, 'receipts'),
-      stdoutLogPath: join(outDir, 'stdout.log'),
-      egress: { enforce: true },
-      onCommitted: () => {
-        refusedCommitted += 1;
-      },
-    });
-    expect(refused.clean).toBe(false);
-    expect(refused.dispatched).toBe(false);
-    expect(refusedCommitted).toBe(0);
     expect(readdirSync(fakeRoot)).toEqual([]);
   });
 
