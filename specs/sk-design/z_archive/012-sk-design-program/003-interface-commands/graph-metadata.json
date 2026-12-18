@@ -87,7 +87,7 @@
     ],
     "causal_summary": "The design commands were thin routers that resolved a mode and deferred to the hub — no structured brief intake, no exemplar grounding, no scaffolded build flow",
     "created_at": "2026-07-22T16:38:23.749Z",
-    "last_save_at": "2026-10-07T18:11:52.391Z",
+    "last_save_at": "2026-12-18T15:24:24.480Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -98,7 +98,7 @@
     "source_doc_hashes": {
       "spec.md": "539e776f329dafa3c0ed5c6408c1ba412307f2fadab901e4b78fe5f5d318b573"
     },
-    "last_active_child_id": "sk-design/012-sk-design-program/003-interface-commands/001-interface-commands",
+    "last_active_child_id": "sk-design/z_archive/012-sk-design-program/003-interface-commands/001-interface-commands",
     "last_active_at": null
   }
 }

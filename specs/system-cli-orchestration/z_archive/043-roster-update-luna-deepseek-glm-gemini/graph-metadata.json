@@ -102,7 +102,7 @@
     ],
     "causal_summary": "The external-CLI orchestration modes enforce curated model rosters: cli-cursor and cli-devin hard-reject any `--model` id outside `CURSORSUPPORTEDMODELS` / `DEVINSUPPORTEDMODELS` (mirrored byte-identical in `fanout-run.cjs`), and cli-opencode's catalog documents the opencode-go gateway's curated scope",
     "created_at": "2026-08-14T08:26:34.014Z",
-    "last_save_at": "2026-12-11T15:09:14.524Z",
+    "last_save_at": "2026-12-18T15:24:35.638Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -113,7 +113,7 @@
     "source_doc_hashes": {
       "spec.md": "b5b4f92e6cc6f08cc9e318caa35adc0280539c6a06cbdc6033658d8518f9a424"
     },
-    "last_active_child_id": "system-cli-orchestration/043-roster-update-luna-deepseek-glm-gemini/003-glm-5-3-opencode-go",
+    "last_active_child_id": "system-cli-orchestration/z_archive/043-roster-update-luna-deepseek-glm-gemini/003-glm-5-3-opencode-go",
     "last_active_at": null
   }
 }

@@ -134,19 +134,19 @@
     ],
     "causal_summary": "The implementation needs a stable fast-mode extension baseline before handoff behavior and environment installation are added",
     "created_at": "2026-08-16T07:07:46Z",
-    "last_save_at": "2026-11-15T07:08:33.477Z",
+    "last_save_at": "2026-12-18T15:24:20.444Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "goal.md"
     ],
-    "source_fingerprint": "sha256:731f47378d1076db806f5ab63c65cbff1549287dcfad66da6cf7487e7cd28697",
+    "source_fingerprint": "sha256:f66fee6123157c12a271823de22503d7e91f04f8865c8e4e47bded24567cf4c8",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "cf7fce26f2ee1d80a2e52b8674ab827dd3d63bed162d2f96fa84dfb24dff5ed0"
     },
-    "last_active_child_id": "hooks/011-pi-fast-mode-w-subagent-support/001-fork-and-package/003-package-baseline-gates",
+    "last_active_child_id": "hooks-plugins-extensions/pi-fast-mode/001-pi-fast-mode-w-subagent-support/001-fork-and-package/003-package-baseline-gates",
     "last_active_at": null
   }
 }

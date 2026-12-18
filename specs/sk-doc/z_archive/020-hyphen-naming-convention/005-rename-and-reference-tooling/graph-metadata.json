@@ -86,7 +86,7 @@
     ],
     "causal_summary": "The tooling phase defines a deterministic, exemption-aware rename engine, a read-only whole-repository reference checker with a disposition ledger, and a compare-and-swap static reference-rewrite executor, then proves them against disposable fixtures before any migration run.",
     "created_at": "2026-07-13T14:34:05.527Z",
-    "last_save_at": "2026-10-07T18:12:44.725Z",
+    "last_save_at": "2026-12-18T15:24:28.114Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -97,7 +97,7 @@
     "source_doc_hashes": {
       "spec.md": "d5f99b0ba6b166623ffc0c1ad3f8d34849e28f2c0ab52f4fda41b6512df7572f"
     },
-    "last_active_child_id": "sk-doc/020-hyphen-naming-convention/005-rename-and-reference-tooling/004-reference-rewrite-executor",
+    "last_active_child_id": "sk-doc/z_archive/020-hyphen-naming-convention/005-rename-and-reference-tooling/004-reference-rewrite-executor",
     "last_active_at": null
   }
 }

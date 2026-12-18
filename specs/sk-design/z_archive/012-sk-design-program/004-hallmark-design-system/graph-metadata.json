@@ -180,7 +180,7 @@
     ],
     "causal_summary": "The hallmark design system needed adopting into sk-design in a controlled way — surgical fixes first, then evidence envelopes, authored cards, brand-first authoring, and measured composition retrieval — rather than a single large change",
     "created_at": "2026-07-22T16:38:23.466Z",
-    "last_save_at": "2026-11-13T13:14:26.836Z",
+    "last_save_at": "2026-12-18T15:24:24.495Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -194,7 +194,7 @@
       "spec.md": "e250cdcb4221acfedd2aa226a6bdca1af3048c5af322d93ed5eaf76ad1612ce5",
       "handover.md": "ff36756381fbe08fb0a519c113ac339e9af27e2cf6a64c343ef25fc1155fa134"
     },
-    "last_active_child_id": "sk-design/012-sk-design-program/004-hallmark-design-system/005-measured-composition-and-retrieval-facets",
+    "last_active_child_id": "sk-design/z_archive/012-sk-design-program/004-hallmark-design-system/005-measured-composition-and-retrieval-facets",
     "last_active_at": null
   }
 }

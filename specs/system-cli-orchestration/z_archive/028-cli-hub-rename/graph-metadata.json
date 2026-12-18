@@ -85,7 +85,7 @@
     ],
     "causal_summary": "The external CLI router needed one canonical hub identity",
     "created_at": "2026-07-13T03:34:30Z",
-    "last_save_at": "2026-12-11T15:09:11.575Z",
+    "last_save_at": "2026-12-18T15:24:33.139Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -96,7 +96,7 @@
     "source_doc_hashes": {
       "spec.md": "a08ed3b3f77d28421168fc76968c998744629012ec26df18f426925b80c995a1"
     },
-    "last_active_child_id": "system-cli-orchestration/028-cli-hub-rename/004-verify-closeout",
+    "last_active_child_id": "system-cli-orchestration/z_archive/028-cli-hub-rename/004-verify-closeout",
     "last_active_at": "2026-07-13T06:00:00Z"
   }
 }

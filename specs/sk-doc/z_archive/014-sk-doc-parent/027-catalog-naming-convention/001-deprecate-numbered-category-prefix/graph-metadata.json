@@ -150,7 +150,7 @@
     ],
     "causal_summary": "Every skill's feature_catalog/NN--<name>/ and manual_testing_playbook/NN--<name>/ category folders carry a two-digit NN-- ordinal prefix. No runtime consumer parses that number — ordering already lives in the root index tables — yet the prefix is load-bearing in exactly one place (the sk-doc validator classifies a catalog/playbook leaf only when its parent matches ^\\\\d{2}--).",
     "created_at": "2026-07-10T18:51:12.523Z",
-    "last_save_at": "2026-10-07T18:12:34.019Z",
+    "last_save_at": "2026-12-18T15:24:24.509Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -158,14 +158,14 @@
       "decision-record.md",
       "research.md"
     ],
-    "source_fingerprint": "sha256:1b846aa83376e9d9ec894d9fdad178f072957b64cca3af278a297f0b888122fe",
+    "source_fingerprint": "sha256:ce8108cae747d808a5815ffb2be84c2d706f5f6359c5f51a91b80d25be154fa5",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "9212c851bb82e10a027557a90c1927e7ac746d16023b918bc9501f5d8e3c5b0e",
-      "decision-record.md": "75fc682cc5b36209cab5243310567fe329d888cb625bdd69da2b53161764ed8b",
+      "decision-record.md": "aa2b6c5f9a232b8421b242590b59cbdb1a18b5c3305a304d750c06e95e1ab0ce",
       "research.md": "c3ed37728e717530c1c5e51431b14502867ef805433b5317633383db4f0a4e70"
     },
-    "last_active_child_id": "sk-doc/014-sk-doc-parent/027-catalog-naming-convention/001-deprecate-numbered-category-prefix/001-convention-docs",
+    "last_active_child_id": "sk-doc/z_archive/014-sk-doc-parent/027-catalog-naming-convention/001-deprecate-numbered-category-prefix/001-convention-docs",
     "last_active_at": null
   }
 }

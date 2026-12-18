@@ -88,7 +88,7 @@
     ],
     "causal_summary": "Benchmark-document authoring standards and templates lived scattered inside the `system-deep-loop/deep-improvement/` lanes, duplicated per family, with no single home",
     "created_at": "2026-07-12T10:58:43.605Z",
-    "last_save_at": "2026-10-07T18:11:53.911Z",
+    "last_save_at": "2026-12-18T15:24:28.762Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -99,7 +99,7 @@
     "source_doc_hashes": {
       "spec.md": "1806a849517f60c64aa0157b4380f3f5d997d34c05ac09443c02a263a376baea"
     },
-    "last_active_child_id": "sk-doc/018-benchmark-authoring-and-validation-fixes/000-benchmark-authoring-centralization",
+    "last_active_child_id": "sk-doc/z_archive/018-benchmark-authoring-and-validation-fixes/000-benchmark-authoring-centralization",
     "last_active_at": null
   }
 }

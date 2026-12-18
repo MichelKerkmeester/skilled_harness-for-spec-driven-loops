@@ -86,7 +86,7 @@
     ],
     "causal_summary": "cli-opencode currently supports two providers (`opencode-go` default, `deepseek` direct-API) and the shared small-model registry (`sk-prompt/assets/model-profiles.json`) covers SWE-1.6, DeepSeek-v4-pro, Kimi-k2.6, Qwen3.6, GLM-5.1 (+ two optional stubs)",
     "created_at": "2026-05-28T08:38:25Z",
-    "last_save_at": "2026-12-11T15:09:10.105Z",
+    "last_save_at": "2026-12-18T15:24:33.307Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -97,7 +97,7 @@
     "source_doc_hashes": {
       "spec.md": "7b7935d4cfc264a745961731380883f2545ab8b1f69b099e47bedd42b463fdf6"
     },
-    "last_active_child_id": "system-cli-orchestration/019-cli-opencode-minimax-optimization/004-minimax-token-plan-provider",
+    "last_active_child_id": "system-cli-orchestration/z_archive/019-cli-opencode-minimax-optimization/004-minimax-token-plan-provider",
     "last_active_at": "2026-06-01T06:51:08.073Z"
   }
 }

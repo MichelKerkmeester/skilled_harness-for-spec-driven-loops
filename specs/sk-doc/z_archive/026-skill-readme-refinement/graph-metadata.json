@@ -51,7 +51,6 @@
     "key_files": [
       "spec.md",
       "handover.md",
-      ".opencode/skills/mcp-tooling/mcp-obsidian/README.md",
       ".pi/settings.json",
       ".pi/agents/markdown.md",
       "006-validation-and-closeout/spec.md"
@@ -67,12 +66,6 @@
         "name": "handover.md",
         "kind": "doc",
         "path": "handover.md",
-        "source": "derived"
-      },
-      {
-        "name": "README.md",
-        "kind": "doc",
-        "path": ".opencode/skills/mcp-tooling/mcp-obsidian/README.md",
         "source": "derived"
       },
       {
@@ -162,7 +155,7 @@
     ],
     "causal_summary": "Phase parent: revisit every skill README in the repo (standalone and child modes) on the mcp-obsidian standard, after refining the shared README template, adding a parent-skill README template, and updating the creation workflow.",
     "created_at": "2026-08-04T07:12:18.255Z",
-    "last_save_at": "2026-12-11T15:09:02.105Z",
+    "last_save_at": "2026-12-18T15:24:32.718Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -175,7 +168,7 @@
       "spec.md": "e7e99d5545319daf71449a62d90e4bfe784e853091eed3fa38169325d338352f",
       "handover.md": "012ac9c183060b06a397079d6358299be2f94bbc28842c9c4bf83cdc36c03db4"
     },
-    "last_active_child_id": "sk-doc/026-skill-readme-refinement/006-validation-and-closeout",
+    "last_active_child_id": "sk-doc/z_archive/026-skill-readme-refinement/006-validation-and-closeout",
     "last_active_at": null
   }
 }

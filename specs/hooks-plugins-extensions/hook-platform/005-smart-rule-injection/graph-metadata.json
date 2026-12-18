@@ -49,8 +49,7 @@
       "spec.md",
       "plan.md",
       "tasks.md",
-      "AGENTS.md",
-      "REPO RULES.md"
+      "AGENTS.md"
     ],
     "entities": [
       {
@@ -75,12 +74,6 @@
         "name": "AGENTS.md",
         "kind": "doc",
         "path": "AGENTS.md",
-        "source": "derived"
-      },
-      {
-        "name": "REPO RULES.md",
-        "kind": "doc",
-        "path": "REPO RULES.md",
         "source": "derived"
       },
       {
@@ -182,7 +175,7 @@
     ],
     "causal_summary": "Decide from repository evidence which repo rules, if any, a prompt-time or event hook should carry instead of the Gate 5 load, and sharpen the rule text such a hook would carry, from the evidence a claim needs to a shorter AGENTS.md",
     "created_at": "2026-09-12T00:00:00Z",
-    "last_save_at": "2026-11-15T07:08:32.741Z",
+    "last_save_at": "2026-12-18T15:24:20.142Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -197,7 +190,7 @@
       "plan.md": "34ec9e2021ddaa78fbc6af2871baed37e024c4fb46dc2d47362692f940b299f5",
       "tasks.md": "dd2e47e95f755ceab9436f318bcb21cb18798efc3ddea9af811457279dcd4367"
     },
-    "last_active_child_id": "hooks/022-smart-rule-injection/003-shallow-evidence-claims",
+    "last_active_child_id": "hooks-plugins-extensions/hook-platform/005-smart-rule-injection/003-shallow-evidence-claims",
     "last_active_at": "2026-09-12T00:00:00Z"
   }
 }

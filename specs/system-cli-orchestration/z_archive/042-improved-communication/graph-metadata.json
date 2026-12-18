@@ -84,7 +84,7 @@
     ],
     "causal_summary": "The reference implementation makes Claude Code output easier to read, but its design is bound to Claude-specific hooks, local Ollama, disk-buffered shell processes, and prompt-only fidelity",
     "created_at": "2026-08-11T06:21:47Z",
-    "last_save_at": "2026-12-11T15:09:14.408Z",
+    "last_save_at": "2026-12-18T15:24:36.158Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -95,7 +95,7 @@
     "source_doc_hashes": {
       "spec.md": "88dda0902c0e65f33bd916ae42f1185995139e792e63fc16355f1260d3dbaeb3"
     },
-    "last_active_child_id": "system-cli-orchestration/042-improved-communication/001-research-strategy",
+    "last_active_child_id": "system-cli-orchestration/z_archive/042-improved-communication/001-research-strategy",
     "last_active_at": null
   }
 }

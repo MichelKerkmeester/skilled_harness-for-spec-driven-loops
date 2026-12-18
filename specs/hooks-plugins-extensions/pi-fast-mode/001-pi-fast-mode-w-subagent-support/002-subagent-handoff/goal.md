@@ -10,7 +10,7 @@ importance_tier: "important"
 contextType: "planning"
 _memory:
   continuity:
-    packet_pointer: "hooks/011-pi-fast-mode-w-subagent-support/002-subagent-handoff"
+    packet_pointer: "hooks-plugins-extensions/pi-fast-mode/001-pi-fast-mode-w-subagent-support/002-subagent-handoff"
     last_updated_at: "2026-10-03T16:52:11Z"
     last_updated_by: "claude-opus-5-5"
     recent_action: "Authored the durable directive"

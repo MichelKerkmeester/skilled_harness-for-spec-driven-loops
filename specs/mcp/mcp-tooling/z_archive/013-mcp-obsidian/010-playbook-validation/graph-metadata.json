@@ -86,7 +86,7 @@
     ],
     "causal_summary": "Phase parent for the mcp-obsidian playbook validation run: execute every manual-testing-playbook scenario against a live throwaway vault (headless CLI, MCP, plugins) plus the mcp-tooling routing benchmark, across five phase children.",
     "created_at": "2026-08-03T04:10:31.628Z",
-    "last_save_at": "2026-11-21T07:55:09.985Z",
+    "last_save_at": "2026-12-18T15:24:20.137Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -97,7 +97,7 @@
     "source_doc_hashes": {
       "spec.md": "945d5f55a865a8359a9a66dda2f456decfa27897768cb6fe7c2c2b086753fefa"
     },
-    "last_active_child_id": "mcp-tooling/013-mcp-obsidian/010-playbook-validation/005-routing-skill-benchmark",
+    "last_active_child_id": "mcp/mcp-tooling/z_archive/013-mcp-obsidian/010-playbook-validation/005-routing-skill-benchmark",
     "last_active_at": null
   }
 }

@@ -142,7 +142,7 @@
     ],
     "causal_summary": "The operator authenticated the Cline provider inside opencode (it registers as `cline-pass`, not `cline`), which exposes `cline-pass/cline-pass/deepseek-v4-flash`",
     "created_at": "2026-08-18T08:28:10Z",
-    "last_save_at": "2026-12-11T15:09:14.970Z",
+    "last_save_at": "2026-12-18T15:24:36.321Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -153,7 +153,7 @@
     "source_doc_hashes": {
       "spec.md": "1f96165a77a60c3cfd39713f570587591157b757f52357bd1bec7ac106cdcd47"
     },
-    "last_active_child_id": "system-cli-orchestration/049-cline-provider-roster/002-cline-support-pi-investigation",
+    "last_active_child_id": "system-cli-orchestration/z_archive/049-cline-provider-roster/002-cline-support-pi-investigation",
     "last_active_at": null
   }
 }

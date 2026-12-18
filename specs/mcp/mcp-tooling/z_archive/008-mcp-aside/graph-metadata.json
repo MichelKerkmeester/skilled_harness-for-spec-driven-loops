@@ -89,7 +89,7 @@
     ],
     "causal_summary": "The `mcp-tooling` parent hub bridges Chrome DevTools debugging (`mcp-chrome-devtools`), ClickUp orchestration (`mcp-click-up`), and a Figma Desktop transport (`mcp-figma`) — but it has no AI-browser-automation bridge",
     "created_at": "2026-07-16T09:39:13Z",
-    "last_save_at": "2026-11-21T07:55:09.615Z",
+    "last_save_at": "2026-12-18T15:24:20.687Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -100,7 +100,7 @@
     "source_doc_hashes": {
       "spec.md": "dd0264214dacbfb93ce6af422a474d01d450dbec2932ef6c454ed14da4726622"
     },
-    "last_active_child_id": "mcp-tooling/008-mcp-aside/006-live-verification-capture",
+    "last_active_child_id": "mcp/mcp-tooling/z_archive/008-mcp-aside/006-live-verification-capture",
     "last_active_at": "2026-07-16T12:06:57.221Z"
   }
 }

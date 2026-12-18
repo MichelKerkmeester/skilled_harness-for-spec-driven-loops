@@ -8,7 +8,7 @@ importance_tier: "important"
 contextType: "planning"
 _memory:
   continuity:
-    packet_pointer: "hooks/011-pi-fast-mode-w-subagent-support"
+    packet_pointer: "hooks-plugins-extensions/pi-fast-mode/001-pi-fast-mode-w-subagent-support"
     last_updated_at: "2026-09-04T00:37:02+02:00"
     last_updated_by: "spec-validation-backfill"
     recent_action: "Restructured the goal onto the goal template"

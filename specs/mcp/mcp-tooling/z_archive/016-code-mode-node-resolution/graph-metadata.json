@@ -47,7 +47,6 @@
       ".opencode/bin/mcp-code-mode-launcher.cjs",
       ".opencode/bin/mcp-code-mode-launcher.test.cjs",
       ".claude/mcp.json",
-      ".cursor/mcp.json",
       ".pi/mcp.json",
       ".opencode/skills/mcp-code-mode/scripts/install.sh",
       ".opencode/skills/mcp-code-mode/INSTALL-GUIDE.md",
@@ -174,7 +173,7 @@
     ],
     "causal_summary": "Six host configurations launch the `codemode` MCP server with `/Users/michelkerkmeester/.nvm/versions/node/v24.9.0/bin/node`",
     "created_at": "2026-08-28T16:11:19Z",
-    "last_save_at": "2026-11-21T07:55:10.458Z",
+    "last_save_at": "2026-12-18T15:24:20.306Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -185,7 +184,7 @@
     "source_doc_hashes": {
       "spec.md": "a09d182d51818e97c34af8e0d43b7e970084a30bf6c2e0afdb31bec33e9731a5"
     },
-    "last_active_child_id": "mcp-tooling/016-code-mode-node-resolution/005-resolution-hardening",
+    "last_active_child_id": "mcp/mcp-tooling/z_archive/016-code-mode-node-resolution/005-resolution-hardening",
     "last_active_at": null
   }
 }

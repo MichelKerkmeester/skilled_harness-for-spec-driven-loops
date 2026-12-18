@@ -91,7 +91,7 @@
     ],
     "causal_summary": "A full read of `deep-pi`'s installed source (1,299 lines across 7 files) surfaced real, source-confirmed gaps: two silent failure counters nothing ever reads, a hardcoded model allowlist with no drift signal when DeepSeek ships a new model id, and unguarded telemetry cost math",
     "created_at": "2026-08-07T14:44:32Z",
-    "last_save_at": "2026-11-15T07:08:32.943Z",
+    "last_save_at": "2026-12-18T15:24:20.475Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -102,7 +102,7 @@
     "source_doc_hashes": {
       "spec.md": "84559fe467cae6d741cb283b5d8f59dd67fc9b509d4b4237495dc37ef3b48430"
     },
-    "last_active_child_id": "hooks/008-pi-caching-like-reasonix/006-fork-and-improve-deep-pi/003-live-verification-and-closeout",
+    "last_active_child_id": "hooks-plugins-extensions/pi-cache-optimizer/001-pi-caching-like-reasonix/006-fork-and-improve-deep-pi/003-live-verification-and-closeout",
     "last_active_at": null
   }
 }

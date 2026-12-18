@@ -115,7 +115,7 @@
     ],
     "causal_summary": "AI-assisted document edits often happen outside a Git repository",
     "created_at": "2026-07-15T09:48:17.080Z",
-    "last_save_at": "2026-11-10T05:26:46.777Z",
+    "last_save_at": "2026-12-18T15:24:28.605Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -126,7 +126,7 @@
     "source_doc_hashes": {
       "spec.md": "7b4f2d251d7fb47cd8fb0fc66ceeb3de0152b63041bfc634a4d17beaeca1ade1"
     },
-    "last_active_child_id": "sk-doc/016-create-diff-mode/010-fluid-responsive-report",
+    "last_active_child_id": "sk-doc/z_archive/016-create-diff-mode/010-fluid-responsive-report",
     "last_active_at": "2026-07-16T14:51:13.317Z"
   }
 }

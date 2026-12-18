@@ -108,7 +108,7 @@
     ],
     "causal_summary": "Harden the memory continuity substrate, deliver causal-graph channel routing, and validate the embedding architecture",
     "created_at": "2026-05-26T16:35:26.649Z",
-    "last_save_at": "2026-11-10T05:46:17.173Z",
+    "last_save_at": "2026-12-18T15:24:39.872Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -119,7 +119,7 @@
     "source_doc_hashes": {
       "spec.md": "5c074f94d5370c1e6696fead305582f7215899671971e40352212c92ce30a93c"
     },
-    "last_active_child_id": "system-spec-kit/026-graph-and-context-optimization/003-memory-and-causal-runtime/027-launcher-concurrency-spawn-and-bridge-investigation",
+    "last_active_child_id": "system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/027-launcher-concurrency-spawn-and-bridge-investigation",
     "last_active_at": "2026-06-04T18:16:47.620Z"
   }
 }

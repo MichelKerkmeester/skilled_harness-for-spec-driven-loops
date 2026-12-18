@@ -88,7 +88,7 @@
     ],
     "causal_summary": "The sk-doc surface uses snakecase in several directory and filename families, while the 020 program defines kebab-case as the sole canonical form for in-scope filesystem names",
     "created_at": "2026-07-14T15:16:56Z",
-    "last_save_at": "2026-10-07T18:12:45.374Z",
+    "last_save_at": "2026-12-18T15:24:28.285Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -99,7 +99,7 @@
     "source_doc_hashes": {
       "spec.md": "5a39f26289f1ed0721b05bd2bc9f06d82c9e0de253ef0173294ef41715151cf2"
     },
-    "last_active_child_id": "sk-doc/020-hyphen-naming-convention/008-component-migration/003-sk-doc/001-hub-root-and-shared",
+    "last_active_child_id": "sk-doc/z_archive/020-hyphen-naming-convention/008-component-migration/003-sk-doc/001-hub-root-and-shared",
     "last_active_at": null
   }
 }

@@ -88,7 +88,7 @@
     ],
     "causal_summary": "The sk-design program needed evidence before building: which database technology fits the style library, why the design commands did not help create, whether Rust was warranted, how a hallmark design skill should work, and what gaps remained after the first build passes",
     "created_at": "2026-07-22T16:38:24.421Z",
-    "last_save_at": "2026-10-07T18:12:34.454Z",
+    "last_save_at": "2026-12-18T15:24:24.169Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -99,7 +99,7 @@
     "source_doc_hashes": {
       "spec.md": "17b0cdf7b2584ff2b70d235e9ca54ab71d34f68e79187f503b1e75ec3c852aa8"
     },
-    "last_active_child_id": "sk-design/012-sk-design-program/001-research/006-mode-consolidation-research",
+    "last_active_child_id": "sk-design/z_archive/012-sk-design-program/001-research/006-mode-consolidation-research",
     "last_active_at": "2026-07-25T13:39:25.826Z"
   }
 }

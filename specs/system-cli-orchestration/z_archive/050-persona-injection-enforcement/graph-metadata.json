@@ -101,7 +101,7 @@
     ],
     "causal_summary": "When an orchestrator delegates work through an external CLI skill under `system-cli-orchestration` (cli-devin, cli-codex, cli-opencode, cli-cursor, cli-pi, cli-claude-code), it commonly sends only the task prompt to the dispatched model — without the target agent's persona/identity from the runtime agent directory (`.opencode/agents/.md`, `.claude/agents/.md`, etc.)",
     "created_at": "2026-08-19T06:31:08.040Z",
-    "last_save_at": "2026-12-11T15:09:15.317Z",
+    "last_save_at": "2026-12-18T15:24:36.211Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -112,7 +112,7 @@
     "source_doc_hashes": {
       "spec.md": "6d371437109cc9946f5aed72511565da5ebe723db5ff8a3393fabb363d435f0c"
     },
-    "last_active_child_id": "system-cli-orchestration/050-persona-injection-enforcement/002-persona-injection-contract",
+    "last_active_child_id": "system-cli-orchestration/z_archive/050-persona-injection-enforcement/002-persona-injection-contract",
     "last_active_at": "2026-08-19T07:11:35.574Z"
   }
 }

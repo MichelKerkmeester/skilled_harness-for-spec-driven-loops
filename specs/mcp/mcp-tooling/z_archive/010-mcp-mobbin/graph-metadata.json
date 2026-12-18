@@ -91,7 +91,7 @@
     ],
     "causal_summary": "The `mcp-tooling` hub has two workflow bridges (`mcp-chrome-devtools`, `mcp-click-up`) and one transport (`mcp-figma`), but no app-design-research transport: there is no routed way to query Mobbin's library of real-world app screens, flows, and UI patterns from this repository",
     "created_at": "2026-07-16T09:39:32Z",
-    "last_save_at": "2026-11-21T07:55:09.786Z",
+    "last_save_at": "2026-12-18T15:24:20.406Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -102,7 +102,7 @@
     "source_doc_hashes": {
       "spec.md": "65901417c33be8e06f4e28be4d8f76ee21c3f42de242715f719fd4935dcd2299"
     },
-    "last_active_child_id": "mcp-tooling/010-mcp-mobbin/006-live-verification-capture",
+    "last_active_child_id": "mcp/mcp-tooling/z_archive/010-mcp-mobbin/006-live-verification-capture",
     "last_active_at": "2026-07-16T12:07:36.933Z"
   }
 }

@@ -53,17 +53,11 @@
       "tasks.md",
       "acceptance-criteria.md",
       "implementation-summary.md",
-      "repo-rules/scope-discipline.md",
-      "repo-rules/evidence-and-proof.md",
-      "repo-rules/blast-radius.md",
-      "repo-rules/uncertainty-and-honesty.md",
       "001-header-format-and-dividers/implementation-summary.md",
       "002-delegation-orchestration-rule/implementation-summary.md",
       "003-disposition-and-gap-research/research/research.md",
       "004-research-adoption/adoption-decisions.md",
-      "005-communication-rule-and-cross-references/implementation-summary.md",
-      "repo-rules/delegation-and-orchestration.md",
-      "repo-rules/communication.md"
+      "005-communication-rule-and-cross-references/implementation-summary.md"
     ],
     "entities": [
       {
@@ -97,45 +91,9 @@
         "source": "derived"
       },
       {
-        "name": "scope-discipline.md",
-        "kind": "doc",
-        "path": "repo-rules/scope-discipline.md",
-        "source": "derived"
-      },
-      {
-        "name": "evidence-and-proof.md",
-        "kind": "doc",
-        "path": "repo-rules/evidence-and-proof.md",
-        "source": "derived"
-      },
-      {
-        "name": "blast-radius.md",
-        "kind": "doc",
-        "path": "repo-rules/blast-radius.md",
-        "source": "derived"
-      },
-      {
-        "name": "uncertainty-and-honesty.md",
-        "kind": "doc",
-        "path": "repo-rules/uncertainty-and-honesty.md",
-        "source": "derived"
-      },
-      {
         "name": "adoption-decisions.md",
         "kind": "doc",
         "path": "004-research-adoption/adoption-decisions.md",
-        "source": "derived"
-      },
-      {
-        "name": "delegation-and-orchestration.md",
-        "kind": "doc",
-        "path": "repo-rules/delegation-and-orchestration.md",
-        "source": "derived"
-      },
-      {
-        "name": "communication.md",
-        "kind": "doc",
-        "path": "repo-rules/communication.md",
         "source": "derived"
       },
       {
@@ -209,11 +167,47 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verification Checklist",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Acceptance Criteria",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Verification",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "the",
+        "kind": "key_phrase",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "a",
+        "kind": "key_phrase",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "`AGENTS.md` §3 tells every runtime to \"apply project-specific conventions from `REPO RULES.md` … when the repository has one\", and that file does not exist here — the only other references to it are four `sk-code`-scoped docs pointing at a different repository's copy",
     "created_at": "2026-08-31T03:30:40Z",
-    "last_save_at": "2026-10-08T19:30:13.064Z",
+    "last_save_at": "2026-12-18T15:24:32.919Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -223,7 +217,7 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:207156fe060845108c3c4e63e7b0ec9fe89897cd99b8449f14754b241a1b2fc7",
+    "source_fingerprint": "sha256:27d04ecb3929eeab7a358843a22f5d0674cb87eece6ee54f873686b0ce15e6f9",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "9348aaa254f451a412049a45720b81aecc937c3b08c5a4cb28b53c965d322c9e",
@@ -231,7 +225,7 @@
       "tasks.md": "5a3378dda352c4693e9d30de87c923ee34290ab1ccff7b4a1cf7688c6bffea40",
       "implementation-summary.md": "3a4a6ed04bf114822254efb7b4f08b789443d6388ff1471e0ae88594991ecbdf"
     },
-    "last_active_child_id": "sk-doc/040-create-repo-rules/001-repo-rules-router/004-research-adoption",
+    "last_active_child_id": "sk-doc/z_archive/040-create-repo-rules/001-repo-rules-router/004-research-adoption",
     "last_active_at": null
   }
 }

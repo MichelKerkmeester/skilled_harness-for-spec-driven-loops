@@ -106,7 +106,7 @@
     ],
     "causal_summary": "Cross-analysis of all 370 feature catalog files across three skills (system-spec-kit: 314 files, 25 categories; system-skill-advisor: 41 files, 7 categories; system-code-graph: 15 files, 7 categories) reveals pervasive drift from the desired standard:",
     "created_at": "2026-05-31T00:00:00.000Z",
-    "last_save_at": "2026-10-07T18:11:53.389Z",
+    "last_save_at": "2026-12-18T15:24:28.481Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -117,7 +117,7 @@
     "source_doc_hashes": {
       "spec.md": "bf97a96e0d844de22d9ef9369b5bbbdca01779455ebcd27a4ada9f9ac4767e4f"
     },
-    "last_active_child_id": "sk-doc/012-feature-catalog-template-improvements/001-template-improvements",
+    "last_active_child_id": "sk-doc/z_archive/016-create-diff-mode/012-feature-catalog-template-improvements/001-template-improvements",
     "last_active_at": null
   }
 }

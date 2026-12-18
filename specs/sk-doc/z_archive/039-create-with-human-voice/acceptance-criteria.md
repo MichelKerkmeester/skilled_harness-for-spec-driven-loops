@@ -7,7 +7,7 @@ importance_tier: "important"
 contextType: "implementation"
 _memory:
   continuity:
-    packet_pointer: "specs/sk-doc/039-create-with-human-voice"
+    packet_pointer: "sk-doc/z_archive/039-create-with-human-voice"
     last_updated_at: "2026-08-31T22:20:00Z"
     last_updated_by: "stream-1"
     recent_action: "Verified all eight criteria against observed command output"

@@ -96,7 +96,7 @@
     ],
     "causal_summary": "The 020 program needs a bounded documentation map for the agents surface. This parent groups one verify-only child per agent definition and a final rollup gate so every runtime agent directory is checked against the kebab-case filesystem policy.",
     "created_at": "2026-07-14T15:17:05Z",
-    "last_save_at": "2026-10-07T18:12:47.303Z",
+    "last_save_at": "2026-12-18T15:24:32.107Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -107,7 +107,7 @@
     "source_doc_hashes": {
       "spec.md": "6364382a4150cfb4b2daa8db39ae3e63c4e0961e9b0fa194f0ec933a41188ac6"
     },
-    "last_active_child_id": "sk-doc/020-hyphen-naming-convention/008-component-migration/014-agents/003-context-verify",
+    "last_active_child_id": "sk-doc/z_archive/020-hyphen-naming-convention/008-component-migration/014-agents/003-context-verify",
     "last_active_at": null
   }
 }

@@ -85,7 +85,7 @@
     ],
     "causal_summary": "Spec 026 needed two related documentation deliverables: the umbrella docs and catalogs had to be rolled up to reflect shipped capabilities, and the program had hundreds of shipped phases with almost no packet-local changelogs",
     "created_at": "2026-06-01T00:00:00.000Z",
-    "last_save_at": "2026-11-10T05:46:10.324Z",
+    "last_save_at": "2026-12-18T15:24:39.453Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -96,7 +96,7 @@
     "source_doc_hashes": {
       "spec.md": "d4d5d15806fe82c9d75c24a1e4fda10cbb870af342127e3d00a1e209f4e00e56"
     },
-    "last_active_child_id": "system-spec-kit/026-graph-and-context-optimization/000-release-and-program-cleanup/008-docs-and-catalogs-rollup/002-changelog-backfill-and-audit",
+    "last_active_child_id": "system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/008-docs-and-catalogs-rollup/002-changelog-backfill-and-audit",
     "last_active_at": "2026-06-01T00:00:00.000Z"
   }
 }

@@ -91,7 +91,7 @@
     ],
     "causal_summary": "Phase-parent packet: add a cli-opencode driver leg to the command-surface behavior benchmark so command scenarios run under cli-opencode executors alongside the frozen claude-cli and gpt-fast legs. Decomposed into three Level-2 phases — matrix/driver-leg schema, scheduler dispatch wiring, and integration/evidence/tests. Runtime-affecting.",
     "created_at": "2026-07-22T05:45:31.136Z",
-    "last_save_at": "2026-12-11T15:09:17.525Z",
+    "last_save_at": "2026-12-18T15:24:39.162Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -102,7 +102,7 @@
     "source_doc_hashes": {
       "spec.md": "19db19618e95822095aaf51a1547e6971bd66242d26961faeb1b4b400b988972"
     },
-    "last_active_child_id": "system-deep-loop/035-command-surface-benchmark/015-command-benchmark-cli-opencode-driver/001-driver-leg-and-matrix-schema",
+    "last_active_child_id": "system-deep-loop/z_archive/035-command-surface-benchmark/015-command-benchmark-cli-opencode-driver/001-driver-leg-and-matrix-schema",
     "last_active_at": null
   }
 }

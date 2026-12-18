@@ -88,7 +88,7 @@
     ],
     "causal_summary": "Migrate Deep Review from its legacy scope, dimension-pass, convergence, and review-report loop to the shared typed event-ledger substrate through seven independently gated concern children.",
     "created_at": "2026-07-16T03:43:55.261Z",
-    "last_save_at": "2026-11-10T05:40:32.958Z",
+    "last_save_at": "2026-12-18T15:24:36.660Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -99,7 +99,7 @@
     "source_doc_hashes": {
       "spec.md": "8dc33801c9cc2c9719a284dd6717b35f538e11b407caaac5ca218258e602bc6e"
     },
-    "last_active_child_id": "system-deep-loop/loop-architecture/001-deep-loop-innovation/002-mode-and-lane-migrations/002-deep-review/007-rollback-and-mode-gate",
+    "last_active_child_id": "system-deep-loop/loop-architecture/001-deep-loop-innovation/003-mode-contracts-migration-and-cutover/002-mode-and-lane-migrations/002-deep-review/007-rollback-and-mode-gate",
     "last_active_at": null
   }
 }

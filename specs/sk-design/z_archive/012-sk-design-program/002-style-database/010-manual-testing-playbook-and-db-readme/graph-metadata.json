@@ -83,7 +83,7 @@
     ],
     "causal_summary": "Phase-parent packet: realign two off-canon styles-library documents. Child 001 rewrites the manual-testing playbook to the sk-doc create-manual-testing-playbook standard and relocates it out of docs/; child 002 expands styles/database/README.md to the spec-kit database-folder README style. Documentation-only.",
     "created_at": "2026-07-22T05:45:30.888Z",
-    "last_save_at": "2026-10-07T18:11:52.417Z",
+    "last_save_at": "2026-12-18T15:24:24.135Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -94,7 +94,7 @@
     "source_doc_hashes": {
       "spec.md": "126eea7df515526a87d3e05ef354bca1c83c381bf54595189924f3d3a81d51f6"
     },
-    "last_active_child_id": "sk-design/012-sk-design-program/002-style-database/010-manual-testing-playbook-and-db-readme/001-playbook-realign-and-relocate",
+    "last_active_child_id": "sk-design/z_archive/012-sk-design-program/002-style-database/010-manual-testing-playbook-and-db-readme/001-playbook-realign-and-relocate",
     "last_active_at": null
   }
 }

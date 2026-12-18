@@ -100,7 +100,7 @@
     ],
     "causal_summary": "`mcp-chrome-devtools`, `mcp-click-up`, and `mcp-figma` are three flat, independently advisor-routable MCP tool-bridge skills, all `family: mcp`, that already share a router-and-gating pattern and reach external tools through the shared Code Mode substrate — but have no structural relationship: no shared registry, no single advisor identity, no hub",
     "created_at": "2026-07-09T20:18:21Z",
-    "last_save_at": "2026-11-21T07:55:09.506Z",
+    "last_save_at": "2026-12-18T15:24:20.210Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -111,7 +111,7 @@
     "source_doc_hashes": {
       "spec.md": "5a9bdac6ad8bbdc53c2b1f2b0199bbfd3aaaaba67b2f960c088cde98d80ba44b"
     },
-    "last_active_child_id": "mcp-tooling/007-mcp-tooling-parent/007-routing-benchmark-and-review",
+    "last_active_child_id": "mcp/mcp-tooling/z_archive/007-mcp-tooling-parent/007-routing-benchmark-and-review",
     "last_active_at": "2026-07-16T14:41:46.657Z"
   }
 }

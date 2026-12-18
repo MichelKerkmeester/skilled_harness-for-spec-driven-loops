@@ -10,7 +10,7 @@ importance_tier: "important"
 contextType: "planning"
 _memory:
   continuity:
-    packet_pointer: "sk-doc/039-create-with-human-voice"
+    packet_pointer: "sk-doc/z_archive/039-create-with-human-voice"
     last_updated_at: "2026-09-02T20:30:00Z"
     last_updated_by: "markdown-agent"
     recent_action: "Authored the parent directive and its phase binding"

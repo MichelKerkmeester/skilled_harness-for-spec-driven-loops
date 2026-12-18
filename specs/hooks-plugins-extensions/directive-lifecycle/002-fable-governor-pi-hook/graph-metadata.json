@@ -98,7 +98,7 @@
     ],
     "causal_summary": "The fable governor per-turn hook re-states a compact disposition capsule every turn, but AGENTS.md now embeds richer governor and proof-over-appearance logic",
     "created_at": "2026-08-04T08:24:58Z",
-    "last_save_at": "2026-11-15T07:08:32.502Z",
+    "last_save_at": "2026-12-18T15:24:20.693Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -109,7 +109,7 @@
     "source_doc_hashes": {
       "spec.md": "d85cbb96d37a78504aaa198c816390e63cbc1ffce9da997396e31794805bdbfa"
     },
-    "last_active_child_id": "hooks/007-fable-governor-pi-hook/009-injection-contract-directive-sync",
+    "last_active_child_id": "hooks-plugins-extensions/directive-lifecycle/002-fable-governor-pi-hook/009-injection-contract-directive-sync",
     "last_active_at": "2026-08-05T00:35:21.499Z"
   }
 }

@@ -85,7 +85,7 @@
     ],
     "causal_summary": "The create-* generator families and their templates can still emit underscore filesystem names. This phase defines four parallel child contracts that make generated output kebab-case while preserving Python, package-directory, and tool-mandated-name exemptions.",
     "created_at": "2026-07-13T14:34:05.523Z",
-    "last_save_at": "2026-10-07T18:12:45.853Z",
+    "last_save_at": "2026-12-18T15:24:28.472Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -96,7 +96,7 @@
     "source_doc_hashes": {
       "spec.md": "7e5af13e1f980bb698c33034d6fbb94505581c1abf4d59202068864676b88c6c"
     },
-    "last_active_child_id": "sk-doc/020-hyphen-naming-convention/003-create-generators-and-templates/002-catalog-and-playbook-generators",
+    "last_active_child_id": "sk-doc/z_archive/020-hyphen-naming-convention/003-create-generators-and-templates/002-catalog-and-playbook-generators",
     "last_active_at": null
   }
 }

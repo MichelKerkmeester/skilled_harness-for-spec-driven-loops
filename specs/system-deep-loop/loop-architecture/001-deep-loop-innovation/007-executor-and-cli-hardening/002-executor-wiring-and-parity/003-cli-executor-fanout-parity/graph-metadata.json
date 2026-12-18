@@ -88,7 +88,7 @@
     ],
     "causal_summary": "The deep-loop fan-out declares seven executor kinds in `EXECUTORKINDS`, but they are not uniformly reachable end-to-end",
     "created_at": "2026-07-29T08:25:06.055Z",
-    "last_save_at": "2026-12-18T10:19:36.262Z",
+    "last_save_at": "2026-12-18T15:24:36.359Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -99,7 +99,7 @@
     "source_doc_hashes": {
       "spec.md": "065d5366925fb963f1c329ff2170eeb9600f00f0d4c1aa926cbf63b4f86032ca"
     },
-    "last_active_child_id": "system-deep-loop/loop-architecture/001-deep-loop-innovation/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/006-docs-and-closeout",
+    "last_active_child_id": "system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/006-docs-and-closeout",
     "last_active_at": "2026-07-30T20:20:57.597Z"
   }
 }

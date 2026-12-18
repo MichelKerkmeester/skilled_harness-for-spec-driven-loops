@@ -90,7 +90,7 @@
     ],
     "causal_summary": "The mkcodeindex MCP server (8 tools) is the structural-code-search backbone, but its only client surface is the MCP protocol layer: a mid-session transport disconnect removes the tools until restart (Code Graph showed \"unavailable\" at this session's own startup), every session pays schema token overhead, and hooks/cron/CI have no sanctioned shell path",
     "created_at": "2026-06-06T13:40:00Z",
-    "last_save_at": "2026-11-10T05:47:20.847Z",
+    "last_save_at": "2026-12-18T15:24:39.669Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -101,7 +101,7 @@
     "source_doc_hashes": {
       "spec.md": "05a20f0e42d40a9c7ee758b922e7575316202ae4f19025ee7fbc6c0e06757bc7"
     },
-    "last_active_child_id": "system-spec-kit/027-xce-research-based-refinement/004-shared-infrastructure/001-mcp-to-cli-tool-transition/002-code-index-cli/001-cli-core",
+    "last_active_child_id": "system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/004-shared-infrastructure/001-mcp-to-cli-tool-transition/002-code-index-cli/001-cli-core",
     "last_active_at": "2026-06-06T15:05:00.000Z"
   }
 }

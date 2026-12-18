@@ -127,7 +127,7 @@
     ],
     "causal_summary": "This repository already dispatches work to five external coding CLIs as `system-cli-orchestration` modes (`cli-opencode`, `cli-claude-code`, `cli-codex`, `cli-cursor`, `cli-devin`), each requiring its own contract-pin, deep-loop executor wiring, skill packet, hook/extension bridge, model registry entry, and manual-testing playbook — a pattern proven twice in `029-cli-devin-revival` and `030-cli-cursor-creation`",
     "created_at": "2026-07-27T06:48:17.181Z",
-    "last_save_at": "2026-12-18T10:19:36.311Z",
+    "last_save_at": "2026-12-18T15:24:36.056Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -138,7 +138,7 @@
     "source_doc_hashes": {
       "spec.md": "3c2c2ae6a8bedb3b03f094c21a3d401568bf45926a28875509fbed923b4d023f"
     },
-    "last_active_child_id": "system-cli-orchestration/031-cli-pi-creation/012-pi-runtime-compatibility",
+    "last_active_child_id": "system-cli-orchestration/z_archive/031-cli-pi-creation/012-pi-runtime-compatibility",
     "last_active_at": null
   }
 }

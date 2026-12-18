@@ -86,7 +86,7 @@
     ],
     "causal_summary": "The Multi-AI Council write protocol spans multiple historical phases: council deliberations need a stable output structure, persistence machinery, deferral handling, write authority, and main-agent enforcement so council runs can produce durable `ai-council/` artifacts rather than chat-only reports",
     "created_at": "2026-07-08T05:55:51.548Z",
-    "last_save_at": "2026-11-13T13:17:46.189Z",
+    "last_save_at": "2026-12-18T15:24:37.148Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -97,7 +97,7 @@
     "source_doc_hashes": {
       "spec.md": "d8a235d425b4e2345372a0c500fee82b079998b4a5844b3957a3d1a880b6a51c"
     },
-    "last_active_child_id": "system-deep-loop/z_archive/022-multi-ai-council-write-protocol/005-multi-ai-council-main-agent-write-enforcement",
+    "last_active_child_id": "system-deep-loop/z_archive/021-multi-ai-council-write-protocol/005-multi-ai-council-main-agent-write-enforcement",
     "last_active_at": "2026-06-23T03:49:50.182Z"
   }
 }

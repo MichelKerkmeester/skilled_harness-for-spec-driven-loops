@@ -84,7 +84,7 @@
     ],
     "causal_summary": "Phase 007 ran four independent research lineages (`gpt-5.6-sol`, `gpt-5.6-luna`, Grok 4.5, `deepseek-v4-flash`) over 24 forced-full-depth iterations and produced `../007-research-fork-improvements/research/research.md`: a tiered findings set plus a closing 13-item P0/P1/P2 action list",
     "created_at": "2026-08-08T07:01:48.719Z",
-    "last_save_at": "2026-11-15T07:08:33.013Z",
+    "last_save_at": "2026-12-18T15:24:20.158Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -95,7 +95,7 @@
     "source_doc_hashes": {
       "spec.md": "b93a09c66a15757dec6a8064ab1f4259458cd87801eea74db2af6ee2add7a800"
     },
-    "last_active_child_id": "hooks/008-pi-caching-like-reasonix/008-implement-fork-improvements/003-maintainability-and-provenance",
+    "last_active_child_id": "hooks-plugins-extensions/pi-cache-optimizer/001-pi-caching-like-reasonix/008-implement-fork-improvements/003-maintainability-and-provenance",
     "last_active_at": null
   }
 }

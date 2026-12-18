@@ -146,7 +146,7 @@
     ],
     "causal_summary": "Packet `010-sk-design-styles-from-refero` extracts ~1,290 real design systems into `.opencode/skills/sk-design/styles/`, each a folder of DESIGN.md + CSS-variables + Tailwind-v4 + design-tokens + provenance",
     "created_at": "2026-07-18T09:21:31.581Z",
-    "last_save_at": "2026-10-07T18:11:52.227Z",
+    "last_save_at": "2026-12-18T15:24:24.387Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -159,7 +159,7 @@
       "spec.md": "1f80d5a9bdb7fadfec520c382fe182af4fc139357c62271429bcd39cd403682d",
       "handover.md": "4ab6c36a877a7a45f689037494a9cf854fb7762f1f62e077d482306018a024fe"
     },
-    "last_active_child_id": "sk-design/011-sk-design-styles-utilization/009-foundations-motion",
+    "last_active_child_id": "sk-design/z_archive/011-sk-design-styles-utilization/009-foundations-motion",
     "last_active_at": null
   }
 }

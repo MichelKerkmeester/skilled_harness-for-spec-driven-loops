@@ -134,19 +134,19 @@
     ],
     "causal_summary": "A child Pi process inherits the parent process environment, but the fast-mode preference is not currently represented by a fork-owned contract",
     "created_at": "2026-08-16T07:07:47Z",
-    "last_save_at": "2026-11-15T07:08:33.582Z",
+    "last_save_at": "2026-12-18T15:24:19.993Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "goal.md"
     ],
-    "source_fingerprint": "sha256:396b7d57f5a2e3848da10ff59d2ea82dd4d54d31d2226e2495b670fa80389cde",
+    "source_fingerprint": "sha256:070d31cb40de5ba3982a5176377798affd110119f1c9ae58f4cb19a77fa638dd",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "56eb5821c66c49f54ec40d0550550f2e6cfc4b6a7c896aca7c6b18baaea00a89"
     },
-    "last_active_child_id": "hooks/011-pi-fast-mode-w-subagent-support/002-subagent-handoff/003-process-propagation",
+    "last_active_child_id": "hooks-plugins-extensions/pi-fast-mode/001-pi-fast-mode-w-subagent-support/002-subagent-handoff/003-process-propagation",
     "last_active_at": null
   }
 }

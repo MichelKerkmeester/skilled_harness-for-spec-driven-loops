@@ -89,7 +89,7 @@
     ],
     "causal_summary": "The `mcp-tooling` hub has no design-reference research transport: when UI work needs real-world design examples (screens, flows, patterns from shipping products), there is no routed skill surface for Refero, even though a `refero` manual already exists in `.utcpconfig.json` (`npx -y mcp-remote https://api.refero.design/mcp`) and is reachable through Code Mode",
     "created_at": "2026-07-16T09:39:27Z",
-    "last_save_at": "2026-11-21T07:55:09.694Z",
+    "last_save_at": "2026-12-18T15:24:20.267Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -100,7 +100,7 @@
     "source_doc_hashes": {
       "spec.md": "9354e8fb640d4d8cf7c98ec82617609405c5b5c896fcb310ddded05f6666074b"
     },
-    "last_active_child_id": "mcp-tooling/009-mcp-refero/005-inventory-parity-and-doc-truth",
+    "last_active_child_id": "mcp/mcp-tooling/z_archive/009-mcp-refero/005-inventory-parity-and-doc-truth",
     "last_active_at": "2026-07-16T12:07:27.216Z"
   }
 }

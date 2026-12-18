@@ -95,7 +95,7 @@
     ],
     "causal_summary": "The 14-way per-component fan-out that renames each skill subtree's snake_case filesystem names to kebab-case as a self-contained, dependency-closed closure. Lanes are scheduled from the phase 006 executable SCC condensation DAG under exclusive skill leases and one serial integration steward; phase number is grouping order, not a runtime sequence.",
     "created_at": "2026-07-14T15:16:54Z",
-    "last_save_at": "2026-12-11T15:09:01.108Z",
+    "last_save_at": "2026-12-18T15:24:32.171Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -106,7 +106,7 @@
     "source_doc_hashes": {
       "spec.md": "f21aa320684d8dfb84b67ef3e1eb6464e1f452d6d82afc1f4dc583dc8b36f83a"
     },
-    "last_active_child_id": "sk-doc/020-hyphen-naming-convention/008-component-migration/008-system-spec-kit",
+    "last_active_child_id": "sk-doc/z_archive/020-hyphen-naming-convention/008-component-migration/008-system-spec-kit",
     "last_active_at": null
   }
 }

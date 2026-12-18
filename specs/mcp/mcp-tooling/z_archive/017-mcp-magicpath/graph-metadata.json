@@ -124,7 +124,7 @@
     ],
     "causal_summary": "MagicPath has no MCP server",
     "created_at": "2026-08-29T11:35:18.007Z",
-    "last_save_at": "2026-11-21T07:55:10.533Z",
+    "last_save_at": "2026-12-18T15:24:20.404Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -135,7 +135,7 @@
     "source_doc_hashes": {
       "spec.md": "0823567ab4848c9a657737e07c3fd8e89c3b195418ca967a2335d298a4e244c3"
     },
-    "last_active_child_id": "mcp-tooling/017-mcp-magicpath/001-cli-transport-proof",
+    "last_active_child_id": "mcp/mcp-tooling/z_archive/017-mcp-magicpath/001-cli-transport-proof",
     "last_active_at": null
   }
 }

@@ -112,7 +112,7 @@
     ],
     "causal_summary": "Phase parent for a flawless complex-Notion→Obsidian migration capability: research first (20 iterations, GLM-5.2 via cli-devin + DeepSeek V4 Flash xhigh via cli-opencode/Cline, no early convergence), then synthesize into whatever phase children mcp-obsidian + mcp-notion need — including any Obsidian plugins that close a gap.",
     "created_at": "2026-08-21T10:35:33.158Z",
-    "last_save_at": "2026-11-21T07:55:10.250Z",
+    "last_save_at": "2026-12-18T15:24:20.225Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -123,7 +123,7 @@
     "source_doc_hashes": {
       "spec.md": "10f4687d1acbded6fd2c41f137c53742dde41e77307cd709959ca8218b354f54"
     },
-    "last_active_child_id": "mcp-tooling/015-notion-to-obisidian-migration/005-obsidian-plugin-expansion",
+    "last_active_child_id": "mcp/mcp-tooling/z_archive/015-notion-to-obisidian-migration/005-obsidian-plugin-expansion",
     "last_active_at": "2026-08-22T09:00:00.000Z"
   }
 }

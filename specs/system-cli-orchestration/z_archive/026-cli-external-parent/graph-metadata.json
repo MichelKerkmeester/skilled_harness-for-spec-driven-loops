@@ -105,7 +105,7 @@
     ],
     "causal_summary": "`cli-opencode` (full-runtime OpenCode dispatch orchestrator: external dispatch, parallel detached sessions, cross-AI handback) and `cli-claude-code` (Anthropic-backed reasoning, edits, reviews, and structured cross-AI handoff) are two flat, independently advisor-routable skills that already narrate their sibling boundary against each other in prose — each README explains how it differs from the other — but have no structural relationship: no shared registry, no advisor graph parent edge, tagged only by a common `family: cli`",
     "created_at": "2026-07-09T18:58:24Z",
-    "last_save_at": "2026-12-11T15:09:11.100Z",
+    "last_save_at": "2026-12-18T15:24:33.911Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -116,7 +116,7 @@
     "source_doc_hashes": {
       "spec.md": "8c1bba1f4d58134b8f052b8058c2277d0879c24c1de6f5f7976ec08641aefa1c"
     },
-    "last_active_child_id": "system-cli-orchestration/026-cli-external-parent/005-foldin-cli-claude-code",
+    "last_active_child_id": "system-cli-orchestration/z_archive/026-cli-external-parent/005-foldin-cli-claude-code",
     "last_active_at": null
   }
 }

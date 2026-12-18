@@ -90,7 +90,7 @@
     ],
     "causal_summary": "The Open Design MCP transport packet (`design-mcp-open-design/`) has not been audited against the create-skill template family",
     "created_at": "2026-07-27T15:03:00.371Z",
-    "last_save_at": "2026-10-07T18:12:33.988Z",
+    "last_save_at": "2026-12-18T15:24:24.446Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -101,7 +101,7 @@
     "source_doc_hashes": {
       "spec.md": "9ac47c21017b2dd8a628e6d364fdaff57ee0d1d32f604d62622e857729652fcb"
     },
-    "last_active_child_id": "sk-design/014-template-conformance/005-design-mcp-open-design/009-changelog",
+    "last_active_child_id": "sk-design/z_archive/014-template-conformance/005-design-mcp-open-design/009-changelog",
     "last_active_at": null
   }
 }

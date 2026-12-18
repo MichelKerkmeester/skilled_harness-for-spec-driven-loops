@@ -95,7 +95,7 @@
     ],
     "causal_summary": "Port the OpenCode passive session-goal system to cli-devin, cli-cursor and cli-pi via a runtime-neutral goal hook concern, activate the dormant hard_rules for those CLIs in the dispatch hook, and mirror the OpenCode plugins into the unified hooks tree.",
     "created_at": "2026-07-28T17:29:36.478Z",
-    "last_save_at": "2026-12-18T10:19:36.242Z",
+    "last_save_at": "2026-12-18T15:24:20.228Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -106,7 +106,7 @@
     "source_doc_hashes": {
       "spec.md": "ac77c06b6d80b7d505e210b8bcce0f16700d38ee360cd1d46850ed5d2c017b9c"
     },
-    "last_active_child_id": "hooks/003-goal-hooks-cross-runtime/008-goal-docs-hygiene",
+    "last_active_child_id": "hooks-plugins-extensions/goal/001-goal-hooks-cross-runtime/008-goal-docs-hygiene",
     "last_active_at": null
   }
 }

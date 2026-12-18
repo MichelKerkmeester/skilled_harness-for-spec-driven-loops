@@ -87,7 +87,7 @@
     ],
     "causal_summary": "Skill-level documentation — the `SKILL.md`, `README.md`, `references/` and `assets/` that agents read before acting — has drifted away from the code, registries and installed binaries it describes",
     "created_at": "2026-07-30T19:29:17.418Z",
-    "last_save_at": "2026-12-11T15:09:02.094Z",
+    "last_save_at": "2026-12-18T15:24:32.552Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -98,7 +98,7 @@
     "source_doc_hashes": {
       "spec.md": "216d4e5af96b09c2b385da6d85b9fbc2acd111c48826cf3e851fc1d76e262217"
     },
-    "last_active_child_id": "sk-doc/025-skill-doc-currency/004-hub-surface-drift-sweep",
+    "last_active_child_id": "sk-doc/z_archive/025-skill-doc-currency/004-hub-surface-drift-sweep",
     "last_active_at": null
   }
 }

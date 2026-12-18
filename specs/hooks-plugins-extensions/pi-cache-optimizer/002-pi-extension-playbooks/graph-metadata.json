@@ -92,7 +92,7 @@
     ],
     "causal_summary": "The `pi-cache-optimizer` and `deep-pi` Pi extensions ship unit tests but no operator-facing manual-testing playbook, unlike `pi-fast-mode-w-subagent-support`",
     "created_at": "2026-08-17T14:14:59.868Z",
-    "last_save_at": "2026-11-15T07:08:33.153Z",
+    "last_save_at": "2026-12-18T15:24:20.329Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -103,7 +103,7 @@
     "source_doc_hashes": {
       "spec.md": "4a1b140028ac735740fe8dfa7f8f8a3b0ed56583f9a55191b5464feaf6a973e7"
     },
-    "last_active_child_id": "hooks/012-pi-extension-playbooks/002-deep-pi-playbook",
+    "last_active_child_id": "hooks-plugins-extensions/pi-cache-optimizer/002-pi-extension-playbooks/002-deep-pi-playbook",
     "last_active_at": null
   }
 }

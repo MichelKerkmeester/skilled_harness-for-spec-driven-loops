@@ -97,7 +97,7 @@
     ],
     "causal_summary": "sk-git already documents the rules that would have prevented four separate incidents in a single session",
     "created_at": "2026-07-27T18:47:24Z",
-    "last_save_at": "2026-10-07T18:14:22.202Z",
+    "last_save_at": "2026-12-18T15:24:32.605Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -108,7 +108,7 @@
     "source_doc_hashes": {
       "spec.md": "6618939f15bd51634b7f8152fdfa049cc7811dedac72c0de72a5c3bc6981033f"
     },
-    "last_active_child_id": "sk-git/016-git-action-advisory-hook/008-docs-and-playbooks",
+    "last_active_child_id": "sk-git/z_archive/016-git-action-advisory-hook/008-docs-and-playbooks",
     "last_active_at": "2026-07-28T13:26:56.868Z"
   }
 }

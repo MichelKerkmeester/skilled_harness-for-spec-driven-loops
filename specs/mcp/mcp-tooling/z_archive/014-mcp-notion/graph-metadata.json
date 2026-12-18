@@ -89,7 +89,7 @@
     ],
     "causal_summary": "Phase parent for adding Notion support to the mcp-tooling hub: first validate whether the official Notion MCP (@notionhq/notion-mcp-server, 24 tools) covers the needed operations, then adopt-or-build an mcp-notion mode mirroring mcp-obsidian — deep research, scaffold, author the skill, register in hub + advisor, verify. BUILT: mcp-notion mode shipped and routing at 0.95 advisor confidence.",
     "created_at": "2026-08-21T10:59:49.005Z",
-    "last_save_at": "2026-11-21T07:55:10.198Z",
+    "last_save_at": "2026-12-18T15:24:20.411Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -100,7 +100,7 @@
     "source_doc_hashes": {
       "spec.md": "4fb9ee5cc70d2a5cbd2e0a5153abe5af250d90d4a1ce52481a90a5bb32219a24"
     },
-    "last_active_child_id": "mcp-tooling/014-mcp-notion/001-deep-research",
+    "last_active_child_id": "mcp/mcp-tooling/z_archive/014-mcp-notion/001-deep-research",
     "last_active_at": null
   }
 }

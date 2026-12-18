@@ -96,7 +96,7 @@
     ],
     "causal_summary": "There is no convergence-gated loop that assembles implementation-ready context from the existing codebase",
     "created_at": "2026-06-06T14:09:09.974Z",
-    "last_save_at": "2026-11-10T05:41:26.207Z",
+    "last_save_at": "2026-12-18T15:24:36.955Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -107,7 +107,7 @@
     "source_doc_hashes": {
       "spec.md": "ba4b944adffc0751b3bd31af57bd9856e20a694d854d545e2d5dbe3c31c1c54d"
     },
-    "last_active_child_id": "skilled-agent-orchestration/134-deep-context-gathering/004-reference-architecture-alignment",
+    "last_active_child_id": "system-deep-loop/z_archive/010-deep-context-gathering/004-reference-architecture-alignment",
     "last_active_at": "2026-06-06T20:12:18.970Z"
   }
 }

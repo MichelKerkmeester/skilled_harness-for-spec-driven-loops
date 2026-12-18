@@ -143,7 +143,7 @@
     ],
     "causal_summary": "Phase parent: one child phase per mode (child) skill, each revisiting that skill's README against the refined template from phase 001, using mcp-obsidian as the exemplar.",
     "created_at": "2026-08-04T07:12:17.718Z",
-    "last_save_at": "2026-12-18T10:19:36.287Z",
+    "last_save_at": "2026-12-18T15:24:32.527Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -154,7 +154,7 @@
     "source_doc_hashes": {
       "spec.md": "734f4b065763424c755cf299cb2aa81fa7b839d55be1b8f6dcb6737d981dc1a8"
     },
-    "last_active_child_id": "sk-doc/026-skill-readme-refinement/005-mode-child-readme-revisit/037-deep-improvement",
+    "last_active_child_id": "sk-doc/z_archive/026-skill-readme-refinement/005-mode-child-readme-revisit/037-deep-improvement",
     "last_active_at": "2026-08-04T18:47:15.566Z"
   }
 }

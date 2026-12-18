@@ -87,7 +87,7 @@
     ],
     "causal_summary": "The archived deep-loop skill README standardization work spans six completed child phases, one for each deep-loop sub-skill README that needed a problem-first narrative entry point instead of a tabular reference-card presentation",
     "created_at": "2026-07-08T05:56:44.284Z",
-    "last_save_at": "2026-11-13T13:17:43.189Z",
+    "last_save_at": "2026-12-18T15:24:37.040Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -98,7 +98,7 @@
     "source_doc_hashes": {
       "spec.md": "6bda1078efaf11c782d68388943aaea561135a9936173414d21b84ac9405ce5d"
     },
-    "last_active_child_id": "system-deep-loop/z_archive/021-skill-readme-standardization/006-deep-review-readme",
+    "last_active_child_id": "system-deep-loop/z_archive/020-skill-readme-standardization/006-deep-review-readme",
     "last_active_at": "2026-06-07T12:18:52Z"
   }
 }

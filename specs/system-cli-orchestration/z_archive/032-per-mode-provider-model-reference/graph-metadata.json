@@ -84,7 +84,7 @@
     ],
     "causal_summary": "The `system-cli-orchestration` hub has six workflow modes, and each one documents \"which providers, which models, which personas/effort tiers, how to invoke\" in several places at once — the mode's `SKILL.md` roster, its `references/cli-reference.md` model section, and scattered model pins across `integration-patterns.md`, `assets/prompt-templates.md`, and playbooks",
     "created_at": "2026-07-29T08:35:28Z",
-    "last_save_at": "2026-12-11T15:09:13.674Z",
+    "last_save_at": "2026-12-18T15:24:36.102Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -95,7 +95,7 @@
     "source_doc_hashes": {
       "spec.md": "0f64f2c36fb1560bb26a539b78cd00389d282e37291aac6924b505b332f22b6d"
     },
-    "last_active_child_id": "system-cli-orchestration/032-per-mode-provider-model-reference/004-hub-reconcile-and-validate",
+    "last_active_child_id": "system-cli-orchestration/z_archive/032-per-mode-provider-model-reference/004-hub-reconcile-and-validate",
     "last_active_at": null
   }
 }

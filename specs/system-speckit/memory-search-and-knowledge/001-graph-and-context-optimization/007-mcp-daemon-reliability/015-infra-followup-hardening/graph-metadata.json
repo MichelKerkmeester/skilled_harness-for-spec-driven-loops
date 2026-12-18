@@ -96,7 +96,7 @@
     "source_doc_hashes": {
       "spec.md": "81d3b660aa2ff787b1b12d4d435a727fa197ed16f5e5d4eaafcca03da4f0a968"
     },
-    "last_active_child_id": "system-spec-kit/026-graph-and-context-optimization/007-mcp-daemon-reliability/015-infra-followup-hardening/005-substrate-codegraph-2nd-daemon",
+    "last_active_child_id": null,
     "last_active_at": "2026-05-31T05:10:00.000Z"
   }
 }

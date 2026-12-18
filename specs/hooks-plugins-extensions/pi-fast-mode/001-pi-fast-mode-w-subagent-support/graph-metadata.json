@@ -212,7 +212,7 @@
     ],
     "causal_summary": "The fast-mode engine, child-process handoff, and installed-environment proof span separate ownership boundaries",
     "created_at": "2026-08-16T07:07:46Z",
-    "last_save_at": "2026-11-15T07:08:33.443Z",
+    "last_save_at": "2026-12-18T15:24:20.176Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -220,13 +220,13 @@
       "goal.md",
       "research/research.md"
     ],
-    "source_fingerprint": "sha256:96052bffb32dd3b9d23867ba27c1c10b9e8ff379749d218f2d2038de5a7e900d",
+    "source_fingerprint": "sha256:3e2c637280b6b4d42664e7cff1b045b5850d38e970fd62c8e421f4dc040edaac",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "02498a3edf3a55c57a177a102a762327b2d0b8d684dee1244f59318d741c9c17",
       "research/research.md": "068aacf3893ba364ec842077cceae301f09d73f57f86972ea437bd1948b88e56"
     },
-    "last_active_child_id": "hooks/011-pi-fast-mode-w-subagent-support/003-integration-and-tests",
+    "last_active_child_id": "hooks-plugins-extensions/pi-fast-mode/001-pi-fast-mode-w-subagent-support/003-integration-and-tests",
     "last_active_at": "2026-08-16T08:45:06.414Z"
   }
 }

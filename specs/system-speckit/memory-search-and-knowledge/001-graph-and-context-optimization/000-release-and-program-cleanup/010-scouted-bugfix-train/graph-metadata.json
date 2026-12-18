@@ -87,7 +87,7 @@
     ],
     "causal_summary": "The 026 program subsystems (memory MCP, code-graph, skill-advisor, deep-loop runtime, and the cli executors) accumulate latent drift, small correctness defects, and refinement opportunities that no single feature packet owns",
     "created_at": "2026-06-03T00:00:00.000Z",
-    "last_save_at": "2026-11-10T05:46:10.265Z",
+    "last_save_at": "2026-12-18T15:24:39.516Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -98,7 +98,7 @@
     "source_doc_hashes": {
       "spec.md": "6c3edcff5ae68c1bae62023d0e2ac9aad1994e1f50a80a413c0cf1430ac3b482"
     },
-    "last_active_child_id": "system-spec-kit/026-graph-and-context-optimization/000-release-and-program-cleanup/010-scouted-bugfix-train/005-scouted-bugfix-batch-5",
+    "last_active_child_id": "system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/010-scouted-bugfix-train/005-scouted-bugfix-batch-5",
     "last_active_at": "2026-06-03T00:00:00.000Z"
   }
 }

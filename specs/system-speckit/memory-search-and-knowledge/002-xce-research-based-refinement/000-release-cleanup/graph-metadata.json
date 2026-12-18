@@ -91,7 +91,7 @@
     ],
     "causal_summary": "The shipped 027 reality spans schema v37, default-off feature flags, new CLI front doors, constitutional rules, memory behaviors, and doctrine from peck, gem, memclaw, and openltm",
     "created_at": "2026-06-10T00:00:00Z",
-    "last_save_at": "2026-11-10T05:47:08.513Z",
+    "last_save_at": "2026-12-18T15:24:39.744Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -102,7 +102,7 @@
     "source_doc_hashes": {
       "spec.md": "5d94f6f4a8aa0f3422e2c6b5c2fc36bc15fc03e5d8ce92e89b32c141b247b5f4"
     },
-    "last_active_child_id": "system-spec-kit/027-xce-research-based-refinement/000-release-cleanup/009-skill-frontmatter-alignment",
+    "last_active_child_id": "system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/000-release-cleanup/009-skill-frontmatter-alignment",
     "last_active_at": null
   }
 }

@@ -92,7 +92,7 @@
     ],
     "causal_summary": "The create- packets are independent authoring workflows, but their resource directories and template filenames use mixed snakecase forms",
     "created_at": "2026-07-14T15:17:25Z",
-    "last_save_at": "2026-10-07T18:12:44.646Z",
+    "last_save_at": "2026-12-18T15:24:28.218Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -103,7 +103,7 @@
     "source_doc_hashes": {
       "spec.md": "c0a70dbc1fdecc221fcb687283ab981d68f4e3e3ade637dd2f00915476bd6b85"
     },
-    "last_active_child_id": "sk-doc/020-hyphen-naming-convention/008-component-migration/003-sk-doc/003-create-packets/003-create-agent",
+    "last_active_child_id": "sk-doc/z_archive/020-hyphen-naming-convention/008-component-migration/003-sk-doc/003-create-packets/003-create-agent",
     "last_active_at": null
   }
 }
