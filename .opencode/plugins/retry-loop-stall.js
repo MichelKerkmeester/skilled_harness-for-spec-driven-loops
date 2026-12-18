@@ -1,12 +1,10 @@
-// ╔══════════════════════════════════════════════════════════════════════════╗
-// ║ COMPONENT: retry-loop-stall OpenCode Plugin (adapter)                    ║
-// ╠══════════════════════════════════════════════════════════════════════════╣
-// ║ PURPOSE: Feed each tool result into the retry-loop-stall core and hand   ║
-// ║          its one advisory to the next system transform. The tool output  ║
-// ║          is never changed, and nothing is written to stdout or stderr,   ║
-// ║          which OpenCode's TUI paints onto the prompt line. Fail-open on  ║
-// ║          every path.                                                     ║
-// ╚══════════════════════════════════════════════════════════════════════════╝
+// ───────────────────────────────────────────────────────────────────
+// MODULE: retry-loop-stall OpenCode Plugin (adapter)
+// ───────────────────────────────────────────────────────────────────
+// Feed each tool result into the retry-loop-stall core and hand its one
+// advisory to the next system transform. The tool output is never changed, and
+// nothing is written to stdout or stderr, which OpenCode's TUI paints onto the
+// prompt line. Fail-open on every path.
 'use strict';
 
 import { createRequire } from 'node:module';

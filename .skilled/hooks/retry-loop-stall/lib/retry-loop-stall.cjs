@@ -1,14 +1,12 @@
-// ╔══════════════════════════════════════════════════════════════════════════╗
-// ║ COMPONENT: retry-loop-stall core (runtime-neutral policy)                ║
-// ╠══════════════════════════════════════════════════════════════════════════╣
-// ║ PURPOSE: Count consecutive failures of one tool name in one session and  ║
-// ║          return one advisory at the third, so the stop-and-escalate rule ║
-// ║          reaches the agent while it applies. Each runtime adapter maps   ║
-// ║          its own post-tool payload through payloadToObservation() and    ║
-// ║          prints the advisory in its own context envelope. This module    ║
-// ║          never writes to stdout or stderr and never throws to a caller   ║
-// ║          of observe().                                                   ║
-// ╚══════════════════════════════════════════════════════════════════════════╝
+// ───────────────────────────────────────────────────────────────────
+// MODULE: retry-loop-stall core (runtime-neutral policy)
+// ───────────────────────────────────────────────────────────────────
+// Count consecutive failures of one tool name in one session and return one
+// advisory at the third, so the stop-and-escalate rule reaches the agent while
+// it applies. Each runtime adapter maps its own post-tool payload through
+// payloadToObservation() and prints the advisory in its own context envelope.
+// This module never writes to stdout or stderr and never throws to a caller of
+// observe().
 'use strict';
 
 // ─────────────────────────────────────────────────────────────────────────────

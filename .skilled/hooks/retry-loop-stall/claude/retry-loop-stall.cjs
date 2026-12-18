@@ -1,10 +1,9 @@
 #!/usr/bin/env node
-// ╔══════════════════════════════════════════════════════════════════════════╗
-// ║ COMPONENT: Claude retry-loop-stall adapter                               ║
-// ╠══════════════════════════════════════════════════════════════════════════╣
-// ║ PURPOSE: Feed each tool result into the retry-loop-stall core and print  ║
-// ║          its one advisory as context.                                    ║
-// ╚══════════════════════════════════════════════════════════════════════════╝
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Claude retry-loop-stall adapter
+// ───────────────────────────────────────────────────────────────────
+// Feed each tool result into the retry-loop-stall core and print its one
+// advisory as context.
 // Claude Code reports a failed call on PostToolUseFailure and a successful one
 // on PostToolUse, so this adapter is registered on both: the first counts the
 // streak, the second clears it. The advisory is additionalContext only, never a

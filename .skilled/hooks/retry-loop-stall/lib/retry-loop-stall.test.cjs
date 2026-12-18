@@ -1,11 +1,10 @@
-// ╔══════════════════════════════════════════════════════════════════════════╗
-// ║ TEST: retry-loop-stall core and Claude adapter                           ║
-// ╠══════════════════════════════════════════════════════════════════════════╣
-// ║ PURPOSE: Pin the streak policy (advise once at the third consecutive     ║
-// ║          failure of one tool, re-arm on success), its fail-open paths,   ║
-// ║          the kill switches, and the payload mapping of each runtime. The ║
-// ║          fixtures are trimmed from live captures of each runtime.        ║
-// ╚══════════════════════════════════════════════════════════════════════════╝
+// ───────────────────────────────────────────────────────────────────
+// MODULE: retry-loop-stall Core and Claude Adapter Tests
+// ───────────────────────────────────────────────────────────────────
+// Pin the streak policy (advise once at the third consecutive failure of one
+// tool, re-arm on success), its fail-open paths, the kill switches, and the
+// payload mapping of each runtime. The fixtures are trimmed from live captures
+// of each runtime.
 'use strict';
 
 const { test } = require('node:test');
